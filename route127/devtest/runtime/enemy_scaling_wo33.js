@@ -4,7 +4,8 @@
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||!/^\/route127\/devtest\/(?:index\.html)?$/.test(location.pathname))throw Error('WO33 requires Devtest');
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
  const api=globalThis.WO33Combat={
-  version:2, hpTurns:4.5, attackRate:.085,
+  version:3, hpTurns:4.5, attackRate:.085,
+  regionalLevels:{CENTRAL:[1,5],INDUSTRIAL:[4,8],SEAPORT:[6,10],CAUSEWAY:[8,12],NORTH:[11,16],WEST:[15,21],EAST:[19,25],LOWLANDS:[24,30]},
   weights:[5,10,20,30,20,10,5],
   level(n){return clamp(Math.floor(Number(n)||1),1,50);},
   distribution(level,region='CENTRAL'){
@@ -18,6 +19,22 @@
    const edge=typeof lanternEdge==='function'?lanternEdge():null;
    if(edge?.primaryRegion)return edge.primaryRegion;
    return typeof roadGoal!=='undefined'&&roadGoal==='east'?'INDUSTRIAL':'NORTH';
+  },
+  overlandRegion(){
+   const g=typeof lanternState==='function'?lanternState():null,edgeId=g?.currentEdgeId;
+   // The three house-side starter roads are part of demo progression even
+   // where the map's broad region label touches Northern territory.
+   if(['house--solace-upper-junction','house--west-ridge','house--east-ridge'].includes(edgeId))return 'CENTRAL';
+   const edge=typeof lanternEdge==='function'?lanternEdge():null;
+   if(edgeId&&edge?.id===edgeId&&typeof route127CurrentRegion==='function'){
+    const region=route127CurrentRegion(g);if(this.regionalLevels[region])return region;
+   }
+   // Simulation and non-map callers may supply a region-only edge proxy.
+   if(edge?.primaryRegion&&this.regionalLevels[edge.primaryRegion])return edge.primaryRegion;
+   if(typeof route127CurrentRegion==='function'){
+    const region=route127CurrentRegion(g);if(this.regionalLevels[region])return region;
+   }
+   const fallback=this.region('encounter');return this.regionalLevels[fallback]?fallback:'CENTRAL';
   },
   exception(s,source){
    if(['roadWanderer','townWanderer'].includes(source))return 'wanderer systems excluded';
@@ -34,9 +51,10 @@
   },
   normalize(s,source='encounter',fixedLevel){
    if(this.exception(s,source)||s.wo33)return s;
-   const authored=this.level(s.level),region=this.region(source),tier=this.tier(s,source);
-   // Scripted Wardens retain their documented +8/minimum-12 level exception.
-   const level=fixedLevel??(s.r18TunnelRat?this.level(player.level):s.r18WardenId?authored:tier==='ordinary'?this.sample(player.level,region):this.level(Math.max(authored,this.level(player.level)+1)));
+   const authored=this.level(s.level),tier=this.tier(s,source),regionalOrdinary=source==='encounter'&&tier==='ordinary',region=regionalOrdinary?this.overlandRegion():this.region(source);
+   // Scripted Wardens retain their authored special-threat level.
+   let level=fixedLevel??(s.r18TunnelRat?this.level(player.level):s.r18WardenId?authored:tier==='ordinary'?this.sample(player.level,region):this.level(Math.max(authored,this.level(player.level)+1)));
+   if(fixedLevel==null&&regionalOrdinary){const range=this.regionalLevels[region];level=clamp(level,...range);}
    const units=s.enemies?.length?s.enemies:[s],total=units.reduce((n,e)=>n+Math.max(1,Number(e.hp)||1),0);
    const identity=clamp(total/(baseHpForLevel(authored)*.30),.75,1.4);
    const regionHp={NORTH:.9,WEST:.94,CENTRAL:1,INDUSTRIAL:1.04,LOWLANDS:1.07,EAST:1.07,SEAPORT:1.10}[region]||1;

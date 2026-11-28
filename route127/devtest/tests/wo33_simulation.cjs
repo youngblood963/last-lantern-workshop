@@ -55,7 +55,7 @@ function wo33Battle(f,level,profile,night,index){
 // Discover the actual Cinder wolf starter name rather than silently mocking it.
 if(run("typeof r18StartCinderWolves")!=='function')throw Error('Cinder wolf fixture missing');
 const levels=(process.env.WO33_LEVELS||'1,5,8,10,15,20,30,40,50').split(',').map(Number);
-if(process.env.WO33_ONLY)run(`wo33Fixtures.splice(0,wo33Fixtures.length,...wo33Fixtures.filter(f=>new RegExp(${JSON.stringify(process.env.WO33_ONLY)}).test(f.id)))`);
+if(process.env.WO33_ONLY)run(`wo33Fixtures.splice(0,wo33Fixtures.length,...wo33Fixtures.filter(f=>new RegExp(${JSON.stringify(process.env.WO33_ONLY)}).test([f.kind,f.region,f.id].join(':'))))`);
 const rows=[];
 for(const level of levels){
  const results=run(`(()=>{const rows=[];for(const f of wo33Fixtures)for(const profile of ['common','worn','strong','scarce','wounded'])for(const night of [false,true]){const battles=[];for(let i=0;i<${count};i++)battles.push(wo33Battle(f,${level},profile,night,i));rows.push({level:${level},id:f.id,kind:f.kind,region:f.region,profile,night,battles});}return rows;})()`);

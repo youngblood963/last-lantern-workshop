@@ -1,6 +1,13 @@
 // WO12: deterministic item values and explicit reward/service policies. No XP/HP curve edits.
 const Economy={
  version:12,
+ courierReward(origin,destination){
+  const regions=['solace','factory','seaport'];
+  const start=regions.indexOf(origin),end=regions.indexOf(destination);
+  const distance=start>=0&&end>=0?Math.abs(start-end):0;
+  const premium=[0,60,140][distance];
+  return {bolts:20+premium,xp:Math.max(10,(Number(player.level)||1)*2)+premium};
+ },
  goods:{'Energy Bars':8,'Clean Water':10,Glass:4,Bandage:18,'Emergency Trauma Kit':45,Tent:24,'Battered Flashlight':20,'Scrap Metal':8,Wire:8,Cloth:6,Rope:8,Fuel:12,Electronics:18,Chemicals:12},
  regions:{NORTH:3,WEST:4,CENTRAL:5,INDUSTRIAL:9,LOWLANDS:10,EAST:12,SEAPORT:14},
  subtype:{pipe:10,club:8,bat:12,hatchet:18,knife:14,machete:24,axe:32,hammer:28,rifle:80,revolver:55,pistol:48,shotgun:70,smg:85,crossbow:40},

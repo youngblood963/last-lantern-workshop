@@ -8,19 +8,19 @@
 if(globalThis.ROUTE127_ENV?.name!=='PLAYTEST'||typeof GraphicalUI==='undefined')return;
 const DESTINATIONS=Object.freeze([
  // Same baseline, non-hireable NPC pool as Miles's established Solace service.
- {id:'tim',name:'Tim',place:'Solace — Town Hall',stage:'mercy',loc:['tim'],item:'Harbor Dispatch — Tim'},
- {id:'jen',name:'Jen',place:'Solace — Rusty Lantern',stage:'mercy',loc:['jen','bar'],item:'Harbor Dispatch — Jen'},
- {id:'johnny',name:'Johnny',place:'Solace — Trading Post',stage:'mercy',loc:['johnny','trader'],item:'Harbor Dispatch — Johnny'},
- {id:'murphy',name:'Murphy',place:'Solace — Motor Works',stage:'mercy',loc:['murphy','workshop'],item:'Harbor Dispatch — Murphy'},
- {id:'wayne',name:'Wayne',place:'Solace — Clinic',stage:'mercy',loc:['wayne','clinic'],item:'Harbor Dispatch — Wayne'},
- {id:'amii',name:'Amii',place:'Solace — Bank',stage:'mercy',loc:['amii','bank'],item:'Harbor Dispatch — Amii'},
- {id:'mara',name:'Mara',place:'Solace — Armory',stage:'mercy',loc:['mara','armory'],item:'Harbor Dispatch — Mara'},
- {id:'forge',name:'Forge',place:'Factory — Workshop',stages:['factoryWorkshop','factoryForge','factoryTerminal'],item:'Harbor Dispatch — Forge'},
- {id:'docks',name:'Hollis Reed',place:'Seaport — Harbor Docks',stage:'port55Docks',item:'Harbor Dispatch — Docks'},
- {id:'kaiden',name:'Kaiden',place:'Seaport — Patrol',stage:'port55Kaiden',item:'Harbor Dispatch — Kaiden'},
- {id:'mia',name:'Mia',place:'Seaport — Rusty Anchor',stage:'port55Mia',item:'Harbor Dispatch — Mia'},
- {id:'nessa',name:'Nessa',place:'Seaport — Pet Vendor',stage:'port55Vendor',item:'Harbor Dispatch — Nessa'},
- {id:'red',name:'Red',place:'Seaport — Rusty Anchor',stage:'r18Red',item:'Harbor Dispatch — Red'}
+ {id:'tim',name:'Tim',settlement:'solace',place:'Solace — Town Hall',stage:'mercy',loc:['tim'],item:'Harbor Dispatch — Tim'},
+ {id:'jen',name:'Jen',settlement:'solace',place:'Solace — Rusty Lantern',stage:'mercy',loc:['jen','bar'],item:'Harbor Dispatch — Jen'},
+ {id:'johnny',name:'Johnny',settlement:'solace',place:'Solace — Trading Post',stage:'mercy',loc:['johnny','trader'],item:'Harbor Dispatch — Johnny'},
+ {id:'murphy',name:'Murphy',settlement:'solace',place:'Solace — Motor Works',stage:'mercy',loc:['murphy','workshop'],item:'Harbor Dispatch — Murphy'},
+ {id:'wayne',name:'Wayne',settlement:'solace',place:'Solace — Clinic',stage:'mercy',loc:['wayne','clinic'],item:'Harbor Dispatch — Wayne'},
+ {id:'amii',name:'Amii',settlement:'solace',place:'Solace — Bank',stage:'mercy',loc:['amii','bank'],item:'Harbor Dispatch — Amii'},
+ {id:'mara',name:'Mara',settlement:'solace',place:'Solace — Armory',stage:'mercy',loc:['mara','armory'],item:'Harbor Dispatch — Mara'},
+ {id:'forge',name:'Forge',settlement:'factory',place:'Factory — Workshop',stages:['factoryWorkshop','factoryForge','factoryTerminal'],item:'Harbor Dispatch — Forge'},
+ {id:'docks',name:'Hollis Reed',settlement:'seaport',place:'Seaport — Harbor Docks',stage:'port55Docks',item:'Harbor Dispatch — Docks'},
+ {id:'kaiden',name:'Kaiden',settlement:'seaport',place:'Seaport — Patrol',stage:'port55Kaiden',item:'Harbor Dispatch — Kaiden'},
+ {id:'mia',name:'Mia',settlement:'seaport',place:'Seaport — Rusty Anchor',stage:'port55Mia',item:'Harbor Dispatch — Mia'},
+ {id:'nessa',name:'Nessa',settlement:'seaport',place:'Seaport — Pet Vendor',stage:'port55Vendor',item:'Harbor Dispatch — Nessa'},
+ {id:'red',name:'Red',settlement:'seaport',place:'Seaport — Rusty Anchor',stage:'r18Red',item:'Harbor Dispatch — Red'}
 ]);
 const TODAY=()=>Math.max(1,Number(day)||1);
 const saved=()=>player.flags.r127HarborDispatch||(player.flags.r127HarborDispatch={lastIssuedDay:0,job:null});
@@ -154,10 +154,11 @@ function cancel(){
 }
 function claim(){
  const q=saved();if(q.job?.status!=='delivered')return;
- const who=destination()?.name||'recipient';
+ const route=destination(),who=route?.name||'recipient';
+ const {bolts,xp}=Economy.courierReward('seaport',route?.settlement);
  q.job=null;
- gainBolts(20);gainXp(Math.max(10,(Number(player.level)||1)*2));
- add('HARBOR DISPATCH COMPLETE — '+who+': +20 Bolts and XP.','reward');
+ gainBolts(bolts);gainXp(xp);
+ add('HARBOR DISPATCH COMPLETE — '+who+': +'+bolts+' Bolts / +'+xp+' XP.','reward');
  save();
 }
 function officeCommand(cmd){

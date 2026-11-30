@@ -8,19 +8,19 @@
     !/^\/route127\/devtest\/(?:index\.html)?$/.test(location.pathname)||
     typeof GraphicalUI==='undefined'||typeof r18CourierState!=='function')return;
  const ROUTES=Object.freeze([
-  {id:'tim',name:'Tim',place:'Solace — Town Hall',item:'Sealed Letter for Tim'},
-  {id:'jen',name:'Jen',place:'Solace — Rusty Lantern',item:'Sealed Letter for Jen'},
-  {id:'johnny',name:'Johnny',place:'Solace — Trading Post',item:'Sealed Letter for Johnny'},
-  {id:'murphy',name:'Murphy',place:'Solace — Motor Works',item:'Sealed Letter for Murphy'},
-  {id:'wayne',name:'Wayne',place:'Solace — Clinic',item:'Sealed Letter for Wayne'},
-  {id:'amii',name:'Amii',place:'Solace — Bank',item:'Sealed Letter for Amii'},
-  {id:'mara',name:'Mara',place:'Solace — Armory',item:'Sealed Letter for Mara'},
-  {id:'docks',name:'Hollis Reed',place:'Seaport — Harbor Docks',item:'Sealed Parcel for Seaport Docks'},
-  {id:'kaiden',name:'Kaiden',place:'Seaport — Patrol',item:'Sealed Letter for Kaiden'},
-  {id:'mia',name:'Mia',place:'Seaport — Rusty Anchor',item:'Sealed Letter for Mia'},
-  {id:'nessa',name:'Nessa',place:'Seaport — Pet Vendor',item:'Sealed Letter for Nessa'},
-  {id:'red',name:'Red',place:'Seaport — Rusty Anchor',item:'Sealed Letter for Red'},
-  {id:'forge',name:'Forge',place:'Factory — Workshop',item:'Sealed Letter for Forge'}
+  {id:'tim',name:'Tim',settlement:'solace',place:'Solace — Town Hall',item:'Sealed Letter for Tim'},
+  {id:'jen',name:'Jen',settlement:'solace',place:'Solace — Rusty Lantern',item:'Sealed Letter for Jen'},
+  {id:'johnny',name:'Johnny',settlement:'solace',place:'Solace — Trading Post',item:'Sealed Letter for Johnny'},
+  {id:'murphy',name:'Murphy',settlement:'solace',place:'Solace — Motor Works',item:'Sealed Letter for Murphy'},
+  {id:'wayne',name:'Wayne',settlement:'solace',place:'Solace — Clinic',item:'Sealed Letter for Wayne'},
+  {id:'amii',name:'Amii',settlement:'solace',place:'Solace — Bank',item:'Sealed Letter for Amii'},
+  {id:'mara',name:'Mara',settlement:'solace',place:'Solace — Armory',item:'Sealed Letter for Mara'},
+  {id:'docks',name:'Hollis Reed',settlement:'seaport',place:'Seaport — Harbor Docks',item:'Sealed Parcel for Seaport Docks'},
+  {id:'kaiden',name:'Kaiden',settlement:'seaport',place:'Seaport — Patrol',item:'Sealed Letter for Kaiden'},
+  {id:'mia',name:'Mia',settlement:'seaport',place:'Seaport — Rusty Anchor',item:'Sealed Letter for Mia'},
+  {id:'nessa',name:'Nessa',settlement:'seaport',place:'Seaport — Pet Vendor',item:'Sealed Letter for Nessa'},
+  {id:'red',name:'Red',settlement:'seaport',place:'Seaport — Rusty Anchor',item:'Sealed Letter for Red'},
+  {id:'forge',name:'Forge',settlement:'factory',place:'Factory — Workshop',item:'Sealed Letter for Forge'}
  ]);
  const map=Object.fromEntries(ROUTES.map(x=>[x.id,x]));
  const POSTAL_LIMIT=3;
@@ -131,12 +131,13 @@
  function claim(){
   const q=r18CourierState();
   if(q.job?.status!=='delivered'){add('Deliver your current parcel before collecting payment.','system');return;}
-  const who=map[q.job.destination]?.name||q.job.destination;
+  const route=map[q.job.destination],who=route?.name||q.job.destination;
+  const destination=route?.settlement;
+  const {bolts,xp}=Economy.courierReward('solace',destination);
   delete q.job;
-  // Service route payout matches legacy 20 Bolts + scaling XP.
-  gainBolts(20);
-  gainXp(Math.max(10,(Number(player.level)||1)*2));
-  add('PAID DELIVERY — '+who+': +20 Bolts and XP.','reward');
+  gainBolts(bolts);
+  gainXp(xp);
+  add('PAID DELIVERY — '+who+': +'+bolts+' Bolts / +'+xp+' XP.','reward');
   if(typeof v49Autosave==='function')v49Autosave();
  }
  const previousMenu=r18CourierMenu;

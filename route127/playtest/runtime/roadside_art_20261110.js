@@ -161,13 +161,8 @@ presentation.textContent=`
 .gfx-frame.r127-road-combat-active .gfx-combat{display:none!important}
 .gfx-frame.r127-route-scene .gfx-combat{border:0!important;border-image:none!important;box-shadow:none!important;background:transparent!important;padding:4px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .gfx-frame.r127-route-scene .gfx-combat[hidden]{display:none!important}
-.gfx-frame.r127-route-scene .gfx-enemy{border:1px solid #aa413b;border-radius:4px;background:#32100e;color:#ffaaa4;padding:3px 6px;gap:5px;flex-wrap:nowrap}
-.gfx-frame.r127-route-scene .gfx-enemy .gfx-stat{max-width:110px}
-.gfx-frame.r127-route-scene.r127-npc-partial .gfx-enemy:first-child{display:none}
-.gfx-frame.r127-route-scene .gfx-enemy strong,.gfx-frame.r127-route-scene .gfx-enemy .gfx-stat{font:700 clamp(13.5px,1.5vw,18px)/1.15 sans-serif}
 
 .gfx-frame.r127-route-scene:is(.r127-human-combat-active,.r127-bat-combat-active,.r127-raccoon-combat-active,.r127-npc-combat-active,.r127-road-combat-active) .gfx-combat{display:none!important}
-.gfx-frame.r127-route-scene.r127-sprite-failed .gfx-combat{display:flex!important}
 .gfx-frame.r127-route-scene .gfx-art-caption{top:8px;bottom:auto;font-size:16px}
 
 .gfx-frame.r127-route-scene .r127-road-art[data-key^="TUNNEL RATS"] .r127-road-unit{width:46%!important;height:49%}

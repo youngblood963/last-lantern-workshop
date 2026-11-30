@@ -9,7 +9,6 @@ module.exports=function(){
   .replace("location:{search:","location:{pathname:'/route127/devtest/index.html',search:")
   .replace("layout.className='game-layout';shell.append(layout);","layout.className='game-layout';shell.append(layout);shell.querySelector=s=>s==='.game-layout'?layout:null;")
   .replace(' append(...xs)', ' before(node){this.parentNode.insertBefore(node,this);} prepend(...xs){for(const x of xs.reverse())this.insertBefore(x,this.firstChild);} append(...xs)')
-  .replace('style={setProperty(){}}','style={setProperty(){},removeProperty(){},getPropertyValue(){return ""}}')
   .replace('currentScript:{src:', 'currentScript:{dataset:{},src:')
   .replace('vm.createContext({document,','vm.createContext({document,Image:class {},')
   .replace('performance:{now:()=>0}', 'MutationObserver:class{observe(){} disconnect(){}},performance:{now:()=>0}');

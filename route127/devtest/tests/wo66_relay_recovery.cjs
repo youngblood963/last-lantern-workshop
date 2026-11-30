@@ -10,7 +10,7 @@ const encounters = [
 function boot() {
  const {run,ctx} = createDevtest({pathname:'/route127/devtest/?cloud=1'});
  ctx.crypto = require('node:crypto');
- run(`outputQueue=Promise.resolve();updateHud=()=>{};refreshInterfaceShortcutLabels=()=>{};
+ run(`outputQueue=Promise.resolve();updateHud=()=>{};refreshInterfaceShortcutLabels=()=>{};testMode=false;
   const lines66=[];
   add=(text)=>lines66.push(String(text));
   addImmediate=(text)=>lines66.push(String(text));
@@ -22,7 +22,7 @@ function boot() {
   const load66=snapshot=>{
    const read=getSaveData;
    getSaveData=slot=>slot==='auto'?snapshot:read(slot);
-   try{loadGame('auto');}finally{getSaveData=read;}
+   try{loadGame('auto');}finally{getSaveData=read;testMode=false;}
   };
  `);
  return run;
@@ -57,7 +57,7 @@ async function main() {
    assert.deepEqual(JSON.parse(run("JSON.stringify(Object.values(numberedChoices))")), [action, 'back away']);
    const commands = JSON.parse(run("JSON.stringify(GraphicalUI.choices().map(choice=>choice.command))"));
    assert.deepEqual(commands, [action, 'back away']);
-   assert.equal(run('player.turns'), run('turns66_'+key));
+   assert.equal(run('player.turns'), run('turns66_'+key), 'turn mismatch for '+key+' at '+run('stage'));
    assert.equal(run('player.lifetimeTurns'), run('lifetime66_'+key));
   }
   await assertScene();

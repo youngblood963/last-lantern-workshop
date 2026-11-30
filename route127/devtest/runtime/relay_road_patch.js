@@ -10,7 +10,12 @@ east:{edge:'works-junction--factory',name:'SIGNAL-CONDITIONING MODULE',scene:'Ju
 };
 const oldAward=awardRelayPart;
 awardRelayPart=function(key,name){if(parts[key]&&!player.flags.relayRoadCollect){add('The Relay part is now located on Route 127, not here.','system');return false;}return oldAward.call(this,key,name);};
-function active(){return player.flags.relayPartsRevealed&&player.flags.relayQuest!=='complete';}
+const inspectKey={johnny:'console',yard:'antenna',branch:'cables',east:'monitor'};
+function discovered(key){
+ const f=player.flags||{},parts=ensureRelayParts();
+ return !!(f.relayPartsRevealed||f.relayInspected?.[inspectKey[key]]||parts[key]);
+}
+function active(){return (player.flags.relayQuest==='stabilize'||player.flags.relayPartsRevealed)&&player.flags.relayQuest!=='complete';}
 function pending(){
  const key=player.flags.relayRoadEncounter;
  const graph=lanternState();
@@ -41,7 +46,7 @@ showEncounter=function(...args){
  if(open())return;
  const graph=lanternState();
  if(!active()||!graph?.pending||resumeSavedEncounter)return oldShow.apply(this,args);
- const key=Object.keys(parts).find(k=>parts[k].edge===graph.currentEdgeId&&!ensureRelayParts()[k]);
+ const key=Object.keys(parts).find(k=>parts[k].edge===graph.currentEdgeId&&discovered(k)&&!ensureRelayParts()[k]);
  if(!key)return oldShow.apply(this,args);
  const count=player.flags.relayRoadAttempts||(player.flags.relayRoadAttempts={});
  count[key]=(count[key]||0)+1;
@@ -70,7 +75,7 @@ function finish(key,take){
 const oldCore=handleCommandCore;
 handleCommandCore=async function(raw){
  const cmd=String(r5Mapped(raw)||'').trim().toLowerCase(),key=pending();
- if(!busy&&stage==='mercy'&&mercyLocation==='murphy'&&cmd==='ask about relay parts'&&player.flags.relayQuest!=='complete'){
+  if(!busy&&stage==='mercy'&&mercyLocation==='murphy'&&cmd==='ask about relay parts'&&player.flags.relayQuest!=='complete'){
   add('MURPHY > Johnny has a Power Regulator. The other three components are out on the roads.','bright');
   PlaythroughRepairs.relayClues(true);
   return;
@@ -84,6 +89,13 @@ handleCommandCore=async function(raw){
    add(description);add(clue,'bright');inspectRelaySystem(system);showRelayChoices();return;
   }
  }
+ if(!busy&&stage==='mercy'&&mercyLocation==='johnny'&&player.flags.relayQuest==='stabilize'&&discovered('johnny')&&
+    (cmd==='ask about relay parts'||cmd.includes('power regulator')||cmd.includes('relay'))){
+  if(ensureRelayParts().johnny)add("JOHNNY > Already gave you the only one I had. You're welcome twice, apparently.",'bright');
+  else{add('JOHNNY > That old thing? Yeah, I have a power regulator under the counter.','bright');oldAward('johnny','POWER REGULATOR');}
+  if(typeof saveGame==='function')saveGame(activeSaveSlot);
+  npcTalk('johnny');return;
+ }
  if(!busy&&key&&stage===sceneStage){
   if(cmd===parts[key].action.toLowerCase())return finish(key,true);
   if(['back away','leave','back','b','move on'].includes(cmd))return finish(key,false);
@@ -96,7 +108,7 @@ if(typeof PlaythroughRepairs!=='undefined'){
  PlaythroughRepairs.relayClues=function(force=false){
   if(!force&&!active())return;const h=ensureRelayParts();
   for(const [k,where] of [['johnny','Johnny in Solace'],['yard','Old House Road between House and Solace'],['branch','road between map Nodes 9 and 32'],['east','Route 127 just outside the Factory']])
-   add((h[k]?'RECOVERED':'NEEDED')+' — '+(parts[k]?.name||'POWER REGULATOR')+': '+where,'system');
+   add((h[k]?'ACQUIRED':discovered(k)?where:'???')+' — '+(parts[k]?.name||'POWER REGULATOR'),'system');
  };
 }
 // Use the same clues for the first reveal and the journal. The shared reveal
@@ -112,5 +124,5 @@ revealRelayParts=function(){
  PlaythroughRepairs.relayClues();
  add('QUEST UPDATED — All four clues recorded in QUESTS. LOWER ACCESS ROAD UNLOCKED.','reward');
 };
-globalThis.DevtestRelayRoad={pending,open,sceneStage};
+globalThis.DevtestRelayRoad={pending,open,sceneStage,discovered};
 })();

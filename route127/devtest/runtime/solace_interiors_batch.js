@@ -102,14 +102,14 @@ johnnyShop=function(){
   add(`BATTERED FLASHLIGHT — 20 BOLTS`,"system");
   if(!player.flags.backpackUpgrade)add(`16-SLOT BACKPACK — ${V48_BACKPACK_PRICE} BOLTS`,"system");
   const scrap=findItem("Scrap Metal"),sq=scrap?scrap.qty:0;add(`SCRAP: ${sq} — ${sq*4} BOLTS. Stock refreshes at daily refill.`,"system");
-  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",...(player.flags.relayPartsRevealed&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
+  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
 };
 const npcMenus={
  johnny:{
   intro:'Johnny folds his arms, wearing the expression of a man who could turn this conversation into a sale.',
   notice:["johnnyQuest","Johnny's Ledger"],
   choices:()=>['ASK ABOUT LOST LEDGER','ASK ABOUT ROAD',
-   ...(player.flags.relayPartsRevealed&&player.flags.relayQuest!=='complete'?['ASK ABOUT RELAY PARTS']:[])]
+   ...(relayPartDiscovered('johnny')&&player.flags.relayQuest!=='complete'?['ASK ABOUT RELAY PARTS']:[])]
  },
  wayne:{
   intro:"Wayne looks up like he's already preparing a sarcastic diagnosis.",
@@ -131,6 +131,7 @@ function timDialogue(){
  add('TIM > Hey. Settling in alright?','bright');
  const bounty=v52Crime().bounty;
  DevtestMenuModel.publishLabels('solace-dialogue:tim',[
+  ...(player.flags.timQuest==='found'&&hasItem("Tim's Old Badge")?['RETURN OLD BADGE']:[]),
   'ASK ABOUT WORK',...(player.flags.timHouseBounty==='proof'?['COLLECT BOUNTY']:[]),...(bounty>0?['PAY FINE','OFFER BRIBE']:[]),'ASK ABOUT RELAY STATION',
   ...(player.flags.r18BribePending?.lawman==='Tim'?['CONFIRM BRIBE','CANCEL BRIBE']:[]),
   'NEVER MIND'

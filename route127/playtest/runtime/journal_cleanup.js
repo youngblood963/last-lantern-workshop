@@ -16,13 +16,25 @@ const relayNames={
 };
 function relayDetails(){
  const f=player.flags,details=[];
+ if(f.relayQuest==='complete'){
+  details.push('Connection stabilized.');
+  for(const name of ['Power Regulator','Antenna Servo','Shielded Feed Coupler','Signal-Conditioning Module'])details.push(name+' — Status: Installed');
+  return details;
+ }
  if(f.relayQuest==='stabilize'){
   const parts=typeof ensureRelayParts==='function'?ensureRelayParts():{};
   const count=['johnny','yard','branch','east'].filter(k=>!!parts[k]).length;
+  const systems={johnny:'console',yard:'antenna',branch:'cables',east:'monitor'};
+  const names={johnny:'Power Regulator',yard:'Antenna Servo',branch:'Shielded Feed Coupler',east:'Signal-Conditioning Module'};
+  const places={johnny:'Johnny in Solace',yard:'the Scrap Yard',branch:'the signal cabinet on Old Service Road',east:'old communications equipment at the Factory crossroads'};
   details.push('Components recovered: '+count+'/4.');
-  if(f.relayPartsRevealed&&typeof PlaythroughRepairs?.relayDirections==='function')
-   details.push(...PlaythroughRepairs.relayDirections());
-  else details.push('Inspect all four Relay systems to identify the missing components.');
+  let undiscovered=false;
+  for(const key of Object.keys(systems)){
+   const state=parts[key]?'Status: Acquired':(f.relayPartsRevealed||f.relayInspected?.[systems[key]])?'Location: '+places[key]:'Location: ???';
+   if(state==='Location: ???')undiscovered=true;
+   details.push(names[key]+' — '+state);
+  }
+  if(undiscovered)details.push('Examine the damaged components at the Relay Station to determine where replacement parts might be found.');
   if(count===4)details.push('Return to the Relay Station to stabilize the connection.');
  }else details.push(relayNames[f.relayQuest]||'Investigate the Relay Station in Solace.');
  return details;
@@ -111,7 +123,7 @@ function build(page){
     ...(completed?['Completed.']:[])]);
  }
  if(visible(f.relayQuest)&&done(f.relayQuest)===completed)
-  push('Restore the Relay',completed?['Connection stabilized. The Factory is the next lead.']:relayDetails());
+  push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails());
  if(completed){
   if(f.chapterOneComplete)push('The Road to Seaport',['Chapter One completed.']);
   if(f.r18Courier?.delivered?.tim&&f.r18Courier?.delivered?.jen&&f.r18Courier?.delivered?.docks)

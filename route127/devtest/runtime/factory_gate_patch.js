@@ -61,13 +61,17 @@ if(typeof TravelerPanels!=='undefined'){
   const result=await previous.apply(this,args);
   for(const row of this.questEntries||[]){
    if(row.title!=='Restore the Relay'||player.flags.relayQuest==='complete')continue;
-   const h=ensureRelayParts();
+   const h=ensureRelayParts(),f=player.flags;
+   const entries=[['johnny','console','Power Regulator','Johnny in Solace'],
+    ['yard','antenna','Antenna Servo','Old House Road between House and Solace'],
+    ['branch','cables','Shielded Feed Coupler','the road between map Nodes 9 and 32'],
+    ['east','monitor','Signal-Conditioning Module','Route 127 just outside the Factory']];
+   const undiscovered=entries.some(([k,s])=>!h[k]&&!f.relayPartsRevealed&&!f.relayInspected?.[s]);
    row.details=['Components recovered: '+Object.values(h).filter(Boolean).length+'/4.',
-    ...[['johnny','Power Regulator — talk to Johnny in Solace.'],
-        ['yard','Antenna Servo — Old House Road between House and Solace.'],
-        ['branch','Shielded Feed Coupler — Route between Nodes 9 and 32.'],
-        ['east','Signal-Conditioning Module — Route 127 right outside the Factory.']]
-       .map(([k,hint])=>(h[k]?'RECOVERED — ':'NEEDED — ')+hint),
+    ...entries.map(([k,s,name,where])=>f.relayQuest==='complete'?name+' — Status: Installed':
+     h[k]?name+' — Status: Acquired':
+     (f.relayPartsRevealed||f.relayInspected?.[s])?name+' — Location: '+where:name+' — Location: ???'),
+    ...(undiscovered?['Examine the damaged components at the Relay Station to determine where replacement parts might be found.']:[]),
     ...(Object.values(h).every(Boolean)?['Return to the Relay Station and install the four parts.']:[])];
   }
   if(player.flags.relayQuest==='complete'&&!player.flags.chapterOneComplete)

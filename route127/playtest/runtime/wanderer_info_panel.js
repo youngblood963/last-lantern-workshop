@@ -34,7 +34,7 @@
     section.appendChild(row);
   };
   function open(name,src,survivor){
-    if(!name||!src)return;
+    if(!name||(!src&&survivor))return;
     const w=!survivor&&typeof wandererByName==='function'?wandererByName(name):null;
     const def=!survivor&&typeof WandererWorldExpansion!=='undefined'
       ? WandererWorldExpansion.definition(name):null;
@@ -100,8 +100,10 @@
     header.append(titleWrap,close);
     const body=make('div','r127-winfo-body');
     const portraitColumn=make('div','r127-winfo-portrait-column');
-    const portrait=make('img','r127-winfo-portrait');portrait.alt=display;portrait.src=src;
-    portraitColumn.appendChild(portrait);
+    if(src){
+      const portrait=make('img','r127-winfo-portrait');portrait.alt=display;portrait.src=src;
+      portraitColumn.appendChild(portrait);
+    }else portraitColumn.appendChild(make('p','r127-winfo-note','Portrait unavailable.'));
     const details=make('div','r127-winfo-details');
     const overview=make('section');
     if(survivor){

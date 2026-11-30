@@ -19,15 +19,13 @@
  const previousUnlock=portRecruitUnlocked;
  portRecruitUnlocked=function(...args){
    const unlocked=previousUnlock.apply(this,args);
-   if(!unlocked||!player?.flags?.r18EnidLanternPromised)return unlocked;
-   const w=typeof wandererByName==='function'?wandererByName('Enid'):null;
-   if(!w)return unlocked;
-   const staff=portStaffState();
-   if(!staff.hired.includes('Enid')){
-     staff.hired.push('Enid');
-     if(typeof v49Autosave==='function')v49Autosave();
-   }
-   wandererLocations.Enid='seaport';
+   if(!unlocked||!player.flags.seaport55?.freed||!player.flags.r18EnidLanternPromised)return unlocked;
+   if(!wandererByName('Enid'))r18EnsureOtherRescues();
+   const w=wandererByName('Enid');
+   if(!w||!wandererAlive(w)||portIsHired(w.name))return unlocked;
+   portStaffState('seaport').hired.push(w.name);
+   wandererLocations[w.name]='seaport';
+   if(typeof v49Autosave==='function')v49Autosave();
    return unlocked;
  };
  // If a save loads already liberated and with her promise, reconcile immediately

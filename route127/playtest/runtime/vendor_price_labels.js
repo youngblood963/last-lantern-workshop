@@ -47,18 +47,15 @@
     if(cmd==='treat wounds')return treatCost(portStaffRating('clinic'));
     if(cmd==='buy bandage')return portClinicBandagePrice();
    }
-   if(role==='general store'){
-    // The Seaport Armory equipment screen belongs to the General Store role.
-    // Resolve the live regional price without changing the purchase command.
-    if(ui.page==='equipment'&&cmd.startsWith('buy ')){
-     const stock=regionalEquipmentStock('seaport').slots
-      .find(slot=>!slot.sold&&norm(slot.name)===cmd.slice(4));
-     if(stock)return regionalEquipmentPrice(stock.name,'seaport');
-    }
-    if(role==='general store'&&ui.page==='buy'&&cmd.startsWith('buy ')){
-     const item=Object.keys(portStoreStock()).find(name=>norm(name)===cmd.slice(4));
-     if(item)return portStorePrice(item);
-    }
+   if((role==='armory'||role==='general store')&&ui.page==='equipment'&&cmd.startsWith('buy ')){
+    const settlement=portStaffSettlement();
+    const stock=regionalEquipmentStock(settlement).slots
+     .find(slot=>!slot.sold&&norm(slot.name)===cmd.slice(4));
+    if(stock)return regionalEquipmentPrice(stock.name,settlement);
+   }
+   if(role==='general store'&&ui.page==='buy'&&cmd.startsWith('buy ')){
+    const item=Object.keys(portStoreStock()).find(name=>norm(name)===cmd.slice(4));
+    if(item)return portStorePrice(item);
    }
   }
   return null;
@@ -94,13 +91,14 @@
  GraphicalUI.sync=function(...args){
   const result=previousSync.apply(this,args);
   const armory=stage==='port55Service'&&
-   player.flags?.portStaffUI?.role==='general store'&&
+   ['armory','general store'].includes(player.flags?.portStaffUI?.role)&&
    player.flags?.portStaffUI?.page==='equipment'&&this.active();
   this.element?.frame?.classList.toggle('r127-seaport-armory-equipment',!!armory);
   if(armory){
    // A late-rendering menu may have reused an old label. Display the actual
    // current price for each purchasable slot without modifying its command.
-   const available=regionalEquipmentStock('seaport').slots.filter(slot=>!slot.sold);
+   const settlement=portStaffSettlement();
+   const available=regionalEquipmentStock(settlement).slots.filter(slot=>!slot.sold);
    const buttons=this.element?.choices?.querySelectorAll('.gfx-choice')||[];
    for(const button of buttons){
     const label=button.querySelector('.gfx-choice-label');
@@ -108,7 +106,7 @@
     const raw=label.textContent.trim().replace(/^buy\\s+/i,'').replace(/\\s+[—–-]\\s+.*$/,'');
     const item=available.find(slot=>norm(slot.name)===norm(raw));
     if(!item)continue;
-    const text='Buy '+item.name+' — '+regionalEquipmentPrice(item.name,'seaport').toLocaleString('en-US')+' Bolts';
+    const text='Buy '+item.name+' — '+regionalEquipmentPrice(item.name,settlement).toLocaleString('en-US')+' Bolts';
     label.textContent=text;
     button.title=text;
     button.setAttribute('aria-label',text);

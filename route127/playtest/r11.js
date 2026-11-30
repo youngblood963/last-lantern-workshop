@@ -189,9 +189,12 @@ function r18FoodCraftCommand(cmd){
  const key=q.key;
  if(key==='wastelandStew')player.flags.r18LastStewMeat=q.selected.meat;
  delete player.flags.r18FoodDraft;
- player.flags.v49MurphyJob={key,endsAt:Date.now()+r.seconds*1000,success:Math.random()<r.chance};
+ player.flags.v49MurphyJob={key,endsAt:Date.now()+r11CraftSeconds(r)*1000,success:Math.random()<r.chance};
  r11Quiet(()=>v49Autosave());updateHud();add('Ingredients committed. '+r.name+' is underway.','reward');
  return r11CraftMenu();
+}
+function r11CraftSeconds(recipe,where=player.flags.r11Bench){
+ return where==='seaport'?portCraftSeconds(recipe):recipe.seconds;
 }
 function r11CraftMenu(where=player.flags.r11Bench||'murphy'){
  if(where==='seaport'&&(!portRecruitUnlocked()||!portStaffRating('workshop')))return;
@@ -203,12 +206,12 @@ function r11CraftMenu(where=player.flags.r11Bench||'murphy'){
  if(player.flags.r18FoodDraft)return r18FoodCraftMenu();
  const keys=Object.keys(CRAFT_RECIPES).filter(k=>r11RecipeAvailable(k)&&r11Learned(k));
  add(`LEARNED: ${keys.length}   UNDISCOVERED: ${Object.keys(CRAFT_RECIPES).filter(k=>r11RecipeAvailable(k)).length-keys.length}`,'system');
- for(const k of keys){const r=CRAFT_RECIPES[k],m={Cloth:r.cloth||0,'Scrap Metal':r.scrap||0,Wire:r.wire||0,'Uncommon Electrical Parts':r.parts||0,'Tempered Steel':r.tempered||0,'Small Animal Bones':r.smallBones||0,'Animal Bones':r.bones||0,'Explosive Components':r.explosives||0,'Animal Hide':r.hide||0,...(r.materials||{})};const missing=Object.entries(m).some(([n,q])=>r6MaterialCount(n)<q)||Object.entries(r.questInputs||{}).some(([n,q])=>CorvetteRestoration.count(n)<q)||!!r.food?.some(k=>!r18FoodOptions(r,k).length)||!!(r.basicTent&&!r18ExactTent('Tent'))||player.bolts<r.bolts||(r.minLevel&&player.level<r.minLevel);add(`${r.name} — ${(r.rarity||GEAR[r.name]?.rarity||'common').toUpperCase()} — ${r.seconds}s — ${Math.round(r.chance*100)}% — ${r.food?'Choose: '+r.food.map(k=>r18FoodAmount(r,k)>1?r18FoodAmount(r,k)+' '+k:k).join(', '):[...(r.basicTent?['Tent '+(r18ExactTent('Tent')?'1/1':'0/1')]:[]),...Object.entries(m).filter(([,q])=>q).map(([n,q])=>`${n} ${r6MaterialCount(n)}/${q}`),...Object.entries(r.questInputs||{}).map(([n,q])=>`${n} ${CorvetteRestoration.count(n)}/${q}`)].join(', ')} — Bolts ${player.bolts}/${r.bolts} — ${missing?'UNAVAILABLE':'READY'}`,r.rarity||GEAR[r.name]?.rarity||'system');}
+ for(const k of keys){const r=CRAFT_RECIPES[k],m={Cloth:r.cloth||0,'Scrap Metal':r.scrap||0,Wire:r.wire||0,'Uncommon Electrical Parts':r.parts||0,'Tempered Steel':r.tempered||0,'Small Animal Bones':r.smallBones||0,'Animal Bones':r.bones||0,'Explosive Components':r.explosives||0,'Animal Hide':r.hide||0,...(r.materials||{})};const missing=Object.entries(m).some(([n,q])=>r6MaterialCount(n)<q)||Object.entries(r.questInputs||{}).some(([n,q])=>CorvetteRestoration.count(n)<q)||!!r.food?.some(k=>!r18FoodOptions(r,k).length)||!!(r.basicTent&&!r18ExactTent('Tent'))||player.bolts<r.bolts||(r.minLevel&&player.level<r.minLevel);add(`${r.name} — ${(r.rarity||GEAR[r.name]?.rarity||'common').toUpperCase()} — ${r11CraftSeconds(r)}s — ${Math.round(r.chance*100)}% — ${r.food?'Choose: '+r.food.map(k=>r18FoodAmount(r,k)>1?r18FoodAmount(r,k)+' '+k:k).join(', '):[...(r.basicTent?['Tent '+(r18ExactTent('Tent')?'1/1':'0/1')]:[]),...Object.entries(m).filter(([,q])=>q).map(([n,q])=>`${n} ${r6MaterialCount(n)}/${q}`),...Object.entries(r.questInputs||{}).map(([n,q])=>`${n} ${CorvetteRestoration.count(n)}/${q}`)].join(', ')} — Bolts ${player.bolts}/${r.bolts} — ${missing?'UNAVAILABLE':'READY'}`,r.rarity||GEAR[r.name]?.rarity||'system');}
  r5DirectChoices([...keys.filter(k=>!CRAFT_RECIPES[k].minLevel||player.level>=CRAFT_RECIPES[k].minLevel).map(k=>'CRAFT '+CRAFT_RECIPES[k].name.toUpperCase()),'BACK']);
 }
 function r11CraftCommand(cmd){
  const where=player.flags.r11Bench;
- if(where==='seaport'&&(!portRecruitUnlocked()||!portStaffRating('workshop'))){stage='seaport';port55Menu();return;}
+ if(where==='seaport'&&(!portRecruitUnlocked()||!portStaffRating('workshop'))){portStaffReturn();return;}
  if(player.flags.r18FoodDraft&&!player.flags.v49MurphyJob)return r18FoodCraftCommand(cmd);
  if(player.flags.r18FoodDraft&&player.flags.v49MurphyJob)delete player.flags.r18FoodDraft;
  if(['back','b'].includes(cmd)){if(where==='seaport'){stage='port55Service';player.flags.portStaffUI={role:'workshop',page:'main'};portStaffRender();}else if(where==='forge')v49FactoryRoom();else{stage='mercy';mercyLocation='murphy';npcTalk('murphy');}return;}
@@ -231,7 +234,7 @@ function r11CraftCommand(cmd){
  for(const [n,q]of Object.entries(mats))if(q)r6ConsumeMaterial(n,q);
  for(const [n,q]of Object.entries(r.questInputs||{}))CorvetteRestoration.take(n,q);
  if(r.basicTent)r18ConsumeExactTent('Tent');
- player.bolts-=r.bolts;player.flags.v49MurphyJob={key,endsAt:Date.now()+r.seconds*1000,success:Math.random()<r.chance,...(def?{outputName:catalogInstanceName(def,Math.max(def.minLevel,Math.min(def.maxLevel,Math.floor(Number(player.level)||1))))}:{})};
+ player.bolts-=r.bolts;player.flags.v49MurphyJob={key,endsAt:Date.now()+r11CraftSeconds(r)*1000,success:Math.random()<r.chance,...(def?{outputName:catalogInstanceName(def,Math.max(def.minLevel,Math.min(def.maxLevel,Math.floor(Number(player.level)||1))))}:{})};
  r11Quiet(()=>v49Autosave());updateHud();r11CraftMenu();
 }
 const r11Bench=v49Workbench;v49Workbench=function(){if(!player.flags.v49RecipeBandage)return r11Bench();r11CraftMenu('forge');};

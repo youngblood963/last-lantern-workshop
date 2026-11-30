@@ -392,7 +392,7 @@
   const ui=player?.flags?.portStaffUI;
   const role=stage==='port55Service'?ui?.role:null;
   const active=GraphicalUI.active()&&!figure.hidden&&roles.has(role)&&portRecruitUnlocked();
-  const name=active?portStaffState().assignments?.[role]:null;
+  const name=active&&portStaffRating(role)>0?portStaffState().assignments?.[role]:null;
   const file=name&&globalThis.Route127WandererPortraitFiles?.[name];
   const key=file?role+':'+name+':'+file:'';
   const existing=figure.querySelector('.r127-shop-worker');
@@ -467,14 +467,14 @@
  // the trader assigned to the Armory rather than General Store.
  const basePrice=regionalEquipmentPrice;
  regionalEquipmentPrice=function(name,region){
-  if(region!=='seaport')return basePrice.apply(this,arguments);
+  if(region!=='seaport'&&region!=='motel')return basePrice.apply(this,arguments);
   const g=GEAR[name];if(!g||!g.id)return 0;
-  const rating=Math.max(1,portStaffRating('armory'));
+  const rating=Math.max(1,portStaffRating('armory',region));
   const value=Economy.value(name);
   if(value<=0)return 0;
   // Keep ordinary upgrades within reach while preserving a larger premium
   // for rarer stock. Both tiers sit above the standard 8% resale rate.
-  const base=value*(['rare','epic'].includes(g.rarity)?.50:.35);
+  const base=region==='motel'?value:value*(['rare','epic'].includes(g.rarity)?.50:.35);
   return Math.max(1,Math.round(base*(1-(rating-1)*.02)));
  };
  const previousChoices=portStaffChoices;
@@ -524,7 +524,7 @@
   add('SEAPORT — ARMORY','place');
   if(!assigned||!portStaffRating('armory')){
    add('NEED TO HIRE — Assign a wanderer with Trading aptitude to open the armory.','system');
-   portStaffChoices('STAFFING',['ASSIGN STAFF','RETURN TO HARBOR']);
+   portStaffChoices('STAFFING',['ASSIGN STAFF',...(assigned?['UNASSIGN STAFF']:[]),'RETURN TO HARBOR']);
    return;
   }
   const rating=portStaffRating('armory');
@@ -634,13 +634,8 @@
    person.append(label,details);person.title='View portrait and full stats';
    person.addEventListener('click',()=>{
     const file=globalThis.Route127WandererPortraitFiles?.[name];
-    if(file&&globalThis.Route127WandererInfo?.open){
-     globalThis.Route127WandererInfo.open(name,
-      new URL('assets/wanderers/'+file,new URL('/route127/devtest/',location.origin)).href);
-    }else{
-     const note=document.createElement('p');note.textContent='Portrait is not available for '+name+'.';
-     item.appendChild(note);
-    }
+    const portrait=file?new URL('assets/wanderers/'+file,new URL('/route127/devtest/',location.origin)).href:null;
+    globalThis.Route127WandererInfo?.open(name,portrait);
    });
    const assign=document.createElement('button');assign.type='button';
    assign.textContent=assigned===role?'REASSIGN':'ASSIGN';

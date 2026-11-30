@@ -10,7 +10,7 @@ function maxBatch(r){
 function menu(){
  const q=player.flags.devCraftQuote,r=q&&CRAFT_RECIPES[q.key];if(!r)return r11CraftMenu();
  stage='r11Craft';add('CRAFT '+r.name.toUpperCase()+' — SELECT QUANTITY','place');
- add('Available materials permit up to '+maxBatch(r)+' attempts. '+r.seconds+' seconds each.','system');
+ add('Available materials permit up to '+maxBatch(r)+' attempts. '+r11CraftSeconds(r)+' seconds each.','system');
  r5DirectChoices(['CRAFT 1','CRAFT 5','CRAFT ALL','CUSTOM AMOUNT','CANCEL BATCH']);
 }
 const oldMenu=r11CraftMenu;
@@ -45,10 +45,10 @@ r11CraftCommand=function(cmd){
   let successes=0;
   for(let i=0;i<qty;i++)if(Math.random()<r.chance)successes++;
   player.flags.v49MurphyJob={key:q.key,devBatch:true,quantity:qty,successes,
-   endsAt:Date.now()+r.seconds*qty*1000};
+   endsAt:Date.now()+r11CraftSeconds(r)*qty*1000};
   delete player.flags.devCraftQuote;
   updateHud();if(typeof v49Autosave==='function')v49Autosave();
-  add('BATCH STARTED — '+qty+' × '+r.name+'; total time '+r.seconds*qty+' seconds.','reward');
+  add('BATCH STARTED — '+qty+' × '+r.name+'; total time '+r11CraftSeconds(r)*qty+' seconds.','reward');
   return r11CraftMenu();
  }
  if(cmd.startsWith('craft ')&&!job){

@@ -104,7 +104,8 @@ function draw(){
  el(detail,'h3',r.name);
  const gear=GEAR[r.name],desc=gear?.type==='weapon'?'Attack '+gear.min+'–'+gear.max:gear?.type==='armor'?'Defense '+gear.def:r.type==='consumable'?'Consumable item':r.type==='material'?'Crafting material':'Craftable '+r.type;
  el(detail,'p',desc+(r.minLevel?' · Level '+r.minLevel+' required':''));
- el(detail,'p','Time: '+String(Math.floor(r.seconds/60)).padStart(2,'0')+':'+String(r.seconds%60).padStart(2,'0')+' · Success: '+Math.round(r.chance*100)+'%');
+ const seconds=r11CraftSeconds(r);
+ el(detail,'p','Time: '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+' · Success: '+Math.round(r.chance*100)+'%');
  for(const [name,q] of Object.entries(mats(r)))if(q){const n=have(name);el(detail,'div',name+' — '+n+'/'+q,n>=q?'good':'bad')}
  for(const [name,q]of Object.entries(r.questInputs||{})){const n=CorvetteRestoration.count(name);el(detail,'div',name+' — '+n+'/'+q,n>=q?'good':'bad')}
  if(r.basicTent)el(detail,'div','Tent — '+(r18ExactTent('Tent')?'1/1':'0/1'),r18ExactTent('Tent')?'good':'bad');

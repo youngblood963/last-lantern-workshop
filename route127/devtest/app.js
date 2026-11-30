@@ -52,7 +52,7 @@ const TURN_CAP = 150;
 const REFILL_MS = 24*60*60*1000;
 const QA_BUILD = typeof window !== "undefined" && window.ROUTE127_QA_BUILD === true;
 const TEST_ACCESS_CODE = String(globalThis.ROUTE127_QA_ACCESS_CODE || "");
-const player = {
+const initialPlayerState = () => ({
   handle: "", level: 1, hp: 100, maxHp: 100, xp: 0, nextXp: 100,
   bolts: 12, bankBolts: 0, turns: TURN_REFILL_AMOUNT, maxTurns: TURN_CAP, lifetimeTurns: 0,
   weapon: "Rusted Pipe", armor: "Worn Jacket", accessory: null,
@@ -64,7 +64,8 @@ const player = {
   encounterDone: {},
   houseStorage: [], houseBoxMax: 6,
   stash: [], dailyDeal: "Claw Hammer"
-};
+});
+const player = initialPlayerState();
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 function looksLikeChoiceLine(text, cls="") {
@@ -1130,7 +1131,11 @@ function loadGame(slot=activeSaveSlot){
   if(converted.length){
    try{localStorage.setItem(slot==='auto'?FACTORY_AUTOSAVE_KEY:SAVE_KEYS[slot],JSON.stringify(data));}catch{}
   }
-  Object.assign(player,data.player||{});
+  // A snapshot replaces the active character. Older saves may omit newer fields.
+  for(const key of Object.keys(player))delete player[key];
+  const defaults=initialPlayerState();
+  defaults.lifetimeTurns=Math.max(0,Number(data.dailyRoadTurns)||0);
+  Object.assign(player,defaults,data.player);
   EquipmentMods.hydrate();
   globalThis.r127HydrateUpgrades?.();
   // Preserve a recipe that old saves already unlocked implicitly before R11.

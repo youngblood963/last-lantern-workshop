@@ -76,4 +76,6 @@ Save/reload compatibility was inspected through persisted player flags and legac
 
 ## Deployment
 
-Deployment is authorized to both DEVTEST and public PLAYTEST. Both entry points retain their existing environment guards and separate save namespaces; no save reset or storage migration is included. This report is prepared before commit. Commit reference and live deployment verification are to be appended after push.
+Deployment completed to both DEVTEST and public PLAYTEST. The gameplay repair commit is `f3ed33883ca72bdd35b4fe1e0946cd9c17003a42` (`Repair quest discovery and badge turn-in flows`). GitHub Pages run `46437426226` completed successfully, including the deploy job.
+
+Live asset checks confirmed the `quest-discovery-20261130` cache version on both `/route127/devtest/` and `/route127/playtest/` for the app, journal, Relay patch, and Johnny dialogue files. DEVTEST and PLAYTEST keep their existing environment guards and separate save namespaces. No save reset or storage migration was included.

@@ -673,7 +673,10 @@ function enemyHit(min,max) {
   add(`Incoming ${raw} - ${defense} DEF = ${dmg} damage.`, "system");
   return dmg;
 }
-function r18EquippedRanged(){const gear=GEAR[player.weapon],def=gear?.subtype?gear:typeof EQUIPMENT_CATALOG!=='undefined'?EQUIPMENT_CATALOG.find(x=>x.name===player.weapon):null;return !!def&&/rifle|revolver|pistol|shotgun|crossbow|smg/i.test(def.subtype||'');}
+function r18EquippedRanged(){
+  const gear=GEAR[player.weapon];
+  return gear?.type==='weapon'&&/rifle|revolver|pistol|shotgun|crossbow|smg/i.test(gear.subtype||player.weapon);
+}
 function rollDamage(min,max){ if(min==null||max==null){[min,max]=weaponRange();} return Math.floor(Math.random()*(max-min+1))+min; }
 // Keep all edible prepared foods/produce classified as consumables, including
 // legacy saves where traveling merchants stocked them as materials.
@@ -848,7 +851,21 @@ function inspectItem(name){
     "Fuel":"A small amount of old but usable fuel."
   };
   if(item.name==="Keeper's Lantern"){add("KEEPER'S LANTERN — EPIC ACCESSORY — +5% COMBAT XP", "epic");if(player.flags.r18Ash?.inscription)add(player.flags.r18Ash.inscription,"system");return;}
-  const g=GEAR[item.name]; add(`${gearLabel(item.name).toUpperCase()} — ${g?(g.type==="weapon"?`DMG ${g.min}–${g.max}`:`DEF ${g.def}`):(info[item.name]||"Salvage from the road. It may be useful for crafting.")}`,(g?.rarity||(item.name==="Wild Honey"?"uncommon":"bright"))); if(g?.description)add(g.description,'system');
+  const g=GEAR[item.name],details=[];
+  if(g?.type==='weapon'&&Number.isFinite(g.min)&&Number.isFinite(g.max))details.push(`DMG ${g.min}–${g.max}`);
+  else if(g?.type==='armor'||g?.type==='accessory'){
+    if(Number.isFinite(g.def))details.push(`DEF ${g.def}`);
+    if(g.type==='accessory'&&(g.min||g.max))details.push(`+${g.min||0}–${g.max||0} weapon DMG`);
+    if(g.maxHpBonus)details.push(`+${g.maxHpBonus} max HP`);
+    if(g.critBonus)details.push(`+${Math.round(g.critBonus*100)} percentage points critical chance`);
+    if(g.secondChance)details.push('Second Chance at 1 HP once per game day');
+  }
+  if(g?.bleedChance)details.push(`${Math.round(g.bleedChance*100)}% Bleed chance (+3 damage)`);
+  const mod=typeof EquipmentMods!=='undefined'?EquipmentMods.catalog[EquipmentMods.installed(item.name)]:null;
+  if(mod)details.push(mod.name+': '+mod.effect);
+  if(!details.length&&!g?.description)details.push(info[item.name]||"Salvage from the road. It may be useful for crafting.");
+  add([gearLabel(item.name).toUpperCase(),...details].join(' — '),g?.rarity||(item.name==="Wild Honey"?"uncommon":"bright"));
+  if(g?.description)add(g.description,'system');
 }
 function useItem(name){
   if(typeof combatState!=='undefined'&&combatState?.r18Bare){add('No items or healing during a bare-knuckle match.','system');return false;}
@@ -1723,13 +1740,13 @@ function handleCombat(cmd){
   if(c.r18PowderSmokePending){delete c.r18PowderSmokePending;if(Math.random()<.2){add('Smoke obscures your target and your attack misses.','danger');return combatRetaliation(c);}add('You find your target through the smoke.','bright');}
   if(['drifter','scrapper','poolScrapper'].includes(c.r18ArenaRole)&&Math.random()<(c.r18ArenaRole==='drifter'?.15:.10)){add(c.name+' slips aside from your strike.','bright');return combatRetaliation(c);}
   if(c.r18ScrapStagger){c.r18ScrapStagger=false;add("You recover your footing instead of attacking.","danger");return combatRetaliation(c);}
-  if(c.r18ArenaRole==='gravekeeper'){c.r18GraveCounter=r18EquippedRanged()?'ranged':'melee';add(c.r18GraveCounter==='ranged'?'The Gravekeeper angles a shield against your shot.':'The Gravekeeper steps inside your reach to counter.','system');}
+  if(c.r18ArenaRole==='gravekeeper'){c.r18GraveCounter=!c.r18Bare&&r18EquippedRanged()?'ranged':'melee';add(c.r18GraveCounter==='ranged'?'The Gravekeeper angles a shield against your shot.':'The Gravekeeper steps inside your reach to counter.','system');}
   const baseAttackDamage=rollDamage()+(c.r18CraneBirds&&r18EquippedRanged()?2:0);if(c.r18CraneBirds&&r18EquippedRanged())add('Your ranged weapon reaches the circling birds.','bright');
   const collarChance=player.accessory==="Niko's Collar"?(GEAR["Niko's Collar"]?.critBonus||0):0;
   const precision=!c.r18Bare&&EquipmentMods.weapon()==='precision';
   const criticalChance=c.r18Bare?0:collarChance+(precision?.03:0);
   const critical=criticalChance>0 && Math.random()<criticalChance;
-  const bleedChance=!c.r18Bare&&player.weapon==="Iron Reaper"?(GEAR["Iron Reaper"]?.bleedChance||0):0;
+  const bleedChance=c.r18Bare?0:(GEAR[player.weapon]?.bleedChance||0);
   const bleedProc=bleedChance>0 && Math.random()<bleedChance;
   const dealt=Math.max(1,Math.round(Math.floor(baseAttackDamage*(critical?1.5:1))+(bleedProc?3:0)-EquipmentMods.defense(c)-(c.r18GraveCounter==='ranged'?2:0)))+EquipmentMods.attack(c,activeTarget||c);
   if(critical)add(collarChance?"NIKO'S COLLAR FLARES — CRITICAL HIT!":"CRITICAL HIT!",collarChance?"legendary":"reward");

@@ -58,6 +58,10 @@ The same `relayInspected` subsystem flags drive the clue state, the Johnny dialo
 
 The blueprint/modification reward paths were inspected for preserving their existing unlock targets: Station Nine, Powder Monkey, Road Eater, Bus Driver, Chair Man, Factory Whistle, Murphy, and Daniel. Wanderer rescue/recruitment and the Motel Mail Room unlock were also checked as downstream outcomes; the Mail Room continues to unlock from the completed courier service state. These are not separate journal quest records in the current source.
 
+## Related economy follow-up
+
+The old R10 fixture’s 31-Bolt Grinder’s Cutter expectation did not match the current Factory boss resale policy. Factory boss weapons are valued at 8% of their dynamic `Economy.value`; Grinder’s Cutter has a current value of 1,275 Bolts and therefore sells for 102. The resale compatibility list now derives its current reward names from the Factory loot table, so all existing boss drops use the same policy. Equipped items remain protected. A targeted regression covers all 15 current/alternate Factory reward names.
+
 ## Verification runs
 
 Passed:
@@ -67,10 +71,11 @@ Passed:
 - `node route127/devtest/tests/wo39_solace.cjs`
 - `node route127/devtest/tests/wo40_seaport.cjs`
 - `node route127/devtest/tests/freezer-lisa-visits.cjs`
+- `node route127/devtest/tests/factory_boss_weapon_resale.cjs`
 - `git diff --check`
 - JavaScript syntax checks on changed scripts
 
-One existing test failure was observed in `r11_integrity.cjs`: its price assertion reports Grinder’s Cutter sale price `0` instead of expected `31`. This does not exercise quest code and is outside the repair scope; it is preserved for owner follow-up rather than silently changing economy behavior.
+The Grinder’s Cutter fixture expectation now follows the current 8% reward policy, and the focused Factory resale regression passes. The broader legacy `r11_integrity.cjs` still has a stale R10 expectation for Balanced Hunting Knife (current 78, fixture 31); that remaining failure is unrelated to these repairs.
 
 Save/reload compatibility was inspected through persisted player flags and legacy migration/recovery tests. The focused new Relay test directly checks independent discovery, locked/unlocked Johnny handoff, acquired/installed display, and duplicate reward prevention. There was no full manual playthrough of all side quests.
 

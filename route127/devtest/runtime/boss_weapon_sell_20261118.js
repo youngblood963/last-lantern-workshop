@@ -8,6 +8,7 @@
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
  const sale=v48SellPrice;
  const factoryRewards=new Set([
+  ...FACTORY_BOSS_LOOT.flat().map(item=>item.name),
   'Modified Chemical Sprayer',
   'Modified Rotary Cutter',
   'Reinforced Salvage Maul',

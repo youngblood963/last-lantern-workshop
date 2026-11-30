@@ -470,7 +470,11 @@
   if(region!=='seaport')return basePrice.apply(this,arguments);
   const g=GEAR[name];if(!g||!g.id)return 0;
   const rating=Math.max(1,portStaffRating('armory'));
-  const base=(50+3*g.level)*(g.rarity==='rare'?2:1);
+  const value=Economy.value(name);
+  if(value<=0)return 0;
+  // Keep ordinary upgrades within reach while preserving a larger premium
+  // for rarer stock. Both tiers sit above the standard 8% resale rate.
+  const base=value*(['rare','epic'].includes(g.rarity)?.50:.35);
   return Math.max(1,Math.round(base*(1-(rating-1)*.02)));
  };
  const previousChoices=portStaffChoices;

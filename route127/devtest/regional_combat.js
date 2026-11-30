@@ -335,7 +335,25 @@
   startCombat({name:title.toUpperCase(),level,hp:each*count,min:count>=4?1:2,max:count>=4?2:5,
    xp:neutral?0:Math.max(8,Math.round(level*5+fraction*25+count*2)),bolts:neutral?0:purse,
    enemies,wo2NoEquipment:type!=='human',regionalCombatLoot:neutral?null:{type,material,count,fraction,invertebrate:['Industrial Spiders','Giant Mosquitoes'].includes(title)},
-   end:neutral?'The defender drops their weapon. There is no reward for this attack.':'The threat has passed.'},'encounter');return true;
+   end:neutral?'The defender drops their weapon. There is no reward for this attack.':'The threat has passed.'},'encounter');
+  const fight=combatState;
+  if(!fight||!fight.regionalCombatLoot)return true;
+
+  // Phase 4 can cap or raise enemy level independently of player level.
+  fight.xp=Math.max(8,Math.round(fight.level*5+fraction*25+count*2));
+  if(type==='human'){
+   // Value the scaled group as one encounter. Dividing its purse preserves
+   // the existing rule that only defeated members contribute to the payout.
+   const scaled={...fight,wo33:null,r18LevelPressure:false};
+   const purse=Economy.purse(scaled,scaled);
+   if(fight.enemies?.length){
+    const share=Math.floor(purse/fight.enemies.length);
+    const extra=purse%fight.enemies.length;
+    fight.enemies.forEach((enemy,index)=>{enemy.bolts=share+(index<extra?1:0);});
+   }
+   fight.bolts=purse;
+  }
+  return true;
  };
  r.regionalCombatAward=function(loot){
   if(!loot)return;

@@ -290,6 +290,9 @@
     clip-path:inset(0 14% 0 14%);
   }
   .gfx-art:is(.r127-final-encounter,.r127-north-art)>.r127-final-sprites .r127-final-hp{font:700 clamp(10px,1.2vw,14px)/1 sans-serif;color:#fff5ef;background:#36140ff0;border:1px solid #d84b39;border-radius:3px;padding:3px 5px;margin-bottom:3px;white-space:nowrap;min-width:45px;text-align:center}
+  /* The crouching lion only occupies the bottom of its tall sprite box on
+     narrow screens. Keep its compact counter beside the rendered animal. */
+  .gfx-art.r127-north-art .r127-final-unit:has(>img[src*="/mountain_lion.png"])>.r127-final-hp{order:1}
   .gfx-art.r127-final-encounter>.gfx-art-caption{position:relative;z-index:10}
   .gfx-art:is(.r127-final-encounter,.r127-north-art)[data-r127-final-period="night"]>.r127-final-sprites img{filter:brightness(.66) saturate(.72) drop-shadow(3px 6px 5px #000a)}
   .gfx-art:is(.r127-final-encounter,.r127-north-art)[data-r127-final-period="dusk"]>.r127-final-sprites img{filter:brightness(.82) saturate(.85) drop-shadow(3px 6px 5px #000a)}

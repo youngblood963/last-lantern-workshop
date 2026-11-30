@@ -43,7 +43,7 @@ renderCurrentChoices=function(...args){if(here()&&stage==='lanternNode')return l
 const oldRecruitUnlocked=portRecruitUnlocked;
 portRecruitUnlocked=function(){return here()&&stage==='motelSale'||oldRecruitUnlocked();};
 const oldRating=portStaffRating;
-portStaffRating=function(role){if(here()&&stage==='motelSale'&&role==='general store')return 1;return oldRating(role);};
+portStaffRating=function(role,settlement=portStaffSettlement()){if(settlement==='motel'&&here()&&stage==='motelSale'&&role==='general store')return 1;return oldRating(role,settlement);};
 function sell(){player.flags.motelSaleOrigin=stage;player.flags.portStaffUI={role:'general store',page:'sell'};stage='motelSale';portStaffRender();}
 function hireDest(){choices('RECRUIT FOR WHICH SETTLEMENT?',['RECRUIT FOR MOTEL',...(player.flags.seaport55?.freed?['RECRUIT FOR SEAPORT']:[]),'BACK']);}
 const oldWandererMenu=v53WandererMenu;

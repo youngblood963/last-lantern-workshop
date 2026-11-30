@@ -18,7 +18,7 @@ function portStaffRoleDefinitions(){return portStaffSettlement()==='motel'?{...P
 function portStaffReturn(){if(portStaffSettlement()==='motel')return Route127Motel.vendors();stage='seaport';return port55Menu();}
 function portStaffReturnLabel(){return portStaffSettlement()==='motel'?'RETURN TO MOTEL VENDORS':'RETURN TO HARBOR';}
 function portRecruitUnlocked(){if(portStaffSettlement()==='motel')return !!player.flags.motelVisited;const unlocked=player.flags.seaport55?.freed===true;if(unlocked){r18EnsureEli();r18EnsureOtherRescues();}return unlocked;}
-function portStaffState(){const key=portStaffSettlement()==='motel'?'motelStaff':'seaportStaff';return player.flags[key]||(player.flags[key]={hired:[],assignments:{}});}
+function portStaffState(settlement=portStaffSettlement()){const key=settlement==='motel'?'motelStaff':'seaportStaff';return player.flags[key]||(player.flags[key]={hired:[],assignments:{}});}
 function portHiredSettlement(name){return player.flags.motelStaff?.hired?.includes(name)?'motel':player.flags.seaportStaff?.hired?.includes(name)?'seaport':null;}
 function portIsHired(name){return [player.flags.seaportStaff,player.flags.motelStaff].some(s=>s?.hired?.includes(name));}
 function portRecruitEligible(w){return !!w&&wandererAlive(w)&&!portIsHired(w.name);}
@@ -32,7 +32,11 @@ function portAptitudes(w){
 }
 function portHireCost(w){if(w?.name==='Enid'&&player.flags.r18EnidLanternPromised)return 0;return 60+v50Profile(w).level*10;}
 function portStaffAssignment(name){return Object.keys(portStaffState().assignments).find(k=>portStaffState().assignments[k]===name);}
-function portStaffRating(role){const name=portStaffState().assignments[role],w=wandererByName(name);return w&&portIsHired(name)?portAptitudes(w)[portStaffRoleDefinitions()[role].skill]:0;}
+function portStaffRating(role,settlement=portStaffSettlement()){
+ const state=portStaffState(settlement),name=state.assignments[role],w=wandererByName(name);
+ const skill=PORT_STAFF_ROLES[role]?.skill;
+ return skill&&w&&state.hired.includes(name)&&wandererAlive(w)?portAptitudes(w)[skill]:0;
+}
 function portStaffSave(){updateHud();v49Autosave();}
 function portRecruitIntro(){if(!portRecruitUnlocked()||player.flags.seaportRecruitIntro)return;player.flags.seaportRecruitIntro=true;add('Kaiden > Freedom bought us a chance, but four buildings stand empty. Ask the wanderers on the road if they will help. INSPECT reveals their strengths; RECRUIT offers a one-time hiring payment. Bring them here and choose a job.','bright');}
 function portStaffChoices(title,options){add(title,'place');v53Choices(options);}
@@ -52,7 +56,7 @@ function portStaffRender(){
  }
  if(ui.page==='unassign'){portStaffChoices(`REMOVE ${assigned} FROM ${def.name.toUpperCase()}?`,['CONFIRM UNASSIGNMENT','CANCEL UNASSIGNMENT']);return;}
  if(ui.page==='replace'){portStaffChoices(`REPLACE ${assigned||'VACANCY'} WITH ${ui.candidate}?`,['CONFIRM ASSIGNMENT','CANCEL ASSIGNMENT']);return;}
- if(!rating){portStaffChoices('STAFFING',[...(role==='workshop'&&portStaffSettlement()!=='motel'?['TOMORROW PROJECT TERMINAL']:[]),'ASSIGN STAFF',portStaffReturnLabel()]);return;}
+ if(!rating){portStaffChoices('STAFFING',[...(assigned?['UNASSIGN STAFF']:[]),...(role==='workshop'&&portStaffSettlement()!=='motel'?['TOMORROW PROJECT TERMINAL']:[]),'ASSIGN STAFF',portStaffReturnLabel()]);return;}
  if(ui.page==='saleConfirm'){portStaffChoices(`SELL 1 ${ui.item} — ${ui.price} BOLTS?`,['CONFIRM STORE SALE','CANCEL STORE SALE']);return;}
  if(ui.page==='sell'){const items=player.pack.filter(i=>v48SellPrice(i)>0);portStaffChoices('SELL ONE ITEM — EQUIPPED, QUEST AND LEGENDARY ITEMS PROTECTED',[...items.map(i=>'SELL '+r18ItemLabel(i).toUpperCase()+' — '+portStoreSellPrice(i)+' BOLTS'),'BACK']);return;}
  if(ui.page==='equipment'){
@@ -94,7 +98,7 @@ function portStorePrice(n){const base=VENDOR_BASE[n]||Math.max(1,(V48_LOOT_PRICE
 function portStoreSellPrice(item){const price=v48SellPrice(item);if(item.type==='valuable'&&typeof OLD_WORLD_TREASURES!=='undefined'&&Object.hasOwn(OLD_WORLD_TREASURES,item.name))return price;return Math.floor(price*(1+(portStaffRating('general store')-1)*.02));}
 function portClinicBandagePrice(){return 18-(portStaffRating('clinic')-1)*2;}
 function portBankFee(){return 0;}
-function portCraftSeconds(recipe){return Math.ceil(recipe.seconds*(1-(portStaffRating('workshop')-1)*.02));}
+function portCraftSeconds(recipe){return Math.ceil(recipe.seconds*(1-(Math.max(1,portStaffRating('workshop'))-1)*.02));}
 function portStaffServiceCommand(cmd){
  const ui=player.flags.portStaffUI,role=ui?.role,def=portStaffRoleDefinitions()[role];
  if(!def||!portRecruitUnlocked()){portStaffReturn();return true;}
@@ -102,7 +106,7 @@ function portStaffServiceCommand(cmd){
  if(['next staff','previous staff'].includes(cmd)&&ui.page==='assign'){ui.staffPage=(ui.staffPage||0)+(cmd==='next staff'?1:-1);portStaffRender();return true;}
  if(cmd==='bank bolts'&&role==='bank'){ui.page='bankMenu';portStaffRender();return true;}
  if(['back','b','cancel'].includes(cmd)){ui.page='main';delete ui.candidate;portStaffRender();return true;}
- if(cmd==='unassign staff'&&portStaffRating(role)){ui.page='unassign';portStaffRender();return true;}
+ if(cmd==='unassign staff'&&portStaffState().assignments[role]){ui.page='unassign';portStaffRender();return true;}
  if(cmd==='cancel unassignment'){ui.page='main';portStaffRender();return true;}
  if(cmd==='confirm unassignment'&&ui.page==='unassign'){delete portStaffState().assignments[role];ui.page='main';portStaffSave();portStaffRender();return true;}
  if(cmd==='assign staff'){ui.page='assign';portStaffRender();return true;}

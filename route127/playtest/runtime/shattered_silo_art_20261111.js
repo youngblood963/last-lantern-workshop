@@ -44,7 +44,7 @@
  .gfx-art.r127-silo-scene[data-silo-period="night"]>.gfx-image{filter:brightness(.64) saturate(.7) hue-rotate(165deg)}
  .gfx-art.r127-silo-scene[data-silo-period="dawn"]>.gfx-image{filter:brightness(.91) sepia(.13)}
  .gfx-art.r127-silo-scene[data-silo-period="dusk"]>.gfx-image{filter:brightness(.84) sepia(.15)}
- .r127-silo-boars{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+ .r127-silo-boars{position:absolute;inset:var(--silo-top,0) var(--silo-side,0) var(--silo-bottom,0);z-index:5;pointer-events:none;overflow:visible}
  .gfx-frame .r127-silo-boar{position:absolute;display:block;transform:translate(-50%,-50%);padding:0!important;margin:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;background-image:none!important;min-height:0!important;color:#fff;pointer-events:none}
  .r127-silo-boar img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;max-height:none!important;filter:drop-shadow(2px 7px 5px #000c)}
  .gfx-frame .r127-silo-boar.is-combat{cursor:pointer;pointer-events:auto}
@@ -53,7 +53,7 @@
  .r127-silo-boar[data-index="1"]{left:19%;top:70%;width:31%;height:49%;z-index:2}
  .r127-silo-boar[data-index="2"]{left:81%;top:76%;width:23%;height:38%;z-index:4}
  .gfx-frame.r127-silo-fight .gfx-combat,.gfx-frame.r127-silo-fight .gfx-main>.gfx-combat{display:none!important}
- .r127-silo-hp{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:90%;max-width:170px;z-index:6;padding:3px 4px;box-sizing:border-box;background:#210a0af0;border:1px solid #b35c51;border-radius:4px;text-align:center;font:700 clamp(9px,1.05vw,12px) system-ui,sans-serif;white-space:nowrap;color:#fff}
+ .r127-silo-hp{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:90%;max-width:170px;z-index:6;padding:3px 4px;box-sizing:border-box;background:#210a0af0;border:1px solid #b35c51;border-radius:4px;text-align:center;font:700 clamp(9px,1.05vw,12px) system-ui,sans-serif;white-space:nowrap;color:#fff}
  .r127-silo-hp-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .r127-silo-hp-track{display:block;height:8px;margin:3px 0;background:#390b0b;border:1px solid #ae504c;border-radius:2px;overflow:hidden}
  .r127-silo-hp-fill{display:block;background:#d42d32;height:100%;width:100%;transition:width .15s}
@@ -65,12 +65,29 @@
  }
  `;
  document.head.append(css);
- let lastCombat=null;
+ let lastCombat=null, observedFigure;
+ function alignBoars(){
+  const {figure,img}=GraphicalUI.element||{};
+  const group=figure?.querySelector('.r127-silo-boars');
+  if(!group||!img?.naturalWidth||img.hidden)return;
+  const {clientWidth:width,clientHeight:height}=figure;
+  const scale=Math.min(width/img.naturalWidth,height/img.naturalHeight);
+  group.style.setProperty('--silo-side',Math.max(0,(width-img.naturalWidth*scale)/2)+'px');
+  const letterbox=Math.max(0,height-img.naturalHeight*scale);
+  const bottomAligned=getComputedStyle(img).objectPosition.endsWith('100%');
+  group.style.setProperty('--silo-top',letterbox*(bottomAligned?1:.5)+'px');
+  group.style.setProperty('--silo-bottom',(bottomAligned?0:letterbox/2)+'px');
+ }
+ const resize=typeof ResizeObserver==='function'?new ResizeObserver(alignBoars):null;
  const previousSync=GraphicalUI.sync;
  GraphicalUI.sync=function(...args){
   const result=previousSync.apply(this,args);
   try{
    const e=this.element;if(!e?.figure)return result;
+   if(observedFigure!==e.figure){
+    resize?.disconnect();resize?.observe(e.figure);observedFigure=e.figure;
+    e.img?.addEventListener('load',alignBoars);
+   }
    const stateNow=state();
    const active=stateNow.visible&&!e.frame.hidden&&this.preference()==='graphics'&&!e.figure.hidden;
    const combatActive=active&&stateNow.fighting;
@@ -135,6 +152,7 @@
     track.setAttribute('aria-valuemax',String(max));
     meter.querySelector('.r127-silo-hp-fill').style.width=Math.min(100,hp/max*100)+'%';
    }
+   alignBoars();
   }catch(error){console.warn('Shattered Silo visual presentation:',error);}
   return result;
  };

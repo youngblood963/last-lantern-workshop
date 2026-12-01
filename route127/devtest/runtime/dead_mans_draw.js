@@ -48,7 +48,7 @@ const DeadMansDraw=(()=>{
   GraphicalUI.schedule();
   return true;
  }
- function draw(game,index){
+ function settleRound(game,index){
   if(game.phase!=='pick'||!game.cards[index])return false;
   const remaining=game.cards.map((_,i)=>i).filter(i=>i!==index);
   game.pick=index;
@@ -59,6 +59,10 @@ const DeadMansDraw=(()=>{
   if(delta<0)game.gambler++;
   game.phase=game.player===2?'won':game.gambler===2?'debt':'round';
   game.revealUntil=Date.now()+revealMs;
+  return true;
+ }
+ function draw(game,index){
+  if(!settleRound(game,index))return false;
   if(game.phase==='won'){
    // The phase and the credited purse are written in the same checkpoint.
    gainBolts(game.purse);
@@ -110,10 +114,10 @@ const DeadMansDraw=(()=>{
 
  let panel,signature='',timer;
  const node=(tag,className,text)=>GraphicalUI.node(tag,className,text);
- function button(label,command,className=''){
+ function button(label,command,className='',dispatch=handleCommand){
   const control=node('button',className,label);
   control.type='button';
-  control.addEventListener('click',()=>handleCommand(command.toLowerCase()));
+  control.addEventListener('click',()=>dispatch(command.toLowerCase()));
   return control;
  }
  function render(){
@@ -138,6 +142,11 @@ const DeadMansDraw=(()=>{
    panel.addEventListener('cancel',event=>event.preventDefault());
    document.body.appendChild(panel);
   }
+  paint(panel,scene,game,waiting,handleCommand);
+  if(!panel.open)panel.showModal();
+  if(waiting)timer=setTimeout(render,Math.max(0,game.revealUntil-Date.now())+1);
+ }
+ function paint(target,scene,game,waiting,dispatch){
   const title=node('h2','','Dead Man’s Draw');
   title.id='dead-mans-draw-title';
   const header=node('header');
@@ -156,7 +165,7 @@ const DeadMansDraw=(()=>{
    const selected=index===game.pick||index===game.other;
    const owner=index===game.pick?'You':'Gambler';
    const face=selected&&!waiting;
-   const control=button(face?cardName(card):'◆','DRAW CARD '+(index+1),'r127-draw-card');
+   const control=button(face?cardName(card):'◆','DRAW CARD '+(index+1),'r127-draw-card',dispatch);
    control.disabled=game.phase!=='pick';
    control.setAttribute('aria-label',face?owner+' drew '+card.rank+' '+suits[card.suit]:'Draw card '+(index+1));
    if(face)control.dataset.suit=card.suit;
@@ -174,12 +183,40 @@ const DeadMansDraw=(()=>{
    const label=command==='DIG THE GRAVE'?'Dig the grave · 3 turns':
     command==='LEAVE WITH WINNINGS'?'Leave with winnings':
     command==='REFUSE TO DIG'?'Refuse to dig':'Next round';
-   actions.append(button(label,command));
+   actions.append(button(label,command,'',dispatch));
   }
   if(game.notice)actions.append(node('p','r127-draw-notice',game.notice));
-  panel.replaceChildren(header,score,table,result,actions);
-  if(!panel.open)panel.showModal();
-  if(waiting)timer=setTimeout(render,Math.max(0,game.revealUntil-Date.now())+1);
+  target.replaceChildren(header,score,table,result,actions);
+ }
+ function practice(host){
+  const surface=node('section','r127-dead-mans-draw');
+  host.append(surface);
+  const scene={deadMansDraw:{phase:'offer',purse:250+10*Math.floor(Math.random()*26),player:0,gambler:0,round:0}};
+  const game=scene.deadMansDraw;
+  let reveal;
+  deal(game);
+  function update(){
+   const waiting=Date.now()<(game.revealUntil||0);
+   paint(surface,scene,game,waiting,dispatch);
+   if(waiting)reveal=setTimeout(update,Math.max(0,game.revealUntil-Date.now())+1);
+  }
+  function dispatch(raw){
+   const cmd=raw.toUpperCase();
+   if(!choices(scene).includes(cmd)||Date.now()<(game.revealUntil||0))return;
+   const match=/^DRAW CARD ([1-5])$/.exec(cmd);
+   if(match)settleRound(game,Number(match[1])-1);
+   else if(cmd==='NEXT ROUND')deal(game);
+   else{
+    const outcome=cmd==='DIG THE GRAVE'?'Practice complete. Digging would cost three travel turns.':
+     cmd==='REFUSE TO DIG'?'Practice complete. Refusing would start elite combat.':
+     'Practice complete. A real victory awards the advertised purse.';
+    surface.replaceChildren(node('p','r127-draw-result',outcome));
+    return;
+   }
+   update();
+  }
+  update();
+  return ()=>clearTimeout(reveal);
  }
  const sync=GraphicalUI.sync;
  GraphicalUI.sync=function(...args){
@@ -187,5 +224,5 @@ const DeadMansDraw=(()=>{
   render();
   return result;
  };
- return {pitch,choices,act};
+ return {pitch,choices,act,practice};
 })();

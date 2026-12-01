@@ -5,6 +5,7 @@ if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 
 const scrapArt='../devtest/assets/minigames/scrap-duel/';
 const games=[
+ {title:'Dead Man’s Draw',status:'Playable',mount:(body,started)=>started?DeadMansDraw.practice(body):body.append(element('p','Practice the wager without spending turns or earning Bolts.'))},
  {title:'Cemetery of Tires',status:'Existing',mount:mountMaze},
  {title:'The Sunken Chapel',status:'Playable',mount:body=>SunkenChapel.practice(body,handler=>{playKey=handler;})},
  {title:'Scrap Duel',status:'Playable',mount:mountScrapDuel},

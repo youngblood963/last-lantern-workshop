@@ -2689,7 +2689,8 @@ function npcTalk(name){
   }
   if(n==="johnny"){
     add("JOHNNY", "place"); v48NpcIntro("johnny","Johnny folds his arms, wearing the expression of a man who could turn this conversation into a sale.");
-    add(`${player.flags.johnnyQuest==="recovered"?"DELIVER JOHNNY'S LEDGER   ":""}${player.flags.r18ClaraMet&&player.flags.r18DanielQuest!=="done"?"ASK ABOUT DANIEL   ":""}ASK ABOUT LOST LEDGER   ASK ABOUT DEALS   ASK ABOUT SUPPLIES   ASK ABOUT ROAD${relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?"   ASK ABOUT RELAY PARTS":""}   SMALL TALK   (B) BACK`, "system"); return;
+    const johnnyChoices=[...(player.flags.johnnyQuest==="recovered"&&hasItem("Johnny's Ledger")?["DELIVER JOHNNY'S LEDGER"]:[]),...(player.flags.r18ClaraMet&&player.flags.r18DanielQuest!=="done"?["ASK ABOUT DANIEL"]:[]),"ASK ABOUT LOST LEDGER","ASK ABOUT DEALS","ASK ABOUT SUPPLIES","ASK ABOUT ROAD",...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),"SMALL TALK","(B) BACK"];
+    if(typeof r5DirectChoices==="function")r5DirectChoices(johnnyChoices);else add(johnnyChoices.join("   "),"system"); return;
   }
   if(n==="murphy"){
     add("MURPHY", "place"); v48NpcIntro("murphy","Murphy wipes his hands on a rag and looks up from the bench.");

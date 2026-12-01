@@ -45,28 +45,29 @@
    return null;
   },
   tier(s,source){
+   if(source==='encounter'&&s.wo7Id==='W8'&&s.name==='GRAVESIDE GAMBLER')return 'elite';
    if(s.r18WardenId||s.r18BigMan||s.r18RoadEater||s.r18HarvestMachine||source==='seaportLiberation'||s.name==='THE FOREMAN')return 'boss';
    if((source==='factoryFight'&&['SALVAGE KING','GRINDER','THE CHEMIST'].includes(s.name))||['jenBoss','terribleBilly','r18AshFight','r18RedFight'].includes(source))return 'miniboss';
    return 'ordinary';
   },
   normalize(s,source='encounter',fixedLevel){
    if(this.exception(s,source)||s.wo33)return s;
-   const authored=this.level(s.level),tier=this.tier(s,source),regionalOrdinary=source==='encounter'&&tier==='ordinary',region=regionalOrdinary?this.overlandRegion():this.region(source);
+   const authored=this.level(s.level),tier=this.tier(s,source),regionalOrdinary=source==='encounter'&&(tier==='ordinary'||tier==='elite'),region=regionalOrdinary?this.overlandRegion():this.region(source);
    // Scripted Wardens retain their authored special-threat level.
-   let level=fixedLevel??(s.r18TunnelRat?this.level(player.level):s.r18WardenId?authored:tier==='ordinary'?this.sample(player.level,region):this.level(Math.max(authored,this.level(player.level)+1)));
+   let level=fixedLevel??(s.r18TunnelRat?this.level(player.level):s.r18WardenId?authored:(tier==='ordinary'||tier==='elite')?this.sample(player.level,region):this.level(Math.max(authored,this.level(player.level)+1)));
    if(fixedLevel==null&&regionalOrdinary){const range=this.regionalLevels[region];level=clamp(level,...range);}
    const units=s.enemies?.length?s.enemies:[s],total=units.reduce((n,e)=>n+Math.max(1,Number(e.hp)||1),0);
    const identity=clamp(total/(baseHpForLevel(authored)*.30),.75,1.4);
    const regionHp={NORTH:.9,WEST:.94,CENTRAL:1,INDUSTRIAL:1.04,LOWLANDS:1.07,EAST:1.07,SEAPORT:1.10}[region]||1;
    const warden=s.r18WardenId?clamp(.35+.6*(level-12)/38,.35,.95):1;
    const wardenAttack=s.r18WardenId?clamp(.30+.70*(level-12)/38,.30,1):1;
-   const turns=tier==='boss'?12:tier==='miniboss'?9:this.hpTurns;
+   const turns=tier==='boss'?12:tier==='miniboss'?9:tier==='elite'?(9+this.hpTurns)/2:this.hpTurns;
    // Canonical uncommon weapon, independent of the player's current equipment.
    const hit=9+Math.floor((level-1)*.8),armor=Number(s.armorDef)||0;
    const budget=Math.max(units.length,Math.round(Math.max(2,hit-armor)*turns*(tier==='ordinary'?identity:clamp(identity,.85,1.1))*regionHp*warden));
    const factor=baseHpForLevel(level)/(100+10*(level-1)),referenceArmor=3+Math.floor((level-1)*.35);
    const attacks=units.length===1||s.r18RoadEater||s.r18HarvestMachine?1:units.filter(e=>!e.r18WallGun).length;
-   const rate=this.attackRate*(.80+.20*Math.min(1,(level-1)/7))*(tier==='boss'?1.15:tier==='miniboss'?1.10:1)*wardenAttack/Math.pow(Math.max(1,attacks),.65);
+   const rate=this.attackRate*(.80+.20*Math.min(1,(level-1)/7))*(tier==='boss'?1.15:tier==='miniboss'?1.10:tier==='elite'?1.05:1)*wardenAttack/Math.pow(Math.max(1,attacks),.65);
    const adjust=(e)=>{
     const lo=Number(e.r18Min??s.min)||1,hi=Math.max(lo,Number(e.r18Max??s.max)||lo);
     const strength=clamp((lo+hi)/14,.65,1.35),mean=referenceArmor+baseHpForLevel(level)*rate*strength/factor;

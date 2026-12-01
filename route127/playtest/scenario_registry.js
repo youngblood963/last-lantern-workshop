@@ -916,17 +916,15 @@ if(r18Oil){r18Oil.text='Supervisor Harlan and worker Sarah argue beside an oil t
  };}
 function r18ChapelScene(){const g=typeof lanternState==='function'?lanternState():null,scene=typeof RoadLifecycle!=='undefined'?RoadLifecycle.sceneKey('east:27'):g?.sceneId||`${day}:${dailyRoadTurns}:${roadGoal}:${roadTurn}`;if(typeof RoadLifecycle!=='undefined'&&player.flags.r18ChapelScene)player.flags.r18ChapelScene.scene=scene;if(player.flags.r18ChapelScene?.scene!==scene)player.flags.r18ChapelScene={scene,underwater:false,air:0};return player.flags.r18ChapelScene;}
 function r18ChapelSpendAir(q){q.air=Math.max(0,q.air-1);if(q.air===0){q.underwater=false;add('OUT OF AIR — you return to the surface before you drown.','danger');}else add('AIR REMAINING: '+q.air,'system');}
-function r18ChapelReward(){if(player.flags.r18ChapelBoxClaimed){add('The collection box has already been opened.','system');return true;}const level=Math.max(1,Math.min(50,Number(player.level)||1)),pool=EQUIPMENT_CATALOG.filter(x=>['weapon','armor'].includes(x.type)&&x.rarity==='uncommon'&&level>=x.minLevel&&level<=x.maxLevel&&!GEAR[x.name]?.questOnly);if(!pool.length){add('The collection box cannot be opened yet.','system');return false;}const def=pool[Math.floor(Math.random()*pool.length)],name=catalogInstanceName(def,level);if(!GEAR[name])return false;r18RetainRoadReward(name,def.type);player.flags.r18ChapelBoxClaimed=true;gainXp(Math.max(10,level*3));add('The collection box contains Uncommon equipment.','reward');return true;}
+function r18ChapelReward(progress=player.flags){if(progress.r18ChapelBoxClaimed){add('The collection box has already been opened.','system');return true;}const level=Math.max(1,Math.min(50,Number(player.level)||1)),pool=EQUIPMENT_CATALOG.filter(x=>['weapon','armor'].includes(x.type)&&x.rarity==='uncommon'&&level>=x.minLevel&&level<=x.maxLevel&&!GEAR[x.name]?.questOnly);if(!pool.length){add('The collection box cannot be opened yet.','system');return false;}const def=pool[Math.floor(Math.random()*pool.length)],name=catalogInstanceName(def,level);if(!GEAR[name])return false;r18RetainRoadReward(name,def.type);progress.r18ChapelBoxClaimed=true;gainXp(Math.max(10,level*3));add('The collection box contains Uncommon equipment.','reward');return true;}
 const r18Chapel=eastEncounters.find(e=>e.title==='THE SUNKEN CHAPEL');
-if(r18Chapel){r18Chapel.text='A flooded chapel rises from the reservoir. A broken pump and submerged collection box sit beneath the bell tower.';r18Chapel.exclusive=false;r18Chapel.prompt=function(){const q=r18ChapelScene();return q.underwater?`EXAMINE THE BELL   OPEN COLLECTION BOX   WAIT UNDERWATER AIR ${q.air}   SURFACE AND LEAVE`:'REPAIR THE PUMP   DIVE WITH ROPE   DIVE WITHOUT ROPE   LEAVE CHAPEL';};r18Chapel.resolve=function(cmd){const q=r18ChapelScene(),f=player.flags;
- if(cmd.includes('repair')){if(f.r18ChapelPumpRepaired){add('The pump you repaired still works.','system');return true;}if(!hasItem('Wire')||!hasItem('Scrap Metal')){add('The pump needs one Wire and one Scrap Metal.','system');return false;}removeItem('Wire');removeItem('Scrap Metal');f.r18ChapelPumpRepaired=true;add('The pump drains some of the water from the chapel.','bright');return true;}
- if(cmd.includes('dive')){if(cmd.includes('with rope')&&!hasItem('Rope')){add('You need Rope for a secured descent.','system');return false;}q.underwater=true;q.air=f.r18ChapelPumpRepaired?4:3;add('You descend into the chapel. AIR REMAINING: '+q.air,'system');return true;}
- if(cmd.includes('surface')||cmd.includes('leave')){q.underwater=false;add('You return to the road safely.','system');return true;}
- if(!q.underwater)return false;
- if(cmd.includes('examine')){add('The silent bell hangs above the submerged collection box.','bright');r18ChapelSpendAir(q);return true;}
- if(cmd.includes('wait')){add('Your breath is running low.','danger');r18ChapelSpendAir(q);return true;}
- if(cmd.includes('open')){if(!r18ChapelReward())return false;r18ChapelSpendAir(q);return true;}return false;
- };}
+if(r18Chapel){
+ r18Chapel.text='A flooded chapel rises from the reservoir. A broken pump and submerged collection box sit beneath the bell tower.';
+ r18Chapel.exclusive=false;
+ r18Chapel.prompt=()=>SunkenChapel.choices().join('   ');
+ r18Chapel.resolve=cmd=>SunkenChapel.resolve(cmd);
+}
+
 function r18ArmoryReward(){
  if(player.flags.r18ArmoryClaimed){add('The bunker cache has already been cleared.','system');return true;}
  const level=Math.max(1,Math.min(50,Number(player.level)||1)),pool=EQUIPMENT_CATALOG.filter(x=>['weapon','armor'].includes(x.type)&&x.rarity==='uncommon'&&level>=x.minLevel&&level<=x.maxLevel&&!GEAR[x.name]?.questOnly);

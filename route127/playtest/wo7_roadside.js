@@ -365,8 +365,14 @@ const WO7={
  award(q,reward={}){if(q.done)return false;q.done=true;q.combat=false;if(reward.xp)gainXp(reward.xp);if(reward.bolts)gainBolts(reward.bolts);for(const [name,type='material',qty=1]of reward.items||[])for(let i=0;i<qty;i++)r18RetainRoadReward(name,type);return true;},
  finish(q,message,reward={}){if(!this.award(q,reward))return true;add(message,'reward');this.save();completeRoadTurn();return true;},
  observe(q,key,message){q.seen[key]=true;add(message,'system');this.save();this.render(q.id);return true;},
- render(id){if(stage==='combat'||stage==='fallen')return;stage='encounter';r5DirectChoices(this.choices(id));},
- choices(id){const d=this.definitions.get(id),q=this.state(id);if(q.done)return ['LEAVE'];if(id==='W8'&&q.wager)return ['CONFIRM WAGER','CANCEL WAGER','LEAVE'];let options=[...d[4+1]];
+ render(id){if(stage==='combat'||stage==='fallen')return;stage='encounter';
+  const options=this.choices(id);
+  if(id==='W8'&&this.state(id).deadMansDraw?.phase==='offer'&&!this.state(id).done){
+   add(DeadMansDraw.pitch(this.state(id)),'bright');
+  }
+  r5DirectChoices(options);
+ },
+ choices(id){const d=this.definitions.get(id),q=this.state(id);if(q.done)return ['LEAVE'];if(id==='W8')return DeadMansDraw.choices(q);let options=[...d[4+1]];
   if(id==='W6'&&q.entered)options=['REASSURE THE SURVIVOR','THREATEN THE SURVIVOR','SEARCH THE ENTRANCE','LEAVE'];
   if(id==='I3'&&q.badge)options.unshift('USE THE FOUND BADGE');
   if(id==='I10'&&q.code)options.unshift('ENTER THE SUPERVISOR CODE');
@@ -380,7 +386,9 @@ const WO7={
   q.combat=true;q.combatReward={xp:this.xp(),...(type==='human'?{bolts:this.bolts(count)}:{}),...reward};
   if(type==='machine'&&!reward.items)q.combatReward.items=[['Scrap Metal'],['Electronics']];
   const enemies=count>1?Array.from({length:count},(_,i)=>({name:name+' '+(i+1),hp:each,bolts:0,r18Min:1,r18Max:count>=4?2:4})):undefined;
-  startCombat({name,level,hp:each*count,min:2,max:5,xp:0,bolts:0,enemies,wo2Reward:'wo7Victory',wo7Key:q.key,wo7Id:q.id,wo2NoEquipment:type!=='human',end:'The roadside confrontation ends.'},'encounter');this.save();return true;
+  const elite=q.id==='W8'&&name==='GRAVESIDE GAMBLER';
+  startCombat({name,level,hp:elite?Math.round(baseHpForLevel(level)*.30):each*count,min:elite?6:2,max:elite?9:5,
+   ...(elite?{armorDef:2+Math.floor((level-1)/6)}:{}),xp:0,bolts:0,enemies,wo2Reward:'wo7Victory',wo7Key:q.key,wo7Id:q.id,wo2NoEquipment:type!=='human',end:'The roadside confrontation ends.'},'encounter');this.save();return true;
  },
  engineAvailable(){return !player.flags.wo7EngineRecovered&&!player.flags.wo3Corvette?.engineDelivered;},
  recoverEngine(){if(!this.engineAvailable())return false;player.flags.wo7EngineRecovered=true;player.flags.wo7EnginePending=true;add('You secure the donor engine for Murphy. Submit Corvette parts at his workshop to accept the recovered engine.','reward');return true;},
@@ -421,13 +429,7 @@ const WO7={
   if(cmd==='CONFRONT THE MERCHANT')return fight('COUNTERFEIT RATION MERCHANT','human',1,{bolts:bolts(3),items:[['Cloth']]});
   if(cmd==='DEMAND COMPENSATION'){if(Math.random()<.35)return fight('COUNTERFEIT RATION MERCHANT');return finish('With travelers watching, the merchant pays compensation and packs up the resealed cartons.',{xp:xp(.7),bolts:bolts(2)});}
   return finish(cmd==='WARN TRAVELERS'?'You show travelers the sawdust and broken seals. They refuse the merchant\'s offer.':'You leave the scam for someone else to discover.',cmd==='WARN TRAVELERS'?{xp:xp(.9)}:{});
- case 'W8':
-  if(cmd==='INVESTIGATE THE GRAVES')return observe('graves','The markers have no names. One card is pinned under a fresh stone. The gambler says nothing about who dug first.');
-  if(cmd==='THREATEN THE GAMBLER')return fight('GRAVESIDE GAMBLER');
-  if(cmd==='ACCEPT THE WAGER'){q.wager=10;return observe('offer','Ten Bolts each. A fair cut of the deck decides the pot. You can confirm or cancel before staking anything.');}
-  if(cmd==='CANCEL WAGER'){delete q.wager;return observe('cancel','No stake was taken. The gambler gathers the cards and waits.');}
-  if(player.bolts<q.wager){add('You cannot wager more Bolts than you possess. Nothing was taken.','system');return false;}
-  {const stake=q.wager;if(!Number.isSafeInteger(stake)||stake<=0)return false;player.bolts-=stake;const win=RoadScenarioRegistry.wo2Roll(0,1)===1;return finish(win?'Your card wins. The gambler pays the pot, then asks whose turn it is to hold the shovel.':'You lose the stake. You scrape loose earth into an empty hole, then leave without learning who it was meant for.',{xp:xp(.4),bolts:win?stake*2:0});}
+ case 'W8':return DeadMansDraw.act(q,cmd);
  case 'W9':
   if(cmd==='QUESTION THE TAXIDERMIST')return observe('ring','"Animals swallow things," he says, covering the ring with a cloth. The specimen\'s glass eyes explain nothing.');
   if(cmd==='ACCUSE HIM OF MURDER')return fight('TRAVELING TAXIDERMIST');
@@ -512,6 +514,7 @@ const WO7={
  },
  install(){if(this.installed||!RoadScenarioRegistry.ready)return;this.installed=true;const wo=this,r=RoadScenarioRegistry;
   for(const [id,title,region,category,text]of WO7_DEFINITIONS){if(r.regionalByTitle.has(title))throw Error('WO7 duplicate title '+title);const e={title,text,exclusive:false,wo7:id,prompt(){return wo.choices(id).join('   ');},resolve(cmd){return wo.act(id,cmd);}};
+   if(id==='W8')e.description=()=>{const scene=wo.state(id);return scene.done||scene.deadMansDraw&&scene.deadMansDraw.phase!=='offer'?text:text+' '+DeadMansDraw.pitch(scene);};
    const regions=id==='I11'?[region,'CAUSEWAY']:[region];
    const index=encounters.push(e)-1,key='early:'+index,metadata={number:null,id:key,workOrderId:id,legacyName:title,name:title,classification:'REGIONAL',regions,encounter:e,authority:'Owner approved WO7'};r.originalIds.set(e,key);r.regionalCatalog.push(metadata);r.regionalById.set(key,metadata);r.regionalByTitle.set(title,metadata);const entry={id:key,canonicalId:key,name:title,classification:'REGIONAL',region:regions.join('+'),regions:[region],encounter:e,references:[]};
    for(const road of ['early','east','coast']){const pool=r.pool(road);let i=pool.indexOf(e);if(i<0)i=pool.push(e)-1;R10_POOLS[road][category].push(i);entry.references.push({road,category,index:i});}r.entries.push(entry);r.byId[key]=entry;

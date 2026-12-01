@@ -1745,7 +1745,7 @@ function handleCombat(cmd){
   const critical=criticalChance>0 && Math.random()<criticalChance;
   const bleedChance=c.r18Bare?0:(GEAR[player.weapon]?.bleedChance||0);
   const bleedProc=bleedChance>0 && Math.random()<bleedChance;
-  const dealt=Math.max(1,Math.round(Math.floor(baseAttackDamage*(critical?1.5:1))+(bleedProc?3:0)-EquipmentMods.defense(c)-(c.r18GraveCounter==='ranged'?2:0)))+EquipmentMods.attack(c,activeTarget||c);
+  const dealt=Math.max(1,Math.round(Math.floor(baseAttackDamage*(critical?1.5:1))+(bleedProc?3:0)-EquipmentMods.defense(c,activeTarget)-(c.r18GraveCounter==='ranged'?2:0)))+EquipmentMods.attack(c,activeTarget||c);
   if(critical)add(collarChance?"NIKO'S COLLAR FLARES — CRITICAL HIT!":"CRITICAL HIT!",collarChance?"legendary":"reward");
   if(bleedProc)add("IRON REAPER BLEED — the hooked edge opens a wound (+3 damage).","rare");
   let actualDamage=dealt;

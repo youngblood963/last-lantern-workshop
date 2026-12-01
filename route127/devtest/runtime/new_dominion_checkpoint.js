@@ -231,17 +231,24 @@ handleCommandCore=async function(raw){
  return handle.apply(this,arguments);
 };
 
-const checkpointTier=WO33Combat.tier, checkpointRegion=WO33Combat.region;
-WO33Combat.tier=function(spec,source){return source===checkpoint?'boss':checkpointTier.call(this,spec,source);};
-WO33Combat.region=function(source){return source===checkpoint?'WEST':checkpointRegion.call(this,source);};
+// A fixed garrison gives players a reason to return with better equipment.
+const checkpointException=WO33Combat.exception;
+WO33Combat.exception=function(spec,source){
+ return source===checkpoint?'Fixed New Dominion garrison':checkpointException.call(this,spec,source);
+};
+const garrison=[
+ {hp:200,armorDef:7,r18Min:15,r18Max:21},
+ {hp:225,armorDef:9,r18Min:17,r18Max:23},
+ {hp:350,armorDef:17,r18Min:18,r18Max:24},
+ {hp:400,armorDef:13,r18Min:24,r18Max:33},
+ {hp:125,armorDef:2,r18Min:12,r18Max:19}
+];
 function startFight(){
- const level=Math.min(30,Math.max(12,player.level+3));
- const enemies=[...personnel.map(p=>p.name),'Latch'].map((name,index)=>{
-  const hp=Math.round(baseHpForLevel(level)*[.24,.24,.30,.34,.18][index]);
-  return {name:name.toUpperCase(),hp,r18Min:index===4?6:9,r18Max:index===4?9:13,bolts:index===4?0:30};
- });
- startCombat({name:'NEW DOMINION CHECKPOINT',level,hp:enemies.reduce((sum,e)=>sum+e.hp,0),
-  min:9,max:13,armorDef:4,enemies,xp:240,bolts:120},checkpoint);
+ const enemies=[...personnel.map(p=>p.name),'Latch'].map((name,index)=>({
+  name:name.toUpperCase(),...garrison[index],bolts:0
+ }));
+ startCombat({name:'NEW DOMINION CHECKPOINT',level:13,hp:enemies.reduce((sum,e)=>sum+e.hp,0),
+  min:15,max:21,enemies,xp:240,bolts:0},checkpoint);
 }
 const victory=finishCombatVictory;
 finishCombatVictory=function(fight){
@@ -251,7 +258,7 @@ finishCombatVictory=function(fight){
  combatState=null;
  if(!cleared()&&eligible()){
   stage=checkpoint;
-  gainXp(fight.xp);gainBolts(fight.bolts);flushResults();
+  gainXp(fight.xp);flushResults();
   add('NADIA HOLT > Stand down. You’ve made your point.','bright');
   grantClearance('combat');
  }

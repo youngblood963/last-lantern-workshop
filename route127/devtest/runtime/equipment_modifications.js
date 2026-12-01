@@ -166,8 +166,8 @@ const EquipmentMods=(()=>{
   return {...spec,level,hp,min:modBoss.min+extra,max:modBoss.max+extra,
    armorDef:modBoss.def+Math.floor((level-1)/7),xp:Math.max(spec.xp||0,Math.round(55+level*13)),enemies,modBoss};
  }
- function defense(c){
-  let value=c.armorDef||0;
+ function defense(c,target){
+  let value=c.source==='dominionCheckpoint'?(target?.armorDef??c.armorDef??0):(c.armorDef||0);
   if(c.r18RoadEater&&!c.enemies?.some(e=>e.name==='HYDRAULICS'&&e.hp>0))value=Math.floor(value/2);
   return value*(c.r18Bare||weapon()!=='piercing'?1:.9);
  }

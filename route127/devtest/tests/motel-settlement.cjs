@@ -2,16 +2,17 @@ const assert=require('node:assert/strict'),create=require(process.env.ROUTE127_R
 (async()=>{
 const game=create(),{run,flush,ctx,walk}=game;ctx.location.origin='https://local.test';await flush();
 const settle=async()=>{await flush();await Promise.resolve();await flush();};
-run("resetPlayer();player.handle='Motel Regression';player.level=20;player.hp=250;player.maxHp=900;player.turns=100;player.bolts=20000;player.packMax=40;player.flags.interfaceUnlocked=true;player.flags.mercyDiscovered=true;player.flags.murphyRideLevel10Astrid=true;lanternMigrate();Object.assign(lanternState(),{nodeId:'abandoned-motel',currentEdgeId:null,pending:false});GraphicalUI.active=()=>true;GraphicalUI.preferred='graphics';busy=false;commandProcessing=false;lanternNodeMenu()");await settle();
+run("resetPlayer();player.handle='Motel Regression';player.level=20;player.hp=250;player.maxHp=900;player.turns=100;player.bolts=20000;player.packMax=40;player.flags.interfaceUnlocked=true;if(globalThis.Route127Dominion){player.flags.chapterOneComplete=true;player.flags.tomorrowProjectChoice='yes';player.flags.chapterTwoTransmission=true;player.flags.newDominion={clearance:'permit'};}player.flags.mercyDiscovered=true;player.flags.murphyRideLevel10Astrid=true;lanternMigrate();Object.assign(lanternState(),{nodeId:'abandoned-motel',currentEdgeId:null,pending:false});GraphicalUI.active=()=>true;GraphicalUI.preferred='graphics';busy=false;commandProcessing=false;lanternNodeMenu()");await settle();
 const offered=()=>JSON.parse(run('JSON.stringify(GraphicalUI.choices().map(c=>c.command))'));
 const act=async c=>{const row=run('GraphicalUI.choices()').find(x=>x.command===c||x.command.startsWith(c+' —'));assert(row,'Missing graphical command '+c+' in '+offered());await run('GraphicalUI.dispatch('+JSON.stringify(row)+')');await settle();};
+const dominion=run('Boolean(globalThis.Route127Dominion)');
 const bounded=()=>assert(offered().length<=8,'Oversized navigation '+offered());
-assert.deepEqual(offered(),['motel vendors','the lounge','talk to jessica mercer','the deep end','behind the motel','bulletin board','leave motel']);
+assert.deepEqual(offered(),['motel vendors','the lounge','talk to jessica mercer','the deep end','behind the motel',...(dominion?['new dominion checkpoint']:[]),'bulletin board','leave motel']);
 for(const phase of ['new','initial']){run('player.flags.r18Courier={phase:'+JSON.stringify(phase)+'};Route127Motel.open()');await settle();assert(!offered().includes('mail room'));}
-run("player.flags.r18Courier={phase:'service'};Route127Motel.open()");await settle();assert.equal(offered().length,8);
+run("player.flags.r18Courier={phase:'service'};Route127Motel.open()");await settle();assert.equal(offered().length,dominion?9:8);
 await act('mail room');assert.equal(run('stage'),'motelMail');bounded();await act('return to town');assert.equal(run('stage'),'motelHome');
 await act('bulletin board');assert(run("document.body.querySelector('.route127-community-board').open"));run("(()=>{const board=document.body.querySelector('.route127-community-board');Route127Community.close();for(const listener of board.events.close||[])listener();})()");await settle();assert.equal(run('stage'),'motelHome');
-await act('behind the motel');assert.deepEqual(offered(),['back']);await act('back');
+await act('behind the motel');if(dominion)assert(offered().includes('talk to professor rehash'));assert(offered().includes('back'));await act('back');
 await act('motel vendors');assert.equal(offered().length,7);
 for(const role of ['general store','armory','workshop','clinic','bank']){await act(role);assert.equal(run('stage'),'port55Service');bounded();assert(offered().includes('assign staff'));await act('return to motel vendors');}
 await act("rani's accessories");assert.deepEqual(offered(),['talk to rani kapoor','small talk','inspect rani kapoor','sell items','back']);

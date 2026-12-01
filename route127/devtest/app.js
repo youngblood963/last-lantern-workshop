@@ -745,7 +745,8 @@ function jenQuestObjective(){return ({active:"Find the missing runner's supply c
 function showQuests(){
   add("──────────────── QUEST LOG ────────────────","system");
   add("MAIN QUEST","bright");
-  if(player.flags.chapterOneComplete){add('MAIN QUEST: COMPLETE','reward');add('Chapter One — The Road to Seaport','bright');add('Status: Completed','reward');add('Further chapters are in development.','system');add('TYPE: READ CHAPTER ONE to revisit the finale.','system');}
+  if(globalThis.Route127Dominion?.eligible()){add('Papers, Please','bright');add(Route127Dominion.objective(),'system');}
+  else if(player.flags.tomorrowProjectChoice){add('DEMO COMPLETE','reward');add('Return to the Seaport computer for a new transmission.','system');}
   else if(typeof portQuestObjective==="function")add("THE ROAD TO SEAPORT — "+portQuestObjective(),"system");
   add("ACTIVE SIDE QUESTS","bright"); let active=0;
   for(const [key,title,description] of [["jenQuest","LAST CALL","Search the south gate road to the Factory for the supply cart; SEARCH SUPPLY CART; DELIVER JEN'S SUPPLY CRATE, then find the raider checkpoint and DELIVER RUNNER'S TOKEN."],["johnnyQuest","A DEAL GONE BAD","Search the road north toward House for the ledger; SEARCH LEDGER; return to Johnny and DELIVER JOHNNY'S LEDGER."],["amiiQuest","THE MISSING DEPOSIT","Search the road north toward House for the satchel; SEARCH SATCHEL; return to Amii and DELIVER BANK SATCHEL."],["waynePatientQuest","THE LAST PATIENT","Search the south gate Factory road for medicine; SEARCH AMBULANCE; return to Wayne and DELIVER CLINIC MEDICINE."]]){if(player.flags[key]&&player.flags[key]!=="done"){active++;add(`SIDE — ${title} [${player.flags[key].toUpperCase()}]`);add(key==="jenQuest"?jenQuestObjective():description,"system");}}

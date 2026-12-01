@@ -19,7 +19,7 @@
  };
  const liberated=()=>player.flags.seaport55?.freed===true;
  const lights=()=>player.flags.r11Quests?.lights;
- const roomUnlocked=()=>liberated()&&['active','ready','done'].includes(lights());
+ const roomUnlocked=()=>completed()||liberated()&&['active','ready','done'].includes(lights());
  const repaired=()=>liberated()&&lights()==='done';
  const completed=()=>['yes','no'].includes(player.flags.tomorrowProjectChoice);
  const questions=[
@@ -48,7 +48,7 @@
  function room(){
   stage=backRoom;
   add('SEAPORT — THE RUSTY ANCHOR BACK ROOM','place');
-  choices(repaired()?['USE COMPUTER','EXAMINE COMPUTER','LEAVE BACK ROOM']:
+  choices((repaired()||completed())?['USE COMPUTER','EXAMINE COMPUTER','LEAVE BACK ROOM']:
    ['EXAMINE COMPUTER','FIX COMPUTER','LEAVE BACK ROOM']);
  }
  function menu(){
@@ -65,7 +65,8 @@
  async function connect(){
   terminalOrigin=backRoom;
   stage=terminal;
-  if(player.flags.tomorrowProjectConnected)return menu();
+  if(completed()&&!player.flags.chapterTwoTransmission)return transmitBlockade();
+  if(player.flags.tomorrowProjectConnected||completed())return menu();
   startup=true;
   busy=true;
   input.disabled=true;
@@ -175,24 +176,35 @@
   historyAvailable=false;
  }
 
+ function transmitBlockade(){
+  stage=completion;
+  player.flags.chapterTwoTransmission=true;
+  v49Autosave();
+  add('DEMO COMPLETE','reward');
+  add('INCOMING TRANSMISSION','place');
+  write([
+   'SYN > Before you go, something else has come to our attention.',
+   'An organized force calling itself the New Dominion has established a checkpoint outside the Abandoned Motel.',
+   'Travelers are being turned away. We don’t know exactly what they’re planning.',
+   'Perhaps you should see for yourself.'
+  ]);
+  add('NEW QUEST — Papers, Please','reward');
+  add('Investigate the New Dominion checkpoint outside the Abandoned Motel.','system');
+  choices(['CONTINUE EXPLORING']);
+ }
+
  function finish(cmd){
   write(cmd==='yes'?yesReply:noReply);
   if(preview||completed())return menu();
   player.flags.tomorrowProjectChoice=cmd;
   player.flags.chapterOneComplete=true;
-  stage=completion;
-  v49Autosave();
-  add('ROUTE 127','place');
-  add('DEMO COMPLETE','reward');
-  write([
-   'Thank you for playing Route 127!',
-   "Your journey doesn't have to end here.",
-   'Continue exploring the wasteland, completing quests, recruiting survivors, and strengthening your character.',
-   'More towns, new adventures, and the next chapter of the Tomorrow Project are coming.'
-  ]);
-  choices(['CONTINUE EXPLORING']);
+  return transmitBlockade();
  }
 
+ // Seaport liberation precedes the computer finale. Do not replay the old
+ // harbor ending when the player finishes talking to Kaiden and Mia.
+ port55CompleteChapter=function(){v49Autosave();return false;};
+ port55FinaleText=function(){add(completed()?'DEMO COMPLETE':'Seaport has been liberated.','reward');};
  const originalLoad=loadGame;
  loadGame=function(...args){activating=false;return originalLoad.apply(this,args);};
 
@@ -224,7 +236,7 @@
   if(preview||!globalShortcut.test(cmd)){
    if(stage===backRoom){
     if(!roomUnlocked()||['back','b','return to bar','leave back room'].includes(cmd))return port55MiaMenu();
-    if(['use computer','access terminal'].includes(cmd)&&repaired()){resetConversation();return connect();}
+    if(['use computer','access terminal'].includes(cmd)&&(repaired()||completed())){resetConversation();return connect();}
     if(cmd==='fix computer'&&!repaired()){
      if(lights()==='ready'&&r11HasCommunicationsModule())return r11QuestComplete('lights',()=>{activating=true;room();});
      add('The computer needs the Pre-War Communications Interface Module from Forge at the Factory.','system');
@@ -304,7 +316,9 @@
  };
 
  function finaleObjective(){
-  if(completed())return 'Demo complete. Continue exploring or contact the Tomorrow Project.';
+  if(completed())return player.flags.chapterTwoTransmission
+   ?(globalThis.Route127Dominion?.objective()||'Papers, Please — Investigate the New Dominion checkpoint outside the Abandoned Motel.')
+   :'Demo complete. Return to the Seaport computer for a new transmission.';
    if(repaired())return 'Access the terminal in the Rusty Anchor back room.';
   if(lights()==='ready')return 'Use FIX COMPUTER in the Rusty Anchor back room to install the communications module.';
   if(lights()==='active')return 'Buy the Pre-War Communications Interface Module from Forge at the Factory.';
@@ -312,11 +326,11 @@
  }
  const originalQuestObjective=portQuestObjective;
  portQuestObjective=function(){
-  return liberated()?finaleObjective():originalQuestObjective.apply(this,arguments);
+  return (liberated()||completed())?finaleObjective():originalQuestObjective.apply(this,arguments);
  };
  const originalPortObjective=port55Objective;
  port55Objective=function(){
-  return liberated()?finaleObjective():originalPortObjective.apply(this,arguments);
+  return (liberated()||completed())?finaleObjective():originalPortObjective.apply(this,arguments);
  };
 
  // The Workshop and live terminal use the same scene and animation player.
@@ -337,7 +351,7 @@
   if(stage===backRoom||stage===terminal||stage===completion){
    model.layout='dialogue';
    model.title=stage===backRoom?'The Rusty Anchor — Back Room':
-    stage===completion?'Route 127 — Demo Complete':
+    stage===completion?'Tomorrow Project — Incoming Transmission':
     startup?'Tomorrow Project — Acquiring Signal':'Tomorrow Project — Headquarters Live Feed';
    const path=stage===backRoom?art.room:stage===terminal&&!startup?art.hub:'';
    model.art=path&&this.sceneArtworkReady(path)?path:'';

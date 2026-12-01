@@ -399,6 +399,11 @@
       Route127MinigameTesting.open();
     });
     panel.insertBefore(minigames,close||null);
+    const dominion=this.button('New Dominion Checkpoint Testing',()=>{
+      this.close();
+      Route127DominionFixtures.open();
+    });
+    panel.insertBefore(dominion,close||null);
     const bounties=this.button('Preview Bounty Roster',()=>{
       this.close();
       DailyBounties.preview();

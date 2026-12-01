@@ -15,6 +15,9 @@ function narrativeBoundary(){
 }
 function open(view='home'){
  if(!here())return false;
+ const dominion=globalThis.Route127Dominion;
+ if(dominion&&!dominion.cleared())return dominion.showCheckpoint();
+ if(dominion&&view==='rear')return dominion.showRear(true);
  if(view==='mail'&&!mailUnlocked())view='home';
  if(room()!==view||stage!=='motel'+view[0].toUpperCase()+view.slice(1))narrativeBoundary();
  player.flags.motelVisited=true;player.flags.motelRoom=view;delete player.flags.motelSaleOrigin;
@@ -25,7 +28,7 @@ function render(){
  if(!here())return;
  const view=room();
  if(stage==='motelSale')return portStaffRender();
- if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD','LEAVE MOTEL']);
+ if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(globalThis.Route127Dominion?['NEW DOMINION CHECKPOINT']:[]),...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD','LEAVE MOTEL']);
  if(view==='vendors')return choices('MOTEL VENDORS',[...['GENERAL STORE','ARMORY','WORKSHOP','CLINIC','BANK'].map(label=>label+(portStaffState().assignments[label.toLowerCase()]?' — '+staffName(portStaffState().assignments[label.toLowerCase()]):'')),"RANI'S ACCESSORIES",'BACK']);
  if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','SELL ITEMS','BACK']);
  if(view==='rear')return choices('BEHIND THE MOTEL',['BACK']);
@@ -37,7 +40,7 @@ function vendors(){return open('vendors');}
 const oldNode=lanternNodeMenu;
 lanternNodeMenu=function(...args){if(here())return open();return oldNode.apply(this,args);};
 const oldArrive=lanternArrive;
-lanternArrive=async function(id,...args){const r=await oldArrive.call(this,id,...args);if(id==='abandoned-motel'&&here()){lanternState().lastSettlement='abandoned-motel';open();}return r;};
+lanternArrive=async function(id,...args){const r=await oldArrive.call(this,id,...args);if(id==='abandoned-motel'&&here()&&(!globalThis.Route127Dominion||Route127Dominion.cleared())){lanternState().lastSettlement='abandoned-motel';open();}return r;};
 function leave(){
  if(stage!=='lanternNode')narrativeBoundary();
  delete player.flags.motelRoom;delete player.flags.motelSaleOrigin;stage='lanternNode';
@@ -146,6 +149,7 @@ const oldPostalChoices=v53Choices;
 v53Choices=function(labels){if(here()&&stage==='motelMail')return r5DirectChoices(labels);return oldPostalChoices(labels);};
 const oldLoad=loadGame;
 loadGame=function(...args){const r=oldLoad.apply(this,args);if(here()&&!combatState){
+ if(globalThis.Route127Dominion?.restore())return r;
  player.flags.motelVisited=true;
  if(stage==='r127ArenaLobby'){player.flags.motelRoom='pool';Route127ArenaLobby.open('deep');}
  else if(stage==='r18Tournament')r18TournamentMenu();

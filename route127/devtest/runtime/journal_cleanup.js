@@ -110,7 +110,7 @@ function build(page){
   if(progress.seaportLiberated)
    push('Liberate Seaport',['Fishermen defeated; prisoners freed. Seaport liberated.','Completed.']);
  }else if(progress.seaportLiberated){
-  if(!f.tomorrowProjectChoice)push('The Road to Seaport — Tomorrow Project',[portQuestObjective()]);
+  if(!f.chapterTwoTransmission)push('The Road to Seaport — Tomorrow Project',[portQuestObjective()]);
  }else if(progress.boulderCleared){
   push('Liberate Seaport',['Travel to Seaport, defeat the fishermen enforcers and free the survivors at Harbor Docks.']);
  }else if(progress.factoryReached){
@@ -125,8 +125,10 @@ function build(page){
  }
  if(visible(f.relayQuest)&&done(f.relayQuest)===completed)
   push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails());
+ if(globalThis.Route127Dominion?.eligible()&&Route127Dominion.cleared()===completed)
+  push('Papers, Please',[Route127Dominion.objective()]);
  if(completed){
-  if(f.chapterOneComplete)push('The Road to Seaport',['Chapter One completed.']);
+  if(f.tomorrowProjectChoice)push('The Road to Seaport',['Demo complete.']);
   if(f.r18Courier?.delivered?.tim&&f.r18Courier?.delivered?.jen&&f.r18Courier?.delivered?.docks)
    push('Neither Rain Nor Ruin',['Delivered all three items. Solace Post Office opened.']);
   if(f.r18Station?.restored)push('Station Nine',['Communications restored.']);

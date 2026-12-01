@@ -366,3 +366,9 @@ body.full-graphics .gfx-frame .gfx-art > img.gfx-image[src*="the_traveler_vale.p
 /* The Classic BBS blackjack card hands remain in the transcript for Classic mode,
    but must not leak into full-graphics scenes after leaving the casino. */
 body.full-graphics .gfx-narrative .v48-card-hand{display:none!important}
+
+
+/* A town command is being processed. Input stays locked, with its active colors. */
+body.full-graphics .gfx-frame .gfx-choices[data-town-pending] button.gfx-choice:disabled{
+ color:#fff;background:#0b0b0b;border-color:#72533c;opacity:1;cursor:wait;
+}

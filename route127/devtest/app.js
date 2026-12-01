@@ -583,11 +583,11 @@ const GEAR={
 // Generated equipment is reconstructed from its stable name before saves load.
 // Non-enumerable entries keep the existing named-gear and quest pools unchanged.
 const EQUIPMENT_QUALITIES=['common','uncommon','rare','epic','legendary'];
-// DEVTEST level-based rarity weights. Legendary remains reserved until approved gear exists.
+// Ordinary loot only. Keep the Rare thresholds and reserved Legendary rerolls stable.
 const EQUIPMENT_WEIGHTS=[
- [100,0,0,0,0], [85,15,0,0,0], [70,25,5,0,0],
- [55,35,10,0,0], [40,38,20,2,0], [25,40,30,5,0],
- [15,35,40,9,1], [10,30,43,15,2]
+ [100,0,0,0,0], [92,8,0,0,0], [83,12,5,0,0],
+ [74,16,10,0,0], [62,18,20,0,0], [52,18,30,0,0],
+ [43,16,40,0,1], [41,14,43,0,2]
 ];
 function protectedUniqueEquipment(name){return name==="The River Before"||name==="Keeper's Lantern"||name==="Niko's Collar"||name==="Crazy Steve's Sandwich Board"||/^Postman's Vest \(L\d{2} RARE\)$/.test(name);}
 function generatedEquipmentName(type,level,rarity){return `Road ${type==='weapon'?'Weapon':'Armor'} L${String(level).padStart(2,'0')} ${rarity.toUpperCase()}`;}
@@ -658,8 +658,13 @@ function regionalEquipmentBuy(region,wanted){
 }
 function equipmentRarityRoll(level,roll){
  const band=level<=2?0:level<=7?1:level<=10?2:level<=19?3:level<=29?4:level<=39?5:level<=44?6:7;
- let cumulative=0;for(let i=0;i<EQUIPMENT_QUALITIES.length;i++){cumulative+=EQUIPMENT_WEIGHTS[band][i];if(roll<cumulative)return EQUIPMENT_QUALITIES[i];}
- return 'legendary';
+ const [common,uncommon,rare,,reserved]=EQUIPMENT_WEIGHTS[band];
+ const rareEnd=100-reserved-[0,0,0,0,2,5,9,15][band];
+ const rareStart=rareEnd-rare;
+ // Former Epic rolls become Common, leaving the original Rare interval and retry tail intact.
+ if(roll>=rareStart&&roll<rareEnd)return 'rare';
+ if(roll>=100-reserved)return 'legendary';
+ return roll>=common-(100-reserved-rareEnd)&&roll<rareStart?'uncommon':'common';
 }
 const RARITY_COLOR={common:"#e5e7eb",uncommon:"#22c55e",rare:"#3b82f6",epic:"#a855f7",legendary:"#f97316"};
 function gearLabel(name){if(name==="Old World Pocket Compass")return "Old World Pocket Compass [UNCOMMON]";if(name==="Pre-War Silver Coin")return "Pre-War Silver Coin [UNCOMMON]";if(name==="Clean Water")return "Clean Water [COMMON]";if(name==="Wild Honey")return "Wild Honey [UNCOMMON]";const g=GEAR[name];return g?`${name} [${g.rarity.toUpperCase()}]`:name;}

@@ -177,15 +177,36 @@ function syncContainedArt(figure,img){
   backing.style.backgroundImage='url('+JSON.stringify(source)+')';
  }
 }
-function syncWalkway(figure){
+let walkwayResize=null;
+let walkwayLoad=null;
+function syncWalkway(figure,image){
  let sky=figure.querySelector('.r127-motel-walkway-sky');
- const shown=here()&&stage==='motelVendors'&&GraphicalUI.element.img?.src?.includes(art.vendors);
+ const shown=here()&&stage==='motelVendors'&&image?.src?.includes(art.vendors);
  figure.classList.toggle('r127-motel-walkway',shown);
- if(!shown){sky?.remove();return;}
+ if(!shown){
+  walkwayResize?.disconnect();walkwayResize=null;
+  if(walkwayLoad){image.removeEventListener('load',walkwayLoad);walkwayLoad=null;}
+  sky?.remove();return;
+ }
  const scene=Route127EditorSky.describe('WEST',player.flags.worldHour);
- if(!sky){sky=document.createElement('div');sky.className='r127-motel-walkway-sky';sky.setAttribute('aria-hidden','true');figure.prepend(sky);}
+ if(!sky){
+  sky=document.createElement('div');sky.className='r127-motel-walkway-sky';sky.setAttribute('aria-hidden','true');figure.prepend(sky);
+  walkwayLoad=()=>{
+   const {width,height}=image.getBoundingClientRect();
+   // Match the centered, contained foreground without changing the sky scale.
+   const aspect=image.naturalWidth/image.naturalHeight;
+   const side=aspect?Math.max(0,(width-height*aspect)/2):width/2;
+   const vertical=aspect?Math.max(0,(height-width/aspect)/2):height/2;
+   sky.style.clipPath=`inset(${vertical}px ${side}px)`;
+  };
+  image.addEventListener('load',walkwayLoad);
+  if(typeof ResizeObserver==='function'){
+   walkwayResize=new ResizeObserver(walkwayLoad);walkwayResize.observe(image);
+  }
+ }
  sky.style.backgroundImage='url("'+scene.sky+'")';
  figure.dataset.walkwayPeriod=scene.period;
+ walkwayLoad();
 }
 function syncStaffCard(figure){
  const ui=player.flags.portStaffUI;
@@ -219,7 +240,7 @@ function syncStaffCard(figure){
 }
 const oldSync=GraphicalUI.sync;
 GraphicalUI.sync=function(...args){const r=oldSync.apply(this,args),figure=this.element?.figure;if(!figure)return r;
- syncWalkway(figure);
+ syncWalkway(figure,this.element.img);
  syncContainedArt(figure,this.element.img);
  syncStaffCard(figure);
  figure.classList.toggle('r127-motel-scene',here());

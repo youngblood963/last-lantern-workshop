@@ -7,13 +7,16 @@ const smudged='Smudged Blueprint', toaster='The Revolutionary Toaster';
 const parts=[
  {number:'I',name:'Hollis Reed',place:'Seaport Docks',stage:'r11Hollis',
   story:'It was tucked into a freight manifest for a coil shipment that never arrived. I kept it with the unclaimed paperwork.'},
- {number:'II',name:'Forge',place:'Factory Workshop',stage:'factoryForge',
+ {number:'II',name:'Forge',place:'Factory Workshop',stage:'factoryForge',bolts:30,
   story:'It was in a packet of old service manuals in the Factory. Someone had wrapped a cracked ignition coil in it.'},
- {number:'III',name:'Old Man Finn',place:'Causeway supply boat, step 6',stage:'r127FinnStore',
+ {number:'III',name:'Old Man Finn',place:'Causeway supply boat, step 6',stage:'r127FinnStore',crabMeat:2,
   story:'Fished it out of a floating tool chest. Kept it in the dry box on my boat. Better paper than most of what washes up.'}
 ].map(part=>({...part,item:"Rehash's Blueprint — Part "+part.number}));
 const names=['ASK ABOUT YOUR GREATEST INVENTION','ASK REHASH ABOUT THE MISSING PAGES','RETURN THE BLUEPRINTS','ASK ABOUT THE BLUEPRINT','ASK FOR THE BLUEPRINT','STEAL THE BLUEPRINT','SHOW MURPHY THE SMUDGED BLUEPRINT'];
 const commands=names.map(name=>name.toLowerCase());
+const actionName=label=>label.toLowerCase().split(' — ')[0];
+const price=part=>part.bolts?part.bolts+' Bolts':part.crabMeat?part.crabMeat+' Crab Meat':'';
+const offer=part=>price(part)?names[4]+' — '+price(part).toUpperCase():names[4];
 const quest=()=>player.flags.originalInvention;
 const current=()=>lanternState();
 const isAt=node=>current()?.nodeId===node&&!current().currentEdgeId;
@@ -33,7 +36,7 @@ function options(){
   if(!q)return [names[0]];
   if(q.phase==='collecting')return [names[1],...(parts.every(part=>q.recovered[part.number])?[names[2]]:[])];
  }
- if(q?.phase==='collecting'&&part&&!q.recovered[part.number])return names.slice(3,6);
+ if(q?.phase==='collecting'&&part&&!q.recovered[part.number])return [names[3],offer(part),names[5]];
  if(q?.phase==='murphy'&&murphy())return [names[6]];
  return [];
 }
@@ -51,17 +54,29 @@ function discover(q,part){q.known[part.number]=true;}
 function recover(q,part,stolen){
  if(q.recovered[part.number]||!addPack(part.item,'quest',1,true,stolen))return false;
  discover(q,part);
+ if(!stolen){
+  if(part.bolts){player.bolts-=part.bolts;updateHud();}
+  if(part.crabMeat)r6ConsumeMaterial('Crab Meat',part.crabMeat);
+ }
  q.recovered[part.number]=stolen?'stolen':'given';
  update('QUEST UPDATED — '+title+': Part '+part.number+' recovered.');
  return true;
 }
 function acquire(q,part,command){
  if(command===commands[3]){
-  discover(q,part);speaker(part.name,part.story);
+  discover(q,part);
+  speaker(part.name,part.story+(price(part)?' I’ll part with it for '+price(part)+'.':''));
   return update('QUEST UPDATED — '+title+': Part '+part.number+' located.');
  }
  if(command===commands[4]){
-  speaker(part.name,part.story+' If it belongs to Rehash, take it. I’ve had my use out of it.');
+  if((part.bolts&&player.bolts<part.bolts)||(part.crabMeat&&r6MaterialCount('Crab Meat')<part.crabMeat)){
+   discover(q,part);
+   speaker(part.name,'Bring me '+price(part)+' and the page is yours.');
+   return update();
+  }
+  speaker(part.name,part.story+(part.bolts?' Thirty Bolts will cover my time. Here you go.':
+   part.crabMeat?' Two cuts of crab meat sounds fair. Here’s the page.':
+   ' If it belongs to Rehash, take it. I’ve had my use out of it.'));
   return recover(q,part,false);
  }
  if(!r18TheftAllowed())return;
@@ -116,9 +131,9 @@ function refresh(){
 }
 const core=handleCommandCore;
 handleCommandCore=async function(raw){
- const command=String(r5Mapped(raw)||raw).trim().toLowerCase();
+ const command=actionName(String(r5Mapped(raw)||raw).trim());
  if(busy||!commands.includes(command))return core.apply(this,arguments);
- if(!options().some(label=>label.toLowerCase()===command))return;
+ if(!options().some(label=>actionName(label)===command))return;
  const q=quest();
  if(command===commands[0]){
   player.flags.originalInvention={phase:'collecting',known:{},recovered:{}};
@@ -154,7 +169,7 @@ globalThis.Route127OriginalInvention=Object.freeze({
   const details=completed?['Murphy adapted the schematic into the Incendiary weapon modification.']:
    q.phase==='murphy'?['Have Murphy examine the protected Smudged Blueprint.']:
    [...parts.map(part=>'Part '+part.number+': '+(q.recovered[part.number]?'Recovered':
-    q.known[part.number]?part.name+' — '+part.place:'Holder unknown')),
+    q.known[part.number]?part.name+' — '+part.place+(price(part)?' ('+price(part)+')':''):'Holder unknown')),
     parts.every(part=>q.recovered[part.number])?'Return the blueprints to Professor Rehash.':'Recover the three missing sections.'];
   return {title,completed,details};
  }

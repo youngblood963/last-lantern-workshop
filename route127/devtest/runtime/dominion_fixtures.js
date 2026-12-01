@@ -70,6 +70,7 @@ async function inventionFixture(){
  player.flags.seaport55={freed:true};
  const target=fixture.slice('invention-'.length);
  if(['hollis','forge','finn'].includes(target))return visit(target);
+ addPack('Crab Meat','material',2,true);
  for(const site of ['hollis','forge','finn']){
   visit(site);await handleCommandCore('ask for the blueprint');
  }

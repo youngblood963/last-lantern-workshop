@@ -174,7 +174,7 @@ const EquipmentMods=(()=>{
  function victory(c){
   const boss=minibosses[c.name];
   if(boss&&(c.name!=='INDUSTRIAL SECURITY DRONE'||c.wo7Id==='I14'))return learn(boss.key);
-  return c.r18PowderBlueprint?learn('incendiary'):false;
+  return false; // Incendiary is learned from Murphy in The Original Invention.
  }
  return {catalog,learned,learn,purchase,installed,hydrate,options,cost,install,remove,createModified,hasInstance:name=>!!modRecord(name),attack,enemyEffect,tick,scaleBoss,defense,victory,weapon,armor};
 })();

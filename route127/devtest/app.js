@@ -811,6 +811,8 @@ function showInventory() {
 function inspectItem(name){
   const item=findItem(name); if(!item){add("You aren't carrying that.","system"); return;}
   const info={
+    "The Revolutionary Toaster":"An invention so revolutionary that civilization invented it twice.",
+    "Smudged Blueprint":"A stained technical schematic. Murphy might recognize the assembly.",
     "Mine-Protected Tent":"UNCOMMON — Legacy outdoor shelter. Tent camping is currently unavailable.",
     "Explosive Components":"Salvaged explosive parts used in the Mine-Protected Tent blueprint.",
     "Tent":"Legacy shelter. Tent camping is currently unavailable.","Energy Bars":"ENERGY BAR — Restore 10% of maximum HP.","Clean Water":"Restore 20% of maximum HP outside combat.",

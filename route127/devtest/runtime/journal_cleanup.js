@@ -127,6 +127,8 @@ function build(page){
   push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails());
  if(globalThis.Route127Dominion?.eligible()&&Route127Dominion.cleared()===completed)
   push('Papers, Please',[Route127Dominion.objective()]);
+ const invention=globalThis.Route127OriginalInvention?.journal();
+ if(invention?.completed===completed)push(invention.title,invention.details);
  if(completed){
   if(f.tomorrowProjectChoice)push('The Road to Seaport',['Demo complete.']);
   if(f.r18Courier?.delivered?.tim&&f.r18Courier?.delivered?.jen&&f.r18Courier?.delivered?.docks)

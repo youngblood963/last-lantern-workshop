@@ -1045,6 +1045,23 @@ globalThis.Route127ItemArtworkManifest=Object.freeze({
       "name": "Worn Crowbar",
       "type": "weapon",
       "file": "item-worn-crowbar.webp"
+    },
+    {
+      "id": "item-revolutionary-toaster",
+      "name": "The Revolutionary Toaster",
+      "type": "valuable",
+      "file": "item-revolutionary-toaster.webp"
+    },
+    {
+      "id": "item-rehash-blueprint",
+      "name": "Smudged Blueprint",
+      "aliases": [
+        "Rehash's Blueprint — Part I",
+        "Rehash's Blueprint — Part II",
+        "Rehash's Blueprint — Part III"
+      ],
+      "type": "quest",
+      "file": "item-rehash-blueprint.webp"
     }
   ]
 });

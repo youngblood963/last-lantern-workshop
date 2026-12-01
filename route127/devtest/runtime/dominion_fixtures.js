@@ -14,14 +14,20 @@ const cases={
  refund:'Banker refund eligibility',
  replace:'Banker replacement eligibility',
  combat:'Checkpoint combat',
- cleared:'Permanent clearance and checkpoint revisitation'
+ cleared:'Permanent clearance and checkpoint revisitation',
+ 'invention-rehash':'The Original Invention — introduction',
+ 'invention-hollis':'The Original Invention — Hollis, Part I',
+ 'invention-forge':'The Original Invention — Forge, Part II',
+ 'invention-finn':'The Original Invention — Finn, Part III',
+ 'invention-return':'The Original Invention — all three pages',
+ 'invention-murphy':'The Original Invention — Murphy and the Smudged Blueprint'
 };
 const url=new URL(location.href), fixture=url.searchParams.get('dominionFixture');
 let nextRoll;
 function open(){
  const dialog=document.createElement('dialog'), label=document.createElement('label'), select=document.createElement('select');
  dialog.className='r127-minigame-testing';
- label.textContent='New Dominion checkpoint fixture ';
+ label.textContent='Checkpoint or Motel quest fixture ';
  for(const [id,name] of Object.entries(cases)){
   const option=document.createElement('option');
   option.value=id;option.textContent=name;select.append(option);
@@ -46,6 +52,33 @@ function atBank(){
 function atCheckpoint(){
  lanternState().nodeId='abandoned-motel';
  Route127Dominion.showCheckpoint();
+}
+async function inventionFixture(){
+ const g=lanternState();
+ const visit=site=>{
+  Object.assign(g,{currentEdgeId:null,pending:false});
+  if(site==='hollis'){g.nodeId='seaport';r11HollisMenu();}
+  if(site==='forge'){g.nodeId='factory';v49Forge();}
+  if(site==='finn'){
+   g.nodeId='boulder-junction';g.currentEdgeId='boulder-junction--seaport';g.stepIndex=6;
+   stage='r127FinnStore';player.flags.r127FinnPage='main';renderCurrentChoices();
+  }
+ };
+ await handleCommandCore('sneak behind the motel');
+ if(fixture==='invention-rehash')return;
+ await handleCommandCore('ask about your greatest invention');
+ player.flags.seaport55={freed:true};
+ const target=fixture.slice('invention-'.length);
+ if(['hollis','forge','finn'].includes(target))return visit(target);
+ for(const site of ['hollis','forge','finn']){
+  visit(site);await handleCommandCore('ask for the blueprint');
+ }
+ g.currentEdgeId=null;atCheckpoint();
+ await handleCommandCore('sneak behind the motel');
+ if(target==='murphy'){
+  await handleCommandCore('return the blueprints');
+  g.nodeId='solace';stage='mercy';mercyLocation='murphy';murphyMainMenu();
+ }
 }
 async function start(){
  resetPlayer();player.handle='Dominion Test';player.level=12;player.bolts=1500;
@@ -82,6 +115,7 @@ async function start(){
   if(fixture==='cleared')await handleCommandCore('enter abandoned motel');
  }
  if(fixture==='combat')await handleCommandCore('challenge the checkpoint');
+ if(fixture.startsWith('invention-'))await inventionFixture();
  add('ISOLATED DEVTEST FIXTURE — This tab does not use your character saves.','system');
  GraphicalUI.sync();
 }

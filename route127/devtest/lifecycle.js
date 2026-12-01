@@ -1458,19 +1458,12 @@ const ROAD_LIFECYCLE={
   },
   "east:27": {
     "name": "THE SUNKEN CHAPEL",
-    "lifecycle": "Conditional",
-    "regions": [
-      "WEST",
-      "LOWLANDS"
-    ],
+    "lifecycle": "Repeatable",
+    "regions": ["WEST", "LOWLANDS"],
     "workOrderId": null,
     "service": false,
-    "groups": [
-      [
-        "REPAIR THE PUMP"
-      ]
-    ],
-    "completion": "Terminal flags: r18ChapelBoxClaimed. Existing rewards/quest consequences retained."
+    "groups": [],
+    "completion": "A dive and its collection box are resolved once per road occurrence."
   },
   "east:18": {
     "name": "THE STEEL ORCHARD",
@@ -3476,7 +3469,7 @@ const RoadLifecycle={
  'early:61':[['r18RunnerReunionDone']],'east:13':[['r18BlackSnowResolved','r18BlackSnowTruck']],
  'east:16':[['r18PickensResolved']],'east:17':[['r18WaxArmorClaimed']],'east:18':[['r18MarthaSettled']],
  'east:19':[['r18QuicksandOutcome','r18QuicksandSatchel']],'east:21':[['r18DanielQuest','r18ClaraStatueSearched']],
- 'east:22':[['r18SaltWorkersFreed'],['marlowRescued']],'east:25':[['r18ArmoryClaimed']],'east:27':[['r18ChapelBoxClaimed']],
+ 'east:22':[['r18SaltWorkersFreed'],['marlowRescued']],'east:25':[['r18ArmoryClaimed']],
  'east:35':[['r18OilOutcome']],'east:39':[['r18SilasOutcome','r18SilasChestClaimed']],
  'east:57':[['wo2.forklift']],'east:58':[['wo2.patrol']],'east:59':[['wo2.wo3Dogs']],
  'east:60':[['wo2.wo3Drone']],'east:61':[['wo2.wo3Stalker']],

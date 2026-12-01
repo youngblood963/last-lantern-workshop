@@ -6,6 +6,7 @@ if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const scrapArt='../devtest/assets/minigames/scrap-duel/';
 const games=[
  {title:'Cemetery of Tires',status:'Existing',mount:mountMaze},
+ {title:'The Sunken Chapel',status:'Playable',mount:body=>SunkenChapel.practice(body)},
  {title:'Scrap Duel',status:'Playable',mount:mountScrapDuel},
  {title:'Scrap Duel Spectator',status:'Playable',mount:mountSpectator}
 ];
@@ -74,7 +75,8 @@ function showGame(game,started=false){
  else controls.append(button('Restart Game',()=>showGame(game,true)));
  controls.append(button('Return to Minigame Menu',showMenu));
  content.replaceChildren(body,controls);
- game.mount(body,started);
+ const dispose=game.mount(body,started);
+ if(typeof dispose==='function')cleanup=dispose;
  (body.querySelector('button:not([hidden]):not([hidden] *)')||controls.firstElementChild).focus();
 }
 
@@ -177,7 +179,7 @@ if(globalThis.ROUTE127_ENV.scrapCombatPreview){
  };
 }
 
-globalThis.Route127MinigameTesting={open(){showDialog();showMenu();}};
+globalThis.Route127MinigameTesting={directions,open(){showDialog();showMenu();}};
 function openRoadGame(title){
  if(dialog?.open||typeof HTMLDialogElement==='undefined')return null;
  clearGame();

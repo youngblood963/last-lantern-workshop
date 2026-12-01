@@ -71,6 +71,8 @@ async function inventionFixture(){
  const target=fixture.slice('invention-'.length);
  if(['hollis','forge','finn'].includes(target))return visit(target);
  addPack('Crab Meat','material',2,true);
+ addPack('Fresh Apple','consumable',2,true);
+ addPack('Fresh Potato','consumable',2,true);
  for(const site of ['hollis','forge','finn']){
   visit(site);await handleCommandCore('ask for the blueprint');
  }

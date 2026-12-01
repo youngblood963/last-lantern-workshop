@@ -5,7 +5,7 @@ if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const title='The Original Invention';
 const smudged='Smudged Blueprint', toaster='The Revolutionary Toaster';
 const parts=[
- {number:'I',name:'Hollis Reed',place:'Seaport Docks',stage:'r11Hollis',
+ {number:'I',name:'Hollis Reed',place:'Seaport Docks',stage:'r11Hollis',produce:4,
   story:'It was tucked into a freight manifest for a coil shipment that never arrived. I kept it with the unclaimed paperwork.'},
  {number:'II',name:'Forge',place:'Factory Workshop',stage:'factoryForge',bolts:30,
   story:'It was in a packet of old service manuals in the Factory. Someone had wrapped a cracked ignition coil in it.'},
@@ -15,8 +15,8 @@ const parts=[
 const names=['ASK ABOUT YOUR GREATEST INVENTION','ASK REHASH ABOUT THE MISSING PAGES','RETURN THE BLUEPRINTS','ASK ABOUT THE BLUEPRINT','ASK FOR THE BLUEPRINT','STEAL THE BLUEPRINT','SHOW MURPHY THE SMUDGED BLUEPRINT'];
 const commands=names.map(name=>name.toLowerCase());
 const actionName=label=>label.toLowerCase().split(' — ')[0];
-const price=part=>part.bolts?part.bolts+' Bolts':part.crabMeat?part.crabMeat+' Crab Meat':'';
-const offer=part=>price(part)?names[4]+' — '+price(part).toUpperCase():names[4];
+const price=part=>part.bolts?part.bolts+' Bolts':part.crabMeat?part.crabMeat+' Crab Meat':part.produce+' Fruit or Vegetables';
+const offer=part=>names[4]+' — '+price(part).toUpperCase();
 const quest=()=>player.flags.originalInvention;
 const current=()=>lanternState();
 const isAt=node=>current()?.nodeId===node&&!current().currentEdgeId;
@@ -51,12 +51,26 @@ function update(message){
 }
 function speaker(name,line){add(name.toUpperCase()+' > '+line,'bright');}
 function discover(q,part){q.known[part.number]=true;}
+function produceStacks(){
+ return player.pack.filter(item=>item.qty>0&&['fruit','vegetable'].includes(r18FoodKind(item.name)));
+}
+function consumeProduce(quantity){
+ for(const stack of produceStacks()){
+  const used=Math.min(stack.qty,quantity);
+  stack.qty-=used;
+  if(!stack.qty)player.pack.splice(player.pack.indexOf(stack),1);
+  quantity-=used;
+  if(!quantity)break;
+ }
+ updateHud();
+}
 function recover(q,part,stolen){
  if(q.recovered[part.number]||!addPack(part.item,'quest',1,true,stolen))return false;
  discover(q,part);
  if(!stolen){
   if(part.bolts){player.bolts-=part.bolts;updateHud();}
   if(part.crabMeat)r6ConsumeMaterial('Crab Meat',part.crabMeat);
+  if(part.produce)consumeProduce(part.produce);
  }
  q.recovered[part.number]=stolen?'stolen':'given';
  update('QUEST UPDATED — '+title+': Part '+part.number+' recovered.');
@@ -69,14 +83,15 @@ function acquire(q,part,command){
   return update('QUEST UPDATED — '+title+': Part '+part.number+' located.');
  }
  if(command===commands[4]){
-  if((part.bolts&&player.bolts<part.bolts)||(part.crabMeat&&r6MaterialCount('Crab Meat')<part.crabMeat)){
+  if((part.bolts&&player.bolts<part.bolts)||(part.crabMeat&&r6MaterialCount('Crab Meat')<part.crabMeat)||
+   (part.produce&&produceStacks().reduce((total,item)=>total+item.qty,0)<part.produce)){
    discover(q,part);
    speaker(part.name,'Bring me '+price(part)+' and the page is yours.');
    return update();
   }
   speaker(part.name,part.story+(part.bolts?' Thirty Bolts will cover my time. Here you go.':
    part.crabMeat?' Two cuts of crab meat sounds fair. Here’s the page.':
-   ' If it belongs to Rehash, take it. I’ve had my use out of it.'));
+   ' These will go in the dock crew’s lunch. Here’s your page.'));
   return recover(q,part,false);
  }
  if(!r18TheftAllowed())return;

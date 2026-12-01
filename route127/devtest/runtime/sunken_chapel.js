@@ -1,19 +1,10 @@
 /* One attempt per roadside occurrence. Practice uses the same dive engine in memory. */
 const SunkenChapel=(()=>{
  'use strict';
- const size=9;
- const surface=67;
- const template=[
-  '#########',
-  '#..#....#',
-  '#..#.##.#',
-  '#......##',
-  '###.#...#',
-  '#...#.#.#',
-  '#.......#',
-  '#.#...#.#',
-  '#########'
- ];
+ const size=TireMazeHazards.settings.size;
+ const bubbleAir=5000;
+ const collapseDelay=[4500,7000];
+ const collapseWarning=1000;
  const moveBy={up:[0,-1],left:[-1,0],down:[0,1],right:[1,0]};
  const direction=key=>Route127MinigameTesting.directions[key]||Route127MinigameTesting.directions[key.toLowerCase()];
  const here=document.currentScript?.src;
@@ -25,16 +16,65 @@ const SunkenChapel=(()=>{
   depleted:'Your air runs out. You abandon the collection box and fight your way back toward daylight.'
  };
 
- function makeDive({pump=false,rope=false}={},random=Math.random){
-  const mirror=random()<.5;
-  const flip=index=>mirror?Math.floor(index/size)*size+size-1-index%size:index;
-  const board=template.flatMap(row=>[...(mirror?[...row].reverse().join(''):row)]);
-  for(const tile of [11,16,33,46,52,61])if(random()<.5&&board[flip(tile)]==='.'){
-   // These alcoves are off the direct route to the collection box.
-   board[flip(tile)]='#';
+ function neighbors(index,width){
+  const x=index%width,y=Math.floor(index/width);
+  return [x>0?index-1:-1,x<width-1?index+1:-1,y>0?index-width:-1,y<width-1?index+width:-1];
+ }
+ function distances(board,start,width=size){
+  const seen=new Map([[start,0]]),queue=[start];
+  for(const cell of queue)for(const next of neighbors(cell,width)){
+   if(board[next]!=='.'||seen.has(next))continue;
+   seen.set(next,seen.get(cell)+1);
+   queue.push(next);
   }
-  return {phase:'intro',underwater:true,air:pump?30:20,rope,board,
-   entrance:surface,box:flip(32),position:surface,visited:[surface],picked:false};
+  return seen;
+ }
+ function choose(items,random){return items[Math.floor(random()*items.length)];}
+ function makeDive({pump=false,rope=false}={},random=Math.random){
+  let board,entrance,paths,box;
+  for(let attempt=0;attempt<48;attempt++){
+   const {grid,start:[x,y]}=TireMazeHazards.generate(random);
+   const candidate=grid.flat().map(tile=>tile==='#'?'#':'.');
+   const start=y*size+x,dist=distances(candidate,start);
+   const targets=[...dist].filter(([,steps])=>steps>=20&&steps<=25);
+   if(!board||targets.length){
+    board=candidate;entrance=start;paths=dist;
+    box=targets.length?choose(targets,random)[0]:[...dist].at(-1)[0];
+   }
+   if(targets.length)break;
+  }
+  const count=TireMazeHazards.randomBetween([4,6],random);
+  const furthest=Math.max(...paths.values());
+  const candidates=[...paths].filter(([cell,steps])=>cell!==box&&steps>=4);
+  const bubbles=[];
+  for(let i=0;i<count;i++){
+   const min=4+(furthest-4)*i/count,max=4+(furthest-4)*(i+1)/count;
+   const available=candidates.filter(([cell])=>!bubbles.includes(cell));
+   const band=available.filter(([,steps])=>steps>=min&&steps<=max);
+   bubbles.push(choose(band.length?band:available,random)[0]);
+  }
+  return {phase:'intro',underwater:true,air:pump?30:20,rope,board,bubbles,
+   entrance,box,position:entrance,visited:[entrance],picked:false};
+ }
+
+ function proposeCollapse(q,random=Math.random){
+  const grid=Array.from({length:size},(_,y)=>q.board.slice(y*size,(y+1)*size));
+  for(const [cell,marker] of [[q.entrance,'S'],[q.box,'G'],...q.bubbles.map(cell=>[cell,'B'])]){
+   grid[Math.floor(cell/size)][cell%size]=marker;
+  }
+  const shifted=TireMazeHazards.shift(grid,[q.position%size,Math.floor(q.position/size)],random);
+  if(!shifted)return null;
+  const board=shifted.flat().map(tile=>tile==='#'?'#':'.');
+  const changed=board.flatMap((tile,i)=>tile===q.board[i]?[]:[i]);
+  const closure=changed.find(i=>board[i]==='#');
+  if(closure===undefined||!safeCollapse(q,board))return null;
+  return {board,changed,closure};
+ }
+ function safeCollapse(q,board){
+  if(board[q.position]!=='.')return false;
+  const reachable=distances(board,q.entrance);
+  return reachable.size===board.filter(tile=>tile==='.').length&&
+   reachable.has(q.position)&&reachable.has(q.box)&&q.bubbles.every(cell=>reachable.has(cell));
  }
 
  function scene(){
@@ -82,6 +122,26 @@ const SunkenChapel=(()=>{
  }
 
  function engine(get,save,damage,award){
+  function hazards(q,now){
+   if(!q.bubbles||!q.nextCollapse||now<q.nextCollapse)return;
+   if(!q.collapse){
+    const proposal=proposeCollapse(q);
+    if(proposal)q.collapse={...proposal,at:now+collapseWarning};
+    else q.nextCollapse=now+1500;
+    save();
+    return;
+   }
+   if(now<q.collapse.at)return;
+   const {board,changed}=q.collapse;
+   if(safeCollapse(q,board)){
+    q.board=board;
+    q.visited=q.visited.filter(cell=>!changed.includes(cell));
+    q.collapseNotice=now+1700;
+   }
+   delete q.collapse;
+   q.nextCollapse=now+TireMazeHazards.randomBetween(collapseDelay);
+   save();
+  }
   const remaining=q=>Math.max(0,q.deadline-Date.now());
   function finish(q,outcome){
    q.phase='outcome';
@@ -101,21 +161,30 @@ const SunkenChapel=(()=>{
    return true;
   }
   return {
-   remaining,tick(){const q=get();if(q)expired(q);},
+   remaining,tick(){const q=get();if(q?.phase==='maze'&&!expired(q))hazards(q,Date.now());},
    begin(){
     const q=get();
     if(q?.phase!=='intro')return;
     q.phase='maze';
-    q.deadline=Date.now()+q.air*1000;
+    const now=Date.now();
+    q.deadline=now+q.air*1000;
+    if(q.bubbles)q.nextCollapse=now+TireMazeHazards.randomBetween(collapseDelay);
     save();
    },
    move(dir){
     const q=get();
     if(q?.phase!=='maze'||expired(q)||!moveBy[dir])return;
+    const size=Math.sqrt(q.board.length);
     const [dx,dy]=moveBy[dir],x=q.position%size+dx,y=Math.floor(q.position/size)+dy;
     const next=y*size+x;
     if(x<0||x>=size||y<0||y>=size||q.board[next]!=='.')return;
     q.position=next;
+    if(q.bubbles?.includes(next)){
+     q.bubbles=q.bubbles.filter(cell=>cell!==next);
+     const now=Date.now();
+     q.deadline=Math.min(q.deadline+bubbleAir,now+(q.air*1000)+bubbleAir);
+     q.bubbleNotice=now+1300;
+    }
     if(!q.visited.includes(next))q.visited.push(next);
     if(next===q.box)q.picked=true;
     if(next===q.entrance)finish(q,q.picked?'recovered':'empty');
@@ -168,7 +237,7 @@ const SunkenChapel=(()=>{
     key=signature;last=q;
     content.replaceChildren();
     if(q.phase==='intro'){
-     const intro=node('p','','Broken pews fill the flooded chapel. Follow the passages to the collection box, then swim back to the entrance.');
+     const intro=node('p','','Broken pews fill the flooded chapel. Recover the collection box and swim back to the entrance. Air pockets restore up to five seconds. Drifting sediment warns that a passage is about to collapse.');
      next=button('Begin Exploration',()=>{if(!next.disabled){actions.begin();update();}});
      const img=picture('interior');
      next.disabled=true;
@@ -184,10 +253,11 @@ const SunkenChapel=(()=>{
      goal.setAttribute('aria-live','polite');
      seconds=node('span','chapel-seconds');
      meter=node('progress','chapel-air');
-     meter.max=q.air*1000;
+     meter.max=(q.air+(q.bubbles?5:0))*1000;
      meter.setAttribute('aria-label','Oxygen remaining');
      board=node('div','chapel-board');
      board.setAttribute('aria-label','Underwater chapel maze');
+     board.style.setProperty('--chapel-grid',Math.sqrt(q.board.length));
      tiles=q.board.map((tile,i)=>{
       const square=node('div','chapel-tile');
       if(tile==='#')square.dataset.wall=i%4;
@@ -220,16 +290,34 @@ const SunkenChapel=(()=>{
    if(seconds.textContent!==label)seconds.textContent=label;
    seconds.dataset.warning=ratio<=.25?'low':'';
    meter.value=left;
-   const objective=q.picked?'Collection box secured · Return to the surface':'Find the collection box · ↑ marks the entrance';
+   const now=Date.now();
+   const alert=q.collapse?'Sediment falling · a passage is shifting':q.bubbleNotice>now?'Air pocket collected':q.collapseNotice>now?'The chapel has shifted':'';
+   const objective=alert||(q.picked?'Collection box secured · Return to the surface':'Find the collection box · ↑ marks the entrance');
    if(goal.textContent!==objective)goal.textContent=objective;
-   const radius=ratio>.75?3:ratio>.50?2.6:ratio>.25?2.2:1.7;
+   const size=Math.sqrt(q.board.length);
+   const radius=ratio>.75?3:ratio>.50?2.6:ratio>.25?2.2:1.6;
+   const visible=new Set([q.position]);
+   // Light follows nearby passages. A wall can be lit without revealing what is behind it.
+   const queue=[[q.position,0]];
+   for(const [cell,depth] of queue){
+    if(depth>=Math.floor(radius))continue;
+    for(const next of neighbors(cell,size)){
+     if(next<0||visible.has(next))continue;
+     visible.add(next);
+     if(q.board[next]==='.')queue.push([next,depth+1]);
+    }
+   }
    tiles.forEach((tile,i)=>{
-    const distance=Math.hypot(i%size-q.position%size,Math.floor(i/size)-Math.floor(q.position/size));
-    const light=distance<=radius?'lit':q.visited.includes(i)?'seen':'dark';
+    const light=visible.has(i)?'lit':q.visited.includes(i)?'seen':'dark';
     if(tile.dataset.light!==light)tile.dataset.light=light;
-    const symbol=i===q.position?'●':i===q.entrance?'↑':i===q.box&&!q.picked?'▣':'';
+    if(q.board[i]==='#')tile.dataset.wall=i%4;
+    else delete tile.dataset.wall;
+    const bubble=light==='lit'&&q.bubbles?.includes(i);
+    const symbol=i===q.position?'●':i===q.entrance&&light!=='dark'?'↑':light==='lit'&&i===q.box&&!q.picked?'▣':bubble?'◌':'';
     if(tile.textContent!==symbol)tile.textContent=symbol;
     tile.classList.toggle('chapel-diver',i===q.position);
+    tile.classList.toggle('chapel-bubble',!!bubble);
+    tile.classList.toggle('chapel-collapse',light==='lit'&&q.collapse?.changed.includes(i));
    });
   }
   function keydown(event){
@@ -316,7 +404,13 @@ const SunkenChapel=(()=>{
     actions.begin();
     if(option==='treasure'){q.position=q.box;q.picked=true;q.visited.push(q.box);}
     if(option==='depletion')q.deadline=Date.now();
-    if(option==='success'){q.picked=true;q.position=q.entrance-1;actions.move('right');}
+    if(option==='success'){
+     q.picked=true;
+     const [dir]=Object.entries(moveBy).find(([, [x,y]])=>q.board[q.entrance-y*size-x]==='.');
+     const [x,y]=moveBy[dir];
+     q.position=q.entrance-y*size-x;
+     actions.move(dir);
+    }
    }
    mount();
   }
@@ -336,5 +430,5 @@ const SunkenChapel=(()=>{
   host.replaceChildren(menu,pane,button('Restart Chapel Practice',menuOnly));
   return ()=>roundCleanup?.();
  }
- return {choices,resolve,makeDive,practice};
+ return {choices,resolve,makeDive,proposeCollapse,practice};
 })();

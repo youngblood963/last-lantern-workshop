@@ -32,7 +32,7 @@ class Element {
  vm.runInNewContext(fs.readFileSync(require.resolve('../runtime/community_board.js'),'utf8'),context);
  const nodes = function* (node) { yield node; for(const child of node.children)yield* nodes(child); };
  const find = text => [...nodes(body)].find(node=>node.textContent?.includes(text));
- const click = text => { const button=find(text); assert.ok(button,text); button.events.click(); };
+ const click = text => { const button=[...nodes(body)].find(node=>node.events.click&&(node.textContent?.includes(text)||node.children.some(child=>child.textContent?.includes(text)))); assert.ok(button,text); button.events.click(); };
  const settle = () => new Promise(resolve=>setImmediate(resolve));
 
  context.noTurnsMenu();

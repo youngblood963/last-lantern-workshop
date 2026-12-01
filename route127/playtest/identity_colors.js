@@ -1,6 +1,6 @@
 /* Presentation identities stay separate from the original save keys and commands. */
 const RouteIdentity={
- npc:{Tim:'Tim Mercer',Jen:'Jen Holloway',Johnny:'Johnny Briggs',Murphy:'Murphy Keane',Wayne:'Wayne Barrett',Amii:'Amii Sato',Mia:'Mia Torres',Nessa:'Nessa Quinn',Kaiden:'Kaiden Shaw',Forge:'Forge Maddox',Mara:'Mara Voss','Crazy Steve':'Crazy Steve Calloway'},
+ npc:{Jessica:'Jessica Mercer',Rani:'Rani Kapoor',Tim:'Tim Mercer',Jen:'Jen Holloway',Johnny:'Johnny Briggs',Murphy:'Murphy Keane',Wayne:'Wayne Barrett',Amii:'Amii Sato',Mia:'Mia Torres',Nessa:'Nessa Quinn',Kaiden:'Kaiden Shaw',Forge:'Forge Maddox',Mara:'Mara Voss','Crazy Steve':'Crazy Steve Calloway'},
  wanderer:{Tess:'Tess Arden',Patch:'Patch Hensley',Hollis:'Hollis Crane',Rook:'Rook Bennett',June:'June Whitaker',Moss:'Moss Ellery',Kettle:'Kettle Dawson',Vera:'Vera Holt',Deke:'Deke Talbot',Ash:'Ash Merrick',Bram:'Bram Prescott',Lark:'Lark Sutton',Flint:'Flint Carver',Sable:'Sable Monroe',Cricket:'Cricket Hayes',Rowan:'Rowan Beckett',Harlow:'Harlow Pierce',Bolt:'Bolt Ramsey',Crowley:'Crowley Nash',Mercer:'Mercer Dalton',Finch:'Finch Avery',Vale:'Vale Kendrick',Bishop:'Bishop Langley',Wren:'Wren Foster',Cutter:'Cutter Raines'},
  rows:new Map(),gearIndex:null,
  graphical(){return GraphicalUI.preference()==='graphics';},

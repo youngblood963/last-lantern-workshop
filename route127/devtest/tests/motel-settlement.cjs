@@ -6,7 +6,7 @@ run("resetPlayer();player.handle='Motel Regression';player.level=20;player.hp=25
 const offered=()=>JSON.parse(run('JSON.stringify(GraphicalUI.choices().map(c=>c.command))'));
 const act=async c=>{const row=run('GraphicalUI.choices()').find(x=>x.command===c||x.command.startsWith(c+' —'));assert(row,'Missing graphical command '+c+' in '+offered());await run('GraphicalUI.dispatch('+JSON.stringify(row)+')');await settle();};
 const bounded=()=>assert(offered().length<=8,'Oversized navigation '+offered());
-assert.deepEqual(offered(),['motel vendors','the lounge','talk to jessica','the deep end','behind the motel','bulletin board','leave motel']);
+assert.deepEqual(offered(),['motel vendors','the lounge','talk to jessica mercer','the deep end','behind the motel','bulletin board','leave motel']);
 for(const phase of ['new','initial']){run('player.flags.r18Courier={phase:'+JSON.stringify(phase)+'};Route127Motel.open()');await settle();assert(!offered().includes('mail room'));}
 run("player.flags.r18Courier={phase:'service'};Route127Motel.open()");await settle();assert.equal(offered().length,8);
 await act('mail room');assert.equal(run('stage'),'motelMail');bounded();await act('return to town');assert.equal(run('stage'),'motelHome');
@@ -15,12 +15,12 @@ await act('behind the motel');assert.deepEqual(offered(),['back']);await act('ba
 await act('motel vendors');assert.equal(offered().length,7);
 for(const role of ['general store','armory','workshop','clinic','bank']){await act(role);assert.equal(run('stage'),'port55Service');bounded();assert(offered().includes('assign staff'));await act('return to motel vendors');}
 await act("rani's accessories");assert.deepEqual(offered(),['sell items','back']);
-run("addPack('Scrap Metal','material',3,true);Route127Motel.open('rani')");await settle();await act('sell items');const sell=offered().find(c=>c.startsWith('sell scrap metal'));assert(sell);await act(sell);await act('confirm store sale');assert.equal(run("findItem('Scrap Metal').qty"),2);await act('back');assert.equal(run('stage'),'motelRani');await act('back');
+run("addPack('Scrap Metal','material',3,true);Route127Motel.open('rani')");await settle();await act('sell items');const sell=offered().find(c=>c.startsWith('sell scrap metal'));assert(sell);await act(sell);await act('confirm store sale');assert.equal(run("findItem('Scrap Metal').qty"),2);await act('back');assert.equal(run('stage'),'motelRani');await act('back');assert.equal(run('stage'),'motelVendors');await act('back');
 await act('the lounge');assert(offered().includes('gamble')); await act('buy drinks');const hp=run('player.hp'),bolts=run('player.bolts');await act(offered()[0]);assert(run('player.hp')>hp);assert(run('player.bolts')<bolts);await act('back');assert.equal(run('stage'),'motelLounge');await act('back');
-await act('talk to jessica');await act('small talk');assert.equal(run('player.flags.motelJessica.conversations'),1);bounded();await act('back');
+await act('talk to jessica mercer');await act('small talk');assert.equal(run('player.flags.motelJessica.conversations'),1);bounded();await act('back');
 // Exercise the existing bounty dialog callbacks against Jessica's independent ledger.
 const click=async label=>{const b=game.buttons().find(b=>b.textContent===label);assert(b,'Missing dialog control '+label);for(const f of b.events.click||[])await f();await settle();};
-await act('talk to jessica');await act('bounties');
+await act('talk to jessica mercer');await act('bounties');
 const sharedBefore=run('JSON.stringify(player.flags.dailyBounties)'),jessicaId=run('player.flags.motelJessicaBounties.contracts[0].id');
 let poster=game.buttons().find(b=>b.classList.contains('wanted-poster'));assert(poster);for(const f of poster.events.click||[])await f();await settle();await click('Accept Bounty');
 assert.equal(run('player.flags.motelJessicaBounties.contracts[0].status'),'active');assert.equal(run('JSON.stringify(player.flags.dailyBounties)'),sharedBefore);

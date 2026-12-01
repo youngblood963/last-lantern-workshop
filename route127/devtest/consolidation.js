@@ -80,7 +80,7 @@ const v53OldShow=showWanderer;showWanderer=function(w,context){v53RenderingWande
 function v53TimMenu(){mercyLocation='tim';townWandererFocus=null;player.flags.solaceMenu='tim53';add('TIM — SOLACE','place');v53Choices(['TALK TIM','BOUNTIES',...(r18CourierEligible('tim')?['DELIVER TIM LETTER']:[]),...(player.flags.r18ClaraMet&&player.flags.r18DanielQuest!=='done'?['ASK ABOUT DANIEL']:[]),...(v52Crime().bounty>0?['PAY FINE','OFFER BRIBE']:[]),...(player.flags.r18BribePending?.lawman==='Tim'?['CONFIRM BRIBE','CANCEL BRIBE']:[]),'INSPECT TIM','TOWN']);}
 // Martha buys one identified carried valuable per confirmed transaction.
 function r18MarthaEligible(i){return !!i&&i.type==='valuable'&&v48Ordinary(i)&&!i.unique&&!i.protected&&!protectedUniqueEquipment(i.name)&&v48SellPrice(i)>0;}
-function r18MarthaPrice(i){return i.name==='Old World Pocket Compass'?35:(typeof OLD_WORLD_TREASURES==='undefined'?null:OLD_WORLD_TREASURES[i.name]?.martha)??v48SellPrice(i)*2;}
+function r18MarthaPrice(i){if(i.name==='The Revolutionary Toaster')return 250;return i.name==='Old World Pocket Compass'?35:(typeof OLD_WORLD_TREASURES==='undefined'?null:OLD_WORLD_TREASURES[i.name]?.martha)??v48SellPrice(i)*2;}
 function r18MarthaMenu(entering=false){
  mercyLocation='johnny';
  const flags=player.flags;

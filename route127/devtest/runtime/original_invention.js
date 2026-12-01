@@ -112,6 +112,7 @@ function returnPages(q){
  for(const part of parts)removeItem(part.item+(q.recovered[part.number]==='stolen'?' (STOLEN)':''));
  q.phase='murphy';
  gainBolts(2);
+ gainXp(500);
  r18RetainRoadReward(toaster,'valuable');
  addPack(smudged,'quest',1,true);
  speaker('Professor Rehash','Behold! The Revolutionary Toaster. Ignore the scorch marks. They’re evidence of progress.');
@@ -124,7 +125,7 @@ function showMurphy(q){
  q.phase='done';
  speaker('Murphy','He built a WHAT? A toaster?! This is a thermal ignition assembly. Give me a minute. I reckon I can adapt it to a weapon.');
  EquipmentMods.learn('incendiary');
- gainXp(175);
+ gainXp(1000);
  update('QUEST COMPLETED — '+title);
 }
 
@@ -166,7 +167,7 @@ handleCommandCore=async function(raw){
  return refresh();
 };
 const sell=v48SellPrice;
-v48SellPrice=function(item){return item?.name===toaster&&item.type==='valuable'&&!item.stolen?2:sell.apply(this,arguments);};
+v48SellPrice=function(item){return item?.name===toaster&&item.type==='valuable'&&v48Ordinary(item)?2:sell.apply(this,arguments);};
 const oldQuests=showQuests;
 showQuests=function(...args){
  const result=oldQuests.apply(this,args),entry=globalThis.Route127OriginalInvention?.journal();

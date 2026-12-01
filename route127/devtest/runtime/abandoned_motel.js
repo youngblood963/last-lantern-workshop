@@ -8,7 +8,14 @@ const motelStaffing=()=>player.flags.motelVisited&&(!globalThis.Route127Dominion
 const art={home:'abandoned_motel.png',vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.png', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
 const staffName=name=>typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer[name]||name:name;
 const mailUnlocked=()=>player.flags.r18Courier?.phase==='service';
-function choices(title,labels){add(title,'place');DevtestMenuModel.publishQueued('motel-'+stage,labels,labels.at(-1),r5DirectChoices,{direct:true});}
+function choices(title,labels){
+ add(title,'place');
+ const extra=globalThis.Route127BartenderName?.options()||[];
+ const naming=stage==='motelLounge'&&['guess','name'].includes(player.flags.bartenderNameQuest?.phase);
+ const actions=naming&&extra.length?[...extra,labels.at(-1)]:
+  [...new Set([...labels.slice(0,-1),...extra,...labels.slice(-1)])];
+ DevtestMenuModel.publishQueued('motel-'+stage,actions,actions.at(-1),r5DirectChoices,{direct:true});
+}
 function narrativeBoundary(){
  outputQueue=outputQueue.then(()=>{
   for(const line of screen.children)line.classList.add('r127-motel-old-line');
@@ -107,9 +114,10 @@ handleCommandCore=async function(raw){
    else if(stage==='motelLounge'){
     if(cmd==='buy drinks'){narrativeBoundary();return r11Drinks();}
     if(cmd==='sell items')return sell();
-    if(['talk to bartender','conversation'].includes(cmd))add('BARTENDER > The Lounge is a place to rest between journeys.','bright');
-    if(cmd==='small talk')add('BARTENDER > People come in to rest. Some stay to see who walks through the door.','bright');
-    if(cmd==='inspect bartender')add('The Bartender keeps the Lounge running.','bright');
+    const bartender=globalThis.Route127BartenderName?.displayName()||'Bartender';
+    if(['talk to bartender','conversation'].includes(cmd))add(bartender.toUpperCase()+' > The Lounge is a place to rest between journeys.','bright');
+    if(cmd==='small talk')add(bartender.toUpperCase()+' > People come in to rest. Some stay to see who walks through the door.','bright');
+    if(cmd==='inspect bartender')add(bartender+' keeps the Lounge running.','bright');
    }else if(stage==='motelJessica'){
     const q=player.flags.motelJessica||(player.flags.motelJessica={conversations:0});
     if(cmd==='bounties')return DailyBounties.openContact('jessica');

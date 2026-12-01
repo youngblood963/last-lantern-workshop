@@ -69,6 +69,7 @@ function grantClearance(method){
  const q=state();
  delete q.permit;removeItem(permitName);
  q.clearance=method;
+ gainXp(1000);
  lanternState().lastSettlement=place;
  add('QUEST COMPLETED — Papers, Please','reward');
  add('Permanent Abandoned Motel clearance granted.','reward');persist();return true;
@@ -237,7 +238,7 @@ WO33Combat.exception=function(spec,source){
  return source===checkpoint?'Fixed New Dominion garrison':checkpointException.call(this,spec,source);
 };
 // Preserve the previously reported purse without tying it to the new garrison stats.
-const checkpointPurse=623;
+const checkpointPurse=623, checkpointVictoryXp=500;
 const garrison=[
  {hp:200,armorDef:7,r18Min:15,r18Max:21},
  {hp:225,armorDef:9,r18Min:17,r18Max:23},
@@ -249,8 +250,8 @@ function startFight(){
  const enemies=[...personnel.map(p=>p.name),'Latch'].map((name,index)=>({
   name:name.toUpperCase(),...garrison[index],bolts:0
  }));
- startCombat({name:'NEW DOMINION CHECKPOINT',level:13,hp:enemies.reduce((sum,e)=>sum+e.hp,0),
-  min:15,max:21,enemies,xp:240,bolts:checkpointPurse,wo12Economy:true},checkpoint);
+ startCombat({name:'NEW DOMINION CHECKPOINT',level:20,hp:enemies.reduce((sum,e)=>sum+e.hp,0),
+  min:15,max:21,enemies,xp:checkpointVictoryXp,bolts:checkpointPurse,wo12Economy:true},checkpoint);
 }
 const victory=finishCombatVictory;
 finishCombatVictory=function(fight){
@@ -260,7 +261,7 @@ finishCombatVictory=function(fight){
  combatState=null;
  if(!cleared()&&eligible()){
   stage=checkpoint;
-  gainXp(fight.xp);gainBolts(fight.bolts);flushResults();
+  gainXp(checkpointVictoryXp);gainBolts(fight.bolts);flushResults();
   add('NADIA HOLT > Stand down. You’ve made your point.','bright');
   grantClearance('combat');
  }

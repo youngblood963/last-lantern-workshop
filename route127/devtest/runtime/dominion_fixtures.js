@@ -20,7 +20,9 @@ const cases={
  'invention-forge':'The Original Invention — Forge, Part II',
  'invention-finn':'The Original Invention — Finn, Part III',
  'invention-return':'The Original Invention — all three pages',
- 'invention-murphy':'The Original Invention — Murphy and the Smudged Blueprint'
+ 'invention-murphy':'The Original Invention — Murphy and the Smudged Blueprint',
+ 'bartender-start':"What's in a Name? — Lounge introduction",
+ 'bartender-guess':"What's in a Name? — seven clues collected"
 };
 const url=new URL(location.href), fixture=url.searchParams.get('dominionFixture');
 let nextRoll;
@@ -83,6 +85,23 @@ async function inventionFixture(){
   g.nodeId='solace';stage='mercy';mercyLocation='murphy';murphyMainMenu();
  }
 }
+async function bartenderFixture(){
+ migrateXpProgress();
+ player.flags.newDominion={clearance:'permit'};
+ Route127Motel.open('lounge');
+ if(fixture==='bartender-start')return;
+ await handleCommandCore("what's your name?");
+ for(let index=0;index<4;index++){
+  stage='dominionCheckpoint';player.flags.newDominion.npc=index;
+  await handleCommandCore('ask about the bartender');
+ }
+ for(const room of ['jessica','rear','rani']){
+  Route127Motel.open(room);await handleCommandCore('ask about the bartender');
+ }
+ await outputQueue;
+ Route127Motel.open('lounge');
+ await outputQueue;
+}
 async function start(){
  resetPlayer();player.handle='Dominion Test';player.level=12;player.bolts=1500;
  player.flags.interfaceUnlocked=true;
@@ -119,6 +138,7 @@ async function start(){
  }
  if(fixture==='combat')await handleCommandCore('challenge the checkpoint');
  if(fixture.startsWith('invention-'))await inventionFixture();
+ if(fixture.startsWith('bartender-'))await bartenderFixture();
  add('ISOLATED DEVTEST FIXTURE — This tab does not use your character saves.','system');
  GraphicalUI.sync();
 }

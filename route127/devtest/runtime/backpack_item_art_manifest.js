@@ -1062,6 +1062,12 @@ globalThis.Route127ItemArtworkManifest=Object.freeze({
       ],
       "type": "quest",
       "file": "item-rehash-blueprint.webp"
+    },
+    {
+      "id": "item-bartenders-shot-glass",
+      "name": "Bartender's Shot Glass",
+      "type": "accessory",
+      "file": "item-bartenders-shot-glass.webp"
     }
   ]
 });

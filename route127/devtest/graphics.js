@@ -4,6 +4,7 @@
 const ROUTE127_ASSET_BASE=typeof document.currentScript?.src==='string'&&document.currentScript.src
  ? new URL('.',document.currentScript.src).href:null;
 const OLD_HOUSE_ART='../playtest/assets/locations/abandoned_house_interior.png';
+let oldHouseArtReady=false;
 const ROUTE127_ART={
  'house-interior':{title:'Old House',path:OLD_HOUSE_ART},
  'northern-ridge':{file:'grand_city_preview.png',title:'Grand City — Northern Ridge preview'},
@@ -111,7 +112,7 @@ const GraphicalUI={
  choices(){const rows=[],used=new Set();for(const [key,value]of Object.entries(numberedChoices||{})){if(!value)continue;const command=String(value);rows.push({key,command,label:route127RoadChoiceLabel(command)});used.add(command);}
   for(const [key,value]of Object.entries(currentHotkeys||{})){const command=String(value);if(!command||used.has(command))continue;rows.push({key,command,label:route127RoadChoiceLabel(command)});used.add(command);}return rows;},
  layout(){if(combatState)return 'combat';if(stage==='port55Recruit')return player.flags?.portHireOffer?.origin==='wandererRoad'?'highway':'town';if(['inventory','inventoryItem','confirmDrop','r5Loot'].includes(stage))return 'inventory';if(stage==='interfaceMap')return 'map';if(stage==='interfaceStatus')return 'character';if(stage==='quests')return 'journal';if(/Craft|craft|Bench|Forge|Recipes/.test(stage))return 'crafting';if(stage==='mercy'&&mercyLocation!=='town'||/^r11Talk|^r18Fence|^port55Talk/.test(stage))return 'dialogue';if(stage==='mercy'||/^port|^seaport/.test(stage))return 'town';return 'highway';},
- model(){const id=this.context(),art=ROUTE127_ART[id],g=typeof lanternState==='function'?lanternState():null;return {active:this.active(),eligible:this.eligible(),layout:this.layout(),location:id,title:art?.title||(g?.currentEdgeId?(lanternEdge()?.name||'Route 127'):LG_NODES[g?.nodeId]?.name||'Route 127'),art:art?.path?art.path:art?.file?'assets/locations/'+art.file:route127RegionalArt(g),choices:this.choices(),hp:Number(player.hp)||0,maxHp:Number(player.maxHp)||1,level:Number(player.level)||1,xp:Number(player.xp)||0,nextXp:Number(player.nextXp)||1,bolts:Number(player.bolts)||0,turns:Number(player.turns)||0,maxTurns:Number(player.maxTurns)||150,pack:packSlotsUsed(),capacity:player.packMax,time:timePhase(),enemies:combatState?(combatState.enemies?.length?combatState.enemies:[combatState]).filter(e=>!combatState.r18TunnelRat||e.hp>0).map(e=>({name:e.name,hp:e.hp,maxHp:e.maxHp||e.hp})):[]};},
+ model(){const id=this.context(),art=ROUTE127_ART[id],g=typeof lanternState==='function'?lanternState():null;return {active:this.active(),eligible:this.eligible(),layout:this.layout(),location:id,title:art?.title||(g?.currentEdgeId?(lanternEdge()?.name||'Route 127'):LG_NODES[g?.nodeId]?.name||'Route 127'),art:art?.path&&oldHouseArtReady?art.path:art?.file?'assets/locations/'+art.file:route127RegionalArt(g),choices:this.choices(),hp:Number(player.hp)||0,maxHp:Number(player.maxHp)||1,level:Number(player.level)||1,xp:Number(player.xp)||0,nextXp:Number(player.nextXp)||1,bolts:Number(player.bolts)||0,turns:Number(player.turns)||0,maxTurns:Number(player.maxTurns)||150,pack:packSlotsUsed(),capacity:player.packMax,time:timePhase(),enemies:combatState?(combatState.enemies?.length?combatState.enemies:[combatState]).filter(e=>!combatState.r18TunnelRat||e.hp>0).map(e=>({name:e.name,hp:e.hp,maxHp:e.maxHp||e.hp})):[]};},
  preview(){const g=typeof lanternState==='function'?lanternState():null;if(!g||g.currentEdgeId)return '';if(g.nodeId==='northern-ridge')return 'Grand City rises above the northern approach: lamps glow behind repaired walls, and smoke curls from roofs where people are building a life again. The city interior remains beyond this preview.';if(g.nodeId==='broken-bridge')return 'The ruined span ends above the dark water. Weathered roads lead back into the wasteland; the territory across the broken crossing remains inaccessible.';return '';},
  statuses(){const c=combatState;if(!c)return [];const rows=[];for(const [key,label]of [['r18RatBleed','Bite bleeding'],['r18PowderBleed','Shrapnel bleeding'],['r18RatGuardBreak','Guard weakened']])if(c[key]>0)rows.push(label+': '+c[key]+' exchanges');if(c.wo3Cover)rows.push('Container cover ready');if(c.wo3LightShot)rows.push('Drone floodlight disabled');if(c.r18PowderGrenadePending)rows.push('Grenade readied');return rows;},
  nav(model){const result=[];if(player.flags.interfaceUnlocked){result.push(['map','Map','map'],['inventory','Backpack','pack'],['status','Character','person']);const craft=model.choices.find(c=>/^(crafting recipes|use workbench|crafting|recipes)$/.test(c.command));if(craft)result.push([craft.key,'Crafting','tool']);result.push(['quests','Journal','book']);}return result;},
@@ -155,9 +156,7 @@ const GraphicalUI={
  },
  meter(label,value,max,kind){const row=this.node('div','gfx-stat '+kind);row.appendChild(this.node('span','gfx-stat-label',label));const meter=this.node('span','gfx-meter');meter.setAttribute('role','meter');meter.setAttribute('aria-label',label);meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(max));meter.setAttribute('aria-valuenow',String(value));const fill=this.node('i');fill.style.width=Math.max(0,Math.min(100,value/Math.max(1,max)*100))+'%';meter.appendChild(fill);meter.appendChild(this.node('b','',value+' / '+max));row.appendChild(meter);return row;},
  sync(){if(!this.element||this.rendering)return;this.rendering=true;try{sceneArtwork.begin();const m=this.model(),e=this.element;
- if(m.active&&m.art&&(
-  m.location==='house-interior'||/\/assets\/(?:scenarios|enemies)\//.test(new URL(m.art,ROUTE127_ASSET_BASE||document.baseURI).pathname)
- )&&!this.sceneArtworkReady(m.art)){
+ if(m.active&&m.art&&/\/assets\/(?:scenarios|enemies)\//.test(new URL(m.art,ROUTE127_ASSET_BASE||document.baseURI).pathname)&&!this.sceneArtworkReady(m.art)){
   m.art=route127RegionalArt(lanternState());m.regionalSky=null;m.causewayBacking=false;
  }e.frame.hidden=!m.active;e.classic.hidden=m.active;e.classic.textContent=this.preference()==='classic'?'DISPLAY: CLASSIC BBS — SWITCH TO GRAPHICS':'DISPLAY: GRAPHICS — SWITCH TO CLASSIC BBS';document.body.classList.toggle('full-graphics',m.active);if(!m.active){if(screen.parentNode!==this.home)this.home.insertBefore(screen,this.home.firstChild);this.home.hidden=false;return;}if(screen.parentNode!==e.narrative)e.narrative.appendChild(screen);this.home.hidden=true;e.frame.dataset.layout=m.layout;e.frame.dataset.checkpoint=m.location==='solace'?'solace':'';e.frame.classList.toggle('nav-open',this.navOpen);e.toggle.setAttribute('aria-expanded',String(this.navOpen));e.where.textContent=m.title;e.caption.textContent=m.title;
   const source=m.art?(ROUTE127_ASSET_BASE?new URL(m.art,ROUTE127_ASSET_BASE).href:m.art):'';if(e.img.getAttribute('src')!==source){if(source){e.img.hidden=false;e.figure.dataset.loadState='loading';e.figure.classList.remove('gfx-art-failed');e.img.src=source;e.img.alt=m.title+' — approved environment artwork';}else{e.img.hidden=true;e.img.removeAttribute('src');e.img.alt='';e.figure.classList.remove('gfx-art-failed');e.figure.dataset.loadState='none';}}e.figure.classList.toggle('gfx-neutral',!m.art||e.img.hidden);e.figure.hidden=['map','inventory','character','journal'].includes(m.layout);
@@ -216,6 +215,17 @@ const GraphicalUI={
  schedule(){if(this.scheduled)return;this.scheduled=true;outputQueue=outputQueue.then(()=>{this.scheduled=false;this.sync();});}
 };
 const sceneArtwork=createSceneArtworkLoader(GraphicalUI);
+
+// Decode the shared house backdrop before replacing the regional image.
+if(typeof Image==='function'){
+ const houseImage=new Image();
+ houseImage.onload=()=>{
+  const ready=()=>{oldHouseArtReady=true;GraphicalUI.schedule();};
+  if(typeof houseImage.decode==='function')houseImage.decode().then(ready,()=>{});
+  else ready();
+ };
+ houseImage.src=new URL(OLD_HOUSE_ART,ROUTE127_ASSET_BASE||document.baseURI).href;
+}
 
 // Hooks observe output and settled transitions; they never regenerate a gameplay menu.
 // Graphical mode keeps action buttons; hide legacy typed-command echoes only.

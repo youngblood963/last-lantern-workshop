@@ -14,7 +14,7 @@ await act('bulletin board');assert(run("document.body.querySelector('.route127-c
 await act('behind the motel');assert.deepEqual(offered(),['back']);await act('back');
 await act('motel vendors');assert.equal(offered().length,7);
 for(const role of ['general store','armory','workshop','clinic','bank']){await act(role);assert.equal(run('stage'),'port55Service');bounded();assert(offered().includes('assign staff'));await act('return to motel vendors');}
-await act("rani's accessories");assert.deepEqual(offered(),['sell items','back']);
+await act("rani's accessories");assert.deepEqual(offered(),['talk to rani kapoor','small talk','inspect rani kapoor','sell items','back']);
 run("addPack('Scrap Metal','material',3,true);Route127Motel.open('rani')");await settle();await act('sell items');const sell=offered().find(c=>c.startsWith('sell scrap metal'));assert(sell);await act(sell);await act('confirm store sale');assert.equal(run("findItem('Scrap Metal').qty"),2);await act('back');assert.equal(run('stage'),'motelRani');await act('back');assert.equal(run('stage'),'motelVendors');await act('back');
 await act('the lounge');assert(offered().includes('gamble')); await act('buy drinks');const hp=run('player.hp'),bolts=run('player.bolts');await act(offered()[0]);assert(run('player.hp')>hp);assert(run('player.bolts')<bolts);await act('back');assert.equal(run('stage'),'motelLounge');await act('back');
 await act('talk to jessica mercer');await act('small talk');assert.equal(run('player.flags.motelJessica.conversations'),1);bounded();await act('back');

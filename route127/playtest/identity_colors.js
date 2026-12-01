@@ -1,11 +1,11 @@
 /* Presentation identities stay separate from the original save keys and commands. */
 const RouteIdentity={
- npc:{Jessica:'Jessica Mercer',Rani:'Rani Kapoor',Tim:'Tim Mercer',Jen:'Jen Holloway',Johnny:'Johnny Briggs',Murphy:'Murphy Keane',Wayne:'Wayne Barrett',Amii:'Amii Sato',Mia:'Mia Torres',Nessa:'Nessa Quinn',Kaiden:'Kaiden Shaw',Forge:'Forge Maddox',Mara:'Mara Voss','Crazy Steve':'Crazy Steve Calloway'},
+ npc:{Bartender:'Bartender',Jessica:'Jessica Mercer',Rani:'Rani Kapoor',Tim:'Tim Mercer',Jen:'Jen Holloway',Johnny:'Johnny Briggs',Murphy:'Murphy Keane',Wayne:'Wayne Barrett',Amii:'Amii Sato',Mia:'Mia Torres',Nessa:'Nessa Quinn',Kaiden:'Kaiden Shaw',Forge:'Forge Maddox',Mara:'Mara Voss','Crazy Steve':'Crazy Steve Calloway'},
  wanderer:{Tess:'Tess Arden',Patch:'Patch Hensley',Hollis:'Hollis Crane',Rook:'Rook Bennett',June:'June Whitaker',Moss:'Moss Ellery',Kettle:'Kettle Dawson',Vera:'Vera Holt',Deke:'Deke Talbot',Ash:'Ash Merrick',Bram:'Bram Prescott',Lark:'Lark Sutton',Flint:'Flint Carver',Sable:'Sable Monroe',Cricket:'Cricket Hayes',Rowan:'Rowan Beckett',Harlow:'Harlow Pierce',Bolt:'Bolt Ramsey',Crowley:'Crowley Nash',Mercer:'Mercer Dalton',Finch:'Finch Avery',Vale:'Vale Kendrick',Bishop:'Bishop Langley',Wren:'Wren Foster',Cutter:'Cutter Raines'},
  rows:new Map(),gearIndex:null,
  graphical(){return GraphicalUI.preference()==='graphics';},
  escape(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');},
- people(){return [...Object.entries(this.npc).map(([key,name])=>({key,name,kind:'npc'})),...wanderers.map(w=>({key:w.name,name:this.wanderer[w.name]||w.name,kind:'wanderer'}))].sort((a,b)=>b.name.length-a.name.length);},
+ people(){return [...Object.entries(this.npc).filter(([key])=>key!=='Bartender'||globalThis.Route127Motel?.here()).map(([key,name])=>({key,name,kind:'npc'})),...wanderers.map(w=>({key:w.name,name:this.wanderer[w.name]||w.name,kind:'wanderer'}))].sort((a,b)=>b.name.length-a.name.length);},
  // Only expand ambiguous short handles where the text identifies a person.
  personContext(text,start,end){const before=text.slice(0,start),after=text.slice(end);return /^\s*(?:>|\(?\d+\)?[.)\-:]?\s*)?$/.test(before)&&/^(?:\s*(?:>|\[|—|–|:|\(|$)|\s+(?:LV|Level|is here|stands|offers|asks|says)\b)/i.test(after)||/\b(?:talk(?: to)?|speak(?: to)?|meet|hire|inspect|dismiss|recruit|companion|wanderer|assigned to|visit)\s*[:—-]?\s*$/i.test(before)||/—\s*$/.test(before)&&/^\s*—\s*(?:LV|WANDERER)/i.test(after);},
  display(text){let value=String(text);for(const p of this.people()){
@@ -21,6 +21,7 @@ const RouteIdentity={
   for(const p of this.people())for(const name of new Set([p.name,p.key])){
    const re=new RegExp('\\b'+this.escape(name)+'\\b','gi');let m;
    while((m=re.exec(text))){// 'Red' is also a color/direction in encounters; only highlight the short NPC handle in person context.
+   if(p.key==='Bartender'&&!this.personContext(text,m.index,m.index+m[0].length))continue;
    if(name!==p.name&&!this.personContext(text,m.index,m.index+m[0].length)&&!(p.kind==='npc'&&p.key!=='Forge'&&p.key!=='Red'&&m[0][0]===m[0][0].toUpperCase()))continue;ranges.push({start:m.index,end:m.index+m[0].length,kind:p.kind});}
   }
   if(!this.gearIndex){this.gearIndex=new Map();for(const [raw,g]of [...Object.entries(GEAR),...['Wild Honey','Old World Pocket Compass','Pre-War Silver Coin'].map(n=>[n,{rarity:'uncommon'}])]){const name=PlaythroughRepairs.cleanLabel(raw);const word=name.toUpperCase().match(/\w+/)?.[0];if(!word)continue;const list=this.gearIndex.get(word)||[];list.push({name:name.toUpperCase(),kind:g.rarity});this.gearIndex.set(word,list);}for(const list of this.gearIndex.values())list.sort((a,b)=>b.name.length-a.name.length);}

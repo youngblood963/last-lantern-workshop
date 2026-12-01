@@ -4,13 +4,19 @@
 if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const here=()=>lanternState()?.nodeId==='abandoned-motel'&&!lanternState()?.currentEdgeId;
 const room=()=>player.flags.motelRoom||'home';
-const art={vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.png', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
+const art={home:'abandoned_motel.png',vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.png', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
 const staffName=name=>typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer[name]||name:name;
 const mailUnlocked=()=>player.flags.r18Courier?.phase==='service';
 function choices(title,labels){add(title,'place');DevtestMenuModel.publishQueued('motel-'+stage,labels,labels.at(-1),r5DirectChoices,{direct:true});}
+function narrativeBoundary(){
+ outputQueue=outputQueue.then(()=>{
+  for(const line of screen.children)line.classList.add('r127-motel-old-line');
+ });
+}
 function open(view='home'){
  if(!here())return false;
  if(view==='mail'&&!mailUnlocked())view='home';
+ if(room()!==view||stage!=='motel'+view[0].toUpperCase()+view.slice(1))narrativeBoundary();
  player.flags.motelVisited=true;player.flags.motelRoom=view;delete player.flags.motelSaleOrigin;
  stage='motel'+view[0].toUpperCase()+view.slice(1);
  render();v49Autosave();return true;
@@ -21,9 +27,9 @@ function render(){
  if(stage==='motelSale')return portStaffRender();
  if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD','LEAVE MOTEL']);
  if(view==='vendors')return choices('MOTEL VENDORS',[...['GENERAL STORE','ARMORY','WORKSHOP','CLINIC','BANK'].map(label=>label+(portStaffState().assignments[label.toLowerCase()]?' — '+staffName(portStaffState().assignments[label.toLowerCase()]):'')),"RANI'S ACCESSORIES",'BACK']);
- if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['SELL ITEMS','BACK']);
+ if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','SELL ITEMS','BACK']);
  if(view==='rear')return choices('BEHIND THE MOTEL',['BACK']);
- if(view==='lounge')return choices('THE LOUNGE',['BUY DRINKS','SELL ITEMS','CONVERSATION','SMALL TALK','GAMBLE','BACK']);
+ if(view==='lounge')return choices('THE LOUNGE',['TALK TO BARTENDER','SMALL TALK','INSPECT BARTENDER','BUY DRINKS','SELL ITEMS','GAMBLE','BACK']);
  if(view==='jessica')return choices('JESSICA MERCER — SECURITY',['TALK TO JESSICA MERCER','SMALL TALK','BOUNTIES','INSPECT JESSICA MERCER','BACK']);
  if(view==='mail'){if(!mailUnlocked())return open();return r18CourierMenu();}
 }
@@ -33,6 +39,7 @@ lanternNodeMenu=function(...args){if(here())return open();return oldNode.apply(t
 const oldArrive=lanternArrive;
 lanternArrive=async function(id,...args){const r=await oldArrive.call(this,id,...args);if(id==='abandoned-motel'&&here()){lanternState().lastSettlement='abandoned-motel';open();}return r;};
 function leave(){
+ if(stage!=='lanternNode')narrativeBoundary();
  delete player.flags.motelRoom;delete player.flags.motelSaleOrigin;stage='lanternNode';
  const roads=lanternConnections('abandoned-motel');
  choices('LEAVE MOTEL',[...roads.map(e=>'TAKE ROAD TO '+LG_NODES[lanternOther(e,'abandoned-motel')].name.toUpperCase()),'BACK']);
@@ -45,7 +52,7 @@ const oldRecruitUnlocked=portRecruitUnlocked;
 portRecruitUnlocked=function(){return here()&&stage==='motelSale'||oldRecruitUnlocked();};
 const oldRating=portStaffRating;
 portStaffRating=function(role,settlement=portStaffSettlement()){if(settlement==='motel'&&here()&&stage==='motelSale'&&role==='general store')return 1;return oldRating(role,settlement);};
-function sell(){player.flags.motelSaleOrigin=stage;player.flags.portStaffUI={role:'general store',page:'sell'};stage='motelSale';portStaffRender();}
+function sell(){narrativeBoundary();player.flags.motelSaleOrigin=stage;player.flags.portStaffUI={role:'general store',page:'sell'};stage='motelSale';portStaffRender();}
 function hireDest(){choices('RECRUIT FOR WHICH SETTLEMENT?',['RECRUIT FOR MOTEL',...(player.flags.seaport55?.freed?['RECRUIT FOR SEAPORT']:[]),'BACK']);}
 const oldWandererMenu=v53WandererMenu;
 v53WandererMenu=function(w,road){const r=oldWandererMenu(w,road);if(player.flags.motelVisited&&portRecruitEligible(w)&&!portRecruitUnlocked()){
@@ -81,21 +88,32 @@ handleCommandCore=async function(raw){
     const target={'motel vendors':'vendors','the lounge':'lounge','talk to jessica mercer':'jessica','talk to jessica':'jessica','the deep end':'pool','the pool':'pool','behind the motel':'rear','mail room':'mail'}[cmd];
     if(cmd==='bulletin board')return Route127Community.settlement(()=>open());
     if(cmd==='leave motel')return leave();
-    if(target==='pool'){player.flags.motelRoom='pool';return Route127ArenaLobby.open('deep');}
+    if(target==='pool'){narrativeBoundary();player.flags.motelRoom='pool';return Route127ArenaLobby.open('deep');}
     if(target)return open(target);
    }else if(stage==='motelVendors'){
     if(cmd==="rani's accessories")return open('rani');
-    if(Object.keys(portStaffRoleDefinitions()).includes(cmd)){player.flags.motelRoom=cmd;return portStaffOpen(cmd);}
-   }else if(stage==='motelRani'&&cmd==='sell items')return sell();
-   else if(stage==='motelRani'&&['back','b'].includes(cmd))return vendors();
-   else if(stage==='motelLounge'){
-    if(cmd==='buy drinks')return r11Drinks();
+    if(Object.keys(portStaffRoleDefinitions()).includes(cmd)){narrativeBoundary();player.flags.motelRoom=cmd;return portStaffOpen(cmd);}
+   }else if(stage==='motelRani'){
     if(cmd==='sell items')return sell();
-    if(['conversation','small talk'].includes(cmd))add('The Lounge is a place to rest between journeys.','bright');
+    if(['back','b'].includes(cmd))return vendors();
+    if(cmd==='talk to rani kapoor')add('RANI KAPOOR > Looking for an accessory? Take a look around.','bright');
+    if(cmd==='small talk')add('RANI KAPOOR > A small piece of gear can make a long trip easier.','bright');
+    if(cmd==='inspect rani kapoor')add('Rani Kapoor runs the Motel accessories shop.','bright');
+   }
+   else if(stage==='motelLounge'){
+    if(cmd==='buy drinks'){narrativeBoundary();return r11Drinks();}
+    if(cmd==='sell items')return sell();
+    if(['talk to bartender','conversation'].includes(cmd))add('BARTENDER > The Lounge is a place to rest between journeys.','bright');
+    if(cmd==='small talk')add('BARTENDER > People come in to rest. Some stay to see who walks through the door.','bright');
+    if(cmd==='inspect bartender')add('The Bartender keeps the Lounge running.','bright');
    }else if(stage==='motelJessica'){
     const q=player.flags.motelJessica||(player.flags.motelJessica={conversations:0});
     if(cmd==='bounties')return DailyBounties.openContact('jessica');
-    if(['talk to jessica mercer','talk jessica mercer','talk jessica','small talk'].includes(cmd)){q.conversations++;add('JESSICA MERCER > Keep your eyes open out there.','bright');v49Autosave();return render();}
+    if(['talk to jessica mercer','talk jessica mercer','talk jessica','small talk'].includes(cmd)){
+     q.conversations++;
+     const line=cmd==='small talk'?'Keep your room doors locked after dark. If anything looks wrong, come find me.':'Keep your eyes open out there.';
+     add('JESSICA MERCER > '+line,'bright');v49Autosave();return render();
+    }
     if(['inspect jessica mercer','inspect jessica'].includes(cmd)){add('Jessica Mercer keeps watch from the former security office.','system');return render();}
    }else if(stage==='motelMail'){
     if(!mailUnlocked())return open();
@@ -118,7 +136,12 @@ r5DirectChoices=function(labels){
  return oldDirect(labels);
 };
 const oldStaffChoices=portStaffChoices;
-portStaffChoices=function(title,labels){if(here()){add(title,'place');return r5DirectChoices(labels);}return oldStaffChoices(title,labels);};
+portStaffChoices=function(title,labels){if(here()){
+ add(title,'place');
+ const assigned=player.flags.portStaffUI?.role&&portStaffState().assignments[player.flags.portStaffUI.role];
+ const formatted=assigned?labels.map(label=>label==='INSPECT STAFF '+assigned.toUpperCase()?'INSPECT STAFF '+staffName(assigned).toUpperCase():label):labels;
+ return r5DirectChoices(formatted);
+ }return oldStaffChoices(title,labels);};
 const oldPostalChoices=v53Choices;
 v53Choices=function(labels){if(here()&&stage==='motelMail')return r5DirectChoices(labels);return oldPostalChoices(labels);};
 const oldLoad=loadGame;
@@ -132,11 +155,28 @@ loadGame=function(...args){const r=oldLoad.apply(this,args);if(here()&&!combatSt
 const oldModel=GraphicalUI.model;
 GraphicalUI.model=function(...args){const m=oldModel.apply(this,args);if(here()&&m.active){
  const view=stage==='port55Service'?player.flags.portStaffUI?.role:room(),file=art[view];
- if(file){m.art=new URL('../devtest/assets/locations/'+file,document.baseURI).href;m.regionalSky=null;m.scenarioBackdrop=null;m.title=view==='pool'?'THE DEEP END':view==='jessica'?'JESSICA MERCER':view==='lounge'?'THE LOUNGE':view==='rani'?"RANI'S ACCESSORIES":view==='mail'?'MOTEL MAIL ROOM':'MOTEL — '+String(view).toUpperCase();}
+ if(file){m.art=new URL('../devtest/assets/locations/'+file,document.baseURI).href;m.regionalSky=null;m.scenarioBackdrop=null;m.title=view==='home'?'ABANDONED MOTEL':view==='pool'?'THE DEEP END':view==='jessica'?'JESSICA MERCER':view==='lounge'?'THE LOUNGE':view==='rani'?"RANI'S ACCESSORIES":view==='mail'?'MOTEL MAIL ROOM':'MOTEL — '+String(view).toUpperCase();}
  }return m;};
 const oldTournamentLeave=r18TournamentLeave;
 r18TournamentLeave=function(...args){if(here()){delete player.flags.r18TournamentFocus;player.flags.motelRoom='pool';return Route127ArenaLobby.open('deep');}return oldTournamentLeave.apply(this,args);};
 const css=document.createElement('style');css.textContent='.gfx-art.r127-motel-scene>.gfx-art-caption{z-index:20}.gfx-art .r127-motel-fighter{position:absolute;left:25%;bottom:0;width:50%;height:88%;z-index:4;display:flex;flex-direction:column;align-items:center}.r127-motel-fighter img{width:100%;height:calc(100% - 28px);object-fit:contain;min-height:0}.r127-motel-fighter span{color:white;background:#32100e;padding:3px 8px;border:1px solid #aa413b}';document.head.append(css);
+function syncContainedArt(figure,img){
+ const source=img?.src;
+ const file=source?.split('/').at(-1);
+ const shown=here()&&!figure.hidden&&stage!=='r6Casino'&&
+  (file==='motel_casino.png'&&stage==='motelCasino'||Object.values(art).includes(file)&&file!==art.vendors);
+ figure.classList.toggle('r127-motel-contained',shown);
+ let backing=figure.querySelector('.r127-motel-backdrop');
+ if(!shown){backing?.remove();return;}
+ if(!backing){
+  backing=document.createElement('div');backing.className='r127-motel-backdrop';
+  backing.setAttribute('aria-hidden','true');figure.prepend(backing);
+ }
+ if(backing.dataset.art!==source){
+  backing.dataset.art=source;
+  backing.style.backgroundImage='url('+JSON.stringify(source)+')';
+ }
+}
 function syncWalkway(figure){
  let sky=figure.querySelector('.r127-motel-walkway-sky');
  const shown=here()&&stage==='motelVendors'&&GraphicalUI.element.img?.src?.includes(art.vendors);
@@ -180,6 +220,7 @@ function syncStaffCard(figure){
 const oldSync=GraphicalUI.sync;
 GraphicalUI.sync=function(...args){const r=oldSync.apply(this,args),figure=this.element?.figure;if(!figure)return r;
  syncWalkway(figure);
+ syncContainedArt(figure,this.element.img);
  syncStaffCard(figure);
  figure.classList.toggle('r127-motel-scene',here());
  let unit=figure.querySelector('.r127-motel-fighter');
@@ -189,5 +230,5 @@ GraphicalUI.sync=function(...args){const r=oldSync.apply(this,args),figure=this.
  image.style.filter=((player.flags.worldHour||0)>=20||(player.flags.worldHour||0)<5)?'brightness(.62) saturate(.68) sepia(.12) hue-rotate(165deg)':'';
  unit.querySelector('span').textContent=combatState.name+' '+combatState.hp+'/'+combatState.maxHp+' HP';Route127CombatLayouts.applyOverlay(unit,index);return r;
 };
-globalThis.Route127Motel=Object.freeze({here,open,vendors,mailUnlocked,art,leave});
+globalThis.Route127Motel=Object.freeze({here,open,vendors,mailUnlocked,art,leave,narrativeBoundary});
 })();

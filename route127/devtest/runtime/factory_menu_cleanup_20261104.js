@@ -99,7 +99,7 @@ function renderCraft(){
  // Preserve the original handling for ongoing jobs and interactive recipes.
  if(player.flags.v49MurphyJob||player.flags.devCraftQuote||player.flags.r18FoodDraft)return oldCraftMenu();
  const where=player.flags.r11Bench||'forge';
- const title=where==='forge'?"FORGE'S WORKBENCH":where==='murphy'?"MURPHY'S WORKBENCH":'SEAPORT WORKSHOP';
+ const title=r11CraftBenchName(where);
  numberedChoices={};currentHotkeys={};
  if(!player.flags.v49RecipeBandage){
   add(title+' — CRAFTING','place');
@@ -120,7 +120,7 @@ function renderCraft(){
  }
  const r=CRAFT_RECIPES[craftKey];if(!r||!r11Learned(craftKey)){craftKey=null;return renderCraft();}
  add('CRAFT — '+r.name.toUpperCase(),'place');
- add('TIME: '+r.seconds+' seconds   SUCCESS: '+Math.round(r.chance*100)+'%','system');
+ add('TIME: '+r11CraftSeconds(r)+' seconds   SUCCESS: '+Math.round(r.chance*100)+'%','system');
  const required=Object.entries(materials(r)).filter(([,amount])=>amount>0);
  for(const [name,amount] of required)add(name+': '+r6MaterialCount(name)+' / '+amount,'system');
  for(const [name,amount] of Object.entries(r.questInputs||{}))

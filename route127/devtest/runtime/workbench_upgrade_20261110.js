@@ -211,6 +211,8 @@ function finishUpgrade(job){
  const selected=inventory().find(x=>x.name===job.name&&x.kind===job.kind&&x.equipped===job.equipped);
  // Keep the job until its exact item can be resolved; never lose equipment on a full backpack.
  if(!selected)return 'Upgrade finished, but the original equipment is not available. Restore it to collect.';
+ if(job.success&&!selected.equipped&&selected.item.qty>1&&packSlotsUsed()>=player.packMax)
+  return 'Upgrade finished. Free one pack slot to collect the upgraded piece.';
  let message;
  if(job.success){
   const name=baseName(job.name)+' +'+(job.level+1),old=records()[job.name];

@@ -196,9 +196,15 @@ function r18FoodCraftCommand(cmd){
 function r11CraftSeconds(recipe,where=player.flags.r11Bench){
  return where==='seaport'?portCraftSeconds(recipe):recipe.seconds;
 }
+function r11CraftBenchName(where){
+ if(where==='seaport')return portStaffSettlement()==='motel'?'MOTEL WORKSHOP':'SEAPORT WORKSHOP';
+ if(where==='forge')return "FORGE'S WORKBENCH";
+ if(where==='home')return 'OLD HOUSE WORKBENCH';
+ return "MURPHY'S WORKBENCH";
+}
 function r11CraftMenu(where=player.flags.r11Bench||'murphy'){
  if(where==='seaport'&&(!portRecruitUnlocked()||!portStaffRating('workshop')))return;
- player.flags.r11Bench=where;stage='r11Craft';add((where==='seaport'?'SEAPORT WORKSHOP':where==='forge'?"FORGE'S WORKBENCH":"MURPHY'S WORKBENCH")+' — CRAFTING','place');
+ player.flags.r11Bench=where;stage='r11Craft';add(r11CraftBenchName(where)+' — CRAFTING','place');
  const job=player.flags.v49MurphyJob;
  if(job&&player.flags.r18FoodDraft)delete player.flags.r18FoodDraft;
  if(job){add(CRAFT_RECIPES[job.key].name+' — '+(Date.now()>=job.endsAt?'READY TO COLLECT':Math.ceil((job.endsAt-Date.now())/1000)+' seconds remaining'),'system');r5DirectChoices(['COLLECT CRAFT','BACK']);return;}

@@ -20,6 +20,10 @@ r11CraftMenu=function(...args){
 };
 const oldCraft=r11CraftCommand;
 r11CraftCommand=function(cmd){
+ if(player.flags.r11Bench==='seaport'&&(!portRecruitUnlocked()||!portStaffRating('workshop'))){
+  delete player.flags.devCraftQuote;
+  return oldCraft.apply(this,arguments);
+ }
  const q=player.flags.devCraftQuote,job=player.flags.v49MurphyJob;
  if(job?.devBatch&&cmd==='collect craft'){
   if(Date.now()<job.endsAt){add('Crafting is still in progress.','system');return r11CraftMenu();}

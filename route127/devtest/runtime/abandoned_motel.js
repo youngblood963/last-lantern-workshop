@@ -169,7 +169,7 @@ function syncContainedArt(figure,img){
  const source=img?.src;
  const file=source?.split('/').at(-1);
  const shown=here()&&!figure.hidden&&stage!=='r6Casino'&&
-  (file==='motel_casino.png'&&stage==='motelCasino'||Object.values(art).includes(file)&&file!==art.vendors);
+  (file==='motel_casino.png'&&stage==='motelCasino'||file===art.home||file===art.pool&&!!combatState);
  figure.classList.toggle('r127-motel-contained',shown);
  let backing=figure.querySelector('.r127-motel-backdrop');
  if(!shown){backing?.remove();return;}

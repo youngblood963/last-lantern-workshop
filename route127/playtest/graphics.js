@@ -115,6 +115,14 @@ const GraphicalUI={
  preview(){const g=typeof lanternState==='function'?lanternState():null;if(!g||g.currentEdgeId)return '';if(g.nodeId==='northern-ridge')return 'Grand City rises above the northern approach: lamps glow behind repaired walls, and smoke curls from roofs where people are building a life again. The city interior remains beyond this preview.';if(g.nodeId==='broken-bridge')return 'The ruined span ends above the dark water. Weathered roads lead back into the wasteland; the territory across the broken crossing remains inaccessible.';return '';},
  statuses(){const c=combatState;if(!c)return [];const rows=[];for(const [key,label]of [['r18RatBleed','Bite bleeding'],['r18PowderBleed','Shrapnel bleeding'],['r18RatGuardBreak','Guard weakened']])if(c[key]>0)rows.push(label+': '+c[key]+' exchanges');if(c.wo3Cover)rows.push('Container cover ready');if(c.wo3LightShot)rows.push('Drone floodlight disabled');if(c.r18PowderGrenadePending)rows.push('Grenade readied');return rows;},
  nav(model){const result=[];if(player.flags.interfaceUnlocked){result.push(['map','Map','map'],['inventory','Backpack','pack'],['status','Character','person']);const craft=model.choices.find(c=>/^(crafting recipes|use workbench|crafting|recipes)$/.test(c.command));if(craft)result.push([craft.key,'Crafting','tool']);result.push(['quests','Journal','book']);}return result;},
+ async dispatchNavigation(command){
+  if(busy||commandProcessing)return false;
+  this.navOpen=false;
+  commandProcessing=true;
+  try{await handleCommand(command);}
+  finally{commandProcessing=false;this.sync();}
+  return true;
+ },
  async dispatch(choice){
   const current=this.choices().find(c=>c.key===choice?.key&&c.command===choice?.command);
   if(!current){this.sync();return false;}
@@ -161,12 +169,17 @@ const GraphicalUI={
   const effects=this.statuses();
   e.enemies.hidden=!effects.length;
   e.enemies.replaceChildren(...effects.map(status=>this.node('p','gfx-effect',status)));
-  e.nav.replaceChildren();for(const [command,label,icon]of this.nav(m)){const b=this.button('',async()=>{if(busy)return;this.navOpen=false;await handleCommand(command);this.sync();},'gfx-nav-button');b.appendChild(this.icon(icon));b.appendChild(this.node('span','',label));e.nav.appendChild(b);}const opts=this.button('',()=>{this.optionsOpen=!this.optionsOpen;this.sync();},'gfx-nav-button');opts.setAttribute('aria-expanded',String(this.optionsOpen));opts.appendChild(this.icon('gear'));opts.appendChild(this.node('span','','Options'));e.nav.appendChild(opts);
+  e.nav.replaceChildren();for(const [command,label,icon]of this.nav(m)){const b=this.button('',()=>this.dispatchNavigation(command),'gfx-nav-button');b.appendChild(this.icon(icon));b.appendChild(this.node('span','',label));e.nav.appendChild(b);}const opts=this.button('',()=>{this.optionsOpen=!this.optionsOpen;this.sync();},'gfx-nav-button');opts.setAttribute('aria-expanded',String(this.optionsOpen));opts.appendChild(this.icon('gear'));opts.appendChild(this.node('span','','Options'));e.nav.appendChild(opts);
   e.settings.hidden=!this.optionsOpen;e.settings.replaceChildren();if(this.optionsOpen){
     e.settings.appendChild(this.node('h2','','DISPLAY OPTIONS'));
     e.settings.appendChild(this.button('CLASSIC BBS',()=>this.setMode('classic')));
     e.settings.appendChild(this.button('CLOSE OPTIONS',()=>{this.optionsOpen=false;this.sync();}));
   }
+  // Keep the transient input lock distinct from restrictions on an action.
+  const townPending=m.layout==='town'&&!/casino/i.test(stage)&&!player.flags.port55Casino&&
+   (!!busy||commandProcessing);
+  if(townPending)e.choices.setAttribute('data-town-pending','');
+  else e.choices.removeAttribute('data-town-pending');
   this.renderChoices(m.choices,e.choices);
  }finally{this.rendering=false;}},
  renderChoices(choices,container){

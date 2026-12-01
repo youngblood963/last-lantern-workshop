@@ -327,3 +327,9 @@ dialog.route127-map-overlay[open]{display:flex;flex-direction:column;}
 .gfx-frame .gfx-road-choice{min-width:0;max-width:100%;overflow:hidden}
 .gfx-frame .gfx-road-choice .gfx-choice-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,.8vw,13px)}
 .gfx-frame .gfx-road-choice .gfx-choice-arrow{display:none}
+
+
+/* A town command is being processed. Input stays locked, with its active colors. */
+body.full-graphics .gfx-frame .gfx-choices[data-town-pending] button.gfx-choice:disabled{
+ color:#fff;background:#0b0b0b;border-color:#72533c;opacity:1;cursor:wait;
+}

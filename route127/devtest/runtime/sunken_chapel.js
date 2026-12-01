@@ -288,7 +288,7 @@ const SunkenChapel=(()=>{
      if(q.rope)content.append(button('Emergency Rope Escape',()=>{actions.escape();update();}));
      controls.firstElementChild.focus({preventScroll:true});
     }else if(q.phase==='outcome'){
-     content.append(picture('interior'),node('p','',outcomes[q.outcome]+(q.outcome==='depleted'?' You lose 10% of your maximum HP.':'')),button('Resurface',()=>{actions.resurface();update();}));
+     content.append(picture('interior'),node('p','',outcomes[q.outcome]+(q.outcome==='depleted'?' You lose 25% of your maximum HP.':'')),button('Resurface',()=>{actions.resurface();update();}));
     }else if(q.phase==='resolved'){
      const result=q.outcome==='recovered'?(q.r18ChapelBoxClaimed?'You open the recovered collection box.':'You bring the box ashore. Its contents could not be recovered.'):
       q.outcome==='depleted'?'You reach shore after the emergency ascent.':'You reach shore safely.';
@@ -363,7 +363,7 @@ const SunkenChapel=(()=>{
  function current(){
   return stage==='encounter'&&currentEncounter()?.title==='THE SUNKEN CHAPEL'?scene():null;
  }
- const live=engine(current,checkpoint,()=>hurt(Math.max(1,Math.round(player.maxHp*.10))),r18ChapelReward);
+ const live=engine(current,checkpoint,()=>hurt(Math.max(1,Math.round(player.maxHp*.25))),r18ChapelReward);
  function sync(){
   if(typeof HTMLDialogElement==='undefined')return;
   const q=current();
@@ -433,7 +433,7 @@ const SunkenChapel=(()=>{
   function mount(){roundCleanup=renderView(pane,()=>q,actions,{label:'Return to Practice Options',run:menuOnly},setPracticeKey);}
   function menuOnly(){roundCleanup?.();pane.replaceChildren();menu.hidden=false;}
   const actions=engine(()=>q,()=>{},()=>{
-   pane.dataset.practiceHp='90';
+   pane.dataset.practiceHp='75';
   },state=>{state.r18ChapelBoxClaimed=true;});
   const options=[
    ['full','Full Sunken Chapel Encounter'],['unassisted','Unassisted Dive · 20s'],

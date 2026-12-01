@@ -77,7 +77,7 @@ function resume(r){
 const nativeCore=handleCommandCore;
 handleCommandCore=async function(raw){
  const cmd=v53Normalize(r5Mapped(raw));
- if(here()&&!busy&&stage==='motelLounge'&&cmd==='gamble'){menu();r6CasinoSave();return;}
+ if(here()&&!busy&&stage==='motelLounge'&&cmd==='gamble'){Route127Motel.narrativeBoundary();menu();r6CasinoSave();return;}
  if(at()&&!busy&&['motelCasino','r6Casino'].includes(stage)){
   if(/^(?:save|load|inventory|status|map|quests)(?: |$)/.test(cmd)||['i','s','m','q','v'].includes(cmd))return nativeCore.apply(this,arguments);
   const r=round();

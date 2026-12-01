@@ -376,7 +376,7 @@ function r11CalebMenu(){
 }
 function r11HollisMenu(){stage='r11Hollis';add('HOLLIS REED — DOCKS CLERK','place');add('Hollis sets aside a water-stained manifest and looks up from his ledger.','bright');r5DirectChoices(['ASK ABOUT THE LAST SHIPMENT','BACK']);}
 port55MiaMenu=function(){stage='port55Mia';port55Submenu('The Rusty Anchor — Mia',['SMALL TALK','BUY DRINKS','GAMBLE',player.flags.r6AnchorRoomOwned?'GO TO ROOM':'RENT ROOM — 3000 BOLTS',...(portRecruitUnlocked()?['ASK ABOUT HOUSE RULES']:[]),'RETURN TO HARBOR']);};
-function r11Drinks(){stage='r11Drinks';add('MIA — DRINKS','place');r5DirectChoices(['BEER — 5 BOLTS / 5% MAX HP (MIN 5)','SHOT — 9 BOLTS / 9% MAX HP (MIN 10)','HOUSE SPECIAL — 15 BOLTS / 15% MAX HP (MIN 15)','BACK']);}
+function r11Drinks(){stage='r11Drinks';add(globalThis.Route127Motel?.here()&&player.flags.motelRoom==='lounge'?'BARTENDER — DRINKS':'MIA — DRINKS','place');r5DirectChoices(['BEER — 5 BOLTS / 5% MAX HP (MIN 5)','SHOT — 9 BOLTS / 9% MAX HP (MIN 10)','HOUSE SPECIAL — 15 BOLTS / 15% MAX HP (MIN 15)','BACK']);}
 function r11HasCommunicationsModule(){return player.pack.some(i=>i.name===R11_COMMUNICATIONS_MODULE&&i.qty>0);}
 const R11_QUESTS={shipment:{name:'The Last Shipment',xp:120,bolts:75,giver:'Hollis Reed'},houseRules:{name:'House Rules',xp:100,bolts:100,giver:'Mia'},lights:{name:'Keeping the Lights On',xp:150,bolts:125,giver:'Kaiden'}};
 function r11QuestState(){return player.flags.r11Quests||(player.flags.r11Quests={});}

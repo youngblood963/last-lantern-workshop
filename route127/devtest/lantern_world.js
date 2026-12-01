@@ -49,7 +49,22 @@ function lanternMigratePosition(g, flags, migrations=LANTERN_POSITION_MIGRATIONS
  for(let revision=g.positionRevision??0;revision<migrations.length;revision++){
   const maps=migrations[revision];
   const step=(edge,index)=>maps[edge]?.[index]??index;
-  if(g.currentEdgeId)g.stepIndex=step(g.currentEdgeId,g.stepIndex);
+  if(g.currentEdgeId){
+   const edgeId=g.currentEdgeId;
+   const oldStep=Number(g.stepIndex)||0;
+   const newStep=step(edgeId,oldStep);
+   const mapping=maps[edgeId];
+   const edge=LG_EDGES[edgeId];
+   if(mapping&&edge){
+    const oldDistance=mapping.length-1;
+    const direction=g.direction<0?-1:1;
+    const oldProgress=direction>0?oldStep:oldDistance-oldStep;
+    const newProgress=direction>0?newStep:edge.distanceTurns-newStep;
+    const addedTurns=Math.max(0,newProgress-oldProgress);
+    if(addedTurns>0)spendTurns(Math.min(addedTurns,Math.max(0,Number(player.turns)||0)));
+   }
+   g.stepIndex=newStep;
+  }
   const seen=new WeakSet();
   function migrateOrigins(value){
    if(!value||typeof value!=='object'||seen.has(value))return;

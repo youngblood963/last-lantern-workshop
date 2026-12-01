@@ -215,13 +215,17 @@ globalThis.Route127RoadMinigames={
   mountMaze(body,true,{
    closeForRescue(){dialog.close();},
    won(){
-    if(!player.flags.r18MazeClaimed){
+    const award=()=>{
+     if(player.flags.r18MazeClaimed)return;
      const reward=r18MazeReward(player.level,typeof v555AwardEquipmentDrop==='function');
      r18RetainRoadReward('Scrap Metal','material');
      gainBolts(reward.bolts);gainXp(reward.xp);
      if(reward.equipment())v555AwardEquipmentDrop();
      player.flags.r18MazeClaimed=true;
-    }
+    };
+    const results=globalThis.Route127ScenarioResults;
+    if(results)results.showMinigameRewards('Cemetery of Tires',results.captureRewards(award));
+    else award();
     add('You reach the crate and recover its contents.','reward');
     v49Autosave();
     if(!CorvetteRestoration.state().active||CorvetteRestoration.state().tiresRecovered>=4)dialog.close();
@@ -264,14 +268,19 @@ globalThis.Route127RoadMinigames={
    },
    finish(total,opponent){
     if(!settle())return;
-    if(stake&&total>=opponent)gainBolts(total>opponent?stake*2:stake);
-    if(total>opponent)rimReaperReward();
+    const award=()=>{
+     if(stake&&total>=opponent)gainBolts(total>opponent?stake*2:stake);
+     if(total>opponent)rimReaperReward();
+     if(!player.flags.r18ScrapDuelXpSeen){
+      player.flags.r18ScrapDuelXpSeen=true;
+      gainXp(Math.max(6,player.level));
+     }
+    };
+    const results=globalThis.Route127ScenarioResults;
+    if(results)results.showMinigameRewards('Scrap Duel',results.captureRewards(award));
+    else award();
     leave.textContent='Continue';
     leave.focus();
-    if(!player.flags.r18ScrapDuelXpSeen){
-     player.flags.r18ScrapDuelXpSeen=true;
-     gainXp(Math.max(6,player.level));
-    }
     v49Autosave();
    },
    champion(allMisses){

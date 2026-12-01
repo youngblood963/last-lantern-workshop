@@ -49,6 +49,7 @@
   return lines;
  }
  function showResult(title,heading,narrative,changes,rescue=false){
+  const priorFocus=document.activeElement;
   const node=document.createElement('dialog');
   node.className=rescue?'r127-scenario-results r127-rescue-summary':'r127-scenario-results';
   node.setAttribute('aria-labelledby','r127-scenario-title');
@@ -73,10 +74,11 @@
    if(dialog!==node)return;
    dialog=null;
    if(rescue)rescueDialog=null;
-   window.removeEventListener('resize',position);
-   window.removeEventListener('scroll',position,true);
+   window.removeEventListener?.('resize',position);
+   window.removeEventListener?.('scroll',position,true);
    node.remove();
-   if(GraphicalUI.active())GraphicalUI.element?.choices?.querySelector('button')?.focus();
+   if(priorFocus?.isConnected&&priorFocus.closest?.('dialog[open]'))priorFocus.focus();
+   else if(GraphicalUI.active())GraphicalUI.element?.choices?.querySelector('button')?.focus();
    else input.focus();
   }
   function position(){
@@ -199,7 +201,7 @@
    // Preserve the already-resolved road destination even when no panel is needed.
    v49Autosave();
    if(stage==='fallen'&&player.flags.rescueSummary){scheduleRescue();return;}
-   if(!meaningful)return;
+   if(!meaningful||current.minigameRewards)return;
    const heading=stage==='fallen'?'Defeated':
      withdrew?'Retreated':
      combat?'Combat victory':
@@ -218,6 +220,19 @@
  };
  globalThis.Route127ScenarioResults=Object.freeze({
   scheduleRescue,
+  captureRewards(award){
+   const before=snapshot();
+   award();
+   return describeChanges(before,snapshot());
+  },
+  showMinigameRewards(title,changes){
+   if(!changes?.length)return;
+   if(action)action.minigameRewards=true;
+   Promise.resolve().then(()=>{
+    if(dialog||typeof HTMLDialogElement==='undefined')return;
+    showResult(title,'Rewards received',[],changes);
+   }).catch(error=>console.error('Could not display minigame rewards',error));
+  },
   ownsCombat:()=>roadCombat.has(combatState?.source)||!!action?.completed||!!dialog
  });
 })();

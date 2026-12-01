@@ -145,7 +145,12 @@ const DeadMansDraw=(()=>{
   paint(panel,scene,game,waiting,handleCommand);
   if(!panel.open)panel.showModal();
   if(waiting)timer=setTimeout(render,Math.max(0,game.revealUntil-Date.now())+1);
+  else if(game.phase==='won'&&!rewardShown.has(game)){
+   rewardShown.add(game);
+   globalThis.Route127ScenarioResults?.showMinigameRewards('Dead Man’s Draw',['Bolts +'+game.purse]);
+  }
  }
+ const rewardShown=new WeakSet();
  function paint(target,scene,game,waiting,dispatch){
   const title=node('h2','','Dead Man’s Draw');
   title.id='dead-mans-draw-title';
@@ -174,7 +179,7 @@ const DeadMansDraw=(()=>{
   });
   table.append(cards);
   const result=node('p','r127-draw-result',waiting?'The gambler turns the cards…':
-   game.phase==='won'?'You win the purse. The gambler honors the deal.':
+   game.phase==='won'?'You won '+game.purse+' Bolts. The gambler honors the deal.':
    game.phase==='debt'?'The gambler wins. “A deal’s a deal. Best get started.”':
    game.result||'Choose a card. Aces are high. First to two wins.');
   result.setAttribute('aria-live','polite');

@@ -116,6 +116,7 @@ const DeadMansDraw=(()=>{
   control.addEventListener('click',()=>handleCommand(command.toLowerCase()));
   return control;
  }
+ const rewardShown=new WeakSet();
  function render(){
   if(typeof HTMLDialogElement==='undefined')return;
   const scene=stage==='encounter'&&currentEncounter()?.wo7==='W8'?WO7.state('W8'):null;
@@ -165,7 +166,7 @@ const DeadMansDraw=(()=>{
   });
   table.append(cards);
   const result=node('p','r127-draw-result',waiting?'The gambler turns the cards…':
-   game.phase==='won'?'You win the purse. The gambler honors the deal.':
+   game.phase==='won'?'You won '+game.purse+' Bolts. The gambler honors the deal.':
    game.phase==='debt'?'The gambler wins. “A deal’s a deal. Best get started.”':
    game.result||'Choose a card. Aces are high. First to two wins.');
   result.setAttribute('aria-live','polite');
@@ -180,6 +181,10 @@ const DeadMansDraw=(()=>{
   panel.replaceChildren(header,score,table,result,actions);
   if(!panel.open)panel.showModal();
   if(waiting)timer=setTimeout(render,Math.max(0,game.revealUntil-Date.now())+1);
+  else if(game.phase==='won'&&!rewardShown.has(game)){
+   rewardShown.add(game);
+   globalThis.Route127ScenarioResults?.showMinigameRewards('Dead Man’s Draw',['Bolts +'+game.purse]);
+  }
  }
  const sync=GraphicalUI.sync;
  GraphicalUI.sync=function(...args){

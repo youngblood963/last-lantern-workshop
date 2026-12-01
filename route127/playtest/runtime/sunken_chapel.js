@@ -292,7 +292,13 @@ const SunkenChapel=(()=>{
     }else if(q.phase==='resolved'){
      const result=q.outcome==='recovered'?(q.r18ChapelBoxClaimed?'You open the recovered collection box.':'You bring the box ashore. Its contents could not be recovered.'):
       q.outcome==='depleted'?'You reach shore after the emergency ascent.':'You reach shore safely.';
-     content.append(picture('exterior'),node('p','',result),button(exit.label,exit.run));
+     content.append(picture('exterior'),node('p','',result));
+     if(q.rewardReceipt?.length){
+      const receipt=node('ul','chapel-reward-receipt');
+      for(const line of q.rewardReceipt)receipt.append(node('li','',narrativeGearName(line)));
+      content.append(receipt);
+     }
+     content.append(button(exit.label,exit.run));
     }
    }
    if(q.phase!=='maze')return;
@@ -362,7 +368,12 @@ const SunkenChapel=(()=>{
  function current(){
   return stage==='encounter'&&currentEncounter()?.title==='THE SUNKEN CHAPEL'?scene():null;
  }
- const live=engine(current,checkpoint,()=>hurt(Math.max(1,Math.round(player.maxHp*.25))),r18ChapelReward);
+ const live=engine(current,checkpoint,()=>hurt(Math.max(1,Math.round(player.maxHp*.25))),q=>{
+  const results=globalThis.Route127ScenarioResults;
+  if(!results)return r18ChapelReward(q);
+  q.rewardReceipt=results.captureRewards(()=>r18ChapelReward(q));
+  results.showMinigameRewards('The Sunken Chapel',q.rewardReceipt);
+ });
  function sync(){
   if(typeof HTMLDialogElement==='undefined')return;
   const q=current();

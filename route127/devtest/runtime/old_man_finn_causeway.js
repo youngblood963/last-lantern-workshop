@@ -47,6 +47,10 @@ GraphicalUI.sync=function(...args){
 const inventoryTemplate=()=>({
  'Energy Bars':8,'Clean Water':10,'Bandage':6,'Scrap Metal':8,Wire:6,Cloth:6,'Emergency Trauma Kit':1
 });
+const COMMUNICATIONS_MODULE='Pre-War Communications Interface Module';
+const lightsQuestState=()=>player.flags.r11Quests?.lights;
+const canOfferLightsQuest=()=>typeof portRecruitUnlocked==='function'&&portRecruitUnlocked();
+const hasCommunicationsModule=()=>player.pack.some(i=>i.name===COMMUNICATIONS_MODULE&&i.qty>0);
 const position=()=>{const g=lanternState();return g?.currentEdgeId===EDGE&&g.stepIndex===STEP&&!g.pending;};
 function discover(){
  if(!position()||player.flags.r127FinnDiscovered)return;
@@ -75,11 +79,18 @@ function menu(page='main'){
  stage=STAGE;
  player.flags.r127FinnPage=page;
  add('OLD MAN FINN — CAUSEWAY SUPPLY BOAT','place');
- add('FINN > You look like the crabs have been giving you trouble. Got a few things to keep you breathing.','bright');
+ const lights=lightsQuestState();
+ add(lights==='done'
+  ?'FINN > Got a few things to keep you breathing. The Tomorrow Project terminal is in good hands.'
+  :lights==='active'
+   ?'FINN > Kaiden said you might come by. I still have that Pre-War Communications Interface Module for the Rusty Anchor terminal.'
+   :canOfferLightsQuest()?'FINN > Kaiden told me you helped free Seaport. I used to work with the Tomorrow Project. Their old terminal is in the Rusty Anchor back room, and I can supply the module it needs.'
+    :'FINN > You look like the crabs have been giving you trouble. Got a few things to keep you breathing.','bright');
  if(page==='buy'){
   const goods=Object.entries(stock()).filter(([,qty])=>qty>0);
-  r5DirectChoices([...goods.map(([name,qty])=>
-   'BUY '+name.toUpperCase()+' — '+price(name)+' BOLTS ('+qty+' LEFT)'),'BACK']);
+  const choices=goods.map(([name,qty])=>'BUY '+name.toUpperCase()+' — '+price(name)+' BOLTS ('+qty+' LEFT)');
+  if(lights==='active')choices.push(hasCommunicationsModule()?'CONFIRM COMMUNICATIONS MODULE':'BUY PRE-WAR COMMUNICATIONS INTERFACE MODULE — 100 BOLTS');
+  r5DirectChoices([...choices,'BACK']);
  }else if(page==='sell'){
   const goods=(player.pack||[]).filter(item=>v48SellPrice(item)>0);
   r5DirectChoices([...goods.map(item=>'SELL '+r18ItemLabel(item).toUpperCase()+
@@ -89,7 +100,7 @@ function menu(page='main'){
   add('Sell '+(sale?.name||'item')+' for '+(sale?.price||0)+' Bolts?','system');
   r5DirectChoices(['CONFIRM STORE SALE','CANCEL STORE SALE']);
  }else{
-  r5DirectChoices(['BUY SUPPLIES','SELL ITEMS','RETURN TO CAUSEWAY']);
+  r5DirectChoices(['BUY SUPPLIES','SELL ITEMS',...(lights==='done'||!canOfferLightsQuest()?[]:['ASK ABOUT KEEPING THE LIGHTS ON']),'RETURN TO CAUSEWAY']);
  }
 }
 function buy(command){
@@ -141,6 +152,7 @@ lanternRoadMenu=function(...args){
 };
 const VISIT='VISIT OLD MAN FINN';
 globalThis.Route127OldManFinn=Object.freeze({
+ menu(){return menu('main');},
  roadAction(){
   if(!position())return null;
   discover();
@@ -164,6 +176,17 @@ const oldCore=handleCommandCore;
 handleCommandCore=async function(raw){
  const cmd=String(r5Mapped(raw)||'').trim().toLowerCase();
  if(stage===STAGE){
+  if(cmd==='ask about keeping the lights on'&&typeof r11QuestMenu==='function')return r11QuestMenu('lights');
+  if(cmd==='confirm communications module'||/^buy (?:pre-war communications interface module|harbor floodlight controller)(?: [—-] 100 bolts)?$/.test(cmd)){
+   const quests=player.flags.r11Quests||{};
+   if(quests.lights!=='active'){add('Finn says Kaiden has not asked him for the communications module yet.','system');return menu('main');}
+   if(hasCommunicationsModule()){quests.lights='ready';add('FINN > You already have the module. Install it in the Rusty Anchor back room.','system');player.flags.r11FloodlightPart=true;v49Autosave();return menu('main');}
+   if(player.bolts<100){add('FINN > The communications module costs 100 Bolts.','system');return menu('buy');}
+   if(!addPack(COMMUNICATIONS_MODULE,'quest',1,true)){add('Could not transfer the communications module. Nothing charged.','danger');return menu('buy');}
+   player.bolts-=100;quests.lights='ready';player.flags.r11FloodlightPart=true;
+   add('PURCHASED FROM OLD MAN FINN — Pre-War Communications Interface Module (100 Bolts). Install it in the Rusty Anchor back room.','reward');
+   updateHud();v49Autosave();return menu('main');
+  }
   if(['back','b','return to causeway','leave'].includes(cmd)){
    if(player.flags.r127FinnPage==='main'||cmd==='return to causeway')return leave();
    return menu('main');

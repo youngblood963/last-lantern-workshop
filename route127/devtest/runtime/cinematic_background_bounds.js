@@ -22,10 +22,22 @@ const previous=new Map();let figure=null,image=null,observer=null;
 function reset(){for(const [node,clip]of previous){if(clip)node.style.clipPath=clip;else node.style.removeProperty('clip-path');}previous.clear();figure?.classList.remove('r127-cinematic-margins');}
 function apply(){
  const e=GraphicalUI.element,m=e&&GraphicalUI.model();
- if(!e?.figure||!e.img||!cinematic(m)||e.img.hidden||!e.img.naturalWidth||!GraphicalUI.displaysArtwork(m.art)){reset();return;}
- const bounds=contain(e.img.getBoundingClientRect(),e.img.naturalWidth,e.img.naturalHeight);if(!bounds){reset();return;}
+ const bridge=m?.scenarioBackdrop?.mode==='sky'&&regional(m.art)
+  ?e.figure?.querySelector('.r127-final-sprites img[src$="/the_chain_bridge.gif"]'):null;
+ const foreground=bridge||e?.img;
+ if(!e?.figure||!e.img||(!bridge&&!cinematic(m))||e.img.hidden||
+    !foreground?.naturalWidth||!GraphicalUI.displaysArtwork(m.art)){reset();return;}
+ const rect=foreground.getBoundingClientRect();
+ const bounds=contain(rect,foreground.naturalWidth,foreground.naturalHeight);
+ if(!bounds){reset();return;}
+ if(bridge){
+  // The bridge overlay is bottom-aligned. Its sky is the main image.
+  bounds.bottom=rect.bottom;
+  bounds.top=rect.bottom-bounds.height;
+ }
  figure=e.figure;figure.classList.add('r127-cinematic-margins');
  const current=new Set(figure.querySelectorAll(layers));
+ if(bridge)current.add(e.img);
  for(const [node,clip]of previous)if(!current.has(node)){if(clip)node.style.clipPath=clip;else node.style.removeProperty('clip-path');previous.delete(node);}
  for(const node of current){
   const rect=node.getBoundingClientRect();if(!rect.width||!rect.height)continue;
@@ -36,7 +48,7 @@ function apply(){
 function watch(){
  const e=GraphicalUI.element;if(!e?.figure||!e.img)return;
  if(image===e.img)return;
- observer?.disconnect();image?.removeEventListener('load',apply);reset();figure=e.figure;image=e.img;image.addEventListener('load',apply);
+ observer?.disconnect();figure?.removeEventListener('load',apply,true);reset();figure=e.figure;image=e.img;figure.addEventListener('load',apply,true);
  if(typeof ResizeObserver==='function'){observer=new ResizeObserver(apply);observer.observe(figure);observer.observe(image);}
 }
 const sync=GraphicalUI.sync;

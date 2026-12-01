@@ -329,7 +329,7 @@ const SunkenChapel=(()=>{
     if(tile.textContent!==symbol)tile.textContent=symbol;
     tile.classList.toggle('chapel-diver',i===q.position);
     tile.classList.toggle('chapel-bubble',!!bubble);
-    tile.classList.toggle('chapel-collapse',light==='lit'&&q.collapse?.changed.includes(i));
+    tile.classList.toggle('chapel-collapse',light==='lit'&&!!q.collapse?.changed.includes(i));
    });
   }
   function handleDirection(event){

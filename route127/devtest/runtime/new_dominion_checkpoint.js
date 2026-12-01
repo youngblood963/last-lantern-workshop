@@ -236,6 +236,8 @@ const checkpointException=WO33Combat.exception;
 WO33Combat.exception=function(spec,source){
  return source===checkpoint?'Fixed New Dominion garrison':checkpointException.call(this,spec,source);
 };
+// Preserve the previously reported purse without tying it to the new garrison stats.
+const checkpointPurse=623;
 const garrison=[
  {hp:200,armorDef:7,r18Min:15,r18Max:21},
  {hp:225,armorDef:9,r18Min:17,r18Max:23},
@@ -248,7 +250,7 @@ function startFight(){
   name:name.toUpperCase(),...garrison[index],bolts:0
  }));
  startCombat({name:'NEW DOMINION CHECKPOINT',level:13,hp:enemies.reduce((sum,e)=>sum+e.hp,0),
-  min:15,max:21,enemies,xp:240,bolts:0},checkpoint);
+  min:15,max:21,enemies,xp:240,bolts:checkpointPurse,wo12Economy:true},checkpoint);
 }
 const victory=finishCombatVictory;
 finishCombatVictory=function(fight){
@@ -258,7 +260,7 @@ finishCombatVictory=function(fight){
  combatState=null;
  if(!cleared()&&eligible()){
   stage=checkpoint;
-  gainXp(fight.xp);flushResults();
+  gainXp(fight.xp);gainBolts(fight.bolts);flushResults();
   add('NADIA HOLT > Stand down. You’ve made your point.','bright');
   grantClearance('combat');
  }

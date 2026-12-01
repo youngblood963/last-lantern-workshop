@@ -6,7 +6,7 @@ if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const scrapArt='../devtest/assets/minigames/scrap-duel/';
 const games=[
  {title:'Cemetery of Tires',status:'Existing',mount:mountMaze},
- {title:'The Sunken Chapel',status:'Playable',mount:body=>SunkenChapel.practice(body)},
+ {title:'The Sunken Chapel',status:'Playable',mount:body=>SunkenChapel.practice(body,handler=>{playKey=handler;})},
  {title:'Scrap Duel',status:'Playable',mount:mountScrapDuel},
  {title:'Scrap Duel Spectator',status:'Playable',mount:mountSpectator}
 ];
@@ -296,7 +296,7 @@ globalThis.Route127RoadMinigames={
 window.addEventListener('keydown',event=>{
  if(!dialog?.open)return;
  event.stopImmediatePropagation();
- if(!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&playKey?.(event))
+ if((!event.repeat||playKey?.suppressRepeatScroll)&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&playKey?.(event))
   event.preventDefault();
 },true);
 

@@ -122,6 +122,7 @@ const SunkenChapel=(()=>{
  }
 
  function engine(get,save,damage,award){
+  let lastMove=-Infinity;
   function hazards(q,now){
    if(!q.bubbles||!q.nextCollapse||now<q.nextCollapse)return;
    if(!q.collapse){
@@ -166,6 +167,7 @@ const SunkenChapel=(()=>{
     const q=get();
     if(q?.phase!=='intro')return;
     q.phase='maze';
+    lastMove=-Infinity;
     const now=Date.now();
     q.deadline=now+q.air*1000;
     if(q.bubbles)q.nextCollapse=now+TireMazeHazards.randomBetween(collapseDelay);
@@ -174,6 +176,9 @@ const SunkenChapel=(()=>{
    move(dir){
     const q=get();
     if(q?.phase!=='maze'||expired(q)||!moveBy[dir])return;
+    const time=performance.now();
+    if(time-lastMove<120)return;
+    lastMove=time;
     const size=Math.sqrt(q.board.length);
     const [dx,dy]=moveBy[dir],x=q.position%size+dx,y=Math.floor(q.position/size)+dy;
     const next=y*size+x;
@@ -223,11 +228,17 @@ const SunkenChapel=(()=>{
   img.alt=name==='interior'?'The submerged chapel':'The chapel above the reservoir';
   return img;
  }
- function renderView(host,get,actions,exit){
+ function renderView(host,get,actions,exit,setPracticeKey){
   let key,tiles,seconds,meter,board,goal,next,last;
   const heading=node('h2','','The Sunken Chapel');
   const content=node('div','chapel-content');
   host.replaceChildren(heading,content);
+  const keyboard=host.closest('dialog')||host;
+  function listen(active){
+   if(setPracticeKey)setPracticeKey(active?handleDirection:null);
+   else if(active)keyboard.addEventListener('keydown',keydown,true);
+   else keyboard.removeEventListener('keydown',keydown,true);
+  }
   function update(){
    actions.tick();
    const q=get();
@@ -235,6 +246,7 @@ const SunkenChapel=(()=>{
    const signature=q.phase+'|'+q.outcome;
    if(signature!==key||q!==last){
     key=signature;last=q;
+    listen(q.phase==='maze');
     content.replaceChildren();
     if(q.phase==='intro'){
      const intro=node('p','','Broken pews fill the flooded chapel. Recover the collection box and swim back to the entrance. Air pockets restore up to five seconds. Drifting sediment warns that a passage is about to collapse.');
@@ -274,7 +286,7 @@ const SunkenChapel=(()=>{
      status.append(seconds,meter,goal);
      content.append(status,board,controls);
      if(q.rope)content.append(button('Emergency Rope Escape',()=>{actions.escape();update();}));
-     controls.firstElementChild.focus();
+     controls.firstElementChild.focus({preventScroll:true});
     }else if(q.phase==='outcome'){
      content.append(picture('interior'),node('p','',outcomes[q.outcome]+(q.outcome==='depleted'?' You lose 10% of your maximum HP.':'')),button('Resurface',()=>{actions.resurface();update();}));
     }else if(q.phase==='resolved'){
@@ -320,19 +332,22 @@ const SunkenChapel=(()=>{
     tile.classList.toggle('chapel-collapse',light==='lit'&&q.collapse?.changed.includes(i));
    });
   }
-  function keydown(event){
+  function handleDirection(event){
    const dir=direction(event.key);
-   if(!dir||get()?.phase!=='maze'||event.altKey||event.ctrlKey||event.metaKey)return;
+   if(!dir||get()?.phase!=='maze')return false;
+   if(!event.repeat){actions.move(dir);update();}
+   return true;
+  }
+  function keydown(event){
+   if(!direction(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
    event.preventDefault();
    event.stopPropagation();
-   if(!event.repeat){actions.move(dir);update();}
+   if(!event.repeat)handleDirection(event);
   }
-  // The same keyboard handling works in the roadside dialog and in Minigame Testing.
-  const keyboard=host.closest('dialog')||host;
-  keyboard.addEventListener('keydown',keydown,true);
+  handleDirection.suppressRepeatScroll=true;
   update();
   const timer=setInterval(update,100);
-  return ()=>{clearInterval(timer);keyboard.removeEventListener('keydown',keydown,true);};
+  return ()=>{clearInterval(timer);listen(false);};
  }
 
  const roadResolve=resolveEncounter;
@@ -386,7 +401,7 @@ const SunkenChapel=(()=>{
  };
  document.addEventListener('visibilitychange',()=>live.tick());
 
- function practice(host){
+ function practice(host,setPracticeKey){
   let q,roundCleanup;
   const menu=node('div','chapel-practice');
   const pane=node('div','chapel-practice');
@@ -415,7 +430,7 @@ const SunkenChapel=(()=>{
    mount();
   }
   function startFull(rope){q=makeDive({pump:q.pump,rope});mount();}
-  function mount(){roundCleanup=renderView(pane,()=>q,actions,{label:'Return to Practice Options',run:menuOnly});}
+  function mount(){roundCleanup=renderView(pane,()=>q,actions,{label:'Return to Practice Options',run:menuOnly},setPracticeKey);}
   function menuOnly(){roundCleanup?.();pane.replaceChildren();menu.hidden=false;}
   const actions=engine(()=>q,()=>{},()=>{
    pane.dataset.practiceHp='90';

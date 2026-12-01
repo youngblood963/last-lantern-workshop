@@ -380,19 +380,19 @@ function r11HollisMenu(){stage='r11Hollis';add('HOLLIS REED — DOCKS CLERK','pl
 port55MiaMenu=function(){stage='port55Mia';port55Submenu('The Rusty Anchor — Mia',['SMALL TALK','BUY DRINKS','GAMBLE',player.flags.r6AnchorRoomOwned?'GO TO ROOM':'RENT ROOM — 3000 BOLTS',...(portRecruitUnlocked()?['ASK ABOUT HOUSE RULES']:[]),'RETURN TO HARBOR']);};
 function r11Drinks(){stage='r11Drinks';add(globalThis.Route127Motel?.here()&&player.flags.motelRoom==='lounge'?'BARTENDER — DRINKS':'MIA — DRINKS','place');r5DirectChoices(['BEER — 5 BOLTS / 5% MAX HP (MIN 5)','SHOT — 9 BOLTS / 9% MAX HP (MIN 10)','HOUSE SPECIAL — 15 BOLTS / 15% MAX HP (MIN 15)','BACK']);}
 function r11HasCommunicationsModule(){return player.pack.some(i=>i.name===R11_COMMUNICATIONS_MODULE&&i.qty>0);}
-const R11_QUESTS={shipment:{name:'The Last Shipment',xp:120,bolts:75,giver:'Hollis Reed'},houseRules:{name:'House Rules',xp:100,bolts:100,giver:'Mia'},lights:{name:'Keeping the Lights On',xp:150,bolts:125,giver:'Kaiden'}};
+const R11_QUESTS={shipment:{name:'The Last Shipment',xp:120,bolts:75,giver:'Hollis Reed'},houseRules:{name:'House Rules',xp:100,bolts:100,giver:'Mia'},lights:{name:'Keeping the Lights On',xp:150,bolts:125,giver:'Old Man Finn'}};
 function r11QuestState(){return player.flags.r11Quests||(player.flags.r11Quests={});}
 function r11QuestMenu(key){
  if(!portRecruitUnlocked())return;
  stage='r11Quest';player.flags.r11QuestFocus=key;const q=R11_QUESTS[key],state=r11QuestState()[key];add(q.giver.toUpperCase()+' — '+q.name.toUpperCase(),'place');
- const intro={shipment:'The relief cargo was signed over to an empty freight spur. Find the redirected crates and the duplicate manifest before the harbor blames its own workers.',houseRules:'A gambler left owing Mia money, but his room still holds everything he owns. Look for his camp on the coastal approach to Seaport, near the Causeway. Ask why he vanished before deciding what to do.',lights:'I used to work with the Tomorrow Project. Their old communications terminal is in the Rusty Anchor back room. If you want to reach them, ask Forge at the Factory for a Pre-War Communications Interface Module. Install it in the terminal and see who answers.'};
+ const intro={shipment:'The relief cargo was signed over to an empty freight spur. Find the redirected crates and the duplicate manifest before the harbor blames its own workers.',houseRules:'A gambler left owing Mia money, but his room still holds everything he owns. Look for his camp on the coastal approach to Seaport, near the Causeway. Ask why he vanished before deciding what to do.',lights:'Kaiden said you might come by. I used to work with the Tomorrow Project. Their old communications terminal is in the Rusty Anchor back room, and I can sell you a Pre-War Communications Interface Module for 100 Bolts. Install it in the terminal and see who answers.'};
  if(!state){add(intro[key]);r5DirectChoices(['ACCEPT QUEST','BACK']);}
  else if(state==='ready'&&key==='lights'){add('Install the communications module in the Rusty Anchor back room with FIX COMPUTER.','system');r5DirectChoices(['BACK']);}
  else if(state==='ready'){add('You have what you need. Report what happened.','system');r5DirectChoices(['COMPLETE QUEST','BACK']);}
  else if(state==='done'){add('This job is finished. The harbor remembers your help.','bright');r5DirectChoices(['BACK']);}
- else{add(key==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':key==='houseRules'?'Search the gambler’s camp on the coastal approach to Seaport, near the Causeway.':'Visit Forge at the Factory and buy the Pre-War Communications Interface Module for 100 Bolts.','system');r5DirectChoices(['BACK']);}
+ else{add(key==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':key==='houseRules'?'Search the gambler’s camp on the coastal approach to Seaport, near the Causeway.':'Visit Old Man Finn on the Causeway and buy the Pre-War Communications Interface Module for 100 Bolts.','system');r5DirectChoices(['BACK']);}
 }
-function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','ASK ABOUT KEEPING THE LIGHTS ON','RETURN TO HARBOR']);}}
+function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else if(k==='lights'&&globalThis.Route127OldManFinn){globalThis.Route127OldManFinn.menu();}else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','RETURN TO HARBOR']);}}
 function r11QuestComplete(key,onComplete=r11QuestReturn){
  if(!portRecruitUnlocked()||r11QuestState()[key]!=='ready')return;
  if(key==='lights'&&(stage!=='port55TomorrowBackRoom'||!r11HasCommunicationsModule()))return;
@@ -413,7 +413,7 @@ function r11RoadQuest(cmd){
  updateHud();r11Quiet(()=>v49Autosave());return true;
 }
 function r11GamblerMenu(){stage='r11Gambler';add('The missing gambler shelters beside a broken handcart. He fled after losing his wages, afraid Mia would have him beaten. He offers his last few Bolts.','bright');r5DirectChoices(['TAKE WHAT HE CAN PAY','ASK HIM TO WORK IT OFF','FORGIVE THE DEBT AND SEND HIM HOME']);}
-const r11Quests=showQuests;showQuests=function(){r11Quests();if(!portRecruitUnlocked())return;for(const [k,state]of Object.entries(r11QuestState())){add(`${state==='done'?'COMPLETE':'SIDE QUEST'} — ${R11_QUESTS[k].name}`,'place');add(state==='ready'?(k==='lights'?'Install the communications module in the Rusty Anchor back room.':'Report to '+R11_QUESTS[k].giver):state==='done'?'Completed.':k==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':k==='houseRules'?'Search the coastal approach to Seaport for the gambler camp.':'Visit Forge at the Factory and buy the Pre-War Communications Interface Module for 100 Bolts.','system');}};
+const r11Quests=showQuests;showQuests=function(){r11Quests();if(!portRecruitUnlocked())return;for(const [k,state]of Object.entries(r11QuestState())){add(`${state==='done'?'COMPLETE':'SIDE QUEST'} — ${R11_QUESTS[k].name}`,'place');add(state==='ready'?(k==='lights'?'Install the communications module in the Rusty Anchor back room.':'Report to '+R11_QUESTS[k].giver):state==='done'?'Completed.':k==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':k==='houseRules'?'Search the coastal approach to Seaport for the gambler camp.':'Visit Old Man Finn on the Causeway and buy the Pre-War Communications Interface Module for 100 Bolts.','system');}};
 // Local ownership prototype. No server/global authority is fabricated.
 const R11_LEGEND_KEY='route127-local-legendary-r11-v1';
 function r11LegendDB(){try{const db=JSON.parse(localStorage.getItem(R11_LEGEND_KEY)||'null');if(db&&db.version===1&&Array.isArray(db.announcements))return db;}catch{}return {version:1,board:null,announcements:[]};}
@@ -491,7 +491,7 @@ handleCommandCore=async function(raw){
   if(stage==='port55Docks'&&cmd==='talk to hollis reed')return r11HollisMenu();
   if(stage==='port55Mia'&&cmd==='ask about house rules')return r11QuestMenu('houseRules');
   if(stage==='port55Kaiden'&&['pay fine','clear bounty','offer bribe','confirm bribe','cancel bribe'].includes(cmd)){if(player.flags.port55CurrentStop!==port55PatrolName()){delete player.flags.r18BribePending;stage='seaport';add('Kaiden has continued his patrol.','system');return port55Menu();}if(cmd==='pay fine'||cmd==='clear bounty')r18LegalFine('Kaiden');else if(cmd==='offer bribe')r18BribeOffer('Kaiden');else if(cmd==='confirm bribe')r18BribeConfirm('Kaiden');else r18BribeCancel();return r18KaidenChoices();}
-  if(stage==='port55Kaiden'&&cmd==='ask about keeping the lights on')return r11QuestMenu('lights');
+
   if(stage==='r6Road'&&r11RoadQuest(cmd))return;
   if(stage==='port55Mia'&&cmd==='buy drinks')return r11Drinks();
   if(stage==='port55Mia'&&/^(?:rent room|room)/.test(cmd)&&!player.flags.r6AnchorRoomOwned&&player.bolts<3000){add("MIA > You trying to rip me off? That room costs 3000 Bolts, sweetheart. Come back when you've got the money.",'bright');return port55MiaMenu();}
@@ -500,7 +500,7 @@ handleCommandCore=async function(raw){
  if(stage==='port55Kaiden'&&portRecruitUnlocked())r18KaidenChoices();
  if(['serviceRoad','relayBranch'].includes(stage)&&(player.lifetimeTurns||0)>before&&r11SteveRoll())r11SteveScene({stage,depth:serviceRoadDepth});
 };
-function r18KaidenChoices(){const c=v52Crime(),pending=player.flags.r18BribePending?.lawman==='Kaiden';r5DirectChoices(['SMALL TALK','ASK ABOUT KEEPING THE LIGHTS ON',...(c.bounty>0?['PAY FINE','OFFER BRIBE']:[]),...(pending?['CONFIRM BRIBE','CANCEL BRIBE']:[]),'RETURN TO HARBOR']);}
+function r18KaidenChoices(){const c=v52Crime(),pending=player.flags.r18BribePending?.lawman==='Kaiden';r5DirectChoices(['SMALL TALK',...(c.bounty>0?['PAY FINE','OFFER BRIBE']:[]),...(pending?['CONFIRM BRIBE','CANCEL BRIBE']:[]),'RETURN TO HARBOR']);}
 // Pet purchases/equips are checkpointed; rendering alone never creates a purchase.
 const r11PetCmd=port55Command;port55Command=function(cmd){const before=JSON.stringify([port55Owned(),player.flags.equippedPet]);const result=r11PetCmd(cmd);if(before!==JSON.stringify([port55Owned(),player.flags.equippedPet]))r11Quiet(()=>v49Autosave());return result;};
 const r11Vendor=port55Vendor;port55Vendor=function(){r11Vendor();for(const [name,p]of Object.entries(PORT55_PETS))if(Number.isFinite(p.price))add(name+' — '+p.rarity.toUpperCase(),p.rarity);};

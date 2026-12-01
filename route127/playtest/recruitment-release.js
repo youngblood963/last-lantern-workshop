@@ -48,7 +48,8 @@ function portStaffRender(){
  if(!def)return portStaffReturn();
  const state=portStaffState(),assigned=state.assignments[role],rating=portStaffRating(role);
  add(`${portStaffSettlement()==='motel'?'MOTEL':'SEAPORT'} — ${def.name.toUpperCase()}`,'place');
- add(assigned?`${def.job}: ${assigned} — ${ws(assigned).seaportInspected?def.skill.toUpperCase()+' '+rating+'/5':'APTITUDE UNKNOWN — INSPECT STAFF '+assigned}`:'NEED TO HIRE — Recruit a wanderer, then assign them here.','system');
+ const staffInArtwork=portStaffSettlement()==='motel'&&GraphicalUI.active();
+ if(!assigned||!staffInArtwork)add(assigned?`${def.job}: ${assigned} — ${ws(assigned).seaportInspected?def.skill.toUpperCase()+' '+rating+'/5':'APTITUDE UNKNOWN — INSPECT STAFF '+assigned}`:'NEED TO HIRE — Recruit a wanderer, then assign them here.','system');
  if(ui.page==='assign'){
   const all=state.hired.filter(n=>!portStaffAssignment(n)||portStaffAssignment(n)===role),paged=portStaffSettlement()==='motel';ui.staffPage=Math.max(0,Math.min(Number(ui.staffPage)||0,Math.max(0,Math.ceil(all.length/2)-1)));const available=paged?all.slice(ui.staffPage*2,ui.staffPage*2+2):all;
   available.forEach(n=>{const a=portAptitudes(wandererByName(n));add(`${n} — ${ws(n).seaportInspected?`${def.skill} ${a[def.skill]}/5`:'aptitude unknown — INSPECT STAFF '+n}`, 'bright');});
@@ -81,8 +82,8 @@ function portStaffRender(){
  let options;
  if(role==='clinic'){add(`Treatment: ${Economy.medicalRate(rating)} HP per Bolt; pay only for needed treatment. Full recovery clears the death penalty.`,'bright');options=['TREAT WOUNDS','BUY BANDAGE — '+portClinicBandagePrice()+' BOLTS'];}
  if(role==='armory')options=['BUY EQUIPMENT','SELL ITEMS'];
- if(role==='general store'){add(`Trade discount/bonus: ${(rating-1)*2}%. Stock refreshes on the existing daily refill clock.`,'bright');options=['BUY SUPPLIES','BUY EQUIPMENT','SELL ITEMS'];}
- if(role==='workshop'){add(`Crafting time reduction: ${(rating-1)*2}%. Existing recipe gates, materials and success chances apply. Use Inventory to equip or change your gear.`,'bright');options=[...(portStaffSettlement()==='motel'?[]:['TOMORROW PROJECT TERMINAL']),'CRAFTING','MANAGE EQUIPMENT'];}
+ if(role==='general store'){if(!staffInArtwork)add(`Trade discount/bonus: ${(rating-1)*2}%. Stock refreshes on the existing daily refill clock.`,'bright');options=['BUY SUPPLIES','BUY EQUIPMENT','SELL ITEMS'];}
+ if(role==='workshop'){if(!staffInArtwork)add(`Crafting time reduction: ${(rating-1)*2}%. Existing recipe gates, materials and success chances apply. Use Inventory to equip or change your gear.`,'bright');options=[...(portStaffSettlement()==='motel'?[]:['TOMORROW PROJECT TERMINAL']),'CRAFTING','MANAGE EQUIPMENT'];}
  if(role==='bank'){r7BankStatus();add(`CARRIED ${player.bolts} / BANKED ${player.bankBolts}. Shared Solace/Seaport account and storage. No transfer fees.`,'bright');options=portStaffSettlement()==='motel'?['BANK BOLTS','STASH ITEMS','RETRIEVE ITEMS','CHANGE NAME — 500 BOLTS']:['DEPOSIT BOLTS','WITHDRAW BOLTS','STASH ITEMS','RETRIEVE ITEMS','CHANGE NAME — 500 BOLTS'];}
  portStaffChoices('SERVICES',[...options,'INSPECT STAFF '+assigned.toUpperCase(),'ASSIGN STAFF','UNASSIGN STAFF',portStaffReturnLabel()]);
 }

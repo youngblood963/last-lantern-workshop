@@ -59,14 +59,37 @@
  function home(){
   const {panel,version}=page('Community Bulletin Board');
   panel.classList.add('community-home');
-  for(const [kind,label] of entries){
-   const button=control(label,()=>listing(kind));
-   panel.append(button);
+  const wood=make('div'),objects=make('div');
+  wood.className='community-wood';objects.className='community-objects';
+  wood.append(objects);panel.append(wood);
+  function notice(kind,label,action){
+   const button=control('',action);
+   button.className='community-notice community-'+kind;
+   button.setAttribute('aria-label',label);
+   if(kind==='wanted'){
+    const portrait=make('img');portrait.className='community-notice-art';
+    portrait.src='../devtest/assets/scenarios/terrible_billy.png';portrait.alt='';
+    const caption=make('span',label);caption.className='community-notice-caption';
+    button.append(make('strong','WANTED'),portrait,caption);
+   }else{
+    const title=make('strong',label);
+    button.append(title);
+    const lines=make('span');lines.className='community-clipping';lines.setAttribute('aria-hidden','true');
+    button.append(lines);
+   }
+   objects.append(button);
+   return button;
+  }
+  for(const [kind,label] of [['announcement','Wasteland News'],['discussion','Community Discussions']]){
+   const button=notice(kind,label,()=>listing(kind));
+   const stamp=make('span','NEW');stamp.className='community-stamp';stamp.hidden=true;
+   button.append(stamp);
    request('board?kind='+kind).then(data=>{
-    if(version===renderVersion&&hasFresh(data,kind))button.textContent=label+' · Fresh Notices';
+    if(version===renderVersion&&hasFresh(data,kind)){stamp.hidden=false;button.setAttribute('aria-label',label+' · New notices');}
    }).catch(()=>{});
   }
-  panel.append(control('Workshop Feedback',feedback),control("Wasteland's Most Wanted",()=>{
+  notice('feedback','Workshop Feedback',feedback);
+  notice('wanted',"Wasteland's Most Wanted",()=>{
    returningFromBounties=true;dialog.close();
    if(globalThis.DailyBounties?.openBoard){
     DailyBounties.openBoard(()=>{
@@ -77,7 +100,8 @@
     returningFromBounties=false;dialog.showModal();
     panel.append(make('p','Wanted posters are temporarily unavailable.'));
    }
-  }),control('Back to Town',town));
+  });
+  const back=control(settlementReturn?'Back to Motel':'Back to Town',town);back.className='community-exit';panel.append(back);
  }
  function mutation(form,values,onSuccess,path='board',label='Post Notice'){
   const send=make('button',label),line=status();
@@ -181,8 +205,8 @@
   },'feedback','Send to Workshop');
   form.append(control('Cancel',home));panel.append(form);
  }
- showBulletinBoard=function(){
-  settlementReturn=null;
+ showBulletinBoard=function(onReturn){
+  settlementReturn=typeof onReturn==='function'?onReturn:null;
   mercyLocation='town';townWandererFocus=null;player.flags.solaceMenu='board';
   if(!dialog){
    dialog=make('dialog');dialog.className='route127-community-board';
@@ -197,5 +221,5 @@
   if(!dialog.open)dialog.showModal();
   home();
  };
- globalThis.Route127Community=Object.freeze({settlement(onReturn){showBulletinBoard();settlementReturn=onReturn;},close(){dialog?.close();}});
+ globalThis.Route127Community=Object.freeze({settlement(onReturn){showBulletinBoard(onReturn);},close(){dialog?.close();}});
 })();

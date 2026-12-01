@@ -595,7 +595,8 @@
    .r127-roster-list{max-height:62dvh;overflow-y:auto;display:grid;gap:7px}
    .r127-roster-item{display:flex;justify-content:space-between;align-items:center;gap:10px;
     border:1px solid #72553c;background:#15110ee0;padding:8px}
-   .r127-roster-person{flex:1;text-align:left;min-width:0}
+   .r127-roster-person{flex:1;display:flex;align-items:center;gap:8px;text-align:left;min-width:0}
+   .r127-roster-person img{width:32px;height:44px;object-fit:contain}
    .r127-roster-person strong{display:block;color:#65da7e;font-size:14px}
    .r127-roster-person span{display:block;color:#cdbba0;font-size:12px}
    .r127-roster-picker button{border:1px solid #9d8060;background:#352719;color:#f5e0be;
@@ -631,10 +632,16 @@
    const details=document.createElement('span');
    details.textContent=(w.occupation||'Wanderer')+' · '+skill.toUpperCase()+' '+rating+'/5'+
     (assigned?' · '+(assigned===role?'Currently here':'Assigned: '+portStaffRoleDefinitions()[assigned]?.name):' · Available');
-   person.append(label,details);person.title='View portrait and full stats';
+   const file=globalThis.Route127WandererPortraitFiles?.[name];
+   const portrait=file?new URL('assets/wanderers/'+file,new URL('/route127/devtest/',location.origin)).href:null;
+   if(portrait){
+    const thumb=document.createElement('img');thumb.src=portrait;thumb.alt='';
+    thumb.loading='lazy';thumb.addEventListener('error',()=>{thumb.hidden=true;},{once:true});
+    person.append(thumb);
+   }
+   const copy=document.createElement('span');copy.append(label,details);
+   person.append(copy);person.title='View portrait and full stats';
    person.addEventListener('click',()=>{
-    const file=globalThis.Route127WandererPortraitFiles?.[name];
-    const portrait=file?new URL('assets/wanderers/'+file,new URL('/route127/devtest/',location.origin)).href:null;
     globalThis.Route127WandererInfo?.open(name,portrait);
    });
    const assign=document.createElement('button');assign.type='button';

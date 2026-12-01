@@ -41,7 +41,7 @@
     // Read existing state directly; ws() and v50Profile() can create state or roll loot.
     const state=!survivor&&typeof player!=='undefined'?player?.wandererState?.[name]:null;
     const profile=state?.profile||null;
-    const display=survivor?name:def?.displayName||name;
+    const display=survivor?name:(name==='Rowan'&&typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer[name]:null)||def?.displayName||name;
     const level=survivor?.level??profile?.level??w?.level??def?.level??'Unknown';
     const occupation=survivor?'Client-reported cloud save':w?.occupation||def?.occupation||'Unknown';
     const skills=ratingFor(name,w,def,state);

@@ -22,11 +22,12 @@
 | East Concourse (floor 1) | `east-concourse_1986_exterior.webp` | `east-concourse_future_exterior.webp` | 2 | 0 |
 | Marigold Fashions | `marigold_1986_exterior.webp`, `marigold_1986_interior.webp` | `marigold_future_exterior.webp`, `marigold_future_interior.webp` | 4 | 0 |
 | Walkaway Shoes | `walkaway_1986_exterior.webp`, `walkaway_1986_interior.webp` | `walkaway_future_exterior.webp`, `walkaway_future_interior.webp` | 4 | 0 |
+| Hats & Things | `hats_1986_exterior.webp`, `hats_1986_interior.webp` | `hats_future_exterior.webp`, `hats_future_interior.webp` | 4 | 0 |
 
 ## Remaining
 
-- 50 locations remain to be completed.
-- 192 required image slots remain; further eligible reuse may lower the number of new generations.
+- 49 locations remain to be completed.
+- 188 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

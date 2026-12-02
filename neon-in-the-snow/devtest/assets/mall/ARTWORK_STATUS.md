@@ -28,12 +28,14 @@
 | Sunnyside Hardware | `hardware_1986_exterior.webp`, `hardware_1986_interior.webp` | `hardware_future_exterior.webp`, `hardware_future_interior.webp` | 4 | 0 |
 | The Copper Nickel Pawn Shop | `copper-nickel_1986_exterior.webp`, `copper-nickel_1986_interior.webp` | `copper-nickel_future_exterior.webp`, `copper-nickel_future_interior.webp` | 4 | 0 |
 | Acre Gold & Silver | `acre_1986_exterior.webp`, `acre_1986_interior.webp` | `acre_future_exterior.webp`, `acre_future_interior.webp` | 4 | 0 |
+| Camera Corner | `camera-corner_1986_exterior.png`, `camera-corner_1986_interior.png` | `camera-corner_future_exterior.png`, `camera-corner_future_interior.png` | 4 | 0 |
 
 ## Remaining
 
-- 44 locations remain to be completed.
-- 168 required image slots remain; further eligible reuse may lower the number of new generations.
+- 43 locations remain to be completed.
+- 164 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
+- Camera Corner assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from a WebP conversion later.
 - No second-floor art is in scope.

@@ -70,3 +70,22 @@ body[data-intro=true] header h1 .brand-title{position:absolute;width:1px;height:
 @media(prefers-reduced-motion:reduce){
   .brand-logo .logo-glow{animation:none;opacity:1!important}
 }
+
+/* Keep the opening logo, scene, story and controls together in the intro viewport. */
+.brand-logo{width:clamp(10rem,24vw,20rem)}
+body[data-intro=true] main{padding:1rem 0 .75rem}
+body[data-intro=true] #sidebar{display:contents}
+body[data-intro=true] #sidebar button:last-child{text-align:center}
+body[data-intro=true] #scene{width:min(100%,calc(45vh * 1.777));height:auto;max-height:none;margin-inline:auto}
+@media(max-height:560px) and (min-width:500px){
+ body[data-intro=true] header{padding:.25rem 0;gap:.5rem}
+ body[data-intro=true] header span,body[data-intro=true] #status{font-size:.75rem}
+ body[data-intro=true] .brand-logo{width:clamp(6rem,18vw,8rem)}
+ body[data-intro=true] main{padding:.15rem 0 .25rem;gap:0}
+ body[data-intro=true] #scene{width:min(100%,calc(24vh * 1.777))}
+ body[data-intro=true] .story{padding:.35rem .5rem}
+ body[data-intro=true] .story h2{font-size:1rem;line-height:1.2}
+ body[data-intro=true] .story p{margin:.2rem 0;font-size:.9rem;line-height:1.25}
+ body[data-intro=true] #actions{gap:.3rem;margin-top:.35rem}
+ body[data-intro=true] #actions button{min-height:32px;padding:.2rem .3rem;font-size:.82rem}
+}

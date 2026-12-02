@@ -64,6 +64,8 @@ async function travelThroughPortal(intro){
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?opening[state.intro]:null;
+ const sidebar=el('sidebar'),main=document.querySelector('main');
+ if(!atOpening&&sidebar.parentElement!==main)main.prepend(sidebar);
  document.body.dataset.era=state.era;
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
@@ -86,6 +88,7 @@ function render(){
   }
   if(state.intro===9)button(scene.action,()=>travelThroughPortal(true),actions);
   else add(scene.action,()=>advance(state));
+  actions.append(sidebar);
   return;
  }
  if(state.era==='future'&&projectList(room.id).some(project=>locationAllowed(state,project)))button('Restore Location',()=>restorationPanel(room.id),actions);

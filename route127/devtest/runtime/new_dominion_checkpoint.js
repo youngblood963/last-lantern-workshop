@@ -94,7 +94,10 @@ function showCheckpoint(){
  add('NEW DOMINION CHECKPOINT','place');
  render();v49Autosave();return true;
 }
+let rehashConversation=null;
+const talkingToRehash=()=>rehashConversation===player;
 function showRear(fromMotel=false){
+ rehashConversation=null;
  if(!here())return false;
  stage=rear;state().rearFromMotel=fromMotel;state().discoveredRehash=true;
  add('BEHIND THE MOTEL','place');render();v49Autosave();return true;
@@ -104,7 +107,8 @@ function render(){
   revealProvider('rehash');
   const quote=state().fenceQuote;
   if(quote)return choices(['CONFIRM REHASH SALE','CANCEL REHASH SALE']);
-  return choices(['TALK TO PROFESSOR REHASH','SMALL TALK','INSPECT PROFESSOR REHASH',
+  if(!talkingToRehash())return choices(['TALK TO PROFESSOR REHASH','INSPECT PROFESSOR REHASH','BACK']);
+  return choices([
    ...player.pack.filter(r18FenceEligible).map(i=>'SELL TO REHASH '+r18ItemLabel(i).toUpperCase()),
    ...(canBuy()?[paidLabel('PURCHASE ENTRY PERMIT')]:[]),'BACK']);
  }
@@ -120,9 +124,13 @@ function speak(person,kind){
 function rearCommand(cmd){
  const q=state();
  if(['back','b','leave','return to checkpoint'].includes(cmd)){
-  delete q.fenceQuote;
+  if(q.fenceQuote){delete q.fenceQuote;return render();}
+  if(talkingToRehash()){rehashConversation=null;return render();}
   return cleared()&&q.rearFromMotel?Route127Motel.open():showCheckpoint();
  }
+ if(cmd==='talk to professor rehash'){rehashConversation=player;speak(rehash,'talk');return render();}
+ if(cmd==='inspect professor rehash'){speak(rehash,'inspect');return render();}
+ if(!talkingToRehash()&&!q.fenceQuote)return render();
  if(cmd===permitLabel){
   if(canBuy()&&player.bolts<permitPrice)add('A permit costs '+permitPrice+' carried Bolts.','system');
   else acquire('rehash');
@@ -142,7 +150,7 @@ function rearCommand(cmd){
    if(--item.qty===0)player.pack.splice(player.pack.indexOf(item),1);
    gainBolts(quote.price);persist();add('Professor Rehash pays '+quote.price+' Bolts.','reward');
   }
- }else if(cmd.startsWith('talk to ')||cmd.startsWith('inspect ')||cmd==='small talk')speak(rehash,cmd.split(' ')[0]==='inspect'?'inspect':cmd);
+ }
  return render();
 }
 function checkpointCommand(cmd){
@@ -317,7 +325,7 @@ GraphicalUI.sync=function(){
  if(!atRear)sprite?.remove();
  return result;
 };
-globalThis.Route127Dominion=Object.freeze({eligible,cleared,showCheckpoint,showRear,render,
+globalThis.Route127Dominion=Object.freeze({eligible,cleared,showCheckpoint,showRear,render,talkingToRehash,
  restore(){
   compensationProvider=null;
   if(combatState?.source===checkpoint&&eligible()&&!cleared())return true;

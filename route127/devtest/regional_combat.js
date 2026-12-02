@@ -358,7 +358,7 @@
  r.regionalCombatAward=function(loot){
   if(!loot)return;
   if(loot.type==='animal'){
-   if(loot.material){for(let i=0;i<(loot.fraction>=.38?2:1);i++)r18RetainRoadReward(loot.material,'material');}
+   if(loot.material)r18RetainRoadReward(loot.material,'material',RaniAccessories.meat(loot.material,loot.fraction>=.38?2:1));
    // Insects have neither butcherable meat nor bones; spiders use established meat only.
    if(loot.material&&!loot.invertebrate)r18RetainRoadReward(loot.fraction>=.34?'Large Animal Bones':'Small Animal Bones','material');
   }else if(loot.material)r18RetainRoadReward(loot.material,'material');

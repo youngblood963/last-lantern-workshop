@@ -20,7 +20,7 @@ const offer=part=>names[4]+' — '+price(part).toUpperCase();
 const quest=()=>player.flags.originalInvention;
 const current=()=>lanternState();
 const isAt=node=>current()?.nodeId===node&&!current().currentEdgeId;
-const rehash=()=>stage==='dominionRear'&&isAt('abandoned-motel');
+const rehash=()=>stage==='dominionRear'&&isAt('abandoned-motel')&&Route127Dominion.talkingToRehash()&&!player.flags.newDominion?.fenceQuote;
 const murphy=()=>stage==='mercy'&&mercyLocation==='murphy'&&isAt('solace')&&
  !player.flags.v49MurphyMenu&&['murphyMain','',undefined].includes(player.flags.solaceMenu);
 function holder(){

@@ -369,7 +369,7 @@ const SunkenChapel=(()=>{
  function current(){
   return stage==='encounter'&&currentEncounter()?.title==='THE SUNKEN CHAPEL'?scene():null;
  }
- const live=engine(current,checkpoint,()=>hurt(Math.max(1,Math.round(player.maxHp*.25))),q=>{
+ const live=engine(current,checkpoint,()=>hurt(RaniAccessories.reduce(Math.max(1,Math.round(player.maxHp*.25)),'environmentDamage')),q=>{
   const results=globalThis.Route127ScenarioResults;
   if(!results)return r18ChapelReward(q);
   q.rewardReceipt=results.captureRewards(()=>r18ChapelReward(q));

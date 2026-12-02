@@ -10,6 +10,8 @@ const xpTotal='player.xp+Array.from({length:player.level-1},(_,i)=>xpThresholdFo
  await act('ask for the blueprint');
  check('!player.flags.originalInvention');
  arrive('abandoned-motel','dominionRear');
+ run('Route127Dominion.showRear()');
+ await act('talk to professor rehash');
  await act('ask about your greatest invention');
  check("Route127OriginalInvention.journal().details.slice(0,3).every(line=>line.endsWith('Holder unknown'))");
  arrive('seaport','r11Caleb');
@@ -55,6 +57,8 @@ const xpTotal='player.xp+Array.from({length:player.level-1},(_,i)=>xpThresholdFo
  await act('ask for the blueprint — 2 crab meat');
  check("r6MaterialCount('Crab Meat')",1);
  arrive('abandoned-motel','dominionRear');
+ run('Route127Dominion.showRear()');
+ await act('talk to professor rehash');
  const rehashXp=run(xpTotal);
  await act('return the blueprints');
  check(xpTotal,rehashXp+500);

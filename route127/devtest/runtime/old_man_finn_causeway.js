@@ -66,8 +66,8 @@ function stock(){
  player.flags.r127FinnStock={period,items};
  return items;
 }
-const price=name=>Math.max(1,Number(VENDOR_BASE[name]||
-  Math.max(1,(V48_LOOT_PRICES[name]||2)*2)));
+const price=name=>RaniAccessories.vendorPrice(Math.max(1,Number(VENDOR_BASE[name]||
+  Math.max(1,(V48_LOOT_PRICES[name]||2)*2))),v48SellPrice({name,type:v52ItemType(name),qty:1}));
 function leave(){
  delete player.flags.r127FinnSale;
  stage='lanternRoad';

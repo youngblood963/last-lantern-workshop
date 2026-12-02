@@ -2,6 +2,17 @@
 globalThis.Route127ItemArtworkManifest=Object.freeze({
   "version": "20261125",
   "entries": [
+    {"id": "accessory-worn-military-watch", "name": "Worn Military Watch", "type": "accessory", "file": "accessory-worn-military-watch.webp"},
+    {"id": "accessory-survivors-canteen", "name": "Survivor's Canteen", "type": "accessory", "file": "accessory-survivors-canteen.webp"},
+    {"id": "accessory-lucky-rabbits-foot", "name": "Lucky Rabbit's Foot", "type": "accessory", "file": "accessory-lucky-rabbits-foot.webp"},
+    {"id": "accessory-reinforced-knee-pads", "name": "Reinforced Knee Pads", "type": "accessory", "file": "accessory-reinforced-knee-pads.webp"},
+    {"id": "accessory-scavengers-gloves", "name": "Scavenger's Gloves", "type": "accessory", "file": "accessory-scavengers-gloves.webp"},
+    {"id": "accessory-combat-service-medal", "name": "Combat Service Medal", "type": "accessory", "file": "accessory-combat-service-medal.webp"},
+    {"id": "accessory-field-medics-pouch", "name": "Field Medic's Pouch", "type": "accessory", "file": "accessory-field-medics-pouch.webp"},
+    {"id": "accessory-merchants-signet", "name": "Merchant's Signet", "type": "accessory", "file": "accessory-merchants-signet.webp"},
+    {"id": "accessory-hunters-pendant", "name": "Hunter's Pendant", "type": "accessory", "file": "accessory-hunters-pendant.webp"},
+    {"id": "accessory-night-vision-goggles", "name": "Night Vision Goggles", "type": "accessory", "file": "accessory-night-vision-goggles.webp"},
+
     {
       "id": "weapon-common-rusted-pipe",
       "name": "Rusted Pipe",

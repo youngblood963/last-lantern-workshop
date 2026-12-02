@@ -55,6 +55,11 @@ const TravelerPanels={
    const icon=this.node('span','traveler-item-icon');icon.appendChild(GraphicalUI.icon(['weapon','armor','accessory'].includes(item.type)?'person':['key','quest'].includes(item.type)?'book':item.type==='material'?'tool':'pack'));b.appendChild(icon);
    const label=this.node('span','traveler-item-label');label.appendChild(this.node('strong','',gearLabel(item.name)));label.appendChild(this.node('small','',`${index+1} · ${item.stolen?'STOLEN · ':''}${item.type.toUpperCase()} · ${rarity.toUpperCase()}`));b.appendChild(label);b.appendChild(this.node('span','traveler-quantity','×'+item.qty));rows.appendChild(b);
   });list.appendChild(rows);list.appendChild(this.node('p','traveler-note','Key items and quest components use no backpack slots.'));
+  if(player.accessory)list.appendChild(this.button('Unequip '+gearLabel(player.accessory),()=>{
+   if(this.working)return;
+   this.footer.textContent=RaniAccessories.unequip()?'Accessory moved to your backpack.':'Free a backpack slot before unequipping your accessory.';
+   this.render();
+  }));
   this.body.appendChild(list);
   const detail=this.node('section','traveler-detail');detail.appendChild(this.art('inventory'));
   if(!this.selected||!player.pack.includes(this.selected)){this.selected=null;detail.appendChild(this.node('h2','','YOUR ROAD KIT'));detail.appendChild(this.node('p','','Choose an item to inspect, use, equip, or discard it.'));}
@@ -101,6 +106,16 @@ const TravelerPanels={
   const left=this.node('section','traveler-character-art');left.appendChild(this.art('status'));left.appendChild(this.node('h2','',player.handle||'Traveler'));
   const gear=this.node('div','traveler-equipment');
   for(const slot of ['weapon','armor','accessory'])this.field(gear,slot.toUpperCase(),player[slot]?gearLabel(player[slot]):'None',GEAR[player[slot]]?.rarity||'common');
+  const accessory=GEAR[player.accessory];
+  if(accessory?.benefit){
+   const itemArt=globalThis.Route127ItemArtwork?.lookup({name:player.accessory,type:'accessory',qty:1});
+   if(itemArt){
+    const image=this.node('img','traveler-accessory-art');
+    image.src=itemArt.url;image.alt=player.accessory;image.width=96;image.height=96;image.style.objectFit='contain';
+    gear.appendChild(image);
+   }
+   gear.appendChild(this.node('p','traveler-note',accessory.description+' '+accessory.benefit));
+  }
   this.field(gear,'COMPANION',player.flags.equippedPet==='Rescued Hound'&&player.flags.r18HoundName?player.flags.r18HoundName:player.flags.equippedPet||'None');left.appendChild(gear);this.body.appendChild(left);
   const right=this.node('section','traveler-detail');right.appendChild(this.node('h2','','SURVIVOR STATUS'));right.appendChild(GraphicalUI.meter('HP',player.hp,player.maxHp,'hp'));right.appendChild(GraphicalUI.meter('XP',player.xp,player.nextXp,'xp'));
   const grid=this.node('div','traveler-stat-grid'),range=weaponRange();this.field(grid,'LEVEL',player.level);this.field(grid,'DAMAGE',range[0]+'–'+range[1]);this.field(grid,'DEFENSE',armorDefense());this.field(grid,'BOLTS',player.bolts);this.field(grid,'TURNS',player.turns+' / '+player.maxTurns);this.field(grid,'PACK',packSlotsUsed()+' / '+player.packMax);this.field(grid,'TIME',timePhase());this.field(grid,'TURN REFILL',refillText());right.appendChild(grid);

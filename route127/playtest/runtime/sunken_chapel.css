@@ -1,0 +1,38 @@
+.r127-chapel{margin:auto;box-sizing:border-box;width:min(680px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;padding:10px 14px;color:#e2ece8;background:#081e25;border:1px solid #407b81;border-radius:8px;color-scheme:dark}
+.r127-chapel::backdrop{background:#030c12dc}
+.r127-chapel h2,.chapel-practice h2{margin:0 0 6px;font-size:clamp(17px,4vw,26px)}
+.chapel-content,.chapel-practice{display:grid;gap:6px;justify-items:center;text-align:center;color:#e2ece8}
+.chapel-content p,.chapel-practice p{margin:0;line-height:1.35}
+.chapel-cinematic{display:block;max-width:100%;max-height:48dvh;object-fit:contain;border-radius:4px}
+.chapel-board{width:min(100%,470px,calc(100dvh - 203px));aspect-ratio:1;display:grid;grid-template:repeat(var(--chapel-grid),minmax(0,1fr))/repeat(var(--chapel-grid),minmax(0,1fr));isolation:isolate;overflow:hidden;border:1px solid #64828a;border-radius:5px;background:#183d46 url('../../devtest/assets/minigames/sunken_chapel_floor.webp') center/cover;box-shadow:inset 0 0 24px #071519}
+.chapel-tile{min-height:0;color:#fff4ba;display:grid;place-items:center;box-sizing:border-box;border:1px solid #76d8df24;background:#27616b38;font:800 clamp(9px,3vw,23px)/1 sans-serif}
+.chapel-tile[data-wall]{background:#162e32;border:2px outset #4e6663}
+.chapel-tile[data-wall="1"]{background:repeating-linear-gradient(0deg,#36403b 0 3px,#151d1c 4px 8px);border-radius:20%}
+.chapel-tile[data-wall="2"]{background:radial-gradient(ellipse,#607170,#293d3e 62%,#1b3036 63%)}
+.chapel-tile[data-wall="3"]{background:radial-gradient(ellipse at 33% 38%,#4b5d55 0 25%,transparent 26%),radial-gradient(ellipse at 68% 68%,#4f5b55 0 28%,#263a3e 30%)}
+.chapel-tile[data-light="seen"]{filter:brightness(.53)}
+.chapel-tile[data-light="dark"]{background:#081a23;border:1px solid #142934;border-radius:0;color:transparent}
+.chapel-tile.chapel-diver{color:#ccfaff;text-shadow:0 0 8px #80f8ff}
+.chapel-status{display:grid;grid-template-columns:auto minmax(110px,1fr);gap:3px 8px;width:min(100%,470px)}
+.chapel-air{width:100%;accent-color:#64d5e4;align-self:center}
+.chapel-goal{grid-column:span 2;font-size:clamp(12px,3vw,16px)}
+.chapel-seconds{font-variant-numeric:tabular-nums;font-weight:bold}
+.chapel-seconds[data-warning="low"]{color:#ffc593}
+.chapel-directions{display:grid;grid-template-columns:repeat(4,minmax(48px,62px));gap:6px}
+.chapel-content button,.chapel-practice button{min-height:44px;padding:4px 9px;color:#e5f5f6;background:#122f36;border:1px solid #66939a;border-radius:4px;touch-action:manipulation}
+.chapel-directions button{font-size:24px}
+.chapel-content button:focus-visible,.chapel-practice button:focus-visible{outline:2px solid #b4f6fa;outline-offset:2px}
+@media(max-height:510px) and (orientation:landscape){
+ .chapel-content:has(.chapel-board){grid-template-columns:1fr 1fr}
+ .chapel-content .chapel-board{grid-row:1/span 3;grid-column:1;width:min(100%,calc(100dvh - 70px))}
+ .chapel-content .chapel-status,.chapel-content .chapel-directions{grid-column:2}
+}
+.chapel-board{position:relative}
+.chapel-board::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;background:radial-gradient(circle at 21% 33%,#bbf6f477 0 1px,transparent 3px),radial-gradient(circle at 72% 58%,#bbf6f466 0 2px,transparent 4px),radial-gradient(circle at 43% 67%,#bbf6f455 0 1px,transparent 3px);animation:chapel-drift 6s ease-in-out infinite alternate}
+@keyframes chapel-drift{to{transform:translateY(-12px);opacity:.12}}
+@media(prefers-reduced-motion:reduce){.chapel-board::after{animation:none}}
+
+.chapel-tile.chapel-bubble{color:#c8feff;text-shadow:0 0 6px #6ee7ff;font-weight:bold}
+.chapel-tile.chapel-collapse{outline:2px dashed #ffd6a0;outline-offset:-2px;animation:chapel-silt .22s linear infinite alternate}
+@keyframes chapel-silt{to{background:#806b46;outline-color:#ffe9cb}}
+@media(prefers-reduced-motion:reduce){.chapel-tile.chapel-collapse{animation:none}}

@@ -1,0 +1,12 @@
+body.full-graphics #screen > .r127-motel-old-line { display:none!important; }
+.gfx-frame .gfx-art.r127-motel-contained { position:relative; isolation:isolate; overflow:hidden; }
+.gfx-frame .gfx-art.r127-motel-contained > .r127-motel-backdrop {
+ position:absolute; inset:0; z-index:0; pointer-events:none;
+ background-size:cover; background-position:center;
+ filter:brightness(.35) saturate(.72);
+}
+body.full-graphics .gfx-frame .gfx-art.r127-motel-contained > img.gfx-image {
+ position:relative; z-index:1; object-fit:contain!important;
+ object-position:center!important; background:transparent!important;
+}
+body.full-graphics .gfx-frame .gfx-art.r127-motel-walkway > img.gfx-image {object-fit:contain!important}

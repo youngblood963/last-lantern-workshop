@@ -12,7 +12,7 @@ function environmentalDamage(severity, maxHp) {
 }
 
 function environmentalHurt(severity) {
-  const damage = environmentalDamage(severity, player.maxHp);
+  const damage = RaniAccessories.reduce(environmentalDamage(severity, player.maxHp),'environmentDamage');
   hurt(damage);
   return damage;
 }

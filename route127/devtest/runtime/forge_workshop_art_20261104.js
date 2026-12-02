@@ -475,7 +475,7 @@
   // Keep ordinary upgrades within reach while preserving a larger premium
   // for rarer stock. Both tiers sit above the standard 8% resale rate.
   const base=region==='motel'?value:value*(['rare','epic'].includes(g.rarity)?.50:.35);
-  return Math.max(1,Math.round(base*(1-(rating-1)*.02)));
+  return RaniAccessories.vendorPrice(Math.max(1,Math.round(base*(1-(rating-1)*.02))));
  };
  const previousChoices=portStaffChoices;
  portStaffChoices=function(title,choices){

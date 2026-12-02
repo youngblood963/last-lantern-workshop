@@ -469,7 +469,7 @@ const beginnerAdditions=[
   {title:"SCRATCHING IN THE SHED",exclusive:false,minLevel:1,maxLevel:50,text:"Something scratches inside a roadside shed. Beside it, a small vegetable patch survives in the dust.",description(){return player.flags.r18RabbitAdopted||player.flags.r18RabbitHarvested?"A quiet roadside shed stands beside a small vegetable patch.":player.flags.r18RabbitReleased?"A rabbit shelters near the roadside shed and its small vegetable patch.":this.text;},prompt(){const f=player.flags;return [!f.r18RabbitAdopted&&!f.r18RabbitHarvested?'PEER THROUGH GAP':null,!f.r18RabbitReleased&&!f.r18RabbitHarvested&&!f.r18RabbitAdopted?'FREE THE RABBIT':null,f.r18RabbitReleased&&!f.r18RabbitAdopted&&!f.r18RabbitHarvested?'FEED AND ADOPT RABBIT':null,!f.r18RabbitAdopted&&!f.r18RabbitHarvested?'HARVEST RABBIT':null,'SEARCH THE SHED','SEARCH THE GARDEN','MOVE ON'].filter(Boolean).join('   ');},resolve(cmd){
     const f=player.flags;
     if(cmd.includes('adopt')&&cmd.includes('rabbit')){if(f.r18RabbitAdopted||f.r18RabbitHarvested||!f.r18RabbitReleased)return false;const food=['Fresh Carrot','Fresh Potato'].find(n=>player.pack.some(i=>i.name===n&&i.qty>0));if(!food){add('You need a carrot, potato, or preserved vegetables to feed the rabbit.','system');return false;}removeItem(food);if(!port55Owned().includes('Wasteland Rabbit'))port55Owned().push('Wasteland Rabbit');f.r18RabbitAdopted=true;gainXp(Math.max(8,player.level*2));add('The rabbit accepts the food and joins your companions. Equip it from Manage Pets.','reward');return true;}
-    if(cmd.includes('harvest')&&cmd.includes('rabbit')){if(f.r18RabbitAdopted||f.r18RabbitHarvested)return false;f.r18RabbitHarvested=true;r18RetainRoadReward('Raw Rabbit Meat','material');r18RetainRoadReward('Small Animal Bones','material');gainXp(Math.max(6,player.level));add('You harvest the rabbit for meat and bones.','reward');return true;}
+    if(cmd.includes('harvest')&&cmd.includes('rabbit')){if(f.r18RabbitAdopted||f.r18RabbitHarvested)return false;f.r18RabbitHarvested=true;r18RetainRoadReward('Raw Rabbit Meat','material',RaniAccessories.meat('Raw Rabbit Meat'));r18RetainRoadReward('Small Animal Bones','material');gainXp(Math.max(6,player.level));add('You harvest the rabbit for meat and bones.','reward');return true;}
     if(cmd.includes('free')&&cmd.includes('rabbit')){if(f.r18RabbitHarvested||f.r18RabbitAdopted)return false;if(f.r18RabbitReleased){add("The rabbit is already free.","system");return true;}f.r18RabbitReleased=true;gainXp(Math.max(6,player.level*2));add("You lift the rake and free the rabbit. It hops into the shelter of the garden.","reward");return true;}
     if(cmd.includes('peer')||cmd.includes('gap')){add(f.r18RabbitReleased?"The rabbit shelters near the shed, free of the fallen rake.":"A rabbit is trapped behind a tipped rake. It watches you through the gap.");if(!f.r18RabbitSeen){f.r18RabbitSeen=true;gainXp(Math.max(4,player.level));}return true;}
     if(cmd.includes('shed')){if(f.r18RabbitShedSearched){add("The shed supplies have already been collected.","system");return true;}r18RetainRoadReward("Wire","material");r18RetainRoadReward("Scrap Metal","material");f.r18RabbitShedSearched=true;gainXp(Math.max(5,player.level));add(f.r18RabbitReleased?"A repair pouch holds Wire and Scrap Metal. The freed rabbit shelters nearby.":"A repair pouch holds Wire and Scrap Metal. The rabbit remains sheltered behind the rake.");return true;}
@@ -1405,7 +1405,7 @@ wo2Award(key){
   crabNest:{xp:95,bolts:[15,25],items:[['Crab Meat','material',this.wo2Roll(2,3)],['Scrap Metal','material',1]],text:'The Nest Guardian falls. You recover meat from the crab, and Bolts and salvage from the wreckage around its nest.'}
  };
  const reward=rewards[key];if(!reward)return false;
- return this.wo2Once(key,()=>{add(reward.text,'reward');gainXp(reward.xp);gainBolts(this.wo2Roll(...reward.bolts));for(const args of reward.items)this.wo2Item(...args);});
+ return this.wo2Once(key,()=>{add(reward.text,'reward');gainXp(reward.xp);gainBolts(this.wo2Roll(...reward.bolts));for(const [name,type,qty] of reward.items)this.wo2Item(name,type,RaniAccessories.meat(name,qty));});
 },
 wo2Fight(key,spec){
  if(this.wo2State()[key]){
@@ -1448,7 +1448,7 @@ wo2(){
   Object.assign(e,extra);return e;
  }
  function clue(key,message){registry.wo2Once(key,()=>add(message,'bright'));}
- function salvage(key,xp,lo,hi,items,message){return registry.wo2Once(key,()=>{if(message)add(message,'reward');gainXp(xp);gainBolts(registry.wo2Roll(lo,hi));for(const item of items)registry.wo2Item(...item);if(key==='milepost'||key==='hash')r18FindCleanWater(true);});}
+ function salvage(key,xp,lo,hi,items,message){return registry.wo2Once(key,()=>{if(message)add(message,'reward');gainXp(xp);RaniAccessories.withReward('scavenge',()=>gainBolts(registry.wo2Roll(lo,hi)));for(const item of items)registry.wo2Item(...item);if(key==='milepost'||key==='hash')r18FindCleanWater(true);});}
  const original=title=>({...eastEncounters.find(e=>e.title===title)?.combat});
  const military=original('BROKEN TOLL CREW'),machine=original('FREIGHT CAR AMBUSH'),swarm=original('CARGO HIJACKERS'),nest=original('SCRAP CRAB NEST');
  // 1. Retain original action keys so pending historical scenes still resolve.

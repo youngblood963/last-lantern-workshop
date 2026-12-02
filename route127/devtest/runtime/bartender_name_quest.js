@@ -3,6 +3,9 @@
 'use strict';
 if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const title="What's in a Name?", glass="Bartender's Shot Glass";
+Object.defineProperty(GEAR,glass,{value:{type:'accessory',rarity:'uncommon',questOnly:true,
+ effect:'alcoholHealing',percent:10,benefit:'+10% HP recovered from alcoholic drinks.',
+ description:'An old shot glass with Henry’s name engraved underneath.'},enumerable:false});
 const names=['Walter','Frank','Arthur','Henry','Rex'];
 const clues=[
  ['Mara Ellison','Walter','Walter, I think. Heard somebody call him that once.'],
@@ -18,11 +21,12 @@ const custom='Make Up a Name', cancel='Cancel Bartender Name';
 const q=()=>player.flags.bartenderNameQuest;
 const here=()=>globalThis.Route127Motel?.here();
 const lounge=()=>here()&&stage==='motelLounge'&&Route127Dominion.cleared();
+const conversing=()=>lounge()&&Route127Motel.talkingToBartender();
 function contact(){
  if(!here())return null;
  if(stage==='dominionCheckpoint')return clues[player.flags.newDominion?.npc]||null;
  if(stage==='motelJessica'&&Route127Dominion.cleared())return clues[4];
- if(stage==='dominionRear'&&!player.flags.newDominion?.fenceQuote)return clues[5];
+ if(stage==='dominionRear'&&Route127Dominion.talkingToRehash()&&!player.flags.newDominion?.fenceQuote)return clues[5];
  if(stage==='motelRani'&&Route127Dominion.cleared())return clues[6];
  return null;
 }
@@ -59,7 +63,7 @@ function nameBartender(state,value){
 }
 function options(){
  const state=q();
- if(lounge()){
+ if(conversing()){
   if(!state)return [start];
   if(state.phase==='investigate'&&ready(state))return [guess];
   if(['guess','name'].includes(state.phase)){
@@ -80,7 +84,7 @@ const handle=handleCommandCore;
 handleCommandCore=async function(raw){
  const mapped=String(r5Mapped(raw)||raw).trim(),cmd=mapped.toLowerCase(),state=q(),person=contact();
  if(busy)return handle.apply(this,arguments);
- if(lounge()){
+ if(conversing()){
   if(cmd===start.toLowerCase()&&!state){
    player.flags.bartenderNameQuest={phase:'investigate',questioned:{}};
    speaker('Bartender','My name? Now there’s a question nobody’s asked in a long time. Ask around. Everyone seems to know everything around here.');
@@ -126,7 +130,7 @@ handleCommandCore=async function(raw){
 };
 const describe=FocusedEntry.describe;
 FocusedEntry.describe=function(){
- if(lounge()&&q()?.custom&&['guess','name'].includes(q().phase))
+ if(conversing()&&q()?.custom&&['guess','name'].includes(q().phase))
   return {key:'bartender-name-'+q().phase,title:q().phase==='guess'?'Guess the bartender’s name':'Name the bartender',
    label:'Name',maxLength:20,cancel:cancel.toLowerCase(),validate:r7NameError,format:value=>'submit bartender name '+value};
  return describe.call(this);
@@ -144,15 +148,6 @@ GraphicalUI.choices=function(){
   const label=(row.command.startsWith('talk')?'Talk to ':'Inspect ')+name;
   return {...row,label,presentationSource:label};
  });
-};
-GEAR[glass]={type:'accessory',rarity:'rare',description:"He's poured more memories into this glass than whiskey."};
-const protectedGear=protectedUniqueEquipment;
-protectedUniqueEquipment=function(name){return name===glass||protectedGear.apply(this,arguments);};
-const drink=Economy.drink, rates={BEER:.05,SHOT:.09,'HOUSE SPECIAL':.15};
-Economy.drink=function(order){
- if(player.accessory!==glass||!Object.hasOwn(rates,order[0]))return drink.call(this,order);
- const base=Math.max(order[2],Math.ceil(player.maxHp*rates[order[0]]));
- return drink.call(this,[order[0],order[1],Math.round(base*1.1)]);
 };
 globalThis.Route127BartenderName=Object.freeze({
  options,displayName,

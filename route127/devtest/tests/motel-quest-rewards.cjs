@@ -6,6 +6,7 @@ const xp='player.xp + Array.from({length:player.level-1},(_,i)=>xpThresholdForLe
 (async()=>{
  for(const guess of ['Henry','Rex']){
   run("updateHud=()=>{};add=()=>{};v49Autosave=()=>{};resetPlayer();busy=false;player.handle='Test';player.bolts=1000;lanternMigrate();lanternState().nodeId='abandoned-motel';player.flags.tomorrowProjectChoice='yes';player.flags.chapterTwoTransmission=true;player.flags.newDominion={clearance:'permit'};Route127Motel.open('lounge')");
+  await act('talk to bartender');
   await act("what's your name?");
   await act('i know your name!');
   check("player.flags.bartenderNameQuest.phase",'investigate');
@@ -13,10 +14,11 @@ const xp='player.xp + Array.from({length:player.level-1},(_,i)=>xpThresholdForLe
    run('stage='+JSON.stringify(stage));
    if(stage==='dominionCheckpoint'){
     for(let i=0;i<4;i++){run('player.flags.newDominion.npc='+i);await act('ask about the bartender');}
-   }else await act('ask about the bartender');
+   }else{if(stage==='dominionRear')await act('talk to professor rehash');await act('ask about the bartender');}
   }
   check('Object.keys(player.flags.bartenderNameQuest.questioned).length',7);
   run("Route127Motel.open('lounge')");
+  await act('talk to bartender');
   await act('i know your name!');
   await act('guess '+guess);
   check("hasItem(\"Bartender's Shot Glass\")",guess==='Henry');

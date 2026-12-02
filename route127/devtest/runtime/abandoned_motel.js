@@ -7,6 +7,8 @@ const room=()=>player.flags.motelRoom||'home';
 const motelStaffing=()=>player.flags.motelVisited&&(!globalThis.Route127Dominion||Route127Dominion.cleared());
 const art={home:'abandoned_motel.png',vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.png', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
 const staffName=name=>typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer[name]||name:name;
+let bartenderConversation=null;
+const talkingToBartender=()=>bartenderConversation===player;
 const mailUnlocked=()=>player.flags.r18Courier?.phase==='service';
 function choices(title,labels){
  add(title,'place');
@@ -23,6 +25,7 @@ function narrativeBoundary(){
 }
 function open(view='home'){
  if(!here())return false;
+ bartenderConversation=null;
  const dominion=globalThis.Route127Dominion;
  if(dominion&&!dominion.cleared())return dominion.showCheckpoint();
  if(dominion&&view==='rear')return dominion.showRear(true);
@@ -38,9 +41,19 @@ function render(){
  if(stage==='motelSale')return portStaffRender();
  if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(globalThis.Route127Dominion?['NEW DOMINION CHECKPOINT']:[]),...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD','LEAVE MOTEL']);
  if(view==='vendors')return choices('MOTEL VENDORS',[...['GENERAL STORE','ARMORY','WORKSHOP','CLINIC','BANK'].map(label=>label+(portStaffState().assignments[label.toLowerCase()]?' — '+staffName(portStaffState().assignments[label.toLowerCase()]):'')),"RANI'S ACCESSORIES",'BACK']);
- if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','SELL ITEMS','BACK']);
+ if(view==='rani'&&stage==='motelRaniStock'){
+  const stock=RaniAccessories.stock();
+  for(const item of stock){
+   const gear=GEAR[item.name];
+   add(gear.name+' — '+gear.rarity.toUpperCase()+' — '+(item.sold?'SOLD OUT':gear.price.toLocaleString('en-US')+' BOLTS'),gear.rarity);
+   add(gear.description+' '+gear.benefit,'system');
+  }
+  return choices("RANI'S DAILY ACCESSORIES",[...stock.filter(item=>!item.sold).map(item=>'BUY '+item.name.toUpperCase()+' — '+GEAR[item.name].price.toLocaleString('en-US')+' BOLTS'),'BACK']);
+ }
+ if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','BUY ACCESSORIES','SELL ITEMS','BACK']);
  if(view==='rear')return choices('BEHIND THE MOTEL',['BACK']);
- if(view==='lounge')return choices('THE LOUNGE',['TALK TO BARTENDER','SMALL TALK','INSPECT BARTENDER','BUY DRINKS','SELL ITEMS','GAMBLE','BACK']);
+ if(view==='lounge'&&talkingToBartender())return choices('TALK TO '+(globalThis.Route127BartenderName?.displayName()||'Bartender').toUpperCase(),['BACK']);
+ if(view==='lounge')return choices('THE LOUNGE',['TALK TO BARTENDER','INSPECT BARTENDER','BUY DRINKS','SELL ITEMS','GAMBLE','BACK']);
  if(view==='jessica')return choices('JESSICA MERCER — SECURITY',['TALK TO JESSICA MERCER','SMALL TALK','BOUNTIES','INSPECT JESSICA MERCER','BACK']);
  if(view==='mail'){if(!mailUnlocked())return open();return r18CourierMenu();}
 }
@@ -104,7 +117,11 @@ handleCommandCore=async function(raw){
    }else if(stage==='motelVendors'){
     if(cmd==="rani's accessories")return open('rani');
     if(Object.keys(portStaffRoleDefinitions()).includes(cmd)){narrativeBoundary();player.flags.motelRoom=cmd;return portStaffOpen(cmd);}
+   }else if(stage==='motelRaniStock'){
+    if(['back','b'].includes(cmd))return open('rani');
+    if(cmd.startsWith('buy '))RaniAccessories.buy(cmd.slice(4));
    }else if(stage==='motelRani'){
+    if(cmd==='buy accessories'){stage='motelRaniStock';return render();}
     if(cmd==='sell items')return sell();
     if(['back','b'].includes(cmd))return vendors();
     if(cmd==='talk to rani kapoor')add('RANI KAPOOR > Looking for an accessory? Take a look around.','bright');
@@ -115,8 +132,12 @@ handleCommandCore=async function(raw){
     if(cmd==='buy drinks'){narrativeBoundary();return r11Drinks();}
     if(cmd==='sell items')return sell();
     const bartender=globalThis.Route127BartenderName?.displayName()||'Bartender';
-    if(['talk to bartender','conversation'].includes(cmd))add(bartender.toUpperCase()+' > The Lounge is a place to rest between journeys.','bright');
-    if(cmd==='small talk')add(bartender.toUpperCase()+' > People come in to rest. Some stay to see who walks through the door.','bright');
+    if(['talk to bartender','conversation'].includes(cmd)){
+     bartenderConversation=player;
+     add(bartender.toUpperCase()+' > The Lounge is a place to rest between journeys.','bright');
+     return render();
+    }
+    if(talkingToBartender()&&['back','b'].includes(cmd)){bartenderConversation=null;return render();}
     if(cmd==='inspect bartender')add(bartender+' keeps the Lounge running.','bright');
    }else if(stage==='motelJessica'){
     const q=player.flags.motelJessica||(player.flags.motelJessica={conversations:0});
@@ -264,5 +285,5 @@ GraphicalUI.sync=function(...args){const r=oldSync.apply(this,args),figure=this.
  image.style.filter=((player.flags.worldHour||0)>=20||(player.flags.worldHour||0)<5)?'brightness(.62) saturate(.68) sepia(.12) hue-rotate(165deg)':'';
  unit.querySelector('span').textContent=combatState.name+' '+combatState.hp+'/'+combatState.maxHp+' HP';Route127CombatLayouts.applyOverlay(unit,index);return r;
 };
-globalThis.Route127Motel=Object.freeze({here,open,vendors,mailUnlocked,art,leave,narrativeBoundary});
+globalThis.Route127Motel=Object.freeze({here,talkingToBartender,open,vendors,mailUnlocked,art,leave,narrativeBoundary});
 })();

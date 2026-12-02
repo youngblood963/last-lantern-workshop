@@ -1,1 +1,0 @@
-PASS: all baseline equipment sale prices and vendor buying prices preserved through name/rarity migration.

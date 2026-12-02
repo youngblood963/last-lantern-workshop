@@ -6,12 +6,15 @@
  const labels=e=>(e.prompt?e.prompt():e.choices||'').split(/\s{2,}/).filter(Boolean);
  const information=label=>/^(?:inspect|examine|look|peek|read|observe|watch|listen|study|investigate)\b/i.test(label)&&!/^investigate the signal$/i.test(label)||/^check (?:.*from a distance|service bay)$/i.test(label)||/^question the curator$/i.test(label);
  I.isInformation=information;
- const seen=new WeakMap();
- function history(){let h=seen.get(player.flags);if(!h){h=new Map();seen.set(player.flags,h);}return h;}
+ function history(){
+  const flags=player.flags;
+  if(!flags.r127EncounterInformation||typeof flags.r127EncounterInformation!=='object'||Array.isArray(flags.r127EncounterInformation))flags.r127EncounterInformation={};
+  return flags.r127EncounterInformation;
+ }
  function token(e,key){return [e.title,RoadLifecycle.occurrence(),choiceCommand(key)].join('|');}
- I.seen=(title,key)=>history().has(token({title},key));
+ I.seen=(title,key)=>Object.prototype.hasOwnProperty.call(history(),token({title},key));
  const xp=gainXp,bolts=gainBolts,pack=addPack,retain=r18RetainRoadReward;
- gainXp=function(...args){if(!I.active?.repeatInformation)return xp(...args);};
+ gainXp=function(...args){if(I.active?.repeatInformation)return;if(I.active?.information&&Number(args[0])>0)I.active.xpAwarded=true;return xp(...args);};
  gainBolts=function(...args){if(!I.active?.repeatInformation)return bolts(...args);};
  addPack=function(...args){return I.active?.repeatInformation?true:pack(...args);};
  r18RetainRoadReward=function(...args){return I.active?.repeatInformation?true:retain(...args);};
@@ -37,7 +40,8 @@
   const offered=labels(e),input=choiceCommand(raw);
   const key=offered.find(label=>choiceCommand(label)===input)||choiceKey(input,e);
   const ctx=I.active={encounter:e,key,information:!!key&&information(key),messages:[],requirements:[]};
-  ctx.repeatInformation=ctx.information&&history().has(token(e,key));
+  const infoToken=token(e,key);
+  ctx.repeatInformation=ctx.information&&Object.prototype.hasOwnProperty.call(history(),infoToken);
   const addBefore=add,immediateBefore=addImmediate;
   const capture=(fn)=>(text,...rest)=>{ctx.messages.push(String(text??''));return fn(text,...rest);};
   add=capture(addBefore);addImmediate=capture(immediateBefore);
@@ -47,7 +51,14 @@
     // Run the actual definition and lifecycle/reward wrappers, bypassing legacy exclusive completion.
     resultBuffer=[];const result=e.resolve(input);flushResults();
     if(stage==='encounter'){
-     history().set(token(e,key),true);
+     const narrative=ctx.messages.filter(text=>text.trim()).join(' ');
+     if(ctx.called&&ctx.result!==false&&narrative&&!ctx.xpAwarded){
+      let reward=5;
+      if(/(?:secret|hidden) (?:cache|stash|compartment|passage)|major discovery|significant discovery/i.test(narrative))reward=25;
+      else if(/discover|finds?|reveals?|uncovers?|clue|lead|evidence|identify|map|signal/i.test(narrative))reward=10;
+      gainXp(reward);
+     }
+     history()[infoToken]=true;
      if(!ctx.messages.some(text=>text.trim()))add(e.text||'You examine the scene.','system');
     }
     return result;

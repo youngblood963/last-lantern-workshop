@@ -41,6 +41,20 @@ const identitySync=GraphicalUI.sync;
 GraphicalUI.sync=function(...args){const result=identitySync.apply(this,args);RouteIdentity.sync();return result;};
 const identityPanelRender=TravelerPanels.render;
 TravelerPanels.render=function(...args){const result=identityPanelRender.apply(this,args);if(RouteIdentity.graphical())RouteIdentity.decorate(this.body);return result;};
+// Central visual cue for quest-related dialogue that is currently available.
+const questChoiceIntent=command=>/\\b(?:quest|relay|badge|belt|satchel|medical|ledger|billy|shipment|gambler|missing|lost|supplies|turn in|deliver|rescue|county|harlan|caleb|invention|blueprint|lights on|search for|look for|help with|recover)\\b/i.test(String(command||''))||/\\bask about (?:the )?(?:missing|lost|relay|supplies|shipment|lights|invention|blueprint)\\b/i.test(String(command||''));
+const questChoiceRender=GraphicalUI.renderChoices;
+GraphicalUI.renderChoices=function(choices,container,...rest){
+ const decorated=choices.map(choice=>questChoiceIntent(choice.command)?{...choice,label:'✦ '+choice.label,questRelated:true}:choice);
+ const result=questChoiceRender.call(this,decorated,container,...rest);
+ decorated.forEach((choice,index)=>{if(choice.questRelated)container.children[index]?.classList.add('r127-quest-choice');});
+ return result;
+};
+if(!document.getElementById('r127-quest-choice-style')){
+ const style=document.createElement('style');style.id='r127-quest-choice-style';
+ style.textContent='.gfx-choice.r127-quest-choice .gfx-choice-label{color:#e9c477;font-weight:700}.gfx-choice.r127-quest-choice .gfx-choice-key{color:#d9b66e}';
+ document.head.appendChild(style);
+}
 // Accept full names in identity lookup while retaining the original persistence key.
 const identityWandererLookup=wandererByName;
 wandererByName=function(name){const short=Object.keys(RouteIdentity.wanderer).find(key=>RouteIdentity.wanderer[key].toLowerCase()===String(name).toLowerCase());return identityWandererLookup(short||name);};

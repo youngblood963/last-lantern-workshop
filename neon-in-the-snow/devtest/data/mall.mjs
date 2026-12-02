@@ -128,3 +128,8 @@ mall['103'].eras.past.art.exterior=new URL('../assets/mall/hats-things/hats_1986
 mall['103'].eras.past.art.interior=new URL('../assets/mall/hats-things/hats_1986_interior.webp',import.meta.url).href;
 mall['103'].eras.future.art.exterior=new URL('../assets/mall/hats-things/hats_future_exterior.webp',import.meta.url).href;
 mall['103'].eras.future.art.interior=new URL('../assets/mall/hats-things/hats_future_interior.webp',import.meta.url).href;
+
+mall['104'].eras.past.art.exterior=new URL('../assets/mall/mens-fashion/mens_1986_exterior.webp',import.meta.url).href;
+mall['104'].eras.past.art.interior=new URL('../assets/mall/mens-fashion/mens_1986_interior.webp',import.meta.url).href;
+mall['104'].eras.future.art.exterior=new URL('../assets/mall/mens-fashion/mens_future_exterior.webp',import.meta.url).href;
+mall['104'].eras.future.art.interior=new URL('../assets/mall/mens-fashion/mens_future_interior.webp',import.meta.url).href;

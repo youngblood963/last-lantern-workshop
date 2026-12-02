@@ -233,3 +233,8 @@ mall['124'].eras.past.art.exterior=new URL('../assets/mall/stereo-central/stereo
 mall['124'].eras.past.art.interior=new URL('../assets/mall/stereo-central/stereo-central_1986_interior.png',import.meta.url).href;
 mall['124'].eras.future.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_future_exterior.png',import.meta.url).href;
 mall['124'].eras.future.art.interior=new URL('../assets/mall/stereo-central/stereo-central_future_interior.png',import.meta.url).href;
+
+mall['125'].eras.past.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_exterior.png',import.meta.url).href;
+mall['125'].eras.past.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_interior.png',import.meta.url).href;
+mall['125'].eras.future.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_exterior.png',import.meta.url).href;
+mall['125'].eras.future.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_interior.png',import.meta.url).href;

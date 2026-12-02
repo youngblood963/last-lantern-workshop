@@ -1250,6 +1250,7 @@ function setHandle(raw){
 
 async function intro() {
   busy = true; input.disabled = true;
+  add("INTRODUCTION", "place intro-heading");
   await sleep(350); if(introFailureCount>0){await typeLine("HELLO AGAIN.","bright",55); await typeLine("LET’S TRY THIS AGAIN.","system",35); add("");} await typeLine("Cold.", "bright", 55);
   await sleep(450); await typeLine("That's the first thing you notice.");
   await sleep(500); await typeLine("The fire burned out hours ago.");
@@ -2386,6 +2387,7 @@ function showHouseChoices(){
   queueChoiceLine(`SEARCH BATHROOM CABINET   CHECK FIREPLACE${quest==="active"?"   INVESTIGATE OCCUPATION":quest==="cleared"?"   LIFT FLOORBOARD":""}${player.flags.houseOwned?"   OPEN STORAGE BOX":""}   CHECK PACK   HEAD SOUTH — SOLACE`);
 }
 function arriveHouse(fromMenu=false){
+  screen.querySelector(".intro-heading")?.remove();
   ensureHousing();stage="house";
   add("");add("THE OLD HOUSE","place");
   if(!fromMenu){

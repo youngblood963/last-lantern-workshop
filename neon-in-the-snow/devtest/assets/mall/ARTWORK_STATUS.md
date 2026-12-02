@@ -19,11 +19,12 @@
 | West Escalator | `west-escalator_1986_exterior.webp` | `west-escalator_future_exterior.webp` | 2 | 0 |
 | East Escalator | `east-escalator_1986_exterior.webp` | `east-escalator_future_exterior.webp` | 2 | 0 |
 | West Concourse (floor 1) | `west-concourse_1986_exterior.webp` | `west-concourse_future_exterior.webp` | 2 | 0 |
+| East Concourse (floor 1) | `east-concourse_1986_exterior.webp` | `east-concourse_future_exterior.webp` | 2 | 0 |
 
 ## Remaining
 
-- 53 locations remain to be completed.
-- 202 required image slots remain; further eligible reuse may lower the number of new generations.
+- 52 locations remain to be completed.
+- 200 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

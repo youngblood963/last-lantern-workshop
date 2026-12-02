@@ -10,7 +10,7 @@ const illustrations=new Set([
  'rusty_anchor.png','rusty_anchor_red.png','seaport_armory.png','seaport_bank.png',
  'seaport_clinic.png','seaport_crafting_shop.png','seaport_general_store.png',
  'seaport_nessa_pet_shop.png','seaport_post_office.png','seaport_workshop.png','sheriff_kaiden.png',
- 'motel_accessories.png','motel_arena.png','motel_armory.png','motel_bank.png','motel_clinic.png',
+ 'motel_accessories.webp','motel_arena.png','motel_armory.png','motel_bank.png','motel_clinic.png',
  'motel_general_store.png','motel_lounge.png','motel_post_office.png','motel_rear.png',
  'motel_security.png','motel_workshop.png'
 ]);

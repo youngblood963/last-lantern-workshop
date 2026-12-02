@@ -238,3 +238,8 @@ mall['125'].eras.past.art.exterior=new URL('../assets/mall/miniature-workshop/mi
 mall['125'].eras.past.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_interior.png',import.meta.url).href;
 mall['125'].eras.future.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_exterior.png',import.meta.url).href;
 mall['125'].eras.future.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_interior.png',import.meta.url).href;
+
+mall['126'].eras.past.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_exterior.png',import.meta.url).href;
+mall['126'].eras.past.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_interior.png',import.meta.url).href;
+mall['126'].eras.future.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_exterior.png',import.meta.url).href;
+mall['126'].eras.future.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_interior.png',import.meta.url).href;

@@ -4,7 +4,7 @@
 if(globalThis.ROUTE127_ENV?.name!=='PLAYTEST')return;
 const here=()=>lanternState()?.nodeId==='abandoned-motel'&&!lanternState()?.currentEdgeId;
 const room=()=>player.flags.motelRoom||'home';
-const art={home:'abandoned_motel.png',vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.png', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
+const art={home:'abandoned_motel.png',vendors:'motel_vendor_walkway.webp',lounge:'motel_lounge.png',jessica:'motel_security.png',pool:'motel_arena.png',rear:'motel_rear.png',mail:'motel_post_office.png',rani:'motel_accessories.webp', 'general store':'motel_general_store.png',armory:'motel_armory.png',workshop:'motel_workshop.png',clinic:'motel_clinic.png',bank:'motel_bank.png'};
 const staffName=name=>typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer[name]||name:name;
 const mailUnlocked=()=>player.flags.r18Courier?.phase==='service';
 function choices(title,labels){add(title,'place');DevtestMenuModel.publishQueued('motel-'+stage,labels,labels.at(-1),r5DirectChoices,{direct:true});}

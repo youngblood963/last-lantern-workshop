@@ -308,3 +308,8 @@ mall['139'].eras.past.art.exterior=new URL('../assets/mall/gifts-novelties/gifts
 mall['139'].eras.past.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_interior.png',import.meta.url).href;
 mall['139'].eras.future.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_exterior.png',import.meta.url).href;
 mall['139'].eras.future.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_interior.png',import.meta.url).href;
+
+mall['140'].eras.past.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_exterior.png',import.meta.url).href;
+mall['140'].eras.past.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_interior.png',import.meta.url).href;
+mall['140'].eras.future.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_future_exterior.png',import.meta.url).href;
+mall['140'].eras.future.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_future_interior.png',import.meta.url).href;

@@ -318,3 +318,8 @@ mall.department.eras.past.art.exterior=new URL('../assets/mall/department-store/
 mall.department.eras.past.art.interior=new URL('../assets/mall/department-store/department-store_1986_interior.png',import.meta.url).href;
 mall.department.eras.future.art.exterior=new URL('../assets/mall/department-store/department-store_future_exterior.png',import.meta.url).href;
 mall.department.eras.future.art.interior=new URL('../assets/mall/department-store/department-store_future_interior.png',import.meta.url).href;
+
+mall.supermarket.eras.past.art.exterior=new URL('../assets/mall/supermarket/supermarket_1986_exterior.png',import.meta.url).href;
+mall.supermarket.eras.past.art.interior=new URL('../assets/mall/supermarket/supermarket_1986_interior.png',import.meta.url).href;
+mall.supermarket.eras.future.art.exterior=new URL('../assets/mall/supermarket/supermarket_future_exterior.png',import.meta.url).href;
+mall.supermarket.eras.future.art.interior=new URL('../assets/mall/supermarket/supermarket_future_interior.png',import.meta.url).href;

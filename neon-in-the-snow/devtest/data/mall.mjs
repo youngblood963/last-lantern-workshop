@@ -188,3 +188,8 @@ mall['115'].eras.past.art.exterior=new URL('../assets/mall/paper-prose-books/pap
 mall['115'].eras.past.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_interior.png',import.meta.url).href;
 mall['115'].eras.future.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_future_exterior.png',import.meta.url).href;
 mall['115'].eras.future.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_future_interior.png',import.meta.url).href;
+
+mall['116'].eras.past.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_1986_exterior.png',import.meta.url).href;
+mall['116'].eras.past.art.interior=new URL('../assets/mall/health-beauty/health-beauty_1986_interior.png',import.meta.url).href;
+mall['116'].eras.future.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_future_exterior.png',import.meta.url).href;
+mall['116'].eras.future.art.interior=new URL('../assets/mall/health-beauty/health-beauty_future_interior.png',import.meta.url).href;

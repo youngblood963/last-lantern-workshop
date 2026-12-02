@@ -72,10 +72,14 @@
 
 | The Sandwich Counter | `sandwich-counter_1986_exterior.png`, `sandwich-counter_1986_interior.png` | `sandwich-counter_future_exterior.png`, `sandwich-counter_future_interior.png` | 4 | 0 |
 
+| East Storefront Block 1 | `east-storefront-block-1_1986_exterior.png` | `east-storefront-block-1_future_exterior.png` | 2 | 0 |
+
+| East Storefront Block 2 | `east-storefront-block-2_1986_exterior.png` | `east-storefront-block-2_future_exterior.png` | 2 | 0 |
+
 ## Remaining
 
-- 4 locations remain to be completed.
-- 8 required image slots remain; further eligible reuse may lower the number of new generations.
+- 2 locations remain to be completed.
+- 4 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

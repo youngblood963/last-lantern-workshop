@@ -350,3 +350,7 @@ mall.sandwich.eras.past.art.exterior=new URL('../assets/mall/sandwich-counter/sa
 mall.sandwich.eras.past.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_1986_interior.png',import.meta.url).href;
 mall.sandwich.eras.future.art.exterior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_exterior.png',import.meta.url).href;
 mall.sandwich.eras.future.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_interior.png',import.meta.url).href;
+mall['east1-0'].eras.past.art.exterior=new URL('../assets/mall/east-storefront-block-1/east-storefront-block-1_1986_exterior.png',import.meta.url).href;
+mall['east1-0'].eras.future.art.exterior=new URL('../assets/mall/east-storefront-block-1/east-storefront-block-1_future_exterior.png',import.meta.url).href;
+mall['east1-1'].eras.past.art.exterior=new URL('../assets/mall/east-storefront-block-2/east-storefront-block-2_1986_exterior.png',import.meta.url).href;
+mall['east1-1'].eras.future.art.exterior=new URL('../assets/mall/east-storefront-block-2/east-storefront-block-2_future_exterior.png',import.meta.url).href;

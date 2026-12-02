@@ -19,14 +19,6 @@
   const state=timePhase(h);
   return state==='DARK'?'night':state.toLowerCase();
  };
- const assets=new Map();
- function warm(file){
-  if(assets.has(file))return assets.get(file);
-  const record={ready:false,failed:false},image=new Image();assets.set(file,record);
-  image.onload=async()=>{try{if(image.decode)await image.decode();}catch{record.failed=true;return;}record.ready=true;GraphicalUI.sync();};
-  image.onerror=()=>{record.failed=true;console.warn('WO45 regional asset failed:',file);};
-  image.src=url(file);return record;
- }
  function describe(region,hour){
   const row=regions[region];if(!row)return null;
   const period=phase(hour);return {region,period,overlay:row[0],original:row[1],sky:period==='dusk'?(region==='CAUSEWAY'?'sky_dawn.png':null):'sky_'+period+'.png',title:row[2]};
@@ -41,9 +33,10 @@
   const scene=describe(region,hour);
   // Exact original-art matching preserves every dedicated location/scenario image.
   if(!scene||!model.art||new URL(model.art,ROUTE127_ASSET_BASE||document.baseURI).href!==url(scene.original))return model;
-  const overlay=warm(scene.overlay),sky=scene.sky?warm(scene.sky):null;
-  if(region==='CAUSEWAY'&&(!overlay.ready||!sky?.ready))model.causewayBacking=true;
-  if(overlay.ready&&sky?.ready){model.art=url(scene.overlay);model.regionalSky=scene;}
+  if(!model.active||!scene.sky)return model;
+  const ready=[scene.overlay,scene.sky].map(file=>GraphicalUI.sceneArtworkReady(url(file))).every(Boolean);
+  if(region==='CAUSEWAY'&&!ready)model.causewayBacking=true;
+  if(ready){model.art=url(scene.overlay);model.regionalSky=scene;}
   return model;
  };
  const western=globalThis.Route127WesternArt;
@@ -70,17 +63,21 @@
   return model;
  };
  function paint(figure,img,scene){
+  const sourceFor=file=>{
+   const source=url(file);
+   return globalThis.Route127SceneArt?.preferred(source)||source;
+  };
   let sky=figure.querySelector('.r127-regional-sky');
   if(scene&&!sky){sky=document.createElement('div');sky.className='r127-regional-sky';sky.setAttribute('aria-hidden','true');figure.insertBefore(sky,img);}
   let ground=figure.querySelector('.r127-regional-ground');
   if(scene?.ground){
    if(!ground){ground=document.createElement('img');ground.className='r127-regional-ground';ground.alt='';figure.insertBefore(ground,img);}
-   const source=url(scene.ground);
+   const source=sourceFor(scene.ground);
    if(ground.src!==source)ground.src=source;
   }else ground?.remove();
   if(sky)sky.style.filter=scene?.western&&scene.period==='dusk'?'sepia(.42) hue-rotate(-18deg) saturate(1.4)':'';
   figure.classList.toggle('r127-regional-layered',!!scene);
-  if(scene){figure.dataset.skyPeriod=scene.period;figure.dataset.skyRegion=scene.region;sky.style.backgroundImage='url("'+url(scene.sky)+'")';sky.hidden=false;}
+  if(scene){figure.dataset.skyPeriod=scene.period;figure.dataset.skyRegion=scene.region;sky.style.backgroundImage='url("'+sourceFor(scene.sky)+'")';sky.hidden=false;}
   else{delete figure.dataset.skyPeriod;delete figure.dataset.skyRegion;if(sky)sky.hidden=true;}
  }
  const oldSync=GraphicalUI.sync;
@@ -119,5 +116,4 @@
  .r127-sky-preview-art>img{display:block;width:100%;height:100%;object-fit:cover}
  `;document.head.append(css);
  globalThis.Route127RegionalSky=Object.freeze({regions,phase,describe,applyRegionalSky});
- warm('sky_dawn.png');warm('sky_day.png');warm('sky_night.png');warm('causeway.png');
 })();

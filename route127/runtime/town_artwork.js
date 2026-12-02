@@ -32,7 +32,7 @@ function update(){
  const needsBacking=width>0&&height>0&&ratio>0&&
   Math.max(width-height*ratio,height-width/ratio)>1;
  if(needsBacking)figure.style.setProperty('--r127-town-backing',
-  'linear-gradient(#100c09b8,#100c09b8),url('+JSON.stringify(image.src)+')');
+  'linear-gradient(#100c09b8,#100c09b8),url('+JSON.stringify(image.currentSrc||image.src)+')');
  else figure.style.removeProperty('--r127-town-backing');
 }
 const sync=GraphicalUI.sync;

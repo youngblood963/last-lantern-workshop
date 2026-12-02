@@ -178,3 +178,8 @@ mall['113'].eras.past.art.exterior=new URL('../assets/mall/needle-groove-records
 mall['113'].eras.past.art.interior=new URL('../assets/mall/needle-groove-records/needle-groove_1986_interior.png',import.meta.url).href;
 mall['113'].eras.future.art.exterior=new URL('../assets/mall/needle-groove-records/needle-groove_future_exterior.png',import.meta.url).href;
 mall['113'].eras.future.art.interior=new URL('../assets/mall/needle-groove-records/needle-groove_future_interior.png',import.meta.url).href;
+
+mall['114'].eras.past.art.exterior=new URL('../assets/mall/hobby-workshop/hobby-workshop_1986_exterior.png',import.meta.url).href;
+mall['114'].eras.past.art.interior=new URL('../assets/mall/hobby-workshop/hobby-workshop_1986_interior.png',import.meta.url).href;
+mall['114'].eras.future.art.exterior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_exterior.png',import.meta.url).href;
+mall['114'].eras.future.art.interior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_interior.png',import.meta.url).href;

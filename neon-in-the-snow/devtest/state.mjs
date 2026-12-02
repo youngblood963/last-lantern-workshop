@@ -1,4 +1,4 @@
-import { mall, opening } from './data/mall.mjs';
+import { mall, opening } from './data/mall.mjs?v=2';
 export const key='llw.neon-in-the-snow.devtest.v1';
 export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
 export function load(storage){

@@ -1,6 +1,6 @@
 import {prepare,useArtwork} from './art.js';
-import {mall,opening} from './data/mall.mjs';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs';
+import {mall,opening} from './data/mall.mjs?v=2';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=2';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;

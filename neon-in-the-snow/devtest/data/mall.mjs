@@ -323,3 +323,8 @@ mall.supermarket.eras.past.art.exterior=new URL('../assets/mall/supermarket/supe
 mall.supermarket.eras.past.art.interior=new URL('../assets/mall/supermarket/supermarket_1986_interior.png',import.meta.url).href;
 mall.supermarket.eras.future.art.exterior=new URL('../assets/mall/supermarket/supermarket_future_exterior.png',import.meta.url).href;
 mall.supermarket.eras.future.art.interior=new URL('../assets/mall/supermarket/supermarket_future_interior.png',import.meta.url).href;
+
+mall.burger.eras.past.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_1986_exterior.png',import.meta.url).href;
+mall.burger.eras.past.art.interior=new URL('../assets/mall/burger-junction/burger-junction_1986_interior.png',import.meta.url).href;
+mall.burger.eras.future.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_future_exterior.png',import.meta.url).href;
+mall.burger.eras.future.art.interior=new URL('../assets/mall/burger-junction/burger-junction_future_interior.png',import.meta.url).href;

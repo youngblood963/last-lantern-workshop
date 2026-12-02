@@ -12,11 +12,13 @@
 | Grand Fountain | `fountain_1986_exterior.webp` | `fountain_future_exterior.webp` | 2 | 0 |
 | Food Court | `food-court_1986_exterior.webp` | `food-court_future_exterior.webp` | 2 | 0 |
 | Employee Service Corridor | `service-corridor_1986_exterior.webp` | `service-corridor_future_exterior.webp` | 2 | 0 |
+| Hidden Storage Room | `storage_1986_exterior.webp` | `../intro/intro_10_portal_revealed.webp` | 1 | 1 |
 
 ## Remaining
 
-- 60 locations remain to be completed.
-- 216 required image slots remain; further eligible reuse may lower the number of new generations.
+- 59 locations remain to be completed.
+- 214 required image slots remain; further eligible reuse may lower the number of new generations.
+- Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
 - No second-floor art is in scope.

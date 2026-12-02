@@ -4,7 +4,18 @@ const validTitle=title=>/^(?:EAST ROAD — )?(?:TUNNEL RATS|FERAL DOG)$/.test(ti
 const food=()=>player.pack.filter(i=>i.qty>0&&i.type==='consumable'&&
  (/^(Energy Bars|Canned Meat|Wild Honey|Preserved Meat|Preserved Vegetables|Wasteland Stew|Roadhouse Hash)$/.test(i.name)
  ||/^Raw .* Meat$/.test(i.name)||/^Fresh (Apple|Pear|Berries|Carrot|Potato|Tomato|Cabbage)$/.test(i.name)));
-const prior=resolveEncounter;
+const baseResolveEncounter=resolveEncounter;
+const prior=function(cmd,...args){
+ const watched=/\\b(?:food|ration|feed|adopt rabbit)\\b/i.test(String(cmd||''));
+ const before=watched?new Map((player.pack||[]).map(item=>[item.name,Number(item.qty)||0])):null;
+ const result=baseResolveEncounter.call(this,cmd,...args);
+ if(watched){
+  const consumed=(player.pack||[]).map(item=>({name:item.name,qty:(before.get(item.name)||0)-(Number(item.qty)||0)})).filter(item=>item.qty>0);
+  const names=consumed.map(item=>item.qty+' '+item.name);
+  if(names.length)add('Food consumed: '+names.join(', ')+'.','system');
+ }
+ return result;
+};
 resolveEncounter=function(cmd){
  const title=currentEncounter()?.title,c=String(cmd).toLowerCase();
  if(validTitle(title)&&(/lure them away|offer food|throw food|food/.test(c))&&!player.flags.devFoodSelected){
@@ -34,7 +45,7 @@ handleCommandCore=async function(raw){
    const oldHas=hasItem,oldRemove=removeItem;
    hasItem=function(name){return name==='Energy Bars'?true:oldHas.apply(this,arguments);};
    removeItem=function(name){return name==='Energy Bars'?oldRemove(i.name+(i.stolen?' (STOLEN)':''),1):oldRemove.apply(this,arguments);};
-   try{player.flags.devFoodSelected=true;add('You sacrifice 1 '+i.name+'.','system');return prior(chosen);}
+   try{player.flags.devFoodSelected=true;return prior(chosen);}
    finally{hasItem=oldHas;removeItem=oldRemove;delete player.flags.devFoodSelected;}
   }
   return;

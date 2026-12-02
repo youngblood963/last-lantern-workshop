@@ -1,3 +1,5 @@
+import {baselineRoute} from './pvp-baseline.mjs';
+
 const WINDOW_MS=72*60*60*1000;
 const RETALIATION_MS=WINDOW_MS;
 const LEVEL_REWARDS=Object.freeze([
@@ -5,6 +7,7 @@ const LEVEL_REWARDS=Object.freeze([
 ]);
 const MIN_ASSAULT_BOUNTY=20;
 const ASSAULT_BOLTS_PER_LEVEL=12;
+const HUNTER_PURSUIT_THRESHOLD=100;
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export function rewardBasisPoints(victorLevel,defeatedLevel){
@@ -19,6 +22,7 @@ function attackerWins(attacker,defender){
 
 export async function pvpRoute({req,env,ch,path,body,response,fail}){
  if(!ch)fail(404,'Create your permanent character first');
+ if(path==='/api/pvp/enroll'||path==='/api/pvp/bank'||path==='/api/pvp/fine')return baselineRoute({req,env,ch,path,body,response,fail});
  const db=env.DB;
  const sql=(statement,...args)=>db.prepare(statement).bind(...args);
  const profile=id=>sql(`SELECT p.*,a.wallet FROM r127_pvp_profiles p
@@ -57,7 +61,9 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
    WHERE (e.attacker=? OR e.defender=?) AND e.event_id<? ORDER BY e.event_id DESC LIMIT ?`,
    RETALIATION_MS,RETALIATION_MS,WINDOW_MS,WINDOW_MS,RETALIATION_MS,now,ch.id,RETALIATION_MS,now,ch.id,ch.id,before,pageSize+1).all();
   const events=results.slice(0,pageSize);
-  return response({characterId:ch.id,wallet:own.wallet,events,next:results.length>pageSize?events.at(-1).event_id:null});
+  const { outstanding }=await sql(`SELECT COALESCE(SUM(assault),0) AS outstanding FROM r127_pvp_events
+   WHERE attacker=? AND event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)`,ch.id,ch.id).first();
+  return response({characterId:ch.id,wallet:own.wallet,outstanding,events,next:results.length>pageSize?events.at(-1).event_id:null});
  }
  if(path!=='/api/pvp/attack'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req);
@@ -83,8 +89,15 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const result=await sql(`INSERT INTO r127_pvp_events
   (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates)
   SELECT ?,?,?,?,?,
-   (a.wallet/10000)*CAST(? AS INTEGER)+((a.wallet%10000)*CAST(? AS INTEGER))/10000,?,?,?
-  FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1 AND (
+   (a.wallet/10000)*CAST(? AS INTEGER)+((a.wallet%10000)*CAST(? AS INTEGER))/10000,
+   CASE WHEN EXISTS (
+    SELECT 1 FROM r127_pvp_reviewed_warrants w JOIN r127_pvp_events offense ON offense.event_id=w.assault_event
+    WHERE offense.attacker=? AND offense.assault>=? AND w.expires_at>?
+      AND offense.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
+   ) THEN 0 ELSE ? END,?,?
+  FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1
+   AND NOT EXISTS (SELECT 1 FROM r127_pvp_lodging WHERE character_id IN (?,?) AND protected_until>?)
+   AND (
    (? IS NULL AND NOT EXISTS (
     SELECT 1 FROM r127_pvp_events e LEFT JOIN r127_pvp_events r
       ON r.defender=e.attacker AND r.retaliates=e.request_id
@@ -96,11 +109,11 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
      AND NOT EXISTS (SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
    )))
   ON CONFLICT(attacker,request_id) DO NOTHING`,
-  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,assault,now,retaliates,loser.character_id,
+  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,loser.character_id,ch.id,target,now,
   retaliates,ch.id,target,target,ch.id,RETALIATION_MS,WINDOW_MS,now,
   retaliates,target,ch.id,retaliates,RETALIATION_MS,now).run();
  const event=await receipt(requestId);
  if(result.meta.changes===1)return response({event},201);
  if(event)return replay(event);
- fail(409,'Attack blocked by retaliation eligibility or cooldown');
+ fail(409,'Attack blocked by lodging protection, retaliation eligibility or cooldown');
 }

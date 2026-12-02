@@ -1,0 +1,83 @@
+// Supported authored equipment for reviewed DEVTEST snapshots. Unknown items
+// fail closed until their shared catalog and modifiers are available server-side.
+const WEAPONS=new Map([['Rusted Pipe',[5,10]],['Claw Hammer',[7,13]],['Reinforced Pipe',[7,12]],['Tire Iron',[13,20]]]);
+const ARMOR=new Map([['Worn Jacket',2],['Reinforced Jacket',4],['Padded Jacket',4],['Reinforced Work Vest',5]]);
+const ACCESSORIES=new Map([[null,[0,0]],['Worn Leather Wristband',[0,1]],['Lucky Bottle Cap',[1,0]],['Scavenger\'s Charm',[1,1]]]);
+const HP=[[1,100],[5,180],[10,350],[20,900],[30,1700],[40,2750],[50,4000]];
+const REQUEST_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const BASELINE_BOLT_CAP=10000;
+
+export function baselineProfile(snapshot){
+ const p=snapshot.player;
+ const level=p.level;
+ const weapon=WEAPONS.get(p.weapon);
+ const armor=ARMOR.get(p.armor);
+ const accessory=ACCESSORIES.get(p.accessory??null);
+ if(!weapon||armor===undefined||!accessory||!Number.isInteger(level)||level<1||level>50)return null;
+ const equipped=[p.weapon,p.armor,p.accessory].filter(Boolean);
+ if(equipped.some(name=>p.flags.equipmentMods?.[name]||p.flags.r127EquipmentUpgrades?.[name]))return null;
+ if(![p.bolts,p.bankBolts].every(value=>Number.isSafeInteger(value)&&value>=0&&value<=BASELINE_BOLT_CAP))return null;
+ const i=HP.findIndex(([high],index)=>index>0&&level<=high);
+ const [high,hpHigh]=HP[i], [low,hpLow]=HP[i-1];
+ const hp=Math.round(hpLow+(hpHigh-hpLow)*(level-low)/(high-low));
+ return {level,hp,attack:Math.floor((weapon[0]+weapon[1])/2)+accessory[0],defense:armor+accessory[1],wallet:p.bolts,bank:p.bankBolts};
+}
+
+export async function baselineRoute({req,env,ch,path,body,response,fail}){
+ const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
+ const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision FROM r127_pvp_baselines b
+  JOIN r127_authority a USING(character_id) WHERE b.character_id=? AND a.authority_ready=1`,ch.id).first();
+ if(path==='/api/pvp/enroll'&&req.method==='POST'){
+  if(Object.keys(await body(req)).length)fail(400,'No enrollment fields accepted');
+  const current=await state();
+  if(current)return response(current);
+  let approvals;
+  try{approvals=JSON.parse(env.R127_DEVTEST_PVP_BASELINES||'{}');}catch{fail(503,'Invalid DEVTEST baseline configuration');}
+  if(!approvals||Array.isArray(approvals)||typeof approvals!=='object')fail(503,'Invalid DEVTEST baseline configuration');
+  const revision=approvals[ch.id];
+  if(!Number.isSafeInteger(revision)||revision<0)fail(403,'No reviewed DEVTEST save for this character');
+  const save=await sql('SELECT payload FROM r127_snapshots WHERE character_id=? AND revision=?',ch.id,revision).first();
+  if(!save)fail(409,'Reviewed save revision changed');
+  const profile=baselineProfile(JSON.parse(save.payload));
+  if(!profile)fail(409,'Reviewed save has unsupported equipment or balances');
+  const {level,hp,attack,defense,wallet,bank}=profile;
+  const result=await sql(`INSERT INTO r127_pvp_baselines
+   SELECT s.character_id,s.revision,?,?,?,?,?,? FROM r127_snapshots s
+   JOIN r127_authority a USING(character_id)
+   WHERE s.character_id=? AND s.revision=? AND a.authority_ready=0
+   ON CONFLICT(character_id) DO NOTHING`,level,hp,attack,defense,wallet,bank,ch.id,revision).run();
+  const enrolled=await state();
+  if(!enrolled)fail(409,'Reviewed save or enrollment changed');
+  return response(enrolled,result.meta.changes?201:200);
+ }
+ const current=await state();
+ if(!current)fail(403,'Reviewed DEVTEST enrollment required');
+ if(path==='/api/pvp/fine'&&req.method==='POST'){
+  const data=await body(req);
+  if(Object.keys(data).length!==1||typeof data.requestId!=='string'||!REQUEST_ID.test(data.requestId))fail(400,'Invalid fine request');
+  const result=await sql(`INSERT INTO r127_pvp_fine_receipts
+   SELECT ?,?,MAX(e.event_id),SUM(e.assault)
+   FROM r127_pvp_events e JOIN r127_authority a ON a.character_id=e.attacker
+   WHERE e.attacker=? AND a.authority_ready=1 AND e.assault>0
+    AND e.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
+   HAVING SUM(e.assault)>0 AND SUM(e.assault)<=MAX(a.wallet)
+   ON CONFLICT(character_id,request_id) DO NOTHING`,ch.id,data.requestId,ch.id,ch.id).run();
+  const receipt=await sql('SELECT amount,through_event FROM r127_pvp_fine_receipts WHERE character_id=? AND request_id=?',ch.id,data.requestId).first();
+  if(!receipt)fail(409,'No outstanding fine or insufficient carried Bolts');
+  return response({...receipt,...await state(),replayed:!result.meta.changes});
+ }
+ if(path==='/api/pvp/bank'&&req.method==='GET')return response(current);
+ if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
+ const data=await body(req),{requestId,action,amount}=data;
+ if(Object.keys(data).length!==3||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||
+    !['deposit','withdraw'].includes(action)||!Number.isSafeInteger(amount)||amount<=0)fail(400,'Invalid bank request');
+ const result=await sql(`INSERT INTO r127_pvp_bank_receipts
+  SELECT character_id,?,?,? FROM r127_authority WHERE character_id=? AND authority_ready=1
+  AND CASE WHEN ?='deposit' THEN wallet>=? AND bank<=9007199254740991-?
+           ELSE bank>=? AND wallet<=9007199254740991-? END
+  ON CONFLICT(character_id,request_id) DO NOTHING`,requestId,action,amount,ch.id,action,amount,amount,amount,amount).run();
+ const receipt=await sql('SELECT action,amount FROM r127_pvp_bank_receipts WHERE character_id=? AND request_id=?',ch.id,requestId).first();
+ if(!receipt)fail(409,'Insufficient funds or balance limit reached');
+ if(receipt.action!==action||receipt.amount!==amount)fail(409,'Bank request ID reused');
+ return response({...await state(),replayed:!result.meta.changes});
+}

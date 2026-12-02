@@ -22,15 +22,18 @@ function setup(t){
   }),env);
   return {status:reply.status,body:await reply.json(),cookie:reply.headers.get('Set-Cookie')?.split(';')[0]};
  }
- async function player(name,level,attack,wallet){
+ async function player(name,level,attack,wallet,reviewed=false){
   const registered=await call('/api/register',{login:name.toLowerCase(),password:'fixture-secret-123'});
   assert.equal(registered.status,200);
-  const snapshot={version:38,stage:'mercy',player:{handle:name,level:1,bolts:0,flags:{}}};
+  const snapshot={version:38,stage:'mercy',player:{handle:name,level:reviewed?level:1,bolts:reviewed?wallet:0,flags:{rentedRoom:true},
+   bankBolts:250,weapon:'Rusted Pipe',armor:'Worn Jacket',accessory:null}};
   const created=await call('/api/character',{snapshot},registered.cookie);
   assert.equal(created.status,201);
   const id=created.body.character.id;
-  db.sql.prepare('UPDATE r127_authority SET wallet=?,bank=777,authority_ready=1 WHERE character_id=?').run(wallet,id);
-  db.sql.prepare('INSERT INTO r127_pvp_profiles VALUES(?,?,100,?,0)').run(id,level,attack);
+  if(!reviewed){
+   db.sql.prepare('UPDATE r127_authority SET wallet=?,bank=777,authority_ready=1 WHERE character_id=?').run(wallet,id);
+   db.sql.prepare('INSERT INTO r127_pvp_profiles VALUES(?,?,100,?,0)').run(id,level,attack);
+  }
   return {id,cookie:registered.cookie,snapshot:created.body.snapshot,
    attack:data=>call('/route127/devtest/api/pvp/attack',data,registered.cookie),
    history:()=>call('/route127/devtest/api/pvp/history',null,registered.cookie)};
@@ -124,4 +127,67 @@ test('disabled and public paths fail closed, and authentication is required',asy
  env.R127_DEVTEST_PVP_ORIGIN=origin;
  env.R127_DEVTEST_PVP='false';
  assert.equal((await a.history()).status,404);
+});
+
+test('reviewed saves, shared wallet bank transfer, lodging guard and assault payment',async t=>{
+ const {db,env,call,player,advance,wallets}=setup(t);
+ const a=await player('Ranger',5,0,1000,true);
+ const b=await player('Scout',1,0,1000,true);
+ const send=(who,action,data)=>call('/route127/devtest/api/pvp/'+action,data,who.cookie);
+ assert.equal((await send(a,'enroll',{})).status,403);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:1});
+ assert.equal((await send(b,'enroll',{})).status,409);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0});
+ assert.equal((await send(a,'enroll',{})).status,201);
+ assert.equal((await send(b,'enroll',{})).status,201);
+ assert.equal((await send(a,'enroll',{})).status,200);
+ const deposit={requestId:crypto.randomUUID(),action:'deposit',amount:900};
+ const baseline=wallets();
+ const [first,retry]=await Promise.all([send(b,'bank',deposit),send(b,'bank',deposit)]);
+ assert.equal(first.status,200);
+ assert.equal(retry.status,200);
+ assert.equal(Number(first.body.replayed)+Number(retry.body.replayed),1);
+ assert.deepEqual(await send(b,'bank',null).then(r=>r.body),{wallet:100,bank:1150,snapshot_revision:0});
+ assert.equal(wallets().wallet+wallets().bank,baseline.wallet+baseline.bank);
+ assert.equal((await send(b,'bank',{...deposit,amount:1})).status,409);
+
+ db.sql.prepare("INSERT INTO r127_pvp_lodging VALUES(?,'seaport',?)").run(b.id,Date.now()+60000);
+ assert.equal((await a.attack(request(b.id))).status,409);
+ advance(60000);
+ const attack=await a.attack(request(b.id));
+ assert.equal(attack.status,201);
+ assert.equal(attack.body.event.bolts,5);
+ assert.equal(attack.body.event.assault,20);
+ assert.equal((await a.history()).body.outstanding,20);
+ const fine={requestId:crypto.randomUUID()};
+ assert.equal((await send(a,'fine',fine)).body.amount,20);
+ assert.equal((await send(a,'fine',fine)).body.replayed,true);
+ assert.equal((await send(a,'fine',{requestId:crypto.randomUUID()})).status,409);
+ assert.equal((await a.history()).body.outstanding,0);
+ const withdrawal={requestId:crypto.randomUUID(),action:'withdraw',amount:100};
+ assert.equal((await send(b,'bank',withdrawal)).body.wallet,195);
+ assert.equal((await send(b,'bank',withdrawal)).body.replayed,true);
+ assert.equal(wallets().wallet+wallets().bank,baseline.wallet+baseline.bank-20);
+ assert.equal((await a.history()).body.events[0].assault,20);
+});
+
+test('wanted exemption requires a reviewed, active server assault warrant',async t=>{
+ const {db,env,call,player}=setup(t);
+ const a=await player('Ranger',10,0,1000,true);
+ const b=await player('Scout',9,0,1000,true);
+ const c=await player('Hunter',10,0,1000,true);
+ const d=await player('Rookie',10,0,1000,true);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0,[c.id]:0,[d.id]:0});
+ for(const actor of [a,b,c,d]){
+  const result=await call('/route127/devtest/api/pvp/enroll',{},actor.cookie);
+  assert.equal(result.status,201);
+ }
+ const assault=await a.attack(request(b.id));
+ assert.equal(assault.body.event.assault,108);
+ db.sql.prepare('INSERT INTO r127_pvp_reviewed_warrants VALUES(?,?)').run(assault.body.event.event_id,Date.now()+60000);
+ const hunt=await c.attack(request(a.id));
+ assert.equal(hunt.status,201);
+ assert.equal(hunt.body.event.assault,0);
+ assert.equal((await call('/route127/devtest/api/pvp/fine',{requestId:crypto.randomUUID()},a.cookie)).status,200);
+ assert.equal((await d.attack(request(a.id))).body.event.assault,120);
 });

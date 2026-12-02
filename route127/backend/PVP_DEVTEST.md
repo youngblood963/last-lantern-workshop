@@ -1,12 +1,12 @@
 # Authoritative PvP DEVTEST prototype
 
-The Worker exposes attack and history under `/route127/devtest/api/pvp/` only when the DEVTEST feature flag and a dedicated origin are configured. The public game host is excluded. Use a separate test Worker, isolated D1 database, and synthetic accounts. Apply migration `0006_pvp.sql` there only. No endpoint enrolls or funds a profile. Provision verified fixture stats in `r127_pvp_profiles` and fixture wallet balances in the existing `r127_authority` table before enabling access. Ordinary cloud snapshots do not initialize or update those records.
+The Worker exposes attack and history under `/route127/devtest/api/pvp/` only when the DEVTEST feature flag and a dedicated origin are configured. The public game host is excluded. Use a separate test Worker, isolated D1 database, and synthetic accounts. Apply migration `0006_pvp.sql` there only. Provision verified fixtures directly or use the controlled Phase 2 enrollment process below before enabling access. Ordinary cloud snapshots do not initialize or update those records.
 
 The authenticated request includes a UUID, the opponent's game character ID, and optionally the original attack UUID for retaliation. The server calculates a simultaneous duel using verified HP, attack and defense. Ties favor the defender. This is a fixture ruleset pending integration with approved PvP combat and eligibility. The R15 expedition provides verified starter equipment but fixes level at one and provides no economy progression. The normal game stores stats, gear, wallets and law state in client-controlled snapshots.
 
 The result records both sides, the winner, the transferred amount, the assault amount, and server time. The write checks the pair and reads the defeated player's current wallet. A trigger debits and credits in the same SQLite statement. The bank is excluded. Requests with the same actor and UUID return the existing outcome when the opponent and retaliation link match. The defender can retaliate once within 72 hours. The pair is blocked until 72 hours after the retaliation or the opportunity's expiration.
 
-An initial attack records assault using the existing town-wanderer formula of 12 Bolts per victim level, with a minimum of 20. Retaliation records zero assault. The stored assessment survives snapshot uploads. The prototype gives no wanted-target exemption because no trusted PvP warrant or bounty-hunting eligibility source exists. The legacy pursuit, escalation, fines, expiration, and NPC bounty encounters still operate from local game state. Full player integration requires an authoritative bridge for applying and settling PvP offenses through those mechanics. Copying the assessment into client-owned flags would let older saves erase it or make a paid assessment reappear.
+An initial attack records assault using the existing town-wanderer formula of 12 Bolts per victim level, with a minimum of 20. Retaliation records zero assault. The stored assessment survives snapshot uploads. The Phase 2 test path recognizes only operator-reviewed warrants backed by persistent assault assessments. The legacy pursuit, escalation, fines, expiration, and NPC bounty encounters still operate from local game state. Full player integration requires an authoritative bridge from the server fine and assessment records into those mechanics. Copying the assessment into client-owned flags would let older saves erase it or make a paid assessment reappear.
 
 The DEVTEST bulletin board shows **Survivor Combat** on an isolated HTTPS origin when the signed-in cloud character is eligible. It lists eligible opponents, opens confirmation before submitting an attack, and displays paginated server combat records with retaliation and cooldown deadlines. Interrupted submissions reuse the request UUID. The public site and the default local board have no combat control.
 
@@ -25,3 +25,56 @@ The deterministic fixture duel and operator-provisioned wallet remain for isolat
 ## Local verification
 
 Run `node --test route127/backend/tests/pvp.test.mjs` from the repository root. The local browser harness can be enabled with `R127_DEVTEST_STAGE=1 R127_LOCAL_PVP=1`, local TLS credentials, and an explicit fresh `R127_LOCAL_DB`. It uses HTTPS port 8789. Sign in with synthetic cloud accounts and provision them in the isolated database to exercise the bulletin board. A Chromium run verified initial attack, an offline defender reading the event on a separate session, retaliation consumption, and exact final wallet balances.
+
+## Phase 2 controlled baseline
+
+On a dedicated DEVTEST instance, an operator may explicitly approve a synthetic
+cloud character and **exact saved revision** via `R127_DEVTEST_PVP_BASELINES`
+(a JSON map from game character ID to revision). `POST /api/pvp/enroll` within
+the DEVTEST prefix accepts an empty JSON object. It checks the saved revision
+and enrolls once, atomically, using the existing character and reserved
+wallet/bank. Baselines use a small allowlist of unmodified authored gear,
+derived combat stats, and a 10,000-Bolt cap per opening balance. These are
+DEVTEST acceptance limits, not evidence of historical ownership or earnings.
+Never auto-approve user-uploaded revisions.
+
+Deposits and withdrawals use `/api/pvp/bank` with a UUID, direction, and
+whole-Bolt amount. They serialize against the same wallet used by PvP and
+preserve total funds. Banked funds are excluded from assault fines and rewards.
+`/api/pvp/fine` settles outstanding server-recorded assault assessments with
+an idempotent UUID and deducts payment from carried Bolts. Existing snapshots
+cannot alter these server balances, receipts, or assessments.
+
+An operator can attest that a test character occupies paid Solace or Seaport
+lodging through `r127_pvp_lodging`. The attack write checks its expiry in the
+same transaction. Client room flags do not grant protection. An unexpired
+operator-reviewed warrant linked to an unpaid server assault of at least 100
+Bolts can authorize a wanted-player attack, using the existing pursuit
+threshold. Paying the underlying fine immediately ends that exemption.
+
+### Remaining gameplay integration
+
+The regular bank still computes its balance and interest on the client. It
+does not call the DEVTEST financial endpoints. Local purchases and earnings
+also do not update the server wallet. An enrolled player's reviewed level and
+gear remain fixed. The prototype does not yet account for dynamic gear,
+modifications, local interest, or spent and earned Bolts after enrollment.
+
+Solace and Seaport have local room purchase paths (2,000 and 3,000 Bolts), with
+no trusted runtime record for purchase, occupancy, or departure. The DEVTEST
+attestation tests protection and expiry only. The existing NPC law system also
+still reads local crime state. The server fine endpoint proves payment and
+revocation of the warrant exemption, without wiring the actual sheriff,
+escalation, or pursuit screens. Existing daily contract expiration remains a
+different mechanic from outstanding assault fines.
+
+For the next gameplay gate, route the existing bank, inns, and sheriff through
+these commands for enrolled DEVTEST accounts. Reconcile a single
+wallet/bank view from a revisioned settlement response and validate critical
+gameplay credits before posting them to it. Derive equipment from a shared
+catalog and server-approved acquisition/equip transitions. This keeps the
+rest of the single-player simulation local. Until then, the Phase 2 Worker
+remains undeployed. Self-only manipulation of locally loaded quests or
+stats cannot change the stored PvP profile. Incorrect operator approvals
+can still create an unfair baseline that affects counterparties, so real
+players and unreviewed saves are excluded.

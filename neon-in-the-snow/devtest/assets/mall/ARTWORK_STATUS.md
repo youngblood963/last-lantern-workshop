@@ -47,13 +47,14 @@
 | Miniature Workshop | `miniature-workshop_1986_exterior.png`, `miniature-workshop_1986_interior.png` | `miniature-workshop_future_exterior.png`, `miniature-workshop_future_interior.png` | 4 | 0 |
 | Collector's Cabinet | `collectors-cabinet_1986_exterior.png`, `collectors-cabinet_1986_interior.png` | `collectors-cabinet_future_exterior.png`, `collectors-cabinet_future_interior.png` | 4 | 0 |
 | Sporting Goods | `sporting-goods_1986_exterior.png`, `sporting-goods_1986_interior.png` | `sporting-goods_future_exterior.png`, `sporting-goods_future_interior.png` | 4 | 0 |
+| The Toy Chest | `toy-chest_1986_exterior.png`, `toy-chest_1986_interior.png` | `toy-chest_future_exterior.png`, `toy-chest_future_interior.png` | 4 | 0 |
 
 ## Remaining
 
-- 25 locations remain to be completed.
-- 92 required image slots remain; further eligible reuse may lower the number of new generations.
+- 24 locations remain to be completed.
+- 88 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
-- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records and Hobby Workshop and Paper & Prose Books and Health & Beauty and Sunnyside Pharmacy and The Greenhouse and Home Furnishings and Household Essentials and Melody Junction and Electronic Horizons and Portrait Studio and Stereo Central and Miniature Workshop and Collector's Cabinet and Sporting Goods assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
+- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records and Hobby Workshop and Paper & Prose Books and Health & Beauty and Sunnyside Pharmacy and The Greenhouse and Home Furnishings and Household Essentials and Melody Junction and Electronic Horizons and Portrait Studio and Stereo Central and Miniature Workshop and Collector's Cabinet Sporting Goods and The Toy Chest assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
 - No second-floor art is in scope.

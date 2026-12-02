@@ -272,7 +272,7 @@
  }))]));
  // Fixed location art follows the canonical encounter ID across registry aliases.
  const canonicalScenes=new Map([
-  ['east:4',[{units:[],phase:'approach',variant:'Roadside procession',background:'assets/cemetery/ash_procession_road_arrival.png',composition:'sky'}]],
+  ['east:4',[{units:[],phase:'approach',variant:'Roadside procession',background:'assets/cemetery/ash_procession_road_arrival.png',composition:'standalone'}]],
   ['early:12',[
    {units:[enemy('janitor_harlan.png')],phase:'approach',variant:'County Offices — Harlan',background:scenery('county_offices.png'),composition:'road'},
    {units:[scenery('caleb_reed.png')],phase:'approach',variant:'Caleb Reed freed',background:scenery('county_offices.png'),composition:'road'},

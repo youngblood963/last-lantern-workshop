@@ -183,3 +183,8 @@ mall['114'].eras.past.art.exterior=new URL('../assets/mall/hobby-workshop/hobby-
 mall['114'].eras.past.art.interior=new URL('../assets/mall/hobby-workshop/hobby-workshop_1986_interior.png',import.meta.url).href;
 mall['114'].eras.future.art.exterior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_exterior.png',import.meta.url).href;
 mall['114'].eras.future.art.interior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_interior.png',import.meta.url).href;
+
+mall['115'].eras.past.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_exterior.png',import.meta.url).href;
+mall['115'].eras.past.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_interior.png',import.meta.url).href;
+mall['115'].eras.future.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_future_exterior.png',import.meta.url).href;
+mall['115'].eras.future.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_future_interior.png',import.meta.url).href;

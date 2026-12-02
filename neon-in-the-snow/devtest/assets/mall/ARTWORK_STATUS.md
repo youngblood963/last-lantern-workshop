@@ -30,14 +30,14 @@
 | Acre Gold & Silver | `acre_1986_exterior.webp`, `acre_1986_interior.webp` | `acre_future_exterior.webp`, `acre_future_interior.webp` | 4 | 0 |
 | Camera Corner | `camera-corner_1986_exterior.png`, `camera-corner_1986_interior.png` | `camera-corner_future_exterior.png`, `camera-corner_future_interior.png` | 4 | 0 |
 | Sunnyside Electrical Supply | `electrical-supply_1986_exterior.png`, `electrical-supply_1986_interior.png` | `electrical-supply_future_exterior.png`, `electrical-supply_future_interior.png` | 4 | 0 |
-| The Velvet Jewel | `velvet-jewel_1986_exterior.png`, `velvet-jewel_1986_interior.png` | `velvet-jewel_future_exterior.png`, `velvet-jewel_future_interior.png` | 4 | 0 |\n| Sunglasses & Accessories | `sunglasses-accessories_1986_exterior.png`, `sunglasses-accessories_1986_interior.png` | `sunglasses-accessories_future_exterior.png`, `sunglasses-accessories_future_interior.png` | 4 | 0 |\n| Needle & Groove Records | `needle-groove_1986_exterior.png`, `needle-groove_1986_interior.png` | `needle-groove_future_exterior.png`, `needle-groove_future_interior.png` | 4 | 0 |\n| Hobby Workshop | `hobby-workshop_1986_exterior.png`, `hobby-workshop_1986_interior.png` | `hobby-workshop_future_exterior.png`, `hobby-workshop_future_interior.png` | 4 | 0 |
+| The Velvet Jewel | `velvet-jewel_1986_exterior.png`, `velvet-jewel_1986_interior.png` | `velvet-jewel_future_exterior.png`, `velvet-jewel_future_interior.png` | 4 | 0 |\n| Sunglasses & Accessories | `sunglasses-accessories_1986_exterior.png`, `sunglasses-accessories_1986_interior.png` | `sunglasses-accessories_future_exterior.png`, `sunglasses-accessories_future_interior.png` | 4 | 0 |\n| Needle & Groove Records | `needle-groove_1986_exterior.png`, `needle-groove_1986_interior.png` | `needle-groove_future_exterior.png`, `needle-groove_future_interior.png` | 4 | 0 |\n| Hobby Workshop | `hobby-workshop_1986_exterior.png`, `hobby-workshop_1986_interior.png` | `hobby-workshop_future_exterior.png`, `hobby-workshop_future_interior.png` | 4 | 0 |\n| Paper & Prose Books | `paper-prose_1986_exterior.png`, `paper-prose_1986_interior.png` | `paper-prose_future_exterior.png`, `paper-prose_future_interior.png` | 4 | 0 |
 
 ## Remaining
 
-- 38 locations remain to be completed.
-- 144 required image slots remain; further eligible reuse may lower the number of new generations.
+- 37 locations remain to be completed.
+- 140 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
-- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records and Hobby Workshop assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
+- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records and Hobby Workshop and Paper & Prose Books assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
 - No second-floor art is in scope.

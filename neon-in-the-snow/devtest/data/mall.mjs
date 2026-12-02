@@ -208,3 +208,8 @@ mall['119'].eras.past.art.exterior=new URL('../assets/mall/home-furnishings/home
 mall['119'].eras.past.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_interior.png',import.meta.url).href;
 mall['119'].eras.future.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_future_exterior.png',import.meta.url).href;
 mall['119'].eras.future.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_future_interior.png',import.meta.url).href;
+
+mall['120'].eras.past.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_1986_exterior.png',import.meta.url).href;
+mall['120'].eras.past.art.interior=new URL('../assets/mall/household-essentials/household-essentials_1986_interior.png',import.meta.url).href;
+mall['120'].eras.future.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_future_exterior.png',import.meta.url).href;
+mall['120'].eras.future.art.interior=new URL('../assets/mall/household-essentials/household-essentials_future_interior.png',import.meta.url).href;

@@ -1,0 +1,87 @@
+const WINDOW_MS=72*60*60*1000;
+const RETALIATION_MS=WINDOW_MS;
+const LEVEL_REWARDS=Object.freeze([
+ [-Infinity,250],[-5,500],[-2,1000],[3,1250],[6,1500],[10,2000]
+]);
+const MIN_ASSAULT_BOUNTY=20;
+const ASSAULT_BOLTS_PER_LEVEL=12;
+const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+export function rewardBasisPoints(victorLevel,defeatedLevel){
+ return LEVEL_REWARDS.findLast(([minimum])=>defeatedLevel-victorLevel>=minimum)[1];
+}
+
+// Resolve a server-owned duel. Each round is simultaneous and uses verified stats.
+function attackerWins(attacker,defender){
+ const hit=(from,to)=>Math.max(1,from.attack-to.defense);
+ return Math.ceil(defender.hp/hit(attacker,defender))<Math.ceil(attacker.hp/hit(defender,attacker));
+}
+
+export async function pvpRoute({req,env,ch,path,body,response,fail}){
+ if(!ch)fail(404,'Create your permanent character first');
+ const db=env.DB;
+ const sql=(statement,...args)=>db.prepare(statement).bind(...args);
+ const profile=id=>sql(`SELECT p.*,a.wallet FROM r127_pvp_profiles p
+  JOIN r127_authority a USING(character_id) WHERE p.character_id=? AND a.authority_ready=1`,id).first();
+ const own=await profile(ch.id);
+ if(!own)fail(403,'Character is outside the verified DEVTEST PvP cohort');
+ const receipt=id=>sql('SELECT * FROM r127_pvp_events WHERE attacker=? AND request_id=?',ch.id,id).first();
+ if(path==='/api/pvp/history'&&req.method==='GET'){
+  const {results}=await sql(`SELECT e.*,a.name AS attacker_name,d.name AS defender_name,
+   CASE WHEN e.retaliates IS NULL THEN e.created_at+? END AS retaliation_expires_at,
+   CASE WHEN e.retaliates IS NULL THEN COALESCE(r.created_at,e.created_at+?)+?
+        ELSE e.created_at+? END AS cooldown_expires_at,
+   CASE WHEN e.retaliates IS NULL AND e.defender=? AND r.request_id IS NULL AND e.created_at+?>?
+        THEN 1 ELSE 0 END AS can_retaliate
+   FROM r127_pvp_events e
+   JOIN r127_characters a ON a.id=e.attacker JOIN r127_characters d ON d.id=e.defender
+   LEFT JOIN r127_pvp_events r ON r.defender=e.attacker AND r.retaliates=e.request_id
+   WHERE e.attacker=? OR e.defender=? ORDER BY e.created_at DESC,e.attacker,e.request_id LIMIT 100`,
+   RETALIATION_MS,RETALIATION_MS,WINDOW_MS,WINDOW_MS,ch.id,RETALIATION_MS,Date.now(),ch.id,ch.id).all();
+  return response({characterId:ch.id,wallet:own.wallet,events:results});
+ }
+ if(path!=='/api/pvp/attack'||req.method!=='POST')fail(404,'PvP action unavailable');
+ const data=await body(req);
+ const {requestId,target,retaliates=null}=data;
+ if(Object.keys(data).some(key=>!['requestId','target','retaliates'].includes(key))||
+    typeof requestId!=='string'||!UUID.test(requestId)||typeof target!=='string'||
+    !target.startsWith('char-')||!UUID.test(target.slice(5))||target===ch.id||
+    (retaliates!==null&&(typeof retaliates!=='string'||!UUID.test(retaliates))))fail(400,'Invalid PvP request');
+ function replay(event){
+  if(event.defender!==target||event.retaliates!==retaliates)fail(409,'PvP request ID reused');
+  return response({event,replayed:true});
+ }
+ const prior=await receipt(requestId);
+ if(prior)return replay(prior);
+ const enemy=await profile(target);
+ if(!enemy)fail(404,'Opponent is unavailable');
+ const now=Date.now();
+ const [winner,loser]=attackerWins(own,enemy)?[own,enemy]:[enemy,own];
+ const rate=rewardBasisPoints(winner.level,loser.level);
+ const assault=retaliates?0:Math.max(MIN_ASSAULT_BOUNTY,enemy.level*ASSAULT_BOLTS_PER_LEVEL);
+ // D1 serializes writes. Evaluate pair eligibility and current wallet inside the
+ // same INSERT that fires the atomic ledger trigger.
+ const result=await sql(`INSERT INTO r127_pvp_events
+  (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates)
+  SELECT ?,?,?,?,?,
+   (a.wallet/10000)*CAST(? AS INTEGER)+((a.wallet%10000)*CAST(? AS INTEGER))/10000,?,?,?
+  FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1 AND (
+   (? IS NULL AND NOT EXISTS (
+    SELECT 1 FROM r127_pvp_events e LEFT JOIN r127_pvp_events r
+      ON r.defender=e.attacker AND r.retaliates=e.request_id
+    WHERE ((e.attacker=? AND e.defender=?) OR (e.attacker=? AND e.defender=?))
+      AND e.retaliates IS NULL AND COALESCE(r.created_at,e.created_at+?)+?>?
+   )) OR (? IS NOT NULL AND EXISTS (
+    SELECT 1 FROM r127_pvp_events e WHERE e.attacker=? AND e.defender=? AND e.request_id=?
+     AND e.retaliates IS NULL AND e.created_at+?>?
+     AND NOT EXISTS (SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
+   )))
+  ON CONFLICT(attacker,request_id) DO NOTHING`,
+  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,assault,now,retaliates,loser.character_id,
+  retaliates,ch.id,target,target,ch.id,RETALIATION_MS,WINDOW_MS,now,
+  retaliates,target,ch.id,retaliates,RETALIATION_MS,now).run();
+ const event=await receipt(requestId);
+ if(result.meta.changes===1)return response({event},201);
+ if(event)return replay(event);
+ fail(409,'Attack blocked by retaliation eligibility or cooldown');
+}

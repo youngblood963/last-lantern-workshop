@@ -1,6 +1,7 @@
 import {communityRoute} from './community.mjs';
 import {solacePresence} from './solace-presence.mjs';
 import {worldRoute} from './world.mjs';
+import {pvpRoute} from './pvp.mjs';
 import { scrypt as nodeScrypt, timingSafeEqual } from 'node:crypto';
 
 const COOKIE='__Host-r127dev', SESSION_MS=7*86400000, MAX_BODY=512*1024;
@@ -69,6 +70,12 @@ async function character(env,account){return env.DB.prepare('SELECT id,name FROM
 async function handle(req,env){
  const url=new URL(req.url);
  let path=url.pathname;
+ const devtestPvp=path.startsWith('/route127/devtest/api/pvp/');
+ if(devtestPvp&&(
+  env.R127_DEVTEST_PVP!=='true'||url.origin!==env.R127_DEVTEST_PVP_ORIGIN||
+  ['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin)||
+  (req.headers.get('Referer')||'').split('?')[0]!==url.origin+'/route127/devtest/'
+ ))return response({error:'Not found'},404);
  const devtestPresence=path.startsWith('/route127/devtest/api/presence/');
  const devtestWorld=path.startsWith('/route127/devtest/api/world/');
  const localWorld=env.DEVTEST_WORLD_LOCAL==='true'&&
@@ -82,7 +89,7 @@ async function handle(req,env){
     !devtestPages.includes(referer)&&!playtestCommunity)
   return response({error:'DEVTEST required'},403);
  if(path.startsWith('/route127/devtest/api/')){
-  if(!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
+  if(!devtestPvp&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
    return response({error:'Not found'},404);
   path=path.slice('/route127/devtest'.length);
  }
@@ -135,6 +142,10 @@ async function handle(req,env){
   return response({character:{id,name},revision:0,snapshot:s,mode:'untrusted-backup'},201);
  }
  const ch=await character(env,auth.account_id);
+ if(path.startsWith('/api/pvp/')){
+  if(!devtestPvp)fail(404,'Not found');
+  return pvpRoute({req,env,ch,path,body,response,fail});
+ }
  if(path.startsWith('/api/community/')){
   if(!devtestCommunity)fail(404,'Community route unavailable');
   return communityRoute({req,env,auth,ch,path,body,response,fail});

@@ -6,12 +6,12 @@ const food=()=>player.pack.filter(i=>i.qty>0&&i.type==='consumable'&&
  ||/^Raw .* Meat$/.test(i.name)||/^Fresh (Apple|Pear|Berries|Carrot|Potato|Tomato|Cabbage)$/.test(i.name)));
 const baseResolveEncounter=resolveEncounter;
 const prior=function(cmd,...args){
- const watched=/\\b(?:food|ration|feed|adopt rabbit)\\b/i.test(String(cmd||''));
+ const watched=/\b(?:food|ration|feed|adopt rabbit)\b/i.test(String(cmd||''));
  const before=watched?new Map((player.pack||[]).map(item=>[item.name,Number(item.qty)||0])):null;
  const result=baseResolveEncounter.call(this,cmd,...args);
  if(watched){
-  const consumed=(player.pack||[]).map(item=>({name:item.name,qty:(before.get(item.name)||0)-(Number(item.qty)||0)})).filter(item=>item.qty>0);
-  const names=consumed.map(item=>item.qty+' '+item.name);
+  const after=new Map((player.pack||[]).map(item=>[item.name,Number(item.qty)||0]));
+  const names=[...before].map(([name,qty])=>({name,qty:qty-(after.get(name)||0)})).filter(item=>item.qty>0).map(item=>item.qty+' '+item.name);
   if(names.length)add('Food consumed: '+names.join(', ')+'.','system');
  }
  return result;

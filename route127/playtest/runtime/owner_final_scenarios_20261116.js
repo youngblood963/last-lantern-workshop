@@ -28,7 +28,7 @@
  };
  const clean=v=>String(v||'').toUpperCase().replace(/^EAST ROAD — /,'').trim();
  const ruralByTitle=new Map([
-  ['THE ASH PROCESSION',{scene:'ash_procession_road_arrival.png',dir:'cemetery',composition:'sky'}],
+  ['THE ASH PROCESSION',{scene:'ash_procession_road_arrival.png',dir:'cemetery',composition:'standalone'}],
   ['COUNTY OFFICES',{scene:'county_offices.png',composition:'road',units(combat){
    if(!combat&&player.flags.r18CalebRescued&&player.encounterDone?.[roadTurn]?.has?.('FORCE OFFICE 204'))
     return [{name:'caleb_reed.png',dir:'scenarios',index:0,hp:false}];
@@ -140,6 +140,7 @@
   const rural=target?.cemetery?target:ruralSelection();
   if(rural){
    const {spec}=rural;
+   if(spec.composition==='standalone')return null;
    const files=typeof spec.units==='function'?spec.units(combat):[];
    return [...(spec.scene&&spec.dir!=='locations'?[{...scenery(spec.scene,spec.dir||'scenarios'),placement:rural.backgroundPlacement}]:[]),
     ...files.map(asset=>({name:asset.name,index:asset.index||0,dir:asset.dir||'enemies',hp:asset.hp,placement:asset.placement,scenery:false}))];
@@ -222,6 +223,11 @@
      model.scenarioBackdrop=null;
      model.causewayBacking=false;
     }
+   }else if(spec.scene&&spec.composition==='standalone'){
+    const art=file(spec.dir,spec.scene);
+    if(this.sceneArtworkReady(art)){
+     model.art=art;model.regionalSky=null;model.scenarioBackdrop=null;model.causewayBacking=false;
+    }
    }else if(spec.scene&&spec.composition==='road'){
     const sky=regional(skyName());
     const dependencies=[sky,regional('dirt_road_foreground.png'),file(spec.dir||'scenarios',spec.scene)];
@@ -270,6 +276,8 @@
  const style=document.createElement('style');
  style.id='r127-final-encounter-art-style';
  style.textContent=`
+  .gfx-art.r127-procession-standalone{background:#171311!important}
+  .gfx-frame .gfx-art.r127-procession-standalone>.gfx-image{object-fit:contain!important;object-position:center!important;background:transparent!important}
   .gfx-art.r127-final-encounter{position:relative;isolation:isolate;overflow:hidden}
   .gfx-art.r127-final-encounter>.gfx-image{position:relative;z-index:1;background:transparent!important}
   .gfx-art.r127-final-cinematic>.gfx-image{position:relative;z-index:0;background:transparent!important}
@@ -345,7 +353,10 @@
    const active=globalThis.Route127CombatLayouts?.activeScene();
    if(northernSkyScenes.has(active?.id)&&!drawsSky)north=null;
    const cemeteryReady=!target?.cemetery||target.cemetery.layers.every(({path})=>this.sceneArtworkReady(file('cemetery',path.split('/').at(-1))));
-   if(!cemeteryReady||!drawsSky&&['THE ASH PROCESSION',cemeteryTitle].includes(target?.title)){target=null;north=null;}
+   if(!cemeteryReady||!drawsSky&&target?.title===cemeteryTitle){target=null;north=null;}
+   const standalone=target?.spec?.composition==='standalone'&&this.displaysArtwork(file(target.spec.dir,target.spec.scene));
+   e.figure.classList.toggle('r127-procession-standalone',!!standalone);
+   if(target?.spec?.composition==='standalone')target=null;
    if(target?.title==='COUNTY OFFICES'&&!drawsSky)north=null;
    if((target?.type==='freight'||target?.type==='rural'&&target.spec.composition==='road')&&!drawsSky)target=null;
    const on=!!(target||north)&&!e.frame.hidden&&this.preference()==='graphics';

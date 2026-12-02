@@ -263,3 +263,8 @@ mall['130'].eras.past.art.exterior=new URL('../assets/mall/paperback-place/paper
 mall['130'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior.png',import.meta.url).href;
 mall['130'].eras.future.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_future_exterior.png',import.meta.url).href;
 mall['130'].eras.future.art.interior=new URL('../assets/mall/paperback-place/paperback-place_future_interior.png',import.meta.url).href;
+
+mall['131'].eras.past.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_exterior.png',import.meta.url).href;
+mall['131'].eras.past.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_interior.png',import.meta.url).href;
+mall['131'].eras.future.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_future_exterior.png',import.meta.url).href;
+mall['131'].eras.future.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_future_interior.png',import.meta.url).href;

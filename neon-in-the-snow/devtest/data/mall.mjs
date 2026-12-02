@@ -203,3 +203,8 @@ mall['118'].eras.past.art.exterior=new URL('../assets/mall/greenhouse/greenhouse
 mall['118'].eras.past.art.interior=new URL('../assets/mall/greenhouse/greenhouse_1986_interior.png',import.meta.url).href;
 mall['118'].eras.future.art.exterior=new URL('../assets/mall/greenhouse/greenhouse_future_exterior.png',import.meta.url).href;
 mall['118'].eras.future.art.interior=new URL('../assets/mall/greenhouse/greenhouse_future_interior.png',import.meta.url).href;
+
+mall['119'].eras.past.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_exterior.png',import.meta.url).href;
+mall['119'].eras.past.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_interior.png',import.meta.url).href;
+mall['119'].eras.future.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_future_exterior.png',import.meta.url).href;
+mall['119'].eras.future.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_future_interior.png',import.meta.url).href;

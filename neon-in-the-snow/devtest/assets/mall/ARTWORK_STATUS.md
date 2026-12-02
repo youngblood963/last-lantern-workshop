@@ -26,7 +26,7 @@
 | Men's Fashion | `mens_1986_exterior.webp`, `mens_1986_interior.webp` | `mens_future_exterior.webp`, `mens_future_interior.webp` | 4 | 0 |
 | Pink Willow Boutique | `pinkwillow_1986_exterior.webp`, `pinkwillow_1986_interior.webp` | `pinkwillow_future_exterior.webp`, `pinkwillow_future_interior.webp` | 4 | 0 |
 | Sunnyside Hardware | `hardware_1986_exterior.webp`, `hardware_1986_interior.webp` | `hardware_future_exterior.webp`, `hardware_future_interior.webp` | 4 | 0 |
-| The Copper Nickel Pawn Shop | `copper-nickel_1986_exterior.webp`, `copper-nickel_1986_interior.webp` | `copper-nickel_future_exterior.webp`, `copper-nickel_future_interior.webp` | 4 | 0 |
+| The Copper Nickel Pawn Shop | `pawn_1986_exterior.webp`, `pawn_1986_interior.webp` | `pawn_future_exterior.webp`, `pawn_future_interior.webp` | 4 | 0 |
 | Acre Gold & Silver | `acre_1986_exterior.webp`, `acre_1986_interior.webp` | `acre_future_exterior.webp`, `acre_future_interior.webp` | 4 | 0 |
 | Camera Corner | `camera-corner_1986_exterior.png`, `camera-corner_1986_interior.png` | `camera-corner_future_exterior.png`, `camera-corner_future_interior.png` | 4 | 0 |
 | Sunnyside Electrical Supply | `electrical-supply_1986_exterior.png`, `electrical-supply_1986_interior.png` | `electrical-supply_future_exterior.png`, `electrical-supply_future_interior.png` | 4 | 0 |

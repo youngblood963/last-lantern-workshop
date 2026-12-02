@@ -117,8 +117,8 @@ async function handle(req,env){
   return response({ok:true,accountId:account,character:await character(env,account)},200,{'Set-Cookie':cookie(token)});
  }
  const auth=await session(env,req);
- if(playtestCommunity&&!(env.COMMUNITY_ADMIN_ACCOUNTS||'').split(',').map(id=>id.trim()).includes(auth.account_id))
-  fail(403,'Community access is limited to studio administrators.');
+ // Public playtest players need access to feedback and discussions. The community
+ // route enforces administrator checks only for official notices and moderation.
  if(path==='/api/logout'&&req.method==='POST'){
   await env.DB.prepare('DELETE FROM r127_sessions WHERE token_hash=?').bind(auth.tokenHash).run();return response({ok:true},200,{'Set-Cookie':cookie('',0)});
  }

@@ -32,8 +32,9 @@ GraphicalUI.sync=function(...args){
  const result=oldFinnSync.apply(this,args);
  const figure=this.element?.figure;
  if(figure){
-  figure.classList.toggle('r127-finn-backdrop',stage===STAGE);
-  if(stage===STAGE){
+  const finn=stage===STAGE&&this.displaysArtwork(ART);
+  figure.classList.toggle('r127-finn-backdrop',finn);
+  if(finn){
    const phase=typeof Route127RegionalSky!=='undefined'
     ?Route127RegionalSky.phase(player?.flags?.worldHour):'night';
    const file=phase==='dusk'?'sky_dawn.png':'sky_'+phase+'.png';
@@ -214,7 +215,7 @@ GraphicalUI.model=function(...args){
    result.location='old-man-finn';result.title='Old Man Finn — Causeway';result.art=ART;
    // Finn is a transparent foreground, not the Causeway regional base.
    // Never overlay the regional sky above his face.
-   result.regionalSky=null;result.causewayBacking=false;
+   result.regionalSky=null;result.scenarioBackdrop=null;result.causewayBacking=false;
   }
  return result;
 };

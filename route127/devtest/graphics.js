@@ -28,61 +28,93 @@ function route127RegionalArt(g){return '../assets/regions/'+route127CurrentRegio
 // Only current-frame dependencies participate in the artwork status.
 function createSceneArtworkLoader(ui){
  const cache=new Map();
- let used=new Set(),active=new Set(),notice,timer;
+ const maxRequests=6;
+ let used=null,active=new Set(),notice,timer;
  function request(url){
   const key=new URL(url,ROUTE127_ASSET_BASE||document.baseURI).href;
   let entry=cache.get(key);
-  if(!entry){
-   const image=new Image();
-   entry={state:'pending',since:Date.now()};
-   cache.set(key,entry);
-   const settle=state=>{
-    if(entry.state!=='pending')return;
-    clearTimeout(deadline);
-    image.onload=image.onerror=null;
-    entry.state=state;
-    if(active.has(entry)||used.has(entry))ui.schedule();
-   };
-   const deadline=setTimeout(()=>settle('failed'),15000);
-   image.onload=()=>image.decode?image.decode().then(()=>settle('ready'),()=>settle('failed')):settle('ready');
-   image.onerror=()=>settle('failed');
-   image.src=key;
-  }else{
+  if(used){
+   if(!entry)entry={key,state:'queued',since:Date.now()};
    cache.delete(key);
    cache.set(key,entry);
+   used.add(entry);
   }
-  used.add(entry);
-  return entry.state==='ready';
+  return entry?.state==='ready';
+ }
+ function start(entry){
+  const image=new Image();
+  entry.image=image;
+  entry.state='pending';
+  const settle=state=>{
+   if(entry.image!==image)return;
+   image.onload=image.onerror=null;
+   entry.image=null;
+   entry.state=state;
+   if(active.has(entry)){
+    pump();
+    status();
+    ui.scheduleArtwork();
+   }
+  };
+  image.onload=()=>settle('ready');
+  image.onerror=()=>settle('failed');
+  image.fetchPriority='high';
+  image.src=entry.key;
+ }
+ function pump(){
+  let pending=[...active].filter(entry=>entry.state==='pending').length;
+  for(const entry of active){
+   if(pending>=maxRequests)break;
+   if(entry.state==='queued'){start(entry);pending++;}
+  }
+ }
+ function status(){
+  clearTimeout(timer);
+  const e=ui.element;
+  const pending=[...active].filter(entry=>entry.state==='pending'||entry.state==='queued');
+  const delay=pending.length?400-(Date.now()-Math.min(...pending.map(entry=>entry.since))):Infinity;
+  if(delay<=0&&e){
+   if(!notice){
+    notice=document.createElement('span');
+    notice.setAttribute('role','status');
+    notice.textContent='Loading scene artwork…';
+    Object.assign(notice.style,{position:'absolute',top:'8px',right:'8px',zIndex:12,
+     background:'#191510eb',color:'#fff5df',padding:'5px 8px',borderRadius:'4px',
+     fontSize:'.8rem',pointerEvents:'none'});
+   }
+   if(notice.parentNode!==e.figure)e.figure.append(notice);
+  }else notice?.remove();
+  if(delay>0&&Number.isFinite(delay))timer=setTimeout(status,delay);
  }
  return {
   request,
   begin(){
-   used=new Set();
-   // Allow the presentation layers to register dependencies after base sync.
+   const frame=new Set();
+   used=frame;
+   // All synchronous presentation layers contribute to the same frame.
    Promise.resolve().then(()=>{
-    clearTimeout(timer);
+    if(used!==frame)return;
     const e=ui.element;
-    active=e&&!e.frame.hidden&&!e.figure.hidden?used:new Set();
-    for(const [key,entry] of cache){
-     if(cache.size<=32)break;
-     if(!active.has(entry)&&entry.state!=='pending')cache.delete(key);
-    }
-    const pending=[...active].filter(entry=>entry.state==='pending');
-    const delay=pending.length?400-(Date.now()-Math.min(...pending.map(entry=>entry.since))):Infinity;
-    const message=[...active].some(entry=>entry.state==='failed')?'Scene artwork unavailable':
-     delay<=0?'Loading scene artwork…':'';
-    if(message&&e){
-     if(!notice){
-      notice=document.createElement('span');
-      notice.setAttribute('role','status');
-      Object.assign(notice.style,{position:'absolute',top:'8px',right:'8px',zIndex:12,
-       background:'#191510eb',color:'#fff5df',padding:'5px 8px',borderRadius:'4px',
-       fontSize:'.8rem',pointerEvents:'none'});
+    const next=e&&!e.frame.hidden&&!e.figure.hidden?frame:new Set();
+    used=null;
+    for(const entry of active){
+     if(next.has(entry)||!['queued','pending'].includes(entry.state))continue;
+     const image=entry.image;
+     entry.image=null;
+     if(image){
+      image.onload=image.onerror=null;
+      image.removeAttribute?.('src');
      }
-     if(notice.parentNode!==e.figure)e.figure.append(notice);
-     if(notice.textContent!==message)notice.textContent=message;
-    }else notice?.remove();
-    if(delay>0&&Number.isFinite(delay)&&!message)timer=setTimeout(()=>ui.schedule(),delay);
+     cache.delete(entry.key);
+    }
+    // Retain successful loads across visits, but allow real failures to retry
+    // when a player revisits the scene.
+    for(const [key,entry] of cache){
+     if(!next.has(entry)&&(entry.state!=='ready'||cache.size>32))cache.delete(key);
+    }
+    active=next;
+    pump();
+    status();
    });
   }
  };
@@ -150,7 +182,7 @@ const GraphicalUI={
   const frame=this.node('section','gfx-frame');frame.setAttribute('aria-label','Route 127 graphical interface');frame.hidden=true;
   const header=this.node('header','gfx-header metal');const brand=this.node('div','gfx-brand');brand.appendChild(this.node('strong','gfx-wordmark','ROUTE 127'));brand.appendChild(this.node('span','gfx-tagline','BOLTS • SURVIVE • EXPLORE • REBUILD'));header.appendChild(brand);header.appendChild(this.node('p','gfx-motto','SOME ROADS\nNEVER DIE'));const stats=this.node('div','gfx-stats');header.appendChild(stats);frame.appendChild(header);
   const bar=this.node('div','gfx-mobile-bar');const toggle=this.button('☰ MENU',()=>{this.navOpen=!this.navOpen;this.sync();},'gfx-menu-toggle');toggle.setAttribute('aria-controls','gfx-navigation');bar.appendChild(toggle);const where=this.node('span','gfx-current-location');bar.appendChild(where);frame.appendChild(bar);
-  const layout=this.node('div','gfx-layout'),nav=this.node('nav','gfx-nav metal');nav.id='gfx-navigation';nav.setAttribute('aria-label','Player navigation');layout.appendChild(nav);const main=this.node('div','gfx-main');const figure=this.node('figure','gfx-art metal'),img=this.node('img','gfx-image');img.alt='';img.decoding='async';img.addEventListener('load',()=>{if(!img.getAttribute('src'))return;img.hidden=false;figure.classList.remove('gfx-neutral');figure.classList.remove('gfx-art-failed');figure.dataset.loadState='loaded';});img.addEventListener('error',()=>{if(!img.getAttribute('src'))return;img.hidden=true;figure.classList.add('gfx-neutral');figure.classList.add('gfx-art-failed');figure.dataset.loadState='error';});const caption=this.node('figcaption','gfx-art-caption');figure.appendChild(img);figure.appendChild(caption);const artError=this.node('div','gfx-art-error','Location artwork could not be loaded. ');artError.appendChild(this.button('Retry artwork',()=>{if(!img.getAttribute('src'))return;img.hidden=false;figure.dataset.loadState='loading';const source=img.getAttribute('src');img.removeAttribute('src');img.src=source;},'gfx-art-retry'));figure.appendChild(artError);main.appendChild(figure);const enemies=this.node('section','gfx-combat metal');enemies.setAttribute('aria-label','Combat status');main.appendChild(enemies);const narrative=this.node('section','gfx-narrative metal');narrative.setAttribute('aria-label','Game narrative and dialogue');main.appendChild(narrative);const choices=this.node('div','gfx-choices');choices.setAttribute('aria-label','Available game actions');main.appendChild(choices);const settings=this.node('section','gfx-settings metal');settings.hidden=true;settings.setAttribute('aria-label','Display options');main.appendChild(settings);layout.appendChild(main);frame.appendChild(layout);shell.insertBefore(frame,this.home);
+  const layout=this.node('div','gfx-layout'),nav=this.node('nav','gfx-nav metal');nav.id='gfx-navigation';nav.setAttribute('aria-label','Player navigation');layout.appendChild(nav);const main=this.node('div','gfx-main');const figure=this.node('figure','gfx-art metal'),img=this.node('img','gfx-image');img.alt='';img.decoding='async';img.fetchPriority='high';img.addEventListener('load',()=>{if(!img.complete||!img.naturalWidth||img.currentSrc!==img.getAttribute('src'))return;img.style.visibility='';img.hidden=false;figure.classList.remove('gfx-neutral');figure.classList.remove('gfx-art-failed');figure.dataset.loadState='loaded';});img.addEventListener('error',()=>{if(!img.getAttribute('src')||!img.complete||img.naturalWidth)return;img.style.visibility='';img.hidden=true;figure.classList.add('gfx-neutral');figure.classList.add('gfx-art-failed');figure.dataset.loadState='error';});const caption=this.node('figcaption','gfx-art-caption');figure.appendChild(img);figure.appendChild(caption);const artError=this.node('div','gfx-art-error','Location artwork could not be loaded. ');artError.appendChild(this.button('Retry artwork',()=>{if(!img.getAttribute('src'))return;img.hidden=false;img.style.visibility='hidden';figure.classList.remove('gfx-art-failed');figure.dataset.loadState='loading';const source=img.getAttribute('src');img.removeAttribute('src');img.src=source;},'gfx-art-retry'));figure.appendChild(artError);main.appendChild(figure);const enemies=this.node('section','gfx-combat metal');enemies.setAttribute('aria-label','Combat status');main.appendChild(enemies);const narrative=this.node('section','gfx-narrative metal');narrative.setAttribute('aria-label','Game narrative and dialogue');main.appendChild(narrative);const choices=this.node('div','gfx-choices');choices.setAttribute('aria-label','Available game actions');main.appendChild(choices);const settings=this.node('section','gfx-settings metal');settings.hidden=true;settings.setAttribute('aria-label','Display options');main.appendChild(settings);layout.appendChild(main);frame.appendChild(layout);shell.insertBefore(frame,this.home);
   const classic=this.button('FULL GRAPHICS',()=>this.setMode(this.preference()==='classic'?'graphics':'classic'),'gfx-classic-switch');classic.hidden=true;shell.appendChild(classic);
   this.element={frame,header,stats,nav,main,figure,img,caption,enemies,narrative,choices,settings,classic,where,toggle};this.sync();
  },
@@ -159,7 +191,7 @@ const GraphicalUI={
  if(m.active&&m.art&&/\/assets\/(?:scenarios|enemies)\//.test(new URL(m.art,ROUTE127_ASSET_BASE||document.baseURI).pathname)&&!this.sceneArtworkReady(m.art)){
   m.art=route127RegionalArt(lanternState());m.regionalSky=null;m.causewayBacking=false;
  }e.frame.hidden=!m.active;e.classic.hidden=m.active;e.classic.textContent=this.preference()==='classic'?'DISPLAY: CLASSIC BBS — SWITCH TO GRAPHICS':'DISPLAY: GRAPHICS — SWITCH TO CLASSIC BBS';document.body.classList.toggle('full-graphics',m.active);if(!m.active){if(screen.parentNode!==this.home)this.home.insertBefore(screen,this.home.firstChild);this.home.hidden=false;return;}if(screen.parentNode!==e.narrative)e.narrative.appendChild(screen);this.home.hidden=true;e.frame.dataset.layout=m.layout;e.frame.dataset.checkpoint=m.location==='solace'?'solace':'';e.frame.classList.toggle('nav-open',this.navOpen);e.toggle.setAttribute('aria-expanded',String(this.navOpen));e.where.textContent=m.title;e.caption.textContent=m.title;
-  const source=m.art?(ROUTE127_ASSET_BASE?new URL(m.art,ROUTE127_ASSET_BASE).href:m.art):'';if(e.img.getAttribute('src')!==source){if(source){e.img.hidden=false;e.figure.dataset.loadState='loading';e.figure.classList.remove('gfx-art-failed');e.img.src=source;e.img.alt=m.title+' — approved environment artwork';}else{e.img.hidden=true;e.img.removeAttribute('src');e.img.alt='';e.figure.classList.remove('gfx-art-failed');e.figure.dataset.loadState='none';}}e.figure.classList.toggle('gfx-neutral',!m.art||e.img.hidden);e.figure.hidden=['map','inventory','character','journal'].includes(m.layout);
+  const source=m.art?(ROUTE127_ASSET_BASE?new URL(m.art,ROUTE127_ASSET_BASE).href:m.art):'';if(e.img.getAttribute('src')!==source){if(source){e.img.hidden=false;e.img.style.visibility='hidden';e.figure.dataset.loadState='loading';e.figure.classList.remove('gfx-art-failed');e.img.src=source;e.img.alt=m.title+' — approved environment artwork';}else{e.img.hidden=true;e.img.style.visibility='';e.img.removeAttribute('src');e.img.alt='';e.figure.classList.remove('gfx-art-failed');e.figure.dataset.loadState='none';}}e.figure.classList.toggle('gfx-neutral',!m.art||e.img.hidden);e.figure.hidden=['map','inventory','character','journal'].includes(m.layout);
   const hud=[m.level,m.hp,m.maxHp,m.turns,m.maxTurns,m.xp,m.nextXp,m.bolts,m.pack,m.capacity,m.time];
   if(!e.hudValues||hud.some((value,index)=>value!==e.hudValues[index])){
    e.stats.replaceChildren(this.node('strong','gfx-level','LV '+m.level),this.meter('HP',m.hp,m.maxHp,'hp'),this.meter('TURNS',m.turns,m.maxTurns,'turns'),this.meter('XP',m.xp,m.nextXp,'xp'),this.node('span','gfx-economy',m.bolts+' BOLTS · PACK '+m.pack+'/'+m.capacity+' · '+m.time));
@@ -212,7 +244,24 @@ const GraphicalUI={
    globalThis.Route127ShopComparison?.bind(button,choice);
   }
  },
- schedule(){if(this.scheduled)return;this.scheduled=true;outputQueue=outputQueue.then(()=>{this.scheduled=false;this.sync();});}
+ scheduleArtwork(){
+  if(this.artworkScheduled)return;
+  this.artworkScheduled=true;
+  Promise.resolve().then(()=>{this.artworkScheduled=false;this.sync();});
+ },
+ schedule(){
+  if(this.element&&this.active()){
+   const travel=lanternState();
+   const key=[stage,travel?.nodeId,travel?.currentEdgeId,travel?.stepIndex,travel?.pending,combatState?.name].join('|');
+   if(key!==this.scheduledScene){
+    this.scheduledScene=key;
+    this.scheduleArtwork();
+   }
+  }
+  if(this.scheduled)return;
+  this.scheduled=true;
+  outputQueue=outputQueue.then(()=>{this.scheduled=false;this.sync();});
+ }
 };
 const sceneArtwork=createSceneArtworkLoader(GraphicalUI);
 

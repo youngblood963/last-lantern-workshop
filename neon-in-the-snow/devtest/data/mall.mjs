@@ -223,3 +223,8 @@ mall['122'].eras.past.art.exterior=new URL('../assets/mall/electronic-horizons/e
 mall['122'].eras.past.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_1986_interior.png',import.meta.url).href;
 mall['122'].eras.future.art.exterior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_exterior.png',import.meta.url).href;
 mall['122'].eras.future.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_interior.png',import.meta.url).href;
+
+mall['123'].eras.past.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_exterior.png',import.meta.url).href;
+mall['123'].eras.past.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_interior.png',import.meta.url).href;
+mall['123'].eras.future.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_future_exterior.png',import.meta.url).href;
+mall['123'].eras.future.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_future_interior.png',import.meta.url).href;

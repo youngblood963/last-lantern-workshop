@@ -293,3 +293,8 @@ mall['136'].eras.past.art.exterior=new URL('../assets/mall/computer-connection/c
 mall['136'].eras.past.art.interior=new URL('../assets/mall/computer-connection/computer-connection_1986_interior.png',import.meta.url).href;
 mall['136'].eras.future.art.exterior=new URL('../assets/mall/computer-connection/computer-connection_future_exterior.png',import.meta.url).href;
 mall['136'].eras.future.art.interior=new URL('../assets/mall/computer-connection/computer-connection_future_interior.png',import.meta.url).href;
+
+mall['137'].eras.past.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_exterior.png',import.meta.url).href;
+mall['137'].eras.past.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_interior.png',import.meta.url).href;
+mall['137'].eras.future.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_exterior.png',import.meta.url).href;
+mall['137'].eras.future.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_interior.png',import.meta.url).href;

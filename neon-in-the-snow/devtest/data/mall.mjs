@@ -143,3 +143,8 @@ mall['106'].eras.past.art.exterior=new URL('../assets/mall/sunnyside-hardware/ha
 mall['106'].eras.past.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_1986_interior.webp',import.meta.url).href;
 mall['106'].eras.future.art.exterior=new URL('../assets/mall/sunnyside-hardware/hardware_future_exterior.webp',import.meta.url).href;
 mall['106'].eras.future.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_future_interior.webp',import.meta.url).href;
+
+mall['107'].eras.past.art.exterior=new URL('../assets/mall/copper-nickel-pawn/copper-nickel_1986_exterior.webp',import.meta.url).href;
+mall['107'].eras.past.art.interior=new URL('../assets/mall/copper-nickel-pawn/copper-nickel_1986_interior.webp',import.meta.url).href;
+mall['107'].eras.future.art.exterior=new URL('../assets/mall/copper-nickel-pawn/copper-nickel_future_exterior.webp',import.meta.url).href;
+mall['107'].eras.future.art.interior=new URL('../assets/mall/copper-nickel-pawn/copper-nickel_future_interior.webp',import.meta.url).href;

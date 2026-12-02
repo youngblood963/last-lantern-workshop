@@ -303,3 +303,8 @@ mall['138'].eras.past.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swi
 mall['138'].eras.past.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_1986_interior.png',import.meta.url).href;
 mall['138'].eras.future.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_exterior.png',import.meta.url).href;
 mall['138'].eras.future.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_interior.png',import.meta.url).href;
+
+mall['139'].eras.past.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_exterior.png',import.meta.url).href;
+mall['139'].eras.past.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_interior.png',import.meta.url).href;
+mall['139'].eras.future.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_exterior.png',import.meta.url).href;
+mall['139'].eras.future.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_interior.png',import.meta.url).href;

@@ -58,13 +58,14 @@
 | Computer Connection | `computer-connection_1986_exterior.png`, `computer-connection_1986_interior.png` | `computer-connection_future_exterior.png`, `computer-connection_future_interior.png` | 4 | 0 |
 | The Waterbed Gallery | `waterbed-gallery_1986_exterior.png`, `waterbed-gallery_1986_interior.png` | `waterbed-gallery_future_exterior.png`, `waterbed-gallery_future_interior.png` | 4 | 0 |
 | Sugar & Swirl | `sugar-swirl_1986_exterior.png`, `sugar-swirl_1986_interior.png` | `sugar-swirl_future_exterior.png`, `sugar-swirl_future_interior.png` | 4 | 0 |
+| Gifts & Novelties | `gifts-novelties_1986_exterior.png`, `gifts-novelties_1986_interior.png` | `gifts-novelties_future_exterior.png`, `gifts-novelties_future_interior.png` | 4 | 0 |
 
 ## Remaining
 
-- 14 locations remain to be completed.
-- 48 required image slots remain; further eligible reuse may lower the number of new generations.
+- 13 locations remain to be completed.
+- 44 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
-- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records, Hobby Workshop, Paper & Prose Books, Health & Beauty, Sunnyside Pharmacy, The Greenhouse, Home Furnishings, Household Essentials, Melody Junction, Electronic Horizons, Portrait Studio, Stereo Central, Miniature Workshop, Collector's Cabinet, Sporting Goods, The Toy Chest, Cosmic Comics Paperback Place Pixel Planet Diamond Dugout Model Makers Arts & Crafts Little Sprouts Computer Connection The Waterbed Gallery and Sugar & Swirl assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
+- Camera Corner, Sunnyside Electrical Supply, The Velvet Jewel, Sunglasses & Accessories, Needle & Groove Records, Hobby Workshop, Paper & Prose Books, Health & Beauty, Sunnyside Pharmacy, The Greenhouse, Home Furnishings, Household Essentials, Melody Junction, Electronic Horizons, Portrait Studio, Stereo Central, Miniature Workshop, Collector's Cabinet, Sporting Goods, The Toy Chest, Cosmic Comics Paperback Place Pixel Planet Diamond Dugout Model Makers Arts & Crafts Little Sprouts Computer Connection The Waterbed Gallery Sugar & Swirl and Gifts & Novelties assets remain PNG because the local WebP optimization environment became unavailable during production; mobile performance may benefit from WebP conversion later.
 - No second-floor art is in scope.

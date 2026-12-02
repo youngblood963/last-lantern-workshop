@@ -30,11 +30,12 @@
 | Acre Gold & Silver | `acre_1986_exterior.webp`, `acre_1986_interior.webp` | `acre_future_exterior.webp`, `acre_future_interior.webp` | 4 | 0 |
 | Camera Corner | `camera-corner_1986_exterior.png`, `camera-corner_1986_interior.png` | `camera-corner_future_exterior.png`, `camera-corner_future_interior.png` | 4 | 0 |
 | Sunnyside Electrical Supply | `electrical-supply_1986_exterior.png`, `electrical-supply_1986_interior.png` | `electrical-supply_future_exterior.png`, `electrical-supply_future_interior.png` | 4 | 0 |
+| The Velvet Jewel | `velvet-jewel_1986_exterior.png`, `velvet-jewel_1986_interior.png` | `velvet-jewel_future_exterior.png`, `velvet-jewel_future_interior.png` | 4 | 0 |
 
 ## Remaining
 
-- 42 locations remain to be completed.
-- 160 required image slots remain; further eligible reuse may lower the number of new generations.
+- 41 locations remain to be completed.
+- 156 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

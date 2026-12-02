@@ -168,3 +168,8 @@ mall['111'].eras.past.art.exterior=new URL('../assets/mall/velvet-jewel/velvet-j
 mall['111'].eras.past.art.interior=new URL('../assets/mall/velvet-jewel/velvet-jewel_1986_interior.png',import.meta.url).href;
 mall['111'].eras.future.art.exterior=new URL('../assets/mall/velvet-jewel/velvet-jewel_future_exterior.png',import.meta.url).href;
 mall['111'].eras.future.art.interior=new URL('../assets/mall/velvet-jewel/velvet-jewel_future_interior.png',import.meta.url).href;
+
+mall['112'].eras.past.art.exterior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_1986_exterior.png',import.meta.url).href;
+mall['112'].eras.past.art.interior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_1986_interior.png',import.meta.url).href;
+mall['112'].eras.future.art.exterior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_future_exterior.png',import.meta.url).href;
+mall['112'].eras.future.art.interior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_future_interior.png',import.meta.url).href;

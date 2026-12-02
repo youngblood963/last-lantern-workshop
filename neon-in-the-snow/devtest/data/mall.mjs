@@ -214,105 +214,105 @@ mall['120'].eras.past.art.interior=new URL('../assets/mall/household-essentials/
 mall['120'].eras.future.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_future_exterior.png',import.meta.url).href;
 mall['120'].eras.future.art.interior=new URL('../assets/mall/household-essentials/household-essentials_future_interior.png',import.meta.url).href;
 
-mall['121'].eras.past.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_1986_exterior.png',import.meta.url).href;
-mall['121'].eras.past.art.interior=new URL('../assets/mall/melody-junction/melody-junction_1986_interior.png',import.meta.url).href;
-mall['121'].eras.future.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_future_exterior.png',import.meta.url).href;
-mall['121'].eras.future.art.interior=new URL('../assets/mall/melody-junction/melody-junction_future_interior.png',import.meta.url).href;
+mall['201'].eras.past.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_1986_exterior.png',import.meta.url).href;
+mall['201'].eras.past.art.interior=new URL('../assets/mall/melody-junction/melody-junction_1986_interior.png',import.meta.url).href;
+mall['201'].eras.future.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_future_exterior.png',import.meta.url).href;
+mall['201'].eras.future.art.interior=new URL('../assets/mall/melody-junction/melody-junction_future_interior.png',import.meta.url).href;
 
-mall['122'].eras.past.art.exterior=new URL('../assets/mall/electronic-horizons/electronic-horizons_1986_exterior.png',import.meta.url).href;
-mall['122'].eras.past.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_1986_interior.png',import.meta.url).href;
-mall['122'].eras.future.art.exterior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_exterior.png',import.meta.url).href;
-mall['122'].eras.future.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_interior.png',import.meta.url).href;
+mall['202'].eras.past.art.exterior=new URL('../assets/mall/electronic-horizons/electronic-horizons_1986_exterior.png',import.meta.url).href;
+mall['202'].eras.past.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_1986_interior.png',import.meta.url).href;
+mall['202'].eras.future.art.exterior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_exterior.png',import.meta.url).href;
+mall['202'].eras.future.art.interior=new URL('../assets/mall/electronic-horizons/electronic-horizons_future_interior.png',import.meta.url).href;
 
-mall['123'].eras.past.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_exterior.png',import.meta.url).href;
-mall['123'].eras.past.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_interior.png',import.meta.url).href;
-mall['123'].eras.future.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_future_exterior.png',import.meta.url).href;
-mall['123'].eras.future.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_future_interior.png',import.meta.url).href;
+mall['203'].eras.past.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_exterior.png',import.meta.url).href;
+mall['203'].eras.past.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_interior.png',import.meta.url).href;
+mall['203'].eras.future.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_future_exterior.png',import.meta.url).href;
+mall['203'].eras.future.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_future_interior.png',import.meta.url).href;
 
-mall['124'].eras.past.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_1986_exterior.png',import.meta.url).href;
-mall['124'].eras.past.art.interior=new URL('../assets/mall/stereo-central/stereo-central_1986_interior.png',import.meta.url).href;
-mall['124'].eras.future.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_future_exterior.png',import.meta.url).href;
-mall['124'].eras.future.art.interior=new URL('../assets/mall/stereo-central/stereo-central_future_interior.png',import.meta.url).href;
+mall['204'].eras.past.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_1986_exterior.png',import.meta.url).href;
+mall['204'].eras.past.art.interior=new URL('../assets/mall/stereo-central/stereo-central_1986_interior.png',import.meta.url).href;
+mall['204'].eras.future.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_future_exterior.png',import.meta.url).href;
+mall['204'].eras.future.art.interior=new URL('../assets/mall/stereo-central/stereo-central_future_interior.png',import.meta.url).href;
 
-mall['125'].eras.past.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_exterior.png',import.meta.url).href;
-mall['125'].eras.past.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_interior.png',import.meta.url).href;
-mall['125'].eras.future.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_exterior.png',import.meta.url).href;
-mall['125'].eras.future.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_interior.png',import.meta.url).href;
+mall['205'].eras.past.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_exterior.png',import.meta.url).href;
+mall['205'].eras.past.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_interior.png',import.meta.url).href;
+mall['205'].eras.future.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_exterior.png',import.meta.url).href;
+mall['205'].eras.future.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_interior.png',import.meta.url).href;
 
-mall['126'].eras.past.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_exterior.png',import.meta.url).href;
-mall['126'].eras.past.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_interior.png',import.meta.url).href;
-mall['126'].eras.future.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_exterior.png',import.meta.url).href;
-mall['126'].eras.future.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_interior.png',import.meta.url).href;
+mall['206'].eras.past.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_exterior.png',import.meta.url).href;
+mall['206'].eras.past.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_interior.png',import.meta.url).href;
+mall['206'].eras.future.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_exterior.png',import.meta.url).href;
+mall['206'].eras.future.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_interior.png',import.meta.url).href;
 
-mall['127'].eras.past.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_exterior.png',import.meta.url).href;
-mall['127'].eras.past.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_interior.png',import.meta.url).href;
-mall['127'].eras.future.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_future_exterior.png',import.meta.url).href;
-mall['127'].eras.future.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_future_interior.png',import.meta.url).href;
+mall['207'].eras.past.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_exterior.png',import.meta.url).href;
+mall['207'].eras.past.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_interior.png',import.meta.url).href;
+mall['207'].eras.future.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_future_exterior.png',import.meta.url).href;
+mall['207'].eras.future.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_future_interior.png',import.meta.url).href;
 
-mall['128'].eras.past.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_1986_exterior.png',import.meta.url).href;
-mall['128'].eras.past.art.interior=new URL('../assets/mall/toy-chest/toy-chest_1986_interior.png',import.meta.url).href;
-mall['128'].eras.future.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_future_exterior.png',import.meta.url).href;
-mall['128'].eras.future.art.interior=new URL('../assets/mall/toy-chest/toy-chest_future_interior.png',import.meta.url).href;
+mall['208'].eras.past.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_1986_exterior.png',import.meta.url).href;
+mall['208'].eras.past.art.interior=new URL('../assets/mall/toy-chest/toy-chest_1986_interior.png',import.meta.url).href;
+mall['208'].eras.future.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_future_exterior.png',import.meta.url).href;
+mall['208'].eras.future.art.interior=new URL('../assets/mall/toy-chest/toy-chest_future_interior.png',import.meta.url).href;
 
-mall['129'].eras.past.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_exterior.png',import.meta.url).href;
-mall['129'].eras.past.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_interior.png',import.meta.url).href;
-mall['129'].eras.future.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_exterior.png',import.meta.url).href;
-mall['129'].eras.future.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_interior.png',import.meta.url).href;
+mall['209'].eras.past.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_exterior.png',import.meta.url).href;
+mall['209'].eras.past.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_interior.png',import.meta.url).href;
+mall['209'].eras.future.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_exterior.png',import.meta.url).href;
+mall['209'].eras.future.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_interior.png',import.meta.url).href;
 
-mall['130'].eras.past.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_1986_exterior.png',import.meta.url).href;
-mall['130'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior.png',import.meta.url).href;
-mall['130'].eras.future.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_future_exterior.png',import.meta.url).href;
-mall['130'].eras.future.art.interior=new URL('../assets/mall/paperback-place/paperback-place_future_interior.png',import.meta.url).href;
+mall['210'].eras.past.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_1986_exterior.png',import.meta.url).href;
+mall['210'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior.png',import.meta.url).href;
+mall['210'].eras.future.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_future_exterior.png',import.meta.url).href;
+mall['210'].eras.future.art.interior=new URL('../assets/mall/paperback-place/paperback-place_future_interior.png',import.meta.url).href;
 
-mall['131'].eras.past.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_exterior.png',import.meta.url).href;
-mall['131'].eras.past.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_interior.png',import.meta.url).href;
-mall['131'].eras.future.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_future_exterior.png',import.meta.url).href;
-mall['131'].eras.future.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_future_interior.png',import.meta.url).href;
+mall['211'].eras.past.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_exterior.png',import.meta.url).href;
+mall['211'].eras.past.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_interior.png',import.meta.url).href;
+mall['211'].eras.future.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_future_exterior.png',import.meta.url).href;
+mall['211'].eras.future.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_future_interior.png',import.meta.url).href;
 
-mall['132'].eras.past.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_exterior.png',import.meta.url).href;
-mall['132'].eras.past.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_interior.png',import.meta.url).href;
-mall['132'].eras.future.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_exterior.png',import.meta.url).href;
-mall['132'].eras.future.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_interior.png',import.meta.url).href;
+mall['212'].eras.past.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_exterior.png',import.meta.url).href;
+mall['212'].eras.past.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_interior.png',import.meta.url).href;
+mall['212'].eras.future.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_exterior.png',import.meta.url).href;
+mall['212'].eras.future.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_interior.png',import.meta.url).href;
 
-mall['133'].eras.past.art.exterior=new URL('../assets/mall/model-makers/model-makers_1986_exterior.png',import.meta.url).href;
-mall['133'].eras.past.art.interior=new URL('../assets/mall/model-makers/model-makers_1986_interior.png',import.meta.url).href;
-mall['133'].eras.future.art.exterior=new URL('../assets/mall/model-makers/model-makers_future_exterior.png',import.meta.url).href;
-mall['133'].eras.future.art.interior=new URL('../assets/mall/model-makers/model-makers_future_interior.png',import.meta.url).href;
+mall['213'].eras.past.art.exterior=new URL('../assets/mall/model-makers/model-makers_1986_exterior.png',import.meta.url).href;
+mall['213'].eras.past.art.interior=new URL('../assets/mall/model-makers/model-makers_1986_interior.png',import.meta.url).href;
+mall['213'].eras.future.art.exterior=new URL('../assets/mall/model-makers/model-makers_future_exterior.png',import.meta.url).href;
+mall['213'].eras.future.art.interior=new URL('../assets/mall/model-makers/model-makers_future_interior.png',import.meta.url).href;
 
-mall['134'].eras.past.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_exterior.png',import.meta.url).href;
-mall['134'].eras.past.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_interior.png',import.meta.url).href;
-mall['134'].eras.future.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_future_exterior.png',import.meta.url).href;
-mall['134'].eras.future.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_future_interior.png',import.meta.url).href;
+mall['214'].eras.past.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_exterior.png',import.meta.url).href;
+mall['214'].eras.past.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_interior.png',import.meta.url).href;
+mall['214'].eras.future.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_future_exterior.png',import.meta.url).href;
+mall['214'].eras.future.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_future_interior.png',import.meta.url).href;
 
-mall['135'].eras.past.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_exterior.png',import.meta.url).href;
-mall['135'].eras.past.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_interior.png',import.meta.url).href;
-mall['135'].eras.future.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_future_exterior.png',import.meta.url).href;
-mall['135'].eras.future.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_future_interior.png',import.meta.url).href;
+mall['215'].eras.past.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_exterior.png',import.meta.url).href;
+mall['215'].eras.past.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_interior.png',import.meta.url).href;
+mall['215'].eras.future.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_future_exterior.png',import.meta.url).href;
+mall['215'].eras.future.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_future_interior.png',import.meta.url).href;
 
-mall['136'].eras.past.art.exterior=new URL('../assets/mall/computer-connection/computer-connection_1986_exterior.png',import.meta.url).href;
-mall['136'].eras.past.art.interior=new URL('../assets/mall/computer-connection/computer-connection_1986_interior.png',import.meta.url).href;
-mall['136'].eras.future.art.exterior=new URL('../assets/mall/computer-connection/computer-connection_future_exterior.png',import.meta.url).href;
-mall['136'].eras.future.art.interior=new URL('../assets/mall/computer-connection/computer-connection_future_interior.png',import.meta.url).href;
+mall['216'].eras.past.art.exterior=new URL('../assets/mall/computer-connection/computer-connection_1986_exterior.png',import.meta.url).href;
+mall['216'].eras.past.art.interior=new URL('../assets/mall/computer-connection/computer-connection_1986_interior.png',import.meta.url).href;
+mall['216'].eras.future.art.exterior=new URL('../assets/mall/computer-connection/computer-connection_future_exterior.png',import.meta.url).href;
+mall['216'].eras.future.art.interior=new URL('../assets/mall/computer-connection/computer-connection_future_interior.png',import.meta.url).href;
 
-mall['137'].eras.past.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_exterior.png',import.meta.url).href;
-mall['137'].eras.past.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_interior.png',import.meta.url).href;
-mall['137'].eras.future.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_exterior.png',import.meta.url).href;
-mall['137'].eras.future.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_interior.png',import.meta.url).href;
+mall['217'].eras.past.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_exterior.png',import.meta.url).href;
+mall['217'].eras.past.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_1986_interior.png',import.meta.url).href;
+mall['217'].eras.future.art.exterior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_exterior.png',import.meta.url).href;
+mall['217'].eras.future.art.interior=new URL('../assets/mall/waterbed-gallery/waterbed-gallery_future_interior.png',import.meta.url).href;
 
-mall['138'].eras.past.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swirl_1986_exterior.png',import.meta.url).href;
-mall['138'].eras.past.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_1986_interior.png',import.meta.url).href;
-mall['138'].eras.future.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_exterior.png',import.meta.url).href;
-mall['138'].eras.future.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_interior.png',import.meta.url).href;
+mall['218'].eras.past.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swirl_1986_exterior.png',import.meta.url).href;
+mall['218'].eras.past.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_1986_interior.png',import.meta.url).href;
+mall['218'].eras.future.art.exterior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_exterior.png',import.meta.url).href;
+mall['218'].eras.future.art.interior=new URL('../assets/mall/sugar-swirl/sugar-swirl_future_interior.png',import.meta.url).href;
 
-mall['139'].eras.past.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_exterior.png',import.meta.url).href;
-mall['139'].eras.past.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_interior.png',import.meta.url).href;
-mall['139'].eras.future.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_exterior.png',import.meta.url).href;
-mall['139'].eras.future.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_interior.png',import.meta.url).href;
+mall['219'].eras.past.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_exterior.png',import.meta.url).href;
+mall['219'].eras.past.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_1986_interior.png',import.meta.url).href;
+mall['219'].eras.future.art.exterior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_exterior.png',import.meta.url).href;
+mall['219'].eras.future.art.interior=new URL('../assets/mall/gifts-novelties/gifts-novelties_future_interior.png',import.meta.url).href;
 
-mall['140'].eras.past.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_exterior.png',import.meta.url).href;
-mall['140'].eras.past.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_interior.png',import.meta.url).href;
-mall['140'].eras.future.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_future_exterior.png',import.meta.url).href;
-mall['140'].eras.future.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_future_interior.png',import.meta.url).href;
+mall['220'].eras.past.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_exterior.png',import.meta.url).href;
+mall['220'].eras.past.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_1986_interior.png',import.meta.url).href;
+mall['220'].eras.future.art.exterior=new URL('../assets/mall/watches-accessories/watches-accessories_future_exterior.png',import.meta.url).href;
+mall['220'].eras.future.art.interior=new URL('../assets/mall/watches-accessories/watches-accessories_future_interior.png',import.meta.url).href;
 
 mall.department.eras.past.art.exterior=new URL('../assets/mall/department-store/department-store_1986_exterior.png',import.meta.url).href;
 mall.department.eras.past.art.interior=new URL('../assets/mall/department-store/department-store_1986_interior.png',import.meta.url).href;

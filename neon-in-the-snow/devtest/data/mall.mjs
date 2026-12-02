@@ -158,3 +158,8 @@ mall['109'].eras.past.art.exterior=new URL('../assets/mall/camera-corner/camera-
 mall['109'].eras.past.art.interior=new URL('../assets/mall/camera-corner/camera-corner_1986_interior.png',import.meta.url).href;
 mall['109'].eras.future.art.exterior=new URL('../assets/mall/camera-corner/camera-corner_future_exterior.png',import.meta.url).href;
 mall['109'].eras.future.art.interior=new URL('../assets/mall/camera-corner/camera-corner_future_interior.png',import.meta.url).href;
+
+mall['110'].eras.past.art.exterior=new URL('../assets/mall/electrical-supply/electrical-supply_1986_exterior.png',import.meta.url).href;
+mall['110'].eras.past.art.interior=new URL('../assets/mall/electrical-supply/electrical-supply_1986_interior.png',import.meta.url).href;
+mall['110'].eras.future.art.exterior=new URL('../assets/mall/electrical-supply/electrical-supply_future_exterior.png',import.meta.url).href;
+mall['110'].eras.future.art.interior=new URL('../assets/mall/electrical-supply/electrical-supply_future_interior.png',import.meta.url).href;

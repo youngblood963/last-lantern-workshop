@@ -113,3 +113,8 @@ mall.west1.eras.future.art.exterior=new URL('../assets/mall/concourse/west-conco
 
 mall.east1.eras.past.art.exterior=new URL('../assets/mall/concourse/east-concourse_1986_exterior.webp',import.meta.url).href;
 mall.east1.eras.future.art.exterior=new URL('../assets/mall/concourse/east-concourse_future_exterior.webp',import.meta.url).href;
+
+mall['101'].eras.past.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_1986_exterior.webp',import.meta.url).href;
+mall['101'].eras.past.art.interior=new URL('../assets/mall/marigold-fashions/marigold_1986_interior.webp',import.meta.url).href;
+mall['101'].eras.future.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_future_exterior.webp',import.meta.url).href;
+mall['101'].eras.future.art.interior=new URL('../assets/mall/marigold-fashions/marigold_future_interior.webp',import.meta.url).href;

@@ -328,3 +328,8 @@ mall.burger.eras.past.art.exterior=new URL('../assets/mall/burger-junction/burge
 mall.burger.eras.past.art.interior=new URL('../assets/mall/burger-junction/burger-junction_1986_interior.png',import.meta.url).href;
 mall.burger.eras.future.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_future_exterior.png',import.meta.url).href;
 mall.burger.eras.future.art.interior=new URL('../assets/mall/burger-junction/burger-junction_future_interior.png',import.meta.url).href;
+
+mall.citrus.eras.past.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_exterior.png',import.meta.url).href;
+mall.citrus.eras.past.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_interior.png',import.meta.url).href;
+mall.citrus.eras.future.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_exterior.png',import.meta.url).href;
+mall.citrus.eras.future.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_interior.png',import.meta.url).href;

@@ -133,3 +133,8 @@ mall['104'].eras.past.art.exterior=new URL('../assets/mall/mens-fashion/mens_198
 mall['104'].eras.past.art.interior=new URL('../assets/mall/mens-fashion/mens_1986_interior.webp',import.meta.url).href;
 mall['104'].eras.future.art.exterior=new URL('../assets/mall/mens-fashion/mens_future_exterior.webp',import.meta.url).href;
 mall['104'].eras.future.art.interior=new URL('../assets/mall/mens-fashion/mens_future_interior.webp',import.meta.url).href;
+
+mall['105'].eras.past.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_exterior.webp',import.meta.url).href;
+mall['105'].eras.past.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_interior.webp',import.meta.url).href;
+mall['105'].eras.future.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_exterior.webp',import.meta.url).href;
+mall['105'].eras.future.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_interior.webp',import.meta.url).href;

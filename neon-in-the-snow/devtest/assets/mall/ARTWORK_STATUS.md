@@ -25,11 +25,12 @@
 | Hats & Things | `hats_1986_exterior.webp`, `hats_1986_interior.webp` | `hats_future_exterior.webp`, `hats_future_interior.webp` | 4 | 0 |
 | Men's Fashion | `mens_1986_exterior.webp`, `mens_1986_interior.webp` | `mens_future_exterior.webp`, `mens_future_interior.webp` | 4 | 0 |
 | Pink Willow Boutique | `pinkwillow_1986_exterior.webp`, `pinkwillow_1986_interior.webp` | `pinkwillow_future_exterior.webp`, `pinkwillow_future_interior.webp` | 4 | 0 |
+| Sunnyside Hardware | `hardware_1986_exterior.webp`, `hardware_1986_interior.webp` | `hardware_future_exterior.webp`, `hardware_future_interior.webp` | 4 | 0 |
 
 ## Remaining
 
-- 47 locations remain to be completed.
-- 180 required image slots remain; further eligible reuse may lower the number of new generations.
+- 46 locations remain to be completed.
+- 176 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

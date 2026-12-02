@@ -1,10 +1,13 @@
 import { mall, opening } from './data/mall.mjs';
 export const key='llw.neon-in-the-snow.devtest.v1';
-export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
+export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
 export function load(storage){
  try{
   const parsed=JSON.parse(storage.getItem(key));
-  if(parsed?.version===1&&Object.hasOwn(mall,parsed.location)&&['future','past'].includes(parsed.era)&&Number.isInteger(parsed.intro)&&parsed.intro>=0&&parsed.intro<=opening.length) return {...fresh(),...parsed};
+  if(parsed?.version===1&&Object.hasOwn(mall,parsed.location)&&['future','past'].includes(parsed.era)&&Number.isInteger(parsed.intro)&&parsed.intro>=0&&parsed.intro<=opening.length) {
+   const intro=parsed.introRevision===2?parsed.intro:[0,1,2,4,5,6,7,8,9,10,11,11,12][parsed.intro];
+   return {...fresh(),...parsed,intro,introRevision:2};
+  }
  }catch{}
  return fresh();
 }
@@ -34,13 +37,16 @@ export function cross(state){
 }
 export function advance(state){
  if(state.intro>=opening.length)return;
- if(state.intro===8)cross(state);
+ if(state.intro===9)cross(state);
  state.intro++;
- const id=opening[state.intro]?.[3];
+ const id=opening[state.intro]?.location;
  if(id)move(state,id,{jump:true});
- if(state.intro===8){
+ if(state.intro===9){
   state.portal=true;
   if(!state.objectives.includes('Discover the portal'))state.objectives.push('Discover the portal');
+ }
+ if(state.intro===opening.length){
+  move(state,'food',{jump:true});
  }
  if(state.intro===opening.length&&!state.objectives.includes('Find a way to restore Sunnyside Acres'))state.objectives.push('Find a way to restore Sunnyside Acres');
 }

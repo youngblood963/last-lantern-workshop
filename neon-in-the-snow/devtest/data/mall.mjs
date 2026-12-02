@@ -54,17 +54,24 @@ for(const [id,name,floor,parent] of [
  ['taco','The Taco Counter',1,'food'],['kitchen','Golden Lantern Kitchen',1,'food'],['sandwich','The Sandwich Counter',1,'food']
 ])store(id,name,floor,parent);
 connect('pizza','service');
-export const opening=[
- ['The Blizzard','Snow whips across the road. You can barely see your own hands.','Keep Walking'],
- ['A Distant Structure','A wide roofline breaks through the snow.','Approach the Building'],
- ['Sunnyside Acres Mall','Faded letters above the entrance spell Sunnyside Acres.','Enter the Mall','entrance'],
- ['Inside the Mall','The frozen atrium opens around an icebound fountain.','Find Shelter in the Food Court','atrium'],
- ['Food Court','A sheltered corner offers enough room to build a fire.','Start a Campfire','food'],
- ['The Fire','The first flames catch. An old pizza counter stands beyond the tables.',"Investigate Tony’s Pizza Palace",'food'],
- ["Tony's Pizza Palace",'You slip behind the counter and follow a narrow employee passage.','Search the Storage Room','pizza'],
- ['Hidden Storage Room','Pale blue light seeps through a tear beneath the wallpaper.','Pull Back the Wallpaper','storage'],
- ['The Portal','A pale blue opening hums quietly in the secluded room.','Enter Portal','storage'],
- ['1986','You emerge in the same storage room. Behind the door, a working kitchen hums.','Take the Employee Corridor','storage'],
- ['The Living Mall','From the employee corridor, you hear shoppers talking and the hum of working kitchens.','Step into the Food Court','service'],
- ['A New Purpose','The bright food court is full of shoppers. The supplies here could give the frozen mall a second life.','Explore the Mall','food']
+const openingRows=[
+ ['Lost in the Blizzard','The wind cuts through your coat. You can barely feel your hands.','Keep Walking',null,'blizzard','01_blizzard.webp'],
+ ['A Distant Structure','Something breaks the horizon. A building. Perhaps shelter.','Head Toward the Building',null,'distant','02_distant_structure.webp'],
+ ['Approaching the Mall','Abandoned cars rise out of the snow. Beyond them stands Sunnyside Acres Mall.','Approach the Entrance',null,'blizzard','03_mall_approach.png'],
+ ['Mall Entrance','The sign hangs over shattered glass. At least the building is still standing.','Enter the Mall','entrance','blizzard','04_mall_entrance.webp'],
+ ['The Abandoned Atrium','The wind falls quiet. Snow drifts through the broken skylights above the fountain.','Search for Shelter','atrium','indoor','05_abandoned_atrium.webp'],
+ ['The Frozen Food Court','There’s enough broken furniture here to start a fire. For tonight, this will have to do.','Start a Fire','food','indoor','06_food_court.png'],
+ ['A Little Warmth','The fire crackles. As feeling returns to your hands, you notice a pizza restaurant across the food court.',"Investigate Tony’s Pizza Palace",'food','fire','07_campfire.webp','Warm Your Hands','You hold your hands over the barrel until your fingers stop aching.'],
+ ["Tony’s Pizza Palace",'Pizza boxes sit beside rusted ovens. A narrow doorway leads behind the counter.','Investigate the Back Room','pizza','dust','08_abandoned_pizzeria.png'],
+ ['The Mysterious Blue Light','A pale blue glow seeps beneath the wallpaper. There shouldn’t be electricity here.','Peel Away the Wallpaper','storage','anomaly','09_hidden_blue_light.png','Examine the Light','The glow brightens and fades beneath the torn edge of the paper.'],
+ ['The Portal','The paper falls away. Warm air brushes your face as blue light folds into itself.','Step Through','storage','portal','10_portal_revealed.webp','Examine the Portal','You can feel the warmth from here. The opening seems to lead somewhere.'],
+ ['Something Has Changed','The room smells of cardboard and fresh pizza. Beyond the door, you hear music and voices.','Leave the Storage Room','storage','warm','11_storage_room_1986.webp'],
+ ['Welcome to 1986','The mall is alive. For a moment you forget what happened. Then you notice the date. 1986.','Explore the Mall','pizza','warm','12_pizzeria_1986.webp']
 ];
+const introArt=file=>new URL('../assets/intro/intro_'+file,import.meta.url).href;
+export const opening=openingRows.map(([title,description,action,location,effects,file,extra,response])=>({
+ title,description,action,location,effects,art:introArt(file),extra,response
+}));
+mall.storage.eras.future.art.exterior=opening[9].art;
+mall.storage.eras.past.art.exterior=opening[10].art;
+mall.pizza.eras.past.art.interior=opening[11].art;

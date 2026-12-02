@@ -249,7 +249,19 @@ const GraphicalUI={
   this.artworkScheduled=true;
   Promise.resolve().then(()=>{this.artworkScheduled=false;this.sync();});
  },
- schedule(){if(this.scheduled)return;this.scheduled=true;outputQueue=outputQueue.then(()=>{this.scheduled=false;this.sync();});}
+ schedule(){
+  if(this.element&&this.active()){
+   const travel=lanternState();
+   const key=[stage,travel?.nodeId,travel?.currentEdgeId,travel?.stepIndex,travel?.pending,combatState?.name].join('|');
+   if(key!==this.scheduledScene){
+    this.scheduledScene=key;
+    this.scheduleArtwork();
+   }
+  }
+  if(this.scheduled)return;
+  this.scheduled=true;
+  outputQueue=outputQueue.then(()=>{this.scheduled=false;this.sync();});
+ }
 };
 const sceneArtwork=createSceneArtworkLoader(GraphicalUI);
 

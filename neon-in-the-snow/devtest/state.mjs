@@ -1,12 +1,13 @@
+import {fieldState,withEconomy} from './economy.mjs';
 import { mall, opening } from './data/mall.mjs?v=2';
 export const key='llw.neon-in-the-snow.devtest.v1';
-export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
+export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{},...fieldState()});
 export function load(storage){
  try{
   const parsed=JSON.parse(storage.getItem(key));
   if(parsed?.version===1&&Object.hasOwn(mall,parsed.location)&&['future','past'].includes(parsed.era)&&Number.isInteger(parsed.intro)&&parsed.intro>=0&&parsed.intro<=opening.length) {
    const intro=parsed.introRevision===2?parsed.intro:[0,1,2,4,5,6,7,8,9,10,11,11,12][parsed.intro];
-   return {...fresh(),...parsed,intro,introRevision:2};
+   return withEconomy({...fresh(),...parsed,intro,introRevision:2,economyRevision:parsed.economyRevision});
   }
  }catch{}
  return fresh();

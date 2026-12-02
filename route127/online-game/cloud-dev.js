@@ -132,10 +132,14 @@
   bar.id='cloud-dev';bar.style.cssText='padding:10px;border:1px solid #cf9a55;color:#eee;background:#181818';
   bar.innerHTML=`<strong>ROUTE 127 R13 — ONLINE DEVELOPMENT</strong>
  <p>One account, one cloud character. Gameplay is not server-authoritative. Offline QA: open this page with ?offline=1.</p>
- <form id="cloud-auth"><label>Account <input name="login" autocomplete="username" required minlength="3" maxlength="64"></label>
- <label>Password <input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+ <p style="font-size:.9em;line-height:1.4">Choose <strong>Register</strong> to create an account, or <strong>Sign in</strong> if you already have one.</p>
+ <form id="cloud-auth"><label>Username <input name="login" autocomplete="username" required minlength="3" maxlength="64">
+ <small style="display:block;font-size:.85em;line-height:1.4">Choose a unique username. This is not your email address.</small></label>
+ <label>Password <input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+ <small style="display:block;font-size:.85em;line-height:1.4">Choose a password you will remember. Password recovery is currently unavailable.</small></label>
  <button type="submit" name="action" value="login">Sign in</button>
  <button type="submit" name="action" value="register">Register</button></form>
+ <p style="font-size:.8em;line-height:1.4">Keep your login credentials somewhere safe. Lost credentials may result in losing access to your saved progress.</p>
  <button id="cloud-link" hidden>Create new character</button>
  <button id="cloud-resume" hidden>Load cloud character</button>
  <button id="cloud-retry" hidden>Retry pending save</button>

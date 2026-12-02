@@ -289,7 +289,8 @@ style.textContent=[
  '.r127-seaport-slot-glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0007,transparent 18%,#fff2 50%,transparent 82%,#0007);box-shadow:inset 0 7px 9px #180e09,inset 0 -7px 9px #180e09}',
  '.r127-seaport-slot-stage.win .r127-seaport-slot-window{filter:brightness(1.23)}',
  '@media(prefers-reduced-motion:reduce){.r127-seaport-slot-scroll{will-change:auto}}'
-].join('\n');
+].join('
+');
 document.head.appendChild(style);
 let key='',running=[];
 function stop(){running.forEach(a=>{try{a.cancel()}catch(e){}});running=[]}
@@ -603,14 +604,20 @@ GraphicalUI.schedule();
   <dialog class="cloud-login" aria-labelledby="cloud-login-title">
     <section class="cloud-login-frame">
       <h1 id="cloud-login-title" class="cloud-login-brand"><span>Route 127</span></h1>
+      <p class="cloud-login-help">Choose <strong>Register</strong> to create an account, or <strong>Sign in</strong> if you already have one.</p>
       <form id="cloud-auth">
-        <label>Account <input name="login" autocomplete="username" required minlength="3" maxlength="64" autofocus></label>
-        <label>Password <input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128"></label>
+        <label>Username <input name="login" autocomplete="username" required minlength="3" maxlength="64" autofocus>
+          <small class="cloud-login-help">Choose a unique username. This is not your email address.</small>
+        </label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+          <small class="cloud-login-help">Choose a password you will remember. Password recovery is currently unavailable.</small>
+        </label>
         <div class="cloud-login-actions">
           <button type="submit" name="action" value="login">Sign in</button>
           <button type="submit" name="action" value="register">Register</button>
         </div>
       </form>
+      <p class="cloud-login-warning">Keep your login credentials somewhere safe. Lost credentials may result in losing access to your saved progress.</p>
       <div class="cloud-login-feedback"></div>
     </section>
   </dialog>

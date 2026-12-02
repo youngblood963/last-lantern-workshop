@@ -104,3 +104,7 @@
 
 /* The cloud adapter saves automatically. The explicit legacy QA path keeps its controls. */
 .r127-cloud-game [data-command="save current"] { display: none; }
+
+.cloud-login-help, .cloud-login-warning { color: #d7c6a9; font-size: .82rem; line-height: 1.4; }
+.cloud-login-warning { margin: .85rem 0 0; padding-top: .65rem; border-top: 1px solid #624a34; }
+.cloud-login-help strong { color: #f1ddbc; }

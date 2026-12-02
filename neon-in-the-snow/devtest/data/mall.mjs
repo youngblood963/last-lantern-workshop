@@ -107,3 +107,6 @@ mall.westescalator.eras.future.art.exterior=new URL('../assets/mall/escalators/w
 
 mall.eastescalator.eras.past.art.exterior=new URL('../assets/mall/escalators/east-escalator_1986_exterior.webp',import.meta.url).href;
 mall.eastescalator.eras.future.art.exterior=new URL('../assets/mall/escalators/east-escalator_future_exterior.webp',import.meta.url).href;
+
+mall.west1.eras.past.art.exterior=new URL('../assets/mall/concourse/west-concourse_1986_exterior.webp',import.meta.url).href;
+mall.west1.eras.future.art.exterior=new URL('../assets/mall/concourse/west-concourse_future_exterior.webp',import.meta.url).href;

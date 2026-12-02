@@ -193,3 +193,8 @@ mall['116'].eras.past.art.exterior=new URL('../assets/mall/health-beauty/health-
 mall['116'].eras.past.art.interior=new URL('../assets/mall/health-beauty/health-beauty_1986_interior.png',import.meta.url).href;
 mall['116'].eras.future.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_future_exterior.png',import.meta.url).href;
 mall['116'].eras.future.art.interior=new URL('../assets/mall/health-beauty/health-beauty_future_interior.png',import.meta.url).href;
+
+mall['117'].eras.past.art.exterior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_1986_exterior.png',import.meta.url).href;
+mall['117'].eras.past.art.interior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_1986_interior.png',import.meta.url).href;
+mall['117'].eras.future.art.exterior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_future_exterior.png',import.meta.url).href;
+mall['117'].eras.future.art.interior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_future_interior.png',import.meta.url).href;

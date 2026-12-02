@@ -158,6 +158,7 @@ function createSceneArtworkLoader(ui){
  };
 }
 const GraphicalUI={
+ openSurvivorGuide:openRoute127SurvivorGuide,
  sceneArtworkReady(url){return sceneArtwork.request(url);},
  displaysArtwork(url){return this.element?.img.getAttribute('src')===new URL(url,ROUTE127_ASSET_BASE||document.baseURI).href;},
  element:null,home:null,lastPlace:'',preferred:null,modeKey:'route127-display-mode',optionsOpen:false,navOpen:false,rendering:false,

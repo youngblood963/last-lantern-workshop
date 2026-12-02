@@ -120,6 +120,7 @@ const TravelerPanels={
   const panel=this.node('section','traveler-detail');panel.appendChild(this.node('h2','',this.which==='menu'?'WHERE TO?':'DISPLAY MODE'));
   panel.appendChild(this.node('p','traveler-note','Choose a screen, or close with X to return to your journey.'));
   if(this.which==='menu')for(const [command,label]of GraphicalUI.nav(GraphicalUI.model()))panel.appendChild(this.button(label,async()=>{this.close();await handleCommand(command);GraphicalUI.sync();}));
+  if(this.which==='options'&&typeof GraphicalUI.openSurvivorGuide==='function')panel.appendChild(this.button("Survivor's Guide",()=>GraphicalUI.openSurvivorGuide()));
   panel.appendChild(this.button('Full Graphics',()=>{this.close();GraphicalUI.setMode('graphics');}));
   panel.appendChild(this.button('Classic BBS',()=>{this.close();GraphicalUI.setMode('classic');}));
   const expedition=globalThis.Route127SharedExpedition;

@@ -278,3 +278,8 @@ mall['133'].eras.past.art.exterior=new URL('../assets/mall/model-makers/model-ma
 mall['133'].eras.past.art.interior=new URL('../assets/mall/model-makers/model-makers_1986_interior.png',import.meta.url).href;
 mall['133'].eras.future.art.exterior=new URL('../assets/mall/model-makers/model-makers_future_exterior.png',import.meta.url).href;
 mall['133'].eras.future.art.interior=new URL('../assets/mall/model-makers/model-makers_future_interior.png',import.meta.url).href;
+
+mall['134'].eras.past.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_exterior.png',import.meta.url).href;
+mall['134'].eras.past.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_interior.png',import.meta.url).href;
+mall['134'].eras.future.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_future_exterior.png',import.meta.url).href;
+mall['134'].eras.future.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_future_interior.png',import.meta.url).href;

@@ -26,19 +26,38 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const own=await profile(ch.id);
  if(!own)fail(403,'Character is outside the verified DEVTEST PvP cohort');
  const receipt=id=>sql('SELECT * FROM r127_pvp_events WHERE attacker=? AND request_id=?',ch.id,id).first();
+ const params=new URL(req.url).searchParams;
+ const pageSize=25;
+ if(path==='/api/pvp/opponents'&&req.method==='GET'){
+  const after=params.get('after')||'';
+  if(after&&(!after.startsWith('char-')||!UUID.test(after.slice(5))))fail(400,'Invalid opponent cursor');
+  const {results}=await sql(`SELECT c.id,c.name,p.level FROM r127_pvp_profiles p
+   JOIN r127_characters c ON c.id=p.character_id JOIN r127_authority a USING(character_id)
+   WHERE a.authority_ready=1 AND p.character_id<>? AND p.character_id>?
+   ORDER BY p.character_id LIMIT ?`,ch.id,after,pageSize+1).all();
+  const opponents=results.slice(0,pageSize);
+  return response({characterId:ch.id,opponents,next:results.length>pageSize?opponents.at(-1).id:null});
+ }
  if(path==='/api/pvp/history'&&req.method==='GET'){
+  const cursor=params.get('before');
+  const before=cursor===null?Number.MAX_SAFE_INTEGER:Number(cursor);
+  if(!Number.isSafeInteger(before)||before<1)fail(400,'Invalid combat history cursor');
+  const now=Date.now();
   const {results}=await sql(`SELECT e.*,a.name AS attacker_name,d.name AS defender_name,
    CASE WHEN e.retaliates IS NULL THEN e.created_at+? END AS retaliation_expires_at,
    CASE WHEN e.retaliates IS NULL THEN COALESCE(r.created_at,e.created_at+?)+?
         ELSE e.created_at+? END AS cooldown_expires_at,
+   CASE WHEN e.retaliates IS NULL AND r.request_id IS NULL AND e.created_at+?>?
+        THEN 1 ELSE 0 END AS retaliation_pending,
    CASE WHEN e.retaliates IS NULL AND e.defender=? AND r.request_id IS NULL AND e.created_at+?>?
         THEN 1 ELSE 0 END AS can_retaliate
    FROM r127_pvp_events e
    JOIN r127_characters a ON a.id=e.attacker JOIN r127_characters d ON d.id=e.defender
    LEFT JOIN r127_pvp_events r ON r.defender=e.attacker AND r.retaliates=e.request_id
-   WHERE e.attacker=? OR e.defender=? ORDER BY e.created_at DESC,e.attacker,e.request_id LIMIT 100`,
-   RETALIATION_MS,RETALIATION_MS,WINDOW_MS,WINDOW_MS,ch.id,RETALIATION_MS,Date.now(),ch.id,ch.id).all();
-  return response({characterId:ch.id,wallet:own.wallet,events:results});
+   WHERE (e.attacker=? OR e.defender=?) AND e.event_id<? ORDER BY e.event_id DESC LIMIT ?`,
+   RETALIATION_MS,RETALIATION_MS,WINDOW_MS,WINDOW_MS,RETALIATION_MS,now,ch.id,RETALIATION_MS,now,ch.id,ch.id,before,pageSize+1).all();
+  const events=results.slice(0,pageSize);
+  return response({characterId:ch.id,wallet:own.wallet,events,next:results.length>pageSize?events.at(-1).event_id:null});
  }
  if(path!=='/api/pvp/attack'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req);

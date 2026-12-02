@@ -1,6 +1,6 @@
 (() => {
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
- // DEVTEST characters are browser-local. This board preview never contacts the public service.
+ // The default DEVTEST board remains browser-local. PvP is available only on an isolated origin.
  const canDiscuss=()=>player.turns>0;
  const sampleDate=Date.UTC(2026,10,22);
  const samples=[
@@ -92,6 +92,98 @@
   else if(origin==='news')town();
   else home();
  }
+ const isolatedPvp=location.protocol==='https:'&&
+  !['lastlanternworkshop.com','www.lastlanternworkshop.com'].includes(location.hostname);
+ async function pvpRequest(path,payload){
+  const reply=await fetch('/route127/devtest/api/pvp/'+path,{
+   cache:'no-store',credentials:'same-origin',
+   ...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+  });
+  const data=await reply.json().catch(()=>null);
+  if(!reply.ok||!data){
+   const error=new Error(data?.error||'Combat records are unavailable.');
+   error.status=reply.status;
+   throw error;
+  }
+  return data;
+ }
+ const pendingPvp=new Map();
+ const pvpDate=value=>new Date(value).toLocaleString();
+ async function pvpBoard(path='history'){
+  view=null;
+  const {panel,version}=page('Survivor Combat',home),line=status();
+  line.textContent='Reading combat records…';
+  panel.append(line);
+  const listing=path.startsWith('opponents');
+  try{
+   const data=await pvpRequest(path);
+   if(version!==renderVersion)return;
+   line.textContent='';
+   panel.append(control(listing?'Combat Records':'Find an Opponent',()=>pvpBoard(listing?'history':'opponents')));
+   if(listing){
+    if(!data.opponents.length)panel.append(make('p','No opponents on this page.'));
+    for(const opponent of data.opponents){
+     const row=make('p',opponent.name+' · Level '+opponent.level+' ');
+     row.append(control('Attack '+opponent.name,()=>confirmPvp(data.characterId,opponent.id,opponent.name)));
+     panel.append(row);
+    }
+    if(data.next)panel.append(control('More Opponents',()=>pvpBoard('opponents?after='+encodeURIComponent(data.next))));
+    return;
+   }
+   if(!data.events.length)panel.append(make('p','No combat records yet.'));
+   for(const event of data.events){
+    const ownAttack=event.attacker===data.characterId,won=event.winner===data.characterId;
+    const opponent=ownAttack?event.defender_name:event.attacker_name;
+    const row=make('section');
+    row.append(make('h3',(ownAttack?'You challenged ':'You were challenged by ')+opponent),
+     make('p',pvpDate(event.created_at)+' · '+(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')));
+    if(event.assault)row.append(make('p','Assault assessment for '+event.attacker_name+' · '+event.assault+' Bolts'));
+    if(event.retaliation_pending){
+     row.append(make('p','Retaliation window ends '+pvpDate(event.retaliation_expires_at)));
+     if(event.can_retaliate)
+      row.append(control('Retaliate against '+opponent,()=>confirmPvp(data.characterId,event.attacker,opponent,event.request_id)));
+     row.append(make('p','If unused, pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
+    }else if(event.cooldown_expires_at>Date.now()){
+     row.append(make('p','Pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
+    }
+    panel.append(row);
+   }
+   if(data.next)panel.append(control('Older Combat Records',()=>pvpBoard('history?before='+data.next)));
+  }catch(error){
+   if(version===renderVersion)line.textContent=error.message;
+  }
+ }
+ function confirmPvp(characterId,target,name,retaliates=null){
+  const {panel,version}=page(retaliates?'Confirm Retaliation':'Confirm Attack',()=>pvpBoard(retaliates?'history':'opponents'));
+  panel.append(make('p',(retaliates?'Retaliate against ':'Attack ')+name+'? The outcome can transfer Bolts from either player.'));
+  if(!retaliates)panel.append(make('p','An unauthorized attack adds an assault assessment even if you lose.'));
+  const line=status(),key='route127.pvp.pending.'+characterId+'.'+target+'.'+(retaliates||'attack');
+  const send=control('Confirm',async()=>{
+   send.disabled=true;
+   line.textContent='Resolving combat…';
+   let requestId=pendingPvp.get(key);
+   try{requestId=localStorage.getItem(key)||requestId;}catch{}
+   requestId ||= crypto.randomUUID();
+   pendingPvp.set(key,requestId);
+   try{localStorage.setItem(key,requestId);}catch{}
+   function clear(){
+    pendingPvp.delete(key);
+    try{localStorage.removeItem(key);}catch{}
+   }
+   try{
+    await pvpRequest('attack',{requestId,target,retaliates});
+    clear();
+    if(version===renderVersion)void pvpBoard();
+   }catch(error){
+    if([400,403,404,409].includes(error.status))clear();
+    if(version===renderVersion){
+     send.disabled=false;
+     line.textContent=error.message;
+    }
+   }
+  });
+  panel.append(send,line);
+ }
  function home(){
   view=home;
   const {panel,version}=page('Community Bulletin Board');
@@ -126,6 +218,11 @@
    }).catch(()=>{});
   }
   notice('feedback','Workshop Feedback',feedback);
+  if(isolatedPvp)void pvpRequest('history').then(data=>{
+   if(version!==renderVersion)return;
+   const button=notice('combat','Survivor Combat',()=>pvpBoard());
+   if(data.events.some(event=>event.can_retaliate))button.setAttribute('aria-label','Survivor Combat · Retaliation available');
+  }).catch(()=>{});
   notice('wanted',"Wasteland's Most Wanted",()=>{
    returningFromBounties=true;dialog.close();
    if(globalThis.DailyBounties?.openBoard){

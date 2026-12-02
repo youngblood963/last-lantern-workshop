@@ -58,17 +58,27 @@ test('atomic initial attack, retries, offline history, one retaliation and coold
  assert.equal((await b.history()).body.events[0].can_retaliate,1);
  assert.deepEqual(wallets(),before);
  assert.equal((await b.attack(request(a.id))).status,409);
- const stale={revision:0,requestId:crypto.randomUUID(),snapshot:b.snapshot};
+ const forgedPlayer={...b.snapshot.player,bolts:900000,level:999,attack:900000,defense:900000,
+  flags:{v52Crime:{bounty:0,active:[]}},pack:[{name:'Forged equipment',qty:99}]};
+ const stale={revision:0,requestId:crypto.randomUUID(),snapshot:{...b.snapshot,player:forgedPlayer}};
  assert.equal((await call('/api/save',stale,b.cookie)).status,200);
  assert.equal((await call('/api/save',{...stale,requestId:crypto.randomUUID()},b.cookie)).status,409);
  assert.equal((await b.history()).body.wallet,801);
  assert.equal((await b.history()).body.events[0].assault,300);
+ const opponentPage=await call('/route127/devtest/api/pvp/opponents',null,a.cookie);
+ assert.deepEqual(opponentPage.body,{characterId:a.id,opponents:[{id:b.id,name:'Scout',level:25}],next:null});
  advance(1000);
  const retaliation=await b.attack(request(a.id,{retaliates:original.requestId}));
  assert.equal(retaliation.status,201);
  assert.equal(retaliation.body.event.winner,a.id);
  assert.equal(retaliation.body.event.bolts,160);
  assert.equal(retaliation.body.event.assault,0);
+ const history=await b.history();
+ assert.equal(history.body.events[0].can_retaliate,0);
+ const older=await call('/route127/devtest/api/pvp/history?before='+history.body.events[0].event_id,null,b.cookie);
+ assert.equal(older.body.events.length,1);
+ assert.equal(older.body.events[0].request_id,original.requestId);
+ assert.equal(older.body.events[0].can_retaliate,0);
  assert.equal((await b.attack(request(a.id,{retaliates:original.requestId}))).status,409);
  assert.equal((await a.attack(request(b.id,{retaliates:retaliation.body.event.request_id}))).status,409);
  advance(windowMs-1);

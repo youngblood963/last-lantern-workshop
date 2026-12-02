@@ -84,3 +84,6 @@ mall.atrium.eras.future.art.exterior=opening[4].art;
 
 mall.fountain.eras.past.art.exterior=new URL('../assets/mall/fountain/fountain_1986_exterior.webp',import.meta.url).href;
 mall.fountain.eras.future.art.exterior=new URL('../assets/mall/fountain/fountain_future_exterior.webp',import.meta.url).href;
+
+mall.food.eras.past.art.exterior=new URL('../assets/mall/food-court/food-court_1986_exterior.webp',import.meta.url).href;
+mall.food.eras.future.art.exterior=new URL('../assets/mall/food-court/food-court_future_exterior.webp',import.meta.url).href;

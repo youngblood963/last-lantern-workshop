@@ -228,3 +228,8 @@ mall['123'].eras.past.art.exterior=new URL('../assets/mall/portrait-studio/portr
 mall['123'].eras.past.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_1986_interior.png',import.meta.url).href;
 mall['123'].eras.future.art.exterior=new URL('../assets/mall/portrait-studio/portrait-studio_future_exterior.png',import.meta.url).href;
 mall['123'].eras.future.art.interior=new URL('../assets/mall/portrait-studio/portrait-studio_future_interior.png',import.meta.url).href;
+
+mall['124'].eras.past.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_1986_exterior.png',import.meta.url).href;
+mall['124'].eras.past.art.interior=new URL('../assets/mall/stereo-central/stereo-central_1986_interior.png',import.meta.url).href;
+mall['124'].eras.future.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_future_exterior.png',import.meta.url).href;
+mall['124'].eras.future.art.interior=new URL('../assets/mall/stereo-central/stereo-central_future_interior.png',import.meta.url).href;

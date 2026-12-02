@@ -18,7 +18,7 @@
  if(!dev&&!release)return;
 
  const adapter=document.createElement('script');
- const version=release?'wo65':dev&&document.getElementById?.('route127-cloud-login')?'wo64-quota-20261118':'wo61-direct';
+ const version=release?'wo66-account-guidance-20261202':dev&&document.getElementById?.('route127-cloud-login')?'wo66-dev-account-guidance-20261202':'wo66-direct-account-guidance-20261202';
  adapter.src=new URL('../online-game/cloud-dev.js?v='+version,script.src).href;
  if(dev)adapter.dataset.route127Client='devtest';
  if(hostedDev)adapter.dataset.apiPrefix='/route127/devtest/api/';

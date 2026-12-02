@@ -1,0 +1,18 @@
+# Neon in the Snow — First-Floor Artwork Tracker
+
+**Scope:** first floor only. Roster source: `data/mall.mjs` (room names, floor assignments, store flags, and links).
+**Production target:** 65 first-floor locations; 226 environmental images total (48 stores × 4 views, plus 17 non-retail spaces × 2 eras).
+
+## Completed
+
+| Location | Past art | Future art | New | Reused |
+|---|---|---|---:|---:|
+| Main Entrance | `entrance_1986_exterior.webp` | `entrance_future_exterior.webp` | 2 | 0 |
+| Central Atrium | `atrium_1986_exterior.webp` | `../intro/intro_05_abandoned_atrium.webp` | 1 | 1 |
+
+## Remaining
+
+- 63 locations remain to be completed.
+- 223 images remain (including eligible reuse).
+- Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
+- No second-floor art is in scope.

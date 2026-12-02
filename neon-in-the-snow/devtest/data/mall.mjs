@@ -258,3 +258,8 @@ mall['129'].eras.past.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-
 mall['129'].eras.past.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_interior.png',import.meta.url).href;
 mall['129'].eras.future.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_exterior.png',import.meta.url).href;
 mall['129'].eras.future.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_interior.png',import.meta.url).href;
+
+mall['130'].eras.past.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_1986_exterior.png',import.meta.url).href;
+mall['130'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior.png',import.meta.url).href;
+mall['130'].eras.future.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_future_exterior.png',import.meta.url).href;
+mall['130'].eras.future.art.interior=new URL('../assets/mall/paperback-place/paperback-place_future_interior.png',import.meta.url).href;

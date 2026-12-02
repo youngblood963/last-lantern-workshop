@@ -243,3 +243,8 @@ mall['126'].eras.past.art.exterior=new URL('../assets/mall/collectors-cabinet/co
 mall['126'].eras.past.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_interior.png',import.meta.url).href;
 mall['126'].eras.future.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_exterior.png',import.meta.url).href;
 mall['126'].eras.future.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_future_interior.png',import.meta.url).href;
+
+mall['127'].eras.past.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_exterior.png',import.meta.url).href;
+mall['127'].eras.past.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_1986_interior.png',import.meta.url).href;
+mall['127'].eras.future.art.exterior=new URL('../assets/mall/sporting-goods/sporting-goods_future_exterior.png',import.meta.url).href;
+mall['127'].eras.future.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_future_interior.png',import.meta.url).href;

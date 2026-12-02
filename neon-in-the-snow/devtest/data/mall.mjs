@@ -118,3 +118,8 @@ mall['101'].eras.past.art.exterior=new URL('../assets/mall/marigold-fashions/mar
 mall['101'].eras.past.art.interior=new URL('../assets/mall/marigold-fashions/marigold_1986_interior.webp',import.meta.url).href;
 mall['101'].eras.future.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_future_exterior.webp',import.meta.url).href;
 mall['101'].eras.future.art.interior=new URL('../assets/mall/marigold-fashions/marigold_future_interior.webp',import.meta.url).href;
+
+mall['102'].eras.past.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_exterior.webp',import.meta.url).href;
+mall['102'].eras.past.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_interior.webp',import.meta.url).href;
+mall['102'].eras.future.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_future_exterior.webp',import.meta.url).href;
+mall['102'].eras.future.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_future_interior.webp',import.meta.url).href;

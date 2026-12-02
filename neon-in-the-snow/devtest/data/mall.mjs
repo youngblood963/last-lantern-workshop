@@ -268,3 +268,8 @@ mall['131'].eras.past.art.exterior=new URL('../assets/mall/pixel-planet/pixel-pl
 mall['131'].eras.past.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_1986_interior.png',import.meta.url).href;
 mall['131'].eras.future.art.exterior=new URL('../assets/mall/pixel-planet/pixel-planet_future_exterior.png',import.meta.url).href;
 mall['131'].eras.future.art.interior=new URL('../assets/mall/pixel-planet/pixel-planet_future_interior.png',import.meta.url).href;
+
+mall['132'].eras.past.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_exterior.png',import.meta.url).href;
+mall['132'].eras.past.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_1986_interior.png',import.meta.url).href;
+mall['132'].eras.future.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_exterior.png',import.meta.url).href;
+mall['132'].eras.future.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_interior.png',import.meta.url).href;

@@ -283,3 +283,8 @@ mall['134'].eras.past.art.exterior=new URL('../assets/mall/arts-crafts/arts-craf
 mall['134'].eras.past.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_interior.png',import.meta.url).href;
 mall['134'].eras.future.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_future_exterior.png',import.meta.url).href;
 mall['134'].eras.future.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_future_interior.png',import.meta.url).href;
+
+mall['135'].eras.past.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_exterior.png',import.meta.url).href;
+mall['135'].eras.past.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_1986_interior.png',import.meta.url).href;
+mall['135'].eras.future.art.exterior=new URL('../assets/mall/little-sprouts/little-sprouts_future_exterior.png',import.meta.url).href;
+mall['135'].eras.future.art.interior=new URL('../assets/mall/little-sprouts/little-sprouts_future_interior.png',import.meta.url).href;

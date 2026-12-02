@@ -81,3 +81,6 @@ mall.entrance.eras.future.art.exterior=new URL('../assets/mall/entrance/entrance
 
 mall.atrium.eras.past.art.exterior=new URL('../assets/mall/atrium/atrium_1986_exterior.webp',import.meta.url).href;
 mall.atrium.eras.future.art.exterior=opening[4].art;
+
+mall.fountain.eras.past.art.exterior=new URL('../assets/mall/fountain/fountain_1986_exterior.webp',import.meta.url).href;
+mall.fountain.eras.future.art.exterior=new URL('../assets/mall/fountain/fountain_future_exterior.webp',import.meta.url).href;

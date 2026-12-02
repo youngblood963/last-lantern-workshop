@@ -9,10 +9,11 @@
 |---|---|---|---:|---:|
 | Main Entrance | `entrance_1986_exterior.webp` | `entrance_future_exterior.webp` | 2 | 0 |
 | Central Atrium | `atrium_1986_exterior.webp` | `../intro/intro_05_abandoned_atrium.webp` | 1 | 1 |
+| Grand Fountain | `fountain_1986_exterior.webp` | `fountain_future_exterior.webp` | 2 | 0 |
 
 ## Remaining
 
-- 63 locations remain to be completed.
-- 223 images remain (including eligible reuse).
+- 62 locations remain to be completed.
+- 220 required image slots remain; further eligible reuse may lower the number of new generations.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.
 - No second-floor art is in scope.

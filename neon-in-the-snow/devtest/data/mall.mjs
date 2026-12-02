@@ -95,3 +95,6 @@ mall.storage.eras.past.art.exterior=new URL('../assets/mall/storage/storage_1986
 
 mall.maintenance.eras.past.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_1986_exterior.webp',import.meta.url).href;
 mall.maintenance.eras.future.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_future_exterior.webp',import.meta.url).href;
+
+mall.docks.eras.past.art.exterior=new URL('../assets/mall/loading-docks/loading-docks_1986_exterior.webp',import.meta.url).href;
+mall.docks.eras.future.art.exterior=new URL('../assets/mall/loading-docks/loading-docks_future_exterior.webp',import.meta.url).href;

@@ -15,11 +15,12 @@
 | Hidden Storage Room | `storage_1986_exterior.webp` | `../intro/intro_10_portal_revealed.webp` | 1 | 1 |
 | Maintenance Center | `maintenance-center_1986_exterior.webp` | `maintenance-center_future_exterior.webp` | 2 | 0 |
 | Loading Docks | `loading-docks_1986_exterior.webp` | `loading-docks_future_exterior.webp` | 2 | 0 |
+| Public Restrooms (floor 1) | `restrooms_1986_exterior.webp` | `restrooms_future_exterior.webp` | 2 | 0 |
 
 ## Remaining
 
-- 57 locations remain to be completed.
-- 210 required image slots remain; further eligible reuse may lower the number of new generations.
+- 56 locations remain to be completed.
+- 208 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

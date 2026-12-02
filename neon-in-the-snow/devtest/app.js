@@ -66,7 +66,7 @@ function render(){
   add(label,()=>move(state,id));
  }
  if(room.id==='storage'&&state.portal)add('Enter Portal',()=>cross(state));
- if(state.previous&&room.links.includes(state.previous))add('Back',()=>back(state));
+ if(room.links.includes(state.history.at(-1)))add('Back',()=>back(state));
 }
 function directory(body){
  text(body,'Select a neighboring location to move. Other listings show where each location is on the mall directory.');
@@ -94,7 +94,7 @@ function devtools(body){
  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';});
  tool('Unlock Portal',()=>{state.portal=true;});
  tool('Complete Opening',()=>{state.intro=opening.length;state.portal=true;});
- tool('Restart Opening',()=>{Object.assign(state,{intro:0,location:'entrance',era:'future',portal:false,inside:false,previous:null});});
+ tool('Restart Opening',()=>{Object.assign(state,{intro:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
  tool('Add $100 Test Cash',()=>{state.cash+=100;});
  const day=document.createElement('input');day.type='number';day.min='1';day.max='30';day.value=state.day;day.setAttribute('aria-label','Campaign day');body.append(day);
  tool('Set Day',()=>{state.day=Math.min(30,Math.max(1,Math.trunc(Number(day.value)||1)));});

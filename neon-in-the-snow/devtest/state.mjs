@@ -1,6 +1,6 @@
 import { mall, opening } from './data/mall.mjs';
 export const key='llw.neon-in-the-snow.devtest.v1';
-export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,intro:0,inside:false,previous:null,discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
+export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{}});
 export function load(storage){
  try{
   const parsed=JSON.parse(storage.getItem(key));
@@ -8,16 +8,24 @@ export function load(storage){
  }catch{}
  return fresh();
 }
-export function move(state,id,{jump=false}={}){
+export function move(state,id,{jump=false,remember=true}={}){
  const from=mall[state.location],to=mall[id];
  if(!to||to.eras[state.era].restricted||(!jump&&(!from.links.includes(id)||(from.store&&!state.inside)||(id==='storage'&&!state.portal))))return false;
- Object.assign(state,{previous:state.location,location:id,inside:false});
+ if(jump)state.history=[];
+ else if(remember)state.history.push(state.location);
+ Object.assign(state,{location:id,inside:false});
  if(!state.discovered.includes(id))state.discovered.push(id);
  return true;
 }
 export function back(state){
  const room=mall[state.location];
- return move(state,room.parent||state.previous&&room.links.includes(state.previous)&&state.previous||room.links[0],{jump:room.store});
+ const previous=state.history.pop();
+ if(room.store){
+  state.inside=true;
+  if(previous!==room.parent)state.history=[];
+  return move(state,room.parent,{remember:false});
+ }
+ return previous?move(state,previous,{remember:false}):false;
 }
 export function cross(state){
  if(!state.portal||state.location!=='storage')return false;
@@ -26,12 +34,15 @@ export function cross(state){
 }
 export function advance(state){
  if(state.intro>=opening.length)return;
- if(state.intro===8){state.portal=true;cross(state);}
+ if(state.intro===8)cross(state);
  state.intro++;
  const id=opening[state.intro]?.[3];
  if(id)move(state,id,{jump:true});
- if(state.intro===9&&!state.objectives.includes('Discover the portal'))state.objectives.push('Discover the portal');
- if(state.intro===opening.length)state.objectives.push('Find a way to restore Sunnyside Acres');
+ if(state.intro===8){
+  state.portal=true;
+  if(!state.objectives.includes('Discover the portal'))state.objectives.push('Discover the portal');
+ }
+ if(state.intro===opening.length&&!state.objectives.includes('Find a way to restore Sunnyside Acres'))state.objectives.push('Find a way to restore Sunnyside Acres');
 }
 export function artwork(room,era,inside,restoration){
  const art=room.eras[era].art;

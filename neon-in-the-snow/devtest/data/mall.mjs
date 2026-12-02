@@ -213,3 +213,8 @@ mall['120'].eras.past.art.exterior=new URL('../assets/mall/household-essentials/
 mall['120'].eras.past.art.interior=new URL('../assets/mall/household-essentials/household-essentials_1986_interior.png',import.meta.url).href;
 mall['120'].eras.future.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_future_exterior.png',import.meta.url).href;
 mall['120'].eras.future.art.interior=new URL('../assets/mall/household-essentials/household-essentials_future_interior.png',import.meta.url).href;
+
+mall['121'].eras.past.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_1986_exterior.png',import.meta.url).href;
+mall['121'].eras.past.art.interior=new URL('../assets/mall/melody-junction/melody-junction_1986_interior.png',import.meta.url).href;
+mall['121'].eras.future.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_future_exterior.png',import.meta.url).href;
+mall['121'].eras.future.art.interior=new URL('../assets/mall/melody-junction/melody-junction_future_interior.png',import.meta.url).href;

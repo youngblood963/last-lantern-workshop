@@ -333,3 +333,12 @@ mall.citrus.eras.past.art.exterior=new URL('../assets/mall/citrus-sunshine/citru
 mall.citrus.eras.past.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_interior.png',import.meta.url).href;
 mall.citrus.eras.future.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_exterior.png',import.meta.url).href;
 mall.citrus.eras.future.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_interior.png',import.meta.url).href;
+
+mall.pizza.eras.past.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_exterior.png',import.meta.url).href;
+mall.pizza.eras.past.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_interior.png',import.meta.url).href;
+mall.pizza.eras.future.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_future_exterior.png',import.meta.url).href;
+mall.pizza.eras.future.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_future_interior.png',import.meta.url).href;
+mall.taco.eras.past.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_1986_exterior.png',import.meta.url).href;
+mall.taco.eras.past.art.interior=new URL('../assets/mall/taco-counter/taco-counter_1986_interior.png',import.meta.url).href;
+mall.taco.eras.future.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_future_exterior.png',import.meta.url).href;
+mall.taco.eras.future.art.interior=new URL('../assets/mall/taco-counter/taco-counter_future_interior.png',import.meta.url).href;

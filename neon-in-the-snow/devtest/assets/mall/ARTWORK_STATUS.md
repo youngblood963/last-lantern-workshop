@@ -65,10 +65,13 @@
 | Burger Junction | `burger-junction_1986_exterior.png`, `burger-junction_1986_interior.png` | `burger-junction_future_exterior.png`, `burger-junction_future_interior.png` | 4 | 0 |
 | Citrus Sunshine | `citrus-sunshine_1986_exterior.png`, `citrus-sunshine_1986_interior.png` | `citrus-sunshine_future_exterior.png`, `citrus-sunshine_future_interior.png` | 4 | 0 |
 
+| The Taco Counter | `taco-counter_1986_exterior.png`, `taco-counter_1986_interior.png` | `taco-counter_future_exterior.png`, `taco-counter_future_interior.png` | 4 | 0 |
+| Tony’s Pizza Palace | `pizza-palace_1986_exterior.png`, `pizza-palace_1986_interior.png` | `pizza-palace_future_exterior.png`, `pizza-palace_future_interior.png` | 4 | 0 |
+
 ## Remaining
 
-- 8 locations remain to be completed.
-- 24 required image slots remain; further eligible reuse may lower the number of new generations.
+- 6 locations remain to be completed.
+- 16 required image slots remain; further eligible reuse may lower the number of new generations.
 - Hidden Storage Room reuses the existing future portal image; the existing 1986 image is mostly blank and is replaced only for the mall location (the intro scene remains unchanged).
 - The existing `intro_06_food_court.png` was rejected as mostly blank and is not mapped.
 - Tony’s Pizza Palace already has candidate storefront art in `../intro/intro_12_pizzeria_1986.webp` and `../intro/intro_08_abandoned_pizzeria.png`; confirm/map them when that location is produced.

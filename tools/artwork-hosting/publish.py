@@ -5,13 +5,14 @@ import re
 from urllib.parse import quote, unquote, urlsplit
 
 SOURCE_ATTRIBUTE = re.compile(
-    r'(?P<prefix>\b(?:src|poster|href)\s*=\s*)(?P<quote>["\'])(?P<url>[^"\']+)(?P=quote)',
+    r'(?P<prefix>\b(?:src|poster|href|content)\s*=\s*)(?P<quote>["\'])(?P<url>[^"\']+)(?P=quote)',
     re.IGNORECASE,
 )
 CSS_URL = re.compile(
     r'(?P<prefix>\burl\(\s*)(?P<quote>["\']?)(?P<url>[^"\'\s)]+)(?P=quote)(?=\s*\))',
     re.IGNORECASE,
 )
+BASE = re.compile(r"""<base\b[^>]*?\bhref\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 HEAD = re.compile(r'<head\b[^>]*>', re.IGNORECASE)
 
 BROWSER_RESOLVER = """
@@ -28,11 +29,13 @@ globalThis.LastLanternArtwork = Object.freeze({
 """
 
 
-def replace_reference(match, path, urls):
+def replace_reference(match, directory, urls):
     original = urlsplit(match['url'])
-    if original.scheme or original.netloc or not original.path:
+    site_url = (original.scheme in ('https', 'http', '') and
+                original.netloc == 'lastlanternworkshop.com')
+    if (original.scheme or original.netloc) and not site_url or not original.path:
         return match[0]
-    target = posixpath.normpath(posixpath.join('/' + path.parent.as_posix(), unquote(original.path)))
+    target = posixpath.normpath(posixpath.join(directory, unquote(original.path)))
     hosted = urls.get(target.lstrip('/'))
     if not hosted:
         return match[0]
@@ -53,9 +56,17 @@ def publish_artwork_references(output, rows):
             continue
         path = file.relative_to(output)
         original = file.read_text(encoding='utf-8')
-        rewritten = CSS_URL.sub(lambda match: replace_reference(match, path, urls), original)
+        directory = '/' + path.parent.as_posix()
+        if path.suffix.lower() == '.html' and (base := BASE.search(original)):
+            base_url = urlsplit(base[1])
+            if base_url.scheme or base_url.netloc:
+                continue
+            directory = posixpath.normpath(posixpath.join(directory, unquote(base_url.path)))
+            if not base_url.path.endswith('/'):
+                directory = posixpath.dirname(directory)
+        rewritten = CSS_URL.sub(lambda match: replace_reference(match, directory, urls), original)
         if path.suffix.lower() == '.html':
-            rewritten = SOURCE_ATTRIBUTE.sub(lambda match: replace_reference(match, path, urls), rewritten)
+            rewritten = SOURCE_ATTRIBUTE.sub(lambda match: replace_reference(match, directory, urls), rewritten)
             if path.as_posix() in ('route127/devtest/index.html', 'route127/playtest/index.html',
                                    'neon-in-the-snow/devtest/index.html'):
                 rewritten = HEAD.sub(r'\g<0><script src="/artwork-hosting.js"></script>', rewritten, count=1)

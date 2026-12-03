@@ -1,0 +1,52 @@
+name: Stage verified artwork Pages candidate
+on:
+  workflow_dispatch:
+    inputs:
+      upload_run:
+        description: Successful Upload verified artwork run ID
+        required: true
+      omissions:
+        description: Tracked text file listing reviewed original paths to omit
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check receipt provenance and reviewed paths
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOAD_RUN: ${{ inputs.upload_run }}
+          OMISSIONS: ${{ inputs.omissions }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$UPLOAD_RUN" =~ ^[0-9]+$ ]]
+          [[ "$OMISSIONS" =~ ^docs/artwork-hosting/[a-zA-Z0-9_-]+\.txt$ ]]
+          git ls-files --error-unmatch -- "$OMISSIONS" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$UPLOAD_RUN" \
+            --jq '[.path, .conclusion] | @tsv' | grep -Fx $'.github/workflows/artwork-upload.yml\tsuccess'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-artwork-receipt
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.upload_run }}
+          path: ${{ runner.temp }}/artwork-receipt
+      - name: Stage and measure the Pages candidate
+        env:
+          OMISSIONS: ${{ inputs.omissions }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/artwork-hosting/release.py stage \
+            "$RUNNER_TEMP/artwork-receipt/verified-receipt.csv" "$OMISSIONS" \
+            "$RUNNER_TEMP/pages-candidate" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-candidate

@@ -51,9 +51,10 @@ globalThis.Route127SceneArt=(()=>{
  const unavailable=new Set();
  function preferred(source){
   const original=new URL(source,root).href;
+  const hosted=globalThis.LastLanternArtwork?.resolve(original,root)??original;
   if(!original.startsWith(root.href)||unavailable.has(original))return original;
   const file=variants[original.slice(root.href.length)];
-  return file?new URL('runtime/scene-art/'+file,root).href:original;
+  return file?new URL('runtime/scene-art/'+file,root).href:hosted;
  }
  return Object.freeze({preferred,unavailable(source){unavailable.add(new URL(source,root).href);}});
 })();

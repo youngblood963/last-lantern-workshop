@@ -1,5 +1,8 @@
 const images=new Map();
 let current, planned;
+export function artworkSource(source){
+ return globalThis.LastLanternArtwork?.resolve(source,document.baseURI)??source;
+}
 export function prepare(source,priority='high'){
  if(!source)return Promise.resolve(null);
  if(images.has(source)){
@@ -20,7 +23,7 @@ export function prepare(source,priority='high'){
   image.onerror=()=>settle(null);
  });
  images.set(source,entry);
- image.src=source;
+ image.src=artworkSource(source);
  return entry.ready;
 }
 export function useArtwork(source,next){

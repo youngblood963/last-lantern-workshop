@@ -1,0 +1,140 @@
+name: Route 127 test redirect setup
+on:
+  push:
+    branches: [infra/route127-redirect-preflight]
+    paths: [.github/workflows/route127-test-redirect-setup.yml]
+permissions: {}
+concurrency: route127-test-redirect-setup
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Audit and configure isolated test redirects
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_REDIRECT_API_TOKEN }}
+        run: |
+          python3 - <<'PYTHON'
+          import csv, hashlib, io, json, os, time, urllib.error, urllib.request, zipfile
+
+          TEST = 'artwork-redirect-test.lastlanternworkshop.com'
+          PROD = 'lastlanternworkshop.com'
+          NAMES = ['llw_route127_art_test', 'llw_route127_art_prod']
+          REFS = ['llw_route127_artwork_test', 'llw_route127_artwork_production']
+          token = os.environ['CF_TOKEN']
+          assert token, 'Actions secret is unavailable'
+
+          def api(path, method='GET', data=None, missing=False):
+              req = urllib.request.Request(
+                  'https://api.cloudflare.com/client/v4/' + path, method=method,
+                  headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
+                  data=None if data is None else json.dumps(data).encode(),
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=25) as response:
+                      payload = json.load(response)
+              except urllib.error.HTTPError as error:
+                  payload = json.load(error)
+                  codes = [x.get('code') for x in payload.get('errors', [])]
+                  if missing and error.code == 404 and codes == [10003]:
+                      return None
+                  raise SystemExit(f'{method} {path}: HTTP {error.code}, Cloudflare codes {codes}')
+              assert payload['success'], f'{method} {path} failed'
+              return payload['result']
+
+          url = 'https://raw.githubusercontent.com/youngblood963/last-lantern-workshop/fb42fda9b40cb51f8d4fe72235bd12b76e4ea994/docs/artwork-hosting/route127-infrastructure-handoff.zip'
+          with urllib.request.urlopen(url, timeout=25) as response:
+              archive = zipfile.ZipFile(io.BytesIO(response.read(1_000_000)))
+
+          entries = []
+          for name, host, digest in [
+              ('test', TEST, '02f9084562ee2d00eee1e79c5f009e097cd4ea5804c579508bbe1f372e09d675'),
+              ('production', PROD, '98389df68fd6c1d3efd6ff714b0fcba9f2fcd1f0254013e09eb9bb5828d3ddf0'),
+          ]:
+              blob = archive.read(name + '-redirects.csv')
+              assert hashlib.sha256(blob).hexdigest() == digest
+              rows = []
+              for source, target, status, *flags in csv.reader(io.StringIO(blob.decode())):
+                  assert source.startswith((host + '/route127/devtest/', host + '/route127/playtest/'))
+                  assert target.startswith('https://assets.lastlanternworkshop.com/route127/')
+                  assert status == '302' and flags == ['FALSE'] * 4
+                  rows.append({'redirect': dict(source_url=source, target_url=target,
+                                                status_code=302, include_subdomains=False, subpath_matching=False,
+                                                preserve_query_string=False, preserve_path_suffix=False)})
+              assert len(rows) == len({x['redirect']['source_url'] for x in rows}) == 1067
+              entries.append(rows)
+
+          zones = api('zones?name=' + PROD)
+          assert len(zones) == 1 and zones[0]['name'] == PROD
+          account = 'accounts/' + zones[0]['account']['id']
+          zone = 'zones/' + zones[0]['id']
+          list_path = account + '/rules/lists'
+          phase_path = account + '/rulesets/phases/http_request_redirect/entrypoint'
+          dns_path = zone + '/dns_records'
+          rulesets_path = account + '/rulesets'
+          lists = api(list_path)
+          bulk = api(phase_path, missing=True)
+          before = bulk.get('rules', []) if bulk else []
+          redirects = [x for x in lists if x['kind'] == 'redirect']
+          used = sum(x['num_items'] for x in redirects)
+          print(f'Existing usage: {used} entries, {len(redirects)} lists, {len(before)} bulk rules', flush=True)
+          assert used + 2134 <= 10000 and len(redirects) + 2 <= 5 and len(before) + 2 <= 15
+          assert not ({x['name'] for x in lists} & set(NAMES)), 'Migration lists already exist; inspect partial state before retry'
+          assert not ({x.get('ref') for x in before} & set(REFS))
+          assert not api(dns_path + '?name=' + TEST), 'Test hostname already exists'
+          # Any existing active rules need explicit review before new rules are appended.
+          audit = { 'account_bulk': sum(x.get('enabled', True) for x in before) }
+          for phase in ('http_request_dynamic_redirect', 'http_request_transform', 'http_request_firewall_custom'):
+              current = api(zone + '/rulesets/phases/' + phase + '/entrypoint', missing=True)
+              audit[phase] = sum(x.get('enabled', True) for x in current.get('rules', [])) if current else 0
+          audit['legacy_page_rules'] = sum(x['status'] == 'active' for x in api(zone + '/pagerules'))
+          print('Enabled rules by stage:', json.dumps(audit), flush=True)
+          assert not any(audit.values()), 'Existing active rules require overlap review before configuration'
+          print('Preflight passed: quota, unused hostname, no active rules in audited stages', flush=True)
+
+          for name, rows in zip(NAMES, entries):
+              created = api(list_path, 'POST', {'name': name, 'kind': 'redirect', 'description': 'Route 127 artwork migration'})
+              items = list_path + '/' + created['id'] + '/items'
+              op = api(items, 'POST', rows)['operation_id']
+              for _ in range(55):
+                  state = api(list_path + '/bulk_operations/' + op)['status']
+                  if state == 'completed':
+                      break
+                  assert state in ('pending', 'running'), f'{name} import {state}'
+                  time.sleep(2)
+              else:
+                  raise SystemExit(f'{name} import still pending')
+              observed = [x for x in api(list_path) if x['name'] == name]
+              assert len(observed) == 1 and observed[0]['num_items'] == 1067
+              print(f'{name}: 1067 imported', flush=True)
+
+          dns = api(dns_path, 'POST', {'type': 'A', 'name': TEST, 'content': '192.0.2.1', 'proxied': True, 'ttl': 1})
+          assert dns['name'] == TEST and dns['proxied']
+          print('Proxied test DNS created', flush=True)
+
+          def rule(i):
+              host = [TEST, PROD][i]
+              name = NAMES[i]
+              return {
+                  'ref': REFS[i], 'description': ['LLW Route 127 artwork test', 'LLW Route 127 artwork production'][i],
+                  'expression': f'(http.host eq "{host}" and http.request.method in {{"GET" "HEAD"}} and http.request.full_uri in ${name})',
+                  'action': 'redirect',
+                  'action_parameters': {'from_list': {'name': name, 'key': 'http.request.full_uri'}},
+                  'enabled': i == 0,
+              }
+
+          if bulk is None:
+              assert api(phase_path, missing=True) is None, 'Account ruleset changed during setup'
+              api(rulesets_path, 'POST', {'name': 'Bulk Redirects', 'kind': 'root', 'phase': 'http_request_redirect',
+                                         'rules': [rule(0), rule(1)]})
+          else:
+              assert api(phase_path)['rules'] == before, 'Account rules changed during setup'
+              for i in (1, 0):
+                  api(rulesets_path + '/' + bulk['id'] + '/rules', 'POST', rule(i))
+
+          after = api(phase_path)['rules']
+          assert [x for x in after if x.get('ref') not in REFS] == before
+          states = {x['ref']: x['enabled'] for x in after if x.get('ref') in REFS}
+          assert states == dict(zip(REFS, (True, False)))
+          print('Confirmed: test active, production disabled, existing Bulk Redirect rules preserved')
+          PYTHON

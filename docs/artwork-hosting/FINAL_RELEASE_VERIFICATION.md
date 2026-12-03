@@ -1,5 +1,7 @@
 # Direct R2 final release verification and cutover runbook
 
+**Follow-up:** The owner approved Neon Phase 7.1 and the under-limit rollback passed its restore drill. See [the current release and restoration runbook](DIRECT_R2_RESTORE.md).
+
 Candidate commit `18f2c58263c96b9263365313e41067a46069105d`. [Successful staging run and package](https://github.com/youngblood963/last-lantern-workshop/actions/runs/47191094207). The downloaded 56,698,398-byte Actions ZIP matched SHA-256 `7749255b622c1338870889daae6dfd5fea8054690b3cd25941738c3b9882fc6a`.
 
 ## Evidence

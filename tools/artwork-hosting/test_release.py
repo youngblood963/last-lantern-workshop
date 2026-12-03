@@ -1,0 +1,78 @@
+import csv
+from email.message import Message
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import release
+
+ART = 'neon-in-the-snow/devtest/assets/fire sprite.webp'
+
+class ReleaseTest(unittest.TestCase):
+    def setUp(self):
+        sandbox = tempfile.TemporaryDirectory()
+        self.addCleanup(sandbox.cleanup)
+        self.root = Path(sandbox.name)
+        self.paths = [Path(ART), Path('index.html'), Path('docs/review.jpg')]
+        for path in self.paths:
+            target = self.root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(b'sample file data')
+        self.row = {'path': ART, 'project': 'Neon in the Snow', 'environment': 'devtest',
+                    'bytes': '16', 'sha256': release.checksum(self.root / ART),
+                    'content_type': 'image/webp'}
+        self.row['url'] = release.asset_url(self.row)
+        self.mock_tracked = patch.object(release, 'tracked', return_value=self.paths)
+        self.mock_tracked.start()
+        self.addCleanup(self.mock_tracked.stop)
+
+    def test_immutable_url_keeps_filename_and_encodes_spaces(self):
+        self.assertTrue(self.row['url'].endswith(self.row['sha256'] + '/fire%20sprite.webp'))
+        self.assertEqual(list(release.checked_artwork(self.root, [self.row])), [self.row])
+
+    def test_changed_or_nonpublic_files_cannot_enter_manifest(self):
+        with self.assertRaises(ValueError):
+            list(release.checked_artwork(self.root, [{**self.row, 'bytes': '17'}]))
+        with self.assertRaises(ValueError):
+            list(release.checked_artwork(self.root, [{**self.row, 'path': 'docs/review.jpg'}]))
+
+    def test_remote_verification_checks_bytes_and_metadata(self):
+        response = io.BytesIO(b'sample file data')
+        response.headers = Message()
+        response.headers['Content-Type'] = 'image/webp'
+        response.headers['Cache-Control'] = release.IMMUTABLE_CACHE
+        response.geturl = lambda: self.row['url']
+        with patch.object(release, 'urlopen', return_value=response):
+            release.verify_remote(self.row)
+        response = io.BytesIO(b'changed file data')
+        response.headers = Message()
+        response.headers['Content-Type'] = 'image/webp'
+        response.headers['Cache-Control'] = release.IMMUTABLE_CACHE
+        response.geturl = lambda: self.row['url']
+        with patch.object(release, 'urlopen', return_value=response):
+            with self.assertRaisesRegex(ValueError, 'Checksum mismatch'):
+                release.verify_remote(self.row)
+
+    def test_stage_rechecks_remote_and_excludes_only_approved_art(self):
+        receipt, omissions, stage = (self.root / name for name in ('receipt.csv', 'omit.txt', 'stage'))
+        with receipt.open('w') as handle:
+            writer = csv.DictWriter(handle, fieldnames=self.row)
+            writer.writeheader()
+            writer.writerow(self.row)
+        omissions.write_text(ART + '\n')
+        with patch.object(release, 'verify_remote', side_effect=OSError('unreachable')):
+            with self.assertRaises(OSError):
+                release.stage(self.root, receipt, stage, omissions)
+        self.assertFalse(stage.exists())
+        with patch.object(release, 'verify_remote') as check:
+            release.stage(self.root, receipt, stage, omissions)
+            check.assert_called_once()
+        self.assertTrue((stage / 'index.html').exists())
+        self.assertFalse((stage / ART).exists())
+        self.assertFalse((stage / 'docs/review.jpg').exists())
+        self.assertTrue((self.root / ART).exists())
+
+if __name__ == '__main__':
+    unittest.main()

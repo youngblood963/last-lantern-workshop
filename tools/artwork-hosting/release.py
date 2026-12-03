@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Upload, verify, or stage explicitly reviewed artwork for the Pages release."""
+import argparse
+import csv
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from urllib.error import HTTPError
+from urllib.parse import quote, urlsplit
+from urllib.request import urlopen
+
+from inventory import IMAGE_TYPES, tracked
+
+ASSET_ORIGIN = 'https://assets.lastlanternworkshop.com'
+PUBLISHED_BUDGET = 900_000_000
+IMMUTABLE_CACHE = 'public, max-age=31536000, immutable'
+
+def manifest(path):
+    with path.open(newline='') as handle:
+        return list(csv.DictReader(handle))
+
+def checksum(path):
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest()
+
+def key_for(row):
+    path = Path(row['path'])
+    # Keep the original filename and environment path in each immutable key.
+    return (path.parent / row['sha256'] / path.name).as_posix()
+
+def asset_url(row):
+    return ASSET_ORIGIN + '/' + quote(key_for(row), safe='/')
+
+def checked_artwork(root, rows):
+    known = {path.as_posix() for path in tracked(root)}
+    seen = set()
+    for row in rows:
+        path = Path(row['path'])
+        if (row['path'] not in known or row['path'] in seen
+                or (len(path.parts)>1 and path.parts[0] not in
+                    ('route127', 'neon-in-the-snow', 'veiled-moon', 'metalkeep', 'assets'))
+                or 'private-playtest' in path.parts
+                or any(part.casefold() in ('docs', 'tests', 'development_archive') for part in path.parts)):
+            raise ValueError(f'Path is not eligible for this public artwork manifest: {path}')
+        seen.add(row['path'])
+        source = root / path
+        media = IMAGE_TYPES.get(path.suffix.lower())
+        if (source.is_symlink() or not media or row['content_type'] != media
+                or int(row['bytes']) != source.stat().st_size or row['sha256'] != checksum(source)):
+            raise ValueError(f'Manifest differs from tracked artwork: {path}')
+        yield row
+
+def verify_remote(row):
+    with urlopen(asset_url(row), timeout=40) as response:
+        if (urlsplit(response.geturl()).scheme, urlsplit(response.geturl()).netloc) != ('https', urlsplit(ASSET_ORIGIN).netloc):
+            raise ValueError('The artwork redirected outside the configured host.')
+        if response.headers.get_content_type() != row['content_type']:
+            raise ValueError(f'Unexpected content type at {asset_url(row)}')
+        cache = response.headers.get('Cache-Control', '')
+        if 'immutable' not in cache.lower() or 'max-age=31536000' not in cache.lower():
+            raise ValueError(f'Expected a one-year immutable cache policy at {asset_url(row)}')
+        digest = hashlib.file_digest(response, 'sha256').hexdigest()
+        if digest != row['sha256']:
+            raise ValueError(f'Checksum mismatch at {asset_url(row)}')
+
+def upload(root, row, bucket, account):
+    try:
+        verify_remote(row)
+        return
+    except HTTPError as error:
+        if error.code != 404:
+            raise
+    subprocess.run([
+        'aws', 's3api', 'put-object', '--endpoint-url',
+        f'https://{account}.r2.cloudflarestorage.com', '--region', 'auto',
+        '--bucket', bucket, '--key', key_for(row), '--body', str(root / row['path']),
+        '--content-type', row['content_type'], '--cache-control', IMMUTABLE_CACHE,
+    ], check=True, stdout=subprocess.DEVNULL)
+    verify_remote(row)
+
+def verify(root, rows, receipt, put):
+    files = list(checked_artwork(root, rows))
+    if not files:
+        raise ValueError('The reviewed upload manifest is empty.')
+    if receipt.exists():
+        raise FileExistsError(receipt)
+    for row in files:
+        if put:
+            upload(root, row, os.environ['LLW_R2_BUCKET'], os.environ['LLW_R2_ACCOUNT_ID'])
+        else:
+            verify_remote(row)
+        print(f'Verified {row["path"]}', flush=True)
+    fields = ['path', 'project', 'environment', 'bytes', 'sha256', 'content_type', 'url', 'verified_at']
+    with receipt.open('x', newline='') as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        for row in files:
+            writer.writerow({**row, 'url': asset_url(row),
+                             'verified_at': datetime.now(timezone.utc).isoformat()})
+
+def reviewed_rows(root, receipt, omissions):
+    rows = list(checked_artwork(root, manifest(receipt)))
+    by_path = {row['path']: row for row in rows}
+    reviewed = set(omissions.read_text().splitlines())
+    if not reviewed or not reviewed <= by_path.keys():
+        raise ValueError('Every artwork selection needs a matching verified receipt.')
+    for path in sorted(reviewed):
+        row = by_path[path]
+        if row['url'] != asset_url(row):
+            raise ValueError(f'Receipt has an unexpected URL for {path}')
+        verify_remote(row)
+        yield row
+
+def stage(root, receipt, output, omissions):
+    if output.exists():
+        raise FileExistsError(output)
+    reviewed = {row['path'] for row in reviewed_rows(root, receipt, omissions)}
+    paths = [path for path in tracked(root)
+             if path.as_posix() not in reviewed and not development_file(path)]
+    size = sum((root / path).stat().st_size for path in paths)
+    if size >= PUBLISHED_BUDGET:
+        raise ValueError(f'Staged size {size:,} exceeds the {PUBLISHED_BUDGET:,}-byte release budget.')
+    output.mkdir(parents=True, exist_ok=False)
+    for path in paths:
+        if (root / path).is_symlink():
+            raise ValueError(f'Symbolic links cannot be published: {path}')
+        target = output / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(root / path, target)
+    print(f'Staged {size:,} bytes across {len(paths):,} files.')
+
+def development_file(path):
+    parts = {part.casefold() for part in path.parts}
+    return (bool(parts & {'docs', 'tests', 'development_archive', '.github'})
+            or path.parts[0] == 'tools'
+            or path.name == '.gitkeep')
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=Path('.'))
+    sub = parser.add_subparsers(dest='command', required=True)
+    for action in ('plan', 'upload', 'verify'):
+        cmd = sub.add_parser(action)
+        cmd.add_argument('manifest', type=Path)
+        if action != 'plan':
+            cmd.add_argument('receipt', type=Path)
+    candidate = sub.add_parser('stage')
+    candidate.add_argument('receipt', type=Path)
+    candidate.add_argument('omissions', type=Path)
+    candidate.add_argument('output', type=Path)
+    mapping = sub.add_parser('map')
+    mapping.add_argument('receipt', type=Path)
+    mapping.add_argument('paths', type=Path)
+    args = parser.parse_args()
+    if args.command == 'plan':
+        for row in checked_artwork(args.root, manifest(args.manifest)):
+            print(f'{row["bytes"]}\t{row["path"]}\t{asset_url(row)}')
+    elif args.command == 'map':
+        rows = reviewed_rows(args.root, args.receipt, args.paths)
+        print(json.dumps({'/' + quote(row['path'], safe='/'): row['url'] for row in rows}, indent=2))
+    elif args.command == 'stage':
+        stage(args.root, args.receipt, args.output, args.omissions)
+    else:
+        if args.command == 'upload':
+            account = os.environ.get('LLW_R2_ACCOUNT_ID', '')
+            if not re.fullmatch('[a-fA-F0-9]{32}', account) or not os.environ.get('LLW_R2_BUCKET'):
+                parser.error('Set LLW_R2_ACCOUNT_ID and LLW_R2_BUCKET in the authenticated environment.')
+            if not shutil.which('aws'):
+                parser.error('Install AWS CLI v2 in the authenticated environment.')
+        verify(args.root, manifest(args.manifest), args.receipt, args.command == 'upload')
+
+if __name__ == '__main__':
+    main()

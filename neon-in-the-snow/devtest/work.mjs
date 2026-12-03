@@ -1,10 +1,12 @@
-import {mall} from './data/mall.mjs?v=9';
-import {receive} from './economy.mjs?v=2';
-import {projects,quantity,requirements,locationAllowed} from './restoration.mjs?v=2';
-import {rules,phase,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted} from './campaign.mjs?v=1';
+import {restrooms,restorable,plumbing,repairKeys,rewards} from './infrastructure.mjs?v=1';
+import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=1';
+import {mall} from './data/mall.mjs?v=10';
+import {receive} from './economy.mjs?v=3';
+import {projects,quantity,requirements,locationAllowed} from './restoration.mjs?v=3';
+import {rules,phase,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=2';
 
 const taskRows=[
- ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{}],
+ ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
  ['graffiti','Remove graffiti','Janitor',{remover:1}],['sanitize','Sanitize interior','Janitor',{cleaning:1}],
  ['bulb','Replace light bulb','Electrician',{bulb:1}],['electrical','Repair electrical wiring','Electrician',{'electrical-kit':1,wire:1}],
  ['lock','Replace the door lock','Carpenter',{hardware:1}],['paint','Paint walls','Painter',{'paint-white':1},['brush']],
@@ -14,8 +16,9 @@ const taskRows=[
  ['guard','Stand security watch','Security guard',{}],['scout','Scavenge outside the mall','General laborer',{}]
 ];
 export const facilities={
+ residential:['Residential quarters',{lumber:1},'Repaired room',()=>true],
  dormitory:['Dormitory',{lumber:2,hardware:1},'Installed shelter', (state,id)=>Object.keys(roomState(state,id).installed).some(item=>furnishings[item][0]==='shelter')],
- kitchen:['Community kitchen',{hardware:2},'Repaired plumbing',(state,id)=>roomState(state,id).done.plumbing],
+ kitchen:['Community kitchen',{hardware:2},'Repaired plumbing',(state,id)=>plumbing(id)&&roomState(state,id).done.plumbing],
  garden:['Indoor garden',{lumber:2},'Installed planter',(state,id)=>roomState(state,id).installed.planter],
  recreation:['Recreation room',{lumber:2},'Installed entertainment',(state,id)=>roomState(state,id).installed.entertainment],
  workshop:['Workshop',{lumber:2,hardware:1},'Working electrical service',(state,id)=>roomState(state,id).done.electrical],
@@ -44,7 +47,8 @@ export function task(state,id,key,color){
  if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1},color};
  return base[key];
 }
-export const usableStore=id=>mall[id]?.floor===1&&mall[id].store;
+export const usableStore=id=>restorable(id);
+export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]||(key==='paint'&&state.projects[id+'-paint']));
 const repeatable=new Set(['plant','harvest','cook','scout','guard','bed','bunk']);
 export function minutesFor(state,id,spec,worker){
  let duration=rules.duration[spec.duration];
@@ -61,19 +65,28 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(!name&&!devtest&&(state.era!=='future'||state.location!==id||(mall[id]?.store&&!state.inside)))return 'Go inside this location in the future.';
  if(['scout','guard'].includes(spec.key)&&!name)return 'Assign a survivor.';
  if(spec.key==='scout')return '';
+ if(spec.key==='plumbing'&&!plumbing(id))return 'This location has no plumbing. Restore a restroom or a plumbed shop for running water.';
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing first-floor store.';
  if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
  const room=roomState(state,id);
+ if(restrooms(id)&&(spec.item||spec.facility||(!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))))return 'Restrooms support cleaning and infrastructure repairs only.';
+ if(spec.facility&&!devtest&&!repairComplete(state,id))return 'Complete the required repairs before repurposing this room.';
  if(!devtest&&!spec.project&&id!=='food'&&!cleanKeys.includes(spec.key)&&!cleaned(state,id))return 'Finish cleaning this room first.';
  if(spec.project&&(state.projects[spec.key]||(spec.key===id+'-graffiti'&&room.done.graffiti)||(spec.key===id+'-paint'&&room.done.paint))||(!repeatable.has(spec.key)&&!spec.item&&!spec.facility&&room.done[spec.key])||(spec.key==='graffiti'&&state.projects[id+'-graffiti'])||(spec.key==='paint'&&state.projects[id+'-paint']))return 'Completed';
  if(spec.project?.paint&&!spec.color)return 'Choose a paint color.';
+ if(spec.key==='cook'&&id!=='food'&&room.facility!=='kitchen')return 'Convert this room into a community kitchen first.';
+ if(spec.key==='guard'&&room.facility!=='security')return 'Establish a security station first.';
+ if(spec.facility&&room.crop&&spec.facility!=='garden')return 'Harvest the existing crop before changing the room purpose.';
  if(spec.facility&&room.facility==='storage'&&Object.keys(room.stock||{}).length)return 'Empty stored supplies before changing the room purpose.';
  if(spec.facility&&(room.facility===spec.facility||!facilities[spec.facility][3](state,id)))return room.facility===spec.facility?'Already designated.':'Requires '+facilities[spec.facility][2]+'.';
  if(Object.values(p.workers).some(w=>w.job?.room===id&&(w.job.key===spec.key||(spec.facility&&w.job.key.startsWith('facility:'))||(['graffiti','paint'].some(root=>[spec.key,w.job.key].every(k=>k===root||k===id+'-'+root))))))return 'Already assigned.';
  if(spec.key==='plant'&&(!room.installed.planter||room.crop))return room.crop?'A crop is already growing.':'Install a planter first.';
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
- if(spec.key==='plant'&&room.facility!=='garden')return 'Establish an indoor garden first.';
- if(!devtest&&[...Object.entries(spec.materials),...spec.tools.map(id=>[id,1])].some(([id,count])=>quantity(state,id)<count))return 'Missing required supplies or tools.';
+ if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
+ if(!devtest){
+  const missing=[...Object.entries(spec.materials),...spec.tools.map(id=>[id,1])].filter(([item,count])=>quantity(state,item)<count);
+  if(missing.length)return 'Missing '+missing.map(([item,count])=>(count-quantity(state,item))+' '+item.replaceAll('-',' ')).join(', ')+'. Bring the required supplies before starting.';
+ }
  return '';
 }
 export function recordLegacy(state){
@@ -83,34 +96,77 @@ export function recordLegacy(state){
  }
  arrivals(state);
 }
+function award(state,key,value){
+ const p=phase(state);
+ if(!value||p.accomplished[key])return 0;
+ p.accomplished[key]=true;
+ state.points+=value;
+ p.dayLog.rp+=value;
+ return value;
+}
 function finish(state,id,spec,worker){
  const p=phase(state),room=roomState(state,id);
  const {key,item,facility,project}=spec;
+ const before=capacity(state,id);
+ let rp=0;
  if(project){
   state.projects[key]={visual:project.visual,color:spec.color||null};
-  state.points+=project.reward;
-  recordLegacy(state);
- }else if(item)room.installed[item]=(room.installed[item]||0)+1;
- else if(facility)room.facility=facility;
- else if(key==='bed'||key==='bunk'){
-  room.installed[key]=(room.installed[key]||0)+1;
-  p.accomplished[id+':'+key]=true;
-  p.dayLog.restored.push(mall[id].name+' · '+spec.label);
-  arrivals(state);
- }
- else if(key==='plant')room.crop={ready:state.day+rules.cropDays};
+  rp+=award(state,key.startsWith('pizza-')&&['graffiti','paint'].includes(key.slice(6))?'pizza:'+key.slice(6):key,project.reward);
+ }else if(item||key==='bed'||key==='bunk'){
+  const installed=item||key;
+  rememberPlacement(state,id,installed,spec.position);
+  room.installed[installed]=(room.installed[installed]||0)+1;
+  rp+=award(state,'furnish:'+installed,rewards[installed]||rewards.furnishing);
+ }else if(facility){
+  room.facility=facility;
+  rp+=award(state,id+':facility',rewards.facility);
+ }else if(key==='plant')room.crop={ready:state.day+rules.cropDays};
  else if(key==='harvest'){
   delete room.crop;
   produce(state,'produce',rules.harvestYield*(worker?.profession==='Farmer'?rules.farmMultiplier:1));
  }else if(key==='cook')produce(state,'food',worker?.profession==='Cook'?rules.cookYield:rules.foodYield);
  else if(key==='scout')return scouted(state);
- else room.done[key]=spec.color||true;
- if(!item&&!repeatable.has(key)){
-  p.accomplished[project?(key==='pizza-graffiti'?'pizza:graffiti':key==='pizza-paint'?'pizza:paint':key):facility?id+':facility':id+':'+key]=true;
-  p.dayLog.restored.push(mall[id].name+' · '+spec.label);
+ else{
+  room.done[key]=spec.color||true;
+  rp+=award(state,id+':'+key,rewards[key]);
+ }
+ const restoration=project||item||facility||rewards[key];
+ const effects=[];
+ if(restoration){
+  if(cleaned(state,id)&&!p.accomplished[id+':cleaned']){
+   rp+=award(state,id+':cleaned',rewards.cleaned);
+   effects.push('Cleaning complete. Repair phase unlocked.');
+   logEvent(state,'Completed cleaning '+mall[id].name+'.');
+  }
+  if(restorable(id)&&repairComplete(state,id)&&!p.accomplished[id+':repaired']){
+   rp+=award(state,id+':repaired',rewards.repaired);
+   effects.push('Repairs complete.');
+   logEvent(state,'Completed repairs at '+mall[id].name+'.');
+  }
+  const after=capacity(state,id);
+  for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+need);
+  if(key==='plumbing')effects.push('+'+rules.waterYield+' Water/day');
+  if(rp)effects.push('+'+rp+' RP');
+  p.dayLog.restored.push(mall[id].name+' · '+spec.label+(rp?' · +'+rp+' RP':''));
+  if(facility||['plumbing','electrical','bulb'].includes(key))logEvent(state,mall[id].name+' · '+spec.label+' completed.');
   arrivals(state);
  }
- return spec.label+' complete.';
+ return spec.label+' complete.'+(effects.length?' '+effects.join(' · '):'');
+}
+export function forecast(state){
+ const simulated=structuredClone(state),p=phase(simulated);
+ const minutes=rules.end-p.minute;
+ for(const worker of Object.values(p.workers)){
+  const job=worker.job;
+  if(job&&job.left<=minutes&&job.key!=='scout')finish(simulated,job.room,job.spec,worker);
+ }
+ const summary=assessment(simulated);
+ const production={food:quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated)};
+ const scheduled=Object.values(p.workers).filter(w=>w.job&&['harvest','cook','scout','plumbing'].includes(w.job.key)).map(w=>w.name+' · '+w.job.spec.label+' · '+w.job.left+' min remaining');
+ for(const [id,room] of Object.entries(p.rooms))if(room.crop)scheduled.push(mall[id].name+' · Harvest Day '+room.crop.ready);
+ const available={...summary.stock};
+ for(const need of ['shelter','warmth','security','happiness'])available[need]=['food',...Object.keys(p.rooms).filter(id=>id!=='food')].reduce((sum,id)=>sum+capacity(simulated,id)[need],0);
+ return {...summary,available,production,scheduled};
 }
 export function advanceClock(state,minutes){
  const p=phase(state);
@@ -135,16 +191,20 @@ export function timed(state,duration,action){
  if(blocked)return blocked;
  const cash=state.cash;
  const result=action();
- if(result===false)return '';
+ if(result===false)return 'Action unavailable here. Check the current location and requirements.';
  const delta=state.cash-cash;
  if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
  advanceClock(state,duration);
  return typeof result==='string'?result:'';
 }
-export function startWork(state,id,key,{name,color,devtest=false}={}){
+export function startWork(state,id,key,{name,color,position,devtest=false}={}){
  const spec=task(state,id,key,color);
  const blocked=problem(state,id,spec,name,{devtest});
  if(blocked)return blocked;
+ if(position){
+  if(!spec.item||!validPosition(id,position)||positionOccupied(placements(state,id),position)||Object.values(phase(state).workers).some(w=>w.job?.room===id&&w.job.spec.position&&positionOccupied([w.job.spec.position],position)))return 'Choose a free, marked floor position.';
+  spec.position=position;
+ }
  const worker=phase(state).workers[name];
  const duration=minutesFor(state,id,spec,worker);
  if(!worker&&!devtest){
@@ -156,18 +216,22 @@ export function startWork(state,id,key,{name,color,devtest=false}={}){
  if(worker){
   if(key==='guard')worker.guard=id;
   else worker.job={room:id,key,spec,left:duration,materials};
+  logEvent(state,worker.name+' began '+spec.label.toLowerCase()+'.');
   return worker.name+' assigned.';
  }
  const message=finish(state,id,spec,null);
  if(!devtest)advanceClock(state,duration);
  return message;
 }
-export function removeFurnishing(state,id,item){
+export function removeFurnishing(state,id,item,index){
  const room=roomState(state,id);
  if(phase(state).results||state.era!=='future'||state.location!==id||!state.inside||!room.installed[item]||(item==='planter'&&room.crop))return false;
+ const list=placements(state,id);
+ const slot=index??list.findIndex(entry=>entry.item===item);
+ if(list[slot]?.item!==item)return false;
+ list.splice(slot,1);
  if(--room.installed[item]===0)delete room.installed[item];
  receive(state,item);
- if(room.facility&&!facilities[room.facility][3](state,id))delete room.facility;
  return true;
 }
 

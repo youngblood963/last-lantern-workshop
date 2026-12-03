@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=2';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=3';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});
@@ -17,7 +17,7 @@ export function receive(state,id,quantity=1){
  }
 }
 export const itemName=entry=>typeof entry==='string'?entry:items[entry.id]?.name||entry.id;
-export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter']);
+export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter','lamp']);
 export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/2);
 function atStore(state,era){return state.era===era&&state.inside;}
 export function scavenge(state){

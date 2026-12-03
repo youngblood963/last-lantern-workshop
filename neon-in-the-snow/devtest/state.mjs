@@ -1,6 +1,6 @@
-import {campaign} from "./campaign.mjs?v=1";
-import {fieldState,withEconomy} from './economy.mjs?v=2';
-import { mall, opening } from './data/mall.mjs?v=9';
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=2";
+import {fieldState,withEconomy} from './economy.mjs?v=3';
+import { mall, opening } from './data/mall.mjs?v=10';
 export const key='llw.neon-in-the-snow.devtest.v1';
 export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],phase:campaign(),settings:{},...fieldState()});
 export function load(storage){
@@ -8,7 +8,7 @@ export function load(storage){
   const parsed=JSON.parse(storage.getItem(key));
   if(parsed?.version===1&&Object.hasOwn(mall,parsed.location)&&['future','past'].includes(parsed.era)&&Number.isInteger(parsed.intro)&&parsed.intro>=0&&parsed.intro<=opening.length) {
    const intro=parsed.introRevision===2?parsed.intro:[0,1,2,4,5,6,7,8,9,10,11,11,12][parsed.intro];
-   return withEconomy({...fresh(),...parsed,intro,introRevision:2,economyRevision:parsed.economyRevision});
+   return migrateCampaign(withEconomy({...fresh(),...parsed,intro,introRevision:2,economyRevision:parsed.economyRevision}));
   }
  }catch{}
  return fresh();
@@ -45,6 +45,7 @@ export function advance(state){
  if(id)move(state,id,{jump:true});
  if(state.intro===9){
   state.portal=true;
+  logEvent(state,'Discovered the portal to 1986.');
   if(!state.objectives.includes('Discover the portal'))state.objectives.push('Discover the portal');
  }
  if(state.intro===opening.length){

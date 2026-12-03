@@ -368,3 +368,44 @@ mall['109'].eras.future.art.restoration={
  cleaned:{interior:new URL('../assets/mall/camera-corner/camera-corner_future_cleaned.webp',import.meta.url).href},
  repaired:{interior:new URL('../assets/mall/camera-corner/camera-corner_future_repaired.webp',import.meta.url).href}
 };
+
+// Phase 6 artwork from the existing western storefront interiors and public restroom approaches.
+mall['101'].eras.future.art.restoration={};
+mall['101'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/marigold-fashions/101_cleaned.webp',import.meta.url).href};
+mall['101'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/marigold-fashions/101_repaired.webp',import.meta.url).href};
+mall['102'].eras.future.art.restoration={};
+mall['102'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/walkaway-shoes/102_cleaned.webp',import.meta.url).href};
+mall['102'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/walkaway-shoes/102_repaired.webp',import.meta.url).href};
+mall['103'].eras.future.art.restoration={};
+mall['103'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/hats-things/103_cleaned.webp',import.meta.url).href};
+mall['103'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/hats-things/103_repaired.webp',import.meta.url).href};
+mall['104'].eras.future.art.restoration={};
+mall['104'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/mens-fashion/104_cleaned.webp',import.meta.url).href};
+mall['104'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/mens-fashion/104_repaired.webp',import.meta.url).href};
+mall['105'].eras.future.art.restoration={};
+mall['105'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/pink-willow-boutique/105_cleaned.webp',import.meta.url).href};
+mall['105'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/pink-willow-boutique/105_repaired.webp',import.meta.url).href};
+mall['106'].eras.future.art.restoration={};
+mall['106'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/sunnyside-hardware/106_cleaned.webp',import.meta.url).href};
+mall['106'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/sunnyside-hardware/106_repaired.webp',import.meta.url).href};
+mall['107'].eras.future.art.restoration={};
+mall['107'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/copper-nickel-pawn/107_cleaned.webp',import.meta.url).href};
+mall['107'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/copper-nickel-pawn/107_repaired.webp',import.meta.url).href};
+mall['108'].eras.future.art.restoration={};
+mall['108'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/acre-gold-silver/108_cleaned.webp',import.meta.url).href};
+mall['108'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/acre-gold-silver/108_repaired.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.dormitory={interior:new URL('../assets/mall/camera-corner/109_dormitory.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.garden={interior:new URL('../assets/mall/camera-corner/109_garden.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.kitchen={interior:new URL('../assets/mall/camera-corner/109_kitchen.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.recreation={interior:new URL('../assets/mall/camera-corner/109_recreation.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.residential={interior:new URL('../assets/mall/camera-corner/109_residential.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.security={interior:new URL('../assets/mall/camera-corner/109_security.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.storage={interior:new URL('../assets/mall/camera-corner/109_storage.webp',import.meta.url).href};
+mall['109'].eras.future.art.restoration.workshop={interior:new URL('../assets/mall/camera-corner/109_workshop.webp',import.meta.url).href};
+mall['110'].eras.future.art.restoration={};
+mall['110'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/electrical-supply/110_cleaned.webp',import.meta.url).href};
+mall['110'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/electrical-supply/110_repaired.webp',import.meta.url).href};
+mall.restrooms1.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms1_future.webp',import.meta.url).href;
+mall.restrooms1.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms1_past.webp',import.meta.url).href;
+mall.restrooms2.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms2_future.webp',import.meta.url).href;
+mall.restrooms2.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms2_past.webp',import.meta.url).href;

@@ -81,3 +81,9 @@ catalog('Community Supplies','supermarket',[
 catalog('Community Supplies',null,[
  ['bed','Standard Bed',0,'A built bed.'],['bunk','Bunk Bed',0,'A built bunk bed.'],['produce','Garden Produce',0,'Harvested ingredients for cooking.']
 ]);
+
+catalog('Cleaning Supplies','supermarket',[
+ ['garbage-bag-pack','Garbage Bags — 10 Pack',1.99,'Ten bags for removing garbage.',{product:'garbage-bag',size:10}]
+]);
+catalog('Cleaning Supplies',null,[['garbage-bag','Garbage Bag',0,'One bag for removing garbage.']]);
+catalog('Furnishings','department',[['lamp','Floor Lamp',18,'A freestanding lamp.']]);

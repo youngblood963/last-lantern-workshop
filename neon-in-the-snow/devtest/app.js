@@ -1,27 +1,37 @@
-import {projects,projectList} from './restoration.mjs?v=2';
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=2';
-import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=2';
-import {rules,phase,formatTime,take,arrivals,cleaned} from './campaign.mjs?v=1';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=1';
-import {panels} from './community-ui.mjs?v=1';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=1';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=1';
+import {restrooms} from './infrastructure.mjs?v=1';
+import {repairComplete} from './work.mjs?v=2';
+import {projects,projectList} from './restoration.mjs?v=3';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=3';
+import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=3';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=2';
+import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=2';
+import {panels} from './community-ui.mjs?v=2';
 import {prepare,useArtwork} from './art.js';
-import {mall,opening} from './data/mall.mjs?v=9';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=10';
+import {mall,opening} from './data/mall.mjs?v=10';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=11';
 
 const el=id=>document.getElementById(id);
-let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
+let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
 const panel=el('panel');
 const shownNotices=new Set();
+const noticeQueue=[];
+let noticeTimer;
 recordLegacy(state);
 const community=panels({
- getState:()=>state,text,button,openPanel,
+ getState:()=>state,text,button,openPanel,beginPlacement,
  commit(action,returnTo){
   panel.close();
   update(()=>{
    const result=action==='endDay'?advanceClock(state,rules.end-phase(state).minute):action();
    if(typeof result==='string')feedback=result;
+   else if(result===false)feedback='Action unavailable. Check the requirements and try again.';
   });
-  if(returnTo&&!phase(state).results)returnTo();
+  if(returnTo&&!phase(state).results){
+   returnTo();
+   if(feedback){const status=text(el('panel-content'),feedback);status.className='panel-feedback';status.setAttribute('role','status');}
+  }
  }
 });
 function openPanel(title){
@@ -38,9 +48,14 @@ function save(){
 function update(action){
  if(crossing)return;
  feedback='';
- action();
+ const result=action();
+ if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
+ if(feedback&&!phase(state).results){
+  const failure=/^(Missing|Action unavailable|There is not|This |That |Go inside|Requires|Finish|Choose|Complete the required|Already|Enter this)| needs an available bed/i.test(feedback);
+  notify(feedback,failure?'failure':/complete|joined|returned|installed|updated|purchased|sold/i.test(feedback)?'success':'info');
+ }
 }
 function button(label,action,parent){
  const node=document.createElement('button');
@@ -85,53 +100,104 @@ async function travelThroughPortal(intro){
  requestAnimationFrame(()=>figure.classList.remove('crossing'));
 }
 function visualState(s,id){
- const room=phase(s).rooms[id];
+ const room=phase(s).rooms[id],art=mall[id].eras.future.art.restoration;
  if(!cleaned(s,id))return null;
- const art=mall[id].eras.future.art.restoration;
- return art?.repaired&&room?.done.electrical?'repaired':'cleaned';
+ const facility=room?.facility;
+ if(facility&&art?.[facility])return facility;
+ return art?.repaired&&(repairComplete(s,id)||(id==='109'&&room?.done.electrical))?'repaired':'cleaned';
 }
-const props={
- 'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],bed:[50,0],bunk:[100,0],
- heater:[0,50],lamp:[50,50],cot:[100,50],
- planter:[0,100],crop:[50,100],entertainment:[100,100]
-};
-const defaultPlacement=[[28,5],[62,6],[75,12],[18,11],[52,13],[43,18]];
-const placements={'109':[[51,3],[60,11],[49,14],[55,20],[57,24],[47,30]]};
+function placeSprite(layer,item,x,y,preview=false,action){
+ const sprite=document.createElement(action?'button':'span');
+ if(action){sprite.type='button';sprite.setAttribute('aria-label',action.label);sprite.title=action.label;sprite.addEventListener('click',action.open);}
+ sprite.className='room-prop'+(item==='resident'?' resident':'')+(preview?' preview':'');
+ sprite.style.setProperty('--left',(x*100)+'%');
+ sprite.style.setProperty('--bottom',((1-y)*100)+'%');
+ sprite.style.setProperty('--width',((item==='resident'?18:22)*(.65+.35*y))+'%');
+ sprite.style.zIndex=String(Math.round(y*100)+(preview?100:0));
+ if(spriteCells[item]){
+  sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
+  sprite.style.setProperty('--sprite-y',spriteCells[item][1]+'%');
+ }
+ layer.append(sprite);
+}
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
  if(!enabled||!room)return;
- const propIds=Object.entries(room.installed).flatMap(([item,count])=>props[item]?Array(Math.min(count,6)).fill(item):[]);
- if(room.crop&&propIds.includes('planter'))propIds[propIds.indexOf('planter')]='crop';
- if(room.done.bulb||room.done.electrical)propIds.push('lamp');
+ const list=placements(state,id);
+ list.forEach(({item,x,y},index)=>{
+  if(placement?.index===index)return;
+  const sprite=item==='planter'&&room.crop?'crop':item;
+  if(spriteCells[sprite])placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
+ });
  const residents=Object.values(phase(state).workers).filter(worker=>worker.room===id&&!worker.job);
- const positions=placements[id]||defaultPlacement;
- for(const [index,item] of [...propIds,...residents.map(()=> 'resident')].slice(0,positions.length).entries()){
-  const sprite=document.createElement('span');
-  const [left,bottom]=positions[index];
-  sprite.className='room-prop'+(item==='resident'?' resident':'');
-  sprite.style.setProperty('--left',left+'%');
-  sprite.style.setProperty('--bottom',bottom+'%');
-  sprite.style.setProperty('--width',item==='resident'?'12%':'15%');
-  if(props[item]){
-   sprite.style.setProperty('--sprite-x',props[item][0]+'%');
-   sprite.style.setProperty('--sprite-y',props[item][1]+'%');
-  }
-  layer.append(sprite);
- }
+ const [left,right,top]=placementBounds(id);
+ const spots=[left,right,(left+right)/2].map(x=>({x,y:top})).filter(point=>!positionOccupied(list,point));
+ residents.slice(0,spots.length).forEach((worker,i)=>{
+  const {x,y}=spots[i];
+  placeSprite(layer,'resident',x,y,false,placement?null:{label:worker.name,open:()=>community.community('Residents')});
+ });
+ if(placement?.position)placeSprite(layer,placement.item,placement.position.x,placement.position.y,true);
 }
-function showNotices(){
- const list=phase(state).notices;
- const day=state.day;
- const notice=list.find(n=>!shownNotices.has(day+':'+n.id));
- if(!notice)return;
- for(const item of list)shownNotices.add(day+':'+item.id);
+function beginPlacement(id,item,index,worker){
+ if(state.era!=='future'||!state.inside||state.location!==id){
+  notify('Enter the room in the future before placing furnishings.','failure');return;
+ }
+ panel.close();
+ const existing=placements(state,id)[index];
+ const [left,right,top,bottom]=placementBounds(id);
+ const list=placements(state,id);
+ const points=[bottom,(top+bottom)/2,top].flatMap(y=>[(left+right)/2,left,right].map(x=>({x,y})));
+ const initial=existing||points.find(point=>!positionOccupied(list,point));
+ placement={id,item,index,worker,position:initial?{x:initial.x,y:initial.y}:null};
+ render();
+}
+el('art-viewport').addEventListener('pointerdown',event=>{
+ if(!placement)return;
+ const rect=el('art-viewport').getBoundingClientRect();
+ const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
+ if(!validPosition(placement.id,point)||positionOccupied(placements(state,placement.id),point,placement.index)){
+  notify('Choose a free spot within the marked floor area.','failure');return;
+ }
+ placement.position=point;
+ render();
+});
+function renderPlacement(actions){
+ const {id,item,index,position,worker}=placement;
+ el('description').textContent='Choose a floor position for '+items[item].name+'.';
+ const stage=el('art-viewport');
+ stage.classList.add('placing');
+ const [left,right,top,bottom]=placementBounds(id);
+ for(const [key,n] of Object.entries({left,right:1-right,top,bottom:1-bottom}))stage.style.setProperty('--placement-'+key,n*100+'%');
+ button(index===undefined?'Confirm placement · '+rules.duration[furnishings[item][2]]+' min':'Confirm move · Free',()=>{
+  const result=index===undefined?startWork(state,id,'install:'+item,{position,name:worker}):placePosition(state,id,index,position)?'Furnishing moved.':'Choose a valid free floor position.';
+  if(/complete|moved|assigned/i.test(result))placement=null;
+  update(()=>{feedback=result;});
+ },actions).disabled=!position;
+ button('Cancel',()=>{placement=null;render();},actions);
+}
+function notify(message,kind='info',queue=false){
+ if(queue&&noticeTimer){noticeQueue.push({message,kind});return;}
  const toast=el('survivor-notice');
- toast.textContent=notice.message;
+ toast.textContent=message;toast.dataset.kind=kind;
  toast.classList.remove('visible');
  requestAnimationFrame(()=>toast.classList.add('visible'));
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>{
+  noticeTimer=null;
+  const next=noticeQueue.shift();
+  if(next)notify(next.message,next.kind);
+ },4000);
 }
-function perform(minutes,action){feedback=timed(state,minutes,action)||feedback;}
+function showNotices(){
+ for(const notice of phase(state).notices){
+  const id=state.day+':'+notice.id;
+  if(shownNotices.has(id))continue;
+  shownNotices.add(id);
+  notify(notice.message,/needs/.test(notice.message)?'warning':'info',true);
+ }
+}
+function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?opening[state.intro]:null;
@@ -140,17 +206,27 @@ function render(){
  document.body.dataset.era=state.era;
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
+ el('art-viewport').classList.toggle('overhead-working',!atOpening&&state.era==='future'&&(state.inside||restrooms(room.id))&&Boolean(phase(state).rooms[room.id]?.done.bulb));
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=atOpening?'DEVTEST':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
- el('message').textContent=feedback;el('message').hidden=!feedback;
- showArt(scene?.art||artwork(room,state.era,state.inside,(state.era==='future'&&state.inside&&phase(state).rooms[room.id]?.done?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
+ el('message').hidden=true;
+ showArt(scene?.art||artwork(room,state.era,state.inside,(state.era==='future'&&(state.inside||restrooms(room.id))&&phase(state).rooms[room.id]?.done?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&state.era==='future'&&state.inside);
+ el('art-viewport').classList.remove('placing');
+ const resource=el('resource-status');
+ if(!atOpening){
+  const {shortage,style}=community.resourceStatus();
+  resource.textContent=shortage?'Resources · '+shortage:'Resources';
+  resource.dataset.kind=style;
+  resource.title=shortage?shortage+' projected unmet needs':'Projected needs met';
+ }
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>add(label+' · '+rules.duration[key]+'m',()=>perform(rules.duration[key],action));
  if(!atOpening&&phase(state).results){community.results();return;}
+ if(placement){renderPlacement(actions);return;}
  if(!atOpening)showNotices();
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
@@ -165,7 +241,7 @@ function render(){
   else add(scene.action,()=>advance(state));
   return;
  }
- if(state.era==='future'&&((usableStore(room.id)&&state.inside)||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
+ if(state.era==='future'&&((usableStore(room.id)&&(state.inside||restrooms(room.id)))||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
@@ -186,7 +262,14 @@ function render(){
   spend(label,'travel',()=>move(state,id));
  }
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
- if(room.links.includes(state.history.at(-1)))spend('Back','travel',()=>back(state));
+ if(actions.children.length>9){
+  const choices=[...actions.children];
+  const show=page=>{
+   actions.replaceChildren(...choices.slice(page*8,(page+1)*8));
+   button(page?'Previous choices':'More choices',()=>show(page?0:1),actions);
+  };
+  show(0);
+ }
 }
 function commerce(mode,id){
  const selling=mode==='sell';
@@ -210,10 +293,11 @@ function commerce(mode,id){
    const available=state.inventory.filter(entry=>eligible(state,entry));
    const furnishings=state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)):[];
    if(!available.length&&!furnishings.length)text(body,'You have nothing this shop can buy.');
-   for(const item of furnishings){
-    button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),body);
-   }
    for(const entry of available)button(itemName(entry)+' — '+money(offer(entry)),()=>commerce(mode,entry.uid),body);
+   if(furnishings.length){
+    const section=text(body,'','details');text(section,'Furnishing buyback','summary');
+    for(const item of furnishings)button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),section);
+   }
   }else for(const item of stock(state))button(item.name+' — '+money(item.price),()=>commerce(mode,item.id),body);
   return;
  }
@@ -259,18 +343,9 @@ function commerce(mode,id){
  button('Back',change,body);
 }
 
-function directory(body){
- text(body,'Select a neighboring location to move. Other listings show where each location is on the mall directory.');
- for(const floor of [1,2]){
-  const section=text(body,'','details');section.open=mall[state.location].floor===floor;
-  text(section,floor===1?'Ground Floor':'Second Floor','summary');
-  for(const room of Object.values(mall).filter(r=>r.floor===floor&&!r.privateRoom&&!r.eras[state.era].restricted)){
-   const label=(/^\d+$/.test(room.id)?room.id+' · ':'')+room.name;
-   if(state.intro>=opening.length&&mall[state.location].links.includes(room.id)&&(!mall[state.location].store||state.inside)){
-    button(label+' · '+rules.duration.travel+' min',()=>{panel.close();update(()=>perform(rules.duration.travel,()=>move(state,room.id)));},section);
-   }else text(section,label+(room.id===state.location?' · You are here':''));
-  }
- }
+function showDirectory(floor,id){
+ const body=openPanel('Sunnyside Acres Mall');
+ directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id);
 }
 function devtools(body){
  const select=document.createElement('select');
@@ -294,9 +369,7 @@ function devtools(body){
  tool('Advance 30 Minutes',()=>advanceClock(state,30));
  tool('Resolve Test Day',()=>advanceClock(state,rules.end-phase(state).minute));
  tool('Trigger Next Arrival',()=>{
-  const threshold=rules.milestones.find(([n])=>!phase(state).milestones.includes(n))?.[0];
-  if(!threshold)return;
-  for(let i=Object.keys(phase(state).accomplished).length;i<threshold;i++)phase(state).accomplished['test-'+i]=true;
+  state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep);
   arrivals(state);
  });
  tool('Reset DEVTEST Save',()=>{if(confirm('Reset all Neon in the Snow DEVTEST progress?'))state=fresh();});
@@ -334,20 +407,24 @@ function showPanel(name){
  if(crossing||phase(state).results)return;
  el('panel-title').textContent=name;
  const body=el('panel-content');body.replaceChildren();
- if(name==='Map')directory(body);
+
  if(name==='Inventory'){
   text(body,'Cash: '+money(state.cash));
   if(!state.inventory.length)text(body,'Your inventory is empty.');
-  const totals=new Map();
+  const categories=new Map();
   for(const entry of state.inventory){
-   const name=itemName(entry);
-   totals.set(name,(totals.get(name)||0)+(entry?.quantity||1));
+   const name=itemName(entry),category=inventoryCategory(entry,items[entry?.id]);
+   const group=categories.get(category)||new Map();
+   group.set(name,(group.get(name)||0)+(entry?.quantity||1));categories.set(category,group);
   }
-  for(const [item,count] of totals)text(body,item+' ×'+count);
+  for(const [category,group] of categories){
+   const section=text(body,'','details');
+   text(section,category+' · '+group.size+' types','summary');
+   for(const [item,count] of group)text(section,item+' ×'+count);
+  }
  }
- 
 
- if(name==='Journal')text(body,state.objectives.join(' · ')||'Find shelter from the blizzard.');
+
  if(name==='Options'){
   const label=text(body,'Environmental effects','label');
   const settings=document.createElement('select');
@@ -365,7 +442,11 @@ function showPanel(name){
  if(name==='DEVTOOLS')devtools(body);
  if(!panel.open)panel.showModal();
 }
-for(const name of ['Map','Inventory','Restoration','Community','Journal','Options'])button(name,()=>name==='Restoration'?community.room(state.location):name==='Community'?community.community():showPanel(name),el('sidebar'));
+const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
+for(const [name,action] of Object.entries(sidebarActions)){
+ const node=button(name,()=>{if(!crossing&&!placement&&!phase(state).results)action();},el('sidebar'));
+ if(name==='Resources')node.id='resource-status';
+}
 el('close').addEventListener('click',()=>{if(!phase(state).results)panel.close();});
 panel.addEventListener('cancel',event=>{if(phase(state).results)event.preventDefault();});
 document.addEventListener('keydown',event=>{

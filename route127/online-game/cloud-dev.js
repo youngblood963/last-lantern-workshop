@@ -14,7 +14,7 @@
   return Array.from({length:storage.length},(_,index)=>storage.key(index)).filter(Boolean);
  }
  function pruneLoadArchives(){
-  const old=storage.cloudLoadArchives()
+  const old=storageKeys().filter(key=>key.startsWith(archivePrefix)&&/^\d+$/.test(key.slice(archivePrefix.length)))
    .sort((a,b)=>Number(b.slice(archivePrefix.length))-Number(a.slice(archivePrefix.length)));
   // Keep the newest older-format archive until a bounded replacement is durable.
   for(const key of old.slice(storage.getItem(archiveKey)===null?1:0))storage.removeItem(key);

@@ -867,7 +867,7 @@ if(globalThis.Route127PvpSettlement&&!new URLSearchParams(location.search).has('
  fetch('/api/pvp-config',{cache:'no-store'}).then(r=>r.json()).then(({enabled})=>{
   if(!enabled)return;
   const adapter=document.createElement('script');
-  adapter.src='../online-game/cloud-dev.js?v=pvp-phase3';
+  adapter.src='../online-game/cloud-dev.js?v=pvp-phase3-archive-repair-1';
   document.head.append(adapter);
  }).catch(()=>{});
 }

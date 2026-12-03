@@ -6,7 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const envCode=fs.readFileSync(path.join(root,'devtest/runtime/environment.js'),'utf8');
 const adapter=fs.readFileSync(path.join(root,'online-game/cloud-dev.js'),'utf8');
-const prefix='route127:devtest:v1:', journal='r127-dev-pending:acct';
+const prefix='route127:devtest:local:v1:', journal='r127-dev-pending:acct';
 const archive='r127-before-cloud-load:', auto='factory-auto';
 const initial={version:38,stage:'mercy',player:{characterId:'traveler',handle:'QA',level:8,flags:{}}};
 const wait=()=>new Promise(resolve=>setImmediate(resolve));
@@ -69,7 +69,7 @@ function fixture({seed={},fail=()=>false,online=true}={}){
  const seeded={
   [prefix+auto]:'original local save',
   [prefix+archive+'1']:'old'.repeat(300),[prefix+archive+'2']:'recent'.repeat(150),
-  [archive+'3']:'legacy archive', ['route127:playtest:cloud:v1:'+archive+'4']:'other environment',
+  [archive+'3']:'legacy archive', ['route127:devtest:v1:'+archive+'5']:'prior DEVTEST namespace', ['route127:playtest:cloud:v1:'+archive+'4']:'other environment',
   [prefix+journal+':conflict:protected']:'prior unsynced progress'
  };
  const game=fixture({seed:seeded,fail:key=>key.includes(':device:')||key===prefix+archive+'latest'});
@@ -77,7 +77,7 @@ function fixture({seed={},fail=()=>false,online=true}={}){
  assert.equal(game.snapshot.player.level,8);
  assert.match(game.controls['cloud-status'].textContent,/Cloud character loaded/);
  assert.equal(game.raw.get(prefix+auto),seeded[prefix+auto]);
- for(const key of [prefix+archive+'2',archive+'3','route127:playtest:cloud:v1:'+archive+'4',prefix+journal+':conflict:protected'])
+ for(const key of [prefix+archive+'2',archive+'3','route127:devtest:v1:'+archive+'5','route127:playtest:cloud:v1:'+archive+'4',prefix+journal+':conflict:protected'])
   assert.equal(game.raw.get(key),seeded[key]);
  assert(!game.raw.has(prefix+archive+'1'));
  assert(game.writes.includes(prefix+archive+'latest'));

@@ -27,15 +27,19 @@ jobs:
         run: |
           pages="$(gh api "repos/$GITHUB_REPOSITORY/pages")"
           jq -e '.build_type == "workflow" and .cname == "lastlanternworkshop.com"' <<< "$pages"
-      - name: Download and verify the approved ZIP
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Download the verified staging artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '15765964074'
+          github-token: ${{ github.token }}
+          run-id: '47191094207'
+          path: pinned-release
+      - name: Verify and extract the approved content
         shell: bash
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15765964074/zip" > release.zip
-          echo '7749255b622c1338870889daae6dfd5fea8054690b3cd25941738c3b9882fc6a  release.zip' | sha256sum -c -
+          echo '7519096bea7f30fb8618c39b9c96c055902c03d8be805eca4ec6d318b1dd6cee  pinned-release/artifact.tar' | sha256sum -c -
           mkdir site
-          unzip -p release.zip artifact.tar | tar -xf - -C site
+          tar -xf pinned-release/artifact.tar -C site
           test "$(tr -d '\r\n' < site/CNAME)" = lastlanternworkshop.com
           test -s site/artwork-hosting.js
           grep -Fq './app.js?v=16&llw_art=4f508ab38808ad74' site/neon-in-the-snow/devtest/index.html

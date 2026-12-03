@@ -73,7 +73,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn('src="' + hosted + '#bag"', html)
         self.assertIn('src="../devtest/assets/ui/icons.svg#door"', html)
         self.assertIn('href="https://other.example/' + local_path + '"', html)
-        self.assertIn('src="/artwork-hosting.js"', html)
+        self.assertRegex(html, r'src="/artwork-hosting\.js\?v=[0-9a-f]{16}"')
 
     def test_stage_rechecks_remote_and_excludes_only_approved_art(self):
         receipt, omissions, stage = (self.root / name for name in ('receipt.csv', 'omit.txt', 'stage'))

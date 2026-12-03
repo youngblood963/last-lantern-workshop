@@ -62,8 +62,8 @@ def checked_artwork(root, rows):
 def verify_remote(row):
     request = Request(asset_url(row), headers={'User-Agent': 'LastLanternArtworkVerifier/1.0'})
     with urlopen(request, timeout=40) as response:
-        if (urlsplit(response.geturl()).scheme, urlsplit(response.geturl()).netloc) != ('https', urlsplit(ASSET_ORIGIN).netloc):
-            raise ValueError('The artwork redirected outside the configured host.')
+        if response.geturl() != asset_url(row):
+            raise ValueError('The artwork did not respond at its exact direct URL.')
         if response.headers.get_content_type() != row['content_type']:
             raise ValueError(f'Unexpected content type at {asset_url(row)}')
         cache = response.headers.get('Cache-Control', '')

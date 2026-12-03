@@ -49,12 +49,16 @@ globalThis.Route127SceneArt=(()=>{
   "assets/regions/sky_night.png": "sky_night-f2c8e6b2.webp"
 };
  const unavailable=new Set();
- function preferred(source){
-  const original=new URL(source,root).href;
-  const hosted=globalThis.LastLanternArtwork?.resolve(original,root)??original;
-  if(!original.startsWith(root.href)||unavailable.has(original))return original;
-  const file=variants[original.slice(root.href.length)];
-  return file?new URL('runtime/scene-art/'+file,root).href:hosted;
+ function original(source){
+  const url=new URL(source,root).href;
+  return globalThis.LastLanternArtwork?.resolve(url,root)??url;
  }
- return Object.freeze({preferred,unavailable(source){unavailable.add(new URL(source,root).href);}});
+ function preferred(source){
+  const url=new URL(source,root).href;
+  if(!url.startsWith(root.href)||unavailable.has(url))return original(url);
+
+  const file=variants[url.slice(root.href.length)];
+  return file?original(new URL('runtime/scene-art/'+file,root)):original(url);
+ }
+ return Object.freeze({original,preferred,unavailable(source){unavailable.add(new URL(source,root).href);}});
 })();

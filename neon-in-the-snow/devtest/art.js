@@ -4,6 +4,7 @@ export function artworkSource(source){
  return globalThis.LastLanternArtwork?.resolve(source,document.baseURI)??source;
 }
 export function prepare(source,priority='high'){
+ source=artworkSource(source);
  if(!source)return Promise.resolve(null);
  if(images.has(source)){
   const entry=images.get(source);
@@ -23,11 +24,11 @@ export function prepare(source,priority='high'){
   image.onerror=()=>settle(null);
  });
  images.set(source,entry);
- image.src=artworkSource(source);
+ image.src=source;
  return entry.ready;
 }
 export function useArtwork(source,next){
- current=source;planned=next;
+ current=artworkSource(source);planned=artworkSource(next);
  for(const [url,entry] of images){
   if(url===current||url===planned)continue;
   if(entry.loading){entry.cancel();images.delete(url);}

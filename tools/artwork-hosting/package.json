@@ -1,0 +1,7 @@
+{
+  "name": "last-lantern-artwork-build",
+  "private": true,
+  "dependencies": {
+    "acorn": "8.15.0"
+  }
+}

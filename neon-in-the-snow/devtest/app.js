@@ -8,7 +8,7 @@ import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchas
 import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=5';
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=5';
 import {panels} from './community-ui.mjs?v=5';
-import {prepare,useArtwork} from './art.js';
+import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=11';
 import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
 

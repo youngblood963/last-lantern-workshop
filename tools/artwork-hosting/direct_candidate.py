@@ -1,0 +1,74 @@
+"""Build the isolated candidate using the checksum-pinned artwork handoff."""
+import argparse
+import csv
+from hashlib import sha256
+import io
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote
+from zipfile import ZipFile
+
+from release import asset_url, manifest, stage
+
+ROUTE_MAP_SHA = '98389df68fd6c1d3efd6ff714b0fcba9f2fcd1f0254013e09eb9bb5828d3ddf0'
+ROUTE_PREFIXES = ('route127/devtest/', 'route127/playtest/')
+
+def routes(archive):
+    with ZipFile(archive) as handoff:
+        data = handoff.read('production-redirects.csv')
+    if sha256(data).hexdigest() != ROUTE_MAP_SHA:
+        raise ValueError('The Route 127 handoff failed its pinned checksum.')
+    result = {}
+    for source, url, status, *flags in csv.reader(io.StringIO(data.decode())):
+        path = unquote(source.removeprefix('lastlanternworkshop.com/'))
+        if not path.startswith(ROUTE_PREFIXES) or path in result or status != '302' or flags != ['FALSE'] * 4:
+            raise ValueError(f'Unexpected Route 127 handoff entry: {source}')
+        result[path] = url
+    if sum(path.startswith(ROUTE_PREFIXES[0]) for path in result) != 802 or len(result) != 1067:
+        raise ValueError('The Route 127 DEVTEST/PLAYTEST coverage changed.')
+    return result
+
+def selected(root):
+    docs = root / 'docs/artwork-hosting'
+    handoff = routes(docs / 'route127-infrastructure-handoff.zip')
+    runtime = manifest(docs / 'migration-artwork.csv')
+    runtime_routes = {row['path']: asset_url(row) for row in runtime
+                      if row['path'].startswith(ROUTE_PREFIXES)}
+    if handoff != runtime_routes:
+        raise ValueError('Route 127 verified inventory differs from the exact handoff URLs.')
+    legacy = manifest(docs / 'route127-legacy-public-artwork.csv')
+    shared = manifest(docs / 'shared-public-artwork.csv')
+    # Veiled Moon's service worker keeps its offline deck on the site origin.
+    verified = {row['path']: row for row in runtime + legacy + shared
+                if row['project'] != 'veiled-moon'}
+    extensions = docs / 'direct-artwork-extensions.csv'
+    if extensions.exists():
+        updates = manifest(extensions)
+        if len({row['path'] for row in updates}) != len(updates):
+            raise ValueError('Duplicate paths in direct-artwork-extensions.csv.')
+        for row in updates:
+            if row['project'] == 'veiled-moon' or row['path'].startswith('veiled-moon/'):
+                raise ValueError('Veiled Moon offline artwork must remain local.')
+            verified[row['path']] = row
+    return list(verified.values())
+
+def build(root, output, jobs):
+    rows = selected(root)
+    with TemporaryDirectory() as directory:
+        receipt = Path(directory) / 'handoff.csv'
+        omissions = Path(directory) / 'omissions.txt'
+        with receipt.open('w', newline='') as handle:
+            writer = csv.DictWriter(handle, fieldnames=[*rows[0], 'url'])
+            writer.writeheader()
+            writer.writerows({**row, 'url': asset_url(row)} for row in rows)
+        omissions.write_text(''.join(row['path'] + '\n' for row in rows))
+        stage(root, receipt, output, omissions, jobs)
+    print(f'Direct R2 manifest: {len(rows):,} paths, {sum(int(row["bytes"]) for row in rows):,} bytes.')
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--root', type=Path, default=Path('.'))
+    parser.add_argument('--jobs', type=int, choices=range(1, 17), default=10)
+    args = parser.parse_args()
+    build(args.root, args.output, args.jobs)

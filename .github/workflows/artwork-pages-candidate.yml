@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           python3 tools/artwork-hosting/release.py stage \
             "$RUNNER_TEMP/artwork-receipt/verified-receipt.csv" "$OMISSIONS" \
-            "$RUNNER_TEMP/pages-candidate" | tee -a "$GITHUB_STEP_SUMMARY"
+            "$RUNNER_TEMP/pages-candidate" --jobs 10 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/pages-candidate

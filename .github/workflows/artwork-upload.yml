@@ -1,10 +1,5 @@
 name: Upload verified artwork
 on:
-  push:
-    branches: [artwork-r2-smoke]
-    paths:
-      - .github/workflows/artwork-upload.yml
-      - tools/artwork-hosting/release.py
   workflow_dispatch:
     inputs:
       manifest:
@@ -29,7 +24,7 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           LLW_R2_BUCKET: last-lantern-assets
           AWS_PAGER: ""
-          MANIFEST: ${{ inputs.manifest || 'docs/artwork-hosting/migration-artwork.csv' }}
+          MANIFEST: ${{ inputs.manifest }}
         shell: bash
         run: |
           set -euo pipefail

@@ -1,6 +1,14 @@
 # Cloudflare R2 artwork migration
 
-## Current state
+## GitHub Actions upload and candidate workflows
+
+Run **Upload verified artwork** with a tracked CSV in this directory. Start from the inventory tool output and include only artwork approved for public delivery. The workflow reads the repository's R2 credentials from Actions secrets, checks the original bytes against the manifest, uploads to content-addressed keys, and downloads each public HTTPS URL to verify content type, immutable caching and SHA-256. The receipt artifact lists successful checks even when the job reports failures. Rerun the same manifest to retry; each key is derived from the original checksum.
+
+The initial manifest covers the runtime asset folders for Route 127 DEVTEST, Route 127 PLAYTEST and Neon in the Snow DEVTEST. Original files stay in Git. Files outside those three runtime folders, including private playtest material and archival sources, are outside that first manifest.
+
+After reviewing the runtime dependencies, put one approved omission per line in a tracked text file in this directory. Run **Stage verified artwork Pages candidate** with that file and the successful upload run ID. It independently rechecks the artwork, resolves eligible references in the staged files and reports the staged size. This workflow provides a candidate artifact for QA.
+
+## Original audit baseline
 
 The Pages deployment of Phase 7.1 at `b587e4c` built successfully. Both publish attempts timed out while syncing the full 2,356,903,235-byte artifact. The existing site continues to serve the previous release. The migration preparation branch changes documentation and tooling. It has no live deployment trigger.
 

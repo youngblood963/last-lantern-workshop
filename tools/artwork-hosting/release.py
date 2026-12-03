@@ -129,23 +129,24 @@ def verify(root, rows, receipt, put, jobs=1):
     if len(verified) != len(files):
         raise SystemExit(f'{len(files) - len(verified):,} objects failed verification.')
 
-def reviewed_rows(root, receipt, omissions):
+def reviewed_rows(root, receipt, omissions, jobs=1):
     rows = list(checked_artwork(root, manifest(receipt)))
     by_path = {row['path']: row for row in rows}
     reviewed = set(omissions.read_text().splitlines())
     if not reviewed or not reviewed <= by_path.keys():
         raise ValueError('Every artwork selection needs a matching verified receipt.')
-    for path in sorted(reviewed):
-        row = by_path[path]
+    selected = [by_path[path] for path in sorted(reviewed)]
+    for row in selected:
         if row['url'] != asset_url(row):
-            raise ValueError(f'Receipt has an unexpected URL for {path}')
-        verify_remote(row)
-        yield row
+            raise ValueError(f'Receipt has an unexpected URL for {row["path"]}')
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for row, _ in zip(selected, pool.map(verify_remote, selected)):
+            yield row
 
-def stage(root, receipt, output, omissions):
+def stage(root, receipt, output, omissions, jobs=1):
     if output.exists():
         raise FileExistsError(output)
-    artwork = list(reviewed_rows(root, receipt, omissions))
+    artwork = list(reviewed_rows(root, receipt, omissions, jobs))
     reviewed = {row['path'] for row in artwork}
     paths = [path for path in tracked(root)
              if path.as_posix() not in reviewed and not development_file(path)]
@@ -194,6 +195,7 @@ def main():
     candidate.add_argument('receipt', type=Path)
     candidate.add_argument('omissions', type=Path)
     candidate.add_argument('output', type=Path)
+    candidate.add_argument('--jobs', type=int, choices=range(1, 17), default=1)
     mapping = sub.add_parser('map')
     mapping.add_argument('receipt', type=Path)
     mapping.add_argument('paths', type=Path)
@@ -205,7 +207,7 @@ def main():
         rows = reviewed_rows(args.root, args.receipt, args.paths)
         print(json.dumps({'/' + quote(row['path'], safe='/'): row['url'] for row in rows}, indent=2))
     elif args.command == 'stage':
-        stage(args.root, args.receipt, args.output, args.omissions)
+        stage(args.root, args.receipt, args.output, args.omissions, args.jobs)
     else:
         if args.command == 'upload':
             if (not re.fullmatch(r'https://[a-fA-F0-9]{32}(?:\.(?:eu|us|fedramp))?\.r2\.cloudflarestorage\.com/?', r2_endpoint())

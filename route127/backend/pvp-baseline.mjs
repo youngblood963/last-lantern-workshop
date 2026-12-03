@@ -23,6 +23,19 @@ export function baselineProfile(snapshot){
  return {level,hp,attack:Math.floor((weapon[0]+weapon[1])/2)+accessory[0],defense:armor+accessory[1],wallet:p.bolts,bank:p.bankBolts};
 }
 
+// Isolated cohort only. The ordinary save is a client-authenticated report,
+ // so bound the impact of a single report and never infer banking from it.
+export function gameplayProfile(snapshot,previous){
+ const p=snapshot.player;
+ const number=(value,fallback,min,max)=>Number.isSafeInteger(value)?Math.max(min,Math.min(max,value)):fallback;
+ const level=number(p.level,previous.level,1,50);
+ const supported=baselineProfile({...snapshot,player:{...p,bolts:0,bankBolts:0}});
+ const stats=p.flags.pvpEquipmentReport;
+ const hp=number(p.maxHp,supported?.hp||previous.hp,1,4000);
+ const attack=number(stats?.attack,supported?.attack||previous.attack,1,250);
+ const defense=number(stats?.defense,supported?.defense??previous.defense,0,150);
+ return {level,hp,attack,defense,wanted:number(p.flags.v52Crime?.bounty,0,0,100000)};
+}
 export async function baselineRoute({req,env,ch,path,body,response,fail}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
  const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,
@@ -95,7 +108,19 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
   if(!receipt)fail(409,'No outstanding fine or insufficient carried Bolts');
   return response({...receipt,...await state(),replayed:!result.meta.changes});
  }
- if(path==='/api/pvp/bank'&&req.method==='GET')return response({...current,gameplayBridge:env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'});
+ if(path==='/api/pvp/bank'&&req.method==='GET'){
+  const bridge=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true';
+  if(!bridge)return response({...current,gameplayBridge:false});
+  const marker=Number(new URL(req.url).searchParams.get('rescue')||0);
+  if(!Number.isSafeInteger(marker)||marker<0)fail(400,'Invalid rescue marker');
+  const sync=await sql(`SELECT COALESCE(json_extract(payload,'$.pvpCarried'),json_extract(payload,'$.player.bolts')) AS carried
+    FROM r127_snapshots WHERE character_id=?`,ch.id).first();
+  const rescue=await sql(`SELECT r.event_id,r.restored_hp,
+   (SELECT SUM(p.turns_lost) FROM r127_pvp_rescues p WHERE p.character_id=? AND p.event_id>?) AS turns_lost
+   FROM r127_pvp_rescues r WHERE r.character_id=? AND r.event_id>? ORDER BY r.event_id DESC LIMIT 1`,
+   ch.id,marker,ch.id,marker).first();
+  return response({...current,gameplayBridge:true,carried:sync?.carried,rescue});
+ }
  if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req),{requestId,action,amount}=data;
  if(Object.keys(data).length!==3||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||

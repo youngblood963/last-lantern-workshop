@@ -10,7 +10,7 @@ An initial attack records assault using the existing town-wanderer formula of 12
 
 The DEVTEST bulletin board shows **Survivor Combat** on an isolated HTTPS origin when the signed-in cloud character is eligible. It lists eligible opponents, opens confirmation before submitting an attack, and displays paginated server combat records with retaliation and cooldown deadlines. Interrupted submissions reuse the request UUID. The public site and the default local board have no combat control.
 
-## Integration boundary
+## Initial integration audit
 
 The permanent cloud character can be reused as-is. The missing part is provenance, not identity. Ordinary saves validate the format and ownership of a snapshot, then store its client-supplied level, XP, wallet, equipped items, and criminal record. An authenticated player can upload the newest valid revision with fabricated values. Version checks stop stale writes but cannot prove that a reward, equipment acquisition, bounty payment, or expiration actually happened. There is no earlier server event trail from which to reconstruct trustworthy historical earned amounts or gear.
 
@@ -20,7 +20,7 @@ The smallest shared-economy integration needs the following transitions on the s
 - Compute PvP level, HP, attack, and defense from verified progression and equipment ownership using the existing catalog and rules. Receipts must be validated against server-owned state and consumed once. A client-signed snapshot or a list of client-asserted rewards is insufficient.
 - Treat authoritative PvP offenses as inputs to the existing crime and pursuit views. Pay and expire them through server transactions, then refresh the same view. Preserve local NPC offenses and daily contracts. A player hunter exemption needs a verified active warrant and an eligibility rule that rules out self-created or collusive warrants. Local flags or a nominal bounty cannot grant that exemption.
 
-The deterministic fixture duel and operator-provisioned wallet remain for isolated testing. They do not replace the existing game combat or economy. This branch should remain disabled on hosted DEVTEST until the integration boundary above is implemented and the complete flow is tested against an isolated D1 deployment. Public PLAYTEST deployment remains prohibited without separate approval.
+The deterministic fixture duel and operator-provisioned wallet remain for isolated testing. They do not replace the existing game combat or economy. This section records the stricter design originally considered. The owner subsequently approved the isolated trust mode below. Public PLAYTEST deployment remains prohibited without separate approval.
 
 ## Local verification
 
@@ -73,8 +73,7 @@ these commands for enrolled DEVTEST accounts. Reconcile a single
 wallet/bank view from a revisioned settlement response and validate critical
 gameplay credits before posting them to it. Derive equipment from a shared
 catalog and server-approved acquisition/equip transitions. This keeps the
-rest of the single-player simulation local. Until then, the Phase 2 Worker
-remains undeployed. Self-only manipulation of locally loaded quests or
+rest of the single-player simulation local. Those limitations applied to the initial Phase 2 prototype. Self-only manipulation of locally loaded quests or
 stats cannot change the stored PvP profile. Incorrect operator approvals
 can still create an unfair baseline that affects counterparties, so real
 players and unreviewed saves are excluded.
@@ -94,8 +93,7 @@ ordinary NPC crime lifecycle are still local integration gaps.
 
 The adapter refuses to overwrite local wallet changes after a balance has
 been projected. It also refuses settlement on that device until the local
-changes have an authoritative reconciliation path. Keep the gameplay bridge
-disabled for normal play. Purchases and rewards still lack the server
+changes have an authoritative reconciliation path. The original prototype required the bridge to remain disabled for normal play. The owner-approved reconciliation below replaces this condition. Purchases and rewards still lack the server
 receipts needed to reconcile their changes, and the reviewed equipment profile
 does not follow character progression or modifications.
 
@@ -126,3 +124,43 @@ the existing fallen/rescue presentation. Calling the local death handler
 from a retryable combat receipt would recalculate and replay Bolt loss and
 could also discard unsynced gameplay. Authorized retaliation, self-defense,
 and reviewed bounty hunts remain exempt from unlawful offense reporting.
+
+## Owner-approved ordinary gameplay trust model
+
+The isolated bridge now reconciles a signed-in character's reported carried
+Bolt change in the same revisioned commit as its cloud save. A client carries
+a separate accounting anchor so a projected PvP, bank, or room transaction
+does not become ordinary income on the next save. Only the delta is applied
+to the current Worker balance. Stale revisions and repeated save receipts
+cannot replay it. Protected bank amounts, room protection, verified assault
+assessments, and PvP receipts cannot be overwritten by an ordinary snapshot.
+
+The Worker accepts bounded level, effective equipment attack and defense,
+maximum HP, and local wanted balance from the authenticated save. The client
+reports values through the existing equipment functions, including ordinary
+modifiers. Ordinary crime reports carry only offense labels and amounts on
+the public feed and are labeled survivor reports. Legitimate progression,
+ownership, income, and local criminal claims cannot be proved from these
+saves. A modified client can create believable reports or inflate progression
+and carried funds within limits, which can affect another enrolled tester.
+Keep this trust mode on isolated accounts only. It is not suitable for a
+public rollout.
+
+The bridge treats decisive Worker duels as lethal in the enrolled testing
+cohort. A lethal unlawful attacker victory records one murder charge at
+30 Bolts per victim level with a 50-Bolt floor. Retaliation, self-defense
+victory, and reviewed bounty-hunting exemption add no murder charge. The SQL
+transaction records the rescue and deducts its rounded-up 10% carried-Bolt
+loss once, after the duel transfer, leaving bank balances alone. The in-game
+receipt applies fallen state, half-health restoration, and two recovery turns
+for the isolated settlement flow. It does not model every route-dependent
+rescue or accessory exception. The feed distinguishes verified offenses from
+ordinary survivor reports.
+
+## Hosted isolation
+
+The hosted smoke uses a dedicated HTTP-authenticated Worker and its own D1
+database. The wrapper carries the changed client assets and loads other
+static files from a pinned Git revision without forwarding credentials. The
+shared DEVTEST/PLAYTEST API Worker, routes, and databases are outside that
+deployment. Migrations 0001–0009 are applied only to the isolated database.

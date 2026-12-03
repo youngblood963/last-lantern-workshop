@@ -1,3 +1,4 @@
+import {gameplayProfile} from './pvp-baseline.mjs';
 import {communityRoute} from './community.mjs';
 import {solacePresence} from './solace-presence.mjs';
 import {worldRoute} from './world.mjs';
@@ -100,6 +101,7 @@ async function handle(req,env){
   h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   h.set('X-Content-Type-Options','nosniff');return new Response(asset.body,{status:asset.status,headers:h});
  }
+ if(path==='/api/pvp-config'&&req.method==='GET')return response({enabled:env.R127_DEVTEST_PVP==='true'&&env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&url.hostname!=='lastlanternworkshop.com'&&url.hostname!=='www.lastlanternworkshop.com'});
  if(path==='/api/health'&&req.method==='GET')return response({environment:'development',phase:1,mode:'untrusted-backup',enabled:env.DEV_BACKUP_ENABLED==='true'});
  if(!env.DB||typeof env.AUTH_PEPPER!=='string'||env.AUTH_PEPPER.length<32)return response({error:'Development configuration incomplete'},503);
  if(req.method!=='GET'&&req.method!=='POST')fail(405,'Method not allowed');
@@ -170,10 +172,43 @@ async function handle(req,env){
   const receipt=()=>env.DB.prepare('SELECT payload_hash,revision FROM r127_receipts WHERE character_id=? AND request_id=?').bind(ch.id,b.requestId).first();
   const replay=await receipt();
   if(replay){if(replay.payload_hash!==hash)fail(409,'Request ID reused with different data');return response({ok:true,revision:replay.revision,replayed:true});}
+  const bridge=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&
+   !['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin);
+  const owned=bridge?await env.DB.prepare(`SELECT s.payload,p.* FROM r127_snapshots s
+   JOIN r127_pvp_baselines b USING(character_id) JOIN r127_pvp_profiles p USING(character_id)
+   WHERE s.character_id=? AND s.revision=?`).bind(ch.id,b.revision).first():null;
+  const writes=[];
+  if(owned){
+   const prior=JSON.parse(owned.payload),oldCarried=prior.pvpCarried??prior.player.bolts;
+   if(!Number.isSafeInteger(s.pvpCarried)||!Number.isSafeInteger(oldCarried))fail(409,'Reload with the DEVTEST settlement adapter');
+   const delta=s.pvpCarried-oldCarried;
+   if(!Number.isSafeInteger(delta)||Math.abs(delta)>10000)fail(400,'Gameplay Bolt change exceeds the DEVTEST limit');
+   const profile=gameplayProfile(s,owned);
+   writes.push(env.DB.prepare(`INSERT INTO r127_pvp_gameplay_receipts
+    SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM r127_receipts
+    WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)
+    ON CONFLICT(character_id,revision) DO NOTHING`).bind(ch.id,b.revision+1,delta,
+    profile.level,profile.hp,profile.attack,profile.defense,profile.wanted,ch.id,b.requestId,hash,b.revision+1));
+   const allowed=/^(?:[A-Za-z][A-Za-z '-]{0,39})$/;
+   const history=Array.isArray(s.player.flags.v52Crime?.history)?s.player.flags.v52Crime.history.slice(-20):[];
+   const previousDebt=gameplayProfile(prior,owned).wanted;
+   if(profile.wanted<previousDebt){
+    const paid=s.player.flags.pvpOrdinaryFine!==prior.player.flags.pvpOrdinaryFine&&typeof s.player.flags.pvpOrdinaryFine==='string';
+    history.push({type:paid?'Bounty paid':'Bounty reduced',amount:previousDebt-profile.wanted,reportId:'balance-'+(b.revision+1)});
+   }
+   for(const event of history){
+    if(!event||!allowed.test(event.type||'')||!Number.isSafeInteger(event.amount)||event.amount<0||event.amount>100000)continue;
+    const key=await sha(JSON.stringify([event.day,event.type,event.victim,event.detail,event.amount,event.location,event.reportId]));
+    writes.push(env.DB.prepare(`INSERT INTO r127_pvp_ordinary_feed
+     SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)
+     ON CONFLICT(character_id,event_key) DO NOTHING`).bind(ch.id,key,event.type,event.amount,Date.now(),ch.id,b.requestId,hash,b.revision+1));
+   }
+  }
   const result=await env.DB.batch([
    env.DB.prepare('UPDATE r127_snapshots SET payload=?,revision=revision+1,updated_at=? WHERE character_id=? AND revision=?').bind(payload,Date.now(),ch.id,b.revision),
    env.DB.prepare('INSERT INTO r127_receipts(character_id,request_id,payload_hash,revision,created_at) SELECT ?,?,?,?,? WHERE changes()=1').bind(ch.id,b.requestId,hash,b.revision+1,Date.now()),
-   env.DB.prepare('UPDATE r127_characters SET name=? WHERE changes()=1 AND id=? AND EXISTS(SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=?)').bind(name,ch.id,ch.id,b.requestId,hash)
+   env.DB.prepare('UPDATE r127_characters SET name=? WHERE changes()=1 AND id=? AND EXISTS(SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=?)').bind(name,ch.id,ch.id,b.requestId,hash),
+   ...writes
   ]);
   if(result[0].meta.changes!==1){const r=await receipt();if(r&&r.payload_hash===hash)return response({ok:true,revision:r.revision,replayed:true});fail(409,'Newer save exists; reload cloud before continuing');}
   return response({ok:true,revision:b.revision+1});

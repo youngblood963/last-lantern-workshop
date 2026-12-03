@@ -235,7 +235,8 @@
   if(!s.player.handle||['title','wake','handle','confirmHandle'].includes(s.stage))throw Error('Finish the existing character creation first.');
   s.player.characterId=character.id;
   // Preserve the complete local bank period record for faithful DEV backup recovery.
-  return journals(s,character.id);
+  const captured=journals(s,character.id);
+  return globalThis.Route127PvpSettlement?.decorate(captured)||captured;
  }
  function restore(b,{device=false,baseline}={}){
   ready=false;character=b.character;revision=b.revision;
@@ -259,6 +260,7 @@
   const priorReader=getSaveData;
   getSaveData=function(slot){return slot==='auto'?{...s,manualSlot:0}:priorReader(slot);};
   try{localLoad('auto');}finally{getSaveData=priorReader;}
+  globalThis.Route127PvpSettlement?.restore(s);
   activeSaveSlot=0;last=normalize(device?baseline:capture());blocked=false;ready=true;
   if(!device){
    optionalLocal(KEY+account+':base',String(revision));
@@ -270,6 +272,7 @@
   status(device?'Cloud unavailable. Playing from this device’s recovery copy.':
    loginTemplate?'Cloud character loaded.':'Cloud character loaded. Automatic development backups enabled. Revision '+revision+'.',device?6500:0);
  }
+ if(globalThis.Route127PvpSettlement)globalThis.Route127FlushCloud=()=>flush();
  async function flush(){
   if(!ready||busy||blocked||!character)return;
   busy=true;

@@ -155,7 +155,7 @@
  }
  function confirmPvp(characterId,target,name,retaliates=null){
   const {panel,version}=page(retaliates?'Confirm Retaliation':'Confirm Attack',()=>pvpBoard(retaliates?'history':'opponents'));
-  panel.append(make('p',(retaliates?'Retaliate against ':'Attack ')+name+'? The outcome can transfer Bolts from either player.'));
+  panel.append(make('p',(retaliates?'Retaliate against ':'Attack ')+name+'? The outcome can transfer Bolts from either player, and a decisive duel may require rescue.'));
   if(!retaliates)panel.append(make('p','An unauthorized attack adds an assault assessment even if you lose.'));
   const line=status(),key='route127.pvp.pending.'+characterId+'.'+target+'.'+(retaliates||'attack');
   const send=control('Confirm',async()=>{

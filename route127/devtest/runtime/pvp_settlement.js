@@ -2,7 +2,7 @@
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||location.protocol!=='https:'||
     ['lastlanternworkshop.com','www.lastlanternworkshop.com'].includes(location.hostname))return;
 
- let state,inFlight=false,refreshing=null,mutationEpoch=0;
+ let state,inFlight=false,refreshing=null,mutationEpoch=0,offset=0,loadedId=null;
  const endpoint='/route127/devtest/api/pvp/';
  async function request(path,payload){
   const reply=await fetch(endpoint+path,{
@@ -14,12 +14,25 @@
   return data;
  }
  const enrolled=()=>state?.character_id===player.characterId&&Boolean(state);
- const dirty=()=>enrolled()&&(player.bolts!==state.wallet||player.bankBolts!==state.bank);
  function apply(next){
   if(next.character_id!==player.characterId)return false;
-  state=next;
-  player.bolts=next.wallet;
+  const raw=player.bolts-offset;
+  const committed=Number.isSafeInteger(next.carried)?next.carried:state?.carried??raw;
+  const pending=raw-committed;
+  state={...next,carried:committed};
+  player.bolts=Math.max(0,next.wallet+pending);
+  offset=player.bolts-raw;
   player.bankBolts=next.bank;
+  if(next.rescue&&next.rescue.event_id>(player.flags.pvpRescue||0)){
+   player.flags.pvpRescue=next.rescue.event_id;
+   player.hp=next.rescue.restored_hp;
+   player.turns=Math.max(0,player.turns-next.rescue.turns_lost);
+   if(player.flags.r18HorseOwned)delete player.flags.r18HorseOwned;
+   player.deathStreak=(player.deathStreak||0)+1;
+   stage='fallen';combatState=null;currentRoadWanderer=null;
+   add('YOU HAVE FALLEN — A survivor brought you to safety.','danger');
+   add('(1) GET UP','system');
+  }
   updateHud();
   return true;
  }
@@ -27,9 +40,9 @@
   if(inFlight||!/^char-/.test(player.characterId||''))return;
   if(!refreshing){
    const epoch=mutationEpoch;
-   refreshing=request('bank').then(next=>{
+   if(loadedId!==player.characterId){loadedId=player.characterId;offset=0;state=null;}
+   refreshing=request('bank?rescue='+encodeURIComponent(player.flags.pvpRescue||0)).then(next=>{
     if(!next.gameplayBridge||inFlight||epoch!==mutationEpoch||next.character_id!==player.characterId)return;
-    if(dirty()){state.outstanding=next.outstanding;return;}
     apply(next);
    }).catch(()=>{}).finally(()=>{refreshing=null;});
   }
@@ -37,7 +50,6 @@
  }
  async function mutate(path,fields){
   if(inFlight)return null;
-  if(dirty()){add('Local Bolt changes are awaiting settlement. No transaction was submitted.','danger');return null;}
   inFlight=true;
   mutationEpoch++;
   const key='route127.pvp.settlement.'+player.characterId+'.'+path+'.'+JSON.stringify(fields);
@@ -45,9 +57,11 @@
   try{
    requestId=localStorage.getItem(key)||crypto.randomUUID();
    localStorage.setItem(key,requestId);
+   await globalThis.Route127FlushCloud?.();
    const next=await request(path,{...fields,requestId});
    localStorage.removeItem(key);
-   return apply(next)?next:null;
+   const projected=await request('bank?rescue='+encodeURIComponent(player.flags.pvpRescue||0));
+   return apply(projected)?{...next,...projected}:null;
   }catch(error){
    if([400,403,404,409].includes(error.status))localStorage.removeItem(key);
    add(error.message,'danger');
@@ -76,7 +90,13 @@
  };
  function fine(handler){
   return function(...args){
-   if(!enrolled()||state.outstanding<=0)return handler.apply(this,args);
+   if(!enrolled())return handler.apply(this,args);
+   if(state.outstanding<=0){
+    const before=v52Crime().bounty;
+    const result=handler.apply(this,args);
+    if(v52Crime().bounty<before)player.flags.pvpOrdinaryFine=crypto.randomUUID();
+    return result;
+   }
    void mutate('fine',{}).then(result=>{
     if(result)add('SHERIFF > '+result.amount+' Bolts paid toward your outstanding bounty.','reward');
    });
@@ -112,6 +132,18 @@
  };
  globalThis.Route127PvpSettlement=Object.freeze({
   refresh,
+  restore(snapshot){
+   state=null;loadedId=player.characterId;
+   offset=Number.isSafeInteger(snapshot.pvpCarried)?player.bolts-snapshot.pvpCarried:0;
+   void refresh();
+  },
+  decorate(snapshot){
+   if(!enrolled()&&loadedId!==player.characterId)return snapshot;
+   const [low,high]=weaponRange();
+   snapshot.pvpCarried=player.bolts-offset;
+   snapshot.player.flags.pvpEquipmentReport={attack:Math.floor((low+high)/2),defense:armorDefense()};
+   return snapshot;
+  },
   active:enrolled,
   outstanding:()=>enrolled()?state.outstanding:0
  });

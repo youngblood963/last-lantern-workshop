@@ -16,9 +16,11 @@ export function rewardBasisPoints(victorLevel,defeatedLevel){
 }
 
 // Resolve a server-owned duel. Each round is simultaneous and uses verified stats.
-function attackerWins(attacker,defender){
+function duel(attacker,defender){
  const hit=(from,to)=>Math.max(1,from.attack-to.defense);
- return Math.ceil(defender.hp/hit(attacker,defender))<Math.ceil(attacker.hp/hit(defender,attacker));
+ const attackerRounds=Math.ceil(defender.hp/hit(attacker,defender));
+ const defenderRounds=Math.ceil(attacker.hp/hit(defender,attacker));
+ return {attackerWins:attackerRounds<defenderRounds,decisive:attackerRounds!==defenderRounds};
 }
 
 export async function pvpRoute({req,env,ch,path,body,response,fail}){
@@ -30,7 +32,7 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
   JOIN r127_authority a USING(character_id) WHERE p.character_id=? AND a.authority_ready=1`,id).first();
  if(path==='/api/pvp/bounty-feed'&&req.method==='GET'){
   const rows=await sql(`WITH feed AS (
-   SELECT 'assault-' || e.event_id AS id,e.attacker AS actor,'Assault' AS offense,e.assault AS amount,e.created_at AS at,
+   SELECT 'assault-' || e.event_id AS id,e.attacker AS actor,e.offense,e.assault AS amount,e.created_at AS at,
     CASE WHEN EXISTS (SELECT 1 FROM r127_pvp_events prior WHERE prior.attacker=e.attacker AND prior.assault>0
       AND prior.event_id<e.event_id AND prior.event_id>COALESCE((SELECT MAX(f.through_event)
        FROM r127_pvp_fine_receipts f WHERE f.character_id=e.attacker AND f.through_event<e.event_id),0))
@@ -38,10 +40,13 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
    FROM r127_pvp_events e WHERE e.assault>0
    UNION ALL
    SELECT 'payment-' || through_event,character_id,'Bounty paid',amount,recorded_at,NULL FROM r127_pvp_fine_receipts
+   UNION ALL
+   SELECT 'ordinary-' || event_key || '-' || character_id,character_id,offense,amount,recorded_at,'Survivor report'
+   FROM r127_pvp_ordinary_feed
   )
-  SELECT feed.id,c.name,feed.offense,feed.amount,feed.at,feed.change,
+  SELECT c.name,feed.offense,feed.amount,feed.at,feed.change,
    COALESCE((SELECT SUM(e.assault) FROM r127_pvp_events e WHERE e.attacker=feed.actor
-    AND e.event_id>COALESCE((SELECT MAX(f.through_event) FROM r127_pvp_fine_receipts f WHERE f.character_id=feed.actor),0)),0) AS outstanding
+    AND e.event_id>COALESCE((SELECT MAX(f.through_event) FROM r127_pvp_fine_receipts f WHERE f.character_id=feed.actor),0)),0)+COALESCE((SELECT g.wanted FROM r127_pvp_gameplay_receipts g WHERE g.character_id=feed.actor ORDER BY revision DESC LIMIT 1),0) AS outstanding
   FROM feed JOIN r127_characters c ON c.id=feed.actor ORDER BY feed.at DESC,feed.id DESC LIMIT 50`).all();
   return response({notices:rows.results});
  }
@@ -104,20 +109,24 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const enemy=await profile(target);
  if(!enemy)fail(404,'Opponent is unavailable');
  const now=Date.now();
- const [winner,loser]=attackerWins(own,enemy)?[own,enemy]:[enemy,own];
+ const resultOfDuel=duel(own,enemy);
+ const [winner,loser]=resultOfDuel.attackerWins?[own,enemy]:[enemy,own];
+ const lethal=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&resultOfDuel.decisive&&
+  Boolean(await sql('SELECT 1 AS enrolled FROM r127_pvp_baselines WHERE character_id=?',loser.character_id).first());
+ const murder=lethal&&resultOfDuel.attackerWins&&!retaliates;
  const rate=rewardBasisPoints(winner.level,loser.level);
- const assault=retaliates?0:Math.max(MIN_ASSAULT_BOUNTY,enemy.level*ASSAULT_BOLTS_PER_LEVEL);
+ const assault=retaliates?0:murder?Math.max(50,enemy.level*30):Math.max(MIN_ASSAULT_BOUNTY,enemy.level*ASSAULT_BOLTS_PER_LEVEL);
  // D1 serializes writes. Evaluate pair eligibility and current wallet inside the
  // same INSERT that fires the atomic ledger trigger.
  const result=await sql(`INSERT INTO r127_pvp_events
-  (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates)
+  (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates,lethal,offense)
   SELECT ?,?,?,?,?,
    (a.wallet/10000)*CAST(? AS INTEGER)+((a.wallet%10000)*CAST(? AS INTEGER))/10000,
    CASE WHEN EXISTS (
     SELECT 1 FROM r127_pvp_reviewed_warrants w JOIN r127_pvp_events offense ON offense.event_id=w.assault_event
     WHERE offense.attacker=? AND offense.assault>=? AND w.expires_at>?
       AND offense.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
-   ) THEN 0 ELSE ? END,?,?
+   ) THEN 0 ELSE ? END,?,?,?,?
   FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1
    AND NOT EXISTS (SELECT 1 FROM r127_pvp_lodging WHERE character_id IN (?,?) AND protected_until>?)
    AND (
@@ -131,12 +140,12 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
      AND e.retaliates IS NULL AND e.created_at+?>?
      AND NOT EXISTS (SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
    )))
-  ON CONFLICT(attacker,request_id) DO NOTHING`,
-  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,loser.character_id,ch.id,target,now,
+  ON CONFLICT(attacker,request_id) DO NOTHING RETURNING event_id`,
+  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,lethal?1:0,murder?'Murder':'Assault',loser.character_id,ch.id,target,now,
   retaliates,ch.id,target,target,ch.id,RETALIATION_MS,WINDOW_MS,now,
-  retaliates,target,ch.id,retaliates,RETALIATION_MS,now).run();
+  retaliates,target,ch.id,retaliates,RETALIATION_MS,now).first();
  const event=await receipt(requestId);
- if(result.meta.changes===1)return response({event},201);
+ if(result)return response({event},201);
  if(event)return replay(event);
  fail(409,'Attack blocked by lodging protection, retaliation eligibility or cooldown');
 }

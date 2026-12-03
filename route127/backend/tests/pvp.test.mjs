@@ -226,7 +226,7 @@ test('bounty feed derives one public notice per durable offense or payment',asyn
  await a.attack(original);
  const first=(await send(b,'bounty-feed',null)).body.notices;
  assert.equal(first.length,1);
- assert.deepEqual(Object.keys(first[0]).sort(),['amount','at','change','id','name','offense','outstanding']);
+ assert.deepEqual(Object.keys(first[0]).sort(),['amount','at','change','name','offense','outstanding']);
  assert.equal(first[0].name,'Ranger');
  assert.equal(first[0].change,'Bounty issued');
  assert.equal(first[0].outstanding,20);
@@ -238,4 +238,39 @@ test('bounty feed derives one public notice per durable offense or payment',asyn
  assert.equal(settled.length,2);
  assert.deepEqual(new Set(settled.map(row=>row.offense)),new Set(['Assault','Bounty paid']));
  assert.ok(settled.every(row=>row.outstanding===0));
+});
+
+test('trusted ordinary progression saves preserve PvP losses and publish self-reported crime once',async t=>{
+ const {env,call,player,db}=setup(t);
+ const a=await player('Ranger',5,0,1000,true);
+ const b=await player('Scout',1,0,1000,true);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0});
+ env.R127_DEVTEST_GAMEPLAY_BRIDGE='true';
+ const send=(who,action,data)=>call('/route127/devtest/api/pvp/'+action,data,who.cookie);
+ await Promise.all([send(a,'enroll',{}),send(b,'enroll',{})]);
+ const save={revision:0,requestId:crypto.randomUUID(),snapshot:{...a.snapshot,pvpCarried:1100,
+  player:{...a.snapshot.player,bolts:1100,bankBolts:9000,level:6,maxHp:220,flags:{
+   pvpEquipmentReport:{attack:25,defense:2},
+   v52Crime:{bounty:60,history:[{type:'Theft',day:2,amount:60,victim:'private',location:'private'}]}
+  }}}};
+ const submit=()=>call('/api/save',save,a.cookie);
+ assert.equal((await submit()).status,200);
+ assert.equal((await submit()).body.replayed,true);
+ assert.equal((await send(a,'bank',null)).body.wallet,1100);
+ assert.equal((await send(a,'bank',null)).body.bank,250);
+ assert.equal((await send(a,'bounty-feed',null)).body.notices.filter(x=>x.offense==='Theft').length,1);
+ const original=request(b.id);
+ const hit=await a.attack(original);
+ assert.equal(hit.body.event.offense,'Murder');
+ assert.equal(hit.body.event.assault,50);
+ assert.equal(hit.body.event.lethal,1);
+ assert.equal((await a.attack(original)).body.replayed,true);
+ const injured=await send(b,'bank?rescue=0',null);
+ const {event_id}=injured.body.rescue;
+ assert.equal(db.sql.prepare('SELECT count(*) AS n FROM r127_pvp_rescues').get().n,1);
+ assert.equal((await send(b,'bank?rescue='+event_id,null)).body.rescue,null);
+ const stale={revision:0,requestId:crypto.randomUUID(),snapshot:{...b.snapshot,pvpCarried:1020}};
+ assert.equal((await call('/api/save',stale,b.cookie)).status,200);
+ assert.equal((await send(b,'bank',null)).body.wallet,injured.body.wallet+20);
+ assert.equal((await call('/api/save',{...stale,requestId:crypto.randomUUID()},b.cookie)).status,409);
 });

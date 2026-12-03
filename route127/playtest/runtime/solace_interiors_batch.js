@@ -169,6 +169,14 @@ function roomMenu(){
  add(`${player.name||'PLAYER'}'S ROOM`,'place');
  DevtestMenuModel.publishLabels('solace-room',['REST','CHEST','LOOK AROUND','RETURN'],'RETURN');
 }
+// The room owns redraws after information/rest actions and graphical chest opening.
+// Falling through the generic town renderer used to reset the location to Main Street.
+const previousRoomRender=renderCurrentChoices;
+renderCurrentChoices=function(...args){
+ if(at('jenRoom')&&player.flags.rustyRoomOwned)return roomMenu();
+ if(at('jenRoomChest')&&player.flags.rustyRoomOwned)return handleInnRoom('redraw');
+ return previousRoomRender.apply(this,args);
+};
 const previousInnRoom=handleInnRoom;
 handleInnRoom=function(cmd){
  if(at('jenRoomChest')&&player.flags.rustyRoomOwned&&['back','b','return'].includes(cmd))return roomMenu();

@@ -112,6 +112,9 @@ function pane(title,items,from){
  else for(const item of items)list.append(row(item,from));
  p.append(list);return p;
 }
+function clearSelection(){
+ selection=null;quantity=1;note='';render();
+}
 function render(){
  if(!dialog)return;
  const head=dialog.querySelector('.r127-chest-head');
@@ -133,13 +136,15 @@ function render(){
   updateAction();
   input.addEventListener('input',updateAction);
   action.addEventListener('click',transfer);bar.append(action);
+  const cancel=el('button','','Cancel transfer');cancel.type='button';
+  cancel.addEventListener('click',clearSelection);bar.append(cancel);
   const all=el('button','','ALL');all.type='button';
   all.addEventListener('click',()=>{quantity=picked.qty;input.value=String(quantity);updateAction();});bar.append(all);
  }else bar.append(el('span','','Select an item to deposit or withdraw.'));
  dialog.querySelector('.r127-chest-feedback').textContent=note;
 }
 function openFor(config=seaport){
- if(!config.valid()||!graphics()||dialog||document.querySelector('dialog[open]'))return false;
+ if(!config.valid()||(!graphics()&&!config.allowClassic)||dialog||document.querySelector('dialog[open]'))return false;
  container=config;
  focusBefore=document.activeElement;
  config.onOpen?.(); // legacy submenu is not used in graphical mode
@@ -147,8 +152,8 @@ function openFor(config=seaport){
  const d=el('dialog','r127-chest-dialog');d.setAttribute('aria-label',container.label);
  const head=el('header','r127-chest-head');
  const titles=el('div');titles.append(el('h2','',container.title),el('div','r127-chest-caption'));
- const exit=el('button','r127-chest-close','X');exit.type='button';
- exit.setAttribute('aria-label','Close chest');exit.addEventListener('click',close);
+ const exit=el('button','r127-chest-close','Back');exit.type='button';
+ exit.setAttribute('aria-label','Back');exit.addEventListener('click',close);
  head.append(titles,exit);
  d.append(head,el('main','r127-chest-body'),el('div','r127-chest-controls'),el('p','r127-chest-feedback'));
  d.addEventListener('cancel',e=>{e.preventDefault();close();});

@@ -285,14 +285,16 @@
   if(this.which!=='options'||!globalThis.Route127PvpSettlement?.active())return result;
   const panel=this.body.querySelector('.traveler-detail');
   if(!panel)return result;
-  panel.append(this.button('Private Combat Records',()=>{
+  const recordsButton=this.button('Private Combat Records',()=>{
    this.close();
    const records=make('dialog');records.className='route127-community-board';
    records.setAttribute('aria-label','Private Combat Records');
    records.addEventListener('close',()=>records.remove(),{once:true});
    document.body.append(records);records.showModal();
    void privateRecords(records);
-  }));
+  });
+  const displayMode=Array.from(panel.children).find(node=>node.textContent==='Full Graphics');
+  panel.insertBefore(recordsButton,displayMode||null);
   return result;
  };
 })();

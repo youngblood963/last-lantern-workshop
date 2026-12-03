@@ -189,13 +189,16 @@
   await refresh();
   if(enrolled()){
    const cmd=r5Mapped(mapped);
-   const room=/^(?:rent room|buy room|your room|go to room|room)(?:\s+[—-]\s+\d+\s+bolts)?$/i.test(cmd);
+   const room=/^(?:rent room|buy room|your room|enter private room|go to room|room)(?:\s+[—-]\s+\d+\s+bolts)?$/i.test(cmd);
    const solace=room&&stage==='mercy'&&mercyLocation==='jen'&&!player.flags.pendingQuest&&!player.flags.pendingQuestOffer;
    const seaport=room&&stage==='port55Mia'&&portRecruitUnlocked();
-   if(solace||seaport){
-    const settled=await mutate('room',{establishment:solace?'solace':'seaport'});
+   const motel=room&&stage==='motelHome'&&globalThis.Route127MotelLodging?.available();
+   if(solace||seaport||motel){
+    const establishment=motel?'motel':solace?'solace':'seaport';
+    const settled=await mutate('room',{establishment});
     if(!settled)return;
-    if(solace)player.flags.rustyRoomOwned=true;
+    if(motel)player.flags.motelPrivateRoomOwned=true;
+    else if(solace)player.flags.rustyRoomOwned=true;
     else player.flags.r6AnchorRoomOwned=true;
     add('Room protection until '+new Date(settled.protected_until).toLocaleString(),'system');
     return command.call(this,'room');
@@ -223,6 +226,9 @@
    return snapshot;
   },
   active:enrolled,
+  roomPrice(establishment){
+   return state?.room_prices?.[establishment]??(establishment==='seaport'?3000:establishment==='solace'?2000:null);
+  },
   encountersEnabled:()=>combatEnabled&&enrolled(),
   async encounterStatus(){
    await config;

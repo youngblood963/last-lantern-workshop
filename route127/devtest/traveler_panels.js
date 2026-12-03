@@ -138,11 +138,8 @@ const TravelerPanels={
   if(this.which==='options'&&typeof GraphicalUI.openSurvivorGuide==='function')panel.appendChild(this.button("Survivor's Guide",()=>GraphicalUI.openSurvivorGuide()));
   panel.appendChild(this.button('Full Graphics',()=>{this.close();GraphicalUI.setMode('graphics');}));
   panel.appendChild(this.button('Classic BBS',()=>{this.close();GraphicalUI.setMode('classic');}));
-  const expedition=globalThis.Route127SharedExpedition;
-  if(this.which==='options'&&expedition?.available()){
-   panel.appendChild(this.button('Shared Expedition',()=>{this.close();expedition.open();}));
-  }
-  panel.appendChild(this.button('Close',()=>this.close()));this.body.appendChild(panel);
+  if(this.which==='menu')panel.appendChild(this.button('Close',()=>this.close()));
+  this.body.appendChild(panel);
  },
  async journalPage(page){
   if(this.working)return;this.page=page;this.questIndex=0;await this.journalOutput();this.render();

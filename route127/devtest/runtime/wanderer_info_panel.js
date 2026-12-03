@@ -83,6 +83,7 @@
       .r127-info-value{color:#f3e6ce;text-align:right;overflow-wrap:anywhere}
       .r127-info-stars{color:#f1bd63;letter-spacing:0;font-family:Arial,sans-serif;white-space:nowrap}
       .r127-winfo p{margin:4px 0;color:#dfd0b8}
+.r127-winfo p.r127-pvp-status{font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
       .r127-winfo-note{font-size:10px;color:#ad9c87!important}
       @media(max-width:620px){.r127-winfo{width:95vw;height:90dvh;padding:6px;border-width:2px}
       .r127-winfo-body{grid-template-columns:1fr;grid-template-rows:minmax(120px,38%) minmax(0,1fr);gap:6px}

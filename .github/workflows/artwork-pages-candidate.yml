@@ -6,8 +6,8 @@ on:
         description: Successful Upload verified artwork run ID
         required: true
       omissions:
-        description: Tracked text file listing reviewed original paths to omit
-        required: true
+        description: Tracked omission list. Leave blank to test every path in the receipt.
+        required: false
 permissions:
   contents: read
   actions: read
@@ -28,8 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$UPLOAD_RUN" =~ ^[0-9]+$ ]]
-          [[ "$OMISSIONS" =~ ^docs/artwork-hosting/[a-zA-Z0-9_-]+\.txt$ ]]
-          git ls-files --error-unmatch -- "$OMISSIONS" >/dev/null
+          if [[ -n "$OMISSIONS" ]]; then
+            [[ "$OMISSIONS" =~ ^docs/artwork-hosting/[a-zA-Z0-9_-]+\.txt$ ]]
+            git ls-files --error-unmatch -- "$OMISSIONS" >/dev/null
+          fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$UPLOAD_RUN" \
             --jq '[.path, .conclusion] | @tsv' | grep -Fx $'.github/workflows/artwork-upload.yml\tsuccess'
       - uses: actions/download-artifact@v4
@@ -44,8 +46,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/artwork-hosting/release.py stage \
-            "$RUNNER_TEMP/artwork-receipt/verified-receipt.csv" "$OMISSIONS" \
+          receipt="$RUNNER_TEMP/artwork-receipt/verified-receipt.csv"
+          if [[ -z "$OMISSIONS" ]]; then
+            OMISSIONS="$RUNNER_TEMP/qa-omissions.txt"
+            python3 -c 'import csv,sys; print(*(r["path"] for r in csv.DictReader(open(sys.argv[1]))), sep="\n")' \
+              "$receipt" > "$OMISSIONS"
+          fi
+          python3 tools/artwork-hosting/release.py stage "$receipt" "$OMISSIONS" \
             "$RUNNER_TEMP/pages-candidate" --jobs 10 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:

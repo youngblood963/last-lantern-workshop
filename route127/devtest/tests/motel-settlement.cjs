@@ -43,7 +43,17 @@ run("player.flags.motelJessicaBounties.contracts[0].status='proof';document.body
 poster=game.buttons().find(b=>b.classList.contains('wanted-poster')&&b.textContent.includes(run('DailyBounties.roster().find(r=>r.id===player.flags.motelJessicaBounties.contracts[0].target).name')));for(const f of poster.events.click||[])await f();await settle();
 const bountyBolts=run('player.bolts'),payment=run('player.flags.motelJessicaBounties.contracts[0].payment');await click('Claim '+payment+' Bolts');assert.equal(run('player.bolts'),bountyBolts+payment);assert.equal(run('stage'),'motelJessica');assert.equal(run('player.flags.motelJessicaBounties.history.length'),1);assert.equal(run('JSON.stringify(player.flags.dailyBounties)'),sharedBefore);await act('back');
 run("globalThis.recruitName=wanderers.find(w=>wandererAlive(w)&&!v50Profile(w).hostile&&!portIsHired(w.name)).name;currentRoadWanderer=recruitName;stage='wandererRoad';v53WandererMenu(wandererByName(recruitName),true)");await settle();
-await act('recruit');await act('recruit for motel');if(!offered().includes('confirm hire'))await act(offered().find(c=>c!=='cancel hire'&&c!=='back'));const hireBolts=run('player.bolts'),hirePrice=run('portHireCost(wandererByName(recruitName))');await act('confirm hire');assert(run('player.flags.motelStaff.hired.includes(recruitName)'));assert.equal(run('wandererLocations[recruitName]'),'motel');assert.equal(run('player.bolts'),hireBolts-hirePrice);run('Route127Motel.open()');await settle();
+assert(!offered().includes('recruit'),'Motel access alone must not unlock recruitment');
+assert(offered().some(c=>c==='small talk'||c.startsWith('talk'))&&offered().some(c=>c.startsWith('inspect')),'Non-recruitment interactions remain: '+offered());
+const beforeUnlock=run('player.bolts');
+assert.equal(run('portRecruitCommand("recruit")'),false);
+assert.equal(run('player.bolts'),beforeUnlock);
+run("player.flags.seaport55={freed:true};player.flags.motelVisited=false;v53WandererMenu(wandererByName(recruitName),true)");await settle();
+await act('recruit');assert.equal(run('player.flags.portHireOffer.settlement'),'seaport');
+assert(!offered().includes('recruit for motel'));
+await act('cancel hire');assert.equal(run('player.bolts'),beforeUnlock);
+run("player.flags.motelVisited=true;v53WandererMenu(wandererByName(recruitName),true)");await settle();
+await act('recruit');assert(offered().includes('recruit for seaport'),JSON.stringify({offered:offered(),state:run('portRecruitDestinations()'),offer:run('player.flags.portHireOffer')}));await act('recruit for motel');if(!offered().includes('confirm hire'))await act(offered().find(c=>c!=='cancel hire'&&c!=='back'));const hireBolts=run('player.bolts'),hirePrice=run('portHireCost(wandererByName(recruitName))');await act('confirm hire');assert(run('player.flags.motelStaff.hired.includes(recruitName)'));assert.equal(run('wandererLocations[recruitName]'),'motel');assert.equal(run('player.bolts'),hireBolts-hirePrice);run('Route127Motel.open()');await settle();
 // Seed existing hired wanderers in independent settlement storage, then use actual assignment handlers.
 run("globalThis.staffNames=wanderers.filter(w=>wandererAlive(w)&&!v50Profile(w).hostile).slice(0,6).map(w=>w.name);player.flags.motelStaff={hired:staffNames,assignments:{}};player.flags.seaportStaff={hired:['Other Seaport Worker'],assignments:{clinic:'Other Seaport Worker'}};globalThis.seaportBefore=JSON.stringify(player.flags.seaportStaff)");
 await act('motel vendors');

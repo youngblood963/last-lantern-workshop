@@ -781,17 +781,17 @@ const WandererWorldExpansion={
   const oldCost=portHireCost;
   portHireCost=function(w){const o=expansion.option(w);return o&&!o.bolts?0:oldCost(w);};
   const oldMenu=portHireMenu;
-  portHireMenu=function(){const offer=player.flags.portHireOffer,w=offer&&wandererByName(offer.name),d=expansion.definition(w);if(!d)return oldMenu();add(w.name.toUpperCase()+' > '+d.dialogue[2],'bright');const option=expansion.option(w);if(option){add(expansion.terms(w,option),'system');portStaffChoices('CONFIRM ARRANGEMENT',['CONFIRM HIRE','CANCEL HIRE']);}else portStaffChoices('RECRUIT '+w.name.toUpperCase(),[...d.options.filter(o=>expansion.available(o)).map(o=>offer.settlement==='motel'?o.label.replace(/seaport/ig,'Motel'):o.label),'CANCEL HIRE']);};
+  portHireMenu=function(){const offer=player.flags.portHireOffer,w=offer&&wandererByName(offer.name),d=expansion.definition(w);if(!d||!offer.settlement)return oldMenu();add(w.name.toUpperCase()+' > '+d.dialogue[2],'bright');const option=expansion.option(w);if(option){add(expansion.terms(w,option),'system');portStaffChoices('CONFIRM ARRANGEMENT — '+portHireDestinationNames[offer.settlement].toUpperCase(),['CONFIRM HIRE','CANCEL HIRE']);}else portStaffChoices('RECRUIT '+w.name.toUpperCase(),[...d.options.filter(o=>expansion.available(o)).map(o=>offer.settlement==='motel'?o.label.replace(/seaport/ig,'Motel'):o.label),'CANCEL HIRE']);};
   const oldCommand=portRecruitCommand;
   portRecruitCommand=function(cmd){
    const offer=player.flags.portHireOffer,w=offer&&wandererByName(offer.name),d=expansion.definition(w);
-   if(stage!=='port55Recruit'||!d)return oldCommand(cmd);
+   if(stage!=='port55Recruit'||!d||!offer.settlement)return oldCommand(cmd);
    const selected=d.options.find(o=>(offer.settlement==='motel'?o.label.replace(/seaport/ig,'Motel'):o.label).toLowerCase()===cmd&&expansion.available(o));
    if(selected){offer.worldOption=selected.id;portHireMenu();v49Autosave();return true;}
    if(cmd!=='confirm hire')return oldCommand(cmd);
    const option=expansion.option(w);if(!option){portHireMenu();return true;}
    const present=offer.origin==='wandererRoad'?currentRoadWanderer===w.name:currentTownWanderer===w.name;
-   if(!portRecruitUnlocked()||!present||!portRecruitEligible(w)||!expansion.available(option))return oldCommand('cancel hire');
+   if(!portRecruitDestinations().includes(offer.settlement)||!present||!portRecruitEligible(w)||!expansion.available(option))return oldCommand('cancel hire');
    if(option.item&&expansion.count(option.item)<option.qty){add('You need '+option.qty+' '+option.item+'. Nothing was taken.','system');portHireMenu();return true;}
    if(option.bolts&&player.bolts<oldCost(w)){add('Insufficient Bolts. Nothing was taken.','system');portHireMenu();return true;}
    // All prerequisites are rechecked before a single synchronous transaction.

@@ -77,3 +77,13 @@ for(let i=0;i<300;i++){
 }
 assert.equal(spectatorSurfaces.size,3);
 console.log('PASS 250 varied impacts per scoring target and 1,500 misses',counts);
+
+// Exercise the public entry rather than treating the missing package as intended.
+const publicIndex=fs.readFileSync(path.resolve(__dirname,'../../playtest/index.html'),'utf8');
+assert.match(publicIndex,/<script src="\.\.\/devtest\/runtime\/minigame_testing\.js\?/);
+assert.match(publicIndex,/<link rel="stylesheet" href="\.\.\/devtest\/runtime\/minigame_testing\.css\?/);
+const release=vm.createContext({ROUTE127_ENV:{name:'PLAYTEST'},window:{addEventListener(){}}});
+vm.runInContext(source,release);
+assert.equal(typeof release.Route127RoadMinigames.openRoadScrapDuel,'function');
+assert.equal(typeof release.Route127RoadMinigames.watch,'function');
+assert.equal(release.Route127MinigameTesting,undefined);

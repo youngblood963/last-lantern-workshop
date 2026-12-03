@@ -324,15 +324,15 @@ mall.supermarket.eras.past.art.interior=new URL('../assets/mall/supermarket/supe
 mall.supermarket.eras.future.art.exterior=new URL('../assets/mall/supermarket/supermarket_future_exterior.png',import.meta.url).href;
 mall.supermarket.eras.future.art.interior=new URL('../assets/mall/supermarket/supermarket_future_interior.png',import.meta.url).href;
 
-mall.burger.eras.past.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_1986_exterior.png',import.meta.url).href;
-mall.burger.eras.past.art.interior=new URL('../assets/mall/burger-junction/burger-junction_1986_interior.png',import.meta.url).href;
-mall.burger.eras.future.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_future_exterior.png',import.meta.url).href;
-mall.burger.eras.future.art.interior=new URL('../assets/mall/burger-junction/burger-junction_future_interior.png',import.meta.url).href;
+mall.burger.eras.past.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.burger.eras.past.art.interior=new URL('../assets/mall/burger-junction/burger-junction_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.burger.eras.future.art.exterior=new URL('../assets/mall/burger-junction/burger-junction_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.burger.eras.future.art.interior=new URL('../assets/mall/burger-junction/burger-junction_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall.citrus.eras.past.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_exterior.png',import.meta.url).href;
-mall.citrus.eras.past.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_interior.png',import.meta.url).href;
-mall.citrus.eras.future.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_exterior.png',import.meta.url).href;
-mall.citrus.eras.future.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_interior.png',import.meta.url).href;
+mall.citrus.eras.past.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.citrus.eras.past.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.citrus.eras.future.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.citrus.eras.future.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_interior.webp?v=phase4-2',import.meta.url).href;
 
 mall.pizza.eras.past.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_exterior.png',import.meta.url).href;
 mall.pizza.eras.past.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_interior.png',import.meta.url).href;

@@ -114,3 +114,123 @@ body[data-intro=true] #actions{margin-top:.5rem;gap:.35rem}
  body[data-intro=true] .brand-logo{width:clamp(7rem,34vw,12rem)}
  body[data-intro=true] #actions button{min-height:44px}
 }
+
+/* Like Route 127, the header and controls take their natural height first.
+   The art stage uses the remaining space and keeps the image centered. */
+body {
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr);
+ height:100dvh;
+ min-height:0;
+}
+body header {padding:.5rem 0;gap:.5rem}
+body main {
+ grid-template-rows:minmax(0,1fr);
+ align-items:stretch;
+ margin:0 auto;
+ padding:.5rem 0;
+ gap:.5rem;
+}
+main > article {
+ display:flex;
+ flex-direction:column;
+ min-height:0;
+ min-width:0;
+ overflow:auto;
+}
+body #scene,
+body[data-intro=true] #scene {
+ flex:1 0 3rem;
+ width:100%;
+ height:auto;
+ max-height:none;
+ aspect-ratio:auto;
+}
+body .story,
+body[data-intro=true] .story {
+ flex:none;
+ padding:.5rem .7rem;
+}
+.story h2 {font-size:clamp(1rem,2.1vw,1.45rem);line-height:1.2}
+body .story p,
+body[data-intro=true] .story p {margin:.25rem 0;line-height:1.35}
+body #actions,
+body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
+#sidebar {min-height:0;overflow:auto}
+#actions button {overflow-wrap:anywhere}
+
+@media (min-width:960px) {
+ #actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:650px) {
+ body main,body[data-intro=true] main {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  padding:.35rem 0;
+  gap:.35rem;
+ }
+ body h1 {font-size:1.25rem}
+ #status {font-size:.75rem}
+ .story p {font-size:.875rem}
+ #sidebar {gap:.25rem}
+ #actions button {padding:.25rem .45rem;font-size:.875rem;line-height:1.25}
+}
+
+/* Short, wide windows have room for art and controls beside one another. */
+@media (min-width:550px) and (max-height:500px) {
+ body main,body[data-intro=true] main {
+  width:calc(100% - .75rem);
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  padding:.25rem 0;
+  gap:.25rem;
+ }
+ body header,body[data-intro=true] header {padding:.2rem 0}
+ body h1 {font-size:1.35rem}
+ body[data-intro=true] .brand-logo {width:6rem}
+ #sidebar {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:.25rem;
+ }
+ body[data-intro=true] #sidebar {display:flex;flex-direction:row}
+ body[data-intro=true] #sidebar button:last-child {width:auto}
+ #sidebar button,body[data-intro=true] #sidebar button:last-child {
+  min-height:36px;
+  text-align:center;
+  padding:.15rem .25rem;
+  font-size:.85rem;
+ }
+ main > article {flex-direction:row}
+ body #scene,body[data-intro=true] #scene {flex:1 1 0;min-width:0}
+ body .story,body[data-intro=true] .story {
+  flex:0 0 52%;
+  align-self:safe center;
+  border-top:0;
+  padding:.35rem .45rem;
+ }
+ #actions button,body[data-intro=true] #actions button {
+  min-height:36px;
+  padding:.15rem .35rem;
+  font-size:.82rem;
+  line-height:1.2;
+ }
+}
+@media (min-width:550px) and (max-height:500px) {
+ #actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width: 549px) and (max-height: 600px) {
+ body #actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #actions button {font-size:.8rem}
+ #sidebar button {min-height:36px}
+}
+@media (max-width: 359px) and (max-height: 520px) {
+ body header {padding:.3rem 0}
+ body #sidebar button {min-height:32px}
+ body #actions button {min-height:38px}
+}
+@media (min-width: 550px) and (max-height: 360px) {
+ body .story,body[data-intro=true] .story {flex-basis:64%}
+ body #actions {grid-template-columns:repeat(4,minmax(0,1fr))}
+ body #actions button {font-size:.76rem;line-height:1.15;min-height:34px}
+}

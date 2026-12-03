@@ -1,12 +1,20 @@
 # Cloudflare R2 artwork migration
 
+## December 3 migration status
+
+The public R2 custom domain served the Actions smoke PNG over HTTPS. The response matched the uploaded bytes and repeat reads reached the Cloudflare cache. The runtime upload and independent public verification covered 1,400 original files (2,159,280,080 bytes). A second Actions upload verified 144 public shared and showcase files (136,868,062 bytes). The early runtime CI receipt counted 1,386 successes because it still saw cached 404 responses for 14 uploads. All 14 later passed the independent canonical-URL check.
+
+Local staging of the runtime manifest produced roughly 223.4 MB unpacked and 200.0 MB compressed. Browser checks started both Route 127 environments and Neon on desktop and mobile, with representative art delivered from R2. The Route 127 local save round trips passed in both environments. The studio homepage and other public entry URLs still serve the previous release.
+
+Before production deployment, finish the remaining Route 127 dynamic reference review covering scripted encounter layers, portraits and minigames, then verify representative existing saves and artwork against the release candidate. The production branch still uses legacy Pages publishing. The staging workflow creates a test artifact and has no deploy job.
+
 ## GitHub Actions upload and candidate workflows
 
-Run **Upload verified artwork** with a tracked CSV in this directory. Start from the inventory tool output and include only artwork approved for public delivery. The workflow reads the repository's R2 credentials from Actions secrets, checks the original bytes against the manifest, uploads to content-addressed keys, and downloads each public HTTPS URL to verify content type, immutable caching and SHA-256. The receipt artifact lists successful checks even when the job reports failures. Rerun the same manifest to retry; each key is derived from the original checksum.
+Run **Upload verified artwork** with a tracked CSV in this directory. Start from the inventory tool output and include only artwork approved for public delivery. The workflow reads the repository's R2 credentials from Actions secrets, checks the original bytes against the manifest, uploads to content-addressed keys, and downloads each public HTTPS URL to verify content type, immutable caching and SHA-256. The receipt artifact lists successful checks even when the job reports failures. Rerun the same manifest to retry; each key is derived from the original checksum. Choose the verify mode for read-only checks of existing objects.
 
 The initial manifest covers the runtime asset folders for Route 127 DEVTEST, Route 127 PLAYTEST and Neon in the Snow DEVTEST. Original files stay in Git. Files outside those three runtime folders, including private playtest material and archival sources, are outside that first manifest.
 
-After reviewing the runtime dependencies, put one approved omission per line in a tracked text file in this directory. Run **Stage verified artwork Pages candidate** with that file and the successful upload run ID. It independently rechecks the artwork, resolves eligible references in the staged files and reports the staged size. This workflow provides a candidate artifact for QA.
+After reviewing the runtime dependencies, put one approved omission per line in a tracked text file in this directory. Run **Stage verified artwork Pages candidate** with that file and the successful upload run ID. Leave the omission list blank to stage every path in the receipt for testing. It independently rechecks the artwork, resolves eligible references in the staged files and reports the staged size. This workflow provides a candidate artifact for QA.
 
 ## Original audit baseline
 

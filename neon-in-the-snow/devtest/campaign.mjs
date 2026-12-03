@@ -141,7 +141,7 @@ export function capacity(state,id){
  const total={shelter:id==='food'?1:0,warmth:id==='food'?1:0,security:0,happiness:0};
  for(const [item,count] of Object.entries(room?.installed||{})){
   const [need,units]=furnishings[item];
-  if(need)total[need]+=units*count;
+  if(need)total[need]+=units*(item==='entertainment'?Math.min(1,count):count);
  }
  total.security+=Number(Boolean(done.bulb))+Number(Boolean(done.lock));
  total.warmth+=done.heating?3:0;

@@ -79,3 +79,12 @@ test('daily happiness remains an existing need and cannot by itself cause depart
  assert.equal(p.results.recreation,0);
  assert.ok(p.notices.some(n=>Object.values(n).some(value=>String(value).includes('Community happiness'))));
 });
+
+test('legacy portable radios remain installed but count once per room',()=>{
+ const state=fresh();
+ roomState(state,'food').installed.entertainment=7;
+ assert.equal(assessment(state).provided.happiness,1);
+ state.phase.workers.Frank={name:'Frank',room:'food',shortages:{}};
+ assert.equal(assessment(state).provided.happiness,1);
+ assert.equal(state.phase.rooms.food.installed.entertainment,7);
+});

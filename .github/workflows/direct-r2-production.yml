@@ -34,6 +34,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: '47191094207'
           path: pinned-release
+          merge-multiple: true
       - name: Verify and extract the approved content
         shell: bash
         run: |

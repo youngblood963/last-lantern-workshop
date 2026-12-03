@@ -93,6 +93,9 @@ function r7BankStatus(){
   const r=r7Touch();if(!r)return;
   add('LOCAL-ONLY BANK — no cloud sync. Other devices have separate local accounts.','system');
   add(`Deposits/withdrawals FREE. Daily rate ${(r.rate/100).toFixed(1)}%${r.nextRate!==r.rate?`; next period ${(r.nextRate/100).toFixed(1)}%`:''}.`,'system');
+  const base=Math.floor(r.basis/100);
+  const bonus=Math.floor(r.basis*r.rate/10000)-base;
+  add(`Current period: ${base} base + ${bonus} Banker bonus = ${base+bonus} Bolts at the current eligible balance.`,'system');
   add(`Principal ${r.principal} + earned interest ${r.interest}. Eligible this period: ${r.basis}/5000 Bolts.`,'system');
   const stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
   add(r.lastPayment?`Last payment: ${stamp(r.lastPayment.at)} — ${r.lastPayment.amount} Bolts${r.lastPayment.periods>1?` (${r.lastPayment.total} total for ${r.lastPayment.periods} periods)`:''}.`:'Last payment: none.','system');

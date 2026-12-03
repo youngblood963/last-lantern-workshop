@@ -150,6 +150,9 @@
   if(state.bank_period){
    const {interest,basis,rate,next_rate,period_start}=state.bank_period;
    add('Principal '+(state.bank-interest)+' · Earned interest '+interest+' · Eligible '+basis+'/5000 Bolts','system');
+   const base=Math.floor(basis/100);
+   const bonus=Math.floor(basis*rate/10000)-base;
+   add('Current period: '+base+' base + '+bonus+' Banker bonus = '+(base+bonus)+' Bolts at the current eligible balance.','system');
    add('Daily rate '+(rate/100).toFixed(1)+'% · Next rate '+(next_rate/100).toFixed(1)+
     '% · Next interest '+new Date(period_start+86400000).toLocaleString(),'system');
   }

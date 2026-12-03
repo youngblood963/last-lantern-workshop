@@ -112,9 +112,35 @@ const playtest = require('./helpers/release_menu.cjs');
    expect(portStaffState('seaport').assignments.clinic,undefined,'Unassign restores vacancy');
    expect(portStaffState('seaport').hired.includes(lisa.name),true,'Unassign retains worker');
    expect(JSON.stringify(portStaffState('motel')),motelState,'Seaport does not modify Motel roster');
+   const bank=portStaffState('seaport');
+   bank.assignments.bank=harbor;
+   for(let rating=1;rating<=5;rating++){
+    ws(harbor).seaportAptitudes.banking=rating;
+    expect(r7Rate(),100+(rating-1)*50,'Banker rate at aptitude '+rating);
+   }
+   delete bank.assignments.bank;
+   expect(r7Rate(),100,'Unassigned bank base rate');
+   bank.assignments.bank=harbor;
+   expect(r7Rate(),300,'Reassigned banker rate');
+   const ledger={principal:5001,interest:0,basis:4999,rate:100,nextRate:300,revision:1,
+    wallet:12000,name:'Staffing audit',nameHistory:[],periodStart:0,lastObserved:0};
+   expect(r7Advance(ledger,2*R7_DAY_MS,100).paid,199,'Offline interest floors each payment and caps principal');
+   expect(r7Advance(ledger,2*R7_DAY_MS,100).paid,0,'Reloading the same period does not pay twice');
+   expect(ledger.nextRate,100,'Removal updates future rate');
+
    return {env:ROUTE127_ENV.name,identities,portraits,roles:Object.keys(PORT_STAFF_ROLES)};
   })())`));
   assert.equal(result.roles.length,5);
+  const fs=require('node:fs');
+  const path=require('node:path');
+  const env=result.env.toLowerCase();
+  run(`location.pathname='/route127/${env}/index.html'`);
+  run(fs.readFileSync(path.join(__dirname,'../..',env,'runtime/wanderer_level_stars.js'),'utf8'));
+  const tiers=JSON.parse(run('JSON.stringify(Array.from({length:21},(_,i)=>Route127WandererStarScale.tier(i+1)))'));
+  assert.deepEqual(tiers,[...Array(3).fill([2,1,1,1]),...Array(2).fill([2,2,1,1]),
+   ...Array(2).fill([3,2,2,1]),...Array(2).fill([3,3,2,2]),...Array(2).fill([4,3,2,2]),
+   ...Array(2).fill([4,4,3,2]),...Array(2).fill([5,4,3,3]),...Array(2).fill([5,5,3,3]),
+   ...Array(2).fill([5,5,4,3]),...Array(2).fill([5,5,4,4])]);
   console.log(result.env,JSON.stringify(result));
  }
 })().catch(error=>{console.error(error);process.exitCode=1;});

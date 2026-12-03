@@ -9,7 +9,8 @@ SOURCE_ATTRIBUTE = re.compile(
     re.IGNORECASE,
 )
 CSS_URL = re.compile(
-    r'(?P<prefix>\burl\(\s*)(?P<quote>["\']?)(?P<url>[^"\'\s)]+)(?P=quote)(?=\s*\))',
+    r'(?P<prefix>\burl\(\s*)(?:(?P<quote>["\'])(?P<url>[^"\']+)(?P=quote)'
+    r'|(?P<bare_url>[^"\'\s)]+))(?=\s*\))',
     re.IGNORECASE,
 )
 BASE = re.compile(r"""<base\b[^>]*?\bhref\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
@@ -30,10 +31,11 @@ globalThis.LastLanternArtwork = Object.freeze({
 
 
 def replace_reference(match, directory, urls):
-    original = urlsplit(match['url'])
+    value = match['url'] or match.groupdict().get('bare_url')
+    original = urlsplit(value)
     site_url = (original.scheme in ('https', 'http', '') and
                 original.netloc == 'lastlanternworkshop.com')
-    if (original.scheme or original.netloc) and not site_url or not original.path:
+    if ((original.scheme or original.netloc) and not site_url) or not original.path:
         return match[0]
     target = posixpath.normpath(posixpath.join(directory, unquote(original.path)))
     hosted = urls.get(target.lstrip('/'))
@@ -41,7 +43,8 @@ def replace_reference(match, directory, urls):
         return match[0]
     if original.fragment:
         hosted += '#' + original.fragment
-    return match['prefix'] + match['quote'] + hosted + match['quote']
+    delimiter = match['quote'] or ''
+    return match['prefix'] + delimiter + hosted + delimiter
 
 
 def publish_artwork_references(output, rows):

@@ -1,0 +1,186 @@
+name: Route 127 live redirect verification
+on:
+  push:
+    branches: [infra/route127-redirect-preflight]
+    paths: [.github/workflows/route127-live-redirect-verification.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Verify live HTTPS mappings and artwork
+        run: |
+          mkdir -p work/handoff
+          curl -fsSL --max-time 20 'https://raw.githubusercontent.com/youngblood963/last-lantern-workshop/fb42fda9b40cb51f8d4fe72235bd12b76e4ea994/docs/artwork-hosting/route127-infrastructure-handoff.zip' -o work/handoff.zip
+          unzip -q work/handoff.zip -d work/handoff
+          (cd work/handoff && sha256sum -c SHA256SUMS.txt)
+          cat > work/handoff-sample.json <<'ROUTE127_FILE'
+          [{"original": "https://lastlanternworkshop.com/route127/devtest/assets/enemies/Chemical%20Burner%201.png", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/enemies/bf2d87d68fa704d1ce131c6501d0eeee406ee5c4174a7bfa39ea3fe5ad05b671/Chemical%20Burner%201.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/enemies/Chemical%20Burner%201.png"}, {"original": "https://lastlanternworkshop.com/route127/devtest/assets/daddy_longlegs_crawl.gif", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/a8597bae615e786322e4e4cb33571ec73edfc50efad8d8c6922718ec1f8b33ce/daddy_longlegs_crawl.gif", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/daddy_longlegs_crawl.gif"}, {"original": "https://lastlanternworkshop.com/route127/devtest/assets/locations/abandoned_motel.png", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/locations/9917a9ca66ade7042826d17b823a7802e1be60922f593b02495f769e012296e9/abandoned_motel.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/locations/abandoned_motel.png"}, {"original": "https://lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_house_interior.png", "r2": "https://assets.lastlanternworkshop.com/route127/playtest/assets/locations/1ad45469a26b885a11582a126e8d57cad3f67e6ebf344904e318e08dd204d735/abandoned_house_interior.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_house_interior.png"}, {"original": "https://lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_motel.png", "r2": "https://assets.lastlanternworkshop.com/route127/playtest/assets/locations/9917a9ca66ade7042826d17b823a7802e1be60922f593b02495f769e012296e9/abandoned_motel.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_motel.png"}]
+          ROUTE127_FILE
+          cat > work/check.py <<'ROUTE127_FILE'
+          import collections, concurrent.futures, csv, hashlib, json, subprocess
+
+          BASE = 'https://artwork-redirect-test.lastlanternworkshop.com'
+          rows=list(csv.reader(open('work/handoff/test-redirects.csv')))
+
+          def request(url, head=False, follow=False, keep_body=False, method=None):
+              cmd=['curl','-sS','--retry','1','--max-time','35','-D','-']
+              if head: cmd += ['-I']
+              if follow: cmd += ['-L','--max-redirs','2','--proto-redir','=https']
+              if method: cmd += ['-X',method]
+              cmd += ['-o','-' if keep_body else '/dev/null','--',url]
+              data=subprocess.check_output(cmd,stderr=subprocess.PIPE)
+              blocks=[]
+              while data.startswith(b'HTTP/'):
+                  raw,data=data.split(b'\r\n\r\n',1)
+                  code=int(raw.split()[1])
+                  headers=dict((k.lower(),v.strip()) for k,v in (line.decode('latin1').split(':',1) for line in raw.split(b'\r\n')[1:] if b':' in line))
+                  if headers:
+                      blocks.append((code,headers))
+              return blocks,data
+
+          def check(row):
+              src,dst,*_=row
+              try:
+                  responses,_=request('https://'+src,head=True)
+                  code,h=responses[-1]
+                  return None if code==302 and h.get('location')==dst else (src,code,h.get('location'))
+              except Exception as e:
+                  return (src,str(e))
+
+          with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+              failures=[error for error in pool.map(check,rows) if error]
+          print('HEAD',len(rows)-len(failures),'/',len(rows),'exact matches',flush=True)
+          for error in failures[:15]: print('Mismatch:',error,flush=True)
+          sample=json.load(open('work/handoff-sample.json'))
+          for item in sample:
+              path=item['original'].split('/',3)[-1]
+              url=BASE+'/'+path
+              item['redirect']=url
+              expected=item['r2']
+              for head in (True,False):
+                  responses,body=request(url+'?v=compat',head=head,follow=True,keep_body=not head)
+                  assert responses[-2][0]==302 and responses[-2][1]['location']==expected,(url,responses)
+                  code,headers=responses[-1]
+                  assert code==200 and headers['content-type'].startswith('image/') and 'immutable' in headers['cache-control']
+                  if not head: assert hashlib.sha256(body).hexdigest()==expected.split('/')[-2]
+              print(path,'GET/HEAD with query: 302 → 200 and SHA-256 match',flush=True)
+
+          for path in ('/','/route127/devtest/api/','/route127/devtest/assets/unlisted-route127-check.webp'):
+              responses,_=request(BASE+path,head=True)
+              code,h=responses[-1]
+              assert not h.get('location','').startswith('https://assets.lastlanternworkshop.com/')
+              print(path,'unlisted status',code,flush=True)
+          json.dump(sample,open('work/live-benchmark-sample.json','w'))
+          assert not failures
+          ROUTE127_FILE
+          python work/check.py
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Benchmark browser and HTTPS delivery
+        run: |
+          mkdir -p work
+          npm install --prefix work --no-audit --no-fund playwright@1.57.0
+          cat > work/live-benchmark-sample.json <<'ROUTE127_FILE'
+          [{"original": "https://lastlanternworkshop.com/route127/devtest/assets/enemies/Chemical%20Burner%201.png", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/enemies/bf2d87d68fa704d1ce131c6501d0eeee406ee5c4174a7bfa39ea3fe5ad05b671/Chemical%20Burner%201.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/enemies/Chemical%20Burner%201.png"}, {"original": "https://lastlanternworkshop.com/route127/devtest/assets/daddy_longlegs_crawl.gif", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/a8597bae615e786322e4e4cb33571ec73edfc50efad8d8c6922718ec1f8b33ce/daddy_longlegs_crawl.gif", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/daddy_longlegs_crawl.gif"}, {"original": "https://lastlanternworkshop.com/route127/devtest/assets/locations/abandoned_motel.png", "r2": "https://assets.lastlanternworkshop.com/route127/devtest/assets/locations/9917a9ca66ade7042826d17b823a7802e1be60922f593b02495f769e012296e9/abandoned_motel.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/devtest/assets/locations/abandoned_motel.png"}, {"original": "https://lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_house_interior.png", "r2": "https://assets.lastlanternworkshop.com/route127/playtest/assets/locations/1ad45469a26b885a11582a126e8d57cad3f67e6ebf344904e318e08dd204d735/abandoned_house_interior.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_house_interior.png"}, {"original": "https://lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_motel.png", "r2": "https://assets.lastlanternworkshop.com/route127/playtest/assets/locations/9917a9ca66ade7042826d17b823a7802e1be60922f593b02495f769e012296e9/abandoned_motel.png", "redirect": "https://artwork-redirect-test.lastlanternworkshop.com/route127/playtest/assets/locations/abandoned_motel.png"}]
+          ROUTE127_FILE
+          cat > work/compare.cjs <<'ROUTE127_FILE'
+          const { chromium, devices } = require('playwright');
+          const http = require('node:http');
+          const sample = require('./live-benchmark-sample.json');
+          const server = http.createServer((req, res) => {
+            res.writeHead(200, {'Content-Type': 'text/html', 'Cache-Control':'no-store'});
+            res.end('<!doctype html><body></body>');
+          });
+          (async () => {
+            await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+            const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome'});
+            try {
+              for (const [profile, settings] of [['desktop', {}], ['mobile', devices['Pixel 7']]]) {
+                for (let run = 0; run < 10; run++) {
+                  for (const arm of ['original', 'r2', 'redirect'].map((_, i, arms) => arms[(i + run) % arms.length])) {
+                    const context = await browser.newContext({...settings});
+                    try {
+                      const page = await context.newPage();
+                      const cdp = await context.newCDPSession(page);
+                      await cdp.send('Network.enable');
+                      const urls = sample.map(x => x[arm]);
+                      let counts;
+                      cdp.on('Network.requestServedFromCache', () => counts.local++);
+                      cdp.on('Network.responseReceived', e => {
+                        if (!urls.includes(e.response.url) && !(arm === 'redirect' && sample.some(x => x.r2 === e.response.url))) return;
+                        if (e.response.fromDiskCache) counts.disk++;
+                        if (Object.entries(e.response.headers).some(([k,v]) => k.toLowerCase()==='cf-cache-status' && v==='HIT')) counts.edge++;
+                      });
+                      for (const cache of ['fresh','warm']) {
+                        counts = {local:0,disk:0,edge:0};
+                        await page.goto(`http://127.0.0.1:${server.address().port}/?view=${cache}`);
+                        const result = await page.evaluate(async urls => {
+                          const start = performance.now();
+                          const images = urls.map(url => {
+                            const image = new Image();
+                            image.src = url;
+                            document.body.append(image);
+                            return image;
+                          });
+                          const times = await Promise.all(images.map(async image => {
+                            try { await image.decode(); return performance.now()-start; }
+                            catch { return null; }
+                          }));
+                          return times;
+                        }, urls);
+                        console.log(JSON.stringify({profile,arm,run,cache,counts,result}));
+                      }
+                    } finally {await context.close();}
+                  }
+                }
+              }
+            } finally {await browser.close();server.close();}
+          })().catch(e => {console.error(e);server.close();process.exitCode=1;});
+          ROUTE127_FILE
+          cat > work/summarize.py <<'ROUTE127_FILE'
+          import collections,json,statistics,math
+          groups=collections.defaultdict(list)
+          for line in open('work/actions-browser.jsonl'):
+           row=json.loads(line); groups[row['profile'],row['arm'],row['cache']].append(row)
+          for key,rows in groups.items():
+           values=sorted(v for row in rows for v in row['result'] if v is not None)
+           print(*key, 'runs',len(rows),'ok',len(values),'out of',sum(len(r['result']) for r in rows),'median',round(statistics.median(values),1),'p90',round(values[math.ceil(.90*len(values))-1],1),'cache', {k:sum(r['counts'][k] for r in rows) for k in rows[0]['counts']})
+          ROUTE127_FILE
+          cat > work/curl.py <<'ROUTE127_FILE'
+          import concurrent.futures,json,subprocess
+          sample=json.load(open('work/live-benchmark-sample.json'))
+          sample=[x for x in sample if 'Chemical' in x['original'] or 'abandoned_house_interior' in x['original']]
+          def measure(item):
+              arms=['original','r2','redirect']
+              for run in range(10):
+                  for arm in arms[run%3:]+arms[:run%3]:
+                      output=subprocess.check_output([
+                          'curl','-fsSL','--max-time','20','--max-redirs','2','--proto-redir','=https',
+                          '-o','/dev/null','-w','%{json}',item[arm],
+                      ])
+                      info=json.loads(output)
+                      assert info['response_code']==200 and info['num_redirects']==(1 if arm=='redirect' else 0)
+                      print(json.dumps(dict(asset=item['original'].rsplit('/',1)[-1],arm=arm,run=run,
+                          **{key:info[key] for key in ('time_starttransfer','time_redirect','time_total','size_download','num_redirects')})),flush=True)
+          with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+              list(pool.map(measure,sample))
+          ROUTE127_FILE
+          node work/compare.cjs | tee work/actions-browser.jsonl
+          python work/summarize.py
+          python work/curl.py > work/actions-curl.jsonl
+          python - <<'SUMMARY'
+          import collections,json,math,statistics
+          buckets=collections.defaultdict(list)
+          for line in open('work/actions-curl.jsonl'):
+              row=json.loads(line)
+              buckets[row['asset'],row['arm']].append(row)
+          for key,rows in buckets.items():
+              def stats(field):
+                  values=sorted(x[field]*1000 for x in rows)
+                  return [round(statistics.median(values)),round(values[math.ceil(.9*len(values))-1])]
+              print(*key, 'samples:',len(rows),'TTFB:',stats('time_starttransfer'),'total:',stats('time_total'),'redirect:',stats('time_redirect'))
+          SUMMARY

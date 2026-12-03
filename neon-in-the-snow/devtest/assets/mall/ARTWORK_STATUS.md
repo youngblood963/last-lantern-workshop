@@ -8,10 +8,10 @@ The four storefront corridor scenes and the Food Court gameplay wide shots suppl
 | --- | ---: |
 | Previously complete and implemented | 66 |
 | Previously generated and newly implemented | 0 |
-| Newly generated and implemented | 12 |
-| Corrected implementations | 12 |
-| Remaining corrupt | 21 |
-| Remaining visual continuity or view defects | 47 |
+| Newly generated and implemented | 30 |
+| Corrected implementations | 30 |
+| Remaining corrupt | 18 |
+| Remaining visual continuity or view defects | 32 |
 | Missing mappings or placeholder image slots | 0 |
 
 Newly generated views are the same views counted under corrected implementations. Initially, 24 mapped files failed strict decoding. Chromium displayed parts of eight truncated 1986 interiors and reported artwork unavailable for the other 16. The corrupt files were already incomplete in the originating Git commits. No intact production originals were located.
@@ -20,21 +20,21 @@ Newly generated views are the same views counted under corrected implementations
 | --- | --- | --- | --- | --- | --- |
 | Marigold Fashions | Corrected | Corrected | Corrected | Corrected | Burgundy script sign and left-hand flower mark from West Storefronts 1. |
 | Walkaway Shoes | Incorrect | Corrupt | Corrupt | Corrupt | Cream sign, red heel emblem and stripes from West Storefronts 1. |
-| Hats & Things | Incorrect | Corrupt | Corrupt | Corrupt | Dark green script sign with hat emblem from West Storefronts 1. |
+| Hats & Things | Corrected | Corrected | Corrected | Corrected | Dark green script sign with hat emblem from West Storefronts 1. |
 | Men's Fashion | Incorrect | Corrupt | Corrupt | Corrupt | Cream sign, blue lettering and portrait emblem from West Storefronts 1. |
 | Pink Willow Boutique | Incorrect | Corrupt | Corrupt | Corrupt | Pink sign and willow emblem from West Storefronts 1. |
 | Sunnyside Hardware | Incorrect | Corrupt | Corrupt | Corrupt | Red sign and hardware emblem from West Storefronts 2. |
 | The Copper Nickel Pawn Shop | Incorrect | Corrupt | Corrupt | Corrupt | Cream sign with scales from West Storefronts 2. |
 | Acre Gold & Silver | Incorrect | Corrupt | Corrupt | Corrupt | Dark sign and gold emblem from West Storefronts 2. |
-| Camera Corner | Incorrect | Existing | Incorrect | Existing | Cream fascia with blue camera icon and colored stripes. |
-| Sunnyside Electrical Supply | Incorrect | Existing | Incorrect | Existing | Dark fascia with lightning-bolt emblem. |
-| The Velvet Jewel | Incorrect | Existing | Incorrect | Existing | Burgundy script sign with gemstone emblem. |
-| Sunglasses & Accessories | Incorrect | Existing | Incorrect | Existing | Dark fascia with diagonal orange and yellow stripes. |
-| Needle & Groove Records | Incorrect | Existing | Incorrect | Existing | Dark fascia with vinyl record emblem. |
-| Hobby Workshop | Incorrect | Existing | Incorrect | Existing | Cream fascia, blue model-plane emblem and fine stripes. |
+| Camera Corner | Corrected | Existing | Corrected | Existing | Cream fascia with blue camera icon and colored stripes. |
+| Sunnyside Electrical Supply | Corrected | Existing | Corrected | Existing | Dark fascia with lightning-bolt emblem. |
+| The Velvet Jewel | Corrected | Existing | Corrected | Existing | Burgundy script sign with gemstone emblem. |
+| Sunglasses & Accessories | Corrected | Existing | Corrected | Existing | Dark fascia with diagonal orange and yellow stripes. |
+| Needle & Groove Records | Corrected | Existing | Corrected | Existing | Dark fascia with vinyl record emblem. |
+| Hobby Workshop | Corrected | Existing | Corrected | Existing | Cream fascia, blue model-plane emblem and fine stripes. |
 | Paper & Prose Books | Incorrect | Existing | Incorrect | Existing | Green fascia and lettering from East Storefronts 1. |
 | Health & Beauty | Incorrect | Existing | Incorrect | Existing | Burgundy fascia and script from East Storefronts 2. |
-| Sunnyside Pharmacy | Incorrect | Existing | Incorrect | Existing | Blue fascia and pharmacy emblem from East Storefronts 2. |
+| Sunnyside Pharmacy | Corrected | Existing | Corrected | Existing | Blue fascia and pharmacy emblem from East Storefronts 2. |
 | The Greenhouse | Incorrect | Existing | Incorrect | Existing | Cream fascia with green script and plant emblem. |
 | Home Furnishings | Incorrect | Existing | Incorrect | Existing | Cream fascia with house emblem from East Storefronts 2. |
 | Household Essentials | Incorrect | Existing | Incorrect | Existing | Burgundy fascia from East Storefronts 2. |

@@ -124,7 +124,8 @@
     layer?.remove();
     layer=document.createElement('div');layer.className='r127-arena-fighter';layer.dataset.file=file;
     const button=document.createElement('button');button.type='button';button.className='r127-arena-target';
-    const sprite=document.createElement('img');sprite.src=image(file);sprite.alt='';
+    const sprite=document.createElement('img'),source=image(file);
+    sprite.src=globalThis.LastLanternArtwork?.resolve(source,base)??source;sprite.alt='';
     sprite.onerror=()=>{
      layer?.remove();e.frame.classList.remove('r127-arena-combat');
      console.warn('Arena fighter artwork missing:',file);

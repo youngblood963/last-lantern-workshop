@@ -948,7 +948,8 @@
     attachmentLayer.dataset.signature=signature;
     for(const [key] of attachments){
      const image=document.createElement('img');
-     image.src=new URL(installed.get(key.slice(11)),root).href;
+     const source=new URL(installed.get(key.slice(11)),root).href;
+     image.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;
      image.alt='';
      if(key===factoryKey){
       const unit=document.createElement('div');

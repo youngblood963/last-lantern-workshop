@@ -49,7 +49,8 @@
    image.remove();frame.classList.remove('r127-item-portrait');delete frame.dataset.itemArtId;
    frame.setAttribute('aria-label','Weathered traveler backpack');
   },{once:true});
-  image.src=entry.url;frame.appendChild(image);return frame;
+  image.src=globalThis.LastLanternArtwork?.resolve(entry.url,root)??entry.url;
+  frame.appendChild(image);return frame;
  };
  globalThis.Route127ItemArtwork=Object.freeze({lookup,entries:Object.freeze([...(manifest.entries||[])])});
 })();

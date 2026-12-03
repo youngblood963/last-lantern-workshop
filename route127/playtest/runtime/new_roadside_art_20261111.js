@@ -105,7 +105,7 @@
    if(!scenic){sky?.remove();delete e.figure.dataset.newPeriod;}
    else{
     if(!sky){sky=document.createElement('div');sky.className='r127-new-sky';sky.setAttribute('aria-hidden','true');e.figure.insertBefore(sky,e.img);}
-    sky.style.backgroundImage=scene.backdrop.map(url=>'url("'+url+'")').join(', ');
+    sky.style.backgroundImage=scene.backdrop.map(url=>'url("'+(globalThis.LastLanternArtwork?.resolve(url,root)??url)+'")').join(', ');
     e.figure.dataset.newPeriod=scene.period;
    }
    let layer=e.figure.querySelector('.r127-new-figure');
@@ -113,7 +113,8 @@
    if(!sprite){layer?.remove();return result;}
    if(layer?.dataset.sprite!==sprite){
     layer?.remove();layer=document.createElement('div');layer.className='r127-new-figure';layer.dataset.sprite=sprite;
-    const img=document.createElement('img');img.src=enemy(sprite);img.alt='';
+    const img=document.createElement('img'),source=enemy(sprite);
+    img.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;img.alt='';
     img.onerror=()=>{layer?.remove();console.warn('Missing DEVTEST sprite: '+sprite);};
     layer.append(img);e.figure.append(layer);
    }

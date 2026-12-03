@@ -403,7 +403,8 @@
   img.className='r127-shop-worker';img.alt=name+' — assigned shopkeeper';
   img.decoding='async';img.draggable=false;
   img.addEventListener('error',()=>{if(img.isConnected){img.remove();lastKey='';}});
-  img.src=new URL(file,root).href;
+  const source=new URL(file,root).href;
+  img.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;
   figure.appendChild(img);
   lastKey=key;
  }
@@ -635,7 +636,7 @@
    const file=globalThis.Route127WandererPortraitFiles?.[name];
    const portrait=file?new URL('assets/wanderers/'+file,new URL('/route127/devtest/',location.origin)).href:null;
    if(portrait){
-    const thumb=document.createElement('img');thumb.src=portrait;thumb.alt='';
+    const thumb=document.createElement('img');thumb.src=globalThis.LastLanternArtwork?.resolve(portrait,document.baseURI)??portrait;thumb.alt='';
     thumb.loading='lazy';thumb.addEventListener('error',()=>{thumb.hidden=true;},{once:true});
     person.append(thumb);
    }

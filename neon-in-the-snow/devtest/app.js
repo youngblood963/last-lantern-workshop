@@ -7,7 +7,7 @@ import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v
 import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=4';
 import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=5';
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=5';
-import {panels} from './community-ui.mjs?v=5';
+import {panels} from './community-ui.mjs?v=6';
 import {prepare,useArtwork} from './art.js';
 import {mall,opening} from './data/mall.mjs?v=11';
 import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';

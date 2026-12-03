@@ -224,6 +224,14 @@
   },
   active:enrolled,
   encountersEnabled:()=>combatEnabled&&enrolled(),
+  async encounterStatus(){
+   await config;
+   if(!combatEnabled)return 'Survivor combat is currently unavailable.';
+   await refresh();
+   if(!enrolled())return 'Your cloud character is not ready for survivor combat. Reopen the profile after your cloud save finishes syncing.';
+   if(state.protected_until>Date.now())return 'Your lodging protects you until '+new Date(state.protected_until).toLocaleString()+'.';
+   return null;
+  },
   canEquip:name=>!enrolled()||gearLevel(name)<=player.level,
   outstanding:()=>enrolled()?state.outstanding:0
  });

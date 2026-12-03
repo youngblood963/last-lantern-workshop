@@ -1,0 +1,22 @@
+# Install as a manual workflow after the R2 domain and runtime mappings pass QA.
+name: Build verified Pages candidate
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage and check exact size
+        run: |
+          python3 tools/artwork-hosting/release.py stage \
+            docs/artwork-hosting/verified-receipt.csv \
+            docs/artwork-hosting/reviewed-omissions.txt \
+            "${RUNNER_TEMP}/pages-candidate"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/pages-candidate
+# Add the standard configure-pages/deploy-pages jobs and switch the repository
+# publishing source to GitHub Actions only after browser QA on the candidate.

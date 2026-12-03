@@ -160,7 +160,7 @@ function createSceneArtworkLoader(ui){
 const GraphicalUI={
  openSurvivorGuide:openRoute127SurvivorGuide,
  sceneArtworkReady(url){return sceneArtwork.request(url);},
- displaysArtwork(url){return this.element?.img.getAttribute('src')===new URL(url,ROUTE127_ASSET_BASE||document.baseURI).href;},
+ displaysArtwork(url){return this.element?.img.dataset.artSource===new URL(url,ROUTE127_ASSET_BASE||document.baseURI).href;},
  element:null,home:null,lastPlace:'',preferred:null,modeKey:'route127-display-mode',optionsOpen:false,navOpen:false,rendering:false,
  preference(){if(this.preferred)return this.preferred;try{return localStorage.getItem(this.modeKey)==='classic'?'classic':'graphics';}catch{return 'graphics';}},
  eligible(){const g=typeof lanternState==='function'?lanternState():null;if(!g||['title','wake','wakeNamed','standing','handle','confirmHandle','hello','listen','savecoords','confirmNewSlot','selectNewOverwrite','confirmNewOverwrite'].includes(stage))return false;return !!(g.currentEdgeId||g.discoveredEdges?.length||g.nodeId!=='house'||player.flags.mercyDiscovered);},

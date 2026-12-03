@@ -70,17 +70,37 @@
  }
  const requests=new Map();
  async function offerEncounter(survivor,panel,attempt,area){
-  if(!globalThis.Route127PvpSettlement?.encountersEnabled())return;
+  if(!panel?.open)return;
+  const controls=document.createElement('section');
+  const message=document.createElement('p');
+  message.setAttribute('role','status');
+  message.textContent='Checking survivor combat availability…';
+  controls.append(message);
+  panel.append(controls);
+  const current=()=>attempt===inspection&&area===presenceArea()&&inRosterArea()&&panel.open;
+  const unavailable=error=>{
+   if(error.status===401)return 'Sign in to PLAYTEST to use survivor combat.';
+   if(error.status===403)return 'Your cloud character is not ready for survivor combat.';
+   if(error.status===404)return 'This survivor has no available PvP profile. Offline status alone does not prevent combat.';
+   if(error.status===503)return 'Survivor combat is currently unavailable.';
+   return error.status===409?error.message:'Could not verify survivor combat. Close and reopen the profile to retry.';
+  };
   try{
+   const settlement=globalThis.Route127PvpSettlement;
+   const blocked=settlement?await settlement.encounterStatus():'Survivor combat is currently unavailable.';
+   if(!current())return;
+   if(blocked){message.textContent=blocked;return;}
    const {retaliates}=await encounter('encounter?target='+encodeURIComponent(survivor.id));
-   if(attempt!==inspection||area!==presenceArea()||!panel?.open)return;
-   const action=document.createElement('button'),message=document.createElement('p');
+   if(!current())return;
+   const action=document.createElement('button');
    action.type='button';
+   action.className='traveler-button';
    action.textContent=retaliates?'Retaliate':'Attack';
-   message.setAttribute('role','status');
+   message.textContent='Settlement presence, lodging, and cooldown rules apply.';
+   controls.prepend(action);
    const key='route127.pvp.encounter.'+player.characterId+'.'+survivor.id+'.'+(retaliates||'attack');
    action.addEventListener('click',async()=>{
-    if(!panel.open||!inRosterArea()||!confirm(action.textContent+' '+survivor.name+'? Combat may transfer Bolts and require rescue.'))return;
+    if(!current()||!confirm(action.textContent+' '+survivor.name+'? Combat may transfer carried Bolts and XP and require rescue.'))return;
     action.disabled=true;
     let requestId=requests.get(key);
     try{requestId=localStorage.getItem(key)||requestId;}catch{}
@@ -90,6 +110,7 @@
     const clear=()=>{requests.delete(key);try{localStorage.removeItem(key);}catch{}};
     try{
      await globalThis.Route127FlushCloud?.();
+     if(!current()){action.disabled=false;return;}
      const {event}=await encounter('attack',{target:survivor.id,retaliates,requestId});
      clear();
      const won=event.winner===player.characterId;
@@ -104,14 +125,11 @@
      void globalThis.Route127PvpSettlement?.refresh();
     }catch(error){
      if([400,403,404,409].includes(error.status))clear();
-     message.textContent=error.message;
+     message.textContent=unavailable(error);
      action.disabled=false;
     }
    });
-   const controls=document.createElement('section');
-   controls.append(action,message);
-   panel.append(controls);
-  }catch{/* A survivor without an eligible PvP profile stays inspectable. */}
+  }catch(error){if(current())message.textContent=unavailable(error);}
  }
  function render(){
   const figure=GraphicalUI.active()&&inRosterArea()?GraphicalUI.element?.figure:null;
@@ -151,6 +169,15 @@
   choices:()=>inRosterArea()?rows.slice(0,90).map(({id,name})=>[id,'Talk to '+name,true,null,'inspect survivor '+id]):[],
   inspect
  });
+ // A published cloud row already carries the exact character command.
+ // Avoid resolving its display number against a rebuilt settlement menu.
+ const dispatch=GraphicalUI.dispatch;
+ GraphicalUI.dispatch=async function(choice){
+  if(!choice?.command?.startsWith('inspect survivor '))return dispatch.apply(this,arguments);
+  if(busy||commandProcessing||!this.choices().some(row=>row.key===choice.key&&row.command===choice.command))return false;
+  await inspect(choice.command.slice(17));
+  return true;
+ };
  const previousCommand=handleCommand;
  handleCommand=async function(raw){
   const typed=String(raw||'').trim().toLowerCase();

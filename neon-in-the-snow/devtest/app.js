@@ -2,8 +2,8 @@ import {projects,colors,projectList,requirements,completed,hasMaterials,location
 import {items,salvage,buyers,retailers} from './data/items.mjs';
 import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase} from './economy.mjs';
 import {prepare,useArtwork} from './art.js';
-import {mall,opening} from './data/mall.mjs?v=6';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=7';
+import {mall,opening} from './data/mall.mjs?v=7';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=8';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;

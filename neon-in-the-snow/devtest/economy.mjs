@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=2';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});
@@ -17,6 +17,8 @@ export function receive(state,id,quantity=1){
  }
 }
 export const itemName=entry=>typeof entry==='string'?entry:items[entry.id]?.name||entry.id;
+export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter']);
+export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/2);
 function atStore(state,era){return state.era===era&&state.inside;}
 export function scavenge(state){
  const source=salvage[state.location];
@@ -42,6 +44,15 @@ function offerDialogue(percent){
  if(percent===140)return 'I know someone who might want this. Here’s what I can do.';
  if(percent===120)return 'Alright, you’re a tough customer.';
  return 'Looking at it again, I think I was a little generous.';
+}
+export function sellFurnishing(state,id){
+ const index=state.inventory.findIndex(item=>item?.id===id&&item.quantity>0);
+ const entry=state.inventory[index];
+ const value=buyback(entry);
+ if(!atStore(state,'past')||state.location!=='107'||!entry||!resaleFurnishings.has(id)||!Number.isSafeInteger(state.cash+value))return 'That furnishing is unavailable.';
+ if(--entry.quantity===0)state.inventory.splice(index,1);
+ state.cash+=value;
+ return 'Sold '+itemName(entry)+' for '+money(value)+'.';
 }
 export function sell(state,uid){
  const index=state.inventory.findIndex(item=>item?.uid===uid),entry=state.inventory[index];

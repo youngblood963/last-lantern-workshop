@@ -1,7 +1,8 @@
-import {fieldState,withEconomy} from './economy.mjs';
-import { mall, opening } from './data/mall.mjs?v=8';
+import {campaign} from "./campaign.mjs?v=1";
+import {fieldState,withEconomy} from './economy.mjs?v=2';
+import { mall, opening } from './data/mall.mjs?v=9';
 export const key='llw.neon-in-the-snow.devtest.v1';
-export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],settings:{},...fieldState()});
+export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],phase:campaign(),settings:{},...fieldState()});
 export function load(storage){
  try{
   const parsed=JSON.parse(storage.getItem(key));

@@ -363,3 +363,8 @@ mall['west1-1'].eras.future.art.exterior=new URL('../assets/mall/west-storefront
 opening[5].art=mall.food.eras.future.art.exterior;
 opening[7].art=mall.pizza.eras.future.art.interior;
 opening[11].art=mall.pizza.eras.past.art.interior;
+
+mall['109'].eras.future.art.restoration={
+ cleaned:{interior:new URL('../assets/mall/camera-corner/camera-corner_future_cleaned.webp',import.meta.url).href},
+ repaired:{interior:new URL('../assets/mall/camera-corner/camera-corner_future_repaired.webp',import.meta.url).href}
+};

@@ -66,3 +66,18 @@ export const salvage={
 };
 export const buyers={'107':'Pawnbroker','108':'Jewelry Clerk'};
 export const retailers={'106':'Hardware Clerk','110':'Electrical Clerk',department:'Department Store Clerk',supermarket:'Grocery Clerk'};
+
+catalog('Community Supplies','106',[
+ ['heater','Portable Heater',24,'Provides warmth when installed in a cleaned room.'],
+ ['planter','Growing Planter',12,'A container for growing crops indoors.']
+]);
+catalog('Community Supplies','department',[
+ ['entertainment','Portable Radio',14,'An entertainment item for a living room.']
+]);
+catalog('Community Supplies','supermarket',[
+ ['seeds','Vegetable Seeds',3,'Seed for an indoor crop.'],
+ ['ingredients','Canned Ingredients',2,'An ingredient for community cooking.']
+]);
+catalog('Community Supplies',null,[
+ ['bed','Standard Bed',0,'A built bed.'],['bunk','Bunk Bed',0,'A built bunk bed.'],['produce','Garden Produce',0,'Harvested ingredients for cooking.']
+]);

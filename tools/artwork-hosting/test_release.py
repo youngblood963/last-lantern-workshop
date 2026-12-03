@@ -55,6 +55,26 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Checksum mismatch'):
                 release.verify_remote(self.row)
 
+    def test_candidate_respects_html_base_and_keeps_svg_fragments(self):
+        output = self.root / 'candidate'
+        page = output / 'route127/devtest/index.html'
+        page.parent.mkdir(parents=True)
+        page.write_text(
+            '<head><base href="../playtest/"></head>'
+            '<img src="assets/ui/icons.svg?v=old#bag">'
+            '<img src="../devtest/assets/ui/icons.svg#door">'
+            '<a href="https://other.example/route127/playtest/assets/ui/icons.svg">other</a>',
+            encoding='utf-8',
+        )
+        local_path = 'route127/playtest/assets/ui/icons.svg'
+        hosted = 'https://assets.lastlanternworkshop.com/icons.svg'
+        release.publish_artwork_references(output, [{'path': local_path, 'url': hosted}])
+        html = page.read_text(encoding='utf-8')
+        self.assertIn('src="' + hosted + '#bag"', html)
+        self.assertIn('src="../devtest/assets/ui/icons.svg#door"', html)
+        self.assertIn('href="https://other.example/' + local_path + '"', html)
+        self.assertIn('src="/artwork-hosting.js"', html)
+
     def test_stage_rechecks_remote_and_excludes_only_approved_art(self):
         receipt, omissions, stage = (self.root / name for name in ('receipt.csv', 'omit.txt', 'stage'))
         with receipt.open('w') as handle:

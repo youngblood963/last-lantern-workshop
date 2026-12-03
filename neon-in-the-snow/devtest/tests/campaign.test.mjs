@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,load,key} from '../state.mjs';
+import {fresh,load,key,cross} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=3';
-import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=3';
+import {rules,phase,assessment,arrivals,housing,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=4';
+import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=4';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
 const reload=s=>load({getItem:name=>name===key?JSON.stringify(s):null});
@@ -174,7 +174,7 @@ test('a Phase 5 save preserves workers, materials and capacity while retiring il
  assert.equal(phase(saved).offers[0].expires,3);
 });
 test('placement and cross-room furnishing reuse cannot duplicate items or RP',async()=>{
- const {placements,placePosition}=await import('../placement.mjs?v=2');
+ const {placements,placePosition}=await import('../placement.mjs?v=3');
  const s=ready('109');
  completeCleaning(s);
  stock(s,{'sleeping-bag':1});
@@ -309,4 +309,28 @@ test('survivors return in 210 minutes in 1986 and pending dock loot survives rel
  assert.deepEqual(phase(s).dockStorage,{});
  assert.equal(phase(s).minute,minute);
  assert.equal(quantity(reload(s),'wristwatch'),1);
+});
+
+test('legacy overcrowding, completed lighting and stored valuables survive reload and travel',()=>{
+ const s=ready('storage');
+ Object.assign(s,{portal:true,points:72,cash:200,salvaged:{109:true},inventory:['Slice of pizza']});
+ const p=phase(s);
+ p.rooms.food={done:{bulb:true},installed:{'family-tent':1}};
+ p.dockStorage={wristwatch:2};
+ for(const name of ['Frank','Rosa','Steve','June'])p.workers[name]={name,room:'food',shortages:{}};
+ const restored=reload(s);
+ assert.equal(assessment(restored).stock.security,1);
+ assert.equal(assessment(restored).provided.food,1);
+ assert.equal(housing(restored,'food').occupied,5);
+ assert.equal(housing(restored,'food','Frank').available,0);
+ assert.equal(house(restored,'Frank','food'),false);
+ assert.deepEqual(phase(restored).rooms.food.installed,{'family-tent':1});
+ assert.equal(restored.points,72);
+ assert.equal(restored.cash,200);
+ assert.deepEqual(restored.salvaged,{109:true});
+ assert.equal(cross(restored),true);
+ advanceClock(restored,840);
+ assert.equal(nextDay(restored),true);
+ assert.equal(cross(restored),true);
+ assert.deepEqual(phase(restored).dockStorage,{wristwatch:2});
 });

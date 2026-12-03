@@ -1,16 +1,16 @@
 import {directory,inventoryCategory} from './directory-ui.mjs?v=1';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=2';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=3';
 import {restrooms} from './infrastructure.mjs?v=2';
-import {repairComplete} from './work.mjs?v=3';
+import {repairComplete} from './work.mjs?v=4';
 import {projects,projectList} from './restoration.mjs?v=3';
 import {items,salvage,buyers,retailers} from './data/items.mjs?v=4';
 import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=3';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=3';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=3';
-import {panels} from './community-ui.mjs?v=3';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=4';
+import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=4';
+import {panels} from './community-ui.mjs?v=4';
 import {prepare,useArtwork} from './art.js';
 import {mall,opening} from './data/mall.mjs?v=11';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=12';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=13';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;

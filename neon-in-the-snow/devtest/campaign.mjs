@@ -156,7 +156,7 @@ export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum
 export function housing(state,id,name){
  const p=phase(state), worker=p.workers[name], playerRoom=p.playerRoom||'food';
  const occupied=Object.values(p.workers).filter(w=>w.room===id).reduce((sum,w)=>sum+memberNames(w).length,0)+Number(playerRoom===id);
- const moving=name==='Player'?Number(playerRoom===id):worker?.room===id?memberNames(worker):0;
+ const moving=name==='Player'?Number(playerRoom===id):worker?.room===id?memberNames(worker).length:0;
  const total=capacity(state,id).shelter;
  return {total,occupied,available:Math.max(0,Math.min(maxOccupancy,total)-occupied+moving),required:worker?memberNames(worker).length:1,eligible:habitable(state,id)};
 }

@@ -1,4 +1,4 @@
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=3";
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=4";
 import {fieldState,withEconomy} from './economy.mjs?v=3';
 import { mall, opening } from './data/mall.mjs?v=11';
 export const key='llw.neon-in-the-snow.devtest.v1';

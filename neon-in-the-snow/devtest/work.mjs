@@ -1,9 +1,9 @@
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=2';
-import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=2';
+import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=3';
 import {mall} from './data/mall.mjs?v=11';
 import {receive} from './economy.mjs?v=3';
 import {projects,quantity,requirements,locationAllowed} from './restoration.mjs?v=3';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=3';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=4';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],

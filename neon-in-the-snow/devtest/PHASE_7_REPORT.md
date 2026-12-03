@@ -63,7 +63,7 @@ Generated cleaned backgrounds for the Food Court, Burger Junction, Citrus Sunshi
 
 ## Verification and release
 
-All 26 automated tests passed. The tests exercised fresh and legacy saves, the 30-day campaign, multiple heaters, double bedding, relocation, mall-wide security, partial lighting and pending and collected dock loot.
+All 27 automated tests passed. The tests exercised fresh and legacy saves, the 30-day campaign, multiple heaters, double bedding, relocation, mall-wide security, partial lighting and pending and collected dock loot.
 
 Chromium passed the gameplay flow at a 1440 × 900 desktop viewport and an emulated iPhone 13 viewport. Both runs checked campsite prop rendering, furnishing before cleaning, bathroom entry and exit, assignment completion during a timed action in 1986, loading dock cleanup and collection, lighting progress across reload, and the nine-button limit in scene menus. No application exceptions or missing gameplay responses occurred in those runs.
 

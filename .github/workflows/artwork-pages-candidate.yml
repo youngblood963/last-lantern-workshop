@@ -1,5 +1,8 @@
 name: Stage verified artwork Pages candidate
 on:
+  push:
+    branches: [artwork-r2-smoke]
+    paths: [.github/workflows/artwork-pages-candidate.yml]
   workflow_dispatch:
     inputs:
       upload_run:
@@ -13,6 +16,7 @@ permissions:
   actions: read
 jobs:
   stage:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

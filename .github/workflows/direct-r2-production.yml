@@ -1,0 +1,62 @@
+name: Publish pinned Direct R2 release
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: read
+    steps:
+      - name: Verify the Pages source and custom domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          pages="$(gh api "repos/$GITHUB_REPOSITORY/pages")"
+          jq -e '.build_type == "workflow" and .cname == "lastlanternworkshop.com"' <<< "$pages"
+      - name: Download the verified staging artifact
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: '15765964074'
+          github-token: ${{ github.token }}
+          run-id: '47191094207'
+          path: pinned-release
+          merge-multiple: true
+      - name: Verify and extract the approved content
+        shell: bash
+        run: |
+          echo '7519096bea7f30fb8618c39b9c96c055902c03d8be805eca4ec6d318b1dd6cee  pinned-release/artifact.tar' | sha256sum -c -
+          mkdir site
+          tar -xf pinned-release/artifact.tar -C site
+          test "$(tr -d '\r\n' < site/CNAME)" = lastlanternworkshop.com
+          test -s site/artwork-hosting.js
+          grep -Fq './app.js?v=16&llw_art=4f508ab38808ad74' site/neon-in-the-snow/devtest/index.html
+      - name: Upload the verified Pages content
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy the approved static artifact
+        id: publish
+        uses: actions/deploy-pages@v4

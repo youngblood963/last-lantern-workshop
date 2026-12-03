@@ -41,6 +41,7 @@ jobs:
           python3 tools/artwork-hosting/release.py upload "$MANIFEST" \
             "$RUNNER_TEMP/verified-receipt.csv" --jobs 10
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: verified-artwork-receipt
           path: ${{ runner.temp }}/verified-receipt.csv

@@ -11,11 +11,14 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from urllib.error import HTTPError
+import sys
+import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
 from inventory import IMAGE_TYPES, tracked
+from publish import publish_artwork_references
 
 ASSET_ORIGIN = 'https://assets.lastlanternworkshop.com'
 PUBLISHED_BUDGET = 900_000_000
@@ -71,19 +74,23 @@ def verify_remote(row):
             raise ValueError(f'Checksum mismatch at {asset_url(row)}')
 
 def upload(root, row, bucket, endpoint):
-    try:
-        verify_remote(row)
-        return
-    except HTTPError as error:
-        if error.code != 404:
-            raise
     subprocess.run([
         'aws', 's3api', 'put-object', '--endpoint-url',
         endpoint, '--region', 'auto',
         '--bucket', bucket, '--key', key_for(row), '--body', str(root / row['path']),
         '--content-type', row['content_type'], '--cache-control', IMMUTABLE_CACHE,
     ], check=True, stdout=subprocess.DEVNULL)
-    verify_remote(row)
+    for delay in (1, 2, 4, 8, 16, 0):
+        try:
+            verify_remote(row)
+            return
+        except HTTPError as error:
+            if not delay or error.code not in {404, 429, 500, 502, 503, 504}:
+                raise
+        except URLError:
+            if not delay:
+                raise
+        time.sleep(delay)
 
 def verify(root, rows, receipt, put, jobs=1):
     files = list(checked_artwork(root, rows))
@@ -92,22 +99,35 @@ def verify(root, rows, receipt, put, jobs=1):
     if receipt.exists():
         raise FileExistsError(receipt)
     def check(row):
-        if put:
-            upload(root, row, os.environ['LLW_R2_BUCKET'], r2_endpoint())
-        else:
-            verify_remote(row)
-        return row['path']
+        try:
+            if put:
+                upload(root, row, os.environ['LLW_R2_BUCKET'], r2_endpoint())
+            else:
+                verify_remote(row)
+        except subprocess.CalledProcessError as error:
+            return f'S3 upload failed with exit {error.returncode}'
+        except (ValueError, OSError) as error:
+            return str(error)
+        return None
 
+    verified = []
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        for path in pool.map(check, files):
-            print(f'Verified {path}', flush=True)
+        for row, error in zip(files, pool.map(check, files)):
+            if error:
+                print(f'Could not verify {row["path"]}: {error}', file=sys.stderr, flush=True)
+            else:
+                verified.append(row)
+                print(f'Verified {row["path"]}', flush=True)
     fields = ['path', 'project', 'environment', 'bytes', 'sha256', 'content_type', 'url', 'verified_at']
     with receipt.open('x', newline='') as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
         writer.writeheader()
-        for row in files:
+        for row in verified:
             writer.writerow({**row, 'url': asset_url(row),
                              'verified_at': datetime.now(timezone.utc).isoformat()})
+    print(f'Verified {len(verified):,} objects, {sum(int(row["bytes"]) for row in verified):,} bytes.')
+    if len(verified) != len(files):
+        raise SystemExit(f'{len(files) - len(verified):,} objects failed verification.')
 
 def reviewed_rows(root, receipt, omissions):
     rows = list(checked_artwork(root, manifest(receipt)))
@@ -125,7 +145,8 @@ def reviewed_rows(root, receipt, omissions):
 def stage(root, receipt, output, omissions):
     if output.exists():
         raise FileExistsError(output)
-    reviewed = {row['path'] for row in reviewed_rows(root, receipt, omissions)}
+    artwork = list(reviewed_rows(root, receipt, omissions))
+    reviewed = {row['path'] for row in artwork}
     paths = [path for path in tracked(root)
              if path.as_posix() not in reviewed and not development_file(path)]
     size = sum((root / path).stat().st_size for path in paths)
@@ -138,7 +159,12 @@ def stage(root, receipt, output, omissions):
         target = output / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / path, target)
-    print(f'Staged {size:,} bytes across {len(paths):,} files.')
+    publish_artwork_references(output, artwork)
+    files = [path for path in output.rglob('*') if path.is_file()]
+    size = sum(path.stat().st_size for path in files)
+    if size >= PUBLISHED_BUDGET:
+        raise ValueError(f'Final staged size {size:,} exceeds the {PUBLISHED_BUDGET:,}-byte release budget.')
+    print(f'Staged {size:,} bytes across {len(files):,} files.')
 
 def development_file(path):
     parts = {part.casefold() for part in path.parts}

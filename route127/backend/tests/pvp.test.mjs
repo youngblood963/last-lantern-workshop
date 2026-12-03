@@ -25,7 +25,7 @@ function setup(t){
  async function player(name,level,attack,wallet,reviewed=false){
   const registered=await call('/api/register',{login:name.toLowerCase(),password:'fixture-secret-123'});
   assert.equal(registered.status,200);
-  const snapshot={version:38,stage:'mercy',player:{handle:name,level:reviewed?level:1,bolts:reviewed?wallet:0,flags:{rentedRoom:true},
+  const snapshot={version:38,stage:'mercy',mercyLocation:'town',player:{handle:name,level:reviewed?level:1,bolts:reviewed?wallet:0,flags:{rentedRoom:true,mercyDiscovered:true,solaceMenu:'town'},
    bankBolts:250,weapon:'Rusted Pipe',armor:'Worn Jacket',accessory:null}};
   const created=await call('/api/character',{snapshot},registered.cookie);
   assert.equal(created.status,201);
@@ -62,7 +62,7 @@ test('atomic initial attack, retries, offline history, one retaliation and coold
  assert.deepEqual(wallets(),before);
  assert.equal((await b.attack(request(a.id))).status,409);
  const forgedPlayer={...b.snapshot.player,bolts:900000,level:999,attack:900000,defense:900000,
-  flags:{v52Crime:{bounty:0,active:[]}},pack:[{name:'Forged equipment',qty:99}]};
+  flags:{...b.snapshot.player.flags,v52Crime:{bounty:0,active:[]}},pack:[{name:'Forged equipment',qty:99}]};
  const stale={revision:0,requestId:crypto.randomUUID(),snapshot:{...b.snapshot,player:forgedPlayer}};
  assert.equal((await call('/api/save',stale,b.cookie)).status,200);
  assert.equal((await call('/api/save',{...stale,requestId:crypto.randomUUID()},b.cookie)).status,409);
@@ -251,7 +251,7 @@ test('trusted ordinary progression saves preserve PvP losses and publish self-re
  await Promise.all([send(a,'enroll',{}),send(b,'enroll',{})]);
  const save={revision:0,requestId:crypto.randomUUID(),snapshot:{...a.snapshot,pvpCarried:1100,
   player:{...a.snapshot.player,bolts:1100,bankBolts:9000,level:6,maxHp:220,flags:{
-   pvpEquipmentReport:{attack:25,defense:2},
+   ...a.snapshot.player.flags,pvpEquipmentReport:{attack:25,defense:2},
    v52Crime:{bounty:60,history:[{type:'Theft',day:2,amount:60,victim:'private',location:'private'}]}
   }}}};
  const submit=()=>call('/api/save',save,a.cookie);
@@ -280,4 +280,26 @@ test('trusted ordinary progression saves preserve PvP losses and publish self-re
  assert.equal(after.status,200);
  env.R127_DEVTEST_PVP='true';
  assert.equal((await send(b,'bank',null)).body.wallet,injured.body.wallet+20);
+});
+
+test('settlement encounter requires current shared saved location, with replay after leaving',async t=>{
+ const {db,player}=setup(t);
+ const a=await player('Ranger',5,20,1000);
+ const b=await player('Scout',1,5,1000);
+ const location=(actor,node,stage)=>{
+  const snapshot={...actor.snapshot,stage,player:{...actor.snapshot.player,flags:{...actor.snapshot.player.flags,
+   lanternTravel:{nodeId:node,solaceAdmitted:true}
+  }}};
+  db.sql.prepare('UPDATE r127_snapshots SET payload=? WHERE character_id=?').run(JSON.stringify(snapshot),actor.id);
+ };
+ const sameRequest=request(b.id);
+ location(b,'seaport','seaport');
+ assert.equal((await a.attack(sameRequest)).status,409);
+ location(a,'seaport','seaport');
+ assert.equal((await a.attack(sameRequest)).status,201);
+ location(a,'factory','eastEnd');
+ assert.equal((await a.attack(sameRequest)).body.replayed,true);
+ assert.equal((await b.attack(request(a.id,{retaliates:sameRequest.requestId}))).status,409);
+ location(a,'seaport','seaport');
+ assert.equal((await b.attack(request(a.id,{retaliates:sameRequest.requestId}))).status,201);
 });

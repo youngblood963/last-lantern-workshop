@@ -107,29 +107,16 @@
   }
   return data;
  }
- const pendingPvp=new Map();
  const pvpDate=value=>new Date(value).toLocaleString();
  async function pvpBoard(path='history'){
   view=null;
   const {panel,version}=page('Survivor Combat',home),line=status();
   line.textContent='Reading combat records…';
   panel.append(line);
-  const listing=path.startsWith('opponents');
   try{
    const data=await pvpRequest(path);
    if(version!==renderVersion)return;
    line.textContent='';
-   panel.append(control(listing?'Combat Records':'Find an Opponent',()=>pvpBoard(listing?'history':'opponents')));
-   if(listing){
-    if(!data.opponents.length)panel.append(make('p','No opponents on this page.'));
-    for(const opponent of data.opponents){
-     const row=make('p',opponent.name+' · Level '+opponent.level+' ');
-     row.append(control('Attack '+opponent.name,()=>confirmPvp(data.characterId,opponent.id,opponent.name)));
-     panel.append(row);
-    }
-    if(data.next)panel.append(control('More Opponents',()=>pvpBoard('opponents?after='+encodeURIComponent(data.next))));
-    return;
-   }
    if(!data.events.length)panel.append(make('p','No combat records yet.'));
    for(const event of data.events){
     const ownAttack=event.attacker===data.characterId,won=event.winner===data.characterId;
@@ -137,11 +124,11 @@
     const row=make('section');
     row.append(make('h3',(ownAttack?'You challenged ':'You were challenged by ')+opponent),
      make('p',pvpDate(event.created_at)+' · '+(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')));
-    if(event.assault)row.append(make('p','Assault assessment for '+event.attacker_name+' · '+event.assault+' Bolts'));
+    if(event.assault)row.append(make('p',event.offense+' assessment for '+event.attacker_name+' · '+event.assault+' Bolts'));
     if(event.retaliation_pending){
      row.append(make('p','Retaliation window ends '+pvpDate(event.retaliation_expires_at)));
      if(event.can_retaliate)
-      row.append(control('Retaliate against '+opponent,()=>confirmPvp(data.characterId,event.attacker,opponent,event.request_id)));
+      row.append(make('p','You can retaliate when you encounter '+opponent+' in an eligible settlement.'));
      row.append(make('p','If unused, pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
     }else if(event.cooldown_expires_at>Date.now()){
      row.append(make('p','Pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
@@ -152,38 +139,6 @@
   }catch(error){
    if(version===renderVersion)line.textContent=error.message;
   }
- }
- function confirmPvp(characterId,target,name,retaliates=null){
-  const {panel,version}=page(retaliates?'Confirm Retaliation':'Confirm Attack',()=>pvpBoard(retaliates?'history':'opponents'));
-  panel.append(make('p',(retaliates?'Retaliate against ':'Attack ')+name+'? The outcome can transfer Bolts from either player, and a decisive duel may require rescue.'));
-  if(!retaliates)panel.append(make('p','An unauthorized attack adds an assault assessment even if you lose.'));
-  const line=status(),key='route127.pvp.pending.'+characterId+'.'+target+'.'+(retaliates||'attack');
-  const send=control('Confirm',async()=>{
-   send.disabled=true;
-   line.textContent='Resolving combat…';
-   let requestId=pendingPvp.get(key);
-   try{requestId=localStorage.getItem(key)||requestId;}catch{}
-   requestId ||= crypto.randomUUID();
-   pendingPvp.set(key,requestId);
-   try{localStorage.setItem(key,requestId);}catch{}
-   function clear(){
-    pendingPvp.delete(key);
-    try{localStorage.removeItem(key);}catch{}
-   }
-   try{
-    await pvpRequest('attack',{requestId,target,retaliates});
-    clear();
-    void globalThis.Route127PvpSettlement?.refresh();
-    if(version===renderVersion)void pvpBoard();
-   }catch(error){
-    if([400,403,404,409].includes(error.status))clear();
-    if(version===renderVersion){
-     send.disabled=false;
-     line.textContent=error.message;
-    }
-   }
-  });
-  panel.append(send,line);
  }
  async function bountyFeed(){
   view=null;

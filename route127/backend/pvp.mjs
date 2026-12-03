@@ -70,6 +70,15 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
   const opponents=results.slice(0,pageSize);
   return response({characterId:ch.id,opponents,next:results.length>pageSize?opponents.at(-1).id:null});
  }
+ if(path==='/api/pvp/encounter'&&req.method==='GET'){
+  const target=params.get('target');
+  if(!target||target===ch.id||!await profile(target))fail(404,'Opponent is unavailable');
+  const retaliation=await sql(`SELECT e.request_id FROM r127_pvp_events e
+   WHERE e.attacker=? AND e.defender=? AND e.retaliates IS NULL AND e.created_at+?>?
+   AND NOT EXISTS(SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
+   ORDER BY e.event_id DESC LIMIT 1`,target,ch.id,RETALIATION_MS,Date.now()).first();
+  return response({retaliates:retaliation?.request_id??null});
+ }
  if(path==='/api/pvp/history'&&req.method==='GET'){
   const cursor=params.get('before');
   const before=cursor===null?Number.MAX_SAFE_INTEGER:Number(cursor);
@@ -118,6 +127,11 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const assault=retaliates?0:murder?Math.max(50,enemy.level*30):Math.max(MIN_ASSAULT_BOUNTY,enemy.level*ASSAULT_BOLTS_PER_LEVEL);
  // D1 serializes writes. Evaluate pair eligibility and current wallet inside the
  // same INSERT that fires the atomic ledger trigger.
+ const areas=Object.values(settlementAreas(env,new URL(req.url).origin));
+ const colocated=areas.map(({roster,members})=>`(
+  EXISTS(SELECT 1 FROM r127_snapshots s WHERE s.character_id=? AND ${roster})
+  AND EXISTS(SELECT 1 FROM r127_snapshots s WHERE s.character_id=? AND ${members})
+ )`).join(' OR ');
  const result=await sql(`INSERT INTO r127_pvp_events
   (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates,lethal,offense)
   SELECT ?,?,?,?,?,
@@ -128,6 +142,7 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
       AND offense.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
    ) THEN 0 ELSE ? END,?,?,?,?
   FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1
+   AND (${colocated})
    AND NOT EXISTS (SELECT 1 FROM r127_pvp_lodging WHERE character_id IN (?,?) AND protected_until>?)
    AND (
    (? IS NULL AND NOT EXISTS (
@@ -141,11 +156,12 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
      AND NOT EXISTS (SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
    )))
   ON CONFLICT(attacker,request_id) DO NOTHING RETURNING event_id`,
-  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,lethal?1:0,murder?'Murder':'Assault',loser.character_id,ch.id,target,now,
+  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,lethal?1:0,murder?'Murder':'Assault',loser.character_id,
+  ...areas.flatMap(()=>[ch.id,target]),ch.id,target,now,
   retaliates,ch.id,target,target,ch.id,RETALIATION_MS,WINDOW_MS,now,
   retaliates,target,ch.id,retaliates,RETALIATION_MS,now).first();
  const event=await receipt(requestId);
  if(result)return response({event},201);
  if(event)return replay(event);
- fail(409,'Attack blocked by lodging protection, retaliation eligibility or cooldown');
+ fail(409,'Attack blocked by settlement eligibility, lodging protection, retaliation eligibility or cooldown');
 }

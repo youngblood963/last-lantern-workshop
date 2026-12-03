@@ -61,7 +61,7 @@ const openingRows=[
  ['Mall Entrance','The sign hangs over shattered glass. At least the building is still standing.','Enter the Mall','entrance','blizzard','04_mall_entrance.webp'],
  ['The Abandoned Atrium','The wind falls quiet. Snow drifts through the broken skylights above the fountain.','Search for Shelter','atrium','indoor','05_abandoned_atrium.webp'],
  ['The Frozen Food Court','There’s enough broken furniture here to start a fire. For tonight, this will have to do.','Start a Fire','food','indoor','06_food_court.png'],
- ['A Little Warmth','The fire crackles. As feeling returns to your hands, you notice a pizza restaurant across the food court.',"Investigate Tony’s Pizza Palace",'food','fire','07_campfire.webp','Warm Your Hands','You hold your hands over the barrel until your fingers stop aching.'],
+ ['A Little Warmth','The fire crackles. As feeling returns to your hands, you notice a pizza restaurant across the food court.',"Investigate Tony’s Pizza Palace",'food','fire','07_campfire.webp?v=phase4-2','Warm Your Hands','You hold your hands over the barrel until your fingers stop aching.'],
  ["Tony’s Pizza Palace",'Pizza boxes sit beside rusted ovens. A narrow doorway leads behind the counter.','Investigate the Back Room','pizza','dust','08_abandoned_pizzeria.png'],
  ['The Mysterious Blue Light','A pale blue glow seeps beneath the wallpaper. There shouldn’t be electricity here.','Peel Away the Wallpaper','storage','anomaly','09_hidden_blue_light.png','Examine the Light','The glow brightens and fades beneath the torn edge of the paper.'],
  ['The Portal','The paper falls away. Warm air brushes your face as blue light folds into itself.','Step Through','storage','portal','10_portal_revealed.webp','Examine the Portal','You can feel the warmth from here. The opening seems to lead somewhere.'],
@@ -114,45 +114,45 @@ mall.west1.eras.future.art.exterior=new URL('../assets/mall/concourse/west-conco
 mall.east1.eras.past.art.exterior=new URL('../assets/mall/concourse/east-concourse_1986_exterior.webp',import.meta.url).href;
 mall.east1.eras.future.art.exterior=new URL('../assets/mall/concourse/east-concourse_future_exterior.webp',import.meta.url).href;
 
-mall['101'].eras.past.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['101'].eras.past.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_1986_exterior.webp?v=phase4-3',import.meta.url).href;
 mall['101'].eras.past.art.interior=new URL('../assets/mall/marigold-fashions/marigold_1986_interior.webp?v=phase4-2',import.meta.url).href;
-mall['101'].eras.future.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['101'].eras.future.art.exterior=new URL('../assets/mall/marigold-fashions/marigold_future_exterior.webp?v=phase4-3',import.meta.url).href;
 mall['101'].eras.future.art.interior=new URL('../assets/mall/marigold-fashions/marigold_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['102'].eras.past.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_exterior.webp',import.meta.url).href;
-mall['102'].eras.past.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_interior.webp',import.meta.url).href;
-mall['102'].eras.future.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_future_exterior.webp',import.meta.url).href;
-mall['102'].eras.future.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_future_interior.webp',import.meta.url).href;
+mall['102'].eras.past.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['102'].eras.past.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['102'].eras.future.art.exterior=new URL('../assets/mall/walkaway-shoes/walkaway_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['102'].eras.future.art.interior=new URL('../assets/mall/walkaway-shoes/walkaway_future_interior.webp?v=phase4-2',import.meta.url).href;
 
 mall['103'].eras.past.art.exterior=new URL('../assets/mall/hats-things/hats_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['103'].eras.past.art.interior=new URL('../assets/mall/hats-things/hats_1986_interior.webp?v=phase4-2',import.meta.url).href;
 mall['103'].eras.future.art.exterior=new URL('../assets/mall/hats-things/hats_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['103'].eras.future.art.interior=new URL('../assets/mall/hats-things/hats_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['104'].eras.past.art.exterior=new URL('../assets/mall/mens-fashion/mens_1986_exterior.webp',import.meta.url).href;
-mall['104'].eras.past.art.interior=new URL('../assets/mall/mens-fashion/mens_1986_interior.webp',import.meta.url).href;
-mall['104'].eras.future.art.exterior=new URL('../assets/mall/mens-fashion/mens_future_exterior.webp',import.meta.url).href;
-mall['104'].eras.future.art.interior=new URL('../assets/mall/mens-fashion/mens_future_interior.webp',import.meta.url).href;
+mall['104'].eras.past.art.exterior=new URL('../assets/mall/mens-fashion/mens_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['104'].eras.past.art.interior=new URL('../assets/mall/mens-fashion/mens_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['104'].eras.future.art.exterior=new URL('../assets/mall/mens-fashion/mens_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['104'].eras.future.art.interior=new URL('../assets/mall/mens-fashion/mens_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['105'].eras.past.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_exterior.webp',import.meta.url).href;
-mall['105'].eras.past.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_interior.webp',import.meta.url).href;
-mall['105'].eras.future.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_exterior.webp',import.meta.url).href;
-mall['105'].eras.future.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_interior.webp',import.meta.url).href;
+mall['105'].eras.past.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['105'].eras.past.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['105'].eras.future.art.exterior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['105'].eras.future.art.interior=new URL('../assets/mall/pink-willow-boutique/pinkwillow_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['106'].eras.past.art.exterior=new URL('../assets/mall/sunnyside-hardware/hardware_1986_exterior.webp',import.meta.url).href;
-mall['106'].eras.past.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_1986_interior.webp',import.meta.url).href;
-mall['106'].eras.future.art.exterior=new URL('../assets/mall/sunnyside-hardware/hardware_future_exterior.webp',import.meta.url).href;
-mall['106'].eras.future.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_future_interior.webp',import.meta.url).href;
+mall['106'].eras.past.art.exterior=new URL('../assets/mall/sunnyside-hardware/hardware_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['106'].eras.past.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['106'].eras.future.art.exterior=new URL('../assets/mall/sunnyside-hardware/hardware_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['106'].eras.future.art.interior=new URL('../assets/mall/sunnyside-hardware/hardware_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['107'].eras.past.art.exterior=new URL('../assets/mall/copper-nickel-pawn/pawn_1986_exterior.webp',import.meta.url).href;
-mall['107'].eras.past.art.interior=new URL('../assets/mall/copper-nickel-pawn/pawn_1986_interior.webp',import.meta.url).href;
-mall['107'].eras.future.art.exterior=new URL('../assets/mall/copper-nickel-pawn/pawn_future_exterior.webp',import.meta.url).href;
-mall['107'].eras.future.art.interior=new URL('../assets/mall/copper-nickel-pawn/pawn_future_interior.webp',import.meta.url).href;
+mall['107'].eras.past.art.exterior=new URL('../assets/mall/copper-nickel-pawn/pawn_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['107'].eras.past.art.interior=new URL('../assets/mall/copper-nickel-pawn/pawn_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['107'].eras.future.art.exterior=new URL('../assets/mall/copper-nickel-pawn/pawn_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['107'].eras.future.art.interior=new URL('../assets/mall/copper-nickel-pawn/pawn_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall['108'].eras.past.art.exterior=new URL('../assets/mall/acre-gold-silver/acre_1986_exterior.webp',import.meta.url).href;
-mall['108'].eras.past.art.interior=new URL('../assets/mall/acre-gold-silver/acre_1986_interior.webp',import.meta.url).href;
-mall['108'].eras.future.art.exterior=new URL('../assets/mall/acre-gold-silver/acre_future_exterior.webp',import.meta.url).href;
-mall['108'].eras.future.art.interior=new URL('../assets/mall/acre-gold-silver/acre_future_interior.webp',import.meta.url).href;
+mall['108'].eras.past.art.exterior=new URL('../assets/mall/acre-gold-silver/acre_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['108'].eras.past.art.interior=new URL('../assets/mall/acre-gold-silver/acre_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall['108'].eras.future.art.exterior=new URL('../assets/mall/acre-gold-silver/acre_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall['108'].eras.future.art.interior=new URL('../assets/mall/acre-gold-silver/acre_future_interior.webp?v=phase4-2',import.meta.url).href;
 
 mall['109'].eras.past.art.exterior=new URL('../assets/mall/camera-corner/camera-corner_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['109'].eras.past.art.interior=new URL('../assets/mall/camera-corner/camera-corner_1986_interior.png',import.meta.url).href;
@@ -184,14 +184,14 @@ mall['114'].eras.past.art.interior=new URL('../assets/mall/hobby-workshop/hobby-
 mall['114'].eras.future.art.exterior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['114'].eras.future.art.interior=new URL('../assets/mall/hobby-workshop/hobby-workshop_future_interior.png',import.meta.url).href;
 
-mall['115'].eras.past.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_exterior.png',import.meta.url).href;
+mall['115'].eras.past.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['115'].eras.past.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_1986_interior.png',import.meta.url).href;
-mall['115'].eras.future.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_future_exterior.png',import.meta.url).href;
+mall['115'].eras.future.art.exterior=new URL('../assets/mall/paper-prose-books/paper-prose_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['115'].eras.future.art.interior=new URL('../assets/mall/paper-prose-books/paper-prose_future_interior.png',import.meta.url).href;
 
-mall['116'].eras.past.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_1986_exterior.png',import.meta.url).href;
+mall['116'].eras.past.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['116'].eras.past.art.interior=new URL('../assets/mall/health-beauty/health-beauty_1986_interior.png',import.meta.url).href;
-mall['116'].eras.future.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_future_exterior.png',import.meta.url).href;
+mall['116'].eras.future.art.exterior=new URL('../assets/mall/health-beauty/health-beauty_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['116'].eras.future.art.interior=new URL('../assets/mall/health-beauty/health-beauty_future_interior.png',import.meta.url).href;
 
 mall['117'].eras.past.art.exterior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_1986_exterior.webp?v=phase4-2',import.meta.url).href;
@@ -199,19 +199,19 @@ mall['117'].eras.past.art.interior=new URL('../assets/mall/sunnyside-pharmacy/ph
 mall['117'].eras.future.art.exterior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['117'].eras.future.art.interior=new URL('../assets/mall/sunnyside-pharmacy/pharmacy_future_interior.png',import.meta.url).href;
 
-mall['118'].eras.past.art.exterior=new URL('../assets/mall/greenhouse/greenhouse_1986_exterior.png',import.meta.url).href;
+mall['118'].eras.past.art.exterior=new URL('../assets/mall/greenhouse/greenhouse_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['118'].eras.past.art.interior=new URL('../assets/mall/greenhouse/greenhouse_1986_interior.png',import.meta.url).href;
-mall['118'].eras.future.art.exterior=new URL('../assets/mall/greenhouse/greenhouse_future_exterior.png',import.meta.url).href;
+mall['118'].eras.future.art.exterior=new URL('../assets/mall/greenhouse/greenhouse_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['118'].eras.future.art.interior=new URL('../assets/mall/greenhouse/greenhouse_future_interior.png',import.meta.url).href;
 
-mall['119'].eras.past.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_exterior.png',import.meta.url).href;
+mall['119'].eras.past.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['119'].eras.past.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_1986_interior.png',import.meta.url).href;
-mall['119'].eras.future.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_future_exterior.png',import.meta.url).href;
+mall['119'].eras.future.art.exterior=new URL('../assets/mall/home-furnishings/home-furnishings_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['119'].eras.future.art.interior=new URL('../assets/mall/home-furnishings/home-furnishings_future_interior.png',import.meta.url).href;
 
-mall['120'].eras.past.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_1986_exterior.png',import.meta.url).href;
+mall['120'].eras.past.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_1986_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['120'].eras.past.art.interior=new URL('../assets/mall/household-essentials/household-essentials_1986_interior.png',import.meta.url).href;
-mall['120'].eras.future.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_future_exterior.png',import.meta.url).href;
+mall['120'].eras.future.art.exterior=new URL('../assets/mall/household-essentials/household-essentials_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['120'].eras.future.art.interior=new URL('../assets/mall/household-essentials/household-essentials_future_interior.png',import.meta.url).href;
 
 mall['201'].eras.past.art.exterior=new URL('../assets/mall/melody-junction/melody-junction_1986_exterior.png',import.meta.url).href;
@@ -334,22 +334,22 @@ mall.citrus.eras.past.art.interior=new URL('../assets/mall/citrus-sunshine/citru
 mall.citrus.eras.future.art.exterior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall.citrus.eras.future.art.interior=new URL('../assets/mall/citrus-sunshine/citrus-sunshine_future_interior.webp?v=phase4-2',import.meta.url).href;
 
-mall.pizza.eras.past.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_exterior.png',import.meta.url).href;
-mall.pizza.eras.past.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_interior.png',import.meta.url).href;
-mall.pizza.eras.future.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_future_exterior.png',import.meta.url).href;
-mall.pizza.eras.future.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_future_interior.png',import.meta.url).href;
-mall.taco.eras.past.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_1986_exterior.png',import.meta.url).href;
-mall.taco.eras.past.art.interior=new URL('../assets/mall/taco-counter/taco-counter_1986_interior.png',import.meta.url).href;
-mall.taco.eras.future.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_future_exterior.png',import.meta.url).href;
-mall.taco.eras.future.art.interior=new URL('../assets/mall/taco-counter/taco-counter_future_interior.png',import.meta.url).href;
-mall.kitchen.eras.past.art.exterior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_1986_exterior.png',import.meta.url).href;
-mall.kitchen.eras.past.art.interior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_1986_interior.png',import.meta.url).href;
-mall.kitchen.eras.future.art.exterior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_future_exterior.png',import.meta.url).href;
-mall.kitchen.eras.future.art.interior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_future_interior.png',import.meta.url).href;
-mall.sandwich.eras.past.art.exterior=new URL('../assets/mall/sandwich-counter/sandwich-counter_1986_exterior.png',import.meta.url).href;
-mall.sandwich.eras.past.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_1986_interior.png',import.meta.url).href;
-mall.sandwich.eras.future.art.exterior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_exterior.png',import.meta.url).href;
-mall.sandwich.eras.future.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_interior.png',import.meta.url).href;
+mall.pizza.eras.past.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.pizza.eras.past.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.pizza.eras.future.art.exterior=new URL('../assets/mall/pizza-palace/pizza-palace_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.pizza.eras.future.art.interior=new URL('../assets/mall/pizza-palace/pizza-palace_future_interior.webp?v=phase4-2',import.meta.url).href;
+mall.taco.eras.past.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.taco.eras.past.art.interior=new URL('../assets/mall/taco-counter/taco-counter_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.taco.eras.future.art.exterior=new URL('../assets/mall/taco-counter/taco-counter_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.taco.eras.future.art.interior=new URL('../assets/mall/taco-counter/taco-counter_future_interior.webp?v=phase4-2',import.meta.url).href;
+mall.kitchen.eras.past.art.exterior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.kitchen.eras.past.art.interior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.kitchen.eras.future.art.exterior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.kitchen.eras.future.art.interior=new URL('../assets/mall/golden-lantern-kitchen/golden-lantern-kitchen_future_interior.webp?v=phase4-2',import.meta.url).href;
+mall.sandwich.eras.past.art.exterior=new URL('../assets/mall/sandwich-counter/sandwich-counter_1986_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.sandwich.eras.past.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_1986_interior.webp?v=phase4-2',import.meta.url).href;
+mall.sandwich.eras.future.art.exterior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_exterior.webp?v=phase4-2',import.meta.url).href;
+mall.sandwich.eras.future.art.interior=new URL('../assets/mall/sandwich-counter/sandwich-counter_future_interior.webp?v=phase4-2',import.meta.url).href;
 mall['east1-0'].eras.past.art.exterior=new URL('../assets/mall/east-storefront-block-1/east-storefront-block-1_1986_exterior.png',import.meta.url).href;
 mall['east1-0'].eras.future.art.exterior=new URL('../assets/mall/east-storefront-block-1/east-storefront-block-1_future_exterior.png',import.meta.url).href;
 mall['east1-1'].eras.past.art.exterior=new URL('../assets/mall/east-storefront-block-2/east-storefront-block-2_1986_exterior.png',import.meta.url).href;
@@ -358,3 +358,8 @@ mall['west1-0'].eras.past.art.exterior=new URL('../assets/mall/west-storefront-b
 mall['west1-0'].eras.future.art.exterior=new URL('../assets/mall/west-storefront-block-1/west-storefront-block-1_future_exterior.png',import.meta.url).href;
 mall['west1-1'].eras.past.art.exterior=new URL('../assets/mall/west-storefront-block-2/west-storefront-block-2_1986_exterior.png',import.meta.url).href;
 mall['west1-1'].eras.future.art.exterior=new URL('../assets/mall/west-storefront-block-2/west-storefront-block-2_future_exterior.png',import.meta.url).href;
+
+// The opening uses the same Food Court layout and counters as the explorable mall.
+opening[5].art=mall.food.eras.future.art.exterior;
+opening[7].art=mall.pizza.eras.future.art.interior;
+opening[11].art=mall.pizza.eras.past.art.interior;

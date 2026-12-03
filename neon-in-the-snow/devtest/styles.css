@@ -25,7 +25,7 @@ body[data-intro=true] #sidebar{display:flex;flex-direction:row;justify-content:f
 @keyframes fog{0%,100%{opacity:.15;transform:translateX(8%)}50%{opacity:.75;transform:translateX(-8%)}}
 .glow{z-index:2;width:var(--glow-width);height:var(--glow-height);left:var(--anchor-x);top:var(--anchor-y);translate:-50% -50%;border-radius:50%;background:radial-gradient(ellipse,var(--light),transparent 68%);mix-blend-mode:screen;animation:pulse 5s ease-in-out infinite}
 :is([data-preset=fire],[data-preset=anomaly],[data-preset=portal]) .glow{display:block}
-[data-preset=fire]{--anchor-x:50%;--anchor-y:65%;--glow-width:24%;--glow-height:25%;--light:#ff833252}
+[data-preset=fire]{--anchor-x:69.5%;--anchor-y:69%;--glow-width:24%;--glow-height:25%;--light:#ff833252}
 [data-preset=fire] .glow{animation-duration:3.1s}
 [data-preset=anomaly]{--anchor-x:70%;--anchor-y:48%;--glow-width:15%;--glow-height:25%;--light:#2dc4ff2a}
 [data-preset=portal]{--anchor-x:69%;--anchor-y:45%;--glow-width:46%;--glow-height:75%;--light:#288bff66}

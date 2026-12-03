@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {mall,opening} from '../data/mall.mjs';
 import {key,fresh,load,move,back,cross,advance,artwork} from '../state.mjs';
 
@@ -73,5 +74,32 @@ test('old in-progress and completed saves migrate once',()=>{
   const migrated=get(state);
   assert.equal(migrated.intro,current);assert.equal(migrated.day,7);assert.deepEqual(migrated.inventory,state.inventory);
   assert.equal(get(migrated).intro,current);
+ }
+});
+
+test('first-floor artwork maps to distinct, intact image files',()=>{
+ const mapped=new Set();
+ const firstFloor=Object.values(mall).filter(room=>room.floor===1);
+ for(const room of firstFloor){
+  for(const era of ['past','future']){
+   for(const inside of room.store?[false,true]:[false]){
+    const label=room.name+' · '+era+' · '+(inside?'interior':'approach');
+    const source=artwork(room,era,inside);
+    assert.ok(source,label);
+    const url=new URL(source);
+    assert.ok(!mapped.has(url.pathname),label+' duplicates another view');
+    mapped.add(url.pathname);
+    const bytes=readFileSync(url);
+    if(url.pathname.endsWith('.webp')){
+     assert.ok(bytes.length>=20,label+' is truncated');
+     assert.equal(bytes.toString('ascii',0,4),'RIFF',label);
+     assert.equal(bytes.toString('ascii',8,12),'WEBP',label);
+     assert.equal(bytes.readUInt32LE(4)+8,bytes.length,label+' has an invalid WebP length');
+    }else{
+     assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a',label);
+     assert.equal(bytes.subarray(-12).toString('hex'),'0000000049454e44ae426082',label+' is missing its PNG end marker');
+    }
+   }
+  }
  }
 });

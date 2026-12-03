@@ -58,7 +58,9 @@ GraphicalUI.sync=function(...args){
    layer=document.createElement('div');layer.className='r127-wanderer-combat-overlay';
    layer.dataset.character=t.key;
    const b=document.createElement('button');b.type='button';b.className='r127-wanderer-combat-unit';
-   const img=document.createElement('img');img.alt='';img.src=new URL(t.file,root).href;
+   const img=document.createElement('img');img.alt='';
+   const artworkSource=new URL(t.file,root).href;
+   img.src=globalThis.LastLanternArtwork?.resolve(artworkSource,root)??artworkSource;
    img.onerror=()=>{img.dataset.failed='true';e.frame.classList.remove('r127-wanderer-combat-active');console.warn('Wanderer combat art failed:',t.file)};
    const hp=document.createElement('span');hp.className='r127-wanderer-combat-hp';
    b.append(img,hp);

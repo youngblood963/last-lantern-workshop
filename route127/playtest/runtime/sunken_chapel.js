@@ -258,7 +258,8 @@ const SunkenChapel=(()=>{
      const floor=new Image();
      floor.onload=ready;
      floor.onerror=ready;
-     floor.src=new URL('../../devtest/assets/minigames/sunken_chapel_floor.webp',here).href;
+     const artworkSource=new URL('../../devtest/assets/minigames/sunken_chapel_floor.webp',here).href;
+     floor.src=globalThis.LastLanternArtwork?.resolve(artworkSource,here)??artworkSource;
      content.append(img,intro,node('p','',q.air+' seconds of oxygen · '+(q.rope?'Emergency rope available':'No emergency rope')+'. Move with arrows, WASD, or the direction buttons.'),next);
     }else if(q.phase==='maze'){
      goal=node('p','chapel-goal');

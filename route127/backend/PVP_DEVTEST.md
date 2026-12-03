@@ -164,3 +164,21 @@ database. The wrapper carries the changed client assets and loads other
 static files from a pinned Git revision without forwarding credentials. The
 shared DEVTEST/PLAYTEST API Worker, routes, and databases are outside that
 deployment. Migrations 0001–0009 are applied only to the isolated database.
+
+## Phase 3 promotion gate
+
+Normal DEVTEST remains browser-local. It does not load the isolated cloud
+adapter. Production preflight was read-only. The shared PLAYTEST Worker
+still serves the Workshop Feedback deployment, and its D1 database has the
+legacy accounts, characters, snapshots and feedback tables without PvP
+tables. The migration regression checks representative legacy rows before
+and after applying 0006–0009 and verifies there is no automatic enrollment.
+
+Do not treat the isolated deploy as a production build. The Worker still
+rejects PvP on the public host and the public PLAYTEST entry point has no
+PvP settlement adapter. Promotion needs explicit rollout wiring and legacy
+account onboarding verified against the public client's actual cloud-save
+flow, a restorable public data backup before any migration, and a proven
+server-side off switch. The isolated off switch disables both endpoints and
+ordinary-save settlement writes. Unrelated unreleased assets, including
+Abandoned Motel, do not belong in the public package.

@@ -115,9 +115,11 @@
  };
  const command=handleCommandCore;
  handleCommandCore=async function(raw){
+  const typed=String(raw).trim();
+  const mapped=/^\d+$/.test(typed)?r5Mapped(typed):raw;
   await refresh();
   if(enrolled()){
-   const cmd=r5Mapped(raw);
+   const cmd=r5Mapped(mapped);
    const solace=stage==='mercy'&&mercyLocation==='jen'&&['rent room','buy room','room'].includes(cmd);
    const seaport=stage==='port55Mia'&&['rent room','go to room','room'].includes(cmd)&&portRecruitUnlocked();
    if(solace||seaport){
@@ -128,10 +130,11 @@
     add('Room protection until '+new Date(settled.protected_until).toLocaleString(),'system');
    }
   }
-  return command.apply(this,arguments);
+  return command.call(this,enrolled()?mapped:raw);
  };
  globalThis.Route127PvpSettlement=Object.freeze({
   refresh,
+  clear(){state=null;loadedId=null;offset=0;mutationEpoch++;},
   restore(snapshot){
    state=null;loadedId=player.characterId;
    offset=Number.isSafeInteger(snapshot.pvpCarried)?player.bolts-snapshot.pvpCarried:0;

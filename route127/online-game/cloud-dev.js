@@ -260,7 +260,10 @@
   const priorReader=getSaveData;
   getSaveData=function(slot){return slot==='auto'?{...s,manualSlot:0}:priorReader(slot);};
   try{localLoad('auto');}finally{getSaveData=priorReader;}
-  globalThis.Route127PvpSettlement?.restore(s);
+  if(globalThis.Route127PvpSettlement){
+   document.body.classList.add('r127-cloud-game');
+   globalThis.Route127PvpSettlement.restore(s);
+  }
   activeSaveSlot=0;last=normalize(device?baseline:capture());blocked=false;ready=true;
   if(!device){
    optionalLocal(KEY+account+':base',String(revision));
@@ -489,6 +492,10 @@
   if(account&&(!loginTemplate||!blocked)&&(storage.getItem(pendingKey())||storage.getItem(latestKey()))){status('Sign out paused: unsaved progress retained. Retry saving first.');return;}
   if(loginTemplate)busy=true;
   try{await api('logout',{});authEpoch++;ready=false;account=null;character=null;el('cloud-auth').hidden=false;
+   if(globalThis.Route127PvpSettlement){
+    globalThis.Route127PvpSettlement.clear();
+    if(!loginTemplate)document.body.classList.remove('r127-cloud-game');
+   }
    if(loginTemplate)storage.removeItem(deviceKey);
    for(const id of ['cloud-out','cloud-link','cloud-resume','cloud-retry','cloud-server','cloud-local']){const control=el(id);if(control)control.hidden=true;}
    showLogin(true);

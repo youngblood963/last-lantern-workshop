@@ -66,6 +66,7 @@ test('atomic initial attack, retries, offline history, one retaliation and coold
  const stale={revision:0,requestId:crypto.randomUUID(),snapshot:{...b.snapshot,player:forgedPlayer}};
  assert.equal((await call('/api/save',stale,b.cookie)).status,200);
  assert.equal((await call('/api/save',{...stale,requestId:crypto.randomUUID()},b.cookie)).status,409);
+
  assert.equal((await b.history()).body.wallet,801);
  assert.equal((await b.history()).body.events[0].assault,300);
  const opponentPage=await call('/route127/devtest/api/pvp/opponents',null,a.cookie);
@@ -273,4 +274,10 @@ test('trusted ordinary progression saves preserve PvP losses and publish self-re
  assert.equal((await call('/api/save',stale,b.cookie)).status,200);
  assert.equal((await send(b,'bank',null)).body.wallet,injured.body.wallet+20);
  assert.equal((await call('/api/save',{...stale,requestId:crypto.randomUUID()},b.cookie)).status,409);
+ env.R127_DEVTEST_PVP='false';
+ assert.equal((await call('/api/pvp-config',null,b.cookie)).body.enabled,false);
+ const after=await call('/api/save',{...stale,revision:1,requestId:crypto.randomUUID(),snapshot:{...stale.snapshot,pvpCarried:2000}},b.cookie);
+ assert.equal(after.status,200);
+ env.R127_DEVTEST_PVP='true';
+ assert.equal((await send(b,'bank',null)).body.wallet,injured.body.wallet+20);
 });

@@ -46,6 +46,7 @@ function followOutput(){
 function setInputWaiting(waiting){
   form.classList.toggle("waiting", waiting);
   input.disabled=waiting;
+  if(!waiting&&typeof GraphicalUI!=='undefined')GraphicalUI.schedule();
 }
 const TURN_REFILL_AMOUNT = 30;
 const TURN_CAP = 150;

@@ -71,10 +71,12 @@ async function character(env,account){return env.DB.prepare('SELECT id,name FROM
 async function handle(req,env){
  const url=new URL(req.url);
  let path=url.pathname;
+ const isolatedPvp=env.R127_DEVTEST_PVP==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&
+  !['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin);
+ const gameplayBridge=isolatedPvp&&env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true';
  const devtestPvp=path.startsWith('/route127/devtest/api/pvp/');
  if(devtestPvp&&(
-  env.R127_DEVTEST_PVP!=='true'||url.origin!==env.R127_DEVTEST_PVP_ORIGIN||
-  ['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin)||
+  !isolatedPvp||
   (req.headers.get('Referer')||'').split('?')[0]!==url.origin+'/route127/devtest/'
  ))return response({error:'Not found'},404);
  const devtestPresence=path.startsWith('/route127/devtest/api/presence/');
@@ -90,7 +92,7 @@ async function handle(req,env){
     !devtestPages.includes(referer)&&!playtestCommunity)
   return response({error:'DEVTEST required'},403);
  if(path.startsWith('/route127/devtest/api/')){
-  if(!devtestPvp&&!(devtestPresence&&env.R127_DEVTEST_PVP==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN)&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
+  if(!devtestPvp&&!(devtestPresence&&isolatedPvp)&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
    return response({error:'Not found'},404);
   path=path.slice('/route127/devtest'.length);
  }
@@ -101,7 +103,7 @@ async function handle(req,env){
   h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   h.set('X-Content-Type-Options','nosniff');return new Response(asset.body,{status:asset.status,headers:h});
  }
- if(path==='/api/pvp-config'&&req.method==='GET')return response({enabled:env.R127_DEVTEST_PVP==='true'&&env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&url.hostname!=='lastlanternworkshop.com'&&url.hostname!=='www.lastlanternworkshop.com'});
+ if(path==='/api/pvp-config'&&req.method==='GET')return response({enabled:gameplayBridge});
  if(path==='/api/health'&&req.method==='GET')return response({environment:'development',phase:1,mode:'untrusted-backup',enabled:env.DEV_BACKUP_ENABLED==='true'});
  if(!env.DB||typeof env.AUTH_PEPPER!=='string'||env.AUTH_PEPPER.length<32)return response({error:'Development configuration incomplete'},503);
  if(req.method!=='GET'&&req.method!=='POST')fail(405,'Method not allowed');
@@ -172,9 +174,7 @@ async function handle(req,env){
   const receipt=()=>env.DB.prepare('SELECT payload_hash,revision FROM r127_receipts WHERE character_id=? AND request_id=?').bind(ch.id,b.requestId).first();
   const replay=await receipt();
   if(replay){if(replay.payload_hash!==hash)fail(409,'Request ID reused with different data');return response({ok:true,revision:replay.revision,replayed:true});}
-  const bridge=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&
-   !['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin);
-  const owned=bridge?await env.DB.prepare(`SELECT s.payload,p.* FROM r127_snapshots s
+  const owned=gameplayBridge?await env.DB.prepare(`SELECT s.payload,p.* FROM r127_snapshots s
    JOIN r127_pvp_baselines b USING(character_id) JOIN r127_pvp_profiles p USING(character_id)
    WHERE s.character_id=? AND s.revision=?`).bind(ch.id,b.revision).first():null;
   const writes=[];

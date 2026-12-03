@@ -375,6 +375,7 @@
   draw();
  }
  showBulletinBoard=function(){
+  if(dialog?.open&&origin==='town')return;
   mercyLocation='town';townWandererFocus=null;player.flags.solaceMenu='board';
   openBoard('town',home);
  };

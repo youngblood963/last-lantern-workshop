@@ -36,6 +36,17 @@ export function gameplayProfile(snapshot,previous){
  const defense=number(stats?.defense,supported?.defense??previous.defense,0,150);
  return {level,hp,attack,defense,equipmentLevel:number(stats?.level,1,1,50),wanted:number(p.flags.v52Crime?.bounty,0,0,100000)};
 }
+const BANK_DAY_MS=86400000;
+function bankRate(value){return Number.isInteger(value)&&value>=100&&value<=300&&value%50===0?value:100;}
+function openingBankPeriod(snapshot,balance,now){
+ const ledger=snapshot.devBankLedger;
+ const today=Math.floor(now/BANK_DAY_MS)*BANK_DAY_MS;
+ const valid=ledger&&Number.isSafeInteger(ledger.interest)&&ledger.interest>=0&&ledger.interest<=balance&&
+  Number.isInteger(ledger.basis)&&ledger.basis>=0&&ledger.basis<=5000&&
+  Number.isSafeInteger(ledger.periodStart)&&ledger.periodStart>=0&&ledger.periodStart<=today&&ledger.periodStart%BANK_DAY_MS===0;
+ return valid?[ledger.interest,Math.min(ledger.basis,balance-ledger.interest),bankRate(ledger.rate),bankRate(ledger.nextRate),ledger.periodStart]:
+  [0,0,100,100,today];
+}
 export async function baselineRoute({req,env,ch,path,body,response,fail,publicPlaytest=false}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
  const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,p.total_xp,
@@ -73,16 +84,29 @@ export async function baselineRoute({req,env,ch,path,body,response,fail,publicPl
   }
   if(!profile)fail(409,'Reviewed save has unsupported equipment or balances');
   const {level,hp,attack,defense,wallet,bank}=profile;
-  const result=await sql(`INSERT INTO r127_pvp_baselines
+  const insert=sql(`INSERT INTO r127_pvp_baselines
    (character_id,snapshot_revision,level,hp,attack,defense,wallet,bank,owns_solace_room,owns_seaport_room)
    SELECT s.character_id,s.revision,?,?,?,?,?,?,?,? FROM r127_snapshots s
    JOIN r127_authority a USING(character_id)
    WHERE s.character_id=? AND s.revision=? AND a.authority_ready=0
    ON CONFLICT(character_id) DO NOTHING`,level,hp,attack,defense,wallet,bank,publicPlaytest&&p.flags.rustyRoomOwned?1:0,
-   publicPlaytest&&p.flags.r6AnchorRoomOwned?1:0,ch.id,revision).run();
+   publicPlaytest&&p.flags.r6AnchorRoomOwned?1:0,ch.id,revision);
+  const writes=[insert];
+  if(publicPlaytest)writes.push(sql(`INSERT INTO r127_pvp_bank_periods
+   SELECT ?,?,?,?,?,? WHERE changes()=1`,ch.id,...openingBankPeriod(snapshot,bank,Date.now())));
+  const [result]=await env.DB.batch(writes);
   const enrolled=await state();
   if(!enrolled)fail(409,'Reviewed save or enrollment changed');
   return response(enrolled,result.meta.changes?201:200);
+ }
+ if(publicPlaytest&&path==='/api/pvp/bank'){
+  const today=Math.floor(Date.now()/BANK_DAY_MS)*BANK_DAY_MS;
+  await sql(`UPDATE r127_pvp_bank_periods SET
+   interest=interest+basis*rate/10000+
+    ((CAST(? AS INTEGER)-period_start)/86400000-1)*(MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000)*next_rate/10000),
+   basis=MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000),
+   rate=next_rate,period_start=CAST(? AS INTEGER)
+   WHERE character_id=? AND period_start<?`,today,ch.id,ch.id,today,ch.id,today).run();
  }
  const current=await state();
  if(!current)fail(403,'Reviewed DEVTEST enrollment required');
@@ -147,7 +171,8 @@ export async function baselineRoute({req,env,ch,path,body,response,fail,publicPl
    (SELECT SUM(p.turns_lost) FROM r127_pvp_rescues p WHERE p.character_id=? AND p.event_id>?) AS turns_lost
    FROM r127_pvp_rescues r WHERE r.character_id=? AND r.event_id>? ORDER BY r.event_id DESC LIMIT 1`,
    ch.id,marker,ch.id,marker).first();
-  return response({...current,gameplayBridge:true,carried:sync?.carried,committed_xp:sync?(JSON.parse(sync.payload).pvpXp??savedExperience(JSON.parse(sync.payload))):current.total_xp,rescue});
+  const bankPeriod=publicPlaytest?await sql('SELECT interest,basis,rate,next_rate,period_start FROM r127_pvp_bank_periods WHERE character_id=?',ch.id).first():null;
+  return response({...current,...(bankPeriod?{bank_period:bankPeriod}:{}),gameplayBridge:true,carried:sync?.carried,committed_xp:sync?(JSON.parse(sync.payload).pvpXp??savedExperience(JSON.parse(sync.payload))):current.total_xp,rescue});
  }
  if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req),{requestId,action,amount}=data;

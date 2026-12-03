@@ -197,6 +197,14 @@ async function handle(req,env){
     WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)
     ON CONFLICT(character_id,revision) DO NOTHING`).bind(ch.id,b.revision+1,delta,
     profile.level,profile.hp,profile.attack,profile.defense,profile.wanted,xpDelta,profile.equipmentLevel,ch.id,b.requestId,hash,b.revision+1));
+   const rate=s.player.flags.pvpBankRate;
+   if(playtestLedger&&[100,150,200,250,300].includes(rate)){
+    const today=Math.floor(Date.now()/86400000)*86400000;
+    writes.push(env.DB.prepare(`UPDATE r127_pvp_bank_periods SET next_rate=?
+     WHERE character_id=? AND period_start=? AND EXISTS(
+      SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)`)
+     .bind(rate,ch.id,today,ch.id,b.requestId,hash,b.revision+1));
+   }
    const allowed=/^(?:[A-Za-z][A-Za-z '-]{0,39})$/;
    const history=Array.isArray(s.player.flags.v52Crime?.history)?s.player.flags.v52Crime.history.slice(-20):[];
    const previousDebt=gameplayProfile(prior,owned).wanted;

@@ -394,3 +394,25 @@ test('PLAYTEST enrolls an existing cloud save; the combat switch preserves settl
  assert.equal(room.body.price,0);
  assert.equal(room.body.wallet,settled.wallet);
 });
+
+test('PLAYTEST imports bank period and credits offline interest exactly once',async t=>{
+ const {db,env,call,player}=setup(t);
+ const a=await player('Ranger',5,0,14000,true);
+ const host='https://lastlanternworkshop.com',entry=host+'/route127/playtest/';
+ env.WO61_DIRECT_DEVTEST=env.R127_PLAYTEST_PVP_LEDGER=env.R127_PLAYTEST_PVP='true';
+ const today=Math.floor(Date.now()/86400000)*86400000;
+ a.snapshot.devBankLedger={interest:10,basis:200,rate:100,nextRate:150,periodStart:today-2*86400000};
+ db.sql.prepare('UPDATE r127_snapshots SET payload=? WHERE character_id=?').run(JSON.stringify(a.snapshot),a.id);
+ const send=(path,data)=>call('/route127/devtest/api/pvp/'+path,data,a.cookie,entry,host);
+ assert.equal((await send('enroll',{revision:0})).status,201);
+ const [first,retry]=await Promise.all([send('bank',null),send('bank',null)]);
+ assert.equal(first.body.bank,255);
+ assert.equal(retry.body.bank,255);
+ assert.equal(first.body.bank_period.interest,15);
+ const withdraw={requestId:crypto.randomUUID(),action:'withdraw',amount:25};
+ assert.equal((await send('bank',withdraw)).body.bank,230);
+ assert.equal((await send('bank',withdraw)).body.replayed,true);
+ const after=(await send('bank',null)).body;
+ assert.equal(after.bank_period.interest,0);
+ assert.equal(after.bank_period.basis,230);
+});

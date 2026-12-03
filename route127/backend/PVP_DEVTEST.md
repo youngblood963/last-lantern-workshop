@@ -230,9 +230,8 @@ fixture. It verified login, enrollment, survivor inspection, a duel,
 XP/level gain, and offline rescue and level loss. No real player traffic
 was used.
 
-Before a live rollout, carry forward the existing bank interest-period
-state and verify accrual for the Worker-managed bank. The current bridge
-moves and protects the existing bank balance but bypasses the legacy
-client's interest calculation for enrolled characters. The switch remains
-off in production until this preservation requirement is satisfied and
-the public backup and migration procedure is run.
+Migration 0012 preserves the legacy bank period on enrollment. Its deposit
+and withdrawal ledger credits interest on UTC boundaries exactly once and
+withdraws earned interest first. Release verification still needs the
+exact PLAYTEST build against an isolated hosted D1 and the approved public
+backup before applying live migrations.

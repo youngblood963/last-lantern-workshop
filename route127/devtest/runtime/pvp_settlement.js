@@ -147,6 +147,12 @@
  r7BankStatus=function(){
   if(!enrolled())return localBankStatus.apply(this,arguments);
   add('Carried '+state.wallet+' Bolts · Protected bank '+state.bank+' Bolts','system');
+  if(state.bank_period){
+   const {interest,basis,rate,next_rate,period_start}=state.bank_period;
+   add('Principal '+(state.bank-interest)+' · Earned interest '+interest+' · Eligible '+basis+'/5000 Bolts','system');
+   add('Daily rate '+(rate/100).toFixed(1)+'% · Next rate '+(next_rate/100).toFixed(1)+
+    '% · Next interest '+new Date(period_start+86400000).toLocaleString(),'system');
+  }
  };
  function fine(handler){
   return function(...args){
@@ -210,6 +216,7 @@
    snapshot.pvpCarried=player.bolts-offset;
    snapshot.pvpXp=localXp()-xpOffset;
    snapshot.player.flags.pvpEquipmentReport=equipmentReport();
+   if(publicPlaytest)snapshot.player.flags.pvpBankRate=r7Rate();
    return snapshot;
   },
   active:enrolled,

@@ -42,6 +42,33 @@ jobs:
           test "$(tr -d '\r\n' < site/CNAME)" = lastlanternworkshop.com
           test -s site/artwork-hosting.js
           grep -Fq './app.js?v=16&llw_art=4f508ab38808ad74' site/neon-in-the-snow/devtest/index.html
+      - name: Restore Route 127 stencil lettering and layered artwork
+        shell: bash
+        run: |
+          route=site/route127
+          mask="$route/playtest/assets/ui/stencil-wear.svg"
+          mkdir -p "$(dirname "$mask")"
+          curl --fail --silent --show-error --retry 2 \
+            'https://assets.lastlanternworkshop.com/route127/playtest/assets/ui/6d2736585acedbc2c702467b7126c8a720563887805fd3d4e0d48c280c10e9ce/stencil-wear.svg' \
+            --output "$mask"
+
+          sed -i 's@https://assets.lastlanternworkshop.com/route127/playtest/assets/ui/6d2736585acedbc2c702467b7126c8a720563887805fd3d4e0d48c280c10e9ce/stencil-wear.svg@assets/ui/stencil-wear.svg@g' "$route/playtest/traveler_panels.css"
+          for mode in devtest playtest; do
+            sed -i "s/this\\.element?\\.img\\.getAttribute('src')===new URL(url/this.element?.img.dataset.artSource===new URL(url/" "$route/$mode/graphics.js"
+            sed -i \
+              -e 's/traveler_panels.css?v=wo18/traveler_panels.css?v=wo18-mask-local/' \
+              -e 's/graphics\.js?v=staffing-audit-1/graphics.js?v=staffing-audit-1-r2-layers/' \
+              "$route/$mode/index.html"
+          done
+
+          sha256sum --check <<'HOTFIX'
+          f24426b5f7159d836cf20b2477bad451f7d4b1c06d7d9343f7d2ab9b4e660623  site/route127/devtest/index.html
+          017115979456fe13c0f066892c4eea4b316900fa8518da6f67a0653515b92c8d  site/route127/devtest/graphics.js
+          d0cba6e52fa9640be48560396a6d8d484bd454b83c3d03d419528c844e0e73e2  site/route127/playtest/index.html
+          b141bb14e22c2327933cf73b9f663688164bb945ba3ef81ed8624b16707c545b  site/route127/playtest/graphics.js
+          064dd6af49c4f0a20a9f202f49c9a72584dd949a8284305962b5c666005dac30  site/route127/playtest/traveler_panels.css
+          6d2736585acedbc2c702467b7126c8a720563887805fd3d4e0d48c280c10e9ce  site/route127/playtest/assets/ui/stencil-wear.svg
+          HOTFIX
       - name: Upload the verified Pages content
         uses: actions/upload-pages-artifact@v4
         with:

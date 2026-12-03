@@ -94,7 +94,9 @@
      const {event}=await encounter('attack',{target:survivor.id,retaliates,requestId});
      clear();
      const won=event.winner===player.characterId;
-     message.textContent=(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')+'.';
+     const summary=(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')+'.';
+     message.textContent=summary;
+     add(summary,'system');
      void globalThis.Route127PvpSettlement?.refresh();
     }catch(error){
      if([400,403,404,409].includes(error.status))clear();

@@ -312,3 +312,11 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
  aspect-ratio:1.4;
 }
 #art-viewport.overhead-working>img{filter:brightness(1.22)}
+
+.header-status { text-align: right; }
+#save-status { color: var(--muted); font-size: .75rem; }
+.cloud-panel > p + p { margin-top: .6rem; }
+.cloud-panel input { display: block; width: 100%; }
+.cloud-details { margin: .55rem 0; padding: .5rem .7rem; border: 1px solid var(--edge); border-radius: .4rem; }
+.cloud-details h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.cloud-panel canvas { display: block; margin: .75rem auto 0; max-width: 100%; height: auto; image-rendering: pixelated; }

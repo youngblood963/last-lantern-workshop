@@ -281,7 +281,9 @@ GraphicalUI.sync=function(...args){const r=oldSync.apply(this,args),figure=this.
  let unit=figure.querySelector('.r127-motel-fighter');
  if(!here()||combatState?.r18TournamentKey!=='deep'){unit?.remove();return r;}
  if(!unit){unit=document.createElement('div');unit.className='r127-motel-fighter r127-road-unit';unit.append(document.createElement('img'),document.createElement('span'));figure.append(unit);}
- const index=Math.max(0,Math.min(2,combatState.r18TournamentRound||0)),image=unit.querySelector('img');image.src=new URL('../devtest/assets/fighters/'+['roadblock.png','riot.png','grizzly.png'][index],document.baseURI).href;image.alt=combatState.name;
+ const index=Math.max(0,Math.min(2,combatState.r18TournamentRound||0)),image=unit.querySelector('img');
+ const artworkSource=new URL('../devtest/assets/fighters/'+['roadblock.png','riot.png','grizzly.png'][index],document.baseURI).href;
+ image.src=globalThis.LastLanternArtwork?.resolve(artworkSource,document.baseURI)??artworkSource;image.alt=combatState.name;
  image.style.filter=((player.flags.worldHour||0)>=20||(player.flags.worldHour||0)<5)?'brightness(.62) saturate(.68) sepia(.12) hue-rotate(165deg)':'';
  unit.querySelector('span').textContent=combatState.name+' '+combatState.hp+'/'+combatState.maxHp+' HP';Route127CombatLayouts.applyOverlay(unit,index);return r;
 };

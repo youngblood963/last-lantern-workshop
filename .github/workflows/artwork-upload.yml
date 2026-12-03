@@ -1,0 +1,57 @@
+name: Upload verified artwork
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Tracked artwork manifest under docs/artwork-hosting
+        required: true
+        default: docs/artwork-hosting/migration-artwork.csv
+      mode:
+        description: Upload original bytes or verify artwork already in R2
+        type: choice
+        options:
+          - upload
+          - verify
+        default: upload
+permissions:
+  contents: read
+concurrency: llw-r2-artwork-upload
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload original bytes and verify public delivery
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+          MANIFEST: ${{ inputs.manifest }}
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$MODE" in
+            upload)
+              : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+              : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+              : "${R2_ENDPOINT:?Missing R2 endpoint}"
+              ;;
+            verify) ;;
+            *) exit 2 ;;
+          esac
+          [[ "$MANIFEST" =~ ^docs/artwork-hosting/[a-zA-Z0-9_-]+\.csv$ ]]
+          git ls-files --error-unmatch -- "$MANIFEST" >/dev/null
+          python3 tools/artwork-hosting/release.py "$MODE" "$MANIFEST" \
+            "$RUNNER_TEMP/verified-receipt.csv" --jobs 10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verified-artwork-receipt
+          path: ${{ runner.temp }}/verified-receipt.csv
+          if-no-files-found: error

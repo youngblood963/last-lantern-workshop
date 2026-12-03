@@ -4,7 +4,10 @@
 'use strict';
 if(globalThis.ROUTE127_ENV?.name!=='PLAYTEST'||!/^\/route127\/playtest\/(?:index\.html)?$/.test(location.pathname)||typeof GraphicalUI==='undefined')return;
 const root=new URL('../devtest/',document.baseURI);
-const asset=name=>new URL('assets/enemies/'+name,root).href;
+const asset=name=>{
+ const source=new URL('assets/enemies/'+name,root).href;
+ return globalThis.LastLanternArtwork?.resolve(source,root)??source;
+};
 const groups={
  'TANKER SCAVENGERS':{files:['tanker_scavenger_1.png','tanker_scavenger_2.png'],count:2},
  'SETTLEMENT WATER GUARDS':{files:['settlement_water_guard_1.png','settlement_water_guard_2.png'],count:2},

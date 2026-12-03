@@ -3,7 +3,12 @@
 (()=>{
 'use strict';
 if(globalThis.ROUTE127_ENV?.name!=='PLAYTEST')return;
-const C=MotelCasino,asset=f=>new URL('../devtest/assets/locations/casino/'+f,document.baseURI).href;
+const C=MotelCasino;
+function asset(file){
+ const base=document.baseURI;
+ const source=new URL('../devtest/assets/locations/casino/'+file,base).href;
+ return globalThis.LastLanternArtwork?.resolve(source,base)??source;
+}
 const style=document.createElement('style');style.textContent=`
 body.full-graphics .gfx-frame[data-layout="motel-casino"] .gfx-main{display:flex;flex-direction:column;min-height:0;gap:6px}
 body.full-graphics .gfx-frame[data-layout="motel-casino"] .gfx-art{position:relative;flex:1 1 0;min-height:155px;max-height:none;overflow:hidden;background:#100b08!important}

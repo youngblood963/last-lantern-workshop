@@ -3,7 +3,10 @@
 'use strict';
 if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||!/^\/route127\/devtest\/(?:index\.html)?$/.test(location.pathname)||typeof GraphicalUI==='undefined')return;
 const root=new URL('../devtest/',document.baseURI);
-const url=file=>new URL('assets/enemies/'+file,root).href;
+const url=file=>{
+ const source=new URL('assets/enemies/'+file,root).href;
+ return globalThis.LastLanternArtwork?.resolve(source,root)??source;
+};
 const css=document.createElement('style');
 css.textContent=`
 .gfx-art{position:relative}

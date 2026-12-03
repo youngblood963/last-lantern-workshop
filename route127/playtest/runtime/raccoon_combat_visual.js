@@ -85,7 +85,7 @@ GraphicalUI.sync=function(...args){
     preview.dataset.raccoonIndex=String(index);
     preview.className='r127-raccoon-unit'+(pos[3]?' flipped':'');
     preview.style.left=pos[0]+'%';preview.style.top=pos[1]+'%';preview.style.scale=String(pos[2]);preview.style.pointerEvents='none';
-    const img=document.createElement('img');img.src=art+'?v=road-repair-1';img.alt='';
+    const img=document.createElement('img');img.src=globalThis.LastLanternArtwork?.resolve(art+'?v=road-repair-1',document.baseURI)??(art+'?v=road-repair-1');img.alt='';
     img.onerror=()=>{img.dataset.failed='true';img.hidden=true;GraphicalUI.element?.frame.classList.add('r127-sprite-failed')};preview.append(img);layer.append(preview);
    });
   }
@@ -101,7 +101,7 @@ GraphicalUI.sync=function(...args){
  if(!b){
  b=document.createElement('button');b.type='button';b.className='r127-raccoon-unit'+(spots[i][3]?' flipped':'');b.dataset.raccoonIndex=String(i);
  b.style.left=spots[i][0]+'%';b.style.top=spots[i][1]+'%';b.style.scale=String(spots[i][2]);
- const img=document.createElement('img');img.src=art+'?v=road-repair-1';img.alt='';
+ const img=document.createElement('img');img.src=globalThis.LastLanternArtwork?.resolve(art+'?v=road-repair-1',document.baseURI)??(art+'?v=road-repair-1');img.alt='';
     img.onerror=()=>{img.dataset.failed='true';img.hidden=true;GraphicalUI.element?.frame.classList.add('r127-sprite-failed')};
  const label=document.createElement('span');label.className='r127-raccoon-label';
  b.append(img,label);

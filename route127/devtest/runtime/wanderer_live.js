@@ -83,7 +83,9 @@
   function expandPortrait(name,file){
     const dialog=document.createElement('dialog');dialog.className='r127-wanderer-expanded';
     const title=document.createElement('h3');title.textContent=(typeof RouteIdentity!=='undefined'?RouteIdentity.wanderer?.[name]:null)||name;
-    const picture=document.createElement('img');picture.src=new URL(file,root).href;picture.alt=name;
+    const picture=document.createElement('img');
+    const artworkSource=new URL(file,root).href;
+    picture.src=globalThis.LastLanternArtwork?.resolve(artworkSource,root)??artworkSource;picture.alt=name;
     const close=document.createElement('button');close.type='button';close.textContent='Close';
     close.addEventListener('click',()=>dialog.close());
     dialog.append(title,picture,close);

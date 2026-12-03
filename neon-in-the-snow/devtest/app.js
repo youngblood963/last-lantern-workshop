@@ -11,6 +11,8 @@ import {panels} from './community-ui.mjs?v=6';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=11';
 import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
+import {cloudSaves} from './cloud-save.mjs?v=1';
+import {cloudPanel} from './cloud-panel.mjs?v=1';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -19,6 +21,37 @@ const shownNotices=new Set();
 const noticeQueue=[];
 let noticeTimer;
 recordLegacy(state);
+const cloudDateKey=key+'.saved-at';
+const recoveryHash=location.hash.startsWith('#recover=')?location.hash.slice(9):null;
+if(recoveryHash!==null)history.replaceState(history.state,'',location.pathname+location.search);
+function storedState(){
+ try{
+  const raw=localStorage.getItem(key);
+  return raw===null?null:JSON.parse(raw);
+ }catch{return null;}
+}
+const cloud=cloudSaves({
+ storage:localStorage,
+ localState:storedState,
+ status:label=>{el('save-status').textContent=label;},
+ onConflict:()=>cloudUI.refresh(),
+ replaceLocal(next,{expectedLocal,savedAt}){
+  if(JSON.stringify(storedState())!==expectedLocal)throw Error('Local progress changed. Review both saves again.');
+  const backup=localStorage.getItem(key);
+  if(backup!==null)localStorage.setItem(key+'.recovery-backup',backup);
+  localStorage.setItem(key,JSON.stringify(next));
+  state=next;
+  try{localStorage.setItem(cloudDateKey,String(savedAt));}catch{}
+ }
+});
+const cloudUI=cloudPanel({
+ cloud,openPanel,text,button,localState:storedState,saveLocal:save,
+ localDate:()=>{try{return Number(localStorage.getItem(cloudDateKey));}catch{return 0;}},
+ returnOptions:()=>showPanel('Options'),
+ returnGame:()=>{if(panel.open)panel.close();render();}
+});
+addEventListener('online',()=>cloud.resume());
+
 const community=panels({
  getState:()=>state,text,button,openPanel,beginPlacement,
  commit(action,returnTo){
@@ -43,8 +76,17 @@ function openPanel(title){
  return body;
 }
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state));return true;}
- catch{return false;}
+ try{
+  const serialized=JSON.stringify(state);
+  if(localStorage.getItem(key)===serialized)return true;
+  localStorage.setItem(key,serialized);
+  try{localStorage.setItem(cloudDateKey,String(Date.now()));}catch{}
+  cloud.localSaved();
+  return true;
+ }catch{
+  el('save-status').textContent='Local saving unavailable';
+  return false;
+ }
 }
 function update(action){
  if(crossing)return;
@@ -468,6 +510,7 @@ function showPanel(name){
   label.append(settings);
   button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},body);
   button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);feedback='Local progress loaded.';panel.close();render();},body);
+  button('Cloud Saves',cloudUI.menu,body);
   button('DEVTOOLS',()=>showPanel('DEVTOOLS'),body);
   if(state.intro>=opening.length)button('End day early',community.confirmEnd,body);
  }
@@ -486,3 +529,5 @@ document.addEventListener('keydown',event=>{
  if(/^[1-9]$/.test(event.key))el('actions').children[Number(event.key)-1]?.click();
 });
 render();
+cloud.resume();
+if(recoveryHash!==null)cloudUI.entry(recoveryHash);

@@ -1,9 +1,10 @@
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=2';
 import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=4';
 import {mall} from './data/mall.mjs?v=11';
+import {items} from './data/items.mjs?v=6';
 import {receive} from './economy.mjs?v=4';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=4';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=5';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,habitable,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=6';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -186,6 +187,7 @@ export function forecast(state){
  for(const [id,room] of Object.entries(p.rooms))if(room.crop)scheduled.push(mall[id].name+' · Harvest Day '+room.crop.ready);
  const available={...summary.stock};
  for(const need of ['shelter','warmth','happiness'])available[need]=['food',...Object.keys(p.rooms).filter(id=>id!=='food')].reduce((sum,id)=>sum+capacity(simulated,id)[need],0);
+ available.happiness+=summary.recreation;
  return {...summary,available,production,scheduled};
 }
 export function advanceClock(state,minutes){
@@ -278,4 +280,25 @@ export function collectDockStorage(state){
  for(const [item,count] of Object.entries(p.dockStorage||{}))receive(state,item,count);
  p.dockStorage={};
  return true;
+}
+
+export function changeRecreation(state,id,item,placing){
+ if(!items[item]?.recreation||state.era!=='future'||state.location!==id||(!state.inside&&id!=='food')||
+    !habitable(state,id)||!cleaned(state,id)||phase(state).results)return 'Enter this cleaned room in the future to manage recreation.';
+ const room=roomState(state,id),installed=room.recreation||{};
+ if(!placing){
+  if(!installed[item])return 'This item is not placed here.';
+  delete installed[item];
+  receive(state,item);
+  return 'Removed '+items[item].name+' and returned it to inventory.';
+ }
+ if(installed[item])return 'This room already has '+items[item].name+'.';
+ if(!quantity(state,item))return 'Bring '+items[item].name+' to this room first.';
+ const duration=rules.duration.furniture;
+ const blocked=actionAllowed(state,duration);
+ if(blocked)return blocked;
+ take(state,item,1);
+ (room.recreation||={})[item]=1;
+ advanceClock(state,duration);
+ return 'Placement complete: '+items[item].name+'.';
 }

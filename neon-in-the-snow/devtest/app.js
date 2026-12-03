@@ -1,13 +1,14 @@
+import {recreationRequirements} from './recreation.mjs?v=1';
 import {directory,inventoryCategory} from './directory-ui.mjs?v=2';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
 import {restrooms} from './infrastructure.mjs?v=2';
-import {repairComplete} from './work.mjs?v=5';
+import {repairComplete} from './work.mjs?v=6';
 import {projects,projectList} from './restoration.mjs?v=4';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=5';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=6';
 import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=4';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=5';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=5';
-import {panels} from './community-ui.mjs?v=6';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=6';
+import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
+import {panels} from './community-ui.mjs?v=7';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=11';
 import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
@@ -338,11 +339,11 @@ function render(){
   show(0);
  }
 }
-function commerce(mode,id){
+function commerce(mode,id,page=0){
  const selling=mode==='sell';
  showPanel(selling?'Sell Valuables':'Browse Merchandise');
  const body=el('panel-content');
- const change=()=>commerce(mode);
+ const change=()=>commerce(mode,undefined,page);
  let committed=false;
  const finish=(message,trade=false)=>{
   if(committed||!panel.open)return;
@@ -365,7 +366,14 @@ function commerce(mode,id){
     const section=text(body,'','details');text(section,'Furnishing buyback','summary');
     for(const item of furnishings)button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),section);
    }
-  }else for(const item of stock(state))button(item.name+' — '+money(item.price)+(item.purchaseClass==='permanent'?' · Reusable':''),()=>commerce(mode,item.id),body);
+  }else{
+   const selection=stock(state),size=selection.length<=9?9:7;
+   for(const item of selection.slice(page*size,(page+1)*size)){
+    button(item.name+' — '+money(item.price)+(item.happiness?' · +'+item.happiness+' happiness':item.purchaseClass==='permanent'?' · Reusable':''),()=>commerce(mode,item.id,page),body);
+   }
+   if(page>0)button('Previous',()=>commerce(mode,undefined,page-1),body);
+   if((page+1)*size<selection.length)button('More',()=>commerce(mode,undefined,page+1),body);
+  }
   return;
  }
  if(selling&&typeof id==='string'){
@@ -394,6 +402,8 @@ function commerce(mode,id){
   if(!item){change();return;}
   text(body,item.name,'h3');text(body,item.description);
   text(body,purchaseClasses[item.purchaseClass]);
+  if(item.happiness)text(body,'+'+item.happiness+' happiness when active');
+  if(item.requirement)text(body,'Requires '+recreationRequirements(item).join(' · '));
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
    button('Purchase — '+money(item.price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=item.price>state.cash;

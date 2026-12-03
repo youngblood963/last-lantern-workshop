@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=5';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=6';
 import {toolQuantity} from './restoration.mjs?v=4';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);

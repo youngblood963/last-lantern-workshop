@@ -92,3 +92,22 @@ catalog('Cleaning Supplies','supermarket',[
 ]);
 catalog('Cleaning Supplies',null,[['garbage-bag','Garbage Bag',0,'One bag for removing garbage.']]);
 catalog('Furnishings','department',[['lamp','Floor Lamp',18,'A freestanding lamp.']]);
+
+Object.assign(retailers,{'208':'Toy Clerk','115':'Bookseller','201':'Music Clerk','113':'Record Clerk','202':'Electronics Clerk'});
+for(const [shop,rows] of Object.entries({
+ '208':[['playing-cards','Deck of Playing Cards',2,1],['jigsaw-puzzle','Jigsaw Puzzle',4,1],['board-game','Board Game',10,2],['tabletop-games','Tabletop Game Collection',25,4]],
+ '115':[['comic-collection','Comic Book Collection',3,1],['paperbacks','Paperback Novel Collection',8,2],['community-books','Community Book Collection',25,4]],
+ '201':[['harmonica','Harmonica',8,2],['acoustic-guitar','Acoustic Guitar',65,5],['electronic-keyboard','Electronic Keyboard',120,8,'power']],
+ '113':[['cassettes','Cassette Collection',10,2,'cassette'],['vinyl-records','Vinyl Record Collection',20,3,'record']],
+ '202':[
+  ['cassette-player','Portable Cassette Player',30,3,'battery'],['record-player','Record Player',75,5,'power'],
+  ['color-tv','Color Television',200,8,'tv'],['game-console','Video Game Console',150,8,'console'],
+  ['battery-pack','Battery Pack',3,0],['game-cartridge','Video Game Cartridge',25,0],
+  ['vcr','VCR',180,0,'power'],['vhs-movies','VHS Movie Collection',20,0]
+ ]
+})){
+ catalog('Recreation',shop,rows.map(([id,name,price,happiness,requirement])=>[
+  id,name,price,happiness?'Place in a cleaned future room to provide communal happiness.':'Place in the same room as compatible recreation equipment.',
+  {purchaseClass:'installable',recreation:true,happiness,requirement}
+ ]));
+}

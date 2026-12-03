@@ -1,7 +1,7 @@
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=11';
-import {cleaned,phase} from './campaign.mjs?v=5';
-import {facilities,repairComplete} from './work.mjs?v=5';
+import {cleaned,phase} from './campaign.mjs?v=6';
+import {facilities,repairComplete} from './work.mjs?v=6';
 
 const rows={
  1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],

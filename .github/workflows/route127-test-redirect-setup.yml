@@ -24,7 +24,7 @@ jobs:
           token = os.environ['CF_TOKEN']
           assert token, 'Actions secret is unavailable'
 
-          def api(path, method='GET', data=None, missing=False):
+          def api(path, method='GET', data=None, missing=False, retries=0):
               req = urllib.request.Request(
                   'https://api.cloudflare.com/client/v4/' + path, method=method,
                   headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
@@ -36,6 +36,11 @@ jobs:
               except urllib.error.HTTPError as error:
                   payload = json.load(error)
                   codes = [x.get('code') for x in payload.get('errors', [])]
+                  if error.code == 429 and retries:
+                      delay = max(6, min(45, int(error.headers.get('Retry-After', '12'))))
+                      print(f'Cloudflare rate-limited list import; retrying in {delay}s', flush=True)
+                      time.sleep(delay)
+                      return api(path, method, data, missing, retries-1)
                   if missing and error.code == 404 and codes == [10003]:
                       return None
                   raise SystemExit(f'{method} {path}: HTTP {error.code}, Cloudflare codes {codes}')
@@ -78,8 +83,12 @@ jobs:
           redirects = [x for x in lists if x['kind'] == 'redirect']
           used = sum(x['num_items'] for x in redirects)
           print(f'Existing usage: {used} entries, {len(redirects)} lists, {len(before)} bulk rules', flush=True)
-          assert used + 2134 <= 10000 and len(redirects) + 2 <= 5 and len(before) + 2 <= 15
-          assert not ({x['name'] for x in lists} & set(NAMES)), 'Migration lists already exist; inspect partial state before retry'
+          known = dict(zip(NAMES, ('', 'f1c54d4c6c404d9cbf2e85644f903272')))
+          migration_lists = {x['name']: x for x in redirects if x['name'] in NAMES}
+          assert set(migration_lists) == set(NAMES), 'Expected the two lists from the initial setup'
+          assert migration_lists[NAMES[1]]['id'] == known[NAMES[1]]
+          assert used + sum(1067-x['num_items'] for x in migration_lists.values()) <= 10000
+          assert len(redirects) <= 5 and len(before) + 2 <= 15
           assert not ({x.get('ref') for x in before} & set(REFS))
           assert not api(dns_path + '?name=' + TEST), 'Test hostname already exists'
           # Any existing active rules need explicit review before new rules are appended.
@@ -93,9 +102,13 @@ jobs:
           print('Preflight passed: quota, unused hostname, no active rules in audited stages', flush=True)
 
           for name, rows in zip(NAMES, entries):
-              created = api(list_path, 'POST', {'name': name, 'kind': 'redirect', 'description': 'Route 127 artwork migration'})
-              items = list_path + '/' + created['id'] + '/items'
-              op = api(items, 'POST', rows)['operation_id']
+              existing = migration_lists[name]
+              if existing['num_items'] == 1067:
+                  print(f'{name}: 1067 previously imported', flush=True)
+                  continue
+              assert existing['num_items'] == 0, f'{name} unexpectedly contains some items'
+              items = list_path + '/' + existing['id'] + '/items'
+              op = api(items, 'POST', rows, retries=4)['operation_id']
               for _ in range(55):
                   state = api(list_path + '/bulk_operations/' + op)['status']
                   if state == 'completed':

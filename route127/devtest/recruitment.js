@@ -40,7 +40,32 @@ function portStaffRating(role,settlement=portStaffSettlement()){
 function portStaffSave(){updateHud();v49Autosave();}
 function portRecruitIntro(){if(!portRecruitUnlocked()||player.flags.seaportRecruitIntro)return;player.flags.seaportRecruitIntro=true;add('Kaiden > Freedom bought us a chance, but four buildings stand empty. Ask the wanderers on the road if they will help. INSPECT reveals their strengths; RECRUIT offers a one-time hiring payment. Bring them here and choose a job.','bright');}
 function portStaffChoices(title,options){add(title,'place');v53Choices(options);}
-function portHireMenu(){const q=player.flags.portHireOffer;if(!q)return;const w=wandererByName(q.name);if(!w)return;portStaffChoices(`HIRE ${w.name.toUpperCase()} — ${portHireCost(w)} BOLTS ONCE`,['CONFIRM HIRE','CANCEL HIRE']);}
+// Staffing existing recruits and hiring new wanderers have separate gates.
+function portRecruitDestinations(){
+ if(player.flags.seaport55?.freed!==true)return [];
+ const motel=player.flags.motelVisited&&(!globalThis.Route127Dominion||Route127Dominion.cleared());
+ return motel?['seaport','motel']:['seaport'];
+}
+const portHireDestinationNames={seaport:'Seaport',motel:'Abandoned Motel'};
+const portHireDestinationCommands={seaport:'recruit for seaport',motel:'recruit for motel'};
+function portBeginHire(w,origin=stage){
+ const destinations=portRecruitDestinations();
+ if(!destinations.length||!portRecruitEligible(w))return false;
+ player.flags.portHireOffer={name:w.name,origin,settlement:destinations.length===1?destinations[0]:null};
+ stage='port55Recruit';
+ portHireMenu();
+ return true;
+}
+function portHireMenu(){
+ const offer=player.flags.portHireOffer,w=offer&&wandererByName(offer.name);
+ if(!w)return;
+ if(!offer.settlement){
+  const choices=portRecruitDestinations().map(place=>portHireDestinationCommands[place].toUpperCase());
+  return portStaffChoices('RECRUIT FOR WHICH SETTLEMENT?',[...choices,'CANCEL HIRE']);
+ }
+ const destination=portHireDestinationNames[offer.settlement];
+ portStaffChoices(`HIRE ${w.name.toUpperCase()} FOR ${destination.toUpperCase()} — ${portHireCost(w)} BOLTS ONCE`,['CONFIRM HIRE','CANCEL HIRE']);
+}
 function portStaffOpen(role){if(!portRecruitUnlocked())return false;player.flags.portStaffUI={role,page:'main'};stage='port55Service';portStaffRender();return true;}
 function portStaffRender(){
  if(!portRecruitUnlocked())return portStaffReturn();
@@ -170,13 +195,18 @@ function portRecruitCommand(cmd){
  if(stage==='port55Service')return portStaffServiceCommand(cmd);
  if(stage==='port55Recruit'){
   const offer=player.flags.portHireOffer,w=offer&&wandererByName(offer.name);
-  if(!portRecruitUnlocked()||!offer||!w){delete player.flags.portHireOffer;stage='seaport';port55Menu();return true;}
+  if(!offer||!w){delete player.flags.portHireOffer;stage='seaport';port55Menu();return true;}
+  const destinations=portRecruitDestinations();
+  if(!offer.settlement){
+   const selected=destinations.find(place=>portHireDestinationCommands[place]===cmd);
+   if(selected){offer.settlement=selected;portHireMenu();return true;}
+  }
   if(cmd==='confirm hire'){
    const present=offer.origin==='wandererRoad'?currentRoadWanderer===w.name:currentTownWanderer===w.name;
-   if(present&&portRecruitEligible(w)&&player.bolts>=portHireCost(w)){
+   if(destinations.includes(offer.settlement)&&present&&portRecruitEligible(w)&&player.bolts>=portHireCost(w)){
     player.bolts-=portHireCost(w);portStaffState().hired.push(w.name);wandererLocations[w.name]=portStaffSettlement();
     delete player.flags.v50Trade;delete player.flags.v50Sale;delete player.flags.v53Sale;delete player.flags.v48Sale;
-    delete player.flags.portHireOffer;add(`${w.name} has been recruited. Assign a job at the chosen settlement.`,'reward');
+    delete player.flags.portHireOffer;add(`${w.name} heads for ${portHireDestinationNames[offer.settlement]}. Assign a job there.`,'reward');
     if(offer.origin==='wandererRoad'){currentRoadWanderer=null;completeRoadTurn();}else{currentTownWanderer=null;townWandererFocus=null;stage='mercy';showCurrentContext();}
     portStaffSave();return true;
    }add('Hiring could not be completed. No Bolts charged.','danger');
@@ -185,22 +215,19 @@ function portRecruitCommand(cmd){
    delete player.flags.portHireOffer;stage=offer.origin;v53WandererMenu(w,stage==='wandererRoad');return true;
   }portHireMenu();return true;
  }
- if(!portRecruitUnlocked())return false;
- if(stage==='seaport'){
+ if(stage==='seaport'&&portRecruitUnlocked()){
   const role=Object.keys(portStaffRoleDefinitions()).find(k=>cmd===k||cmd.startsWith(k+' —'));
   if(role)return portStaffOpen(role);
  }
  if(!['wandererRoad','mercy'].includes(stage)||player.flags.v50Trade||pendingTownFight||player.flags.v53Sale)return false;
  const w=wandererByName(stage==='wandererRoad'?currentRoadWanderer:townWandererFocus);
- if(w&&(cmd==='recruit'||cmd==='recruit '+w.name.toLowerCase())&&portRecruitEligible(w)){
-  player.flags.portHireOffer={name:w.name,origin:stage,settlement:portStaffSettlement()};stage='port55Recruit';portHireMenu();return true;
- }
+ if(w&&(cmd==='recruit'||cmd==='recruit '+w.name.toLowerCase()))return portBeginHire(w);
  return false;
 }
 // Extend the canonical encounter menu, retaining all established interactions.
 const portStaffOldMenu=v53WandererMenu;
 v53WandererMenu=function(w,road){
- if(!portRecruitUnlocked()||!portRecruitEligible(w))return portStaffOldMenu(w,road);
+ if(!portRecruitDestinations().length||!portRecruitEligible(w))return portStaffOldMenu(w,road);
  const suffix=road?'':' '+w.name.toUpperCase();
  v53Choices(['TALK'+suffix,...(!v50Profile(w).hostile?['BROWSE WARES'+suffix]:[]),'STEAL'+(road?'':' FROM '+w.name.toUpperCase()),'INSPECT'+suffix,'RECRUIT'+suffix,'FIGHT'+suffix,road?'MOVE ON':'LEAVE']);
 };

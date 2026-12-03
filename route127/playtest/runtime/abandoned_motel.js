@@ -47,31 +47,16 @@ function leave(){
  v49Autosave();
 }
 const oldRender=renderCurrentChoices;
-renderCurrentChoices=function(...args){if(here()&&stage==='lanternNode')return leave();if(stage==='motelRecruit')return hireDest();if(here()&&/^motel/.test(stage))return render();return oldRender.apply(this,args);};
+renderCurrentChoices=function(...args){if(here()&&stage==='lanternNode')return leave();if(here()&&/^motel/.test(stage))return render();return oldRender.apply(this,args);};
 const oldRecruitUnlocked=portRecruitUnlocked;
 portRecruitUnlocked=function(){return here()&&stage==='motelSale'||oldRecruitUnlocked();};
 const oldRating=portStaffRating;
 portStaffRating=function(role,settlement=portStaffSettlement()){if(settlement==='motel'&&here()&&stage==='motelSale'&&role==='general store')return 1;return oldRating(role,settlement);};
 function sell(){narrativeBoundary();player.flags.motelSaleOrigin=stage;player.flags.portStaffUI={role:'general store',page:'sell'};stage='motelSale';portStaffRender();}
-function hireDest(){choices('RECRUIT FOR WHICH SETTLEMENT?',['RECRUIT FOR MOTEL',...(player.flags.seaport55?.freed?['RECRUIT FOR SEAPORT']:[]),'BACK']);}
-const oldWandererMenu=v53WandererMenu;
-v53WandererMenu=function(w,road){const r=oldWandererMenu(w,road);if(player.flags.motelVisited&&portRecruitEligible(w)&&!portRecruitUnlocked()){
- const suffix=road?'':' '+w.name.toUpperCase();v53Choices(['TALK'+suffix,...(!v50Profile(w).hostile?['BROWSE WARES'+suffix]:[]),'STEAL'+(road?'':' FROM '+w.name.toUpperCase()),'INSPECT'+suffix,'RECRUIT'+suffix,'FIGHT'+suffix,road?'MOVE ON':'LEAVE']);
- }return r;};
 const oldCore=handleCommandCore;
 handleCommandCore=async function(raw){
  const cmd=v53Normalize(r5Mapped(raw)).replace(/\s+—.*$/,'');
- if(!busy&&player.flags.motelVisited&&['wandererRoad','mercy'].includes(stage)&&!player.flags.v50Trade&&/^recruit(?: |$)/.test(cmd)){
-  const w=wandererByName(stage==='wandererRoad'?currentRoadWanderer:townWandererFocus);
-  if(w&&portRecruitEligible(w)){player.flags.motelRecruit={name:w.name,origin:stage};stage='motelRecruit';return hireDest();}
- }
- if(stage==='motelRecruit'){
-  const q=player.flags.motelRecruit,w=q&&wandererByName(q.name);
-  if(!q||!w)return;
-  if(['back','b'].includes(cmd)){delete player.flags.motelRecruit;stage=q.origin;return v53WandererMenu(w,stage==='wandererRoad');}
-  const settlement=cmd==='recruit for motel'?'motel':cmd==='recruit for seaport'&&player.flags.seaport55?.freed?'seaport':null;
-  if(settlement){player.flags.portHireOffer={...q,settlement};delete player.flags.motelRecruit;stage='port55Recruit';return portHireMenu();}return hireDest();
- }
+
  if(here()&&!busy){
   if(stage==='lanternNode'&&['back','b'].includes(cmd))return open();
   if(stage==='lanternNode'&&cmd==='enter the deep end')return leave();

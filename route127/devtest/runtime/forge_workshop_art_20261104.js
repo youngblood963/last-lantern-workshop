@@ -882,10 +882,7 @@
     guestMenu();return true;
    }
    if(cmd.startsWith('fight')){handleTownWanderer('fight '+w.name.toLowerCase());guestMenu();return true;}
-   if(cmd.startsWith('recruit')){
-    player.flags.portHireOffer={name:w.name,origin:'port55Guest'};
-    stage='port55Recruit';portHireMenu();return true;
-   }
+   if(cmd.startsWith('recruit')&&portBeginHire(w))return true;
    guestMenu();return true;
   }
   return origCommand.apply(this,arguments);

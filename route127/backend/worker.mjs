@@ -1,5 +1,5 @@
 import {savedExperience} from './pvp-progression.mjs';
-import {gameplayProfile} from './pvp-baseline.mjs';
+import {advanceBankPeriods,gameplayProfile} from './pvp-baseline.mjs';
 import {communityRoute} from './community.mjs';
 import {solacePresence} from './solace-presence.mjs';
 import {worldRoute} from './world.mjs';
@@ -199,11 +199,12 @@ async function handle(req,env){
     profile.level,profile.hp,profile.attack,profile.defense,profile.wanted,xpDelta,profile.equipmentLevel,ch.id,b.requestId,hash,b.revision+1));
    const rate=s.player.flags.pvpBankRate;
    if(playtestLedger&&[100,150,200,250,300].includes(rate)){
-    const today=Math.floor(Date.now()/86400000)*86400000;
+    const receipt=[ch.id,b.requestId,hash,b.revision+1];
+    writes.push(advanceBankPeriods(env.DB,ch.id,Date.now(),receipt));
     writes.push(env.DB.prepare(`UPDATE r127_pvp_bank_periods SET next_rate=?
-     WHERE character_id=? AND period_start=? AND EXISTS(
+     WHERE character_id=? AND EXISTS(
       SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)`)
-     .bind(rate,ch.id,today,ch.id,b.requestId,hash,b.revision+1));
+     .bind(rate,ch.id,...receipt));
    }
    const allowed=/^(?:[A-Za-z][A-Za-z '-]{0,39})$/;
    const history=Array.isArray(s.player.flags.v52Crime?.history)?s.player.flags.v52Crime.history.slice(-20):[];

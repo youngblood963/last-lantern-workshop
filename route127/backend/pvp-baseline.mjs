@@ -47,6 +47,19 @@ function openingBankPeriod(snapshot,balance,now){
  return valid?[ledger.interest,Math.min(ledger.basis,balance-ledger.interest),bankRate(ledger.rate),bankRate(ledger.nextRate),ledger.periodStart]:
   [0,0,100,100,today];
 }
+// A save must settle elapsed periods at their existing rate before a new
+// staffing rate takes effect. The save receipt gates both writes.
+export function advanceBankPeriods(db,characterId,now,receipt=[]){
+ const today=Math.floor(now/BANK_DAY_MS)*BANK_DAY_MS;
+ const receiptClause=receipt.length?` AND EXISTS(
+  SELECT 1 FROM r127_receipts WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)`:'';
+ return db.prepare(`UPDATE r127_pvp_bank_periods SET
+   interest=interest+basis*rate/10000+
+    ((CAST(? AS INTEGER)-period_start)/86400000-1)*(MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000)*next_rate/10000),
+   basis=MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000),
+   rate=next_rate,period_start=CAST(? AS INTEGER)
+   WHERE character_id=? AND period_start<?${receiptClause}`).bind(today,characterId,characterId,today,characterId,today,...receipt);
+}
 export async function baselineRoute({req,env,ch,path,body,response,fail,publicPlaytest=false}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
  const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,p.total_xp,
@@ -99,15 +112,7 @@ export async function baselineRoute({req,env,ch,path,body,response,fail,publicPl
   if(!enrolled)fail(409,'Reviewed save or enrollment changed');
   return response(enrolled,result.meta.changes?201:200);
  }
- if(publicPlaytest&&path==='/api/pvp/bank'){
-  const today=Math.floor(Date.now()/BANK_DAY_MS)*BANK_DAY_MS;
-  await sql(`UPDATE r127_pvp_bank_periods SET
-   interest=interest+basis*rate/10000+
-    ((CAST(? AS INTEGER)-period_start)/86400000-1)*(MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000)*next_rate/10000),
-   basis=MIN((SELECT bank FROM r127_authority WHERE character_id=?)-interest,5000),
-   rate=next_rate,period_start=CAST(? AS INTEGER)
-   WHERE character_id=? AND period_start<?`,today,ch.id,ch.id,today,ch.id,today).run();
- }
+ if(publicPlaytest&&path==='/api/pvp/bank')await advanceBankPeriods(env.DB,ch.id,Date.now()).run();
  const current=await state();
  if(!current)fail(403,'Reviewed DEVTEST enrollment required');
  if(path==='/api/pvp/room'&&req.method==='POST'){

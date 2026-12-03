@@ -3,7 +3,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 export function database(path=':memory:'){
  const db=new DatabaseSync(path);
- for(const migration of ['0001_accounts.sql','0002_expedition.sql','0003_solace_presence.sql','0004_solace_activity.sql','0005_community.sql','0006_pvp.sql','0007_pvp_baseline.sql','0008_pvp_rooms.sql','0009_pvp_gameplay.sql','0010_pvp_experience.sql'])
+ for(const migration of ['0001_accounts.sql','0002_expedition.sql','0003_solace_presence.sql','0004_solace_activity.sql','0005_community.sql','0006_pvp.sql','0007_pvp_baseline.sql','0008_pvp_rooms.sql','0009_pvp_gameplay.sql','0010_pvp_experience.sql','0011_pvp_legacy_lodging.sql'])
   db.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  return {
   sql:db,

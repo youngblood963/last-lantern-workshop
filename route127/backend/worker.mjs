@@ -72,25 +72,28 @@ async function character(env,account){return env.DB.prepare('SELECT id,name FROM
 async function handle(req,env){
  const url=new URL(req.url);
  let path=url.pathname;
+ const referer=(req.headers.get('Referer')||'').split('?')[0];
+ const devtestPages=[url.origin+'/route127/devtest/',url.origin+'/route127/devtest/index.html'];
+ const playtestPages=[url.origin+'/route127/playtest/',url.origin+'/route127/playtest/index.html'];
  const isolatedPvp=env.R127_DEVTEST_PVP==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN&&
   !['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(url.origin);
- const gameplayBridge=isolatedPvp&&env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true';
+ const publicPlaytest=url.origin==='https://lastlanternworkshop.com'&&playtestPages.includes(referer);
+ const playtestLedger=publicPlaytest&&env.R127_PLAYTEST_PVP_LEDGER==='true';
+ const playtestCombat=playtestLedger&&env.R127_PLAYTEST_PVP==='true';
+ const gameplayBridge=playtestLedger||(isolatedPvp&&env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true');
  const devtestPvp=path.startsWith('/route127/devtest/api/pvp/');
- if(devtestPvp&&(
-  !isolatedPvp||
-  (req.headers.get('Referer')||'').split('?')[0]!==url.origin+'/route127/devtest/'
- ))return response({error:'Not found'},404);
+ if(devtestPvp&&!playtestLedger&&!(isolatedPvp&&devtestPages.includes(referer)))
+  return response({error:'Not found'},404);
+ if(devtestPvp&&playtestLedger&&!playtestCombat&&['attack','encounter','enroll'].includes(path.split('/').at(-1)))
+  return response({error:'PvP encounters are temporarily unavailable.'},503);
  const devtestPresence=path.startsWith('/route127/devtest/api/presence/');
  const devtestWorld=path.startsWith('/route127/devtest/api/world/');
  const localWorld=env.DEVTEST_WORLD_LOCAL==='true'&&
   ['https://localhost:8787','https://127.0.0.1:8787'].includes(url.origin);
  const devtestCommunity=path.startsWith('/route127/devtest/api/community/');
- const referer=(req.headers.get('Referer')||'').split('?')[0];
- const devtestPages=[url.origin+'/route127/devtest/',url.origin+'/route127/devtest/index.html'];
- const playtestPages=[url.origin+'/route127/playtest/',url.origin+'/route127/playtest/index.html'];
  const playtestCommunity=devtestCommunity&&playtestPages.includes(referer);
  if((devtestWorld||devtestPresence||devtestCommunity)&&
-    !devtestPages.includes(referer)&&!playtestCommunity)
+    !devtestPages.includes(referer)&&!playtestCommunity&&!(devtestPresence&&playtestLedger))
   return response({error:'DEVTEST required'},403);
  if(path.startsWith('/route127/devtest/api/')){
   if(!devtestPvp&&!(devtestPresence&&isolatedPvp)&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
@@ -104,7 +107,7 @@ async function handle(req,env){
   h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   h.set('X-Content-Type-Options','nosniff');return new Response(asset.body,{status:asset.status,headers:h});
  }
- if(path==='/api/pvp-config'&&req.method==='GET')return response({enabled:gameplayBridge});
+ if(path==='/api/pvp-config'&&req.method==='GET')return response(publicPlaytest?{enabled:playtestLedger,combat:playtestCombat}:{enabled:gameplayBridge});
  if(path==='/api/health'&&req.method==='GET')return response({environment:'development',phase:1,mode:'untrusted-backup',enabled:env.DEV_BACKUP_ENABLED==='true'});
  if(!env.DB||typeof env.AUTH_PEPPER!=='string'||env.AUTH_PEPPER.length<32)return response({error:'Development configuration incomplete'},503);
  if(req.method!=='GET'&&req.method!=='POST')fail(405,'Method not allowed');
@@ -149,7 +152,7 @@ async function handle(req,env){
  const ch=await character(env,auth.account_id);
  if(path.startsWith('/api/pvp/')){
   if(!devtestPvp)fail(404,'Not found');
-  return pvpRoute({req,env,ch,path,body,response,fail});
+  return pvpRoute({req,env,ch,path,body,response,fail,publicPlaytest:playtestLedger});
  }
  if(path.startsWith('/api/community/')){
   if(!devtestCommunity)fail(404,'Community route unavailable');

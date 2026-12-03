@@ -262,7 +262,7 @@
   try{localLoad('auto');}finally{getSaveData=priorReader;}
   if(globalThis.Route127PvpSettlement){
    document.body.classList.add('r127-cloud-game');
-   globalThis.Route127PvpSettlement.restore(s);
+   globalThis.Route127PvpSettlement.restore(s,b.revision);
   }
   activeSaveSlot=0;last=normalize(device?baseline:capture());blocked=false;ready=true;
   if(!device){
@@ -297,6 +297,7 @@
     throw Object.assign(Error('A different recovery copy is pending'),{status:409});
    const {writer:pendingWriter,...request}=pending;
    const r=await api('save',request);revision=r.revision;
+   globalThis.Route127PvpSettlement?.saved(revision);
    last=normalize(pending.snapshot);
    clearSame(pendingKey(),pendingRaw);
    optionalLocal(KEY+account+':base',String(revision));

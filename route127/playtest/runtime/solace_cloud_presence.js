@@ -54,9 +54,64 @@
    ];
    selected=id;
    dialog=globalThis.Route127WandererInfo.open(survivor.name,portrait,{level:survivor.level,stats});
+   void offerEncounter(survivor,dialog,attempt,area);
   }catch{
    if(attempt===inspection&&inRosterArea())add('Survivor information is unavailable.','system');
   }
+ }
+ async function encounter(path,payload){
+  const response=await fetch('/route127/devtest/api/pvp/'+path,{
+   credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000),
+   ...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+  });
+  const data=await response.json().catch(()=>null);
+  if(!response.ok||!data)throw Object.assign(new Error(data?.error||'Encounter unavailable.'),{status:response.status});
+  return data;
+ }
+ const requests=new Map();
+ async function offerEncounter(survivor,panel,attempt,area){
+  if(!globalThis.Route127PvpSettlement?.encountersEnabled())return;
+  try{
+   const {retaliates}=await encounter('encounter?target='+encodeURIComponent(survivor.id));
+   if(attempt!==inspection||area!==presenceArea()||!panel?.open)return;
+   const action=document.createElement('button'),message=document.createElement('p');
+   action.type='button';
+   action.textContent=retaliates?'Retaliate':'Attack';
+   message.setAttribute('role','status');
+   const key='route127.pvp.encounter.'+player.characterId+'.'+survivor.id+'.'+(retaliates||'attack');
+   action.addEventListener('click',async()=>{
+    if(!panel.open||!inRosterArea()||!confirm(action.textContent+' '+survivor.name+'? Combat may transfer Bolts and require rescue.'))return;
+    action.disabled=true;
+    let requestId=requests.get(key);
+    try{requestId=localStorage.getItem(key)||requestId;}catch{}
+    requestId ||= crypto.randomUUID();
+    requests.set(key,requestId);
+    try{localStorage.setItem(key,requestId);}catch{}
+    const clear=()=>{requests.delete(key);try{localStorage.removeItem(key);}catch{}};
+    try{
+     await globalThis.Route127FlushCloud?.();
+     const {event}=await encounter('attack',{target:survivor.id,retaliates,requestId});
+     clear();
+     const won=event.winner===player.characterId;
+     const before=won?event.winner_level_before:event.loser_level_before;
+     const after=won?event.winner_level_after:event.loser_level_after;
+     const summary=(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')+
+      (event.xp_transferred?' · '+event.xp_transferred+' XP '+(won?'gained':'lost'):'')+
+      (before!==after?' · Level '+before+' → '+after:'')+
+      (event.assault&&event.attacker===player.characterId?' · '+event.offense+' bounty: '+event.assault+' Bolts':'')+'.';
+     message.textContent=summary;
+     add(summary,'system');
+     void globalThis.Route127PvpSettlement?.refresh();
+    }catch(error){
+     if([400,403,404,409].includes(error.status))clear();
+     message.textContent=error.message;
+     action.disabled=false;
+    }
+   });
+   const controls=document.createElement('section');
+   controls.append(action,message);
+   panel.append(controls);
+  }catch{/* A survivor without an eligible PvP profile stays inspectable. */}
  }
  function render(){
   const figure=GraphicalUI.active()&&inRosterArea()?GraphicalUI.element?.figure:null;

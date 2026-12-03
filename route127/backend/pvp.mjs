@@ -21,9 +21,9 @@ function duel(attacker,defender){
  return {attackerWins:attackerRounds<defenderRounds,decisive:attackerRounds!==defenderRounds};
 }
 
-export async function pvpRoute({req,env,ch,path,body,response,fail}){
+export async function pvpRoute({req,env,ch,path,body,response,fail,publicPlaytest=false}){
  if(!ch)fail(404,'Create your permanent character first');
- if(path==='/api/pvp/enroll'||path==='/api/pvp/bank'||path==='/api/pvp/fine'||path==='/api/pvp/room')return baselineRoute({req,env,ch,path,body,response,fail});
+ if(path==='/api/pvp/enroll'||path==='/api/pvp/bank'||path==='/api/pvp/fine'||path==='/api/pvp/room')return baselineRoute({req,env,ch,path,body,response,fail,publicPlaytest});
  const db=env.DB;
  const sql=(statement,...args)=>db.prepare(statement).bind(...args);
  const profile=id=>sql(`SELECT p.*,a.wallet FROM r127_pvp_profiles p
@@ -119,7 +119,7 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const usable=p=>p.level>=p.equipment_level?p:{...p,hp:progression[p.level-1].hp,attack:7,defense:0};
  const resultOfDuel=duel(usable(own),usable(enemy));
  const [winner,loser]=resultOfDuel.attackerWins?[own,enemy]:[enemy,own];
- const lethal=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&resultOfDuel.decisive&&
+ const lethal=(publicPlaytest||env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true')&&resultOfDuel.decisive&&
   Boolean(await sql('SELECT 1 AS enrolled FROM r127_pvp_baselines WHERE character_id=?',loser.character_id).first());
  const murder=lethal&&resultOfDuel.attackerWins&&!retaliates;
  const {bolts:rate,xp:xpRate}=rewards(winner.level,loser.level);

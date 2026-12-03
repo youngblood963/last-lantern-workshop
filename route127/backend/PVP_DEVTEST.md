@@ -206,3 +206,33 @@ private combat records.
 
 Migration 0010 is for the isolated testing database until public promotion
 and compatibility checks are complete.
+
+## Public PLAYTEST wiring and rollout guard
+
+PLAYTEST now ships the settlement adapter through its existing cloud client.
+The Worker requires an exact PLAYTEST Referer and separate
+`R127_PLAYTEST_PVP_LEDGER` and `R127_PLAYTEST_PVP` switches, both unset by
+default. After activation, turn off the combat switch to stop new encounters
+and enrollments while preserving access to committed history and balances.
+Turning off the ledger for enrolled characters would require a separate
+balance and XP reconciliation.
+
+Enrollment opens the ledger against an exact revision of the existing
+cloud character. It imports carried and banked balances and prior room
+ownership without updating the account, character, or cloud-save rows.
+Regular DEVTEST continues to run its browser-local save path. Public
+PLAYTEST exposes Solace, Factory, and Seaport and uses no Abandoned Motel
+presence or game assets from this change.
+
+An isolated browser run intercepted the production origin and exercised
+the actual PLAYTEST files and public API routing with a private SQLite
+fixture. It verified login, enrollment, survivor inspection, a duel,
+XP/level gain, and offline rescue and level loss. No real player traffic
+was used.
+
+Before a live rollout, carry forward the existing bank interest-period
+state and verify accrual for the Worker-managed bank. The current bridge
+moves and protects the existing bank balance but bypasses the legacy
+client's interest calculation for enrolled characters. The switch remains
+off in production until this preservation requirement is satisfied and
+the public backup and migration procedure is run.

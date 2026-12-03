@@ -36,7 +36,7 @@ export function gameplayProfile(snapshot,previous){
  const defense=number(stats?.defense,supported?.defense??previous.defense,0,150);
  return {level,hp,attack,defense,equipmentLevel:number(stats?.level,1,1,50),wanted:number(p.flags.v52Crime?.bounty,0,0,100000)};
 }
-export async function baselineRoute({req,env,ch,path,body,response,fail}){
+export async function baselineRoute({req,env,ch,path,body,response,fail,publicPlaytest=false}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
  const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,p.total_xp,
   COALESCE((SELECT SUM(e.assault) FROM r127_pvp_events e WHERE e.attacker=b.character_id
@@ -46,24 +46,40 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
   FROM r127_pvp_baselines b JOIN r127_authority a USING(character_id) JOIN r127_pvp_profiles p USING(character_id)
   WHERE b.character_id=? AND a.authority_ready=1`,ch.id).first();
  if(path==='/api/pvp/enroll'&&req.method==='POST'){
-  if(Object.keys(await body(req)).length)fail(400,'No enrollment fields accepted');
+  const registration=await body(req);
+  if(!publicPlaytest&&Object.keys(registration).length)fail(400,'No enrollment fields accepted');
   const current=await state();
   if(current)return response(current);
-  let approvals;
-  try{approvals=JSON.parse(env.R127_DEVTEST_PVP_BASELINES||'{}');}catch{fail(503,'Invalid DEVTEST baseline configuration');}
-  if(!approvals||Array.isArray(approvals)||typeof approvals!=='object')fail(503,'Invalid DEVTEST baseline configuration');
-  const revision=approvals[ch.id];
-  if(!Number.isSafeInteger(revision)||revision<0)fail(403,'No reviewed DEVTEST save for this character');
+  let revision;
+  if(publicPlaytest){
+   if(!Number.isSafeInteger(registration.revision)||registration.revision<0)fail(400,'Save revision required');
+   revision=registration.revision;
+  }else{
+   let approvals;
+   try{approvals=JSON.parse(env.R127_DEVTEST_PVP_BASELINES||'{}');}catch{fail(503,'Invalid DEVTEST baseline configuration');}
+   if(!approvals||Array.isArray(approvals)||typeof approvals!=='object')fail(503,'Invalid DEVTEST baseline configuration');
+   revision=approvals[ch.id];
+   if(!Number.isSafeInteger(revision)||revision<0)fail(403,'No reviewed DEVTEST save for this character');
+  }
   const save=await sql('SELECT payload FROM r127_snapshots WHERE character_id=? AND revision=?',ch.id,revision).first();
-  if(!save)fail(409,'Reviewed save revision changed');
-  const profile=baselineProfile(JSON.parse(save.payload));
+  if(!save)fail(409,'Cloud save revision changed');
+  const snapshot=JSON.parse(save.payload),p=snapshot.player;
+  let profile=baselineProfile(snapshot);
+  if(publicPlaytest){
+   const wallet=p.bolts??0,bank=p.bankBolts??0;
+   if(![wallet,bank].every(v=>Number.isSafeInteger(v)&&v>=0))fail(409,'Cloud save has invalid balances');
+   const fallback=profile||{level:1,hp:100,attack:7,defense:0};
+   profile={...gameplayProfile({...snapshot,player:{...p,flags:{...p.flags,pvpEquipmentReport:registration.equipment}}},fallback),wallet,bank};
+  }
   if(!profile)fail(409,'Reviewed save has unsupported equipment or balances');
   const {level,hp,attack,defense,wallet,bank}=profile;
   const result=await sql(`INSERT INTO r127_pvp_baselines
-   SELECT s.character_id,s.revision,?,?,?,?,?,? FROM r127_snapshots s
+   (character_id,snapshot_revision,level,hp,attack,defense,wallet,bank,owns_solace_room,owns_seaport_room)
+   SELECT s.character_id,s.revision,?,?,?,?,?,?,?,? FROM r127_snapshots s
    JOIN r127_authority a USING(character_id)
    WHERE s.character_id=? AND s.revision=? AND a.authority_ready=0
-   ON CONFLICT(character_id) DO NOTHING`,level,hp,attack,defense,wallet,bank,ch.id,revision).run();
+   ON CONFLICT(character_id) DO NOTHING`,level,hp,attack,defense,wallet,bank,publicPlaytest&&p.flags.rustyRoomOwned?1:0,
+   publicPlaytest&&p.flags.r6AnchorRoomOwned?1:0,ch.id,revision).run();
   const enrolled=await state();
   if(!enrolled)fail(409,'Reviewed save or enrollment changed');
   return response(enrolled,result.meta.changes?201:200);
@@ -75,19 +91,22 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
   if(Object.keys(data).length!==2||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||
      !['solace','seaport'].includes(establishment))fail(400,'Invalid room request');
   const now=Date.now();
-  const result=await sql(`INSERT INTO r127_pvp_room_actions
-   SELECT character_id,?,?,?,?,CASE WHEN EXISTS (SELECT 1 FROM r127_pvp_room_actions
-    WHERE character_id=a.character_id AND establishment=?)
-   THEN 0 ELSE ? END
-   FROM r127_authority a WHERE character_id=? AND authority_ready=1
+  const ownedColumn=establishment==='solace'?'owns_solace_room':'owns_seaport_room';
+  const price=establishment==='solace'?2000:3000;
+  const result=await sql(`WITH room_status AS (
+   SELECT a.character_id,a.wallet,(b.${ownedColumn}=1 OR EXISTS (
+    SELECT 1 FROM r127_pvp_room_actions WHERE character_id=a.character_id AND establishment=?
+   )) AS owns_room
+   FROM r127_authority a JOIN r127_pvp_baselines b USING(character_id)
+   WHERE a.character_id=? AND a.authority_ready=1
+  )
+  INSERT INTO r127_pvp_room_actions
+   SELECT character_id,?,?,?,?,CASE WHEN owns_room THEN 0 ELSE ? END
+   FROM room_status a WHERE (wallet>=? OR owns_room)
    AND NOT EXISTS(SELECT 1 FROM r127_pvp_events e WHERE e.attacker=a.character_id
     AND e.retaliates IS NULL AND e.created_at>?)
-   AND (
-    wallet>=? OR EXISTS (SELECT 1 FROM r127_pvp_room_actions
-    WHERE character_id=a.character_id AND establishment=?))
    ON CONFLICT(character_id,request_id) DO NOTHING`,
-   requestId,establishment,now,now+86400000,establishment,establishment==='solace'?2000:3000,
-   ch.id,now-LODGING_LOCK_MS,establishment==='solace'?2000:3000,establishment).run();
+   establishment,ch.id,requestId,establishment,now,now+86400000,price,price,now-LODGING_LOCK_MS).run();
   const receipt=await sql('SELECT establishment,price FROM r127_pvp_room_actions WHERE character_id=? AND request_id=?',ch.id,requestId).first();
   if(!result.meta.changes){
    const {last_attack}=await sql(`SELECT MAX(created_at) AS last_attack FROM r127_pvp_events
@@ -118,7 +137,7 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
   return response({...receipt,...await state(),replayed:!result.meta.changes});
  }
  if(path==='/api/pvp/bank'&&req.method==='GET'){
-  const bridge=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true';
+  const bridge=publicPlaytest||env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true';
   if(!bridge)return response({...current,gameplayBridge:false});
   const marker=Number(new URL(req.url).searchParams.get('rescue')||0);
   if(!Number.isSafeInteger(marker)||marker<0)fail(400,'Invalid rescue marker');

@@ -56,6 +56,61 @@
   heading.focus();
   return {panel,version:++renderVersion};
  }
+ async function pvpRequest(path,payload){
+  const reply=await fetch('/route127/devtest/api/pvp/'+path,{
+   cache:'no-store',credentials:'same-origin',
+   ...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+  });
+  const data=await reply.json().catch(()=>null);
+  if(!reply.ok||!data){
+   const error=new Error(data?.error||'Combat records are unavailable.');
+   error.status=reply.status;
+   throw error;
+  }
+  return data;
+ }
+ async function bountyFeed(){
+  const {panel,version}=page('Public Bounty Feed',home);
+  const line=status();panel.append(line);line.textContent='Reading warrants…';
+  try{
+   const {notices}=await pvpRequest('bounty-feed');
+   if(version!==renderVersion)return;
+   line.textContent=notices.length?'':'No verified bounty notices.';
+   for(const notice of notices){
+    const item=make('article');
+    item.append(make('strong',notice.name),
+     make('p',(notice.change?notice.change+' · ':'')+notice.offense+' · '+notice.amount+' Bolts'),
+     make('p',notice.outstanding>0?'Wanted · '+notice.outstanding+' Bolts outstanding':'Clear'));
+    panel.append(item);
+   }
+  }catch(error){if(version===renderVersion)line.textContent=error.message;}
+ }
+ async function privateRecords(dialog,before){
+  const panel=make('section');panel.className='community-paper';
+  panel.append(make('h2','Private Combat Records'),control('Close',()=>dialog.close()));
+  dialog.replaceChildren(panel);
+  const line=status();panel.append(line);line.textContent='Reading combat records…';
+  try{
+   const data=await pvpRequest('history'+(before?'?before='+before:''));
+   line.textContent=data.events.length?'':'No combat records yet.';
+   for(const event of data.events){
+    const attacker=event.attacker===data.characterId,won=event.winner===data.characterId;
+    const previous=won?event.winner_level_before:event.loser_level_before;
+    const next=won?event.winner_level_after:event.loser_level_after;
+    const row=make('article');
+    row.append(make('h3',attacker?event.defender_name:event.attacker_name),
+     make('p',new Date(event.created_at).toLocaleString()+' · '+(won?'Victory':'Defeat')),
+     make('p',event.bolts+' Bolts '+(won?'gained':'lost')));
+    if(event.xp_transferred)row.append(make('p',event.xp_transferred+' XP '+(won?'gained':'lost')));
+    if(previous!=null&&previous!==next)row.append(make('p','Level '+previous+' → '+next));
+    if(event.assault)row.append(make('p',event.offense+' · '+event.assault+' Bolts assessed'));
+    if(event.can_retaliate)row.append(make('p','Retaliation available in a shared settlement until '+new Date(event.retaliation_expires_at).toLocaleString()));
+    else if(event.cooldown_expires_at>Date.now())row.append(make('p','Pair cooldown ends '+new Date(event.cooldown_expires_at).toLocaleString()));
+    panel.append(row);
+   }
+   if(data.next)panel.append(control('Older Combat Records',()=>void privateRecords(dialog,data.next)));
+  }catch(error){line.textContent=error.message;}
+ }
  function home(){
   const {panel,version}=page('Community Bulletin Board');
   panel.classList.add('community-home');
@@ -89,6 +144,7 @@
    }).catch(()=>{});
   }
   notice('feedback','Workshop Feedback',feedback);
+  if(globalThis.Route127PvpSettlement?.active())notice('combat','Public Bounty Feed',bountyFeed);
   notice('wanted',"Wasteland's Most Wanted",()=>{
    returningFromBounties=true;dialog.close();
    if(globalThis.DailyBounties?.openBoard){
@@ -206,6 +262,7 @@
   form.append(control('Cancel',home));panel.append(form);
  }
  showBulletinBoard=function(onReturn){
+  if(dialog?.open)return;
   settlementReturn=typeof onReturn==='function'?onReturn:null;
   mercyLocation='town';townWandererFocus=null;player.flags.solaceMenu='board';
   if(!dialog){
@@ -222,4 +279,20 @@
   home();
  };
  globalThis.Route127Community=Object.freeze({settlement(onReturn){showBulletinBoard(onReturn);},close(){dialog?.close();}});
+ const options=TravelerPanels.options;
+ TravelerPanels.options=function(...args){
+  const result=options.apply(this,args);
+  if(this.which!=='options'||!globalThis.Route127PvpSettlement?.active())return result;
+  const panel=this.body.querySelector('.traveler-detail');
+  if(!panel)return result;
+  panel.append(this.button('Private Combat Records',()=>{
+   this.close();
+   const records=make('dialog');records.className='route127-community-board';
+   records.setAttribute('aria-label','Private Combat Records');
+   records.addEventListener('close',()=>records.remove(),{once:true});
+   document.body.append(records);records.showModal();
+   void privateRecords(records);
+  }));
+  return result;
+ };
 })();

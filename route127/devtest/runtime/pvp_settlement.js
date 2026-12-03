@@ -1,6 +1,13 @@
 (() => {
- if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||location.protocol!=='https:'||
-    ['lastlanternworkshop.com','www.lastlanternworkshop.com'].includes(location.hostname))return;
+ const publicPlaytest=globalThis.ROUTE127_ENV?.name==='PLAYTEST'&&location.origin==='https://lastlanternworkshop.com'&&
+  /^\/route127\/playtest\/(?:index\.html)?$/.test(location.pathname);
+ if(!publicPlaytest&&(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||location.protocol!=='https:'||
+    ['lastlanternworkshop.com','www.lastlanternworkshop.com'].includes(location.hostname)))return;
+ if(new URLSearchParams(location.search).get('offline')==='1')return;
+ let rollout=!publicPlaytest,combatEnabled=!publicPlaytest,restoreRevision=null;
+ const config=publicPlaytest?fetch('/route127/devtest/api/pvp-config',{cache:'no-store'})
+  .then(r=>r.json()).then(data=>{rollout=data.enabled===true;combatEnabled=data.combat===true;})
+  .catch(()=>{}):Promise.resolve();
 
  let state,inFlight=false,refreshing=null,mutationEpoch=0,offset=0,xpOffset=0,loadedId=null;
  const endpoint='/route127/devtest/api/pvp/';
@@ -54,6 +61,11 @@
   syncLevelMaxHp();
   add('PvP progression · Level '+previous+' → '+level,'system');
  }
+ function equipmentReport(){
+  const [low,high]=weaponRange();
+  return {attack:Math.floor((low+high)/2),defense:armorDefense(),
+   level:Math.max(...['weapon','armor','accessory'].map(slot=>gearLevel(player[slot])))};
+ }
  function apply(next){
   if(next.character_id!==player.characterId)return false;
   const raw=player.bolts-offset;
@@ -78,11 +90,18 @@
   return true;
  }
  async function refresh(){
+  await config;
+  if(!rollout)return;
   if(inFlight||!/^char-/.test(player.characterId||''))return;
   if(!refreshing){
    const epoch=mutationEpoch;
    if(loadedId!==player.characterId){loadedId=player.characterId;offset=0;xpOffset=0;state=null;}
-   refreshing=request('bank?rescue='+encodeURIComponent(player.flags.pvpRescue||0)).then(next=>{
+   const bankPath='bank?rescue='+encodeURIComponent(player.flags.pvpRescue||0);
+   refreshing=request(bankPath).catch(async error=>{
+    if(error.status!==403||!publicPlaytest||!combatEnabled||!Number.isSafeInteger(restoreRevision))throw error;
+    await request('enroll',{revision:restoreRevision,equipment:equipmentReport()});
+    return request(bankPath);
+   }).then(next=>{
     if(!next.gameplayBridge||inFlight||epoch!==mutationEpoch||next.character_id!==player.characterId)return;
     apply(next);
    }).catch(()=>{}).finally(()=>{refreshing=null;});
@@ -178,21 +197,23 @@
  globalThis.Route127PvpSettlement=Object.freeze({
   refresh,
   clear(){state=null;loadedId=null;offset=0;xpOffset=0;mutationEpoch++;},
-  restore(snapshot){
+  saved(revision){restoreRevision=revision;},
+  restore(snapshot,revision){
+   restoreRevision=revision;
    state=null;loadedId=player.characterId;
    offset=Number.isSafeInteger(snapshot.pvpCarried)?player.bolts-snapshot.pvpCarried:0;
    xpOffset=Number.isSafeInteger(snapshot.pvpXp)?localXp()-snapshot.pvpXp:0;
    void refresh();
   },
   decorate(snapshot){
-   if(!enrolled()&&loadedId!==player.characterId)return snapshot;
-   const [low,high]=weaponRange();
+   if(!rollout||!enrolled()&&loadedId!==player.characterId)return snapshot;
    snapshot.pvpCarried=player.bolts-offset;
    snapshot.pvpXp=localXp()-xpOffset;
-   snapshot.player.flags.pvpEquipmentReport={attack:Math.floor((low+high)/2),defense:armorDefense(),level:Math.max(...['weapon','armor','accessory'].map(slot=>gearLevel(player[slot])))};
+   snapshot.player.flags.pvpEquipmentReport=equipmentReport();
    return snapshot;
   },
   active:enrolled,
+  encountersEnabled:()=>combatEnabled&&enrolled(),
   canEquip:name=>!enrolled()||gearLevel(name)<=player.level,
   outstanding:()=>enrolled()?state.outstanding:0
  });

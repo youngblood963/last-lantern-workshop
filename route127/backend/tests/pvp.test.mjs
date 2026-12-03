@@ -357,3 +357,40 @@ test('atomic XP transfer is independent of Bolts and survives ordinary cloud sav
  assert.equal((await save(b,0,10,3,260)).status,409);
  assert.equal(db.sql.prepare('SELECT sum(total_xp) AS total FROM r127_pvp_profiles').get().total,730);
 });
+
+test('PLAYTEST enrolls an existing cloud save; the combat switch preserves settlement reads',async t=>{
+ const {db,env,call,player}=setup(t);
+ const a=await player('Ranger',5,0,14000,true);
+ const b=await player('Scout',1,0,11000,true);
+ b.snapshot.player.flags.r6AnchorRoomOwned=true;
+ db.sql.prepare('UPDATE r127_snapshots SET payload=? WHERE character_id=?').run(JSON.stringify(b.snapshot),b.id);
+ const host='https://lastlanternworkshop.com',entry=host+'/route127/playtest/';
+ const pvp=(actor,path,data,ref=entry)=>call('/route127/devtest/api/pvp/'+path,data,actor.cookie,ref,host);
+ const publicSave=(actor)=>call('/route127/devtest/api/save',null,actor.cookie,entry,host);
+ env.WO61_DIRECT_DEVTEST='true';
+ const original=await publicSave(a);
+ assert.equal(original.status,200);
+ assert.equal((await pvp(a,'bank',null)).status,404);
+ env.R127_PLAYTEST_PVP_LEDGER='true';
+ env.R127_PLAYTEST_PVP='true';
+ for(const actor of [a,b]){
+  const r=await pvp(actor,'enroll',{revision:0,equipment:{attack:actor===a?20:5,defense:2}});
+  assert.equal(r.status,201);
+ }
+ assert.deepEqual((await publicSave(a)).body,original.body);
+ assert.equal((await pvp(a,'bank',null)).body.wallet,14000);
+ assert.equal((await pvp(b,'bank',null)).body.bank,250);
+ assert.equal((await pvp(a,'bank',null,host+'/route127/devtest/')).status,404);
+ assert.equal((await pvp(a,'attack',request(b.id))).status,201);
+ const settled=(await pvp(b,'bank',null)).body;
+ assert.equal(settled.bank,250);
+ assert.ok(settled.wallet<11000);
+ env.R127_PLAYTEST_PVP='false';
+ assert.equal((await pvp(a,'attack',request(b.id))).status,503);
+ assert.equal((await pvp(b,'bank',null)).body.wallet,settled.wallet);
+ assert.equal((await pvp(b,'history',null)).body.events.length,1);
+ const room=await pvp(b,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
+ assert.equal(room.status,200);
+ assert.equal(room.body.price,0);
+ assert.equal(room.body.wallet,settled.wallet);
+});

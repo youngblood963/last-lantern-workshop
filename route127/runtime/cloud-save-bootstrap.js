@@ -18,7 +18,7 @@
  if(!dev&&!release)return;
 
  const adapter=document.createElement('script');
- const version=release?'wo66-account-guidance-20261202':dev&&document.getElementById?.('route127-cloud-login')?'wo66-dev-account-guidance-20261202':'wo66-direct-account-guidance-20261202';
+ const version=release?'pvp-playtest-1':dev&&document.getElementById?.('route127-cloud-login')?'wo66-dev-account-guidance-20261202':'wo66-direct-account-guidance-20261202';
  adapter.src=new URL('../online-game/cloud-dev.js?v='+version,script.src).href;
  if(dev)adapter.dataset.route127Client='devtest';
  if(hostedDev)adapter.dataset.apiPrefix='/route127/devtest/api/';
@@ -28,5 +28,6 @@
   message.textContent='Cloud adapter could not load. Reload before creating or loading a cloud character.';
   document.body.prepend(message);
  };
- document.head.append(adapter);
+ if(release&&document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>document.head.append(adapter),{once:true});
+ else document.head.append(adapter);
 })();

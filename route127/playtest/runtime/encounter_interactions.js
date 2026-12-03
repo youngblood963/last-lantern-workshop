@@ -46,7 +46,7 @@
   const capture=(fn)=>(text,...rest)=>{ctx.messages.push(String(text??''));return fn(text,...rest);};
   add=capture(addBefore);addImmediate=capture(immediateBefore);
   try{
-   if(key&&/^TYPE .*<AMOUNT>/i.test(key)){add('Enter a numeric amount using '+key.replace(/^TYPE /i,'')+`. Available: ${player.bolts} Bolts.`,'system');FocusedEntry.schedule();return;}
+   if(key&&/^TYPE .*<AMOUNT>/i.test(key)&&choiceCommand(key)===input){add('Enter a numeric amount using '+key.replace(/^TYPE /i,'')+`. Available: ${player.bolts} Bolts.`,'system');FocusedEntry.schedule();return;}
    if(ctx.information){
     // Run the actual definition and lifecycle/reward wrappers, bypassing legacy exclusive completion.
     resultBuffer=[];const result=e.resolve(input);flushResults();

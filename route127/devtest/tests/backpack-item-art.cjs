@@ -11,9 +11,10 @@ const create=require('./helpers/menu_audit.cjs');
  assert.equal(new Set(entries.map(e=>e.file)).size,entries.length,'Each design has its own file');
  for(const entry of entries){
   assert.equal(run('Route127ItemArtwork.lookup({name:'+JSON.stringify(entry.name)+',qty:1}).id'),entry.id);
+  const def=run('EQUIPMENT_CATALOG.find(d=>d.id==='+JSON.stringify(entry.id)+')');
+  if(!def)continue;
+  assert.equal(def.type,entry.type,'Manifest type for '+entry.id);
   for(const level of [1,10,50]){
-   const def=run('EQUIPMENT_CATALOG.find(d=>d.id==='+JSON.stringify(entry.id)+')');
-   if(!def)continue;
    const url=run('Route127ItemArtwork.lookup({name:catalogInstanceName(EQUIPMENT_CATALOG.find(d=>d.id==='+JSON.stringify(entry.id)+'),'+level+'),qty:1}).url');
    assert(url.endsWith('/assets/items/'+entry.file),entry.id+' level '+level);
   }
@@ -22,7 +23,12 @@ const create=require('./helpers/menu_audit.cjs');
  // have a catalog ID. Its existing modification record owns the base identity.
  run('globalThis.artModifiedName=EquipmentMods.createModified("Rusted Pipe","precision")');
  assert.equal(run('Route127ItemArtwork.lookup({name:artModifiedName,qty:1}).id'),'weapon-common-rusted-pipe');
- run('player.pack=Route127ItemArtwork.entries.slice(0,3).map(e=>({name:e.name,type:EQUIPMENT_CATALOG.find(d=>d.id===e.id).type,qty:1}));TravelerPanels.open("inventory")');await settle();
+ // Cover both storage representations and a non-equipment stack.
+ run(`player.pack=[
+  {name:catalogInstanceName(EQUIPMENT_CATALOG.find(d=>d.id==='weapon-common-rusted-pipe'),10),type:'weapon',qty:1},
+  {name:'Worn Military Watch',type:GEAR['Worn Military Watch'].type,qty:1},
+  {name:'Bandage',type:'consumable',qty:1}
+ ];TravelerPanels.open("inventory")`);await settle();
  const body=()=>run('TravelerPanels.body');
  assert(!walk(body()).some(n=>n.classList?.contains('r127-item-portrait')),'Initial backpack stays visible');
  const before=run('JSON.stringify({pack:player.pack,turns:player.turns,weapon:player.weapon,armor:player.armor,bolts:player.bolts})');

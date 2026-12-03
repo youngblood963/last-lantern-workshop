@@ -78,3 +78,32 @@ remains undeployed. Self-only manipulation of locally loaded quests or
 stats cannot change the stored PvP profile. Incorrect operator approvals
 can still create an unfair baseline that affects counterparties, so real
 players and unreviewed saves are excluded.
+
+## Gameplay adapter and public bounty feed
+
+The DEVTEST-only gameplay adapter is behind `R127_DEVTEST_GAMEPLAY_BRIDGE=true`
+on a dedicated origin. It uses the existing bank, inn, and sheriff commands
+for the currently loaded enrolled character. The Worker charges the existing
+Solace (2,000) and Seaport (3,000) room prices once and starts a 24-hour
+DEVTEST protection window on a visit. It refuses protection while the
+character is liable to a pending retaliation. A replay cannot charge again or
+extend the original window. Ownership flags in client saves are insufficient.
+Verified offense balances are included in the existing local pursuit threshold
+and displayed wanted status. Pursuit escalation of server offenses and the
+ordinary NPC crime lifecycle are still local integration gaps.
+
+The adapter refuses to overwrite local wallet changes after a balance has
+been projected. It also refuses settlement on that device until the local
+changes have an authoritative reconciliation path. Keep the gameplay bridge
+disabled for normal play. Purchases and rewards still lack the server
+receipts needed to reconcile their changes, and the reviewed equipment profile
+does not follow character progression or modifications.
+
+The DEVTEST bulletin board includes a read-only Public Bounty Feed for
+signed-in survivors. Notices derive from durable PvP assault and payment
+records. Replays do not add notices. Each row displays the survivor's public
+name, offense or payment, amount, and current server wanted status. The feed
+does not publish locations, balances, victims, or private account identity.
+Ordinary theft and NPC offense, escalation, and expiration paths still mutate
+local save data. Those records require validated server event emission before
+they can safely enter a shared feed.

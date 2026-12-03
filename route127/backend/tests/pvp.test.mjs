@@ -147,7 +147,7 @@ test('reviewed saves, shared wallet bank transfer, lodging guard and assault pay
  assert.equal(first.status,200);
  assert.equal(retry.status,200);
  assert.equal(Number(first.body.replayed)+Number(retry.body.replayed),1);
- assert.deepEqual(await send(b,'bank',null).then(r=>r.body),{wallet:100,bank:1150,snapshot_revision:0});
+ assert.deepEqual(await send(b,'bank',null).then(r=>r.body),{wallet:100,bank:1150,snapshot_revision:0,character_id:b.id,outstanding:0,protected_until:null,gameplayBridge:false});
  assert.equal(wallets().wallet+wallets().bank,baseline.wallet+baseline.bank);
  assert.equal((await send(b,'bank',{...deposit,amount:1})).status,409);
 
@@ -190,4 +190,52 @@ test('wanted exemption requires a reviewed, active server assault warrant',async
  assert.equal(hunt.body.event.assault,0);
  assert.equal((await call('/route127/devtest/api/pvp/fine',{requestId:crypto.randomUUID()},a.cookie)).status,200);
  assert.equal((await d.attack(request(a.id))).body.event.assault,120);
+});
+
+test('paid rooms are idempotent and cannot shield an attacker from open retaliation',async t=>{
+ const {env,call,player,advance}=setup(t);
+ const a=await player('Ranger',5,0,6000,true);
+ const b=await player('Scout',1,0,6000,true);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0});
+ const send=(who,action,data)=>call('/route127/devtest/api/pvp/'+action,data,who.cookie);
+ await Promise.all([send(a,'enroll',{}),send(b,'enroll',{})]);
+ const room={requestId:crypto.randomUUID(),establishment:'solace'};
+ const [first,retry]=await Promise.all([send(a,'room',room),send(a,'room',room)]);
+ assert.equal(first.body.price,2000);
+ assert.equal(retry.body.wallet,4000);
+ assert.equal((await b.attack(request(a.id))).status,409);
+ advance(86400000);
+ const attack=await a.attack(request(b.id));
+ assert.equal(attack.status,201);
+ assert.equal((await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'})).status,409);
+ assert.equal((await b.attack(request(a.id,{retaliates:attack.body.event.request_id}))).status,201);
+ const purchased=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
+ assert.equal(purchased.body.price,3000);
+});
+
+test('bounty feed derives one public notice per durable offense or payment',async t=>{
+ const {env,call,player}=setup(t);
+ const a=await player('Ranger',5,0,1000,true);
+ const b=await player('Scout',1,0,1000,true);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0});
+ const path='/route127/devtest/api/pvp/';
+ const send=(who,action,data)=>call(path+action,data,who.cookie);
+ await Promise.all([send(a,'enroll',{}),send(b,'enroll',{})]);
+ const original=request(b.id);
+ await a.attack(original);
+ await a.attack(original);
+ const first=(await send(b,'bounty-feed',null)).body.notices;
+ assert.equal(first.length,1);
+ assert.deepEqual(Object.keys(first[0]).sort(),['amount','at','change','id','name','offense','outstanding']);
+ assert.equal(first[0].name,'Ranger');
+ assert.equal(first[0].change,'Bounty issued');
+ assert.equal(first[0].outstanding,20);
+ assert.equal((await send(b,'bounty-feed',{name:'Ranger',offense:'Theft'})).status,404);
+ const fine={requestId:crypto.randomUUID()};
+ await send(a,'fine',fine);
+ await send(a,'fine',fine);
+ const settled=(await send(b,'bounty-feed',null)).body.notices;
+ assert.equal(settled.length,2);
+ assert.deepEqual(new Set(settled.map(row=>row.offense)),new Set(['Assault','Bounty paid']));
+ assert.ok(settled.every(row=>row.outstanding===0));
 });

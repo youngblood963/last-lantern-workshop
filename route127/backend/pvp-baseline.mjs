@@ -25,8 +25,13 @@ export function baselineProfile(snapshot){
 
 export async function baselineRoute({req,env,ch,path,body,response,fail}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
- const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision FROM r127_pvp_baselines b
-  JOIN r127_authority a USING(character_id) WHERE b.character_id=? AND a.authority_ready=1`,ch.id).first();
+ const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,
+  COALESCE((SELECT SUM(e.assault) FROM r127_pvp_events e WHERE e.attacker=b.character_id
+   AND e.event_id>COALESCE((SELECT MAX(f.through_event) FROM r127_pvp_fine_receipts f
+   WHERE f.character_id=b.character_id),0)),0) AS outstanding,
+  (SELECT protected_until FROM r127_pvp_lodging WHERE character_id=b.character_id) AS protected_until
+  FROM r127_pvp_baselines b JOIN r127_authority a USING(character_id)
+  WHERE b.character_id=? AND a.authority_ready=1`,ch.id).first();
  if(path==='/api/pvp/enroll'&&req.method==='POST'){
   if(Object.keys(await body(req)).length)fail(400,'No enrollment fields accepted');
   const current=await state();
@@ -52,21 +57,45 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
  }
  const current=await state();
  if(!current)fail(403,'Reviewed DEVTEST enrollment required');
+ if(path==='/api/pvp/room'&&req.method==='POST'){
+  const data=await body(req),{requestId,establishment}=data;
+  if(Object.keys(data).length!==2||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||
+     !['solace','seaport'].includes(establishment))fail(400,'Invalid room request');
+  const now=Date.now();
+  const result=await sql(`INSERT INTO r127_pvp_room_actions
+   SELECT character_id,?,?,?,?,CASE WHEN EXISTS (SELECT 1 FROM r127_pvp_room_actions
+    WHERE character_id=a.character_id AND establishment=?)
+   THEN 0 ELSE ? END
+   FROM r127_authority a WHERE character_id=? AND authority_ready=1
+   AND NOT EXISTS(SELECT 1 FROM r127_pvp_events e WHERE e.attacker=a.character_id
+    AND e.retaliates IS NULL AND e.created_at+259200000>?
+    AND NOT EXISTS(SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id))
+   AND (
+    wallet>=? OR EXISTS (SELECT 1 FROM r127_pvp_room_actions
+    WHERE character_id=a.character_id AND establishment=?))
+   ON CONFLICT(character_id,request_id) DO NOTHING`,
+   requestId,establishment,now,now+86400000,establishment,establishment==='solace'?2000:3000,
+   ch.id,now,establishment==='solace'?2000:3000,establishment).run();
+  const receipt=await sql('SELECT establishment,price FROM r127_pvp_room_actions WHERE character_id=? AND request_id=?',ch.id,requestId).first();
+  if(!receipt)fail(409,'Room unavailable while retaliation is open or carried Bolts are insufficient');
+  if(receipt.establishment!==establishment)fail(409,'Room request ID reused');
+  return response({...receipt,...await state(),replayed:!result.meta.changes});
+ }
  if(path==='/api/pvp/fine'&&req.method==='POST'){
   const data=await body(req);
   if(Object.keys(data).length!==1||typeof data.requestId!=='string'||!REQUEST_ID.test(data.requestId))fail(400,'Invalid fine request');
-  const result=await sql(`INSERT INTO r127_pvp_fine_receipts
-   SELECT ?,?,MAX(e.event_id),SUM(e.assault)
+  const result=await sql(`INSERT INTO r127_pvp_fine_receipts(character_id,request_id,through_event,amount,recorded_at)
+   SELECT ?,?,MAX(e.event_id),SUM(e.assault),?
    FROM r127_pvp_events e JOIN r127_authority a ON a.character_id=e.attacker
    WHERE e.attacker=? AND a.authority_ready=1 AND e.assault>0
     AND e.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
    HAVING SUM(e.assault)>0 AND SUM(e.assault)<=MAX(a.wallet)
-   ON CONFLICT(character_id,request_id) DO NOTHING`,ch.id,data.requestId,ch.id,ch.id).run();
+   ON CONFLICT(character_id,request_id) DO NOTHING`,ch.id,data.requestId,Date.now(),ch.id,ch.id).run();
   const receipt=await sql('SELECT amount,through_event FROM r127_pvp_fine_receipts WHERE character_id=? AND request_id=?',ch.id,data.requestId).first();
   if(!receipt)fail(409,'No outstanding fine or insufficient carried Bolts');
   return response({...receipt,...await state(),replayed:!result.meta.changes});
  }
- if(path==='/api/pvp/bank'&&req.method==='GET')return response(current);
+ if(path==='/api/pvp/bank'&&req.method==='GET')return response({...current,gameplayBridge:env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'});
  if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req),{requestId,action,amount}=data;
  if(Object.keys(data).length!==3||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||

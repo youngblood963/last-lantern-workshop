@@ -22,7 +22,8 @@ const state=()=>player.flags.bountyPursuit||={
  defeated:[],totalDefeated:0,index:0,serial:0,recovery:0,pursuit:null,resolution:null,lastMove:null
 };
 const record=()=>v52Crime();
-const cleared=()=>record().bounty<=0;
+const total=()=>record().bounty+(globalThis.Route127PvpSettlement?.outstanding()||0);
+const cleared=()=>total()<=0;
 const save=()=>v49Autosave();
 const threshold=100;
 const sheriffGrace=5;
@@ -62,7 +63,7 @@ function stop(announce){
 function synchronize(){
  if(cleared()){if(player.flags.bountyPursuit?.pursuit||player.flags.bountyPursuit?.recovery)stop(false);return false;}
  const q=state();
- if(q.pursuit||q.recovery||(!q.continuing&&record().bounty<threshold))return false;
+ if(q.pursuit||q.recovery||(!q.continuing&&total()<threshold))return false;
  return assign(q);
 }
 function warn(p){
@@ -74,7 +75,7 @@ function warn(p){
   add('⚠ RUMORS FROM THE WASTELAND','place');
   add('Word has it that '+name+' has accepted your bounty. Travelers report questions about your whereabouts.','danger');
   add('BOUNTY HUNTER APPROACHING — 5 TURNS','danger');
-  add('Outstanding Bounty: '+record().bounty+' Bolts. Better reach Tim or Sheriff Kaiden before the hunter finds you.','danger');
+  add('Outstanding Bounty: '+total()+' Bolts. Better reach Tim or Sheriff Kaiden before the hunter finds you.','danger');
  }else{
   add(n===3?'A passing traveler reports seeing '+name+' following your trail.':'Fresh tracks follow your route. Someone is very close.','danger');
   add(n+(n===1?' TURN REMAINING':' TURNS REMAINING'),'danger');
@@ -130,7 +131,7 @@ function resolve(c,won){
  q.totalDefeated++;
  const crime=record(),before=crime.bounty;
  // Record the escalation through the same outstanding/lifetime crime ledger.
- v52Record('Bounty escalation',hunter(p.id).name,'Defeated a bounty hunter',before);
+ if(before>0)v52Record('Bounty escalation',hunter(p.id).name,'Defeated a bounty hunter',before);
  add('BOUNTY HUNTER DEFEATED','reward');
  add('Outstanding Bounty: '+before+' → '+crime.bounty+' Bolts','danger');
  add('Word of another dead bounty hunter spreads across the wasteland.','system');
@@ -145,8 +146,8 @@ function victory(c){
 function report(){
  const crime=record(),q=player.flags.bountyPursuit,p=q?.pursuit;
  add('CRIMINAL STATUS','place');
- add('Outstanding Bounty: '+crime.bounty+' Bolts | Lifetime Bounty: '+crime.lifetime+' Bolts | Hunters Defeated: '+(q?.totalDefeated||0),'system');
- if(crime.bounty>0&&p?.warned.includes(5)){
+ add('Outstanding Bounty: '+total()+' Bolts | Lifetime Local Bounty: '+crime.lifetime+' Bolts | Hunters Defeated: '+(q?.totalDefeated||0),'system');
+ if(total()>0&&p?.warned.includes(5)){
   add('Current Pursuer: '+hunter(p.id).name+' — '+(p.remaining>0?p.remaining+' travel turns remaining':'interception due'),'danger');
  }else add('No active pursuit reported.','system');
 }
@@ -160,7 +161,7 @@ v52Record=function(...args){
 };
 function watchPayment(handler){
  return function(...args){
-  const before=record().bounty,result=handler.apply(this,args);
+  const before=total(),result=handler.apply(this,args);
   if(before>0&&cleared())stop(true);
   return result;
  };

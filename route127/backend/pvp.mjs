@@ -22,11 +22,28 @@ function attackerWins(attacker,defender){
 
 export async function pvpRoute({req,env,ch,path,body,response,fail}){
  if(!ch)fail(404,'Create your permanent character first');
- if(path==='/api/pvp/enroll'||path==='/api/pvp/bank'||path==='/api/pvp/fine')return baselineRoute({req,env,ch,path,body,response,fail});
+ if(path==='/api/pvp/enroll'||path==='/api/pvp/bank'||path==='/api/pvp/fine'||path==='/api/pvp/room')return baselineRoute({req,env,ch,path,body,response,fail});
  const db=env.DB;
  const sql=(statement,...args)=>db.prepare(statement).bind(...args);
  const profile=id=>sql(`SELECT p.*,a.wallet FROM r127_pvp_profiles p
   JOIN r127_authority a USING(character_id) WHERE p.character_id=? AND a.authority_ready=1`,id).first();
+ if(path==='/api/pvp/bounty-feed'&&req.method==='GET'){
+  const rows=await sql(`WITH feed AS (
+   SELECT 'assault-' || e.event_id AS id,e.attacker AS actor,'Assault' AS offense,e.assault AS amount,e.created_at AS at,
+    CASE WHEN EXISTS (SELECT 1 FROM r127_pvp_events prior WHERE prior.attacker=e.attacker AND prior.assault>0
+      AND prior.event_id<e.event_id AND prior.event_id>COALESCE((SELECT MAX(f.through_event)
+       FROM r127_pvp_fine_receipts f WHERE f.character_id=e.attacker AND f.through_event<e.event_id),0))
+    THEN 'Bounty increased' ELSE 'Bounty issued' END AS change
+   FROM r127_pvp_events e WHERE e.assault>0
+   UNION ALL
+   SELECT 'payment-' || through_event,character_id,'Bounty paid',amount,recorded_at,NULL FROM r127_pvp_fine_receipts
+  )
+  SELECT feed.id,c.name,feed.offense,feed.amount,feed.at,feed.change,
+   COALESCE((SELECT SUM(e.assault) FROM r127_pvp_events e WHERE e.attacker=feed.actor
+    AND e.event_id>COALESCE((SELECT MAX(f.through_event) FROM r127_pvp_fine_receipts f WHERE f.character_id=feed.actor),0)),0) AS outstanding
+  FROM feed JOIN r127_characters c ON c.id=feed.actor ORDER BY feed.at DESC,feed.id DESC LIMIT 50`).all();
+  return response({notices:rows.results});
+ }
  const own=await profile(ch.id);
  if(!own)fail(403,'Character is outside the verified DEVTEST PvP cohort');
  const receipt=id=>sql('SELECT * FROM r127_pvp_events WHERE attacker=? AND request_id=?',ch.id,id).first();

@@ -173,6 +173,7 @@
    try{
     await pvpRequest('attack',{requestId,target,retaliates});
     clear();
+    void globalThis.Route127PvpSettlement?.refresh();
     if(version===renderVersion)void pvpBoard();
    }catch(error){
     if([400,403,404,409].includes(error.status))clear();
@@ -183,6 +184,24 @@
    }
   });
   panel.append(send,line);
+ }
+ async function bountyFeed(){
+  view=null;
+  const {panel,version}=page('Public Bounty Feed',home),line=status();
+  panel.append(line);
+  line.textContent='Reading warrants…';
+  try{
+   const {notices}=await pvpRequest('bounty-feed');
+   if(version!==renderVersion)return;
+   line.textContent=notices.length?'':'No verified bounty notices.';
+   for(const notice of notices){
+    const item=make('article');
+    item.append(make('strong',notice.name),
+     make('p',(notice.change?notice.change+' · ':'')+notice.offense+' · '+notice.amount+' Bolts'),
+     make('p',notice.outstanding>0?'Wanted · '+notice.outstanding+' Bolts outstanding':'Clear'));
+    panel.append(item);
+   }
+  }catch(error){if(version===renderVersion)line.textContent=error.message;}
  }
  function home(){
   view=home;
@@ -222,6 +241,9 @@
    if(version!==renderVersion)return;
    const button=notice('combat','Survivor Combat',()=>pvpBoard());
    if(data.events.some(event=>event.can_retaliate))button.setAttribute('aria-label','Survivor Combat · Retaliation available');
+  }).catch(()=>{});
+  if(isolatedPvp)void pvpRequest('bounty-feed').then(()=>{
+   if(version===renderVersion)notice('combat','Public Bounty Feed',bountyFeed);
   }).catch(()=>{});
   notice('wanted',"Wasteland's Most Wanted",()=>{
    returningFromBounties=true;dialog.close();

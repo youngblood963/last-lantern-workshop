@@ -9,7 +9,7 @@ const playtest=process.env.R127_PLAYTEST_STAGE==='1';
 const devtest=process.env.R127_DEVTEST_STAGE==='1';
 const pvp=devtest&&!playtest&&process.env.R127_LOCAL_PVP==='1';
 if(pvp&&!process.env.R127_LOCAL_DB)throw Error('Set an isolated R127_LOCAL_DB for PvP browser tests');
-const port=pvp?8789:playtest?8788:8787;
+const port=pvp?Number(process.env.R127_LOCAL_PVP_PORT||8789):playtest?8788:8787;
 const origin='https://localhost:'+port;
 const root=resolve(playtest||devtest?'../..':'../online-game');
 const env={R127_DEVTEST_PVP:pvp?'true':'false',R127_DEVTEST_PVP_ORIGIN:origin,R15_WORLD_ENABLED:devtest?'true':'false',DEVTEST_WORLD_LOCAL:devtest?'true':'false',ENVIRONMENT:'development',DEV_BACKUP_ENABLED:'true',AUTH_PEPPER:process.env.AUTH_PEPPER,DB:database(process.env.R127_LOCAL_DB||'local-test.sqlite'),ASSETS:{async fetch(req){

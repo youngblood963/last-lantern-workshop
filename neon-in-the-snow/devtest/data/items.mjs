@@ -1,7 +1,12 @@
 export const items=Object.create(null);
+export const purchaseClasses={
+ consumable:'Consumable Supplies',
+ installable:'Installable Equipment',
+ permanent:'Permanent Equipment'
+};
 function catalog(category,shop,rows,kind='price'){
  for(const [id,name,dollars,description,properties] of rows)
-  items[id]={id,name,category,shop,[kind]:Math.round(dollars*100),description,art:null,...properties};
+  items[id]={id,name,category,shop,[kind]:Math.round(dollars*100),description,art:null,purchaseClass:kind==='price'?(category==='Bedding Supplies'||category==='Furnishings'?'installable':'consumable'):null,...properties};
 }
 catalog('Valuables',null,[
  ['wristwatch','Old Wristwatch',20,'Its ticking stopped long ago.'],
@@ -27,7 +32,7 @@ catalog('Construction Supplies','106',[
  ['lumber','Lumber',5,'Cut boards for patching and building.'],
  ['hardware','Hardware Kit',4,'Basic fasteners and fittings.'],
  ['glass','Replacement Glass',15,'A pane of clear replacement glass.'],
- ['tools','Basic Tool Kit',20,'Common hand tools for repair work.']
+ ['tools','Basic Tool Kit',20,'Common hand tools for repair work.',{purchaseClass:'permanent'}]
 ]);
 catalog('Electrical Supplies','110',[
  ['bulb','Incandescent Light Bulb',1,'A standard incandescent bulb.'],
@@ -35,8 +40,8 @@ catalog('Electrical Supplies','110',[
  ['tube','Fluorescent Tube',4,'A replacement tube for an overhead fixture.'],
  ['wire','Electrical Wire',5,'A coil of insulated wire.'],
  ['electrical-kit','Electrical Repair Kit',12,'Connectors and spare parts for basic repairs.'],
- ['extension','Extension Cord',8,'A grounded power cord.'],
- ['generator','Portable Generator',350,'A portable source of temporary power.']
+ ['extension','Extension Cord',8,'A grounded power cord.',{purchaseClass:'installable'}],
+ ['generator','Portable Generator',350,'A portable source of temporary power.',{purchaseClass:'installable'}]
 ]);
 catalog('Furnishings','department',[['blanket','Blanket',8,'A warm blanket.']]);
 catalog('Bedding Supplies','department',[
@@ -68,11 +73,11 @@ export const buyers={'107':'Pawnbroker','108':'Jewelry Clerk'};
 export const retailers={'106':'Hardware Clerk','110':'Electrical Clerk',department:'Department Store Clerk',supermarket:'Grocery Clerk'};
 
 catalog('Community Supplies','106',[
- ['heater','Portable Heater',24,'Provides warmth when installed in a cleaned room.'],
- ['planter','Growing Planter',12,'A container for growing crops indoors.']
+ ['heater','Portable Heater',24,'Provides warmth when installed in a cleaned room.',{purchaseClass:'installable'}],
+ ['planter','Growing Planter',12,'A container for growing crops indoors.',{purchaseClass:'installable'}]
 ]);
 catalog('Community Supplies','department',[
- ['entertainment','Portable Radio',14,'An entertainment item for a living room.']
+ ['entertainment','Portable Radio',14,'An entertainment item for a living room.',{purchaseClass:'installable'}]
 ]);
 catalog('Community Supplies','supermarket',[
  ['seeds','Vegetable Seeds',3,'Seed for an indoor crop.'],

@@ -1,4 +1,4 @@
-import {items} from './data/items.mjs?v=4';
+import {items} from './data/items.mjs?v=5';
 const rows=[
  ['food-debris','food','Clear Food Court Debris','Clear a path through the broken furniture.',20,{},[],0,'debris-cleared'],
  ['food-tables','food','Clean Food Court Tables','Wash the grime from the tables.',15,{cleaning:1},[],0,'tables-clean'],
@@ -15,6 +15,11 @@ export const projects=Object.fromEntries(rows.map(([id,location,name,description
 export const colors=Object.values(items).filter(item=>item.color);
 export const projectList=location=>Object.values(projects).filter(project=>project.location===location);
 export const quantity=(state,id)=>state.inventory.find(entry=>entry?.id===id)?.quantity||0;
+export function toolQuantity(state,id){
+ if(items[id]?.purchaseClass!=='permanent')return quantity(state,id);
+ const carried=state.inventory.reduce((total,entry)=>total+(entry?.id===id?entry.quantity:0),0);
+ return Object.values(state.phase?.rooms||{}).reduce((total,room)=>total+(room.stock?.[id]||0),carried);
+}
 export const completed=(state,project)=>state.projects[project.id];
 export function requirements(state,project,color){
  const materials=Object.entries(project.materials).map(([id,count])=>({
@@ -24,7 +29,7 @@ export function requirements(state,project,color){
   const chosen=colors.find(item=>item.id===color);
   materials.push({id:chosen?.id,count:project.paint,have:chosen?quantity(state,color):Math.max(...colors.map(item=>quantity(state,item.id))),name:chosen?.name||'Paint (one color)',consumed:true});
  }
- for(const id of project.tools)materials.push({id,count:1,have:quantity(state,id),name:items[id].name,consumed:false});
+ for(const id of project.tools)materials.push({id,count:1,have:toolQuantity(state,id),name:items[id].name,consumed:false});
  for(const id of project.prerequisites)materials.push({id,count:1,have:state.infrastructure?.[id]?1:0,name:id,consumed:false});
  return materials;
 }

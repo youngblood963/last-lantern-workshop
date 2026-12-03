@@ -1,11 +1,11 @@
 import {plumbing,restrooms,repairKeys,bulbTarget} from './infrastructure.mjs?v=2';
-import {placements} from './placement.mjs?v=3';
+import {placements} from './placement.mjs?v=4';
 import {mall} from './data/mall.mjs?v=11';
-import {items} from './data/items.mjs?v=4';
-import {money} from './economy.mjs?v=3';
-import {projectList,quantity,colors} from './restoration.mjs?v=3';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,maxOccupancy} from './campaign.mjs?v=4';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage} from './work.mjs?v=4';
+import {items} from './data/items.mjs?v=5';
+import {money} from './economy.mjs?v=4';
+import {projectList,quantity,colors} from './restoration.mjs?v=4';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,maxOccupancy} from './campaign.mjs?v=5';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage} from './work.mjs?v=5';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){

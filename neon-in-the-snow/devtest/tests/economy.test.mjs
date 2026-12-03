@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,load} from '../state.mjs';
-import {scavenge,receive,offer,haggle,sell,purchase,money} from '../economy.mjs';
+import {fresh,load,cross} from '../state.mjs';
+import {scavenge,receive,offer,haggle,sell,purchase,money,stock} from '../economy.mjs';
 
 test('finite storefront salvage, persistent unit offer, correct cash and quantity',()=>{
  const player={...fresh(),inside:true,location:'113'};
@@ -23,7 +23,7 @@ test('finite storefront salvage, persistent unit offer, correct cash and quantit
  assert.match(purchase(saved,'paint-pink',2),/\$16\.00/);
  assert.equal(money(saved.cash),'$42.50');
  assert.equal(saved.inventory.find(x=>x.id==='paint-pink').quantity,2);
- assert.match(purchase(saved,'tools',3),/You need/);assert.equal(saved.cash,4250);
+ assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,4250);
  saved.era='future';saved.location='113';assert.match(scavenge(saved),/nothing left/);
 });
 test('one negotiation per unit and precious metal eligibility',()=>{
@@ -47,9 +47,11 @@ test('Phase 2 dollar saves migrate to cents once without dropping the pizza',()=
 });
 
 import {items,retailers,salvage} from '../data/items.mjs';
-import {projects,colors,hasMaterials,restore,quantity} from '../restoration.mjs';
+import {projects,colors,hasMaterials,restore,quantity,toolQuantity} from '../restoration.mjs';
+import {nextDay,rules} from '../campaign.mjs';
+import {advanceClock,startWork} from '../work.mjs';
 test('every retail listing honors its cents price and bundle size',()=>{
- for(const item of Object.values(items).filter(item=>item.price)){
+ for(const item of Object.values(items).filter(item=>item.price&&item.purchaseClass!=='permanent')){
   assert.ok(retailers[item.shop]);
   const state={...fresh(),cash:item.price*2,era:'past',location:item.shop,inside:true};
   for(const invalid of [-1,0,1.5,Infinity,Number.MAX_SAFE_INTEGER])assert.match(purchase(state,item.id,invalid),/valid/);
@@ -94,4 +96,59 @@ test('all five colors save independently and failed requirements do not consume 
   assert.equal(quantity(state,color.id),0);assert.equal(quantity(state,'brush'),1);
   assert.equal(state.projects['food-paint'].color,color.id);assert.equal(state.points,25);
  }
+});
+
+test('permanent tools cost one unit and stay available for repeat repairs through travel and reload',()=>{
+ const state={...fresh(),cash:10000,location:'106',era:'past',inside:true,portal:true};
+ assert.equal(items.tools.price,2000);
+ assert.equal(stock(state).some(item=>item.id==='tools'),true);
+ assert.match(purchase(state,'tools',2),/quantity of one/);
+ assert.equal(state.cash,10000);
+ assert.match(purchase(state,'tools',1),/×1 for \$20\.00/);
+ assert.equal(state.cash,8000);
+ assert.equal(quantity(state,'tools'),1);
+ assert.equal(stock(state).some(item=>item.id==='tools'),false);
+ assert.match(purchase(state,'tools',1),/already own/);
+ assert.equal(state.cash,8000);
+ assert.equal(items.heater.purchaseClass,'installable');
+ assert.equal(items['sleeping-bag'].purchaseClass,'installable');
+ assert.equal(items.lumber.purchaseClass,'consumable');
+ state.location='storage';
+ assert.equal(cross(state),true);
+ for(const id of ['food-seating','pizza-glass']){
+  const project=projects[id];
+  state.location=project.location;
+  for(const [material,count] of Object.entries(project.materials))receive(state,material,count);
+  assert.match(restore(state,id),/complete/);
+  assert.equal(quantity(state,'tools'),1);
+ }
+ state.phase.workers.Frank={name:'Frank',profession:'Carpenter',room:null,shortages:{}};
+ receive(state,'lumber',3);
+ receive(state,'hardware');
+ assert.match(startWork(state,'food','bed',{name:'Frank'}),/assigned/);
+ advanceClock(state,rules.end-state.phase.minute);
+ assert.equal(state.phase.rooms.food.installed.bed,1);
+ assert.equal(nextDay(state),true);
+ const saved=load({getItem:()=>JSON.stringify(state)});
+ Object.assign(saved,{location:'storage'});
+ assert.equal(cross(saved),true);
+ Object.assign(saved,{location:'106',inside:true});
+ assert.equal(stock(saved).some(item=>item.id==='tools'),false);
+ assert.equal(quantity(saved,'tools'),1);
+});
+
+test('legacy duplicate and stored toolkits retain ownership without modifying the save',()=>{
+ const state={...fresh(),cash:4000,location:'106',era:'past',inside:true};
+ receive(state,'tools',2);
+ receive(state,'heater');
+ state.phase.rooms['109']={done:{},installed:{},facility:'storage',stock:{tools:1}};
+ let saved=load({getItem:()=>JSON.stringify(state)});
+ assert.deepEqual(saved.inventory,state.inventory);
+ assert.deepEqual(saved.phase.rooms,state.phase.rooms);
+ assert.equal(toolQuantity(saved,'tools'),3);
+ assert.match(purchase(saved,'tools',1),/already own/);
+ assert.equal(saved.cash,4000);
+ saved.inventory=saved.inventory.filter(entry=>entry.id!=='tools');
+ assert.equal(stock(saved).some(item=>item.id==='tools'),false);
+ assert.equal(toolQuantity(saved,'tools'),1);
 });

@@ -1,4 +1,4 @@
-import {phase,roomState} from './campaign.mjs?v=4';
+import {phase,roomState} from './campaign.mjs?v=5';
 
 export const spriteCells={
  'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],'small-tent':[0,0],'family-tent':[0,0],

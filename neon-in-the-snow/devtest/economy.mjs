@@ -1,4 +1,5 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=4';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=5';
+import {toolQuantity} from './restoration.mjs?v=4';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});
@@ -31,7 +32,14 @@ export function eligible(state,entry){
  const item=items[entry?.id];
  return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&(state.location==='107'||item.jewelry));
 }
-export const stock=state=>atStore(state,'past')&&retailers[state.location]?Object.values(items).filter(item=>item.shop===state.location):[];
+function offeredHere(state,item){
+ return atStore(state,'past')&&Boolean(retailers[state.location])&&item?.shop===state.location;
+}
+function alreadyOwned(state,item){
+ const ownedItem=item.product||item.id;
+ return items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0;
+}
+export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
 export const offer=entry=>entry.offer??items[entry.id].resale;
 export function haggle(state,uid,random=Math.random){
  const entry=state.inventory.find(item=>item?.uid===uid);
@@ -63,8 +71,11 @@ export function sell(state,uid){
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';
 }
 export function purchase(state,id,count){
- const item=stock(state).find(product=>product.id===id);
- if(!item||!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(item.price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
+ const item=items[id];
+ if(!offeredHere(state,item))return 'This item is unavailable here.';
+ if(alreadyOwned(state,item))return 'You already own '+items[item.product||id].name+'.';
+ if(item.purchaseClass==='permanent'&&count!==1)return 'Enter a valid purchase quantity of one for permanent equipment.';
+ if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(item.price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
  const total=item.price*count;
  if(total>state.cash)return 'You need '+money(total)+' for this purchase.';
  state.cash-=total;

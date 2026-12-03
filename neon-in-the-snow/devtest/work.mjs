@@ -1,9 +1,9 @@
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=2';
-import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=3';
+import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=4';
 import {mall} from './data/mall.mjs?v=11';
-import {receive} from './economy.mjs?v=3';
-import {projects,quantity,requirements,locationAllowed} from './restoration.mjs?v=3';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=4';
+import {receive} from './economy.mjs?v=4';
+import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=4';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=5';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -92,8 +92,10 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
  if(!devtest){
-  const missing=[...Object.entries(spec.materials),...spec.tools.map(id=>[id,1])].filter(([item,count])=>quantity(state,item)<count);
-  if(missing.length)return 'Missing '+missing.map(([item,count])=>(count-quantity(state,item))+' '+item.replaceAll('-',' ')).join(', ')+'. Bring the required supplies before starting.';
+  const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
+  for(const tool of spec.tools)missing.push([tool,1-toolQuantity(state,tool)]);
+  const requirements=missing.filter(([,count])=>count>0);
+  if(requirements.length)return 'Missing '+requirements.map(([item,count])=>count+' '+item.replaceAll('-',' ')).join(', ')+'. Bring the required supplies before starting.';
  }
  return '';
 }

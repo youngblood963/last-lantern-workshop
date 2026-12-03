@@ -1,16 +1,16 @@
-import {directory,inventoryCategory} from './directory-ui.mjs?v=1';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=3';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=2';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
 import {restrooms} from './infrastructure.mjs?v=2';
-import {repairComplete} from './work.mjs?v=4';
-import {projects,projectList} from './restoration.mjs?v=3';
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=4';
-import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=3';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=4';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=4';
-import {panels} from './community-ui.mjs?v=4';
+import {repairComplete} from './work.mjs?v=5';
+import {projects,projectList} from './restoration.mjs?v=4';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=5';
+import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=4';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=5';
+import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=5';
+import {panels} from './community-ui.mjs?v=5';
 import {prepare,useArtwork} from './art.js';
 import {mall,opening} from './data/mall.mjs?v=11';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=13';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -323,7 +323,7 @@ function commerce(mode,id){
     const section=text(body,'','details');text(section,'Furnishing buyback','summary');
     for(const item of furnishings)button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),section);
    }
-  }else for(const item of stock(state))button(item.name+' — '+money(item.price),()=>commerce(mode,item.id),body);
+  }else for(const item of stock(state))button(item.name+' — '+money(item.price)+(item.purchaseClass==='permanent'?' · Reusable':''),()=>commerce(mode,item.id),body);
   return;
  }
  if(selling&&typeof id==='string'){
@@ -351,6 +351,13 @@ function commerce(mode,id){
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}
   text(body,item.name,'h3');text(body,item.description);
+  text(body,purchaseClasses[item.purchaseClass]);
+  if(item.purchaseClass==='permanent'){
+   text(body,'Reusable equipment · One-time purchase');
+   button('Purchase — '+money(item.price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=item.price>state.cash;
+   button('Back',change,body);
+   return;
+  }
   const label=text(body,'Quantity','label');
   const quantity=document.createElement('input');
   quantity.type='number';quantity.min=1;quantity.step=1;quantity.value=1;label.append(quantity);

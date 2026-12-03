@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {fresh,load,key,cross} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,housing,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=4';
-import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=4';
+import {rules,phase,assessment,arrivals,housing,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=5';
+import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=5';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
 const reload=s=>load({getItem:name=>name===key?JSON.stringify(s):null});
@@ -174,7 +174,7 @@ test('a Phase 5 save preserves workers, materials and capacity while retiring il
  assert.equal(phase(saved).offers[0].expires,3);
 });
 test('placement and cross-room furnishing reuse cannot duplicate items or RP',async()=>{
- const {placements,placePosition}=await import('../placement.mjs?v=3');
+ const {placements,placePosition}=await import('../placement.mjs?v=4');
  const s=ready('109');
  completeCleaning(s);
  stock(s,{'sleeping-bag':1});

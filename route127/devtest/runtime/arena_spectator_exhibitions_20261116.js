@@ -230,7 +230,8 @@ GraphicalUI.sync=function(...args){
   let unit=layer.children[i];
   if(!unit||unit.dataset.sprite!==f.file){
    unit?.remove();unit=document.createElement('div');unit.className='r127-spectator-unit';unit.dataset.sprite=f.file;
-   const pic=document.createElement('img');pic.src=src(f.file);pic.alt=f.name;
+   const pic=document.createElement('img'),source=src(f.file);
+   pic.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;pic.alt=f.name;
    const hp=document.createElement('div');hp.className='r127-spectator-hp';
    const fill=document.createElement('div');fill.className='r127-spectator-hp-fill';
    const label=document.createElement('span');hp.append(fill,label);

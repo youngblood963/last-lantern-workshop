@@ -82,7 +82,8 @@
    else sky.style.backgroundImage='url("'+regionAsset('causeway.png')+'")';
    canvas.append(sky);
   }
-  const picture=document.createElement('img');picture.src=img(file);picture.alt=title;canvas.append(picture);
+  const picture=document.createElement('img'),source=img(file);
+  picture.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;picture.alt=title;canvas.append(picture);
   const text=document.createElement('p');text.textContent=description;
   const back=document.createElement('button');back.type='button';back.textContent='BACK';
   back.addEventListener('click',()=>dialog.close());

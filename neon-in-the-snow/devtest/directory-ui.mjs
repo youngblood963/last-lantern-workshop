@@ -1,3 +1,4 @@
+import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=11';
 import {cleaned,phase} from './campaign.mjs?v=5';
 import {facilities,repairComplete} from './work.mjs?v=5';
@@ -16,7 +17,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  const tabs=text(body,'','div');tabs.className='map-tabs';
  for(const n of [1,2])button(n===1?'First Floor':'Second Floor',()=>refresh(n),tabs).disabled=n===floor;
  const stage=text(body,'','div');stage.className='mall-plan';
- const art=document.createElement('img');art.src='./assets/maps/'+(floor===1?'ground':'upper')+'.webp';art.alt='Sunnyside Acres Mall floor plan';stage.append(art);
+ const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'.webp');art.alt='Sunnyside Acres Mall floor plan';stage.append(art);
  function marker(id,box,label){
   const node=button(label,()=>refresh(floor,id),stage);
   node.className='map-marker';

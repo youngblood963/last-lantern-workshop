@@ -5,7 +5,10 @@
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||!/^\/route127\/devtest\/(?:index\.html)?$/.test(location.pathname)||typeof GraphicalUI==='undefined')return;
  const title='THE EMPTY BUS SHELTER';
  const assetBase=new URL('../devtest/assets/scenarios/',document.baseURI);
- const asset=period=>new URL('empty_bus_shelter_'+period+'.png',assetBase).href;
+ const asset=period=>{
+  const source=new URL('empty_bus_shelter_'+period+'.png',assetBase).href;
+  return globalThis.LastLanternArtwork?.resolve(source,assetBase)??source;
+ };
  const phase=hour=>typeof Route127RegionalSky?.phase==='function'
    ?Route127RegionalSky.phase(hour)
    :(()=>{const h=((Number(hour??8)%24)+24)%24;return h>=5&&h<7?'dawn':h>=7&&h<18?'day':h>=18&&h<20?'dusk':'night';})();

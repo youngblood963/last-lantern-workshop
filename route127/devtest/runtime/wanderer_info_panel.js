@@ -101,7 +101,7 @@
     const body=make('div','r127-winfo-body');
     const portraitColumn=make('div','r127-winfo-portrait-column');
     if(src){
-      const portrait=make('img','r127-winfo-portrait');portrait.alt=display;portrait.src=src;
+      const portrait=make('img','r127-winfo-portrait');portrait.alt=display;portrait.src=globalThis.LastLanternArtwork?.resolve(src,document.baseURI)??src;
       portraitColumn.appendChild(portrait);
     }else portraitColumn.appendChild(make('p','r127-winfo-note','Portrait unavailable.'));
     const details=make('div','r127-winfo-details');

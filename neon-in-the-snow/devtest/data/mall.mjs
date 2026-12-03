@@ -73,7 +73,6 @@ export const opening=openingRows.map(([title,description,action,location,effects
  title,description,action,location,effects,art:introArt(file),extra,response
 }));
 mall.storage.eras.future.art.exterior=opening[9].art;
-mall.storage.eras.past.art.exterior=opening[10].art;
 mall.pizza.eras.past.art.interior=opening[11].art;
 
 mall.entrance.eras.past.art.exterior=new URL('../assets/mall/entrance/entrance_1986_exterior.webp',import.meta.url).href;
@@ -91,7 +90,8 @@ mall.food.eras.future.art.exterior=new URL('../assets/mall/food-court/food-court
 mall.service.eras.past.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_1986_exterior.webp',import.meta.url).href;
 mall.service.eras.future.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_future_exterior.webp',import.meta.url).href;
 
-mall.storage.eras.past.art.exterior=new URL('../assets/mall/storage/storage_1986_exterior.webp?v=2',import.meta.url).href;
+mall.storage.eras.past.art.exterior=new URL('../assets/mall/storage/storage_1986_exterior.webp?v=3',import.meta.url).href;
+opening[10].art=mall.storage.eras.past.art.exterior;
 
 mall.maintenance.eras.past.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_1986_exterior.webp',import.meta.url).href;
 mall.maintenance.eras.future.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_future_exterior.webp',import.meta.url).href;

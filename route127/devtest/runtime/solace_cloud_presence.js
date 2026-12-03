@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||!/^\/route127\/devtest\/(?:index\.html)?$/.test(location.pathname)||
-    !['https://lastlanternworkshop.com','https://localhost:8787','https://127.0.0.1:8787'].includes(location.origin)||
+    location.protocol!=='https:'||
     new URLSearchParams(location.search).get('offline')==='1')return;
  const api='/route127/devtest/api/presence/';
  const portrait=new URL('../devtest/assets/players/player_survivor_default.png',document.baseURI).href;
@@ -15,6 +15,7 @@
   if(travel.nodeId==='solace'&&travel.solaceAdmitted)return 'solace';
   if(travel.nodeId==='factory'&&['eastEnd','lanternNode'].includes(stage)&&!combatState)return 'factory';
   if(travel.nodeId==='seaport'&&stage==='seaport'&&!combatState)return 'seaport';
+  if(travel.nodeId==='abandoned-motel'&&stage==='motelHome'&&!combatState)return 'abandoned-motel';
   return null;
  }
  function inRosterArea(){

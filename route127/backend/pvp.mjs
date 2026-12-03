@@ -1,4 +1,5 @@
 import {baselineRoute} from './pvp-baseline.mjs';
+import {settlementAreas} from './solace-presence.mjs';
 
 const WINDOW_MS=72*60*60*1000;
 const RETALIATION_MS=WINDOW_MS;
@@ -52,9 +53,14 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  if(path==='/api/pvp/opponents'&&req.method==='GET'){
   const after=params.get('after')||'';
   if(after&&(!after.startsWith('char-')||!UUID.test(after.slice(5))))fail(400,'Invalid opponent cursor');
+  const areas=settlementAreas(env,new URL(req.url).origin);
+  const lookup=Object.entries(areas).map(([key,area])=>`WHEN ${area.members} THEN '${key}'`).join(' ');
+  const saved=await sql(`SELECT CASE ${lookup} END AS area FROM r127_snapshots s WHERE s.character_id=?`,ch.id).first();
+  const area=areas[saved?.area];
+  const location=area?`AND EXISTS (SELECT 1 FROM r127_snapshots s WHERE s.character_id=p.character_id AND ${area.members})`:'';
   const {results}=await sql(`SELECT c.id,c.name,p.level FROM r127_pvp_profiles p
    JOIN r127_characters c ON c.id=p.character_id JOIN r127_authority a USING(character_id)
-   WHERE a.authority_ready=1 AND p.character_id<>? AND p.character_id>?
+   WHERE a.authority_ready=1 AND p.character_id<>? AND p.character_id>? ${location}
    ORDER BY p.character_id LIMIT ?`,ch.id,after,pageSize+1).all();
   const opponents=results.slice(0,pageSize);
   return response({characterId:ch.id,opponents,next:results.length>pageSize?opponents.at(-1).id:null});

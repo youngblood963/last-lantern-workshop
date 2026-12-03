@@ -89,7 +89,7 @@ async function handle(req,env){
     !devtestPages.includes(referer)&&!playtestCommunity)
   return response({error:'DEVTEST required'},403);
  if(path.startsWith('/route127/devtest/api/')){
-  if(!devtestPvp&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
+  if(!devtestPvp&&!(devtestPresence&&env.R127_DEVTEST_PVP==='true'&&url.origin===env.R127_DEVTEST_PVP_ORIGIN)&&!localWorld&&(env.WO61_DIRECT_DEVTEST!=='true'||url.origin!=='https://lastlanternworkshop.com'))
    return response({error:'Not found'},404);
   path=path.slice('/route127/devtest'.length);
  }

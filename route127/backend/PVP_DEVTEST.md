@@ -107,3 +107,22 @@ does not publish locations, balances, victims, or private account identity.
 Ordinary theft and NPC offense, escalation, and expiration paths still mutate
 local save data. Those records require validated server event emission before
 they can safely enter a shared feed.
+
+## Settlement presence and lethal outcomes
+
+The same settlement registry now drives presence and the opponent list.
+Solace, Factory and Seaport keep their saved-location predicates. Abandoned
+Motel uses its existing entry node and lobby stage, with no pending travel or
+combat, and is available only on the isolated DEVTEST PvP origin. These
+snapshots are suitable for discovery. They are not authoritative proof of
+settlement access for a financial transaction.
+
+The current asynchronous duel produces a winner and loser without a verified
+death or rescue. A loss does not submit a murder offense. The existing NPC
+murder value is `max(50, victim level × 30)`. Lethal PvP needs a server
+outcome that records death, replaces assault with one murder assessment,
+and commits the corresponding rescue losses once. The client can then use
+the existing fallen/rescue presentation. Calling the local death handler
+from a retryable combat receipt would recalculate and replay Bolt loss and
+could also discard unsynced gameplay. Authorized retaliation, self-defense,
+and reviewed bounty hunts remain exempt from unlawful offense reporting.

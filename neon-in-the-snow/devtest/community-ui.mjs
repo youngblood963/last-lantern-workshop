@@ -226,14 +226,16 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function resources(){
   const {f}=resourceStatus(),body=openPanel('Community Resources');
-  text(body,'Population '+f.needed+' · Food and water are shown as stored supplies. Status includes production and room assignments.');
+  text(body,'Population '+f.needed+' · Food and water are shown as stored supplies. Other available values reflect capacity in occupied rooms. Status includes production and room assignments.');
   const table=text(body,'','table');
   const head=text(table,'','tr');
   for(const title of ['Need','Available','Required','Production','Status'])text(head,title,'th');
   for(const need of needs){
    const row=text(table,'','tr');
    const gap=f.needed-f.provided[need];
-   for(const value of [needNames[need],f.available[need]-(f.production[need]||0),f.needed,f.production[need]||'—',gap?'Shortfall '+gap:'Met'+(f.available[need]>f.needed?' · +'+(f.available[need]-f.needed)+' spare':'')])text(row,String(value),'td');
+   const available=['food','water'].includes(need)?f.available[need]-(f.production[need]||0):f.provided[need];
+   const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
+   for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
   text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.provided.water));

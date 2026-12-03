@@ -19,7 +19,7 @@ test('PvP migrations preserve preexisting identity, backup payload, and authorit
  const oldRows=table=>db.prepare('SELECT * FROM '+table).all();
  const protectedTables=['r127_accounts','r127_characters','r127_snapshots','r127_authority'];
  const before=protectedTables.map(oldRows);
- for(const name of ['0006_pvp','0007_pvp_baseline','0008_pvp_rooms','0009_pvp_gameplay'])
+ for(const name of ['0006_pvp','0007_pvp_baseline','0008_pvp_rooms','0009_pvp_gameplay','0010_pvp_experience'])
   db.exec(migration(name));
  assert.deepEqual(protectedTables.map(oldRows),before);
  assert.equal(db.prepare('SELECT count(*) AS n FROM r127_pvp_baselines').get().n,0);

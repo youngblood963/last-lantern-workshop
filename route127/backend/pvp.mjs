@@ -1,18 +1,16 @@
+import {levelAt,MAX_XP,progression,rewards} from './pvp-progression.mjs';
 import {baselineRoute} from './pvp-baseline.mjs';
 import {settlementAreas} from './solace-presence.mjs';
 
 const WINDOW_MS=72*60*60*1000;
 const RETALIATION_MS=WINDOW_MS;
-const LEVEL_REWARDS=Object.freeze([
- [-Infinity,250],[-5,500],[-2,1000],[3,1250],[6,1500],[10,2000]
-]);
 const MIN_ASSAULT_BOUNTY=20;
 const ASSAULT_BOLTS_PER_LEVEL=12;
 const HUNTER_PURSUIT_THRESHOLD=100;
 const UUID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 export function rewardBasisPoints(victorLevel,defeatedLevel){
- return LEVEL_REWARDS.findLast(([minimum])=>defeatedLevel-victorLevel>=minimum)[1];
+ return rewards(victorLevel,defeatedLevel).bolts;
 }
 
 // Resolve a server-owned duel. Each round is simultaneous and uses verified stats.
@@ -118,12 +116,15 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
  const enemy=await profile(target);
  if(!enemy)fail(404,'Opponent is unavailable');
  const now=Date.now();
- const resultOfDuel=duel(own,enemy);
+ const usable=p=>p.level>=p.equipment_level?p:{...p,hp:progression[p.level-1].hp,attack:7,defense:0};
+ const resultOfDuel=duel(usable(own),usable(enemy));
  const [winner,loser]=resultOfDuel.attackerWins?[own,enemy]:[enemy,own];
  const lethal=env.R127_DEVTEST_GAMEPLAY_BRIDGE==='true'&&resultOfDuel.decisive&&
   Boolean(await sql('SELECT 1 AS enrolled FROM r127_pvp_baselines WHERE character_id=?',loser.character_id).first());
  const murder=lethal&&resultOfDuel.attackerWins&&!retaliates;
- const rate=rewardBasisPoints(winner.level,loser.level);
+ const {bolts:rate,xp:xpRate}=rewards(winner.level,loser.level);
+ const xp=Math.min(MAX_XP-winner.total_xp,Math.floor(loser.total_xp*xpRate/10000));
+ const winnerAfter=levelAt(winner.total_xp+xp),loserAfter=levelAt(loser.total_xp-xp);
  const assault=retaliates?0:murder?Math.max(50,enemy.level*30):Math.max(MIN_ASSAULT_BOUNTY,enemy.level*ASSAULT_BOLTS_PER_LEVEL);
  // D1 serializes writes. Evaluate pair eligibility and current wallet inside the
  // same INSERT that fires the atomic ledger trigger.
@@ -133,15 +134,19 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
   AND EXISTS(SELECT 1 FROM r127_snapshots s WHERE s.character_id=? AND ${members})
  )`).join(' OR ');
  const result=await sql(`INSERT INTO r127_pvp_events
-  (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates,lethal,offense)
+  (attacker,defender,request_id,winner,loser,bolts,assault,created_at,retaliates,lethal,offense,
+   xp_transferred,winner_level_before,loser_level_before,winner_level_after,loser_level_after)
   SELECT ?,?,?,?,?,
    (a.wallet/10000)*CAST(? AS INTEGER)+((a.wallet%10000)*CAST(? AS INTEGER))/10000,
    CASE WHEN EXISTS (
     SELECT 1 FROM r127_pvp_reviewed_warrants w JOIN r127_pvp_events offense ON offense.event_id=w.assault_event
     WHERE offense.attacker=? AND offense.assault>=? AND w.expires_at>?
       AND offense.event_id>COALESCE((SELECT MAX(through_event) FROM r127_pvp_fine_receipts WHERE character_id=?),0)
-   ) THEN 0 ELSE ? END,?,?,?,?
+   ) THEN 0 ELSE ? END,?,?,?,?,?,?,?,?,?
   FROM r127_authority a WHERE a.character_id=? AND a.authority_ready=1
+   AND (SELECT COUNT(*) FROM r127_pvp_profiles p WHERE
+    (p.character_id=? AND p.total_xp=? AND p.level=? AND p.hp=? AND p.attack=? AND p.defense=? AND p.equipment_level=?)
+    OR (p.character_id=? AND p.total_xp=? AND p.level=? AND p.hp=? AND p.attack=? AND p.defense=? AND p.equipment_level=?))=2
    AND (${colocated})
    AND NOT EXISTS (SELECT 1 FROM r127_pvp_lodging WHERE character_id IN (?,?) AND protected_until>?)
    AND (
@@ -156,12 +161,13 @@ export async function pvpRoute({req,env,ch,path,body,response,fail}){
      AND NOT EXISTS (SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id)
    )))
   ON CONFLICT(attacker,request_id) DO NOTHING RETURNING event_id`,
-  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,lethal?1:0,murder?'Murder':'Assault',loser.character_id,
+  ch.id,target,requestId,winner.character_id,loser.character_id,rate,rate,target,HUNTER_PURSUIT_THRESHOLD,now,target,assault,now,retaliates,lethal?1:0,murder?'Murder':'Assault',xp,winner.level,loser.level,winnerAfter,loserAfter,loser.character_id,
+  ...[own,enemy].flatMap(p=>[p.character_id,p.total_xp,p.level,p.hp,p.attack,p.defense,p.equipment_level]),
   ...areas.flatMap(()=>[ch.id,target]),ch.id,target,now,
   retaliates,ch.id,target,target,ch.id,RETALIATION_MS,WINDOW_MS,now,
   retaliates,target,ch.id,retaliates,RETALIATION_MS,now).first();
  const event=await receipt(requestId);
  if(result)return response({event},201);
  if(event)return replay(event);
- fail(409,'Attack blocked by settlement eligibility, lodging protection, retaliation eligibility or cooldown');
+ fail(409,'Attack blocked by settlement eligibility, lodging protection, retaliation rules, cooldown or changed combat stats');
 }

@@ -1,3 +1,4 @@
+import {rewards} from '../pvp-progression.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
@@ -32,7 +33,7 @@ function setup(t){
   const id=created.body.character.id;
   if(!reviewed){
    db.sql.prepare('UPDATE r127_authority SET wallet=?,bank=777,authority_ready=1 WHERE character_id=?').run(wallet,id);
-   db.sql.prepare('INSERT INTO r127_pvp_profiles VALUES(?,?,100,?,0)').run(id,level,attack);
+   db.sql.prepare('INSERT INTO r127_pvp_profiles(character_id,level,hp,attack,defense,total_xp) VALUES(?,?,100,?,0,(SELECT total_xp FROM r127_progression WHERE level=?))').run(id,level,attack,level);
   }
   return {id,cookie:registered.cookie,snapshot:created.body.snapshot,
    attack:data=>call('/route127/devtest/api/pvp/attack',data,registered.cookie),
@@ -44,6 +45,7 @@ function setup(t){
 
 test('configured reward percentages use the actual victor and loser levels',()=>{
  assert.deepEqual([5,11,15,19,22,25].map(level=>rewardBasisPoints(15,level)),[250,500,1000,1250,1500,2000]);
+ assert.deepEqual([5,11,15,19,22,25].map(level=>rewards(15,level).xp),[100,250,500,600,750,1000]);
 });
 
 test('atomic initial attack, retries, offline history, one retaliation and cooldown',async t=>{
@@ -70,12 +72,12 @@ test('atomic initial attack, retries, offline history, one retaliation and coold
  assert.equal((await b.history()).body.wallet,801);
  assert.equal((await b.history()).body.events[0].assault,300);
  const opponentPage=await call('/route127/devtest/api/pvp/opponents',null,a.cookie);
- assert.deepEqual(opponentPage.body,{characterId:a.id,opponents:[{id:b.id,name:'Scout',level:25}],next:null});
+ assert.deepEqual(opponentPage.body,{characterId:a.id,opponents:[{id:b.id,name:'Scout',level:23}],next:null});
  advance(1000);
  const retaliation=await b.attack(request(a.id,{retaliates:original.requestId}));
  assert.equal(retaliation.status,201);
  assert.equal(retaliation.body.event.winner,a.id);
- assert.equal(retaliation.body.event.bolts,160);
+ assert.equal(retaliation.body.event.bolts,120);
  assert.equal(retaliation.body.event.assault,0);
  const history=await b.history();
  assert.equal(history.body.events[0].can_retaliate,0);
@@ -148,7 +150,7 @@ test('reviewed saves, shared wallet bank transfer, lodging guard and assault pay
  assert.equal(first.status,200);
  assert.equal(retry.status,200);
  assert.equal(Number(first.body.replayed)+Number(retry.body.replayed),1);
- assert.deepEqual(await send(b,'bank',null).then(r=>r.body),{wallet:100,bank:1150,snapshot_revision:0,character_id:b.id,outstanding:0,protected_until:null,gameplayBridge:false});
+ assert.deepEqual(await send(b,'bank',null).then(r=>r.body),{wallet:100,bank:1150,snapshot_revision:0,character_id:b.id,total_xp:0,outstanding:0,protected_until:null,gameplayBridge:false});
  assert.equal(wallets().wallet+wallets().bank,baseline.wallet+baseline.bank);
  assert.equal((await send(b,'bank',{...deposit,amount:1})).status,409);
 
@@ -316,4 +318,35 @@ test('settlement encounter requires current shared saved location, with replay a
  assert.equal((await b.attack(request(a.id,{retaliates:sameRequest.requestId}))).status,409);
  location(a,'seaport','seaport');
  assert.equal((await b.attack(request(a.id,{retaliates:sameRequest.requestId}))).status,201);
+});
+
+test('atomic XP transfer is independent of Bolts and survives ordinary cloud saves',async t=>{
+ const {db,env,call,player}=setup(t);
+ const a=await player('Ranger',3,0,1000,true);
+ const b=await player('Scout',3,0,0,true);
+ env.R127_DEVTEST_PVP_BASELINES=JSON.stringify({[a.id]:0,[b.id]:0});
+ env.R127_DEVTEST_GAMEPLAY_BRIDGE='true';
+ const send=(who,path,data)=>call('/route127/devtest/api/pvp/'+path,data,who.cookie);
+ await Promise.all([send(a,'enroll',{}),send(b,'enroll',{})]);
+ const save=(who,revision,xp,level,anchor)=>call('/api/save',{revision,requestId:crypto.randomUUID(),snapshot:{
+  ...who.snapshot,pvpCarried:who.snapshot.player.bolts,pvpXp:anchor,
+  player:{...who.snapshot.player,xp,level,flags:{...who.snapshot.player.flags,pvpEquipmentReport:{attack:who===a?25:5,defense:0,level:3}}}
+ }},who.cookie);
+ assert.equal((await save(a,0,220,3,470)).status,200);
+ const original=request(b.id);
+ const duel=await a.attack(original);
+ assert.equal(duel.status,201);
+ assert.equal(duel.body.event.bolts,0);
+ assert.equal(duel.body.event.xp_transferred,12);
+ assert.deepEqual([duel.body.event.winner_level_before,duel.body.event.winner_level_after],[3,4]);
+ assert.deepEqual([duel.body.event.loser_level_before,duel.body.event.loser_level_after],[3,2]);
+ assert.equal((await a.attack(original)).body.replayed,true);
+ assert.equal((await send(a,'bank',null)).body.total_xp,482);
+ const scout=(await send(b,'bank',null)).body;
+ assert.equal(scout.total_xp,238);
+ assert.equal(scout.bank,250);
+ assert.equal((await save(b,0,10,3,260)).status,200);
+ assert.equal((await send(b,'bank',null)).body.total_xp,248);
+ assert.equal((await save(b,0,10,3,260)).status,409);
+ assert.equal(db.sql.prepare('SELECT sum(total_xp) AS total FROM r127_pvp_profiles').get().total,730);
 });

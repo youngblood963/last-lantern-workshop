@@ -182,3 +182,27 @@ flow, a restorable public data backup before any migration, and a proven
 server-side off switch. The isolated off switch disables both endpoints and
 ordinary-save settlement writes. Unrelated unreleased assets, including
 Abandoned Motel, do not belong in the public package.
+
+## Experience settlement
+
+Migration 0010 derives a total XP value from each enrolled character's existing
+level and in-level cloud XP. The Worker uses the same level boundaries, HP
+milestones, and level-50 limit as the game. The two PvP reward percentages
+share one configuration table. An encounter records one XP transfer, debits
+and credits it in the same trigger as Bolts, and records both levels before
+and after the transaction. The ordinary XP change from a revisioned cloud
+save is applied as a bounded delta, so it does not replace settled XP.
+
+Clients project the result into the existing level and XP fields, preserving
+level-up thresholds without replaying ordinary level-up rewards. Equipment
+that fails its authored requirement after a loss returns to the pack or
+existing overflow storage with its item identity and modification state.
+Until the next equipment report, the Worker uses fallback combat stats for
+a profile whose previously reported equipment is above its current level.
+Equipment, ordinary XP earnings and the client's item requirements remain
+within the existing isolated client-trust model. The public bounty board
+omits XP and personal combat history. The character's Options menu opens
+private combat records.
+
+Migration 0010 is for the isolated testing database until public promotion
+and compatibility checks are complete.

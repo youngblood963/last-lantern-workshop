@@ -1,3 +1,4 @@
+import {savedExperience} from './pvp-progression.mjs';
 import {gameplayProfile} from './pvp-baseline.mjs';
 import {communityRoute} from './community.mjs';
 import {solacePresence} from './solace-presence.mjs';
@@ -183,12 +184,16 @@ async function handle(req,env){
    if(!Number.isSafeInteger(s.pvpCarried)||!Number.isSafeInteger(oldCarried))fail(409,'Reload with the DEVTEST settlement adapter');
    const delta=s.pvpCarried-oldCarried;
    if(!Number.isSafeInteger(delta)||Math.abs(delta)>10000)fail(400,'Gameplay Bolt change exceeds the DEVTEST limit');
+   if((s.pvpXp!==undefined||prior.pvpXp!==undefined)&&!Number.isSafeInteger(s.pvpXp))
+    fail(409,'Reload with the DEVTEST experience adapter');
+   const xpDelta=(s.pvpXp??savedExperience(s))-(prior.pvpXp??savedExperience(prior));
+   if(!Number.isSafeInteger(xpDelta)||Math.abs(xpDelta)>100000)fail(400,'Gameplay XP change exceeds the DEVTEST limit');
    const profile=gameplayProfile(s,owned);
    writes.push(env.DB.prepare(`INSERT INTO r127_pvp_gameplay_receipts
-    SELECT ?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM r127_receipts
+    SELECT ?,?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM r127_receipts
     WHERE character_id=? AND request_id=? AND payload_hash=? AND revision=?)
     ON CONFLICT(character_id,revision) DO NOTHING`).bind(ch.id,b.revision+1,delta,
-    profile.level,profile.hp,profile.attack,profile.defense,profile.wanted,ch.id,b.requestId,hash,b.revision+1));
+    profile.level,profile.hp,profile.attack,profile.defense,profile.wanted,xpDelta,profile.equipmentLevel,ch.id,b.requestId,hash,b.revision+1));
    const allowed=/^(?:[A-Za-z][A-Za-z '-]{0,39})$/;
    const history=Array.isArray(s.player.flags.v52Crime?.history)?s.player.flags.v52Crime.history.slice(-20):[];
    const previousDebt=gameplayProfile(prior,owned).wanted;

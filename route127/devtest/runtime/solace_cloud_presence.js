@@ -94,7 +94,12 @@
      const {event}=await encounter('attack',{target:survivor.id,retaliates,requestId});
      clear();
      const won=event.winner===player.characterId;
-     const summary=(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')+'.';
+     const before=won?event.winner_level_before:event.loser_level_before;
+     const after=won?event.winner_level_after:event.loser_level_after;
+     const summary=(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')+
+      (event.xp_transferred?' · '+event.xp_transferred+' XP '+(won?'gained':'lost'):'')+
+      (before!==after?' · Level '+before+' → '+after:'')+
+      (event.assault&&event.attacker===player.characterId?' · '+event.offense+' bounty: '+event.assault+' Bolts':'')+'.';
      message.textContent=summary;
      add(summary,'system');
      void globalThis.Route127PvpSettlement?.refresh();

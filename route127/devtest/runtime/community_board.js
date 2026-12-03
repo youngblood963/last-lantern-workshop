@@ -110,7 +110,7 @@
  const pvpDate=value=>new Date(value).toLocaleString();
  async function pvpBoard(path='history'){
   view=null;
-  const {panel,version}=page('Survivor Combat',home),line=status();
+  const {panel,version}=page('Private Combat Records',town),line=status();
   line.textContent='Reading combat records…';
   panel.append(line);
   try{
@@ -124,6 +124,10 @@
     const row=make('section');
     row.append(make('h3',(ownAttack?'You challenged ':'You were challenged by ')+opponent),
      make('p',pvpDate(event.created_at)+' · '+(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')));
+    if(event.xp_transferred)row.append(make('p',event.xp_transferred+' XP '+(won?'gained':'lost')));
+    const before=won?event.winner_level_before:event.loser_level_before;
+    const after=won?event.winner_level_after:event.loser_level_after;
+    if(before!=null&&before!==after)row.append(make('p','Level '+before+' → '+after));
     if(event.assault)row.append(make('p',event.offense+' assessment for '+event.attacker_name+' · '+event.assault+' Bolts'));
     if(event.retaliation_pending){
      row.append(make('p','Retaliation window ends '+pvpDate(event.retaliation_expires_at)));
@@ -192,11 +196,6 @@
    }).catch(()=>{});
   }
   notice('feedback','Workshop Feedback',feedback);
-  if(isolatedPvp)void pvpRequest('history').then(data=>{
-   if(version!==renderVersion)return;
-   const button=notice('combat','Survivor Combat',()=>pvpBoard());
-   if(data.events.some(event=>event.can_retaliate))button.setAttribute('aria-label','Survivor Combat · Retaliation available');
-  }).catch(()=>{});
   if(isolatedPvp)void pvpRequest('bounty-feed').then(()=>{
    if(version===renderVersion)notice('combat','Public Bounty Feed',bountyFeed);
   }).catch(()=>{});
@@ -353,6 +352,8 @@
   for(const [label,draw] of [['Wasteland News',()=>listing('announcement')],['Workshop Feedback',feedback]]){
    panel.insertBefore(this.button(label,()=>{this.close();openBoard('news',draw);}),close||null);
   }
+  if(globalThis.Route127PvpSettlement?.active())
+   panel.insertBefore(this.button('Private Combat Records',()=>{this.close();openBoard('private',()=>pvpBoard());}),close||null);
   return result;
  };
 })();

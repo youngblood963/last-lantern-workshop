@@ -1,9 +1,10 @@
+import {progression,savedExperience} from './pvp-progression.mjs';
+
 // Supported authored equipment for reviewed DEVTEST snapshots. Unknown items
 // fail closed until their shared catalog and modifiers are available server-side.
 const WEAPONS=new Map([['Rusted Pipe',[5,10]],['Claw Hammer',[7,13]],['Reinforced Pipe',[7,12]],['Tire Iron',[13,20]]]);
 const ARMOR=new Map([['Worn Jacket',2],['Reinforced Jacket',4],['Padded Jacket',4],['Reinforced Work Vest',5]]);
 const ACCESSORIES=new Map([[null,[0,0]],['Worn Leather Wristband',[0,1]],['Lucky Bottle Cap',[1,0]],['Scavenger\'s Charm',[1,1]]]);
-const HP=[[1,100],[5,180],[10,350],[20,900],[30,1700],[40,2750],[50,4000]];
 const REQUEST_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const BASELINE_BOLT_CAP=10000;
 const LODGING_LOCK_MS=72*60*60*1000;
@@ -18,9 +19,7 @@ export function baselineProfile(snapshot){
  const equipped=[p.weapon,p.armor,p.accessory].filter(Boolean);
  if(equipped.some(name=>p.flags.equipmentMods?.[name]||p.flags.r127EquipmentUpgrades?.[name]))return null;
  if(![p.bolts,p.bankBolts].every(value=>Number.isSafeInteger(value)&&value>=0&&value<=BASELINE_BOLT_CAP))return null;
- const i=HP.findIndex(([high],index)=>index>0&&level<=high);
- const [high,hpHigh]=HP[i], [low,hpLow]=HP[i-1];
- const hp=Math.round(hpLow+(hpHigh-hpLow)*(level-low)/(high-low));
+ const hp=progression[level-1].hp;
  return {level,hp,attack:Math.floor((weapon[0]+weapon[1])/2)+accessory[0],defense:armor+accessory[1],wallet:p.bolts,bank:p.bankBolts};
 }
 
@@ -35,16 +34,16 @@ export function gameplayProfile(snapshot,previous){
  const hp=number(p.maxHp,supported?.hp||previous.hp,1,4000);
  const attack=number(stats?.attack,supported?.attack||previous.attack,1,250);
  const defense=number(stats?.defense,supported?.defense??previous.defense,0,150);
- return {level,hp,attack,defense,wanted:number(p.flags.v52Crime?.bounty,0,0,100000)};
+ return {level,hp,attack,defense,equipmentLevel:number(stats?.level,1,1,50),wanted:number(p.flags.v52Crime?.bounty,0,0,100000)};
 }
 export async function baselineRoute({req,env,ch,path,body,response,fail}){
  const sql=(query,...values)=>env.DB.prepare(query).bind(...values);
- const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,
+ const state=()=>sql(`SELECT a.wallet,a.bank,b.snapshot_revision,b.character_id,p.total_xp,
   COALESCE((SELECT SUM(e.assault) FROM r127_pvp_events e WHERE e.attacker=b.character_id
    AND e.event_id>COALESCE((SELECT MAX(f.through_event) FROM r127_pvp_fine_receipts f
    WHERE f.character_id=b.character_id),0)),0) AS outstanding,
   (SELECT protected_until FROM r127_pvp_lodging WHERE character_id=b.character_id) AS protected_until
-  FROM r127_pvp_baselines b JOIN r127_authority a USING(character_id)
+  FROM r127_pvp_baselines b JOIN r127_authority a USING(character_id) JOIN r127_pvp_profiles p USING(character_id)
   WHERE b.character_id=? AND a.authority_ready=1`,ch.id).first();
  if(path==='/api/pvp/enroll'&&req.method==='POST'){
   if(Object.keys(await body(req)).length)fail(400,'No enrollment fields accepted');
@@ -123,13 +122,13 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
   if(!bridge)return response({...current,gameplayBridge:false});
   const marker=Number(new URL(req.url).searchParams.get('rescue')||0);
   if(!Number.isSafeInteger(marker)||marker<0)fail(400,'Invalid rescue marker');
-  const sync=await sql(`SELECT COALESCE(json_extract(payload,'$.pvpCarried'),json_extract(payload,'$.player.bolts')) AS carried
+  const sync=await sql(`SELECT payload,COALESCE(json_extract(payload,'$.pvpCarried'),json_extract(payload,'$.player.bolts')) AS carried
     FROM r127_snapshots WHERE character_id=?`,ch.id).first();
   const rescue=await sql(`SELECT r.event_id,r.restored_hp,
    (SELECT SUM(p.turns_lost) FROM r127_pvp_rescues p WHERE p.character_id=? AND p.event_id>?) AS turns_lost
    FROM r127_pvp_rescues r WHERE r.character_id=? AND r.event_id>? ORDER BY r.event_id DESC LIMIT 1`,
    ch.id,marker,ch.id,marker).first();
-  return response({...current,gameplayBridge:true,carried:sync?.carried,rescue});
+  return response({...current,gameplayBridge:true,carried:sync?.carried,committed_xp:sync?(JSON.parse(sync.payload).pvpXp??savedExperience(JSON.parse(sync.payload))):current.total_xp,rescue});
  }
  if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req),{requestId,action,amount}=data;

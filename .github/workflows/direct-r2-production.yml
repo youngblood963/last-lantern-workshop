@@ -69,6 +69,111 @@ jobs:
           064dd6af49c4f0a20a9f202f49c9a72584dd949a8284305962b5c666005dac30  site/route127/playtest/traveler_panels.css
           6d2736585acedbc2c702467b7126c8a720563887805fd3d4e0d48c280c10e9ce  site/route127/playtest/assets/ui/stencil-wear.svg
           HOTFIX
+      - name: Apply verified PLAYTEST survivor interaction repair
+        shell: bash
+        run: |
+          git apply --directory=site - <<'PVP'
+          --- a/route127/playtest/index.html
+          +++ b/route127/playtest/index.html
+          @@ -638,3 +638,3 @@
+           <script src="runtime/solace_survivors.js?v=playtest-9c8be9d&llw_art=4f508ab38808ad74"></script>
+          -<script src="runtime/solace_cloud_presence.js?v=pvp-playtest-1&llw_art=4f508ab38808ad74"></script>
+          +<script src="runtime/solace_cloud_presence.js?v=pvp-interaction-audit-1&llw_art=4f508ab38808ad74"></script>
+           <script src="runtime/old_man_finn_causeway.js?v=scene-request-priority&llw_art=4f508ab38808ad74"></script>
+          @@ -676,3 +676,3 @@
+           <script src="runtime/backpack_item_art.js?v=public-item-art-20261202&llw_art=4f508ab38808ad74"></script>
+          -<script src="../devtest/runtime/pvp_settlement.js?v=staffing-audit-1&llw_art=4f508ab38808ad74"></script>
+          +<script src="../devtest/runtime/pvp_settlement.js?v=pvp-interaction-audit-1&llw_art=4f508ab38808ad74"></script>
+           </body>
+          --- a/route127/playtest/runtime/solace_cloud_presence.js
+          +++ b/route127/playtest/runtime/solace_cloud_presence.js
+          @@ -72,13 +72,33 @@
+            async function offerEncounter(survivor,panel,attempt,area){
+          -  if(!globalThis.Route127PvpSettlement?.encountersEnabled())return;
+          +  if(!panel?.open)return;
+          +  const controls=document.createElement('section');
+          +  const message=document.createElement('p');
+          +  message.setAttribute('role','status');
+          +  message.textContent='Checking survivor combat availability…';
+          +  controls.append(message);
+          +  panel.append(controls);
+          +  const current=()=>attempt===inspection&&area===presenceArea()&&inRosterArea()&&panel.open;
+          +  const unavailable=error=>{
+          +   if(error.status===401)return 'Sign in to PLAYTEST to use survivor combat.';
+          +   if(error.status===403)return 'Your cloud character is not ready for survivor combat.';
+          +   if(error.status===404)return 'This survivor has no available PvP profile. Offline status alone does not prevent combat.';
+          +   if(error.status===503)return 'Survivor combat is currently unavailable.';
+          +   return error.status===409?error.message:'Could not verify survivor combat. Close and reopen the profile to retry.';
+          +  };
+             try{
+          +   const settlement=globalThis.Route127PvpSettlement;
+          +   const blocked=settlement?await settlement.encounterStatus():'Survivor combat is currently unavailable.';
+          +   if(!current())return;
+          +   if(blocked){message.textContent=blocked;return;}
+              const {retaliates}=await encounter('encounter?target='+encodeURIComponent(survivor.id));
+          -   if(attempt!==inspection||area!==presenceArea()||!panel?.open)return;
+          -   const action=document.createElement('button'),message=document.createElement('p');
+          +   if(!current())return;
+          +   const action=document.createElement('button');
+              action.type='button';
+          +   action.className='traveler-button';
+              action.textContent=retaliates?'Retaliate':'Attack';
+          -   message.setAttribute('role','status');
+          +   message.textContent='Settlement presence, lodging, and cooldown rules apply.';
+          +   controls.prepend(action);
+              const key='route127.pvp.encounter.'+player.characterId+'.'+survivor.id+'.'+(retaliates||'attack');
+              action.addEventListener('click',async()=>{
+          -    if(!panel.open||!inRosterArea()||!confirm(action.textContent+' '+survivor.name+'? Combat may transfer Bolts and require rescue.'))return;
+          +    if(!current()||!confirm(action.textContent+' '+survivor.name+'? Combat may transfer carried Bolts and XP and require rescue.'))return;
+               action.disabled=true;
+          @@ -92,2 +112,3 @@
+                await globalThis.Route127FlushCloud?.();
+          +     if(!current()){action.disabled=false;return;}
+                const {event}=await encounter('attack',{target:survivor.id,retaliates,requestId});
+          @@ -106,3 +127,3 @@
+                if([400,403,404,409].includes(error.status))clear();
+          -     message.textContent=error.message;
+          +     message.textContent=unavailable(error);
+                action.disabled=false;
+          @@ -110,6 +131,3 @@
+              });
+          -   const controls=document.createElement('section');
+          -   controls.append(action,message);
+          -   panel.append(controls);
+          -  }catch{/* A survivor without an eligible PvP profile stays inspectable. */}
+          +  }catch(error){if(current())message.textContent=unavailable(error);}
+            }
+          @@ -153,2 +171,11 @@
+            });
+          + // A published cloud row already carries the exact character command.
+          + // Avoid resolving its display number against a rebuilt settlement menu.
+          + const dispatch=GraphicalUI.dispatch;
+          + GraphicalUI.dispatch=async function(choice){
+          +  if(!choice?.command?.startsWith('inspect survivor '))return dispatch.apply(this,arguments);
+          +  if(busy||commandProcessing||!this.choices().some(row=>row.key===choice.key&&row.command===choice.command))return false;
+          +  await inspect(choice.command.slice(17));
+          +  return true;
+          + };
+            const previousCommand=handleCommand;
+          --- a/route127/devtest/runtime/pvp_settlement.js
+          +++ b/route127/devtest/runtime/pvp_settlement.js
+          @@ -226,2 +226,10 @@
+             encountersEnabled:()=>combatEnabled&&enrolled(),
+          +  async encounterStatus(){
+          +   await config;
+          +   if(!combatEnabled)return 'Survivor combat is currently unavailable.';
+          +   await refresh();
+          +   if(!enrolled())return 'Your cloud character is not ready for survivor combat. Reopen the profile after your cloud save finishes syncing.';
+          +   if(state.protected_until>Date.now())return 'Your lodging protects you until '+new Date(state.protected_until).toLocaleString()+'.';
+          +   return null;
+          +  },
+             canEquip:name=>!enrolled()||gearLevel(name)<=player.level,
+          PVP
+          sha256sum --check <<'PVP_SHA'
+          2ea29c85507f5482b257505b76649c174c1f0f68b061f9175cd7af3f90403fd4  site/route127/playtest/index.html
+          b5bbe8e3daf31b031c4984818ee66f880b69d5c4f630417e72f53a375ba3c7b3  site/route127/playtest/runtime/solace_cloud_presence.js
+          a3aeaa1b4c460642c8ffde27a365aaf727d3fd77a0f94e786fff4765e15b1439  site/route127/devtest/runtime/pvp_settlement.js
+          PVP_SHA
       - name: Upload the verified Pages content
         uses: actions/upload-pages-artifact@v4
         with:

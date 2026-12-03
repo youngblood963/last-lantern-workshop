@@ -39,7 +39,7 @@ catalog('Electrical Supplies','110',[
  ['generator','Portable Generator',350,'A portable source of temporary power.']
 ]);
 catalog('Furnishings','department',[['blanket','Blanket',8,'A warm blanket.']]);
-catalog('Shelter Supplies','department',[
+catalog('Bedding Supplies','department',[
  ['sleeping-bag','Basic Sleeping Bag',15,'A basic roll-up sleeping bag.',{capacity:1}],
  ['insulated-bag','Insulated Sleeping Bag',25,'A thicker sleeping bag.',{capacity:1}],
  ['double-bag','Double Sleeping Bag',35,'An extra-wide sleeping bag.',{capacity:2}],

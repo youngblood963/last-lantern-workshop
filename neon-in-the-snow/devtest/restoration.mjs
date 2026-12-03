@@ -1,4 +1,4 @@
-import {items} from './data/items.mjs?v=3';
+import {items} from './data/items.mjs?v=4';
 const rows=[
  ['food-debris','food','Clear Food Court Debris','Clear a path through the broken furniture.',20,{},[],0,'debris-cleared'],
  ['food-tables','food','Clean Food Court Tables','Wash the grime from the tables.',15,{cleaning:1},[],0,'tables-clean'],

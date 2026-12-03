@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {fresh,load,key} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=2';
-import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete} from '../work.mjs?v=2';
+import {rules,phase,assessment,arrivals,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=3';
+import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=3';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
 const reload=s=>load({getItem:name=>name===key?JSON.stringify(s):null});
@@ -134,7 +134,8 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}
  assert.equal(phase(s).results.log.produced.food,4);
  assert.equal(phase(s).results.log.produced.water,4);
- assert.equal(quantity(s,'wristwatch'),1);
+ assert.equal(quantity(s,'wristwatch'),0);
+ assert.equal(phase(s).dockStorage.wristwatch,1);
  assert.equal(resolveDay(s),false);
  s.day=3;nextDay(s);
  startWork(s,'101','harvest',{name:'Nora'});advanceClock(s,30);
@@ -173,7 +174,7 @@ test('a Phase 5 save preserves workers, materials and capacity while retiring il
  assert.equal(phase(saved).offers[0].expires,3);
 });
 test('placement and cross-room furnishing reuse cannot duplicate items or RP',async()=>{
- const {placements,placePosition}=await import('../placement.mjs?v=1');
+ const {placements,placePosition}=await import('../placement.mjs?v=2');
  const s=ready('109');
  completeCleaning(s);
  stock(s,{'sleeping-bag':1});
@@ -211,4 +212,101 @@ test('all thirty days persist once, and daily production agrees with the dashboa
  assert.equal(quantity(s,'food'),0);
  assert.equal(phase(s).history.length,30);
  assert.equal(phase(s).results.final,true);
+});
+
+test('fresh campsite keeps its existing allowances and accepts furnishings before cleaning',()=>{
+ const s=ready('food');
+ s.inside=false;
+ const initial=assessment(s);
+ assert.equal(initial.needed,1);
+ assert.equal(phase(s).playerRoom,'food');
+ assert.deepEqual(initial.provided,{food:0,water:0,shelter:1,warmth:1,security:0,happiness:0});
+ assert.deepEqual(s.inventory,[]);
+ assert.equal(s.cash,0);
+ assert.equal(s.points,0);
+ assert.equal(cleaned(s,'food'),false);
+ stock(s,{heater:2,'double-bag':1});
+ startWork(s,'food','install:heater');
+ startWork(s,'food','install:heater');
+ startWork(s,'food','install:double-bag');
+ assert.equal(capacity(s,'food').warmth,3);
+ assert.equal(capacity(s,'food').shelter,3);
+});
+
+test('partial lighting persists and only completed projects contribute global security',()=>{
+ let s=ready('109');
+ completeCleaning(s);
+ stock(s,{bulb:4});
+ assert.match(startWork(s,'109','plumbing'),/no plumbing/);
+ assert.ok(repairComplete(s,'109')===false);
+ const start=phase(s).minute;
+ assert.match(startWork(s,'109','bulb'),/1\/4 bulbs/);
+ assert.equal(phase(s).minute,start+5);
+ assert.equal(assessment(s).stock.security,0);
+ s=reload(s);
+ assert.equal(phase(s).rooms['109'].bulbsInstalled,1);
+ assert.match(startWork(s,'109','bulb',{count:3}),/complete/);
+ assert.equal(phase(s).minute,start+20);
+ assert.equal(assessment(s).stock.security,1);
+ assert.equal(assessment(s).provided.security,1);
+ assert.equal(assessment(s).people[0].reasons.security,undefined);
+ assert.equal(forecast(s).available.security,1);
+ startWork(s,'109','lock',{devtest:true});
+ advanceClock(s,840);
+ assert.equal(phase(s).results.stock.security,2);
+ assert.equal(phase(s).results.provided.security,1);
+});
+
+test('four-person room limit, family occupancy and warmth recalculate on relocation',()=>{
+ const s=ready('101');
+ const p=phase(s);
+ completeCleaning(s,'101');
+ completeCleaning(s,'102');
+ stock(s,{'family-tent':1,'double-bag':1,heater:2});
+ startWork(s,'101','install:family-tent');
+ startWork(s,'101','install:heater');
+ startWork(s,'101','install:heater');
+ s.location='102';
+ startWork(s,'102','install:double-bag');
+ p.workers.Frank={name:'Frank',room:null,shortages:{}};
+ p.workers.Margaret={name:'Margaret',child:'Lucy',room:null,shortages:{}};
+ p.workers.Steve={name:'Steve',room:null,shortages:{}};
+ assert.equal(house(s,'Player','101'),true);
+ assert.equal(house(s,'Margaret','101'),true);
+ assert.equal(house(s,'Frank','101'),true);
+ assert.equal(house(s,'Steve','101'),false);
+ assert.equal(assessment(s).provided.warmth,2);
+ assert.equal(house(s,'Frank','102'),true);
+ assert.ok(assessment(s).people.find(person=>person.name==='Frank').reasons.warmth);
+ assert.equal(house(s,'Player','food'),true);
+ assert.equal(assessment(s).provided.warmth,3);
+ assert.equal(house(s,'Steve','101'),true);
+});
+
+test('survivors return in 210 minutes in 1986 and pending dock loot survives reload',()=>{
+ let s=ready('food');
+ phase(s).workers.Frank={name:'Frank',profession:'Electrician',room:null,shortages:{}};
+ assert.match(startWork(s,'food','scout',{name:'Frank'}),/assigned/);
+ assert.equal(phase(s).workers.Frank.job.left,210);
+ s.era='past';s.location='107';
+ advanceClock(s,209);
+ assert.equal(phase(s).dockStorage,undefined);
+ const random=Math.random;
+ try{Math.random=()=>0;advanceClock(s,6);}finally{Math.random=random;}
+ assert.deepEqual(phase(s).dockStorage,{wristwatch:1});
+ assert.match(phase(s).notices[0].message,/Loading Dock.*11:30 AM/);
+ assert.equal(quantity(s,'wristwatch'),0);
+ s=reload(s);
+ advanceClock(s,10);
+ assert.equal(phase(s).dockStorage.wristwatch,1);
+ assert.equal(collectDockStorage(s),false);
+ s.era='future';s.location='docks';s.inside=false;
+ assert.equal(collectDockStorage(s),false);
+ startWork(s,'docks','debris');
+ const minute=phase(s).minute;
+ assert.ok(collectDockStorage(s));
+ assert.equal(quantity(s,'wristwatch'),1);
+ assert.deepEqual(phase(s).dockStorage,{});
+ assert.equal(phase(s).minute,minute);
+ assert.equal(quantity(reload(s),'wristwatch'),1);
 });

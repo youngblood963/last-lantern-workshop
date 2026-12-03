@@ -405,7 +405,23 @@ mall['109'].eras.future.art.restoration.workshop={interior:new URL('../assets/ma
 mall['110'].eras.future.art.restoration={};
 mall['110'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/electrical-supply/110_cleaned.webp',import.meta.url).href};
 mall['110'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/electrical-supply/110_repaired.webp',import.meta.url).href};
-mall.restrooms1.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms1_future.webp',import.meta.url).href;
-mall.restrooms1.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms1_past.webp',import.meta.url).href;
-mall.restrooms2.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms2_future.webp',import.meta.url).href;
-mall.restrooms2.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms2_past.webp',import.meta.url).href;
+mall.restrooms1.eras.future.art.interior=new URL('../assets/mall/restrooms/restrooms1_future.webp',import.meta.url).href;
+mall.restrooms1.eras.past.art.interior=new URL('../assets/mall/restrooms/restrooms1_past.webp',import.meta.url).href;
+mall.restrooms2.eras.future.art.exterior=mall.restrooms1.eras.future.art.exterior;
+mall.restrooms2.eras.past.art.exterior=mall.restrooms1.eras.past.art.exterior;
+mall.restrooms2.eras.future.art.interior=new URL('../assets/mall/restrooms/restrooms2_future.webp',import.meta.url).href;
+mall.restrooms2.eras.past.art.interior=new URL('../assets/mall/restrooms/restrooms2_past.webp',import.meta.url).href;
+
+for(const id of ['restrooms1','restrooms2'])for(const era of ['future','past'])mall[id].eras[era].interior=mall[id].eras[era].description;
+
+for(const [id,folder,view] of [
+ ['food','food-court','exterior'],['docks','loading-docks','exterior'],
+ ['restrooms1','restrooms','interior'],['burger','burger-junction','interior'],
+ ['citrus','citrus-sunshine','interior'],['pizza','pizza-palace','interior'],
+ ['taco','taco-counter','interior'],['kitchen','golden-lantern-kitchen','interior'],
+ ['sandwich','sandwich-counter','interior']
+]){
+ const art=mall[id].eras.future.art;
+ art.restoration??={};
+ art.restoration.cleaned={[view]:new URL('../assets/mall/'+folder+'/'+id+'_cleaned.webp',import.meta.url).href};
+}

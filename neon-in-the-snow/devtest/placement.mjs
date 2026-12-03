@@ -1,4 +1,4 @@
-import {phase,roomState} from './campaign.mjs?v=2';
+import {phase,roomState} from './campaign.mjs?v=3';
 
 export const spriteCells={
  'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],'small-tent':[0,0],'family-tent':[0,0],
@@ -6,6 +6,7 @@ export const spriteCells={
  planter:[0,100],crop:[50,100],entertainment:[100,100]
 };
 const bounds={
+ food:[.26,.61,.78,.96],
  '101':[.33,.68,.76,.97],'102':[.34,.66,.73,.97],'103':[.36,.67,.76,.97],
  '104':[.30,.66,.78,.97],'105':[.35,.69,.76,.97],'106':[.35,.65,.76,.97],
  '107':[.35,.67,.76,.97],'108':[.31,.69,.77,.97],'109':[.48,.63,.73,.97],
@@ -31,7 +32,7 @@ export function placements(state,id){
 }
 export const positionOccupied=(list,pos,skip=-1)=>list.some((entry,index)=>index!==skip&&Math.hypot(entry.x-pos.x,(entry.y-pos.y)*.6)<.031);
 export function placePosition(state,id,index,pos){
- if(phase(state).results||state.location!==id||state.era!=='future'||!state.inside)return false;
+ if(phase(state).results||state.location!==id||state.era!=='future'||(!state.inside&&id!=='food'))return false;
  const list=placements(state,id);
  if(!list[index]||!validPosition(id,pos)||positionOccupied(list,pos,index)||Object.values(phase(state).workers).some(w=>w.job?.room===id&&w.job.spec.position&&positionOccupied([w.job.spec.position],pos)))return false;
  Object.assign(list[index],pos);

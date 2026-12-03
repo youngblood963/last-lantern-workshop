@@ -1,16 +1,16 @@
 import {directory,inventoryCategory} from './directory-ui.mjs?v=1';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=1';
-import {restrooms} from './infrastructure.mjs?v=1';
-import {repairComplete} from './work.mjs?v=2';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=2';
+import {restrooms} from './infrastructure.mjs?v=2';
+import {repairComplete} from './work.mjs?v=3';
 import {projects,projectList} from './restoration.mjs?v=3';
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=3';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=4';
 import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=3';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=2';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=2';
-import {panels} from './community-ui.mjs?v=2';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=3';
+import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=3';
+import {panels} from './community-ui.mjs?v=3';
 import {prepare,useArtwork} from './art.js';
-import {mall,opening} from './data/mall.mjs?v=10';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=11';
+import {mall,opening} from './data/mall.mjs?v=11';
+import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=12';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -34,6 +34,7 @@ const community=panels({
   }
  }
 });
+panel.addEventListener('close',()=>{if(!panel.open)document.body.append(el('survivor-notice'));});
 function openPanel(title){
  el('close').hidden=Boolean(phase(state).results);
  el('panel-title').textContent=title;
@@ -109,10 +110,10 @@ function visualState(s,id){
 function placeSprite(layer,item,x,y,preview=false,action){
  const sprite=document.createElement(action?'button':'span');
  if(action){sprite.type='button';sprite.setAttribute('aria-label',action.label);sprite.title=action.label;sprite.addEventListener('click',action.open);}
- sprite.className='room-prop'+(item==='resident'?' resident':'')+(preview?' preview':'');
+ sprite.className='room-prop'+(['resident','campfire','storage-box'].includes(item)?' '+item:'')+(preview?' preview':'');
  sprite.style.setProperty('--left',(x*100)+'%');
  sprite.style.setProperty('--bottom',((1-y)*100)+'%');
- sprite.style.setProperty('--width',((item==='resident'?18:22)*(.65+.35*y))+'%');
+ sprite.style.setProperty('--width',((({resident:18,campfire:9,'storage-box':18})[item]||22)*(.65+.35*y))+'%');
  sprite.style.zIndex=String(Math.round(y*100)+(preview?100:0));
  if(spriteCells[item]){
   sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
@@ -123,7 +124,10 @@ function placeSprite(layer,item,x,y,preview=false,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
- if(!enabled||!room)return;
+ if(!enabled)return;
+ if(id==='food')placeSprite(layer,'campfire',.697,.874);
+ if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,false,{label:'Community Storage',open:community.dockStorage});
+ if(!room)return;
  const list=placements(state,id);
  list.forEach(({item,x,y},index)=>{
   if(placement?.index===index)return;
@@ -140,7 +144,7 @@ function showRoomProps(id,enabled){
  if(placement?.position)placeSprite(layer,placement.item,placement.position.x,placement.position.y,true);
 }
 function beginPlacement(id,item,index,worker){
- if(state.era!=='future'||!state.inside||state.location!==id){
+ if(state.era!=='future'||(!state.inside&&id!=='food')||state.location!==id){
   notify('Enter the room in the future before placing furnishings.','failure');return;
  }
  panel.close();
@@ -181,7 +185,10 @@ function notify(message,kind='info',queue=false){
  const toast=el('survivor-notice');
  toast.textContent=message;toast.dataset.kind=kind;
  toast.classList.remove('visible');
- requestAnimationFrame(()=>toast.classList.add('visible'));
+ requestAnimationFrame(()=>{
+  (panel.open?panel:document.body).append(toast);
+  toast.classList.add('visible');
+ });
  clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>{
   noticeTimer=null;
@@ -190,30 +197,35 @@ function notify(message,kind='info',queue=false){
  },4000);
 }
 function showNotices(){
- for(const notice of phase(state).notices){
+ const current=phase(state);
+ const count=current.notices.length;
+ for(const notice of current.notices){
   const id=state.day+':'+notice.id;
   if(shownNotices.has(id))continue;
   shownNotices.add(id);
-  notify(notice.message,/needs/.test(notice.message)?'warning':'info',true);
+  notify(notice.message,/needs|Clean the Loading Dock/.test(notice.message)?'warning':'info',true);
  }
+ current.notices=current.notices.filter(notice=>!notice.id.startsWith('job-'));
+ if(current.notices.length!==count)save();
 }
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?opening[state.intro]:null;
+ const futureInterior=state.era==='future'&&(state.inside||['food','docks'].includes(room.id));
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);
  document.body.dataset.era=state.era;
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
- el('art-viewport').classList.toggle('overhead-working',!atOpening&&state.era==='future'&&(state.inside||restrooms(room.id))&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ el('art-viewport').classList.toggle('overhead-working',!atOpening&&futureInterior&&Boolean(phase(state).rooms[room.id]?.done.bulb));
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=atOpening?'DEVTEST':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  el('message').hidden=true;
- showArt(scene?.art||artwork(room,state.era,state.inside,(state.era==='future'&&(state.inside||restrooms(room.id))&&phase(state).rooms[room.id]?.done?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
- showRoomProps(room.id,!atOpening&&state.era==='future'&&state.inside);
+ showArt(scene?.art||artwork(room,state.era,state.inside,(futureInterior?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
+ showRoomProps(room.id,!atOpening&&futureInterior);
  el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');
  if(!atOpening){
@@ -225,9 +237,9 @@ function render(){
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>add(label+' · '+rules.duration[key]+'m',()=>perform(rules.duration[key],action));
+ if(!atOpening)showNotices();
  if(!atOpening&&phase(state).results){community.results();return;}
  if(placement){renderPlacement(actions);return;}
- if(!atOpening)showNotices();
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
   if(state.intro===11){
@@ -241,7 +253,19 @@ function render(){
   else add(scene.action,()=>advance(state));
   return;
  }
- if(state.era==='future'&&((usableStore(room.id)&&(state.inside||restrooms(room.id)))||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
+ if(restrooms(room.id)){
+  if(!state.inside){
+   spend('Enter Bathroom','entry',()=>{state.inside=true;});
+   spend('Back','travel',()=>back(state));
+  }else{
+   if(state.era==='future')button('Restore Bathroom',()=>community.room(room.id),actions);
+   add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
+   spend('Exit Bathroom','entry',()=>{state.inside=false;});
+  }
+  return;
+ }
+ if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
+ if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
@@ -258,15 +282,16 @@ function render(){
  }
  for(const id of room.links){
   if((id==='storage'&&!state.portal)||mall[id].eras[state.era].restricted)continue;
-  const target=mall[id],label=target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
+  const target=mall[id],label=restrooms(id)?'Approach Bathroom':target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
   spend(label,'travel',()=>move(state,id));
  }
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
  if(actions.children.length>9){
-  const choices=[...actions.children];
+  const choices=[...actions.children],pageSize=7;
   const show=page=>{
-   actions.replaceChildren(...choices.slice(page*8,(page+1)*8));
-   button(page?'Previous choices':'More choices',()=>show(page?0:1),actions);
+   actions.replaceChildren(...choices.slice(page*pageSize,(page+1)*pageSize));
+   if(page>0)button('Previous choices',()=>show(page-1),actions);
+   if((page+1)*pageSize<choices.length)button('More choices',()=>show(page+1),actions);
   };
   show(0);
  }

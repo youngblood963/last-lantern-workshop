@@ -302,3 +302,13 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
 .mall-plan .map-marker.selected{outline:2px solid #ffcc7d}
 .room-prop:is(button):is(:hover,:focus-visible){background-image:url('./assets/furnishings/props.webp');background-color:transparent}
 .room-prop.resident:is(button):is(:hover,:focus-visible){background-image:url('./assets/furnishings/survivor.webp')}
+.room-prop.campfire{
+ background:center bottom / contain no-repeat url('./assets/furnishings/campfire.webp');
+ aspect-ratio: .58;
+}
+.room-prop.storage-box,
+.room-prop.storage-box:is(button):is(:hover,:focus-visible){
+ background:center bottom / contain no-repeat url('./assets/furnishings/community-storage.webp');
+ aspect-ratio:1.4;
+}
+#art-viewport.overhead-working>img{filter:brightness(1.22)}

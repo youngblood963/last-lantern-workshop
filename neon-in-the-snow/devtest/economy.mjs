@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=3';
+import {items,salvage,buyers,retailers} from './data/items.mjs?v=4';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});

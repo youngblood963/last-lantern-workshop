@@ -82,7 +82,7 @@ test('first-floor artwork maps to distinct, intact image files',()=>{
  const firstFloor=Object.values(mall).filter(room=>room.floor===1);
  for(const room of firstFloor){
   for(const era of ['past','future']){
-   for(const inside of room.store?[false,true]:[false]){
+   for(const inside of room.store||room.id==='restrooms1'?[false,true]:[false]){
     const label=room.name+' · '+era+' · '+(inside?'interior':'approach');
     const source=artwork(room,era,inside);
     assert.ok(source,label);

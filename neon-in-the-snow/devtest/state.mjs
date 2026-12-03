@@ -1,6 +1,6 @@
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=2";
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=3";
 import {fieldState,withEconomy} from './economy.mjs?v=3';
-import { mall, opening } from './data/mall.mjs?v=10';
+import { mall, opening } from './data/mall.mjs?v=11';
 export const key='llw.neon-in-the-snow.devtest.v1';
 export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],phase:campaign(),settings:{},...fieldState()});
 export function load(storage){

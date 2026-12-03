@@ -59,13 +59,20 @@ test('DEVTEST community shares notices and enforces author and moderator permiss
  assert.equal((await admin.call('board',{id:official.id,action:'remove'})).status,200);
 });
 
-test('PLAYTEST community entry is restricted to configured studio administrators',async()=>{
+test('PLAYTEST players may use community feedback while official publishing remains restricted',async()=>{
  const {env,player}=setup();
  const owner=await player('Studio',2),other=await player('Survivor',3);
  env.COMMUNITY_ADMIN_ACCOUNTS=owner.id;
  const playtest=origin+'/route127/playtest/',direct=origin+'/route127/devtest/api/';
  assert.equal((await owner.call('board',undefined,direct,playtest)).status,200);
- assert.equal((await other.call('board',undefined,direct,playtest)).status,403);
+ const view=await other.call('board',undefined,direct,playtest);
+ assert.equal(view.status,200);
+ assert.equal(view.data.admin,false);
+ assert.equal((await other.call('board',post({identity:'Luna'}),direct,playtest)).status,403);
+ env.WORKSHOP_EMAIL_TO='verified-inbox@example.test';
+ env.WORKSHOP_EMAIL={send:async()=>({messageId:'fixture'})};
+ const report={id:crypto.randomUUID(),category:'General Feedback',subject:'QA',message:'Test report'};
+ assert.equal((await other.call('feedback',report,direct,playtest)).status,200);
  assert.equal((await owner.call('board',post({identity:'Luna'}),direct,playtest)).status,201);
  assert.equal((await other.call('board',post(),direct,entry)).status,201);
 });

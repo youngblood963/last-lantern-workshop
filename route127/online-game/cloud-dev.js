@@ -235,7 +235,8 @@
   if(!s.player.handle||['title','wake','handle','confirmHandle'].includes(s.stage))throw Error('Finish the existing character creation first.');
   s.player.characterId=character.id;
   // Preserve the complete local bank period record for faithful DEV backup recovery.
-  return journals(s,character.id);
+  const captured=journals(s,character.id);
+  return globalThis.Route127PvpSettlement?.decorate(captured)||captured;
  }
  function restore(b,{device=false,baseline}={}){
   ready=false;character=b.character;revision=b.revision;
@@ -259,6 +260,10 @@
   const priorReader=getSaveData;
   getSaveData=function(slot){return slot==='auto'?{...s,manualSlot:0}:priorReader(slot);};
   try{localLoad('auto');}finally{getSaveData=priorReader;}
+  if(globalThis.Route127PvpSettlement){
+   document.body.classList.add('r127-cloud-game');
+   globalThis.Route127PvpSettlement.restore(s,b.revision);
+  }
   activeSaveSlot=0;last=normalize(device?baseline:capture());blocked=false;ready=true;
   if(!device){
    optionalLocal(KEY+account+':base',String(revision));
@@ -270,6 +275,7 @@
   status(device?'Cloud unavailable. Playing from this device’s recovery copy.':
    loginTemplate?'Cloud character loaded.':'Cloud character loaded. Automatic development backups enabled. Revision '+revision+'.',device?6500:0);
  }
+ if(globalThis.Route127PvpSettlement)globalThis.Route127FlushCloud=()=>flush();
  async function flush(){
   if(!ready||busy||blocked||!character)return;
   busy=true;
@@ -291,6 +297,7 @@
     throw Object.assign(Error('A different recovery copy is pending'),{status:409});
    const {writer:pendingWriter,...request}=pending;
    const r=await api('save',request);revision=r.revision;
+   globalThis.Route127PvpSettlement?.saved(revision);
    last=normalize(pending.snapshot);
    clearSame(pendingKey(),pendingRaw);
    optionalLocal(KEY+account+':base',String(revision));
@@ -486,6 +493,10 @@
   if(account&&(!loginTemplate||!blocked)&&(storage.getItem(pendingKey())||storage.getItem(latestKey()))){status('Sign out paused: unsaved progress retained. Retry saving first.');return;}
   if(loginTemplate)busy=true;
   try{await api('logout',{});authEpoch++;ready=false;account=null;character=null;el('cloud-auth').hidden=false;
+   if(globalThis.Route127PvpSettlement){
+    globalThis.Route127PvpSettlement.clear();
+    if(!loginTemplate)document.body.classList.remove('r127-cloud-game');
+   }
    if(loginTemplate)storage.removeItem(deviceKey);
    for(const id of ['cloud-out','cloud-link','cloud-resume','cloud-retry','cloud-server','cloud-local']){const control=el(id);if(control)control.hidden=true;}
    showLogin(true);

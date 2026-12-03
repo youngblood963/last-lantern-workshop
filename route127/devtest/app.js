@@ -46,6 +46,7 @@ function followOutput(){
 function setInputWaiting(waiting){
   form.classList.toggle("waiting", waiting);
   input.disabled=waiting;
+  if(!waiting&&typeof GraphicalUI!=='undefined')GraphicalUI.schedule();
 }
 const TURN_REFILL_AMOUNT = 30;
 const TURN_CAP = 150;
@@ -3401,7 +3402,7 @@ async function handleCommandCore(raw) {
     else if(cmd!=="n"&&cmd!=="no"&&cmd!=="cancel"&&cmd!=="b"&&cmd!=="back"){add("(Y) CONFIRM DROP   (N) CANCEL","system");return;}
     stage="inventory";inventoryMode=null;showInventory();showInterfaceNav();return;
   }
-  if(stage==="inventoryItem"){ const name=inventoryMode&&inventoryMode.item; if((cmd==="e"||cmd==="equip") && name){ const item=findItem(name); if(item && (item.type==="weapon"||item.type==="armor"||item.type==="accessory")){ const slot=item.type,actualName=item.name,previousStolen=!!player.flags.r18EquippedStolen?.[slot]; const previous=player[slot];
+  if(stage==="inventoryItem"){ const name=inventoryMode&&inventoryMode.item; if((cmd==="e"||cmd==="equip") && name){ const item=findItem(name); if(item&&globalThis.Route127PvpSettlement?.canEquip(item.name)===false){add("Your level is too low to equip this item.","system");return;} if(item && (item.type==="weapon"||item.type==="armor"||item.type==="accessory")){ const slot=item.type,actualName=item.name,previousStolen=!!player.flags.r18EquippedStolen?.[slot]; const previous=player[slot];
     if(slot==='accessory'&&previous&&item.qty>1&&packSlotsUsed()>=player.packMax&&
        !player.pack.some(entry=>entry.name===previous&&entry.type===slot&&!!entry.stolen===previousStolen)){
       add('Free a backpack slot for the accessory you are replacing.','system');return;

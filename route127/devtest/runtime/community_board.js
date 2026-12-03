@@ -1,6 +1,6 @@
 (() => {
  if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
- // DEVTEST characters are browser-local. This board preview never contacts the public service.
+ // The default DEVTEST board remains browser-local. PvP is available only on an isolated origin.
  const canDiscuss=()=>player.turns>0;
  const sampleDate=Date.UTC(2026,10,22);
  const samples=[
@@ -92,6 +92,76 @@
   else if(origin==='news')town();
   else home();
  }
+ const isolatedPvp=location.protocol==='https:'&&
+  !['lastlanternworkshop.com','www.lastlanternworkshop.com'].includes(location.hostname);
+ async function pvpRequest(path,payload){
+  const reply=await fetch('/route127/devtest/api/pvp/'+path,{
+   cache:'no-store',credentials:'same-origin',
+   ...(payload?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}:{})
+  });
+  const data=await reply.json().catch(()=>null);
+  if(!reply.ok||!data){
+   const error=new Error(data?.error||'Combat records are unavailable.');
+   error.status=reply.status;
+   throw error;
+  }
+  return data;
+ }
+ const pvpDate=value=>new Date(value).toLocaleString();
+ async function pvpBoard(path='history'){
+  view=null;
+  const {panel,version}=page('Private Combat Records',town),line=status();
+  line.textContent='Reading combat records…';
+  panel.append(line);
+  try{
+   const data=await pvpRequest(path);
+   if(version!==renderVersion)return;
+   line.textContent='';
+   if(!data.events.length)panel.append(make('p','No combat records yet.'));
+   for(const event of data.events){
+    const ownAttack=event.attacker===data.characterId,won=event.winner===data.characterId;
+    const opponent=ownAttack?event.defender_name:event.attacker_name;
+    const row=make('section');
+    row.append(make('h3',(ownAttack?'You challenged ':'You were challenged by ')+opponent),
+     make('p',pvpDate(event.created_at)+' · '+(won?'Victory':'Defeat')+' · '+event.bolts+' Bolts '+(won?'gained':'lost')));
+    if(event.xp_transferred)row.append(make('p',event.xp_transferred+' XP '+(won?'gained':'lost')));
+    const before=won?event.winner_level_before:event.loser_level_before;
+    const after=won?event.winner_level_after:event.loser_level_after;
+    if(before!=null&&before!==after)row.append(make('p','Level '+before+' → '+after));
+    if(event.assault)row.append(make('p',event.offense+' assessment for '+event.attacker_name+' · '+event.assault+' Bolts'));
+    if(event.retaliation_pending){
+     row.append(make('p','Retaliation window ends '+pvpDate(event.retaliation_expires_at)));
+     if(event.can_retaliate)
+      row.append(make('p','You can retaliate when you encounter '+opponent+' in an eligible settlement.'));
+     row.append(make('p','If unused, pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
+    }else if(event.cooldown_expires_at>Date.now()){
+     row.append(make('p','Pair cooldown ends '+pvpDate(event.cooldown_expires_at)));
+    }
+    panel.append(row);
+   }
+   if(data.next)panel.append(control('Older Combat Records',()=>pvpBoard('history?before='+data.next)));
+  }catch(error){
+   if(version===renderVersion)line.textContent=error.message;
+  }
+ }
+ async function bountyFeed(){
+  view=null;
+  const {panel,version}=page('Public Bounty Feed',home),line=status();
+  panel.append(line);
+  line.textContent='Reading warrants…';
+  try{
+   const {notices}=await pvpRequest('bounty-feed');
+   if(version!==renderVersion)return;
+   line.textContent=notices.length?'':'No verified bounty notices.';
+   for(const notice of notices){
+    const item=make('article');
+    item.append(make('strong',notice.name),
+     make('p',(notice.change?notice.change+' · ':'')+notice.offense+' · '+notice.amount+' Bolts'),
+     make('p',notice.outstanding>0?'Wanted · '+notice.outstanding+' Bolts outstanding':'Clear'));
+    panel.append(item);
+   }
+  }catch(error){if(version===renderVersion)line.textContent=error.message;}
+ }
  function home(){
   view=home;
   const {panel,version}=page('Community Bulletin Board');
@@ -126,6 +196,9 @@
    }).catch(()=>{});
   }
   notice('feedback','Workshop Feedback',feedback);
+  if(isolatedPvp)void pvpRequest('bounty-feed').then(()=>{
+   if(version===renderVersion)notice('combat','Public Bounty Feed',bountyFeed);
+  }).catch(()=>{});
   notice('wanted',"Wasteland's Most Wanted",()=>{
    returningFromBounties=true;dialog.close();
    if(globalThis.DailyBounties?.openBoard){
@@ -256,6 +329,7 @@
   draw();
  }
  showBulletinBoard=function(){
+  if(dialog?.open&&origin==='town')return;
   mercyLocation='town';townWandererFocus=null;player.flags.solaceMenu='board';
   openBoard('town',home);
  };
@@ -278,6 +352,8 @@
   for(const [label,draw] of [['Wasteland News',()=>listing('announcement')],['Workshop Feedback',feedback]]){
    panel.insertBefore(this.button(label,()=>{this.close();openBoard('news',draw);}),close||null);
   }
+  if(globalThis.Route127PvpSettlement?.active())
+   panel.insertBefore(this.button('Private Combat Records',()=>{this.close();openBoard('private',()=>pvpBoard());}),close||null);
   return result;
  };
 })();

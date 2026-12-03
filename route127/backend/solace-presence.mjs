@@ -39,11 +39,17 @@ const atEntrance=(node,stages)=>`(
  )`;
 const factoryEntrance=atEntrance('factory',['eastEnd','lanternNode']);
 const seaportEntrance=atEntrance('seaport',['seaport']);
-const areas={
+const sharedAreas={
  solace:{label:'Solace',members:inSolace,roster:mainStreet},
  factory:{label:'Factory entrance',members:factoryEntrance,roster:factoryEntrance},
  seaport:{label:'Seaport entrance',members:seaportEntrance,roster:seaportEntrance}
 };
+const motelEntrance=atEntrance('abandoned-motel',['motelHome']);
+export function settlementAreas(env,origin){
+ if(env.R127_DEVTEST_PVP!=='true'||env.R127_DEVTEST_PVP_ORIGIN!==origin||
+    ['https://lastlanternworkshop.com','https://www.lastlanternworkshop.com'].includes(origin))return sharedAreas;
+ return {...sharedAreas,'abandoned-motel':{label:'Abandoned Motel',members:motelEntrance,roster:motelEntrance}};
+}
 const online=`EXISTS (SELECT 1 FROM r127_solace_presence p
  JOIN r127_sessions session ON session.token_hash=p.token_hash AND session.account_id=c.account_id
  WHERE p.character_id=c.id AND p.last_seen>? AND session.expires_at>?)`;
@@ -59,6 +65,7 @@ const item=value=>typeof value==='string'&&value.length<=120&&!/[\u0000-\u001f]/
 
 export async function solacePresence({req,env,auth,ch,path,response,fail}){
  const {DB:db}=env;
+ const areas=settlementAreas(env,new URL(req.url).origin);
  if(!ch)fail(404,'Cloud character required');
  const now=Date.now(),cutoff=now-ONLINE_MS;
  const revoke=()=>db.prepare('DELETE FROM r127_solace_presence WHERE character_id=? AND token_hash=?')

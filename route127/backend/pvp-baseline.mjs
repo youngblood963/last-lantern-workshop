@@ -6,6 +6,7 @@ const ACCESSORIES=new Map([[null,[0,0]],['Worn Leather Wristband',[0,1]],['Lucky
 const HP=[[1,100],[5,180],[10,350],[20,900],[30,1700],[40,2750],[50,4000]];
 const REQUEST_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const BASELINE_BOLT_CAP=10000;
+const LODGING_LOCK_MS=72*60*60*1000;
 
 export function baselineProfile(snapshot){
  const p=snapshot.player;
@@ -81,16 +82,25 @@ export async function baselineRoute({req,env,ch,path,body,response,fail}){
    THEN 0 ELSE ? END
    FROM r127_authority a WHERE character_id=? AND authority_ready=1
    AND NOT EXISTS(SELECT 1 FROM r127_pvp_events e WHERE e.attacker=a.character_id
-    AND e.retaliates IS NULL AND e.created_at+259200000>?
-    AND NOT EXISTS(SELECT 1 FROM r127_pvp_events r WHERE r.defender=e.attacker AND r.retaliates=e.request_id))
+    AND e.retaliates IS NULL AND e.created_at>?)
    AND (
     wallet>=? OR EXISTS (SELECT 1 FROM r127_pvp_room_actions
     WHERE character_id=a.character_id AND establishment=?))
    ON CONFLICT(character_id,request_id) DO NOTHING`,
    requestId,establishment,now,now+86400000,establishment,establishment==='solace'?2000:3000,
-   ch.id,now,establishment==='solace'?2000:3000,establishment).run();
+   ch.id,now-LODGING_LOCK_MS,establishment==='solace'?2000:3000,establishment).run();
   const receipt=await sql('SELECT establishment,price FROM r127_pvp_room_actions WHERE character_id=? AND request_id=?',ch.id,requestId).first();
-  if(!receipt)fail(409,'Room unavailable while retaliation is open or carried Bolts are insufficient');
+  if(!result.meta.changes){
+   const {last_attack}=await sql(`SELECT MAX(created_at) AS last_attack FROM r127_pvp_events
+    WHERE attacker=? AND retaliates IS NULL`,ch.id).first();
+   if(last_attack!==null&&last_attack+LODGING_LOCK_MS>now){
+    const minutes=Math.ceil((last_attack+LODGING_LOCK_MS-now)/60000);
+    const hours=Math.floor(minutes/60), remainder=minutes%60;
+    const duration=[hours&&hours+'h',remainder&&remainder+'m'].filter(Boolean).join(' ');
+    fail(409,'Protected lodging unavailable for '+duration+' after your PvP attack.');
+   }
+  }
+  if(!receipt)fail(409,'Insufficient carried Bolts for the room');
   if(receipt.establishment!==establishment)fail(409,'Room request ID reused');
   return response({...receipt,...await state(),replayed:!result.meta.changes});
  }

@@ -193,7 +193,7 @@ test('wanted exemption requires a reviewed, active server assault warrant',async
  assert.equal((await d.attack(request(a.id))).body.event.assault,120);
 });
 
-test('paid rooms are idempotent and cannot shield an attacker from open retaliation',async t=>{
+test('ordinary attacks block lodging for 72 hours regardless of retaliation',async t=>{
  const {env,call,player,advance}=setup(t);
  const a=await player('Ranger',5,0,6000,true);
  const b=await player('Scout',1,0,6000,true);
@@ -208,8 +208,22 @@ test('paid rooms are idempotent and cannot shield an attacker from open retaliat
  advance(86400000);
  const attack=await a.attack(request(b.id));
  assert.equal(attack.status,201);
- assert.equal((await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'})).status,409);
+ const denied=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
+ assert.equal(denied.status,409);
+ assert.match(denied.body.error,/72h/);
+ advance(3600000);
  assert.equal((await b.attack(request(a.id,{retaliates:attack.body.event.request_id}))).status,201);
+ assert.equal((await send(b,'room',{requestId:crypto.randomUUID(),establishment:'solace'})).status,200);
+ const revisit=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'solace'});
+ assert.equal(revisit.status,409);
+ assert.match(revisit.body.error,/71h/);
+ assert.equal((await send(a,'room',room)).status,409);
+ assert.equal((await send(a,'bank',null)).body.protected_until,attack.body.event.created_at);
+ advance(windowMs-3600000-1);
+ const almost=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
+ assert.equal(almost.status,409);
+ assert.match(almost.body.error,/1m/);
+ advance(1);
  const purchased=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
  assert.equal(purchased.body.price,3000);
 });

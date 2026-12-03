@@ -84,8 +84,8 @@ The DEVTEST-only gameplay adapter is behind `R127_DEVTEST_GAMEPLAY_BRIDGE=true`
 on a dedicated origin. It uses the existing bank, inn, and sheriff commands
 for the currently loaded enrolled character. The Worker charges the existing
 Solace (2,000) and Seaport (3,000) room prices once and starts a 24-hour
-DEVTEST protection window on a visit. It refuses protection while the
-character is liable to a pending retaliation. A replay cannot charge again or
+DEVTEST protection window on a visit. It refuses protection for 72 hours after an ordinary PvP attack, even if the defender has
+already retaliated. A replay cannot charge again or
 extend the original window. Ownership flags in client saves are insufficient.
 Verified offense balances are included in the existing local pursuit threshold
 and displayed wanted status. Pursuit escalation of server offenses and the

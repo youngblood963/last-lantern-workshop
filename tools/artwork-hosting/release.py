@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Upload, verify, or stage explicitly reviewed artwork for the Pages release."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 from datetime import datetime, timezone
 import hashlib
@@ -68,7 +69,7 @@ def verify_remote(row):
         if digest != row['sha256']:
             raise ValueError(f'Checksum mismatch at {asset_url(row)}')
 
-def upload(root, row, bucket, account):
+def upload(root, row, bucket, endpoint):
     try:
         verify_remote(row)
         return
@@ -77,24 +78,28 @@ def upload(root, row, bucket, account):
             raise
     subprocess.run([
         'aws', 's3api', 'put-object', '--endpoint-url',
-        f'https://{account}.r2.cloudflarestorage.com', '--region', 'auto',
+        endpoint, '--region', 'auto',
         '--bucket', bucket, '--key', key_for(row), '--body', str(root / row['path']),
         '--content-type', row['content_type'], '--cache-control', IMMUTABLE_CACHE,
     ], check=True, stdout=subprocess.DEVNULL)
     verify_remote(row)
 
-def verify(root, rows, receipt, put):
+def verify(root, rows, receipt, put, jobs=1):
     files = list(checked_artwork(root, rows))
     if not files:
         raise ValueError('The reviewed upload manifest is empty.')
     if receipt.exists():
         raise FileExistsError(receipt)
-    for row in files:
+    def check(row):
         if put:
-            upload(root, row, os.environ['LLW_R2_BUCKET'], os.environ['LLW_R2_ACCOUNT_ID'])
+            upload(root, row, os.environ['LLW_R2_BUCKET'], r2_endpoint())
         else:
             verify_remote(row)
-        print(f'Verified {row["path"]}', flush=True)
+        return row['path']
+
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        for path in pool.map(check, files):
+            print(f'Verified {path}', flush=True)
     fields = ['path', 'project', 'environment', 'bytes', 'sha256', 'content_type', 'url', 'verified_at']
     with receipt.open('x', newline='') as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -140,6 +145,14 @@ def development_file(path):
             or path.parts[0] == 'tools'
             or path.name == '.gitkeep')
 
+def r2_endpoint():
+    explicit = os.environ.get('R2_ENDPOINT')
+    if explicit:
+        return explicit
+    account = os.environ.get('LLW_R2_ACCOUNT_ID', '')
+    return f'https://{account}.r2.cloudflarestorage.com'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path('.'))
@@ -149,6 +162,7 @@ def main():
         cmd.add_argument('manifest', type=Path)
         if action != 'plan':
             cmd.add_argument('receipt', type=Path)
+            cmd.add_argument('--jobs', type=int, choices=range(1, 17), default=1)
     candidate = sub.add_parser('stage')
     candidate.add_argument('receipt', type=Path)
     candidate.add_argument('omissions', type=Path)
@@ -167,12 +181,12 @@ def main():
         stage(args.root, args.receipt, args.output, args.omissions)
     else:
         if args.command == 'upload':
-            account = os.environ.get('LLW_R2_ACCOUNT_ID', '')
-            if not re.fullmatch('[a-fA-F0-9]{32}', account) or not os.environ.get('LLW_R2_BUCKET'):
-                parser.error('Set LLW_R2_ACCOUNT_ID and LLW_R2_BUCKET in the authenticated environment.')
+            if (not re.fullmatch(r'https://[a-fA-F0-9]{32}(?:\.(?:eu|us|fedramp))?\.r2\.cloudflarestorage\.com/?', r2_endpoint())
+                    or not os.environ.get('LLW_R2_BUCKET')):
+                parser.error('Set R2_ENDPOINT or LLW_R2_ACCOUNT_ID, and LLW_R2_BUCKET.')
             if not shutil.which('aws'):
                 parser.error('Install AWS CLI v2 in the authenticated environment.')
-        verify(args.root, manifest(args.manifest), args.receipt, args.command == 'upload')
+        verify(args.root, manifest(args.manifest), args.receipt, args.command == 'upload', args.jobs)
 
 if __name__ == '__main__':
     main()

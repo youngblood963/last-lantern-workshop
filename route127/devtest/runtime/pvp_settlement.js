@@ -26,12 +26,13 @@
   const base=flags.r127EquipmentUpgrades?.[name]?.base||flags.equipmentMods?.[name]?.base||name;
   const item=GEAR[base]||GEAR[name];
   const row=EQUIPMENT_CATALOG.find(def=>def.id===item?.id);
-  return item?.requiredLevel||row?.minLevel||1;
+  return Math.max(item?.requiredLevel||1,item?.level||1,row?.minLevel||1);
  }
  function applyXp(next){
   if(!Number.isSafeInteger(next.total_xp)||!Number.isSafeInteger(next.committed_xp))return;
   const raw=localXp()-xpOffset;
   const total=Math.max(0,next.total_xp+raw-next.committed_xp);
+  if(total===localXp()){xpOffset=total-raw;return;}
   const previous=player.level;
   let level=1;
   while(level<50&&floorXp(level+1)<=total)level++;

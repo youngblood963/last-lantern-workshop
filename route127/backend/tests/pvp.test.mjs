@@ -334,6 +334,13 @@ test('atomic XP transfer is independent of Bolts and survives ordinary cloud sav
  }},who.cookie);
  assert.equal((await save(a,0,220,3,470)).status,200);
  const original=request(b.id);
+ db.sql.exec(`CREATE TRIGGER reject_xp BEFORE UPDATE OF total_xp ON r127_pvp_profiles
+ BEGIN SELECT RAISE(ABORT,'simulated XP write failure'); END;`);
+ assert.equal((await a.attack(original)).status,503);
+ assert.equal((await send(a,'bank',null)).body.total_xp,470);
+ assert.equal((await send(b,'bank',null)).body.total_xp,250);
+ assert.equal((await a.history()).body.events.length,0);
+ db.sql.exec('DROP TRIGGER reject_xp');
  const duel=await a.attack(original);
  assert.equal(duel.status,201);
  assert.equal(duel.body.event.bolts,0);

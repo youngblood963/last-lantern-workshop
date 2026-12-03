@@ -1,0 +1,51 @@
+name: Route 127 redirect permission preflight
+on:
+  push:
+    branches: [infra/route127-redirect-preflight]
+    paths: [.github/workflows/route127-redirect-preflight.yml]
+permissions: {}
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect Cloudflare with read-only requests
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_REDIRECT_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.environ.get('CF_TOKEN')
+          if not token:
+              raise SystemExit('CLOUDFLARE_REDIRECT_API_TOKEN is unavailable to this job')
+          def get(label, path):
+              req = urllib.request.Request('https://api.cloudflare.com/client/v4/' + path,
+                                           headers={'Authorization': 'Bearer ' + token})
+              try:
+                  with urllib.request.urlopen(req, timeout=12) as response:
+                      payload = json.load(response)
+                      print(label, response.status, 'success:', payload.get('success'))
+                      return payload.get('result')
+              except urllib.error.HTTPError as error:
+                  payload = json.load(error)
+                  print(label, error.code, 'Cloudflare codes:', [x.get('code') for x in payload.get('errors', [])])
+                  return None
+          zones = get('Zone', 'zones?name=lastlanternworkshop.com')
+          if not zones or len(zones) != 1:
+              raise SystemExit('Zone access could not be verified')
+          z = 'zones/' + zones[0]['id']
+          a = 'accounts/' + zones[0]['account']['id']
+          lists = get('Account Lists', a + '/rules/lists')
+          if lists is not None:
+              redirects = [x for x in lists if x['kind'] == 'redirect']
+              print('Redirect lists:', len(redirects), 'entries:', sum(x['num_items'] for x in redirects))
+          bulk = get('Bulk Redirect ruleset', a + '/rulesets/phases/http_request_redirect/entrypoint')
+          if bulk is not None:
+              print('Bulk Redirect rules:', len(bulk.get('rules', [])))
+          get('Proposed hostname DNS', z + '/dns_records?name=artwork-redirect-test.lastlanternworkshop.com')
+          for phase in ('http_request_dynamic_redirect', 'http_request_transform', 'http_request_firewall_custom'):
+              get('Zone phase ' + phase, z + '/rulesets/phases/' + phase + '/entrypoint')
+          get('Legacy Page Rules', z + '/pagerules')
+          if lists is None:
+              raise SystemExit('Account Lists access could not be verified')
+          PY

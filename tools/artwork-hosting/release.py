@@ -13,7 +13,7 @@ import shutil
 import subprocess
 from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from inventory import IMAGE_TYPES, tracked
 
@@ -57,7 +57,8 @@ def checked_artwork(root, rows):
         yield row
 
 def verify_remote(row):
-    with urlopen(asset_url(row), timeout=40) as response:
+    request = Request(asset_url(row), headers={'User-Agent': 'LastLanternArtworkVerifier/1.0'})
+    with urlopen(request, timeout=40) as response:
         if (urlsplit(response.geturl()).scheme, urlsplit(response.geturl()).netloc) != ('https', urlsplit(ASSET_ORIGIN).netloc):
             raise ValueError('The artwork redirected outside the configured host.')
         if response.headers.get_content_type() != row['content_type']:

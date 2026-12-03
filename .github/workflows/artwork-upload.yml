@@ -2,7 +2,9 @@ name: Upload verified artwork
 on:
   push:
     branches: [artwork-r2-smoke]
-    paths: [.github/workflows/artwork-upload.yml]
+    paths:
+      - .github/workflows/artwork-upload.yml
+      - tools/artwork-hosting/release.py
   workflow_dispatch:
     inputs:
       manifest:

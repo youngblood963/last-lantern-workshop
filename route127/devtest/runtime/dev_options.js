@@ -68,9 +68,13 @@
   ];
   const playtestRoot = new URL('../playtest/', document.baseURI);
   const devtestRoot = new URL('../devtest/', document.baseURI);
-  const regionUrl = region => new URL('../assets/regions/'+region.toLowerCase()+'.png', playtestRoot).href;
-  const townUrl = town => new URL('assets/locations/'+town.file, playtestRoot).href;
-  const portraitUrl = w => new URL('assets/wanderers/'+w.file, devtestRoot).href;
+  function artworkUrl(path, base){
+    const source = new URL(path, base).href;
+    return globalThis.LastLanternArtwork?.resolve(source,base)??source;
+  }
+  const regionUrl = region => artworkUrl('../assets/regions/'+region.toLowerCase()+'.png', playtestRoot);
+  const townUrl = town => artworkUrl('assets/locations/'+town.file, playtestRoot);
+  const portraitUrl = w => artworkUrl('assets/wanderers/'+w.file, devtestRoot);
   const shortName = name => { const parts=name.trim().split(/\s+/); return parts.length>1 ? parts[0]+' '+parts.at(-1)[0]+'.' : name; };
   const el = (tag,cls,text) => {
     const node=document.createElement(tag);
@@ -272,7 +276,7 @@
     const bg=el('img','dw-bg');bg.alt='Region background';stage.append(bg);
     const plate=el('span','dw-location');stage.append(plate);dialog.append(stage);
     dialog.append(el('p','dw-note','DEVTEST composition only. Preview installed combat art: The Sentry, The Warden, Bat Colony, Rabid Raccoons, Looters, Parking Lot Raiders, Gang Lookout, The Hollowed, The Squatters, Gunshop Owner, Martha, Rivet and Silas Crowe. This composition preview never changes live combat, saves, or Playtest.'));
-    const assetUrl=()=>new URL('assets/enemies/'+(encounters[encounter.value].asset||encounters[encounter.value].assets?.[0]),devtestRoot).href;
+    const assetUrl=()=>artworkUrl('assets/enemies/'+(encounters[encounter.value].asset||encounters[encounter.value].assets?.[0]),devtestRoot);
     let localUrl=null;
     function render(){
       bg.src=regionUrl(region.value);
@@ -280,7 +284,7 @@
       stage.querySelectorAll('.dw-combat-enemy').forEach(n=>n.remove());
       const cfg=encounters[encounter.value],total=Number(count.value);
       for(let i=0;i<total;i++){
-        const img=el('img','dw-combat-enemy');img.src=localUrl||(cfg.assets?new URL('assets/enemies/'+cfg.assets[i%cfg.assets.length],devtestRoot).href:assetUrl());img.alt=encounter.value+' '+(i+1);img.addEventListener('error',()=>img.remove(),{once:true});
+        const img=el('img','dw-combat-enemy');img.src=localUrl||(cfg.assets?artworkUrl('assets/enemies/'+cfg.assets[i%cfg.assets.length],devtestRoot):assetUrl());img.alt=encounter.value+' '+(i+1);img.addEventListener('error',()=>img.remove(),{once:true});
         const pos=cfg.positions[total===1?0:i+1]||cfg.positions[i%cfg.positions.length];
         const flipped=encounter.value==='Rabid Raccoons'&&i===1&&total>1;
         const scale=encounter.value==='Rabid Raccoons'?[.9,.72,.86,1][i]:1;

@@ -4,7 +4,7 @@ import {saveDetails} from './cloud-state.mjs';
 const explanation='Your recovery link allows you to restore your mall on another device or recover your progress if your browser data is lost. Keep this link somewhere safe. Anyone with access to it may be able to access your saved game.';
 const time=when=>when?new Date(when).toLocaleString():'Date unavailable';
 
-export function cloudPanel({cloud,openPanel,text,button,returnOptions,returnGame,localState,localDate,saveLocal}){
+export function cloudPanel({cloud,openPanel,text,button,returnOptions,returnGame,localState,localSummary,localDate,saveLocal}){
  let view;
  function open(title){
   const body=openPanel(title);
@@ -127,23 +127,28 @@ export function cloudPanel({cloud,openPanel,text,button,returnOptions,returnGame
   const body=open(isConflict?'Compare Saves':'Restore Cloud Save');
   const local=localState();
   const expectedLocal=JSON.stringify(local);
-  details(body,'This device',local,localDate());
+  details(body,'This device',local?localSummary():null,localDate());
   details(body,'Cloud save',candidate.state,candidate.savedAt);
   text(body,local?'Choose Restore Cloud Save to replace progress on this device.':'Choose Restore Cloud Save to load this mall.');
   const note=message(body,'');
   const row=actions(body);
-  button('Restore Cloud Save',async event=>{
-   const control=event.currentTarget;control.disabled=true;
-   try{await cloud.restore(candidate,expectedLocal);returnGame();}
-   catch(error){note.textContent=error.message;control.disabled=false;}
-  },row);
-  if(isConflict)button('Keep This Device’s Save',async event=>{
-   const control=event.currentTarget;control.disabled=true;
-   try{
-    if(!await cloud.keepLocal(expectedLocal))return compare(cloud.conflict(),true);
-    returnGame();
-   }catch(error){note.textContent=error.message;control.disabled=false;}
-  },row);
+  async function commit(action){
+   const controls=Array.from(row.querySelectorAll('button'));
+   for(const control of controls)control.disabled=true;
+   try{await action();}
+   catch(error){
+    note.textContent=error.message;
+    for(const control of controls)control.disabled=false;
+   }
+  }
+  button('Restore Cloud Save',()=>commit(async()=>{
+   await cloud.restore(candidate,expectedLocal);
+   returnGame();
+  }),row);
+  if(isConflict)button('Keep This Device’s Save',()=>commit(async()=>{
+   if(!await cloud.keepLocal(expectedLocal))return compare(cloud.conflict(),true);
+   returnGame();
+  }),row);
   button('Cancel',menu,row);
  }
  return {menu,entry,refresh(){if(view?.isConnected&&view.parentElement.closest('dialog')?.open&&

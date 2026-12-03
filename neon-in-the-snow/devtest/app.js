@@ -45,7 +45,7 @@ const cloud=cloudSaves({
  }
 });
 const cloudUI=cloudPanel({
- cloud,openPanel,text,button,localState:storedState,saveLocal:save,
+ cloud,openPanel,text,button,localState:storedState,localSummary:()=>state,saveLocal:save,
  localDate:()=>{try{return Number(localStorage.getItem(cloudDateKey));}catch{return 0;}},
  returnOptions:()=>showPanel('Options'),
  returnGame:()=>{if(panel.open)panel.close();render();}

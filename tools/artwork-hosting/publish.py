@@ -120,6 +120,9 @@ def publish_artwork_references(output, rows):
         if file.suffix.lower() not in ('.css', '.html') or not file.is_file():
             continue
         path = file.relative_to(output)
+        # The Veiled Moon service worker keys offline precache by exact URL.
+        if path.parts[0] == 'veiled-moon':
+            continue
         original = file.read_text(encoding='utf-8')
         directory = '/' + path.parent.as_posix()
         if path.suffix.lower() == '.html' and (base := BASE.search(original)):

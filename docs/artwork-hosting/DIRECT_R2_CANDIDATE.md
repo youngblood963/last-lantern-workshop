@@ -19,17 +19,17 @@ The 1,067 exact Route 127 runtime paths equal the checksum-pinned handoff mappin
 
 The staging compiler applies the same resolver to HTML and CSS references and to the old JavaScript artwork sinks. It compiles render expressions in the staged copies, leaves gameplay definitions in the repository, and uses exact path membership and the original document or module base to preserve DEVTEST/PLAYTEST distinctions. Both render and preload resolve the same immutable URL. Optimized Route 127 scene variants still win, with the mapped original as fallback. Neon indexes its existing image cache by the final URL. The versioned browser registry loads as metadata. It does not request the artwork library at startup.
 
-The candidate retains 53 image files locally. Veiled Moon retains all 48 images for its offline service worker. The two Route 127 approved maps, two approved artwork masters and the archived Factory PLAYTEST transmission remain local. Unlisted paths retain their source behavior. The original files for all migrated URLs remain recoverable from Git.
+The candidate retains 53 image files locally. Veiled Moon retains all 48 images and its exact shell URLs for the offline service worker. Its desktop and mobile offline reload and card-draw entry passed. The two Route 127 approved maps, two approved artwork masters and the archived Factory PLAYTEST transmission remain local. Unlisted paths retain their source behavior. The original files for all migrated URLs remain recoverable from Git.
 
 ## Artifact
 
 | Measurement | Bytes |
 |---|---:|
-| Unpacked staging directory, 836 files | 78,380,516 |
-| Local Pages-format tar.gz | 56,622,914 |
+| Unpacked staging directory, 836 files | 78,379,987 |
+| Local Pages-format tar.gz | 56,622,730 |
 | Existing failed full-site artifact | 2,356,903,235 |
 
-Local archive SHA-256 is `f621068a37b3ab693c0d36d02a425c6206ba674a927d5741b8e893f1540cc23f`. The archived bytes include this candidate's code and retained assets. The artifact uses about 5.7% of the 1 GB Pages limit.
+Local archive SHA-256 is `da1d852597a6ffbd88a07d66e95362ddbe8d02fb3c023ccdccc06db37b58fbcd`. The archived bytes include this candidate's code and retained assets. The artifact uses about 5.7% of the 1 GB Pages limit.
 
 ## Browser performance
 
@@ -47,7 +47,7 @@ Staging used normal cross-origin image loads without a redirect. A representativ
 - Desktop and mobile Chromium checked both Route 127 entry points, the Old House optimized backdrop and cover fit, map, inventory and combat interactions, and the rendered Slots artwork and Rusted Pipe inventory portrait. Both profiles loaded staged images directly with no image 404s in the final Route 127 gameplay smoke.
 - Desktop and mobile Chromium decoded the Route 127 encounter PNG, shared PLAYTEST Old House PNG and animated GIF. Neon opened from R2, reloaded a restored Food Court fixture and rendered its transparent campfire and furnishing sprites.
 - Route 127 DEVTEST and PLAYTEST save round trips and artwork queue behavior passed. Settlement fit and encounter containment passed. All 29 Neon tests passed, including purchase, restoration, persistence and furnishings.
-- The broad 209-encounter suite produced the same 13 failures on the baseline and candidate. The separate backpack-art unit case also throws the same missing catalog fixture error on both. These are existing issues.
+- The broad 209-encounter suite produced the same 13 failures on the baseline and candidate. The backpack-art and cloud-storage quota fixtures also fail in the same places on both. These are existing issues.
 - No authenticated save, banking, multiplayer, or Worker write was exercised against production. Complete authenticated verification with an approved test account before cutover. Physical-device verification remains open.
 
 ## Reproduction and future artwork

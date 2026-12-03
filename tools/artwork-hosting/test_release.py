@@ -55,6 +55,16 @@ class ReleaseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Checksum mismatch'):
                 release.verify_remote(self.row)
 
+    def test_candidate_keeps_the_offline_shell_urls_byte_identical(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            shell = site / 'veiled-moon' / 'index.html'
+            shell.parent.mkdir()
+            original = b'<head><link rel="stylesheet" href="styles.css"></head><script src="app.js"></script>'
+            shell.write_bytes(original)
+            release.publish_artwork_references(site, [])
+            self.assertEqual(shell.read_bytes(), original)
+
     def test_candidate_respects_html_base_and_keeps_svg_fragments(self):
         output = self.root / 'candidate'
         page = output / 'route127/devtest/index.html'

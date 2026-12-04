@@ -229,7 +229,7 @@ globalThis.Route127RoadMinigames={
     else award();
     add('You reach the crate and recover its contents.','reward');
     v49Autosave();
-    if(!CorvetteRestoration.state().active||CorvetteRestoration.state().tiresRecovered>=4)dialog.close();
+    if(!CorvetteRestoration.active()||CorvetteRestoration.state().tiresRecovered>=4)dialog.close();
     else leave.textContent='Return to Road';
    }
   });
@@ -359,7 +359,7 @@ function mountMaze(body,started,road=null){
  const hazards=TireMazeHazards, rules=hazards.settings;
  let q,grid,view;
  const corvette=player.flags.wo3Corvette;
- const recoveringTires=Boolean(corvette?.active);
+ const recoveringTires=road&&CorvetteRestoration.active()&&corvette?.found;
  let tires=Math.max(Number(corvette?.tiresRecovered)||0,Number(corvette?.tiresSubmitted)||0);
  let secondChance=player.accessory==="Niko's Collar"&&Number(player.flags.nikoSecondChanceDay)!==(Number(day)||1);
  let hp=road?player.hp:maxHp,lastMove=-Infinity;

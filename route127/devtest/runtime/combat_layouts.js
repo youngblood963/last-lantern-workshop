@@ -527,6 +527,15 @@
  rows.set(gideon,{id:gideon,title:'GIDEON BRIGGS',name:'Gideon Briggs',classification:'GLOBAL',
   regions:[],site:'Road wanderer',combat:false,variants:[{units:['assets/wanderers/rob_gideon.png'],
    phase:'approach',variant:'Road portrait',background:null}]});
+ for(const [scene,label,composition] of [['restored','Restored Corvette',null],['pickup','Astrid Pickup','regional']]){
+  const id='corvette:'+scene;
+  rows.set(id,{id,title:label.toUpperCase(),name:label,classification:'GLOBAL',regions:[],combat:false,
+   initialPositions:[[50,60,92,85,1,false,6]],
+   variants:Object.entries(CORVETTE_PAINT).map(([color,name])=>({
+    phase:'approach',variant:name.replace(/ Paint$/,''),units:[scenery('corvette-'+scene+'-'+color+'.webp')],
+    background:null,composition
+   }))});
+ }
  const installed=new Map([...rows.values()].filter(row=>!row.previewOnly).flatMap(row=>row.variants.flatMap(v=>
   v.units.map(path=>[assetName(path),path]))));
  const bounds={x:[0,100],y:[0,100],width:[2,150],height:[2,150],scale:[.1,3],z:[0,30]};

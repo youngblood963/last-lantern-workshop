@@ -87,7 +87,7 @@ function shopList(){
   DevtestMenuModel.publishLabels('solace-blueprints',[...choices,backLabel],backLabel);
 }
 // Source-level menus whose old handlers are still called on menu redraws.
-murphyMainMenu=function(){section='murphyMain';player.flags.solaceMenu='murphyMain';player.flags.v49MurphyMenu='';menu('solace-murphy',"MURPHY'S WORKSHOP",['CRAFTING RECIPES','CRAFTING','SMALL TALK',backLabel]);};
+murphyMainMenu=function(){section='murphyMain';player.flags.solaceMenu='murphyMain';player.flags.v49MurphyMenu='';menu('solace-murphy',"MURPHY'S WORKSHOP",['CRAFTING RECIPES','CRAFTING','SMALL TALK',...(CorvetteRestoration.canManage()?["MURPHY'S RIDE"]:[]),backLabel]);};
 johnnyMainMenu=function(){
   section='johnnyMain';
   player.flags.solaceMenu="johnnyMain";
@@ -103,8 +103,9 @@ johnnyShop=function(){
   johnnyWaterListing();
   add(`BATTERED FLASHLIGHT — 20 BOLTS`,"system");
   if(!player.flags.backpackUpgrade)add(`16-SLOT BACKPACK — ${V48_BACKPACK_PRICE} BOLTS`,"system");
+  const blackPaint='BUY BLACK PAINT — '+CorvetteRestoration.PAINT_PRICE+' BOLTS';
   const scrap=findItem("Scrap Metal"),sq=scrap?scrap.qty:0;add(`SCRAP: ${sq} — ${sq*4} BOLTS. Stock refreshes at daily refill.`,"system");
-  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
+  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",blackPaint,...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
 };
 const npcMenus={
  johnny:{
@@ -268,6 +269,14 @@ handleCommandCore=async function(raw){
    return previousCore.apply(this,arguments);
  }
  if(at('johnny')){
+   if(player.flags.solaceMenu==='shop'&&/^buy black paint(?: — [0-9]+ bolts)?$/.test(cmd)){
+     const price=CorvetteRestoration.PAINT_PRICE;
+     if(player.bolts<price)add('JOHNNY > Black Paint is '+price+' Bolts.','system');
+     else if(addPack('Black Paint','material',1,true)){
+       player.bolts-=price;CorvetteRestoration.save();add('Purchased Black Paint — '+price+' Bolts.','reward');
+     }else add('Your pack is full. No Bolts charged.','system');
+     return johnnyShop();
+   }
    if(back.includes(cmd)){
     if(section==='johnnyStock'||section==='johnnyTalk')return johnnyRoot();
     return previousCore.apply(this,arguments);

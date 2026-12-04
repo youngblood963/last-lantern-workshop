@@ -737,5 +737,3 @@
  if(new URLSearchParams(location.search).get('visual-testing')==='1')
   document.addEventListener('DOMContentLoaded',show,{once:true});
 })();
-
-\n

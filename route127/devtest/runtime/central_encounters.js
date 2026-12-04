@@ -312,6 +312,54 @@
   'early:167':{look:{'ASK WHERE THE BOUNDARY IS':'FARMER > Our rows start at the ditch. Tell us where you are headed and keep to the shoulder.'},peaceful:'The farmers lower their weapons and let you pass along the shoulder.'},
   'early:168':{look:{'OBSERVE THE BULL':'It watches movement in the lane. The fence is still standing between the pasture and the shoulder, and you can wait behind it.'},peaceful:'You wait behind the fence until the bull wanders off the road.'}
  };
+ const globalRoad={
+  'early:4':{look:{'OBSERVE THE ROADBLOCK':'The obstruction blocks the lane. The ditch and hillside offer separate ways around it. You can inspect them from here before attempting a passage.'}},
+  'early:6':{look:{'OBSERVE THE STRAY':'The stray is tracking your food, and there is clear ground behind you. You can offer a ration or give it room.'}},
+  'early:13':{look:{'OBSERVE THE SHOULDER':'The robbers are spread across the lane. Throwing five Bolts gives them something else to watch. You can still fight or run.'}},
+  'early:15':{look:{'OBSERVE THE VAN':'The movement is concentrated around the abandoned food. Luring the roaches uses carried food. Searching the van puts you closer to the nest.'}},
+  'early:16':{look:{'OBSERVE THE TUNNEL':'The pack is clustered at ground level. The wreck is high enough to climb, and food can draw the rats away.'}},
+  'early:17':{look:{'OBSERVE THE DOGS':'The dogs hesitate at the edge of the road. You can hold your ground, back away, or force a fight.'}},
+  'early:18':{talk:{'TALK TO SCRAPPER':'SCRAPPER > One piece of Scrap Metal will hold this bracket. If you help me with it, I can spare a coil of Wire.'},
+   look:{'ASK WHAT THEY TRADE':{text:'SCAVENGER > Four Bolts for Wire. Decide whether you want to trade before you come any closer.',requires:'TRADE FOR WIRE'},
+    'VIEW THE WIRE COIL':{item:'Wire',text:'The scrapper has set the coil aside as payment for your help. Viewing it leaves the coil with him.',after:'TALK TO SCRAPPER',requires:'HELP WITH COMPONENT'}}},
+  'early:19':{look:{'OBSERVE THE LOOKOUT':'The lookout is watching the main lane. There is another line around her position, if you can stay out of sight.'}},
+  'early:20':{talk:{'TALK TO HIM':'CRAWLER > I go where the road lets me. If you are looking for Wire, we can talk about a trade.'}},
+  'early:21':{after:{'INSPECT BOOTH':'The badge check and the shutdown are separate approaches. You can also go around the booth or leave.'}},
+  'early:39':{look:{'OBSERVE THE ROAD MARKINGS':'Blue points west, red points north, and yellow points east. You can study the paint without following any route.'}},
+  'early:46':{look:{'OBSERVE THE GARDEN':'There are two different harvests. The chickens gather near the beds. Feeding them can keep them occupied while you pass.'}},
+  'early:11':{look:{'ASK ABOUT THE TOLL':'TOLL KEEPER > Six Bolts for passage. You can turn back from here if you do not want to pay.'}},
+  'east:33':{look:{'OBSERVE THE REAPERS':'The leader and rider stand together. A duel singles out the leader. The motorcycle and the open road offer different ways to handle the standoff.'}},
+  'east:34':{look:{'OBSERVE THE WARDEN':'The Warden watches the open stretch. You can consider the verge before deciding whether to sneak, speak, fight, or back away.'}},
+  'east:38':{look:{'OBSERVE THE PRESSURE PIPE':'The barrier gives you cover from the bursts. The fittings and pressure valve are exposed when the pipe fires.'}},
+  'east:58':{talk:{'SPEAK TO THE SERGEANT':'The sergeant is waiting for identification. The drone is following a different order. Hearing him out still leaves you room to withdraw.'}},
+  'east:61':{after:{'INSPECT THE CRAWLER':'Its underside is the exposed part. Reaching it would put you close to the machine.'}},
+  'early:0':{look:{'INSPECT THE WORK TRUCK':'The cab and bed can be searched separately. Tracks lead away from the vehicle and may be followed without opening it.'}},
+  'early:54':{after:{'INVESTIGATE SHIPMENT':'The driver and the lockbox are separate. You can choose whether to help before deciding what to do about the cargo.'}},
+  'early:10':{after:{'WATCH THE HORIZON':'From the ridge you can study the route without searching the truck.'}},
+  'early:64':{talk:{'TALK TO PETE':'PETE > Browse the stall if you need supplies. A repair to the bicycle is a separate favor.',
+   'ASK FOR RUMORS':'Pete waits beside his bicycle. You can ask about his wares or leave when you are ready.'}},
+  'early:30':{after:{'READ COURT RECORDS':'The record and the wanted poster tell different parts of the story. You can read both before searching the scattered papers.'}},
+  'early:50':{look:{'OBSERVE THE HOUND':'The hound favors one paw. Offering food and removing the metal are separate ways of approaching it.'}},
+  'early:66':{talk:{'TALK TO MILES':'MILES > If you are willing to carry a delivery, say so. I can also take any letter addressed to me that you have already found.'}},
+  'east:18':{talk:{'TALK TO MARTHA':'Martha keeps the mementos close. You can hear her out before deciding whether to invite her to Solace.'}},
+  'east:8':{after:{'INSPECT EQUIPMENT':'Inspecting the item leaves your Bolts alone. The offer is a separate choice.'}},
+  'east:11':{after:{'WATCH THE CONTEST':'Watching leaves your stake untouched. Competing and placing a wager are separate choices.'}},
+  'early:5':{look:{'INSPECT THE MAINTENANCE BOX':'The box, cable and damaged control are separate salvage points. The shoulder can also be checked from outside.'}},
+  'early:52':{look:{'EXAMINE THE BACKPACK':'The bag has useful straps. The tracks continue beyond the ditch, and you can choose whether to follow them.'}},
+  'early:56':{after:{'INVESTIGATE THE GARAGE':'Picking the lock, working the hinge and smashing the lock are different ways to reach the same chest.'}},
+  'early:60':{after:{'INSPECT THE RADIO':'The marker leads to a side path. Check the route after leaving this scene. Pulling the circuit or casing is separate from following that clue.'}},
+  'early:25':{look:{'READ THE MAIL LABELS':'Some of the sacks still carry delivery labels. Searching for a letter and sorting the parcels are separate choices.'}},
+  'early:8':{after:{'STUDY FRONT':'The back of the billboard carries different markings. You can look there before searching the base.'}},
+  'early:9':{talk:{'QUESTION HER':'TRAVELER > I can talk, but I cannot get far like this. If you have a Bandage or a ration, say so.'}},
+  'early:61':{look:{'EXAMINE THE HANDCART':{text:'A joint has come apart beside the wheel. Wire or Scrap Metal can mend it. You could also help the runner without fixing the cart.',requires:'FIX CART'}}},
+  'early:33':{after:{'ASK ABOUT BRIDGE':'You are still free to tell a joke or leave the toll booth behind.'}},
+  'early:26':{look:{'OBSERVE THE WARNING STONES':'The stones show where the shoulder has already shifted. You can probe the ground or reinforce the warning without crossing it.'}},
+  'east:3':{look:{'OBSERVE THE RED RAIN':'Shelter is close. The open stretch puts you in the rain longer, especially if you stop to look for salvage.'}},
+  'east:24':{look:{'OBSERVE THE BLADE CART':'The cart is still rolling downhill. The barrier offers cover, or you can choose to interfere with the wheel before salvaging anything.'}},
+  'east:79':{talk:{'ASK ABOUT THE SATCHEL':'Tommy keeps his hand on the mail. You can ask about Miles or offer a Bandage without taking the satchel.',
+   'ASK ABOUT MILES':'Tommy stays beside the wreck. Helping him or heading on is still your choice.'}},
+  'early:139':{after:{'INSPECT THE CORVETTE':()=>CorvetteRestoration.eligible()?'Report the location to Murphy when you return to his workshop.':'Murphy’s restoration opens at level 15.'}}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -319,6 +367,7 @@
   const g=lanternState();
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
+  if(row?.classification==='GLOBAL')return RoadScenarioRegistry.wo6Eligible(e,region)?globalRoad[row.id]||null:null;
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
   return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west,LOWLANDS:lowlands,EAST:east}[region])?.[row.id]||null;
  }
@@ -339,7 +388,7 @@
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west),...Object.keys(lowlands),...Object.keys(east)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west),...Object.keys(lowlands),...Object.keys(east),...Object.keys(globalRoad)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;
@@ -383,8 +432,8 @@
  globalThis.Route127CentralEncounters=Object.freeze({
   requested(e,input){
    const data=scene(e);
-   return data&&[...Object.keys(data.talk||{}),...Object.keys(data.look||{})]
-    .find(label=>choiceCommand(label)===input);
+   return data?[...Object.keys(data.talk||{}),...Object.keys(data.look||{})]
+    .find(label=>choiceCommand(label)===input)??null:null;
   },
   information(e,label){const data=scene(e);return !!(data?.talk?.[label]||data?.look?.[label]);},
   inspect(e,label){

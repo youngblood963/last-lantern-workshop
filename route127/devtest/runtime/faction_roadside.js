@@ -65,6 +65,20 @@ function hireMenu(){
   ...(page?['PREVIOUS EQUIPMENT']:[]),...((page+1)*5<options.length?['NEXT EQUIPMENT']:[]),'CANCEL HIRE']);
 }
 
+const oldGraphicalChoices=GraphicalUI.choices;
+GraphicalUI.choices=function(...args){
+ const rows=oldGraphicalChoices.apply(this,args);
+ if(!courierPresent())return rows;
+ const offer=player.flags.factionRoadside?.hire;
+ if(!offer?.destination||offer.armor)return rows;
+ const options=equipment(offer.weapon?'armor':'weapon');
+ return rows.map(row=>{
+  const match=/^offer (\d+)(?:$| )/.exec(row.command);
+  const item=match&&options[Number(match[1])-1];
+  return item?{...row,label:label(item),presentationSource:label(item)}:row;
+ });
+};
+
 const oldWandererMenu=v53WandererMenu;
 v53WandererMenu=function(w,road){
  if(!road||w?.name!==courier.name||!courierPresent())return oldWandererMenu(w,road);

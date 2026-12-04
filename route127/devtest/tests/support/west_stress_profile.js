@@ -2,8 +2,12 @@
  * shipped registry, encounter menu, equipment catalog and unlimited-turn mode. */
 (()=>{
  let serial=0;
+ const checkpoints={
+  WEST:{nodeId:"abandoned-motel",currentEdgeId:"abandoned-motel--old-service-junction"},
+  LOWLANDS:{nodeId:"iron-pit-arena",currentEdgeId:"iron-pit-arena--arena-lower-junction"}
+ };
  const api={
-  roster(){return RoadScenarioRegistry.regionalCatalog.filter(e=>!['Inactive','Fixed'].includes(RoadLifecycle.policies[e.id]?.lifecycle)&&RoadScenarioRegistry.wo6Eligible(e.encounter,'WEST'));},
+  roster(geography="WEST"){return RoadScenarioRegistry.regionalCatalog.filter(e=>!['Inactive','Fixed'].includes(RoadLifecycle.policies[e.id]?.lifecycle)&&RoadScenarioRegistry.wo6Eligible(e.encounter,geography));},
   prepare({poor=false,night=false,level=10,ranged=false}={}){
    resetPlayer();player.handle='West Stress Ranger';player.level=level;player.xp=0;migrateXpProgress();player.hp=player.maxHp=baseHpForLevel(level);
    for(const [type,id]of [['weapon',ranged?'weapon-uncommon-restored-service-pistol':'weapon-uncommon-sharpened-machete'],['armor','armor-uncommon-highway-patrol-armor']]){const def=EQUIPMENT_CATALOG.find(e=>e.id===id);player[type]=catalogInstanceName(def,level);}
@@ -16,10 +20,10 @@
    if(typeof FocusedEntry!=='undefined'){FocusedEntry.close();FocusedEntry.dismissed=null;}
    return player;
   },
-  enter(id,{fromRoad=false}={}){
-   const entry=this.roster().find(e=>e.id===id);if(!entry)throw Error('Not an West eligible scenario: '+id);
-   const [region,index]=id.split(':');const geography='WEST'; 
-   Object.assign(lanternState(),{nodeId:'abandoned-motel',currentEdgeId:'abandoned-motel--old-service-junction',stepIndex:1,direction:1,pending:true,sceneId:'west-controlled-'+Date.now()+'-'+(++serial),encounterRegion:region,encounterIndex:+index});
+  enter(id,{fromRoad=false,geography="WEST"}={}){
+   const entry=this.roster(geography).find(e=>e.id===id);if(!entry)throw Error('Scenario '+id+' is not eligible in '+geography);
+   const [region,index]=id.split(':');
+   Object.assign(lanternState(),{...checkpoints[geography],stepIndex:1,direction:1,pending:true,sceneId:'west-controlled-'+Date.now()+'-'+(++serial),encounterRegion:region,encounterIndex:+index});
    if(r10Geography()!==geography)throw Error('Checkpoint region mismatch: '+r10Geography()+' / '+geography);lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage=fromRoad?'lanternRoad':'encounter';showEncounter();return entry;
   }
  };

@@ -41,7 +41,7 @@
     'Rhea Tarrant':'rhea_tarrant.png',
     'Eli Mercer':'eli_mercer.png', 'Owen Mercer':'owen_mercer.webp', Enid:'Enid.png',
     'Gideon Briggs':'rob_gideon.png',
-    'Lisa Stevens':'lisa_stevens.png'
+    'Lisa Stevens':'lisa_stevens.png', 'Jinx Calder':'jinx_calder.webp'
   });
   // Shared read-only identity-to-portrait map for Seaport staffed shop visuals.
   globalThis.Route127WandererPortraitFiles = art;
@@ -98,6 +98,7 @@
     if (typeof stage === 'undefined' || typeof combatState === 'undefined' || combatState)
       return null;
     // Only an actual active road wanderer encounter; never a stale saved name.
+    if (stage === 'wandererRoad' && currentRoadWanderer === 'Jinx Calder') return null;
     if (stage === 'wandererRoad' && typeof currentRoadWanderer !== 'undefined')
       return currentRoadWanderer ? { name:currentRoadWanderer, kind:'road' } : null;
     // Solace main street advertises one specific visitor before the player clicks

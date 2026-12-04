@@ -387,7 +387,7 @@
    options(picker,[[id,id]]);changeScene();
   }
   const descriptor=(path,index)=>({path,key:L.unitKey(path,index),index,nonCombatant:row?.nonCombatantAssets?.includes(L.assetName(path))});
-  const layoutRegion=()=>L.hasRegionalArrowLayout(row?.id,phase.value)?background.value:undefined;
+  const layoutRegion=()=>L.hasRegionalLayout(row?.id,phase.value)?background.value:undefined;
   const currentLayoutKey=()=>L.sceneKey(row.id,phase.value,device.value,layoutRegion());
   const selected=()=>nodes.get(units.value);
   const updateStatus=text=>{message.textContent=text;};

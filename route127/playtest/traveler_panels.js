@@ -151,7 +151,7 @@ const TravelerPanels={
  },
  journal(){
   const left=this.node('section','traveler-list-section');left.appendChild(this.tabs(['Active','Completed'],this.page==='active'?'Active':'Completed',label=>this.journalPage(label.toLowerCase())));
-  left.appendChild(this.node('p','traveler-main-objective','MAIN — '+(this.mainObjective||portQuestObjective())));
+  left.appendChild(this.node('p','traveler-main-objective','MAIN — '+(this.mainObjective||'Review your active objectives.')));
   const rows=this.node('div','traveler-list');const entries=this.questEntries||[];
   entries.forEach((entry,index)=>{const b=this.button(entry.title,()=>{this.questIndex=index;this.render();},'traveler-quest');b.setAttribute('aria-pressed',String(index===this.questIndex));b.disabled=this.working;rows.appendChild(b);});
   if(!entries.length)rows.appendChild(this.node('p','traveler-empty','No '+this.page+' entries discovered.'));left.appendChild(rows);this.body.appendChild(left);
@@ -171,7 +171,7 @@ const wo17OpenInterface=openInterface;
 openInterface=function(which,...args){
  if(GraphicalUI.active()&&['inventory','status','quests'].includes(which)){
   const opened=TravelerPanels.open(which);
-  if(opened&&which==='quests'&&TravelerPanels.dialog)TravelerPanels.ready=TravelerPanels.journalOutput().then(()=>TravelerPanels.render());
+  if(opened&&which==='quests'&&TravelerPanels.dialog)TravelerPanels.ready=TravelerPanels.journalOutput(args[0]).then(()=>TravelerPanels.render());
   return opened;
  }
  return wo17OpenInterface(which,...args);

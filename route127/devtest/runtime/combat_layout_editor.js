@@ -14,7 +14,7 @@
   return row?assets(row):[];
  }));
  const previewURL=path=>new URL(path,L.root).href+'?v='+
-  (northernRuntimeAssets.has(path)?'northern-layout-registry-20261120':'wo27-art-fit');
+  (/^painted_arrow_/.test(L.assetName(path))?'road-v2':northernRuntimeAssets.has(path)?'northern-layout-registry-20261120':'wo27-art-fit');
  const status=new Map();
  const reviewKey='route127-scenario-reviews-v1';
  const animatedTitles=new Set(['THE LIME FOG','THE RED RAIN','THE GLASS FIELD']);

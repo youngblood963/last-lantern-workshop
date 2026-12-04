@@ -446,7 +446,7 @@
    for(const field of ['width','height','z'])values[field].parentElement.hidden=!!row?.roadSign;
    flipWrap.hidden=!!row?.roadSign;
    values.scale.min=row?.roadSign ? .65 : .1;values.scale.max=row?.roadSign ? 1.5 : 3;
-   if(row?.roadSign)updateStatus('X and Y align the signs within the navigation strip below the artwork. Scale adjusts the plate and lettering together.');
+   if(row?.roadSign)updateStatus('X and Y position the complete wooden signpost. Scale adjusts the post, boards, and lettering together.');
    refreshReview();
    if(!row){nodes.clear();draft={};initial={};baseline={};metadata.textContent='No encounters match these filters.';canvas.replaceChildren();options(units,[]);updateFields();return;}
    const active=L.activeScene();
@@ -509,12 +509,12 @@
   function position(node,key){
    const u=draft[key];
    if(row?.roadSign){
-    const width=Math.min(72,42*u.scale);
-    Object.assign(node.style,{left:(100-width)*u.x/100+'%',top:99-7*u.scale-(100-u.y)*.025+'%',width:width+'%',height:7*u.scale+'%',zIndex:String(u.z),
-     transform:'none',fontSize:(12*u.scale)+'px'});
-   }else Object.assign(node.style,{left:u.x+'%',top:u.y+'%',width:u.width+'%',height:u.height+'%',zIndex:String(u.z),
-    transform:'translate(-50%,-50%) scale('+u.scale+')'});
-   node.firstChild.style.transform=u.flip?'scaleX(-1)':'none';
+    globalThis.Route127RoadSigns?.place(node,u);
+   }else{
+    Object.assign(node.style,{left:u.x+'%',top:u.y+'%',width:u.width+'%',height:u.height+'%',zIndex:String(u.z),
+     transform:'translate(-50%,-50%) scale('+u.scale+')'});
+    node.firstChild.style.transform=u.flip?'scaleX(-1)':'none';
+   }
    node.setAttribute('aria-pressed',String(units.value===key));
   }
   function paint(){
@@ -565,11 +565,14 @@
     if(cemeteryMode&&!draft[key].visible){record.element=null;continue;}
     const node=el('button');node.type='button';node.className='layout-unit'+(record.background?' layout-scene-image':'');
     node.setAttribute('aria-label',L.assetName(record.path));record.element=node;
-    const img=el('img');img.draggable=false;img.alt='';img.src=previewURL(record.path);
-    if(layoutRegion())img.style.objectPosition='center';
-    img.addEventListener('error',()=>{img.alt='Missing: '+L.assetName(record.path);});
-    node.append(img);
-    if(row?.roadSign&&!record.background){const lettering=el('span','↑ SOLACE · 4T');lettering.className='road-sign-editor-lettering';node.append(lettering);}
+    if(row?.roadSign&&!record.background&&globalThis.Route127RoadSigns){
+     Route127RoadSigns.preview(node);
+    }else{
+     const img=el('img');img.draggable=false;img.alt='';img.src=previewURL(record.path);
+     if(layoutRegion())img.style.objectPosition='center';
+     img.addEventListener('error',()=>{img.alt='Missing: '+L.assetName(record.path);});
+     node.append(img);
+    }
     if(phase.value==='combat'&&!record.background&&!record.nonCombatant)node.append(el('span','HP'));
     node.addEventListener('click',()=>{units.value=key;updateFields();});
     node.addEventListener('pointerdown',event=>{
@@ -580,7 +583,7 @@
      node.setPointerCapture(event.pointerId);
      node.onpointermove=move=>{
       draft[key].x=Math.max(0,Math.min(100,origin.x+(move.clientX-x)/bounds.width*100));
-      draft[key].y=Math.max(0,Math.min(100,origin.y+(move.clientY-y)/(row?.roadSign?bounds.height*.025:bounds.height)*100));
+      draft[key].y=Math.max(0,Math.min(100,origin.y+(move.clientY-y)/bounds.height*100));
       updateFields();
      };
      node.onlostpointercapture=()=>{node.onpointermove=null;};

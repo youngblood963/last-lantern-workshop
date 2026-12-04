@@ -269,6 +269,48 @@
   'early:164':{look:{'OBSERVE THE SWARM':'The mosquitoes hang above still water. The sheltered bank gives you cover while the worst of the swarm passes.'},peaceful:'You wait under cover, then pass when the cloud thins.'},
   'early:165':{look:{'ASK ABOUT THE PLANK CROSSING':'TOLL KEEPER > Six Bolts for the crossing. Stay on this side of the planks until you decide.'},peaceful:'The toll keeper counts six Bolts and clears the plank crossing.'}
  };
+ const east={
+  'early:7':{look:{'QUESTION HIM':'CELLAR RESIDENT > The last emergency broadcast told us to seal the doors. I waited for the all-clear. Nothing ever came.',
+   'INSPECT THE CELLAR DOOR':'He can hear you through the gap in the door. You can talk to him or pass an Energy Bar through without stepping inside.'}},
+  'early:47':{look:{'OBSERVE THE FOOD CART':'The rats stay close to the crate. An Energy Bar can draw them away from the cart. The roof gives you somewhere to wait above them.',
+   'VIEW THE CRATED CARROT':{item:'Fresh Carrot',text:'A carrot is visible in the protected crate. Looking leaves it in the food cache.',after:'OBSERVE THE FOOD CART',requires:'SEARCH FOOD CACHE'}}},
+  'east:41':scenes['east:41'],
+  'east:0':scenes['east:0'],
+  'east:10':scenes['east:10'],
+  'east:26':scenes['east:26'],
+  'early:12':{look:{'ASK ABOUT THE VOICE':{text:'CALEB > Caleb Reed. The chain is on your side. You can see where they looped it through the handle.',after:'INSPECT OFFICE 204',requires:'FORCE OFFICE 204'}},
+   after:{'ASK FOR SIGNED CLEARANCE':()=>player.flags.r18HarlanDefeated?'The offices are unguarded. Office 204 still has its own chain.':'Harlan wants you to bring him a form from the locked office. Inspect the door to find out who is inside before deciding how to proceed.'}},
+  'early:62':scenes['early:62'],
+  'early:63':{look:{'INSPECT THE PORCH':'The porch bench can be reached from outside. The pantry floor has sagged, and several stair treads have pulled loose. Going farther inside means risking the boards.'},
+   after:{'PEEK THROUGH KEYHOLE':'You can see the suitcase from the hall. Opening the door is a separate choice.'}},
+  'early:37':west['early:37'],
+  'early:40':{look:{'OBSERVE THE STONE PILE':'The smallest stones shift on their own. You can move the top layer one stone at a time, but tipping the load would scatter whatever is hiding in it.'}},
+  'early:42':{look:{'CHECK THE WELL FOOTING':'The bottom is dry, but the stones on the inside wall are loose. Rope can steady the descent. The loose rope at the rim can be checked without climbing down.'}},
+  'early:34':lowlands['early:34'],
+  'early:36':west['early:36'],
+  'early:35':scenes['early:35'],
+  'east:43':west['east:43'],
+  'east:39':north['east:39'],
+  'east:29':lowlands['east:29'],
+  'east:42':lowlands['east:42'],
+  'east:65':scenes['east:65'],
+  'east:66':west['east:66'],
+  'early:53':west['early:53'],
+  'early:28':west['early:28'],
+  'early:55':north['early:55'],
+  'early:58':scenes['early:58'],
+  'early:65':{look:{'OBSERVE THE SCHOOLYARD':()=>player.flags.r18FawnFreed
+   ?'The fawn is back with its mother. The older deer are keeping the herd between themselves and the road.'
+   :'The doe is watching the fawn get caught more tightly each time it pulls. You can help it at the fence without approaching the buck.'}},
+  'early:24':scenes['early:24'],
+  'early:31':scenes['early:31'],
+  'east:16':scenes['east:16'],
+  'east:32':scenes['east:32'],
+  'east:54':seaport['east:54'],
+  'early:166':{look:{'OBSERVE THE CORN ROWS':'The stalkers can move down the rows without crossing the road. Retreat into the open before they close the distance.'},peaceful:'You back into the open. The figures stay among the stalks.'},
+  'early:167':{look:{'ASK WHERE THE BOUNDARY IS':'FARMER > Our rows start at the ditch. Tell us where you are headed and keep to the shoulder.'},peaceful:'The farmers lower their weapons and let you pass along the shoulder.'},
+  'early:168':{look:{'OBSERVE THE BULL':'It watches movement in the lane. The fence is still standing between the pasture and the shoulder, and you can wait behind it.'},peaceful:'You wait behind the fence until the bull wanders off the road.'}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -277,7 +319,7 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west,LOWLANDS:lowlands}[region])?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west,LOWLANDS:lowlands,EAST:east}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
@@ -296,7 +338,7 @@
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west),...Object.keys(lowlands)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west),...Object.keys(lowlands),...Object.keys(east)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;

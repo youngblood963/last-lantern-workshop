@@ -4,7 +4,8 @@
  let serial=0;
  const checkpoints={
   WEST:{nodeId:"abandoned-motel",currentEdgeId:"abandoned-motel--old-service-junction"},
-  LOWLANDS:{nodeId:"iron-pit-arena",currentEdgeId:"iron-pit-arena--arena-lower-junction"}
+  LOWLANDS:{nodeId:"iron-pit-arena",currentEdgeId:"iron-pit-arena--arena-lower-junction"},
+  EAST:{nodeId:"scavenger-camp",currentEdgeId:"scavenger-camp--trade-junction"}
  };
  const api={
   roster(geography="WEST"){return RoadScenarioRegistry.regionalCatalog.filter(e=>!['Inactive','Fixed'].includes(RoadLifecycle.policies[e.id]?.lifecycle)&&RoadScenarioRegistry.wo6Eligible(e.encounter,geography));},

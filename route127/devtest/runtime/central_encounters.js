@@ -298,7 +298,8 @@
   'early:53':west['early:53'],
   'early:28':west['early:28'],
   'early:55':north['early:55'],
-  'early:58':scenes['early:58'],
+  'early:58':{talk:scenes['early:58'].talk,
+   after:{'READ THE TIMETABLE':'WOMAN > My grandson drew that bus in the tin. He painted it yellow so I could spot it coming around the bend.'}},
   'early:65':{look:{'OBSERVE THE SCHOOLYARD':()=>player.flags.r18FawnFreed
    ?'The fawn is back with its mother. The older deer are keeping the herd between themselves and the road.'
    :'The doe is watching the fawn get caught more tightly each time it pulls. You can help it at the fence without approaching the buck.'}},

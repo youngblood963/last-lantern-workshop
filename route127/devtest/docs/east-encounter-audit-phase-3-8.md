@@ -14,8 +14,8 @@ Phase 3.8 covers the 34 existing encounters classified as regional to East. Glob
 
 ## Verification
 
-- Baseline coverage was 1,826 actions. The revised matrix ran 2,322 actions across 34 encounters and 463 menu branches with five controlled profiles. It exercised 2,273 combat commands and recorded 193 victories and 21 defeats.
-- The baseline found 8 distinct informational choices that ended a visit. The revised run recorded 0 unexpected informational exits, 0 routing failures and 0 menu cutoffs.
+- Baseline coverage was 1,826 actions. The revised matrix ran 2,268 actions across 34 encounters and 457 menu branches with five controlled profiles. It exercised 2,273 combat commands and recorded 193 victories and 21 defeats.
+- The baseline found 8 distinct informational choices that ended a visit. The revised run recorded 0 unexpected informational exits, 0 routing failures and 0 menu cutoffs. The largest encounter menu contained nine choices.
 - Chromium desktop and mobile checks cover sequential cellar dialogue and food consumption, the pantry Direct R2 portrait, mid-encounter save and reload, sign and journal return, the Collector's trade, Caleb's rescue, and watching an exhibition at each East arena before returning to its original menu.
 - Northern, Industrial, and Seaport scope checks passed.
 - A separate ranged profile covered 20 additional actions at The Shattered Silo, The Iron Harvest, and Fresh Meat without routing errors.
@@ -49,7 +49,7 @@ Phase 3.8 covers the 34 existing encounters classified as regional to East. Glob
 | Stones Under The Oak (`early:53`) | respect the memorial, leave one bolt, take offerings, move on, read the memorial note, back | Pay respects without ending the visit, then read the family note if desired. | Existing scene and sprites | 40 |
 | The Honey Jar (`early:28`) | harvest honey, inspect beekeeper gear, back away, view the honey jar | Preview the honey after inspecting the beekeeper gear. Harvesting remains a separate risk. | Existing scene and Wild Honey preview | 35 |
 | Cold Road Camp (`early:55`) | share a meal, barter for potato, help gather wood, rob traveler, talk to the camp traveler, back away, search the campsite, read the carved names | Ask about potatoes and identify the dry firewood independently of barter and salvage. | Existing scene and sprites | 24 |
-| The Empty Bus Shelter (`early:58`) | sit and talk, say the buses are gone, offer a ration, open the tin, take the drawing, search ticket box, read the timetable, move on, back, ask about the yellow bus | Talk to the woman without losing other interactions, and ask about the drawing after reading the timetable. | Existing scene and sprites | 174 |
+| The Empty Bus Shelter (`early:58`) | sit and talk, say the buses are gone, offer a ration, open the tin, take the drawing, search ticket box, read the timetable, move on, back | Talk to the woman without losing other interactions, and hear the story of the yellow bus drawing when reading the timetable. | Existing scene and sprites | 120 |
 | Dust Over The Schoolyard (`early:65`) | free the fawn, search the schoolyard, hunt an adult deer, approach the buck, observe the schoolyard, move on, back | Observe the fawn and the adults without approaching the buck. The clue reflects a completed rescue. | Existing scene and sprites | 65 |
 | The Hanging Shoes (`early:24`) | read the notes, inspect the boots, search the roadside, back away | Interpret the warning on the boots and leave the memorial alone if preferred. | Existing scene and sprites | 20 |
 | The Carousel Horse (`early:31`) | ride the horse, inspect music box, search hollow body, back away | Locate the seam under the saddle while keeping searching and climbing separate. | Existing scene and sprites | 20 |

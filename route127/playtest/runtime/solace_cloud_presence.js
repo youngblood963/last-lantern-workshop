@@ -73,6 +73,7 @@
   if(!panel?.open)return;
   const controls=document.createElement('section');
   const message=document.createElement('p');
+  message.className='r127-pvp-status';
   message.setAttribute('role','status');
   message.textContent='Checking survivor combat availability…';
   controls.append(message);

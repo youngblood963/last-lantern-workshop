@@ -157,6 +157,11 @@
   }
  }
  globalThis.Route127SharedExpedition=Object.freeze({available:onMainStreet,open:openExpedition});
+ const command=handleCommandCore;
+ handleCommandCore=function(raw){
+  if(!busy&&onMainStreet()&&r5Mapped(raw)==='shared expedition')return openExpedition();
+  return command.apply(this,arguments);
+ };
  const sync=GraphicalUI.sync;
  GraphicalUI.sync=function(...args){
   const result=sync.apply(this,args);

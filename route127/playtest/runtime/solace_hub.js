@@ -50,6 +50,7 @@ function hub({quiet=false}={}){
    'FIND TIM','GATES',...(player.flags.marlowRescued?['TALK TO MARLOW']:[]),...(visitor?['TALK TO '+visitor.name.toUpperCase()]:[]),'BULLETIN BOARD',
    ...(player.flags.r18Courier?.phase==='service'?['POST OFFICE']:[])];
  DevtestMenuModel.publish('solace-town',[...labels.map(label=>[choiceCommand(label),label]),
+  ...(globalThis.Route127SharedExpedition?.available()?[['shared expedition','SHARED EXPEDITION']]:[]),
   ...(globalThis.Route127SolaceCloud?.choices()||[])],{explicitBindings:true});
 }
 globalThis.Route127RefreshSolaceMenu=()=>{

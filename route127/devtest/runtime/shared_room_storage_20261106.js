@@ -8,7 +8,8 @@
     typeof handleInnRoom!=='function'||typeof showHouseStorage!=='function')return;
  const graphical=()=>typeof GraphicalUI!=='undefined'&&GraphicalUI.preference()==='graphics';
  const solace={
-  valid:()=>stage==='mercy'&&mercyLocation==='jenRoom'&&player.flags?.rustyRoomOwned===true,
+  valid:()=>stage==='mercy'&&['jenRoom','jenRoomChest'].includes(mercyLocation)&&player.flags?.rustyRoomOwned===true,
+  onOpen:()=>{mercyLocation='jenRoom';},
   get:()=>{if(!Array.isArray(player.rustyRoomChest))player.rustyRoomChest=[];return player.rustyRoomChest;},
   capacity:10,title:'RUSTY LANTERN CHEST',label:'Solace Rusty Lantern room chest'
  };
@@ -20,7 +21,7 @@
  const nativeInn=handleInnRoom;
  handleInnRoom=function(cmd){
   const action=String(cmd||'').trim().toLowerCase();
-  if(graphical()&&solace.valid()&&['chest','2'].includes(action)&&
+  if(graphical()&&solace.valid()&&['chest','2','deposit','withdraw'].includes(action)&&
      !document.querySelector('dialog[open]')){
    if(SeaportRoomChest.openFor(solace))return;
   }

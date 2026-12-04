@@ -22,6 +22,15 @@ test('PvP migrations preserve preexisting identity, backup payload, and authorit
  for(const name of ['0006_pvp','0007_pvp_baseline','0008_pvp_rooms','0009_pvp_gameplay','0010_pvp_experience','0011_pvp_legacy_lodging','0012_pvp_bank_periods'])
   db.exec(migration(name));
  assert.deepEqual(protectedTables.map(oldRows),before);
- assert.equal(db.prepare('SELECT count(*) AS n FROM r127_pvp_baselines').get().n,0);
+ db.prepare(`INSERT INTO r127_pvp_baselines
+  (character_id,snapshot_revision,level,hp,attack,defense,wallet,bank,owns_solace_room,owns_seaport_room)
+  VALUES('c',17,7,100,15,4,5000,50,0,0)`).run();
+ db.prepare("UPDATE r127_authority SET wallet=5000,authority_ready=1 WHERE character_id='c'").run();
+ db.prepare("INSERT INTO r127_pvp_room_actions VALUES('c','prior','seaport',10,100,3000)").run();
+ const upgradedTables=[...protectedTables,'r127_pvp_room_actions','r127_pvp_lodging'];
+ const populated=upgradedTables.map(oldRows);
+ db.exec(migration('0013_pvp_motel_lodging'));
+ assert.deepEqual(upgradedTables.map(oldRows),populated);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM r127_pvp_baselines').get().n,1);
  assert.equal(db.prepare('PRAGMA foreign_key_check').all().length,0);
 });

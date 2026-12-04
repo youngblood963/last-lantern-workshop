@@ -14,7 +14,7 @@
   }
   return port55Submenu('The Rusty Anchor — Mia',[
    'SMALL TALK','BUY DRINKS','GAMBLE',
-   player.flags.r6AnchorRoomOwned?'GO TO ROOM':'RENT ROOM — 2000 BOLTS',
+   player.flags.r6AnchorRoomOwned?'GO TO ROOM':'BUY ROOM — '+(globalThis.Route127RoomPurchase?.price()||2000)+' BOLTS',
    ...(typeof r18RedAllowed==='function'&&r18RedAllowed()?['TALK TO RED']:[]),
    ...(player.flags.seaport55?.freed&&['active','ready','done'].includes(player.flags.r11Quests?.lights)?['ENTER BACK ROOM']:[]),
    'RETURN TO HARBOR'

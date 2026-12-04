@@ -39,7 +39,8 @@ function render(){
  if(!here())return;
  const view=room();
  if(stage==='motelSale')return portStaffRender();
- if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(globalThis.Route127Dominion?['NEW DOMINION CHECKPOINT']:[]),...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD','LEAVE MOTEL']);
+ if(view==='privateRoom')return globalThis.Route127MotelLodging.render(choices);
+ if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(globalThis.Route127Dominion?['NEW DOMINION CHECKPOINT']:[]),...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD',...(globalThis.Route127MotelLodging?.available()?[Route127MotelLodging.label()]:[]),'LEAVE MOTEL']);
  if(view==='vendors')return choices('MOTEL VENDORS',[...['GENERAL STORE','ARMORY','WORKSHOP','CLINIC','BANK'].map(label=>label+(portStaffState().assignments[label.toLowerCase()]?' — '+staffName(portStaffState().assignments[label.toLowerCase()]):'')),"RANI'S ACCESSORIES",'BACK']);
  if(view==='rani'&&stage==='motelRaniStock'){
   const stock=RaniAccessories.stock();
@@ -93,7 +94,9 @@ handleCommandCore=async function(raw){
   }
   if(/^motel/.test(stage)&&stage!=='motelSale'){
    if(['inventory','status','map','quests','save current','i','s','m','q','v'].includes(cmd)||/^(?:save|load)(?: |$)/.test(cmd))return oldCore.apply(this,arguments);
+   if(stage==='motelPrivateRoom')return globalThis.Route127MotelLodging.command(cmd,open,choices);
    if(stage==='motelHome'){
+    if(cmd==='room'&&globalThis.Route127MotelLodging?.available())return Route127MotelLodging.enter(open);
     const target={'motel vendors':'vendors','the lounge':'lounge','talk to jessica mercer':'jessica','talk to jessica':'jessica','the deep end':'pool','the pool':'pool','behind the motel':'rear','mail room':'mail'}[cmd];
     if(cmd==='bulletin board')return Route127Community.settlement(()=>open());
     if(cmd==='leave motel')return leave();
@@ -169,7 +172,7 @@ loadGame=function(...args){const r=oldLoad.apply(this,args);if(here()&&!combatSt
  if(stage==='r127ArenaLobby'){player.flags.motelRoom='pool';Route127ArenaLobby.open('deep');}
  else if(stage==='r18Tournament')r18TournamentMenu();
  else if(stage==='port55Service')portStaffRender();
- else open(room()==='mail'&&!mailUnlocked()?'home':room());
+ else open(room()==='mail'&&!mailUnlocked()||room()==='privateRoom'&&!player.flags.motelPrivateRoomOwned?'home':room());
  }return r;};
 const oldModel=GraphicalUI.model;
 GraphicalUI.model=function(...args){const m=oldModel.apply(this,args);if(here()&&m.active){

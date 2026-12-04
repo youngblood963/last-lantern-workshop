@@ -227,7 +227,16 @@ test('ordinary attacks block lodging for 72 hours regardless of retaliation',asy
  assert.match(almost.body.error,/1m/);
  advance(1);
  const purchased=await send(a,'room',{requestId:crypto.randomUUID(),establishment:'seaport'});
- assert.equal(purchased.body.price,3000);
+ assert.equal(purchased.body.price,2000);
+ const motelRequest={requestId:crypto.randomUUID(),establishment:'motel'};
+ const motel=await send(a,'room',motelRequest);
+ assert.equal(motel.status,200);
+ assert.equal(motel.body.price,2000);
+ assert.equal(motel.body.wallet,purchased.body.wallet-2000);
+ assert.ok(motel.body.protected_until>Date.now());
+ const repeat=await send(a,'room',{...motelRequest,requestId:crypto.randomUUID()});
+ assert.equal(repeat.body.price,0);
+ assert.equal(repeat.body.wallet,motel.body.wallet);
 });
 
 test('bounty feed derives one public notice per durable offense or payment',async t=>{

@@ -155,7 +155,7 @@ const FocusedEntry={
 const entryPreviousCore=handleCommandCore;
 handleCommandCore=async function(raw){
  const cmd=r5Mapped(raw);
- if(!busy&&stage==='mercy'&&mercyLocation==='jenRoomChest'&&/^(?:deposit |withdraw )/.test(cmd))return handleInnRoom(cmd);
+ if(!busy&&stage==='mercy'&&mercyLocation==='jenRoomChest'&&/^(?:deposit|withdraw)(?: |$)/.test(cmd))return handleInnRoom(cmd);
  return entryPreviousCore(raw);
 };
 const entryPreviousCommand=handleCommand;

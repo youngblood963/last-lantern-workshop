@@ -28,8 +28,7 @@ showBarActions=function(){
  publish('rusty-lantern',[
   ['drinks','(B) BUY DRINKS'],
   ['gamble','(G) GAMBLE'],
-  ['room',player.flags.rustyRoomOwned?'(R) YOUR ROOM':'(R) BUY ROOM — 2000 BOLTS',
-   !!player.flags.rustyRoomOwned||player.bolts>=2000],
+  ['room',player.flags.rustyRoomOwned?'(R) YOUR ROOM':'(R) BUY ROOM — 2000 BOLTS'],
   ['jen','(J) SMALL TALK JEN'],
   ['visitor',currentTownWanderer?'TALK TO '+currentTownWanderer.toUpperCase():'',!!currentTownWanderer],
   ['sell','SELL ITEMS'],

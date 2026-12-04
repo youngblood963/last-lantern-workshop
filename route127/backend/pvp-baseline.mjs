@@ -8,6 +8,7 @@ const ACCESSORIES=new Map([[null,[0,0]],['Worn Leather Wristband',[0,1]],['Lucky
 const REQUEST_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const BASELINE_BOLT_CAP=10000;
 const LODGING_LOCK_MS=72*60*60*1000;
+const ROOM_PRICES=Object.freeze({solace:2000,seaport:2000,motel:2000});
 
 export function baselineProfile(snapshot){
  const p=snapshot.player;
@@ -113,12 +114,13 @@ export async function baselineRoute({req,env,ch,path,body,response,fail,publicPl
  if(path==='/api/pvp/room'&&req.method==='POST'){
   const data=await body(req),{requestId,establishment}=data;
   if(Object.keys(data).length!==2||typeof requestId!=='string'||!REQUEST_ID.test(requestId)||
-     !['solace','seaport'].includes(establishment))fail(400,'Invalid room request');
+     !Object.hasOwn(ROOM_PRICES,establishment))fail(400,'Invalid room request');
   const now=Date.now();
-  const ownedColumn=establishment==='solace'?'owns_solace_room':'owns_seaport_room';
-  const price=establishment==='solace'?2000:3000;
+  const legacyOwnership={solace:'b.owns_solace_room',seaport:'b.owns_seaport_room'};
+  const owned=legacyOwnership[establishment]||'0';
+  const price=ROOM_PRICES[establishment];
   const result=await sql(`WITH room_status AS (
-   SELECT a.character_id,a.wallet,(b.${ownedColumn}=1 OR EXISTS (
+   SELECT a.character_id,a.wallet,(${owned}=1 OR EXISTS (
     SELECT 1 FROM r127_pvp_room_actions WHERE character_id=a.character_id AND establishment=?
    )) AS owns_room
    FROM r127_authority a JOIN r127_pvp_baselines b USING(character_id)
@@ -172,7 +174,7 @@ export async function baselineRoute({req,env,ch,path,body,response,fail,publicPl
    FROM r127_pvp_rescues r WHERE r.character_id=? AND r.event_id>? ORDER BY r.event_id DESC LIMIT 1`,
    ch.id,marker,ch.id,marker).first();
   const bankPeriod=publicPlaytest?await sql('SELECT interest,basis,rate,next_rate,period_start FROM r127_pvp_bank_periods WHERE character_id=?',ch.id).first():null;
-  return response({...current,...(bankPeriod?{bank_period:bankPeriod}:{}),gameplayBridge:true,carried:sync?.carried,committed_xp:sync?(JSON.parse(sync.payload).pvpXp??savedExperience(JSON.parse(sync.payload))):current.total_xp,rescue});
+  return response({...current,...(bankPeriod?{bank_period:bankPeriod}:{}),gameplayBridge:true,room_prices:ROOM_PRICES,carried:sync?.carried,committed_xp:sync?(JSON.parse(sync.payload).pvpXp??savedExperience(JSON.parse(sync.payload))):current.total_xp,rescue});
  }
  if(path!=='/api/pvp/bank'||req.method!=='POST')fail(404,'PvP action unavailable');
  const data=await body(req),{requestId,action,amount}=data;

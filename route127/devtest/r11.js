@@ -494,7 +494,6 @@ handleCommandCore=async function(raw){
 
   if(stage==='r6Road'&&r11RoadQuest(cmd))return;
   if(stage==='port55Mia'&&cmd==='buy drinks')return r11Drinks();
-  if(stage==='port55Mia'&&/^(?:rent room|room)/.test(cmd)&&!player.flags.r6AnchorRoomOwned&&player.bolts<3000){add("MIA > You trying to rip me off? That room costs 3000 Bolts, sweetheart. Come back when you've got the money.",'bright');return port55MiaMenu();}
  }
  const before=player.lifetimeTurns||0;await r11Core(raw);
  if(stage==='port55Kaiden'&&portRecruitUnlocked())r18KaidenChoices();

@@ -253,6 +253,7 @@
  .r127-layout-editor .layout-stage[data-sky-time=night] .layout-scene-image{filter:brightness(.62) saturate(.68) sepia(.12) hue-rotate(165deg)}
  .r127-layout-editor .layout-stage[data-sky-time=dusk] .layout-scene-image{filter:brightness(.83) saturate(.88) sepia(.18)}
  .r127-layout-editor .layout-stage[data-sky-time=dawn] .layout-scene-image{filter:brightness(.92) saturate(.91) sepia(.13)}
+ .r127-layout-editor .layout-stage[data-regional-arrows=true] .layout-region-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  .r127-layout-editor .layout-stage[data-western=true] .layout-region-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
  .r127-layout-editor .layout-stage[data-western=true][data-sky-time=night] img:not(.layout-base){filter:brightness(.65) saturate(.65) sepia(.12) hue-rotate(165deg)}
  .r127-layout-editor .layout-stage[data-western=true][data-sky-time=dawn] img:not(.layout-base){filter:brightness(.94) saturate(.92) sepia(.16)}
@@ -514,7 +515,8 @@
    const settings={};
    settings.western=String(!!row?.western);
    settings.device=device.value;settings.preview=String(preview);
-   const layers=backdrop.value;
+   settings.regionalArrows=String(!!layoutRegion());
+   const layers=layoutRegion()==='CAUSEWAY'&&backdrop.value==='regional'?'none':backdrop.value;
    const regionalRoot=new URL('../assets/regions/',L.root);
    const bg=el('img');bg.className='layout-base';bg.alt='';
    const bridge=layers==='none'&&background.value==='CAUSEWAY';

@@ -109,7 +109,7 @@
  const paintedArrowsTitle='THE PAINTED ARROWS';
  const paintedArrows=['blue','red','yellow'].map(color=>scenery('painted_arrow_'+color+'.png'));
  const arrowRegions=['CENTRAL','INDUSTRIAL','NORTH','EAST','WEST','LOWLANDS','SEAPORT','CAUSEWAY'];
- register(paintedArrowsTitle,paintedArrows,'approach','Painted pavement arrows');
+ register(paintedArrowsTitle,paintedArrows,'approach','Painted pavement arrows',null,'regional');
  register(paintedArrowsTitle,sprite('Painted Arrows - Club Scavenger.png','Painted Arrows - Knife Scavenger.png'),'combat','Red arrow ambush');
  register('THE HANGING CAGE',sprite('silas_crowe_caged.png'),'approach','Caged');
  register('THE HANGING CAGE',sprite('silas_crowe.png'),'combat','Freed');

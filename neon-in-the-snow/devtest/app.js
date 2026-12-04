@@ -1,5 +1,5 @@
 import {recreationRequirements} from './recreation.mjs?v=1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=3';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=4';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
 import {restrooms} from './infrastructure.mjs?v=2';
 import {repairComplete} from './work.mjs?v=6';
@@ -68,8 +68,20 @@ const community=panels({
   }
  }
 });
-panel.addEventListener('close',()=>{if(!panel.open)document.body.append(el('survivor-notice'));});
+let closeMapViewer;
+function clearMapViewer(){
+ closeMapViewer?.();
+ closeMapViewer=undefined;
+ panel.classList.remove('map-enlarged');
+}
+panel.addEventListener('close',()=>{
+ if(!panel.open){
+  clearMapViewer();
+  document.body.append(el('survivor-notice'));
+ }
+});
 function openPanel(title){
+ clearMapViewer();
  el('close').hidden=Boolean(phase(state).results);
  el('panel-title').textContent=title;
  const body=el('panel-content');body.replaceChildren();
@@ -427,9 +439,10 @@ function commerce(mode,id,page=0){
  button('Back',change,body);
 }
 
-function showDirectory(floor,id){
+function showDirectory(floor,id,enlarged=false){
  const body=openPanel('Sunnyside Acres Mall');
- directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id);
+ panel.classList.toggle('map-enlarged',enlarged);
+ closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
 }
 function devtools(body){
  const select=document.createElement('select');

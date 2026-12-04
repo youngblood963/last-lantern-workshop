@@ -1,3 +1,4 @@
+import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=12';
 import {cleaned,phase} from './campaign.mjs?v=6';
@@ -13,13 +14,26 @@ const anchors={
 };
 const routeMinutes=5;
 const labels={west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'};
-export function directory({state,body,text,button,visit,refresh},floor=mall[state.location].floor,chosen=null){
+export function directory({state,body,text,button,visit,refresh},floor=mall[state.location].floor,chosen=null,enlarged=false){
  const tabs=text(body,'','div');tabs.className='map-tabs';
- for(const n of [1,2])button(n===1?'First Floor':'Second Floor',()=>refresh(n),tabs).disabled=n===floor;
- const stage=text(body,'','div');stage.className='mall-plan';
- const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'-directory.webp');art.alt='Sunnyside Acres Mall floor plan';stage.append(art);
+ for(const n of [1,2])button(n===1?'First Floor':'Second Floor',()=>refresh(n,null,enlarged),tabs).disabled=n===floor;
+ let controls,viewport;
+ if(enlarged){
+  controls={
+   in:button('Zoom In',()=>{},tabs),out:button('Zoom Out',()=>{},tabs),reset:button('Reset Zoom',()=>{},tabs),
+   level:text(tabs,'100%','span')
+  };
+  viewport=text(body,'','div');
+  viewport.className='map-viewport';
+  viewport.tabIndex=0;
+  viewport.setAttribute('role','region');
+  viewport.setAttribute('aria-label','Mall floor plan. Drag or use the arrow keys to pan.');
+ }else button('Enlarge Map',()=>refresh(floor,chosen,true),tabs);
+ const stage=text(viewport||body,'','div');stage.className='mall-plan';
+ const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'-directory.webp');art.alt='Sunnyside Acres Mall floor plan';art.draggable=false;stage.append(art);
  function marker(id,box,label){
-  const node=button(label,()=>refresh(floor,id),stage);
+  if(enlarged&&state.location!==id)return;
+  const node=enlarged?text(stage,'','span'):button(label,()=>refresh(floor,id),stage);
   node.className='map-marker';
   node.title=mall[id].name;
   node.setAttribute('aria-label',mall[id].name+(/^\d+$/.test(id)?' · Store '+id:''));
@@ -41,6 +55,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  }
  for(const [id,region] of Object.entries(anchors[floor]))marker(id,region,labels[id]||mall[id].name);
  text(body,'You are here · '+mall[state.location].name);
+ if(enlarged)return mapViewer(viewport,stage,controls);
  const here=mall[state.location],destination=mall[chosen];
  if(destination){
   const active=here.links.includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;

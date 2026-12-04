@@ -16,11 +16,11 @@
    if(typeof FocusedEntry!=='undefined'){FocusedEntry.close();FocusedEntry.dismissed=null;}
    return player;
   },
-  enter(id){
+  enter(id,{fromRoad=false}={}){
    const entry=this.roster().find(e=>e.id===id);if(!entry)throw Error('Not an West eligible scenario: '+id);
    const [region,index]=id.split(':');const geography='WEST'; 
    Object.assign(lanternState(),{nodeId:'abandoned-motel',currentEdgeId:'abandoned-motel--old-service-junction',stepIndex:1,direction:1,pending:true,sceneId:'west-controlled-'+Date.now()+'-'+(++serial),encounterRegion:region,encounterIndex:+index});
-   if(r10Geography()!==geography)throw Error('Checkpoint region mismatch: '+r10Geography()+' / '+geography);lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage='encounter';showEncounter();return entry;
+   if(r10Geography()!==geography)throw Error('Checkpoint region mismatch: '+r10Geography()+' / '+geography);lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage=fromRoad?'lanternRoad':'encounter';showEncounter();return entry;
   }
  };
  globalThis.WestStressFixture=api;

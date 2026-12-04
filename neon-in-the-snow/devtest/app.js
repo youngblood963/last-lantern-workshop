@@ -1,16 +1,16 @@
 import {recreationRequirements} from './recreation.mjs?v=1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=2';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=3';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
 import {restrooms} from './infrastructure.mjs?v=2';
 import {repairComplete} from './work.mjs?v=6';
 import {projects,projectList} from './restoration.mjs?v=4';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=6';
-import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=4';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=7';
+import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=5';
 import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=6';
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
 import {panels} from './community-ui.mjs?v=7';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=11';
+import {mall,opening} from './data/mall.mjs?v=12';
 import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
 import {cloudSaves} from './cloud-save.mjs?v=1';
 import {cloudPanel} from './cloud-panel.mjs?v=1';
@@ -315,7 +315,7 @@ function render(){
    add('Talk to '+buyers[room.id],()=>{feedback=room.id==='107'?'Bring me something old with a little character.':'I can appraise jewelry, coins, and precious metals.';});
    button('Sell Valuables',()=>commerce('sell'),actions);
   }else if(state.era==='past'&&retailers[room.id]){
-   add('Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':'Let me know if you’re looking for something.';});
+   add(state.location==='205'?'Talk to Outfitter':'Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':state.location==='205'?'Camping, survival or basic repairs? We can get you outfitted.':'Let me know if you’re looking for something.';});
    button('Browse Merchandise',()=>commerce('buy'),actions);
   }else add('Inspect Store',()=>{feedback=state.era==='future'?'You look over the dark interior and its empty shelves.':'You take a closer look around the shop.';});
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));

@@ -73,3 +73,9 @@ Chromium rendered the original 146 slots at 1440 × 900 and at an emulated 390 �
 The restoration browser smoke test clears Food Court debris, checks that it awards 20 RP, and reloads to confirm completion persists. The existing mall and economy test suites cover movement, travel, save migration, commerce, material use, paint variants and all eight restoration rewards. The browser smoke test also travels from Tony’s Pizza Palace to the hidden portal and crosses into 1986 with the restoration points intact.
 
 The artwork commits are scoped to Neon in the Snow DEVTEST. The Git history for this file provides the release commits. Artwork production used the existing scene files as image references, with rejected or interrupted generations retried before implementation.
+
+### Phase 10 archive
+
+Store 205 now uses the four Trailhead Outfitters scenes under `trailhead-outfitters/`. The four previous Miniature Workshop originals remain archived at `miniature-workshop/` and their existing immutable artwork URLs remain valid. The current game no longer references them.
+
+The corrected directory artwork lives in `../maps/ground-directory.webp` and `../maps/upper-directory.webp`. Its retail and common-area labels come from the implemented mall data through `tools/neon-map/directory-art.mjs`. The original floor-plan illustrations remain available as source artwork.

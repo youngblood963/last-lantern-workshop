@@ -1,8 +1,8 @@
 import {recreationCapacity} from './recreation.mjs?v=1';
 import {plumbing,repairKeys,restorable,restrooms} from './infrastructure.mjs?v=2';
-import {receive} from './economy.mjs?v=4';
+import {receive} from './economy.mjs?v=5';
 import {quantity} from './restoration.mjs?v=4';
-import {items} from './data/items.mjs?v=6';
+import {items} from './data/items.mjs?v=7';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:3,

@@ -111,3 +111,9 @@ for(const [shop,rows] of Object.entries({
   {purchaseClass:'installable',recreation:true,happiness,requirement}
  ]));
 }
+
+retailers['205']='Outfitter';
+export const additionalStock={
+ '205':['sleeping-bag','insulated-bag','double-bag','blanket','small-tent','family-tent','cot','heater',
+  'battery-pack','tools','cleaning','remover','garbage-bag-pack','lumber','hardware','glass','wire','electrical-kit']
+};

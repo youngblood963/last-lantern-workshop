@@ -1,4 +1,4 @@
-import {items} from './data/items.mjs?v=6';
+import {items} from './data/items.mjs?v=7';
 
 function missingRequirements(item,installed,power){
  const has=id=>installed[id]>0;

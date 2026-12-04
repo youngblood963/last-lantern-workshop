@@ -573,11 +573,11 @@
   installed.set(asset.file,path);
  }
  const roadSignId='ui:road-sign';
- const roadSignPath='assets/ui/dynamic-road-sign.webp';
+ const roadSignPath='assets/ui/wood-road-post.webp';
  rows.set(roadSignId,{id:roadSignId,title:'DYNAMIC ROAD SIGNS',name:'Dynamic Road Signs',classification:'GLOBAL',
-  regions:[],combat:false,roadSign:true,variants:[{units:[roadSignPath],phase:'approach',variant:'Road sign strip'}]});
+  regions:[],combat:false,roadSign:true,variants:[{units:[roadSignPath],phase:'approach',variant:'Wooden signpost'}]});
  installed.set(assetName(roadSignPath),roadSignPath);
- const regionalRevision=(id,phase)=>id===roadSignId?'sign-v1':hasRegionalArrowLayout(id,phase)?arrowRevision:'mounted-v1';
+ const regionalRevision=(id,phase)=>id===roadSignId?'sign-v2':hasRegionalArrowLayout(id,phase)?arrowRevision:'mounted-v1';
  const hasRegionalLayout=(id,phase)=>hasRegionalArrowLayout(id,phase)||Object.hasOwn(mountedRoad,id)||id===roadSignId&&phase==='approach';
  const hasRegionalArrowLayout=(id,phase)=>rows.get(id)?.title===paintedArrowsTitle&&phase==='approach';
  const sceneKey=(id,phase,device,region)=>[id,phase,device,
@@ -591,7 +591,7 @@
    const row=rows.get(id);
    if(!row||!['approach','combat'].includes(phase)||!['desktop','phone'].includes(device)||extra.length||
       (region!==undefined&&(!hasRegionalLayout(id,phase)||!Object.hasOwn(arrowPositions,region)))||
-      (revision!==undefined&&revision!==regionalRevision(id,phase))||
+      (revision!==undefined&&revision!==regionalRevision(id,phase)&&!(id===roadSignId&&revision==='sign-v1'))||
       !units||typeof units!=='object'||Array.isArray(units)||Object.keys(units).length>256)throw new Error('Invalid scene '+scene);
    const validCemeteryUnits=row.previewOnly?new Set([
     ...row.cemetery.backgrounds.map(path=>'background:'+assetName(path)),
@@ -674,7 +674,7 @@
  function get(id,phase,device,region){
   const scene=sceneKey(id,phase,device,region),desktop=sceneKey(id,phase,'desktop',region);
   const layouts={...published[desktop],...local[desktop],...published[scene],...local[scene]};
-  if(id===roadSignId)layouts[unitKey(roadSignPath,0)]??={x:100,y:50,width:56,height:12,scale:1,z:2,flip:false};
+  if(id===roadSignId)layouts[unitKey(roadSignPath,0)]??={x:100,y:100,width:56,height:12,scale:1,z:2,flip:false};
   if(hasRegionalArrowLayout(id,phase)){
    const positions=arrowPositions[region]||arrowPositions.CENTRAL;
    paintedArrows.forEach((path,index)=>{

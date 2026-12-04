@@ -1,4 +1,4 @@
-import {powered} from './utilities.mjs?v=1';
+import {powered} from './utilities.mjs?v=2';
 import {items} from './data/items.mjs?v=8';
 
 function missingRequirements(item,installed,power){

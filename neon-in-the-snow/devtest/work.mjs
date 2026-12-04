@@ -1,11 +1,11 @@
-import {circuits,fountainActive} from './utilities.mjs?v=1';
-import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=3';
-import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=5';
+import {circuits,fountainActive} from './utilities.mjs?v=2';
+import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,openFloor,needsEntry,residentialLimit} from './infrastructure.mjs?v=4';
+import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=6';
 import {mall} from './data/mall.mjs?v=16';
 import {items} from './data/items.mjs?v=8';
 import {receive} from './economy.mjs?v=6';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=5';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,habitable,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=7';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=8';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -13,6 +13,7 @@ const taskRows=[
  ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{'electrical-kit':1,wire:1}],
  ['lock','Replace the door lock','Carpenter',{hardware:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
  ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],['fountain','Restore the fountain','Plumber',{hardware:1},['tools']],['heating','Repair major heating','Mechanic',{'electrical-kit':1,hardware:2},['tools']],
+ ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
  ['bed','Build and install bed','Carpenter',{lumber:3,hardware:1},['tools']],['bunk','Build and install bunk bed','Carpenter',{lumber:5,hardware:2},['tools']],
  ['plant','Plant seeds','Farmer',{seeds:1}],['harvest','Harvest crop','Farmer',{}],['cook','Prepare food','Cook',{}],
  ['guard','Stand security watch','Security guard',{}],['scout','Scavenge outside the mall','General laborer',{}],['scout-fuel','Salvage Fuel outside the mall','General laborer',{}]
@@ -82,7 +83,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  const p=phase(state),worker=p.workers[name];
  if(p.results)return 'Review daily results first.';
  if(name&&(!worker||worker.job||worker.guard))return 'That worker is unavailable.';
- if(!name&&!devtest&&(state.era!=='future'||state.location!==id||((mall[id]?.store||restrooms(id))&&!state.inside)))return 'Go inside this location in the future.';
+ if(!name&&!devtest&&(state.era!=='future'||state.location!==id||(needsEntry(id)&&!state.inside)))return 'Go inside this location in the future.';
  if(['scout','scout-fuel','guard'].includes(spec.key)&&!name)return 'Assign a survivor.';
  if(['scout','scout-fuel'].includes(spec.key))return '';
  if(spec.book){
@@ -96,7 +97,11 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing first-floor store.';
  if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
  const room=roomState(state,id);
- if(id==='docks'&&!['debris','electrical','bulb'].includes(spec.key))return 'Choose cleaning or lighting for the Loading Dock.';
+ if(cleaningOnly(id)&&!cleanKeys.includes(spec.key))return 'This location supports cleaning only.';
+ if(id==='docks'&&spec.key!=='debris')return 'Clear debris to open the Loading Docks storage area.';
+ if(downstairsConcourse(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This concourse supports cleaning, overhead lighting, wiring and paint.';
+ if(!residentialLimit(id)&&(spec.key==='bed'||spec.key==='bunk'||furnishings[spec.item]?.[0]==='shelter'&&furnishings[spec.item][1]>0||['residential','dormitory'].includes(spec.facility)))return 'Residential furnishings require a location that allows occupancy.';
+ if(restroomFixtures[spec.key]&&(id!=='restrooms1'||!cleaned(state,id)||!room.done.plumbing))return 'Clean the downstairs restroom and complete its plumbing first.';
  if(spec.key==='bulb'&&(!Number.isSafeInteger(spec.count)||spec.count<1||spec.count>spec.remaining))return spec.remaining?'Choose a valid number of tubes.':'Completed';
  if(spec.key==='fountain'&&(id!=='atrium'||!room.done.plumbing))return 'Complete the atrium plumbing repair first.';
  if(spec.bulb&&fittedLamps(room)+pendingLamps(state,id)>=(room.installed.lamp||0))return 'Install an empty floor lamp first.';
@@ -178,9 +183,9 @@ function finish(state,id,spec,worker){
  }
  else{
   room.done[key]=spec.color||true;
-  rp+=award(state,id+':'+key,rewards[key]);
+  rp+=award(state,id+':'+key,(restroomFixtures[key]?.rp||rewards[key]));
  }
- const restoration=project||item||facility||rewards[key];
+ const restoration=project||item||facility||rewards[key]||restroomFixtures[key];
  const effects=[];
  if(restoration){
   if(cleaned(state,id)&&!p.accomplished[id+':cleaned']){
@@ -188,14 +193,16 @@ function finish(state,id,spec,worker){
    effects.push('Cleaning complete. Repair phase unlocked.');
    logEvent(state,'Completed cleaning '+mall[id].name+'.');
   }
-  if(restorable(id)&&repairComplete(state,id)&&!p.accomplished[id+':repaired']){
+  if(restorable(id)&&repairKeys(id).length&&repairComplete(state,id)&&!p.accomplished[id+':repaired']){
    rp+=award(state,id+':repaired',rewards.repaired);
    effects.push('Repairs complete.');
    logEvent(state,'Completed repairs at '+mall[id].name+'.');
   }
   const after=capacity(state,id);
   for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+(need==='shelter'?'bedding':need));
-  if(key==='plumbing'&&id!=='atrium')effects.push('+'+rules.waterYield+' Water/day');
+  if(key==='plumbing'&&!['atrium','restrooms1'].includes(id))effects.push('+'+rules.waterYield+' Water/day');
+  if(restroomFixtures[key]?.water)effects.push('+'+restroomFixtures[key].water+' Water/day');
+  if(restroomFixtures[key]?.hygiene)effects.push('+'+restroomFixtures[key].hygiene+' daily Hygiene capacity');
   if(key==='fountain')effects.push(fountainActive(state)?'+2 Water/day · +2 Happiness':'Requires regional electricity to operate.');
   if(rp)effects.push('+'+rp+' RP');
   p.dayLog.restored.push(mall[id].name+' · '+spec.label+(rp?' · +'+rp+' RP':''));
@@ -279,7 +286,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
 }
 export function removeFurnishing(state,id,item,index){
  const room=roomState(state,id);
- if(phase(state).results||state.era!=='future'||state.location!==id||(!state.inside&&id!=='food')||!room.installed[item]||(item==='planter'&&room.crop))return false;
+ if(phase(state).results||state.era!=='future'||state.location!==id||(!state.inside&&!openFloor(id))||!room.installed[item]||(item==='planter'&&room.crop))return false;
  const list=placements(state,id);
  const slot=index??list.findIndex(entry=>entry.item===item);
  if(list[slot]?.item!==item)return false;
@@ -319,8 +326,8 @@ export function collectDockStorage(state){
 }
 
 export function changeRecreation(state,id,item,placing){
- if(!items[item]?.recreation||state.era!=='future'||state.location!==id||(!state.inside&&id!=='food')||
-    !habitable(state,id)||!cleaned(state,id)||phase(state).results)return 'Enter this cleaned room in the future to manage recreation.';
+ if(!items[item]?.recreation||state.era!=='future'||state.location!==id||(!state.inside&&!openFloor(id))||
+    !canFurnish(state,id)||!cleaned(state,id)||phase(state).results)return 'Enter this cleaned room in the future to manage recreation.';
  const room=roomState(state,id),installed=room.recreation||{};
  if(!placing){
   if(!installed[item])return 'This item is not placed here.';

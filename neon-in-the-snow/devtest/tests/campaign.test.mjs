@@ -123,17 +123,18 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  assert.match(startWork(s,'101','plumbing'),/no plumbing/);
  completeCleaning(s,'restrooms1');
  startWork(s,'restrooms1','plumbing',{devtest:true});
- assert.equal(waterRate(s),4);
+ startWork(s,'restrooms1','drinking-fountains',{devtest:true});
+ assert.equal(waterRate(s),2);
  startWork(s,'food','cook',{name:'Margaret'});
  startWork(s,'food','scout',{name:'Frank'});
  const estimate=forecast(s);
  assert.equal(estimate.production.food,4);
- assert.equal(estimate.production.water,4);
+ assert.equal(estimate.production.water,2);
  assert.equal(quantity(s,'food'),20);
  const original=Math.random;
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}
  assert.equal(phase(s).results.log.produced.food,4);
- assert.equal(phase(s).results.log.produced.water,4);
+ assert.equal(phase(s).results.log.produced.water,2);
  assert.equal(quantity(s,'wristwatch'),0);
  assert.equal(phase(s).dockStorage.wristwatch,1);
  assert.equal(resolveDay(s),false);
@@ -198,6 +199,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
  let s=ready('restrooms1');
  completeCleaning(s);
  startWork(s,'restrooms1','plumbing',{devtest:true});
+ startWork(s,'restrooms1','drinking-fountains',{devtest:true});
  stock(s,{food:30});
  for(let day=1;day<=30;day++){
   assert.equal(s.day,day);
@@ -208,7 +210,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
   assert.equal(resolveDay(s),false);
   assert.equal(nextDay(s),day<30);
  }
- assert.equal(quantity(s,'water'),90);
+ assert.equal(quantity(s,'water'),30);
  assert.equal(quantity(s,'food'),0);
  assert.equal(phase(s).history.length,30);
  assert.equal(phase(s).results.final,true);
@@ -313,7 +315,7 @@ test('survivors return in 210 minutes in 1986 and pending dock loot survives rel
  assert.equal(quantity(reload(s),'wristwatch'),1);
 });
 
-test('legacy overcrowding, completed lighting and stored valuables survive reload and travel',()=>{
+test('legacy housing, completed lighting and stored valuables survive reload and travel',()=>{
  const s=ready('storage');
  Object.assign(s,{portal:true,points:72,cash:200,salvaged:{109:true},inventory:['Slice of pizza']});
  const p=phase(s);
@@ -325,8 +327,8 @@ test('legacy overcrowding, completed lighting and stored valuables survive reloa
  assert.equal(phase(restored).rooms.food.done.bulb,true);
  assert.equal(assessment(restored).provided.food,1);
  assert.equal(housing(restored,'food').occupied,5);
- assert.equal(housing(restored,'food','Frank').available,0);
- assert.equal(house(restored,'Frank','food'),false);
+ assert.equal(housing(restored,'food','Frank').available,1);
+ assert.equal(house(restored,'Frank','food'),true);
  assert.deepEqual(phase(restored).rooms.food.installed,{'family-tent':1});
  assert.equal(restored.points,72);
  assert.equal(restored.cash,200);

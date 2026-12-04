@@ -6,7 +6,7 @@ if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
 const courierTitle='TOMORROW PROJECT COURIER', outriderTitle='NEW DOMINION OUTRIDER';
 const courier={name:'Jinx Calder',level:14,definitionLevel:14,occupation:'Scavenger',vibe:'friendly and rebellious',
  lines:['JINX > I carry messages, spare parts, and gossip. Mostly spare parts.','JINX > Every town deserves a future. Station Nine is where we started building one.']};
-const aptitude=Object.freeze({medicine:3,trading:5,mechanics:4,banking:2,scavenging:5});
+const aptitude=Object.freeze({medicine:3,trading:5,mechanics:5,banking:2});
 const permit='New Dominion Entry Permit', basePrice=900;
 const eligibilityReplies=new Map([
  ["i'm a vendor",true],["just want to see the place",false],

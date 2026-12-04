@@ -674,7 +674,7 @@
  function get(id,phase,device,region){
   const scene=sceneKey(id,phase,device,region),desktop=sceneKey(id,phase,'desktop',region);
   const layouts={...published[desktop],...local[desktop],...published[scene],...local[scene]};
-  if(id===roadSignId)layouts[unitKey(roadSignPath,0)]??={x:50,y:50,width:56,height:12,scale:1,z:2,flip:false};
+  if(id===roadSignId)layouts[unitKey(roadSignPath,0)]??={x:100,y:50,width:56,height:12,scale:1,z:2,flip:false};
   if(hasRegionalArrowLayout(id,phase)){
    const positions=arrowPositions[region]||arrowPositions.CENTRAL;
    paintedArrows.forEach((path,index)=>{
@@ -1085,3 +1085,5 @@
   rows,installed,root,cemeteryEditor,cemeteryPresentation,applyCemeteryLayout:apply,regionArt,assetName,unitKey,sceneKey,hasRegionalLayout,hasRegionalArrowLayout,get,applyOverlay,local:()=>local,published:()=>published,merged,json,save,importJSON,capture,activeScene
  });
 })();
+
+\n

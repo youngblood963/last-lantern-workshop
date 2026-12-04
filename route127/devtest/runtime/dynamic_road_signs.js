@@ -118,7 +118,7 @@
   if(changed){positionKey=key;rows=key?signs(g):[];}
   if(!rail&&rows.length){
    rail=makeRail();button=rail.firstElementChild;
-   e.main.insertBefore(rail,e.figure);
+   e.figure.after(rail);
    classicRail=makeRail(true);
    e.classic.before(classicRail);
   }
@@ -132,7 +132,7 @@
   const device=matchMedia('(max-width: 760px)').matches?'phone':'desktop';
   const region=route127CurrentRegion(g);
   const setting=layouts?.get('ui:road-sign','approach',device,region)?.['0:dynamic-road-sign.webp'];
-  const x=setting?.x??50,y=setting?.y??50,scale=setting?.scale??1;
+  const x=setting?.x??100,y=setting?.y??50,scale=setting?.scale??1;
   for(const board of [button,classicRail.firstElementChild]){
    board.style.setProperty('--road-x',x/100);
    board.style.setProperty('--road-y',y/100);

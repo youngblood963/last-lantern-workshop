@@ -446,7 +446,7 @@
    for(const field of ['width','height','z'])values[field].parentElement.hidden=!!row?.roadSign;
    flipWrap.hidden=!!row?.roadSign;
    values.scale.min=row?.roadSign ? .65 : .1;values.scale.max=row?.roadSign ? 1.5 : 3;
-   if(row?.roadSign)updateStatus('X and Y align the signs within the navigation strip above the artwork. Scale adjusts the plate and lettering together.');
+   if(row?.roadSign)updateStatus('X and Y align the signs within the navigation strip below the artwork. Scale adjusts the plate and lettering together.');
    refreshReview();
    if(!row){nodes.clear();draft={};initial={};baseline={};metadata.textContent='No encounters match these filters.';canvas.replaceChildren();options(units,[]);updateFields();return;}
    const active=L.activeScene();
@@ -510,7 +510,7 @@
    const u=draft[key];
    if(row?.roadSign){
     const width=Math.min(72,42*u.scale);
-    Object.assign(node.style,{left:(100-width)*u.x/100+'%',top:1+u.y*.025+'%',width:width+'%',height:7*u.scale+'%',zIndex:String(u.z),
+    Object.assign(node.style,{left:(100-width)*u.x/100+'%',top:99-7*u.scale-(100-u.y)*.025+'%',width:width+'%',height:7*u.scale+'%',zIndex:String(u.z),
      transform:'none',fontSize:(12*u.scale)+'px'});
    }else Object.assign(node.style,{left:u.x+'%',top:u.y+'%',width:u.width+'%',height:u.height+'%',zIndex:String(u.z),
     transform:'translate(-50%,-50%) scale('+u.scale+')'});
@@ -737,3 +737,5 @@
  if(new URLSearchParams(location.search).get('visual-testing')==='1')
   document.addEventListener('DOMContentLoaded',show,{once:true});
 })();
+
+\n

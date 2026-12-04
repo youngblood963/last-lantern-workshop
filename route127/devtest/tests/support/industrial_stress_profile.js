@@ -16,11 +16,11 @@
    if(typeof FocusedEntry!=='undefined'){FocusedEntry.close();FocusedEntry.dismissed=null;}
    return player;
   },
-  enter(id){
+  enter(id,{fromRoad=false}={}){
    const entry=this.roster().find(e=>e.id===id);if(!entry)throw Error('Not an Industrial eligible scenario: '+id);
    const [region,index]=id.split(':');
    Object.assign(lanternState(),{nodeId:'factory',currentEdgeId:'factory-west--factory',stepIndex:1,direction:1,pending:true,sceneId:'industrial-controlled-'+Date.now()+'-'+(++serial),encounterRegion:region,encounterIndex:+index});
-   lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage='encounter';showEncounter();return entry;
+   lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage=fromRoad?'lanternRoad':'encounter';showEncounter();return entry;
   }
  };
  globalThis.IndustrialStressFixture=api;

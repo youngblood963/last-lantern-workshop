@@ -1,4 +1,4 @@
-/* DEVTEST Central and Northern roadside presentation. Existing encounter outcomes and rewards
+/* DEVTEST regional roadside presentation. Existing encounter outcomes and rewards
  * still run through their native definitions and lifecycle guards. */
 (()=>{
  'use strict';
@@ -93,6 +93,58 @@
    peaceful:'You give the lion room. It stays above the road while you pass below.'},
   'early:149':scenes['early:149']
  };
+ const industrial={
+  'early:22':{look:{'ASK ABOUT THE MEDICINE':'WRECKER > We have medicine. If you want some, make an offer. Keep your hands away from the packs.'}},
+  'early:48':{after:{'INSPECT TRAPS':'The wire crosses the approach to the wreck. You can try to disable it, bargain with the claimant, or walk away.'}},
+  'early:51':{look:{'OBSERVE THE CLEANER':'The brush keeps snagging in the pothole. You can wait for the battery, salvage the circuit, or try to repair the cleaner with Wire and Scrap Metal.'}},
+  'east:6':scenes['east:6'],
+  'east:14':north['east:14'],
+  'east:57':{after:{'INSPECT THE FORKLIFT':'It turns to face the open lane. Luring it into the barrier would damage it before the fight, but the machine would still be running.'}},
+  'east:60':{after:{'INSPECT THE DRONE':'Shooting the light requires a ranged weapon. The shipping containers offer cover if you need another way to engage.'}},
+  'east:63':{look:{'OBSERVE THE FIRING LANE':'The sniper has a clear lane down the road. You can move into cover, try to flank, or withdraw before committing to a fight.'}},
+  'early:14':{look:{'INSPECT THE CULVERT EDGE':'The moss is thick below the waterline. The coil near the lip can be reached from outside, while the deeper cache requires entering.'}},
+  'early:27':{look:{'READ THE MAZE ENTRANCE':{text:'The rows of tires shift. Salvage and suitable tires are recovered through the maze. You can look over the entrance before entering.',requires:'ENTER TIRE MAZE'}}},
+  'east:13':north['east:13'],
+  'east:39':north['east:39'],
+  'east:21':scenes['east:21'],
+  'east:68':scenes['east:68'],
+  'east:2':{look:{'INSPECT THE STACKED CONTAINERS':'The exposed container is easiest to reach. The sealed one takes more work, and the buried container sits under the most unstable weight.'}},
+  'east:20':{look:{'ASK RIVET ABOUT THE CRUSHER':'RIVET > Buying scrap is six Bolts. I pay three. If you are here to clear the jam, keep your hands away from the feed belt until we stop it.'}},
+  'east:70':scenes['east:70'],
+  'east:71':{after:{'INSPECT THE WARNING':'You can work on the spring before opening the lid. Forcing it could release the mechanism into your hand.'}},
+  'east:1':scenes['east:1'],
+  'east:7':{look:{'INSPECT THE FUEL VALVE':{text:'The valve feeds the furnace. Shutting it off lets the brickwork cool before you hook the metal or reach for the locker.',requires:'SHUT DOWN FURNACE'}}},
+  'east:73':{look:{'OBSERVE THE LEAK':'The service pouch hangs near the leaking valve. The dry upwind edge offers a way to reach it without entering the fumes.'}},
+  'early:153':{look:{'READ THE PAYMENT DISPLAY':'The display still asks for five Bolts. The machine tracks anyone standing in the lane until they pay or withdraw.'}},
+  'early:154':{look:{'OBSERVE THE WEB':'The spiders cluster where the web spans the ramp. The road edge is clear if you want to give the nest room.'},peaceful:'You go around the ramp. The web stays still as you pass.'},
+  'early:155':{look:{'OBSERVE THE SMOKE':'The scavengers are tending the fire. Wait outside the smoke until the road clears, or approach them while they work.'},peaceful:'The smoke thins and you walk past the fire without interrupting their work.'},
+  'early:156':{look:{'ASK THE HERMIT ABOUT PASSAGE':'HERMIT > One piece of Scrap Metal. Leave it at the fence and I’ll let you through.'},peaceful:'The hermit takes the Scrap Metal and steps aside from the fence.'},
+  'early:157':{look:{'ASK ABOUT THE LOADING GATE':'ENFORCER > Show your hands and keep moving. The loading bay is ours.'},peaceful:'The enforcers wave you along the road once they see your empty hands.'},
+  'early:158':{look:{'OBSERVE THE TORCH CREW':'Both torches are aimed at the girder. The concrete barrier between you and the crew offers a way past.'},peaceful:'You stay behind the barrier while the crew goes on cutting the girder.'},
+  'early:159':{look:{'OBSERVE THE TANKER':'They are siphoning fuel and watching the hoses. Taking the fuel would bring them after you. You can still back away.'}},
+  'early:181':{after:{'INSPECT THE MACHINERY':'The off switch lets you reach the controls. Following the chute instead leads beneath the falling brackets.'}},
+  'early:182':{actions:{'INVESTIGATE HUMAN RESOURCES':['INVESTIGATE HUMAN RESOURCES','SALVAGE HR PACKING CLOTH']},
+   look:{'INVESTIGATE HUMAN RESOURCES':'Blank reviews fill the tray. The stamp says SATISFACTORY ABSENCE. A patch of packing cloth sits beside it, still clean enough to salvage.'}},
+  'early:183':{look:{'INSPECT THE CARD READER':'The reader still powers the latch. A badge could open it normally. Tampering takes Wire, and forcing the door could hurt your hand.'}},
+  'early:184':{look:{'OBSERVE THE FLOODED BAY':'Power is still on under the water. The disconnect sits above the waterline and can be reached from dry floor.'}},
+  'early:185':{look:{'READ THE PROJECTOR LABEL':'The reel is marked Emergency Training. You can watch it, search the room nearby, or remove the projector for parts.'}},
+  'early:186':{look:{'OBSERVE THE CABLES':'The cable near the truck is still live. You can disconnect the generator first or risk crossing while the power is on.'}},
+  'early:187':{look:{'VIEW THE WIRE BRACE':{item:'Wire',text:'One length of Wire can hold the corroded joint for a crossing. Viewing this example uses no Wire. The lower landing offers a bypass.',after:'INSPECT THE SUPPORTS',requires:'STABILIZE WITH WIRE'}}},
+  'early:188':{look:{'INSPECT THE LEANING TRUCK':'The cargo doors press against a loose wall panel. You can check the cab for a key or secure the truck before opening it.'}},
+  'early:189':{after:{'INSPECT MAINTENANCE RECORDS':'The marked isolation switch lets you salvage the robot while it sleeps. Reactivating it is a separate choice.'}},
+  'early:190':{look:{'INSPECT THE TOOL CAGE':'The inventory terminal has a code lock. Look in the supervisor’s desk for the code, spend Wire to bypass it, or risk breaking the latch.'}},
+  'early:191':{actions:{'SEARCH FOR SURVIVORS':['OPEN THE JAMMED SIDE DOOR']},
+   look:{'LISTEN AT THE SIDE DOOR':'Someone shifts behind the door. The ledger and payment stash are still outside. Forcing the jammed door is a separate decision.'}},
+  'early:192':{look:{'INSPECT THE HYDRAULIC LIFT':'The machinery is bearing down on Gideon. A repair needs Wire and Scrap Metal. Trying to lift it by hand risks letting it settle again.'}},
+  'early:193':{look:{'READ THE TANKER MANIFEST':'The old delivery marks name a third settlement. Neither group in front of you has a clear claim to the original shipment.'}},
+  'early:194':{actions:{'INVESTIGATE THE SIGNAL':['INVESTIGATE THE SIGNAL','APPROACH THE WARNING CABINET']},
+   look:{'INVESTIGATE THE SIGNAL':'The whistle sounds whenever the security unit leaves its cradle. From here you can question the scavengers or watch the patrol before approaching the cabinet.'}},
+  'early:195':{after:{'INVESTIGATE PAYROLL RECORDS':'Only the net amount is still in the tray. Claiming it would put you at odds with the others. A division can be negotiated first.'}},
+  'early:196':{after:{'INVESTIGATE THE WORKERS':'One Wire is needed to disable the equipment. Fighting the security system is another way to stop the shift.'}},
+  'early:197':{actions:{'SEARCH FOR A SAFER ROUTE':['TAKE THE MAINTENANCE LEDGE']},
+   look:{'INSPECT THE RUNOFF':'The high ledge stays clear of the liquid and reaches the loose cable. Closing the valve exposes the dry stones leading to the toolbox.'}},
+  'early:198':{look:{'OBSERVE THE SECURITY HOUNDS':'The hounds spread across the approach. They are already tracking you. Disabling them or fleeing carries risk even if you do not attack.'}}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -101,34 +153,44 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return (region==='CENTRAL'?scenes:region==='NORTH'?north:null)?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
    !entry.after||EncounterInteraction.seen(e.title,entry.after));
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north)])){
-  if(!scenes[id]?.look&&!scenes[id]?.talk&&!north[id]?.look&&!north[id]?.talk)continue;
+ function menu(labels,data,e,id){
+  if(labels.length===1&&labels[0]==='LEAVE'&&e.wo7)return labels;
+  const region=r10Geography();
+  labels=labels.filter(label=>
+   !replaces[id]?.includes(label)&&
+   !(id==='east:21'&&player.flags.r18DanielQuest==='done'&&data.talk?.[label])&&
+   !(id==='early:43'&&player.flags.r18EnidSculptureLost&&data.talk?.[label])&&
+   !(id==='east:16'&&player.flags.r18PickensResolved&&label==='FIGHT MR PICKENS'));
+  if(region==='INDUSTRIAL')labels=labels.flatMap(label=>data.actions?.[label]||[label]);
+  const additions=extra(data,e).filter(([label,entry])=>!labels.includes(label)&&(!entry.requires||labels.includes(entry.requires)));
+  const exit=labels.findIndex(label=>RoadLifecycle.leaving(label));
+  labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
+  return labels;
+ }
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
-  if(!e)continue;
+  if(!e||e.wo7)continue;
   const prompt=e.prompt;
   e.prompt=function(){
    const base=prompt?.call(this)||this.choices;
    const data=scene(this);
-   if(!data)return base;
-   const labels=base.split(/\s{2,}/).filter(label=>
-    !replaces[id]?.includes(label)&&
-    !(id==='east:21'&&player.flags.r18DanielQuest==='done'&&data.talk?.[label])&&
-    !(id==='early:43'&&player.flags.r18EnidSculptureLost&&data.talk?.[label])&&
-    !(id==='east:16'&&player.flags.r18PickensResolved&&label==='FIGHT MR PICKENS'));
-
-   const additions=extra(data,this).filter(([,entry])=>!entry.requires||labels.includes(entry.requires));
-   // Keep departure last, including on mobile. Empty slots leave room for road markers.
-   const index=labels.findIndex(label=>RoadLifecycle.leaving(label));
-   labels.splice(index<0?labels.length:index,0,...additions.map(([label])=>label));
-   return labels.join('   ');
+   return data?menu(base.split(/\s{2,}/),data,this,id).join('   '):base;
   };
  }
+ const wo7Choices=WO7.choices;
+ WO7.choices=function(id){
+  const labels=wo7Choices.call(this,id);
+  if(!lanternState()?.pending)return labels;
+  const e=currentEncounter();
+  const data=e?.wo7===id?scene(e):null;
+  return data?menu(labels,data,e,RoadLifecycle.entry(e).id):labels;
+ };
  function portrait(name,description){
   if(!GraphicalUI.active()||document.querySelector('dialog[open]'))return;
   const art=globalThis.Route127ItemArtwork?.lookup({name,qty:1});

@@ -19,6 +19,10 @@
 <link rel="icon" type="image/webp" href="assets/workshop/lantern-gear-nav.webp">
 <link rel="stylesheet" href="styles.css?v=lantern-left-20261124">
 <style>
+.workshop-hero .workshop-secret{position:relative;color:inherit;text-decoration:none}
+.workshop-hero .workshop-secret::after{content:"";position:absolute;inset:-7px -16px -7px 0}
+.workshop-hero .workshop-secret:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
 /* Homepage Route 127 play action reuses the exact iron button artwork from route127/index.html. */
 @font-face{font-family:'Route 127 Stencil';src:url('route127/playtest/assets/fonts/SairaStencilOne-Regular.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
 .route127-home-actions{align-items:center}
@@ -64,7 +68,7 @@
   <div class="workshop-hero-scene"><img src="assets/workshop/workshop-scene.webp" alt="A moonlit, weathered wooden workshop with glowing windows and an old gear on its wall" width="596" height="250" fetchpriority="high"></div>
   <div class="workshop-hero-copy">
     <img class="hero-logo" src="assets/workshop/lantern-gear.webp" alt="Last Lantern Workshop emblem: a glowing lantern within a metal gear" width="285" height="278">
-    <div class="eyebrow">Apps • Games • Digital Creations</div>
+    <div class="eyebrow">Apps • Games • Digital Creation<a class="workshop-secret" href="/combat-chess/devtest/" rel="nofollow" aria-label="Open Combat Chess development build">s</a></div>
     <h1 class="workshop-wordmark"><span class="workshop-initials">LLW<sup>™</sup></span><span class="workshop-fullname">Last Lantern Workshop</span></h1>
     <p>Small projects built with care, curiosity, and a light kept burning for whatever comes next.</p>
     <div class="buttons">

@@ -65,7 +65,7 @@
     turns:side.turns+side.onward,bearing:side.bearing,heading:side.heading}));
   }
   const node=LG_NODES[g.nodeId];
-  if(!node||!['junction','exterior'].includes(node.kind))return [];
+  if(!node||!['junction','exterior','site'].includes(node.kind))return [];
   return lanternConnections(node.id).filter(lanternAllowed).map(edge=>({
    node:lanternOther(edge,node.id),turns:edge.distanceTurns,
    bearing:bearing(edge,node.id===edge.a?0:edge.distanceTurns,node.id===edge.a?1:-1),heading:false

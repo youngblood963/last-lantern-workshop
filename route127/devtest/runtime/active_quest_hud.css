@@ -1,0 +1,79 @@
+.r127-quest-hud {
+  position:absolute;
+  z-index:12;
+  top:var(--quest-y,3%);
+  right:var(--quest-x,2%);
+  width:min(48%,calc(204px * var(--quest-size,1)),calc(100% - var(--quest-x,2%)));
+  box-sizing:border-box;
+  padding:3px 5px 5px;
+  color:#f7e9cc;
+  background:rgb(20 17 13 / var(--quest-opacity,.72));
+  border-radius:3px;
+  font:500 calc(var(--quest-text,12px) * var(--quest-size,1))/1.2 system-ui,sans-serif;
+  text-shadow:0 1px 2px #000,0 0 3px #000;
+}
+.gfx-art[data-load-state="loading"] .r127-quest-hud { top:max(28px,var(--quest-y,3%)); }
+.r127-quest-hud[hidden],
+body:has(dialog[open]) .gfx-art .r127-quest-hud,
+body.minigame-game-active .gfx-art .r127-quest-hud,
+body:has([aria-modal="true"]:not([hidden])) .gfx-art .r127-quest-hud {
+  display:none;
+}
+.r127-quest-hud:has(.r127-quest-toggle[aria-expanded="false"]) { width:auto; }
+.r127-quest-heading { display:flex; justify-content:space-between; }
+.r127-quest-hud button {
+  appearance:none;
+  display:block;
+  background:none;
+  color:inherit;
+  border:0;
+  font:inherit;
+  text-shadow:inherit;
+  padding:3px 4px;
+  cursor:pointer;
+  text-align:left;
+}
+.r127-quest-hud button:hover,.r127-quest-hud button:focus-visible {
+  background:#f0bd6f26;
+  outline:1px solid #e8c084;
+  outline-offset:-1px;
+}
+.r127-quest-hud .r127-quest-toggle,.r127-quest-hud .r127-quest-next {
+  color:#f2ce96;
+  min-height:24px;
+}
+.r127-quest-row { width:100%; }
+.r127-quest-kind {
+  display:block;
+  color:#eac996;
+  font-size:.83em;
+  font-weight:700;
+  line-height:1.2;
+}
+.r127-quest-row[data-main] .r127-quest-kind { text-transform:uppercase; letter-spacing:.05em; }
+.r127-quest-objective {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.r127-quest-options,.r127-quest-editor-actions { display:flex; gap:5px; flex-wrap:wrap; align-items:center; }
+.r127-quest-editor { display:grid; gap:3px; padding:5px 0; }
+.r127-quest-control {
+  display:grid;
+  grid-template-columns:minmax(110px,1fr) minmax(80px,2fr) 3ch;
+  align-items:center;
+  gap:8px;
+  font-size:.8rem;
+}
+.r127-quest-control input { width:100%; }
+.r127-quest-preview {
+  position:relative;
+  overflow:hidden;
+  height:145px;
+  background:#27241e center/cover;
+}
+@media (max-width:600px) {
+  .r127-quest-hud { width:min(46%,calc(152px * var(--quest-size,1)),calc(100% - var(--quest-x,2%))); }
+  .r127-quest-preview { height:120px; }
+}

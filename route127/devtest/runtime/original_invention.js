@@ -187,7 +187,9 @@ globalThis.Route127OriginalInvention=Object.freeze({
    [...parts.map(part=>'Part '+part.number+': '+(q.recovered[part.number]?'Recovered':
     q.known[part.number]?part.name+' — '+part.place+(price(part)?' ('+price(part)+')':''):'Holder unknown')),
     parts.every(part=>q.recovered[part.number])?'Return the blueprints to Professor Rehash.':'Recover the three missing sections.'];
-  return {title,completed,details};
+  const count=parts.filter(part=>q.recovered[part.number]).length;
+  const summary=details.at(-1)+(count<parts.length&&q.phase!=='murphy'?' ('+count+'/'+parts.length+')':'');
+  return {title,completed,details,summary};
  }
 });
 })();

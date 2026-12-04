@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers,additionalStock} from './data/items.mjs?v=8';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,restaurantMenus} from './data/items.mjs?v=9';
 import {toolQuantity} from './restoration.mjs?v=5';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
@@ -33,12 +33,15 @@ export function scavenge(state){
 }
 export function eligible(state,entry){
  const item=items[entry?.id];
- const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record']};
+ const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record'],'201':['guitar','rare-instrument'],'206':['baseball-cards'],'209':['salvaged-comic']};
  return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&
   (state.location==='107'||specialties[state.location]?.includes(item.id)));
 }
 function offeredHere(state,item){
- return atStore(state,'past')&&Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
+ if(!atStore(state,'past'))return false;
+ const bookSection=bookstoreSections.findIndex(section=>section.includes(item?.id));
+ if(bookSection>=0&&['115','210'].includes(state.location))return state.location===(state.day%2===1?['115','210']:['210','115'])[bookSection];
+ return Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
 }
 function alreadyOwned(state,item){
  const ownedItem=item.product||item.id;
@@ -47,13 +50,24 @@ function alreadyOwned(state,item){
 export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
 export const offer=(entry,state)=>state&&state.location!=='107'?Math.round(items[entry.id].resale*1.25):entry.offer??items[entry.id].resale;
 export const dailySpecial=(state,shop=state.location)=>shop+'-meal-'+((state.day-1+[...shop].reduce((n,c)=>n+c.charCodeAt(0),0))%6);
-export const purchasePrice=(state,item)=>item.meal&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
-export function haggle(state,uid,random=Math.random){
+export const purchasePrice=(state,item)=>item.meal&&state.location===item.shop&&Object.hasOwn(restaurantMenus,item.shop)&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
+export function previewHaggle(state,uid,random){
  const entry=state.inventory.find(item=>item?.uid===uid);
- if(state.location!=='107'||!eligible(state,entry)||entry.offer!==undefined)return false;
- const roll=random(),percentage=roll<.15?140:roll<.65?120:90;
- entry.offer=Math.round(items[entry.id].resale*percentage/100);
- return offerDialogue(percentage);
+ if(state.location!=='107'||!eligible(state,entry)||entry.offer!==undefined)return null;
+ // Reopening or restoring a save preserves the roll without consuming the chance.
+ let hash=2166136261;
+ for(const char of uid+':'+entry.id)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ hash=Math.imul(hash^(hash>>>16),2246822507);
+ hash=Math.imul(hash^(hash>>>13),3266489909);
+ const roll=random?random():((hash^(hash>>>16))>>>0)/4294967296;
+ const percentage=roll<.15?140:roll<.65?120:90;
+ return {value:Math.round(items[entry.id].resale*percentage/100),message:offerDialogue(percentage)};
+}
+export function haggle(state,uid,random=Math.random){
+ const quote=previewHaggle(state,uid,random);
+ if(!quote)return false;
+ state.inventory.find(item=>item?.uid===uid).offer=quote.value;
+ return quote.message;
 }
 function offerDialogue(percent){
  if(percent===140)return 'I know someone who might want this. Here’s what I can do.';
@@ -69,10 +83,10 @@ export function sellFurnishing(state,id){
  state.cash+=value;
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';
 }
-export function sell(state,uid){
+export function sell(state,uid,negotiated=false){
  const index=state.inventory.findIndex(item=>item?.uid===uid),entry=state.inventory[index];
  if(!eligible(state,entry))return 'This item is no longer available to sell here.';
- const value=offer(entry,state);
+ const value=(negotiated?previewHaggle(state,uid)?.value:null)??offer(entry,state);
  if(!Number.isSafeInteger(state.cash+value))return 'That transaction is too large.';
  state.inventory.splice(index,1);state.cash+=value;
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';

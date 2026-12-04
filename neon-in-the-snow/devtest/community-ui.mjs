@@ -1,13 +1,13 @@
 import {operatingGenerators,fountainActive} from './utilities.mjs?v=2';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=3';
-import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures} from './infrastructure.mjs?v=4';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=4';
+import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures,publicStructure} from './infrastructure.mjs?v=5';
 import {placements} from './placement.mjs?v=6';
-import {mall} from './data/mall.mjs?v=16';
-import {items} from './data/items.mjs?v=8';
-import {money} from './economy.mjs?v=6';
+import {mall} from './data/mall.mjs?v=17';
+import {items} from './data/items.mjs?v=9';
+import {money} from './economy.mjs?v=7';
 import {projectList,quantity,colors} from './restoration.mjs?v=5';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=8';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=8';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=9';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=9';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -64,14 +64,14 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function room(id,page=0){
   const s=state(),local=phase(s).rooms[id],ready=cleaned(s,id),repaired=repairComplete(s,id);
-  const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||id==='atrium'?'Restored':'Repurpose';
+  const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
   text(body,s.points+' RP');
   const target=bulbTarget(id);
   if(usableStore(id)&&!cleaningOnly(id))text(body,'Lighting · '+(local?.done.bulb?target:local?.bulbsInstalled||0)+'/'+target+' tubes installed');
-  if(id==='restrooms1'){
+  if(restrooms(id)){
    text(body,'Fixture benefits begin after cleaning and plumbing.');
    for(const [key,fixture] of Object.entries(restroomFixtures))
     text(body,fixture.label+' · '+(local?.done[key]?'+ '+(fixture.water?fixture.water+' Water/day':fixture.hygiene+' daily Hygiene capacity'):'Pending'));
@@ -94,9 +94,9 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
     const legacy=key==='paint'&&projectList(id).find(project=>project.id===id+'-paint');
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
-  }else if(id==='restrooms2')text(body,'Infrastructure restored · '+rules.waterYield+' Water/day · 3 daily Hygiene capacity.');
+  }
   else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +2 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
-  else if(!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)){
+  else if(!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
    if(local?.facility)entries.push(['Manage '+facilities[local.facility][0],()=>manage(id)]);
    entries.push(['Choose facility',()=>chooseFacility(id)]);
   }
@@ -114,7 +114,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const installed=roomRecreation(s,id);
   if(!installed.length)text(body,'Nothing has been placed in this room.');
   for(const {item,points,missing} of installed){
-   text(body,item.name+' · '+(missing.length?'Inactive · Needs '+missing.join(' · '):points?'Active · +'+points+' happiness':'Available for compatible equipment'));
+   text(body,item.name+' · '+(missing.length?'Inactive · Needs '+missing.join(' · '):item.security?'Active · +'+item.security+' Security':points?'Active · +'+points+' happiness':'Available for compatible equipment'));
   }
   button('Place recreation item',()=>recreationItems(id,true),body);
   if(installed.length)button('Remove recreation item',()=>recreationItems(id,false),body);

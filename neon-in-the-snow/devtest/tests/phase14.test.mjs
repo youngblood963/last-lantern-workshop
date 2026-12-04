@@ -93,7 +93,7 @@ test('Hygiene uses available restroom capacity before supplies and shortages red
   end(state);assert.equal(quantity(state,'hygiene'),1);
   nextDay(state);end(state);nextDay(state);
   assert.equal(assessment(state).provided.happiness,0);
-  clean(state,'restrooms2');roomState(state,'restrooms2').done.plumbing=true;
+  clean(state,'restrooms2');Object.assign(roomState(state,'restrooms2').done,{plumbing:true,sinks:true});
   assert.equal(assessment(state).provided.hygiene,1);
   assert.equal(assessment(state).provided.happiness,1);
   end(state);assert.equal(state.phase.results.consumed['Hygiene supplies'],undefined);

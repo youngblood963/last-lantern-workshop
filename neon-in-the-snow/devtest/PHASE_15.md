@@ -24,19 +24,22 @@ The existing one-time 10 RP room repair milestone remains. Standard survivor tas
 
 ## Endgame achievement roadmap
 
-These are optional future major restoration projects. They will not gate ordinary progression, force an ending or stop continued gameplay, expansion or customization after completion.
+All ten projects are optional. Ordinary progression, expansion and customization can continue indefinitely.
 
-| Requirement | Location | Future major achievement |
+| Community requirement | Location | Future permanent reward |
 | --- | --- | --- |
-| Food | Department Store | Self-sustaining indoor greenhouse |
-| Water | Central Atrium | Advanced central fountain restoration |
-| Warmth | Maintenance Area | Central heating restoration |
-| Bedding | Roller Rink | Permanent residential community |
-| Security | Supermarket | Community security headquarters |
-| Happiness | Cinema | Complete entertainment center restoration |
-| Hygiene | Both mall restrooms | Complete sanitation restoration |
-| Electricity | Loading Docks | Central generator restoration |
+| Food | Supermarket | Satisfy community Food needs |
+| Water | Central Atrium | Satisfy community Water needs |
+| Warmth | Maintenance Area | Satisfy community Warmth needs |
+| Bedding | Roller Rink | Satisfy community Bedding needs |
+| Security | Main Entrance | Satisfy community Security needs |
+| Happiness | Cinema | Satisfy community Happiness needs |
+| Hygiene | Both mall restrooms | Satisfy community Hygiene needs |
 
-A completed future achievement would permanently satisfy its corresponding requirement. Both restroom projects would be needed for permanent Hygiene. Each individual restroom project should be less demanding than the other major achievements. The central generator would supply mall-wide electricity without regional generator Fuel consumption. Local repairs would still be required for applicable fixtures and equipment.
+| Infrastructure project | Location | Future permanent reward |
+| --- | --- | --- |
+| Central Generator Restoration | Loading Docks | Mall-wide electricity without daily Fuel. Applicable fixtures still need local repairs. |
+| Community Workshop | Department Store | Reduce ordinary repair durations by 50%. Interaction with survivor skill bonuses remains a future balancing decision. |
+| Travel Efficiency | Both escalators | Remove standard five-minute navigation and shopping or bartering costs. Repairs, reading, gardening and scavenging retain their durations. |
 
-The preliminary reward range is 500–1,000 RP per major achievement. Exact rewards require future owner approval. Concepts for the central generator include a Generator Repair Manual, specialized spare parts, electrical repair materials, a Basic Tool Kit, a substantial Fuel reserve and a trained survivor. These are proposals for a future work order. Phase 15 contains no achievement logic, rewards, specialized merchandise or achievement artwork.
+Both restroom projects are required for Hygiene. The preliminary reward range is 500–1,000 RP, subject to future approval. Phase 16 updates this roadmap only. The projects, rewards and achievement mechanics remain future work.

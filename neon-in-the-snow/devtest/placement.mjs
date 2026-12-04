@@ -1,5 +1,5 @@
-import {openFloor} from './infrastructure.mjs?v=4';
-import {phase,roomState} from './campaign.mjs?v=8';
+import {openFloor} from './infrastructure.mjs?v=5';
+import {phase,roomState} from './campaign.mjs?v=9';
 
 export const spriteCells={
  'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],'small-tent':[0,0],'family-tent':[0,0],

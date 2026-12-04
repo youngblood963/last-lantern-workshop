@@ -15,6 +15,8 @@ const publishClinic=()=>DevtestMenuModel.publishLabels('solace-clinic',[
 ],'(B) BACK');
 const clinicRoot=()=>{section='clinicMain';player.flags.solaceMenu='clinic';add('LAST CHANCE CLINIC','place');return publishClinic();};
 const murphyRoot=()=>{section='murphyMain';player.flags.v49MurphyMenu='';murphyMainMenu();};
+const murphyPhotoMenu=()=>DevtestMenuModel.publishLabels('solace-murphy-photo',[backLabel],backLabel);
+const viewingMurphyPhoto=()=>at('murphy')&&section==='murphyPhoto';
 const murphyBeltReady=()=>player.flags.murphyQuest==='found'&&
  (player.pack||[]).some(i=>i.name==='Usable Serpentine Belt'&&i.type==='quest'&&i.qty>0);
 const murphyTalk=()=>{section='murphyTalk';player.flags.solaceMenu='murphyTalk';menu('solace-murphy-talk','MURPHY — SMALL TALK',[
@@ -210,6 +212,7 @@ handleSolace=function(cmd,...args){
 };
 const previousRender=renderCurrentChoices;
 renderCurrentChoices=function(...args){
+ if(viewingMurphyPhoto())return murphyPhotoMenu();
  if(at('mara')&&player.flags.solaceMenu==='equipment'&&player.flags.v48Shop!=='sell'&&
     !player.flags.v53Sale&&!player.flags.pendingQuest&&!player.flags.pendingQuestOffer&&!townWandererFocus)
   return showEquipmentShop();
@@ -278,6 +281,7 @@ handleCommandCore=async function(raw){
  }
  if(at('murphy')){
    if(back.includes(cmd)){
+     if(section==='murphyPhoto')return murphyTalk();
      if(section==='murphyRecipes'||section==='murphyTalk')return murphyRoot();
      if(stage==='r11Craft')return previousCore.apply(this,arguments);
      if(section==='murphyMain')return previousCore.apply(this,arguments);
@@ -300,7 +304,13 @@ handleCommandCore=async function(raw){
      }
    }
    if(section==='murphyTalk'&&cmd==='inspect corvette photo'){
-     return previousCore.call(this,'inspect corvette photo');
+     const result=await previousCore.call(this,'inspect corvette photo');
+     if(at('murphy')){
+       section='murphyPhoto';
+       murphyPhotoMenu();
+       GraphicalUI.schedule();
+     }
+     return result;
    }
    if(section==='murphyTalk'&&cmd==='ask about work'){if(player.flags.murphyQuest==='locked')return smallTalk('murphy');add('MURPHY > Still working on the machines. Check back when there is a new job.','bright');return murphyTalk();}
    if(section==='murphyTalk'&&cmd==='ask about relay station')return previousCore.apply(this,arguments);
@@ -339,6 +349,7 @@ handleCombat=function(...args){
 // The inherited R11 crafting screen uses its own stage rather than mercy.
 // Keep its actual recipe/timer/transaction logic, but retain location artwork.
 if(typeof GraphicalUI!=='undefined'){
+ globalThis.Route127ViewingMurphyPhoto=viewingMurphyPhoto;
  const priorCraftContext=GraphicalUI.context;
  GraphicalUI.context=function(...args){
   if(stage==='r11Craft'){

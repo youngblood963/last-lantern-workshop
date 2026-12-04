@@ -38,8 +38,9 @@
     locationKey==='town'&&shops[menuKey]?menuKey:null;
   if(!key)return model;
   const row=shops[key];
-  model.art=new URL(row.file,shared).href;
-  model.title=row.title;
+  const photo=key==='murphy'&&globalThis.Route127ViewingMurphyPhoto?.();
+  model.art=photo?new URL('../devtest/assets/locations/murphys_corvette_photo.webp',document.baseURI).href:new URL(row.file,shared).href;
+  model.title=photo?"Murphy’s Corvette Photograph":row.title;
   model.regionalSky=null;
   return model;
  };

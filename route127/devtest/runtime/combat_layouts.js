@@ -106,7 +106,11 @@
  register('TERRITORIAL FARMERS',sprite('territorial_farmer_1.png','territorial_farmer_2.png'),'both','Neutral farmers — independent sprites',null,'regional');
  register('FERAL BULL',sprite('feral_bull.png'),'both','Feral bull',null,'regional');
  register('GANG LOOKOUT',sprite('gang_lookout_1.png','gang_lookout_2.png'),'combat','Reinforcements');
- register('THE PAINTED ARROWS',sprite('Painted Arrows - Club Scavenger.png','Painted Arrows - Knife Scavenger.png'),'combat','Red arrow ambush');
+ const paintedArrowsTitle='THE PAINTED ARROWS';
+ const paintedArrows=['blue','red','yellow'].map(color=>scenery('painted_arrow_'+color+'.png'));
+ const arrowRegions=['CENTRAL','INDUSTRIAL','NORTH','EAST','WEST','LOWLANDS','SEAPORT','CAUSEWAY'];
+ register(paintedArrowsTitle,paintedArrows,'approach','Painted pavement arrows');
+ register(paintedArrowsTitle,sprite('Painted Arrows - Club Scavenger.png','Painted Arrows - Knife Scavenger.png'),'combat','Red arrow ambush');
  register('THE HANGING CAGE',sprite('silas_crowe_caged.png'),'approach','Caged');
  register('THE HANGING CAGE',sprite('silas_crowe.png'),'combat','Freed');
  for(const [title,files] of Object.entries({
@@ -536,15 +540,18 @@
   if(typeof value.flip!=='boolean')throw new Error('Invalid facing');
   return {...result,flip:value.flip};
  }
- const sceneKey=(id,phase,device)=>[id,phase,device].join('/');
+ const hasRegionalArrowLayout=(id,phase)=>rows.get(id)?.title===paintedArrowsTitle&&phase==='approach';
+ const sceneKey=(id,phase,device,region)=>[id,phase,device,
+  ...(hasRegionalArrowLayout(id,phase)&&arrowRegions.includes(region)?[region]:[])].join('/');
  function read(raw){
   const doc=JSON.parse(raw);
   if(doc.version!==1||!doc.scenes||Array.isArray(doc.scenes)||typeof doc.scenes!=='object')throw new Error('Expected Route 127 layout JSON v1');
   const scenes=Object.create(null);
   for(const [scene,units] of Object.entries(doc.scenes)){
-   const [id,phase,device,...extra]=scene.split('/');
+   const [id,phase,device,region,...extra]=scene.split('/');
    const row=rows.get(id);
    if(!row||!['approach','combat'].includes(phase)||!['desktop','phone'].includes(device)||extra.length||
+      (region!==undefined&&(!hasRegionalArrowLayout(id,phase)||!arrowRegions.includes(region)))||
       !units||typeof units!=='object'||Array.isArray(units)||Object.keys(units).length>256)throw new Error('Invalid scene '+scene);
    const validCemeteryUnits=row.previewOnly?new Set([
     ...row.cemetery.backgrounds.map(path=>'background:'+assetName(path)),
@@ -624,9 +631,16 @@
   }
   return {id,mode,layers};
  }
- function get(id,phase,device){
-  const scene=sceneKey(id,phase,device),desktop=sceneKey(id,phase,'desktop');
+ function get(id,phase,device,region){
+  const scene=sceneKey(id,phase,device,region),desktop=sceneKey(id,phase,'desktop',region);
   const layouts={...published[desktop],...local[desktop],...published[scene],...local[scene]};
+  if(hasRegionalArrowLayout(id,phase)){
+   const positions=region==='CAUSEWAY'?[[46,76],[50,69],[54,78]]:[[43,76],[50,70],[57,77]];
+   paintedArrows.forEach((path,index)=>{
+    const [x,y]=positions[index];
+    layouts[unitKey(path,index)]??={x,y,width:8,height:9,scale:1,z:2,flip:false};
+   });
+  }
   // The Causeway has a narrow paved centerline. Override old published/browser
   // layout coordinates for the Roach Nest while crossing it; preserve custom
   // placements everywhere else and leave encounter/combat logic untouched.
@@ -763,7 +777,9 @@
   if(stage!=='encounter'&&!(c&&c.source==='encounter'&&['combat','combatItems'].includes(stage)))return null;
   const encounter=currentEncounter();
   const id=byEncounter.get(encounter)||byTitle.get(normalize(encounter?.title||c?.name));
-  return id?{id,phase:c?'combat':'approach'}:null;
+  if(!id)return null;
+  const phase=c?'combat':'approach';
+  return {id,phase,region:hasRegionalArrowLayout(id,phase)?route127CurrentRegion(lanternState()):undefined};
  }
  const getSlot=(node,index)=>node.dataset.batIndex??node.dataset.raccoonIndex??node.dataset.humanIndex??node.dataset.crewSlot??node.dataset.index??index;
  function artworkPlacement(img,scene,index,allowBackdrop=false){
@@ -899,7 +915,8 @@
   // DAY intentionally has no filter: preserve the original bright character artwork.
   e.figure.dataset.r127CharacterLight=typeof Route127RegionalSky?.phase==='function'?Route127RegionalSky.phase(player?.flags?.worldHour):'day';
   const device=viewportDevice();
-  const layouts=get(scene.id,scene.phase,device);
+  const arrows=hasRegionalArrowLayout(scene.id,scene.phase);
+  const layouts=get(scene.id,scene.phase,device,scene.region);
   const westernScene=rows.get(scene.id)?.western?western.current()?.variant:null;
   if(westernScene){
    if(westernScene.composition==='none')e.figure.dataset.r127CharacterLight='day';
@@ -913,6 +930,10 @@
    if(!item.node.classList.contains('r127-final-unit')&&layouts[item.key])apply(item.node,layouts[item.key],item.background);
   }
   const attachments=Object.entries(layouts).filter(([key])=>key.startsWith('attachment:'));
+  if(arrows)paintedArrows.forEach((path,index)=>{
+   const key='attachment:'+assetName(path);
+   if(!attachments.some(([id])=>id===key))attachments.push([key,layouts[unitKey(path,index)]]);
+  });
   // The two crane enemies are individual sprites above the regional Lowlands
   // scenery; each is draggable through the Visual Testing tool and keeps its
   // own combat HP in the existing combat-status panel.
@@ -995,6 +1016,6 @@
   }));
  }
  globalThis.Route127CombatLayouts=Object.freeze({
-  rows,installed,root,cemeteryEditor,cemeteryPresentation,applyCemeteryLayout:apply,regionArt,assetName,unitKey,sceneKey,get,applyOverlay,local:()=>local,published:()=>published,merged,json,save,importJSON,capture,activeScene
+  rows,installed,root,cemeteryEditor,cemeteryPresentation,applyCemeteryLayout:apply,regionArt,assetName,unitKey,sceneKey,hasRegionalArrowLayout,get,applyOverlay,local:()=>local,published:()=>published,merged,json,save,importJSON,capture,activeScene
  });
 })();

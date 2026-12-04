@@ -143,8 +143,19 @@ function build(page){
   }
   if(f.r18Station&&!f.r18Station.restored&&f.r18Station.hunters)
    push('Station Nine',['Resolve the Signal Hunters and repair the tower.']);
-  if(Number(player.level)>=10&&f.wo3Corvette?.active&&!f.wo3Corvette.complete)
-   push('Murphy’s Ride',['Find the Corvette and recover the required restoration components.']);
+ }
+ const corvette=CorvetteRestoration.state();
+ if(completed&&corvette.complete){
+  const color=CORVETTE_PAINT[corvette.paint].replace(/ Paint$/,'');
+  push('Murphy’s Ride',[(corvette.name||'The Corvette')+' was restored in '+color+'.','Astrid’s Road Flare pickup is available.']);
+ }else if(!completed&&CorvetteRestoration.active()){
+  const objectives=[corvette.retrieved?'Corvette recovered.':
+   corvette.retrievalEndsAt?'Wait for Astrid to recover the Corvette (24 hours from reporting).':
+   corvette.found?'Report the Corvette’s location to Murphy.':'Find and inspect the abandoned Corvette.'];
+  const needed=CorvetteRestoration.required(corvette).filter(([,n])=>n>0).map(([name,n])=>n+' '+name);
+  if(needed.length)objectives.push('Remaining parts: '+needed.join(', ')+'.');
+  objectives.push('Any one paint color is accepted. Return to Murphy to restore the car.');
+  push('Murphy’s Ride',objectives);
  }
  if(typeof R11_QUESTS!=='undefined'&&f.r11Quests)for(const [key,state] of Object.entries(f.r11Quests)){
   if(visible(state)&&done(state)===completed&&R11_QUESTS[key])

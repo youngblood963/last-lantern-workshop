@@ -106,7 +106,23 @@
  register('TERRITORIAL FARMERS',sprite('territorial_farmer_1.png','territorial_farmer_2.png'),'both','Neutral farmers — independent sprites',null,'regional');
  register('FERAL BULL',sprite('feral_bull.png'),'both','Feral bull',null,'regional');
  register('GANG LOOKOUT',sprite('gang_lookout_1.png','gang_lookout_2.png'),'combat','Reinforcements');
- register('THE PAINTED ARROWS',sprite('Painted Arrows - Club Scavenger.png','Painted Arrows - Knife Scavenger.png'),'combat','Red arrow ambush');
+ const paintedArrowsTitle='THE PAINTED ARROWS';
+ const paintedArrows=['blue','red','yellow'].map(color=>'../playtest/assets/scenarios/painted_arrow_'+color+'.png');
+ // Blue, red, yellow centers on the paved section of each regional plate.
+ const arrowPositions={
+  CENTRAL:[[42,82],[54,76],[66,82]],
+  INDUSTRIAL:[[45,83],[58,77],[71,83]],
+  NORTH:[[42,85],[52,80],[61,90]],
+  EAST:[[45,83],[58,77],[71,83]],
+  WEST:[[45,83],[58,77],[70,83]],
+  LOWLANDS:[[46,83],[59,77],[69,89]],
+  SEAPORT:[[43,84],[57,78],[67,89]],
+  CAUSEWAY:[[39,82],[50,77],[61,82]]
+ };
+ const arrowDimensions=[[11,5],[6.5,10],[11,5]];
+ const arrowRevision='road-v2';
+ register(paintedArrowsTitle,paintedArrows,'approach','Painted pavement arrows',null,'regional');
+ register(paintedArrowsTitle,sprite('Painted Arrows - Club Scavenger.png','Painted Arrows - Knife Scavenger.png'),'combat','Red arrow ambush');
  register('THE HANGING CAGE',sprite('silas_crowe_caged.png'),'approach','Caged');
  register('THE HANGING CAGE',sprite('silas_crowe.png'),'combat','Freed');
  for(const [title,files] of Object.entries({
@@ -523,6 +539,15 @@
  rows.set(gideon,{id:gideon,title:'GIDEON BRIGGS',name:'Gideon Briggs',classification:'GLOBAL',
   regions:[],site:'Road wanderer',combat:false,variants:[{units:['assets/wanderers/rob_gideon.png'],
    phase:'approach',variant:'Road portrait',background:null}]});
+ for(const [scene,label,composition] of [['restored','Restored Corvette',null],['pickup','Astrid Pickup','regional']]){
+  const id='corvette:'+scene;
+  rows.set(id,{id,title:label.toUpperCase(),name:label,classification:'GLOBAL',regions:[],combat:false,
+   initialPositions:[[50,60,92,85,1,false,6]],
+   variants:Object.entries(CORVETTE_PAINT).map(([color,name])=>({
+    phase:'approach',variant:name.replace(/ Paint$/,''),units:['../playtest/assets/scenarios/corvette-'+scene+'-'+color+'.webp'],
+    background:null,composition
+   }))});
+ }
  const installed=new Map([...rows.values()].filter(row=>!row.previewOnly).flatMap(row=>row.variants.flatMap(v=>
   v.units.map(path=>[assetName(path),path]))));
  const bounds={x:[0,100],y:[0,100],width:[2,150],height:[2,150],scale:[.1,3],z:[0,30]};
@@ -536,15 +561,19 @@
   if(typeof value.flip!=='boolean')throw new Error('Invalid facing');
   return {...result,flip:value.flip};
  }
- const sceneKey=(id,phase,device)=>[id,phase,device].join('/');
+ const hasRegionalArrowLayout=(id,phase)=>rows.get(id)?.title===paintedArrowsTitle&&phase==='approach';
+ const sceneKey=(id,phase,device,region)=>[id,phase,device,
+  ...(hasRegionalArrowLayout(id,phase)&&Object.hasOwn(arrowPositions,region)?[region,arrowRevision]:[])].join('/');
  function read(raw){
   const doc=JSON.parse(raw);
   if(doc.version!==1||!doc.scenes||Array.isArray(doc.scenes)||typeof doc.scenes!=='object')throw new Error('Expected Route 127 layout JSON v1');
   const scenes=Object.create(null);
   for(const [scene,units] of Object.entries(doc.scenes)){
-   const [id,phase,device,...extra]=scene.split('/');
+   const [id,phase,device,region,revision,...extra]=scene.split('/');
    const row=rows.get(id);
    if(!row||!['approach','combat'].includes(phase)||!['desktop','phone'].includes(device)||extra.length||
+      (region!==undefined&&(!hasRegionalArrowLayout(id,phase)||!Object.hasOwn(arrowPositions,region)))||
+      (revision!==undefined&&revision!==arrowRevision)||
       !units||typeof units!=='object'||Array.isArray(units)||Object.keys(units).length>256)throw new Error('Invalid scene '+scene);
    const validCemeteryUnits=row.previewOnly?new Set([
     ...row.cemetery.backgrounds.map(path=>'background:'+assetName(path)),
@@ -624,9 +653,17 @@
   }
   return {id,mode,layers};
  }
- function get(id,phase,device){
-  const scene=sceneKey(id,phase,device),desktop=sceneKey(id,phase,'desktop');
+ function get(id,phase,device,region){
+  const scene=sceneKey(id,phase,device,region),desktop=sceneKey(id,phase,'desktop',region);
   const layouts={...published[desktop],...local[desktop],...published[scene],...local[scene]};
+  if(hasRegionalArrowLayout(id,phase)){
+   const positions=arrowPositions[region]||arrowPositions.CENTRAL;
+   paintedArrows.forEach((path,index)=>{
+    const [x,y]=positions[index];
+    const [width,height]=arrowDimensions[index];
+    layouts[unitKey(path,index)]??={x,y,width,height,scale:1,z:2,flip:false};
+   });
+  }
   // The Causeway has a narrow paved centerline. Override old published/browser
   // layout coordinates for the Roach Nest while crossing it; preserve custom
   // placements everywhere else and leave encounter/combat logic untouched.
@@ -763,7 +800,9 @@
   if(stage!=='encounter'&&!(c&&c.source==='encounter'&&['combat','combatItems'].includes(stage)))return null;
   const encounter=currentEncounter();
   const id=byEncounter.get(encounter)||byTitle.get(normalize(encounter?.title||c?.name));
-  return id?{id,phase:c?'combat':'approach'}:null;
+  if(!id)return null;
+  const phase=c?'combat':'approach';
+  return {id,phase,region:hasRegionalArrowLayout(id,phase)?route127CurrentRegion(lanternState()):undefined};
  }
  const getSlot=(node,index)=>node.dataset.batIndex??node.dataset.raccoonIndex??node.dataset.humanIndex??node.dataset.crewSlot??node.dataset.index??index;
  function artworkPlacement(img,scene,index,allowBackdrop=false){
@@ -842,6 +881,9 @@
  }
  .r127-layout-attachments{position:absolute;inset:0;z-index:5;pointer-events:none}
  .r127-layout-attachments img{object-fit:contain}
+ .r127-layout-attachments img[data-road-paint]{opacity:.9}
+ .gfx-art:not([data-load-state="loaded"]) img[data-road-paint],
+ .gfx-art:has(>.gfx-image[style*="visibility: hidden"]) img[data-road-paint]{visibility:hidden}
  .gfx-frame.r127-factory-unit-ready .gfx-main>.gfx-combat{display:none!important}
  .r127-factory-unit>img{display:block;width:100%;height:100%;object-position:center bottom}
  .r127-factory-unit>.r127-road-hp{
@@ -899,7 +941,8 @@
   // DAY intentionally has no filter: preserve the original bright character artwork.
   e.figure.dataset.r127CharacterLight=typeof Route127RegionalSky?.phase==='function'?Route127RegionalSky.phase(player?.flags?.worldHour):'day';
   const device=viewportDevice();
-  const layouts=get(scene.id,scene.phase,device);
+  const arrows=hasRegionalArrowLayout(scene.id,scene.phase);
+  const layouts=get(scene.id,scene.phase,device,scene.region);
   const westernScene=rows.get(scene.id)?.western?western.current()?.variant:null;
   if(westernScene){
    if(westernScene.composition==='none')e.figure.dataset.r127CharacterLight='day';
@@ -913,6 +956,10 @@
    if(!item.node.classList.contains('r127-final-unit')&&layouts[item.key])apply(item.node,layouts[item.key],item.background);
   }
   const attachments=Object.entries(layouts).filter(([key])=>key.startsWith('attachment:'));
+  if(arrows)paintedArrows.forEach((path,index)=>{
+   const key='attachment:'+assetName(path);
+   if(!attachments.some(([id])=>id===key))attachments.push([key,layouts[unitKey(path,index)]]);
+  });
   // The two crane enemies are individual sprites above the regional Lowlands
   // scenery; each is draggable through the Visual Testing tool and keeps its
   // own combat HP in the existing combat-status panel.
@@ -948,8 +995,10 @@
     attachmentLayer.dataset.signature=signature;
     for(const [key] of attachments){
      const image=document.createElement('img');
-     const source=new URL(installed.get(key.slice(11)),root).href;
-     image.src=globalThis.LastLanternArtwork?.resolve(source,root)??source;
+     const path=installed.get(key.slice(11));
+     const source=new URL(path,root);
+     if(arrows&&paintedArrows.includes(path)){source.searchParams.set('v',arrowRevision);image.dataset.roadPaint='';}
+     image.src=globalThis.LastLanternArtwork?.resolve(source.href,root)??source.href;
      image.alt='';
      if(key===factoryKey){
       const unit=document.createElement('div');
@@ -995,6 +1044,6 @@
   }));
  }
  globalThis.Route127CombatLayouts=Object.freeze({
-  rows,installed,root,cemeteryEditor,cemeteryPresentation,applyCemeteryLayout:apply,regionArt,assetName,unitKey,sceneKey,get,applyOverlay,local:()=>local,published:()=>published,merged,json,save,importJSON,capture,activeScene
+  rows,installed,root,cemeteryEditor,cemeteryPresentation,applyCemeteryLayout:apply,regionArt,assetName,unitKey,sceneKey,hasRegionalArrowLayout,get,applyOverlay,local:()=>local,published:()=>published,merged,json,save,importJSON,capture,activeScene
  });
 })();

@@ -15,6 +15,8 @@ const publishClinic=()=>DevtestMenuModel.publishLabels('solace-clinic',[
 ],'(B) BACK');
 const clinicRoot=()=>{section='clinicMain';player.flags.solaceMenu='clinic';add('LAST CHANCE CLINIC','place');return publishClinic();};
 const murphyRoot=()=>{section='murphyMain';player.flags.v49MurphyMenu='';murphyMainMenu();};
+const murphyPhotoMenu=()=>DevtestMenuModel.publishLabels('solace-murphy-photo',[backLabel],backLabel);
+const viewingMurphyPhoto=()=>at('murphy')&&section==='murphyPhoto';
 const murphyBeltReady=()=>player.flags.murphyQuest==='found'&&
  (player.pack||[]).some(i=>i.name==='Usable Serpentine Belt'&&i.type==='quest'&&i.qty>0);
 const murphyTalk=()=>{section='murphyTalk';player.flags.solaceMenu='murphyTalk';menu('solace-murphy-talk','MURPHY — SMALL TALK',[
@@ -85,7 +87,7 @@ function shopList(){
   DevtestMenuModel.publishLabels('solace-blueprints',[...choices,backLabel],backLabel);
 }
 // Source-level menus whose old handlers are still called on menu redraws.
-murphyMainMenu=function(){section='murphyMain';player.flags.solaceMenu='murphyMain';player.flags.v49MurphyMenu='';menu('solace-murphy',"MURPHY'S WORKSHOP",['CRAFTING RECIPES','CRAFTING','SMALL TALK',backLabel]);};
+murphyMainMenu=function(){section='murphyMain';player.flags.solaceMenu='murphyMain';player.flags.v49MurphyMenu='';menu('solace-murphy',"MURPHY'S WORKSHOP",['CRAFTING RECIPES','CRAFTING','SMALL TALK',...(CorvetteRestoration.canManage()?["MURPHY'S RIDE"]:[]),backLabel]);};
 johnnyMainMenu=function(){
   section='johnnyMain';
   player.flags.solaceMenu="johnnyMain";
@@ -101,8 +103,9 @@ johnnyShop=function(){
   johnnyWaterListing();
   add(`BATTERED FLASHLIGHT — 20 BOLTS`,"system");
   if(!player.flags.backpackUpgrade)add(`16-SLOT BACKPACK — ${V48_BACKPACK_PRICE} BOLTS`,"system");
+  const blackPaint='BUY BLACK PAINT — '+CorvetteRestoration.PAINT_PRICE+' BOLTS';
   const scrap=findItem("Scrap Metal"),sq=scrap?scrap.qty:0;add(`SCRAP: ${sq} — ${sq*4} BOLTS. Stock refreshes at daily refill.`,"system");
-  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
+  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",blackPaint,...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
 };
 const npcMenus={
  johnny:{
@@ -202,6 +205,7 @@ handleSolace=function(cmd,...args){
 };
 const previousRender=renderCurrentChoices;
 renderCurrentChoices=function(...args){
+ if(viewingMurphyPhoto())return murphyPhotoMenu();
  if(at('mara')&&player.flags.solaceMenu==='equipment'&&player.flags.v48Shop!=='sell'&&
     !player.flags.v53Sale&&!player.flags.pendingQuest&&!player.flags.pendingQuestOffer&&!townWandererFocus)
   return showEquipmentShop();
@@ -257,6 +261,14 @@ handleCommandCore=async function(raw){
    return previousCore.apply(this,arguments);
  }
  if(at('johnny')){
+   if(player.flags.solaceMenu==='shop'&&/^buy black paint(?: — [0-9]+ bolts)?$/.test(cmd)){
+     const price=CorvetteRestoration.PAINT_PRICE;
+     if(player.bolts<price)add('JOHNNY > Black Paint is '+price+' Bolts.','system');
+     else if(addPack('Black Paint','material',1,true)){
+       player.bolts-=price;CorvetteRestoration.save();add('Purchased Black Paint — '+price+' Bolts.','reward');
+     }else add('Your pack is full. No Bolts charged.','system');
+     return johnnyShop();
+   }
    if(back.includes(cmd)){
     if(section==='johnnyStock'||section==='johnnyTalk')return johnnyRoot();
     return previousCore.apply(this,arguments);
@@ -270,6 +282,7 @@ handleCommandCore=async function(raw){
  }
  if(at('murphy')){
    if(back.includes(cmd)){
+     if(section==='murphyPhoto')return murphyTalk();
      if(section==='murphyRecipes'||section==='murphyTalk')return murphyRoot();
      if(stage==='r11Craft')return previousCore.apply(this,arguments);
      if(section==='murphyMain')return previousCore.apply(this,arguments);
@@ -292,7 +305,13 @@ handleCommandCore=async function(raw){
      }
    }
    if(section==='murphyTalk'&&cmd==='inspect corvette photo'){
-     return previousCore.call(this,'inspect corvette photo');
+     const result=await previousCore.call(this,'inspect corvette photo');
+     if(at('murphy')){
+       section='murphyPhoto';
+       murphyPhotoMenu();
+       GraphicalUI.schedule();
+     }
+     return result;
    }
    if(section==='murphyTalk'&&cmd==='ask about work'){if(player.flags.murphyQuest==='locked')return smallTalk('murphy');add('MURPHY > Still working on the machines. Check back when there is a new job.','bright');return murphyTalk();}
    if(section==='murphyTalk'&&cmd==='ask about relay station')return previousCore.apply(this,arguments);
@@ -331,6 +350,7 @@ handleCombat=function(...args){
 // The inherited R11 crafting screen uses its own stage rather than mercy.
 // Keep its actual recipe/timer/transaction logic, but retain location artwork.
 if(typeof GraphicalUI!=='undefined'){
+ globalThis.Route127ViewingMurphyPhoto=viewingMurphyPhoto;
  const priorCraftContext=GraphicalUI.context;
  GraphicalUI.context=function(...args){
   if(stage==='r11Craft'){

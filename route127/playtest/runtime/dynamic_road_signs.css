@@ -1,0 +1,55 @@
+.r127-road-sign-rail{position:absolute;inset:0;z-index:12;pointer-events:none}
+.r127-road-sign-rail[hidden],body.minigame-game-active .r127-road-sign-rail,body:has(dialog[open]) .r127-road-sign-rail{display:none!important}
+.r127-road-sign-board{
+ --wood-width:min(64%,calc(188px * var(--road-scale,1)));
+ --wood-height:min(calc(100% - 12px),calc((42px + 27px * var(--road-count,2)) * var(--road-scale,1)));
+ position:absolute;box-sizing:border-box;display:block;container-type:inline-size;
+ width:var(--wood-width);height:var(--wood-height);
+ left:calc(6px + (100% - var(--wood-width) - 12px) * var(--road-x,1));
+ top:calc(6px + (100% - var(--wood-height) - 12px) * var(--road-y,1));
+ padding:0!important;border:0!important;border-image:none!important;border-radius:0!important;background:transparent!important;
+ box-shadow:none!important;pointer-events:auto;cursor:pointer;isolation:isolate;
+}
+.gfx-frame .r127-road-sign-board:not(:focus-visible){outline:none!important}
+.r127-road-sign-board:focus-visible{outline:2px dashed #ffe2a2;outline-offset:2px}
+.r127-road-post,.r127-road-plank{position:absolute;pointer-events:none;user-select:none}
+.r127-road-post{height:100%;width:auto;max-width:56%;bottom:0;left:50%;transform:translateX(-50%);object-fit:fill}
+.r127-road-stack{position:absolute;display:flex;flex-direction:column;gap:1px;inset:13% 0 19%;pointer-events:none}
+.r127-road-sign{position:relative;display:flex;flex:1 1 0;min-height:0;width:88%;align-items:center;justify-content:center}
+.r127-road-sign[data-direction="west"]{align-self:flex-start}
+.r127-road-sign[data-direction="east"]{align-self:flex-end}
+.r127-road-sign[data-direction="north"],.r127-road-sign[data-direction="south"]{align-self:center}
+.r127-road-plank{inset:0;width:100%;height:100%;object-fit:fill}
+.r127-road-lettering{
+ z-index:1;position:relative;display:inline-flex;align-items:center;gap:.33em;color:#fff0cf;white-space:nowrap;text-transform:uppercase!important;text-shadow:0 1px 2px #170d06,0 0 4px #251409;
+ font:900 clamp(8px,7.5cqi,16px)/1 'Arial Narrow',system-ui,sans-serif;letter-spacing:.015em;
+}
+.r127-road-lettering.is-long{font-size:clamp(7px,6.2cqi,13px)}
+.r127-road-sign[data-direction="west"] .r127-road-lettering{transform:translateX(5%) rotate(1deg)}
+.r127-road-sign[data-direction="east"] .r127-road-lettering{transform:translateX(-5%) rotate(-1deg)}
+.r127-road-sign[data-direction="north"] .r127-road-lettering{transform:translateY(19%)}
+.r127-road-sign[data-direction="south"] .r127-road-lettering{transform:translateY(-19%)}
+.r127-road-sign[data-direction="north"]{transform:perspective(260px) rotateX(11deg)}
+.r127-road-sign[data-direction="south"]{transform:perspective(260px) rotateX(-11deg)}
+.r127-road-sign.is-heading .r127-road-lettering{color:#ffdb88}
+.r127-road-sign-board:hover .r127-road-plank{filter:brightness(1.12)}
+.r127-road-sign-rail:is(.is-classic,.has-clearance){position:relative;inset:auto;flex:none;margin:0;min-height:20px}
+.r127-road-sign-rail:is(.is-classic,.has-clearance) .r127-road-sign-board{position:relative;top:auto;height:calc((30px + 22px * var(--road-count,2)) * var(--road-scale,1))}
+@media(max-width:760px){
+ .r127-road-sign-board{
+  --wood-width:min(50%,calc(154px * var(--road-scale,1)));
+  --wood-height:min(calc(100% - 12px),calc((37px + 23px * var(--road-count,2)) * var(--road-scale,1)));
+ }
+}
+.r127-layout-editor .layout-unit.r127-road-sign-board{transform:none;display:block}
+.r127-layout-editor .r127-road-sign-board .r127-road-post{height:100%;width:auto}
+.r127-layout-editor .layout-unit .r127-road-stack,.r127-layout-editor .layout-unit .r127-road-sign,.r127-layout-editor .layout-unit .r127-road-lettering{background:none;border:0;padding:0}
+.r127-layout-editor .layout-unit .r127-road-lettering{font-size:clamp(8px,7.5cqi,16px)}
+.r127-layout-editor .layout-unit .r127-road-lettering.is-long{font-size:clamp(7px,6.2cqi,13px)}
+
+.r127-layout-editor .layout-unit.r127-road-sign-board .r127-road-plank{object-fit:fill}
+
+.r127-road-diagonal{position:relative;display:inline-block;width:.65em;height:.65em;flex:none;transform:rotate(var(--bearing-angle))}
+.r127-road-diagonal::before,.r127-road-diagonal::after{content:'';position:absolute;top:50%}
+.r127-road-diagonal::before{left:0;width:100%;border-top:.12em solid currentColor;transform:translateY(-50%)}
+.r127-road-diagonal::after{right:0;width:.32em;height:.32em;border-top:.12em solid currentColor;border-right:.12em solid currentColor;transform:translateY(-50%) rotate(45deg)}

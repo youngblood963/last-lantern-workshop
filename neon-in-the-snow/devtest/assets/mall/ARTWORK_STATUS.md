@@ -91,3 +91,13 @@ The current floor has 44 accessible locations and 146 foundational views. Stores
 All 31 first-floor locations with an existing cleaning mechanic now have a distinct cleaned view. Twelve previously missing views cover stores 111–120, Sunnyside Department Store, and Sunnyside Supermarket. The new Men's Fashion cleaned scene corrects an image that showed electrical supply shelving instead of the store's interior. The original file remains in the repository. The other 18 existing cleaned scenes remain in use, including Camera Corner. Common areas without a cleaning mechanic retain their era-specific views.
 
 The new cleaned interiors retain the abandoned scenes' retail identity, fixed layout and visible deterioration. Existing repaired and repurposed artwork stays in use where already implemented.
+
+## Phase 13 second-floor continuity and cleaned artwork
+
+The upper floor has 34 locations and access to both shared escalators. Dedicated balcony, concourse, storefront-block, employee vestibule, and attraction scenes cover both eras. The escalators now show their upper landing when approached from the balcony, using the existing travel history. Their ground-floor approaches retain the original artwork. The two vestibule views replace previous references to the employee corridor and lower service hallway.
+
+The cinema has a ticket entrance and concessions lobby. The arcade has a branded entrance and a cabinet-lined interior. The roller rink retains its oval floor and rails in both eras, with the abandoned tent city on the future skating floor. All three attractions have cleaned interiors that retain their original architecture and visible wear. The restroom entrances on both floors, the hidden portal room, and the employee corridor retain their existing artwork and navigation.
+
+The upstairs restroom uses its new cleaned art through the existing cleaning workflow. The 20 upstairs retail stores and three attractions have cleaned interior artwork registered for future restoration work. Their availability for restoration remains as it was before this assignment. Walk-through common areas have one view per era and no cleaned state.
+
+Across both floors, 78 distinct locations have 266 foundational views, including four upper landing views for the shared escalators. There are 55 registered cleaned views. The current game can reach 32 of them through its existing restoration actions.

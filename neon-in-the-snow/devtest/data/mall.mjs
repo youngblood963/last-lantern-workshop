@@ -378,8 +378,22 @@ mall['west1-1'].eras.future.art.exterior=new URL('../assets/mall/west-storefront
 opening[5].art=mall.food.eras.future.art.exterior;
 mall.corridor2.eras.past.art.exterior=new URL('../assets/mall/employee-corridor/employee-corridor_1986.webp',import.meta.url).href;
 mall.corridor2.eras.future.art.exterior=new URL('../assets/mall/employee-corridor/employee-corridor_future.webp',import.meta.url).href;
-mall.service2.eras.past.art.exterior=mall.corridor2.eras.past.art.exterior;
-mall.service2.eras.future.art.exterior=mall.service.eras.future.art.exterior;
+const upperAttractions=['cinema','arcade','rink'];
+const upperScenes=['balcony','service2','west2','west2-0','west2-1','east2','east2-0','east2-1',...upperAttractions];
+const upperArt=(id,view)=>new URL('../assets/mall/upper-floor/'+id+'-'+view+'.webp',import.meta.url).href;
+for(const id of upperScenes){
+ for(const era of ['past','future']){
+  const art=mall[id].eras[era].art;
+  art.exterior=upperArt(id,era+'-exterior');
+  if(upperAttractions.includes(id))art.interior=upperArt(id,era+'-interior');
+ }
+}
+for(const id of ['westescalator','eastescalator']){
+ for(const era of ['past','future'])mall[id].eras[era].art.upper=upperArt(id,era+'-upper');
+}
+for(const id of [...retail[1].map((_,i)=>String(201+i)),...upperAttractions,'restrooms2']){
+ mall[id].eras.future.art.restoration={cleaned:{interior:upperArt(id,'cleaned')}};
+}
 for(const scene of opening.filter(scene=>!scene.art)){
  const era=['arrival','pastCorridor','pastBalcony','pastFood','sample'].includes(scene.stage)?'past':'future';
  scene.art=mall[scene.location].eras[era].art[scene.stage==='sample'?'interior':'exterior']

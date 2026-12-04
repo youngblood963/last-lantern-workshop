@@ -359,7 +359,7 @@ function mountMaze(body,started,road=null){
  const hazards=TireMazeHazards, rules=hazards.settings;
  let q,grid,view;
  const corvette=player.flags.wo3Corvette;
- const recoveringTires=road&&CorvetteRestoration.active()&&corvette?.found;
+ const recoveringTires=road?CorvetteRestoration.active()&&corvette?.found:Boolean(corvette?.active);
  let tires=Math.max(Number(corvette?.tiresRecovered)||0,Number(corvette?.tiresSubmitted)||0);
  let secondChance=player.accessory==="Niko's Collar"&&Number(player.flags.nikoSecondChanceDay)!==(Number(day)||1);
  let hp=road?player.hp:maxHp,lastMove=-Infinity;

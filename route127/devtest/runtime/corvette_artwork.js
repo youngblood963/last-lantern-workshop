@@ -70,6 +70,26 @@
   if(lettering)lettering.setAttribute('transform',box.flip?'translate(100 0) scale(-1 1)':'');
   return result;
  };
+ const previousLoad=loadGame;
+ loadGame=function(...args){
+  const previousFlags=player.flags;
+  const result=previousLoad.apply(this,args);
+  const restore=value=>{
+   if(player.flags!==previousFlags&&stage==='corvetteRescue'){
+    // The generic road loader can redraw an older numbered menu after the
+    // pickup stage loads. Publish the actual saved confirmation or ride.
+    outputQueue=outputQueue.then(()=>{
+     if(stage==='corvetteRescue'){quest.rescueMenu();GraphicalUI.schedule();}
+    });
+   }
+   return value;
+  };
+  return result?.then?result.then(restore):restore(result);
+ };
+ const previousEnabled=FocusedEntry.enabled;
+ FocusedEntry.enabled=function(...args){
+  return previousEnabled.apply(this,args)||quest.viewing()&&quest.state().naming===true;
+ };
  const previousDescribe=FocusedEntry.describe;
  FocusedEntry.describe=function(...args){
   const descriptor=previousDescribe.apply(this,args);

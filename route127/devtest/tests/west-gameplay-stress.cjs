@@ -8,6 +8,7 @@ const out=path.resolve(process.env.WEST_OUT||path.join(__dirname,'../docs/'+geog
 fs.mkdirSync(out,{recursive:true});
 const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'');
 (async()=>{
+ const globalOnly=!!process.env.GLOBAL_ONLY;
  const regionalOnly=geography!=='WEST'||!!process.env.WEST_REGIONAL_ONLY;
  const game=create(),{run,flush,ctx,walk}=game;await flush();await run('outputQueue');
  run(fs.readFileSync(path.join(__dirname,'support/west_stress_profile.js'),'utf8'));
@@ -19,11 +20,11 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
  const state=()=>{const result=JSON.parse(run(`JSON.stringify({stage,location:mercyLocation,hp:player.hp,maxHp:player.maxHp,turns:player.turns,bolts:player.bolts,xp:player.xp,pack:player.pack,flags:player.flags,combat:combatState?{name:combatState.name,hp:combatState.hp,enemies:combatState.enemies?.map(e=>({name:e.name,hp:e.hp}))}:null,pending:lanternState()?.pending,messages:menuAuditMessages,victories:westVictories,art:GraphicalUI.model().art,title:GraphicalUI.model().title})`));result.dialogs=walk(ctx.document.body).filter(n=>n.tagName==='DIALOG'&&n.open).map(n=>({text:n.textContent,inputs:walk(n).filter(x=>['INPUT','SELECT'].includes(x.tagName)).map(x=>({value:x.value,required:x.required}))}));return result;};
  async function boot(id,condition,steps=[]){await dismissResults();run('TravelerPanels.close();Route127MapOverlay.close();Route127Community.close();SeaportRoomChest.close()');await settle();
   run('WestStressFixture.prepare('+JSON.stringify(condition)+');wandererLocations=JSON.parse(westInitialWandererLocations);GraphicalUI.active=()=>true;GraphicalUI.preferred="graphics";outputQueue=Promise.resolve();');ctx.Math.random=()=>condition.roll;
-  run('WestStressFixture.enter('+JSON.stringify(id)+','+'{fromRoad:'+regionalOnly+',geography:'+encodedGeography+'})');await settle();
+  run('WestStressFixture.enter('+JSON.stringify(id)+','+'{fromRoad:'+(regionalOnly||globalOnly)+',geography:'+encodedGeography+'})');await settle();
   for(const step of steps){const c=choices().find(c=>c.command===step);if(!c)throw Error('Replay unavailable: '+step);await dispatch(c);await dismissResults();}
  }
- const scope=regionalOnly?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes('+encodedGeography+'))':'';
- const roster=JSON.parse(run('JSON.stringify(WestStressFixture.roster('+encodedGeography+')'+scope+'.map(e=>({id:e.id,name:e.encounter.displayName||e.encounter.title,policy:RoadLifecycle.policies[e.id].lifecycle,regions:['+encodedGeography+']})))'));
+ const scope=globalOnly?'.filter(e=>e.classification==="GLOBAL")':regionalOnly?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes('+encodedGeography+'))':'';
+ const roster=JSON.parse(run('JSON.stringify(WestStressFixture.roster('+encodedGeography+')'+scope+'.map(e=>({id:e.id,name:e.encounter.displayName||e.encounter.title,policy:RoadLifecycle.policy(e.encounter)?.lifecycle||"Conditional",regions:['+encodedGeography+']})))'));
  fs.writeFileSync(path.join(out,'roster.json'),JSON.stringify(roster,null,2));
  const all=[],issues=[],limits=[],combatStats={completed:0,commands:0,retreats:0,deaths:0};
  const selected=process.env.WEST_IDS?roster.filter(e=>process.env.WEST_IDS.split(',').includes(e.id)):roster;
@@ -52,7 +53,7 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
      const changed=JSON.stringify([before.stage,before.location,before.hp,before.bolts,before.xp,before.pack,before.combat,before.dialogs,offered.map(c=>c.command)])!==JSON.stringify([after.stage,after.location,after.hp,after.bolts,after.xp,after.pack,after.combat,after.dialogs,next.map(c=>c.command)]);
      const row={id:entry.id,name:entry.name,condition:condition.name,path:steps,command:c.command,before:before.stage,after:after.stage,feedback,error,changed,hpDelta:after.hp-before.hp,boltsDelta:after.bolts-before.bolts,xpDelta:after.xp-before.xp,turnDelta:after.turns-before.turns,combat:after.combat?.name,art:after.art};all.push(row);fs.appendFileSync(evidence,JSON.stringify(row)+'\n');
      if(error)issues.push({...row,kind:'throw'});
-     if(regionalOnly&&start.stage==='encounter'&&
+     if((regionalOnly||globalOnly)&&start.stage==='encounter'&&
         /^(?:inspect|examine|investigate|talk|ask|look|read|observe|question|view|interrogate|listen|knock|respect|play along|join the parade)\b/i.test(c.command)&&
         !after.pending)issues.push({...row,kind:'information-ended-encounter'});
      if(!changed&&!feedback.length&&!(c.kind==='dom'&&c.command==='@All'))issues.push({...row,kind:'no-response'});

@@ -39,7 +39,15 @@
   const e=currentEncounter();if(!e||I.active)return oldResolve.call(this,raw,...args);
   const offered=labels(e),input=choiceCommand(raw);
   const key=offered.find(label=>choiceCommand(label)===input)||choiceKey(input,e);
-  const ctx=I.active={encounter:e,key,information:!!key&&information(key),messages:[],requirements:[]};
+  const central=globalThis.Route127CentralEncounters;
+  const centralRequest=central?.requested(e,input);
+  if(centralRequest&&!offered.includes(centralRequest)){
+   add('That interaction is no longer available here.','system');
+   renderCurrentChoices();
+   return;
+  }
+  const centralInformation=!!offered.includes(key)&&central?.information(e,key);
+  const ctx=I.active={encounter:e,key,information:!!key&&(information(key)||centralInformation),messages:[],requirements:[]};
   const infoToken=token(e,key);
   ctx.repeatInformation=ctx.information&&Object.prototype.hasOwnProperty.call(history(),infoToken);
   const addBefore=add,immediateBefore=addImmediate;
@@ -49,16 +57,20 @@
    if(key&&/^TYPE .*<AMOUNT>/i.test(key)&&choiceCommand(key)===input){add('Enter a numeric amount using '+key.replace(/^TYPE /i,'')+`. Available: ${player.bolts} Bolts.`,'system');FocusedEntry.schedule();return;}
    if(ctx.information){
     // Run the actual definition and lifecycle/reward wrappers, bypassing legacy exclusive completion.
-    resultBuffer=[];const result=e.resolve(input);flushResults();
+    resultBuffer=[];
+    const result=centralInformation&&central.inspect(e,key)?true:e.resolve(input);
+    if(result!==false)central?.describe(e,key);
+    flushResults();
     if(stage==='encounter'){
      const narrative=ctx.messages.filter(text=>text.trim()).join(' ');
-     if(ctx.called&&ctx.result!==false&&narrative&&!ctx.xpAwarded){
+     if(!centralInformation&&ctx.called&&ctx.result!==false&&narrative&&!ctx.xpAwarded){
       let reward=5;
       if(/(?:secret|hidden) (?:cache|stash|compartment|passage)|major discovery|significant discovery/i.test(narrative))reward=25;
       else if(/discover|finds?|reveals?|uncovers?|clue|lead|evidence|identify|map|signal/i.test(narrative))reward=10;
       gainXp(reward);
      }
      history()[infoToken]=true;
+     if(centralInformation&&!ctx.repeatInformation)v49Autosave();
      if(!ctx.messages.some(text=>text.trim()))add(e.text||'You examine the scene.','system');
     }
     return result;

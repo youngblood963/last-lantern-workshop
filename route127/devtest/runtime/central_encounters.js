@@ -1,4 +1,4 @@
-/* DEVTEST Central roadside presentation. Existing encounter outcomes and rewards
+/* DEVTEST Central and Northern roadside presentation. Existing encounter outcomes and rewards
  * still run through their native definitions and lifecycle guards. */
 (()=>{
  'use strict';
@@ -59,28 +59,63 @@
   'early:152':{talk:{'TALK':'SHOPKEEPER > Travelers go around the boarded window. The last people who came straight to the door wanted the shop, not directions.'},
    peaceful:'The owner lowers the gun. The sidewalk beside the shop is clear.'}
  };
+ const north={
+  'early:29':{look:{'OBSERVE THE SALT LINE':'Footprints stop outside the circle. The note is under the chair. You can read it before deciding whether to sit or disturb the salt.'}},
+  'east:23':{look:{'OBSERVE THE PACK':'The wolves watch the way you came. A ration can draw them off if you have one. Noise might scatter them, but it could bring the pack closer.'}},
+  'east:12':{look:{'INSPECT THE QUARRY LIFT':'The Chain Swinger is under the hanging beam. The other two stand clear. Dropping it could take one out of the fight, but a miss gives the gang the opening.'}},
+  'east:10':scenes['east:10'],
+  'east:22':{look:{'OBSERVE THE SALT SLEDS':'Two guards keep the workers together. One watches the sleds while the other watches the road. Stepping forward to challenge the Saltmaster means facing both.'}},
+  'east:14':{look:{'OBSERVE THE CUTTING MACHINE':'The cutter follows vibrations. The old tunnel is already buckling, and the emergency controls are reachable between passes. Neither approach guarantees a clean shutdown.'}},
+  'east:26':scenes['east:26'],
+  'early:3':scenes['early:3'],
+  'east:13':{look:{
+   'EXAMINE THE SCAVENGER':{text:'They are hurt and still conscious. A Bandage could help. The burning truck is a separate risk.',requires:'HEAL THE SCAVENGER'},
+   'ASK ABOUT THE COINS':{text:'SCAVENGER > Two coins for 110 Bolts. I’m trying to get enough together to move on.',after:'EXAMINE THE SCAVENGER',requires:'BUY TWO COINS FOR 110 BOLTS'}
+  }},
+  'east:39':{talk:{'INTERROGATE SILAS':()=>player.flags.r18SilasOutcome?'':'The gear chest is in the other cage. Silas’ account leaves you free to release him, confront him or leave him where he is.'},
+   after:{'INSPECT THE CAGES':'The chest hangs apart from Silas. Opening it and deciding what happens to him are separate choices.'}},
+  'east:65':scenes['east:65'],
+  'east:69':scenes['east:69'],
+  'east:70':scenes['east:70'],
+  'early:55':{look:{'TALK TO THE CAMP TRAVELER':{text:'TRAVELER > Potatoes are three Bolts. If you’re staying by the fire a while, the dry branches are the ones under the tarp.',requires:'BARTER FOR POTATO'}},
+   after:{'READ THE CARVED NAMES':'The marks are on the sheltered side of the stump, facing the fire. The dry edge of the tarp is still worth checking.'}},
+  'east:5':{look:{'INSPECT THE SPILLWAY':'The cable shudders when the water surges. Rope can serve as a safety line, and the old maintenance path goes around the broken crossing.'}},
+  'east:15':{look:{'INSPECT THE CHAIN BRIDGE':()=>player.flags.r18ChainBridgeReinforced?'The handline is still anchored. The crossing is steadier and the shack remains separate.':'The handhold swings loose above the gorge. An installed Rope would stay on the bridge and make later crossings safer.'}},
+  'east:40':{look:{'OBSERVE THE HERD':{text:'The herd bunches at the snag. You can clear the fence or guide them around the obstruction. Cutting the guardrail takes a suitable tool.',requires:'CLEAR THE SNAGGED FENCE'}}},
+  'east:72':{after:{'INSPECT THE DISCOVERY':'The convoy markings are a lead, but the broken roadway does not establish an onward route.'}},
+  'east:74':{look:{'VIEW THE LOOSE CLOTH':{item:'Cloth',text:'This is the piece hanging within reach of the concrete edge. Inspecting it leaves it in place. Pull it down if you want to take it.',after:'INSPECT THE SUPPORTS',requires:'PULL DOWN THE LOOSE CLOTH'}}},
+  'east:75':{look:{'OBSERVE THE BEAR':'It has stopped to watch you. Backing away leaves it room. An attempt to scare it off could provoke a charge.'}},
+  'early:140':{look:{'ASK ABOUT THE TOLL':'POACHER > Six Bolts to pass. Keep your hands where we can see them until you decide.'},
+   peaceful:'The poachers count the six Bolts and open a path past their lookout.'},
+  'early:141':{look:{'ASK WHO LIVES HERE':'SURVIVALIST > We do. We’ll let you past if you lower your weapon and keep away from the shelter.'},
+   peaceful:'You lower your weapon. The survivalists clear the shoulder and watch you pass.'},
+  'early:142':{look:{'OBSERVE THE LEDGE':'The animal is watching the path below its ledge. The open shoulder gives you room to withdraw without going beneath it.'},
+   peaceful:'You give the lion room. It stays above the road while you pass below.'},
+  'early:149':scenes['early:149']
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
   // The first prompt is assembled before showEncounter sets the encounter stage.
   const g=lanternState();
-  if(!g?.pending||r10Geography()!=='CENTRAL'||currentEncounter()!==e)return null;
-  const row=RoadLifecycle.entry(e);
-  if(row?.classification!=='REGIONAL'||!row.regions.includes('CENTRAL'))return null;
-  return scenes[row.id]||null;
+  if(!g?.pending||currentEncounter()!==e)return null;
+  const region=r10Geography(),row=RoadLifecycle.entry(e);
+  if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
+  return (region==='CENTRAL'?scenes:region==='NORTH'?north:null)?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
    !entry.after||EncounterInteraction.seen(e.title,entry.after));
  }
- for(const [id,data] of Object.entries(scenes)){
-  if(!data.look&&!data.talk)continue;
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north)])){
+  if(!scenes[id]?.look&&!scenes[id]?.talk&&!north[id]?.look&&!north[id]?.talk)continue;
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e)continue;
   const prompt=e.prompt;
   e.prompt=function(){
    const base=prompt?.call(this)||this.choices;
-   if(!scene(this))return base;
+   const data=scene(this);
+   if(!data)return base;
    const labels=base.split(/\s{2,}/).filter(label=>
     !replaces[id]?.includes(label)&&
     !(id==='east:21'&&player.flags.r18DanielQuest==='done'&&data.talk?.[label])&&
@@ -134,7 +169,8 @@
   },
   describe(e,label){
    const data=scene(e),text=data?.talk?.[label]||data?.after?.[label];
-   if(text)add(typeof text==='function'?text():text,'system');
+   const detail=typeof text==='function'?text():text;
+   if(detail)add(detail,'system');
   },
   peaceful(e){return scene(e)?.peaceful;}
  });

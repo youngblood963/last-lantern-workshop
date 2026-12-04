@@ -1,8 +1,8 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
-import {mall} from './data/mall.mjs?v=13';
-import {cleaned,phase} from './campaign.mjs?v=6';
-import {facilities,repairComplete} from './work.mjs?v=6';
+import {mall} from './data/mall.mjs?v=16';
+import {cleaned,phase} from './campaign.mjs?v=7';
+import {facilities,repairComplete} from './work.mjs?v=7';
 
 const rows={
  1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],
@@ -86,8 +86,9 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
 }
 export function inventoryCategory(entry,item){
  if(item?.resale)return 'Salvaged Valuables';
- if(['Food','Water'].includes(item?.category)||typeof entry==='string'||['ingredients','produce','seeds'].includes(item?.id))return 'Survival Supplies';
+ if(item?.recreation||item?.reading||item?.skill)return 'Recreation & Reading';
+ if(item?.meal||['Food','Water','Hygiene'].includes(item?.category)||typeof entry==='string'||['ingredients','produce','seeds'].includes(item?.id))return 'Survival Supplies';
  if(['tools','brush','generator','extension'].includes(item?.id))return 'Tools & Equipment';
- if(['Furnishings','Shelter Supplies'].includes(item?.category)||['heater','planter','entertainment','bed','bunk'].includes(item?.id))return 'Furnishings';
+ if(['Furnishings','Bedding Supplies'].includes(item?.category)||['heater','planter','entertainment','bed','bunk'].includes(item?.id))return 'Furnishings';
  return 'Restoration Supplies';
 }

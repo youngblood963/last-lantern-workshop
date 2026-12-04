@@ -117,3 +117,97 @@ export const additionalStock={
  '205':['sleeping-bag','insulated-bag','double-bag','blanket','small-tent','family-tent','cot','heater',
   'battery-pack','tools','cleaning','remover','garbage-bag-pack','lumber','hardware','glass','wire','electrical-kit']
 };
+
+const supply=(shop,rows,category='Community Supplies')=>catalog(category,shop,rows.map(
+ ([id,name,price,description,attributes])=>[id,name,price,description,{...attributes}]));
+const future=(id,name,price,reusable=false)=>[id,name,price,'Reserved for a future development phase.',{future:true,purchaseClass:reusable?'installable':'consumable'}];
+const reusable={purchaseClass:'installable'};
+supply('106',[
+ ['pipe','Plumbing Pipe',5,'Consumed with a Plumbing Repair Kit during plumbing repairs.'],
+ ['plumbing-kit','Plumbing Repair Kit',12,'Consumed with Plumbing Pipe during plumbing repairs.'],
+ future('ceiling-tile','Replacement Ceiling Tiles',12),future('flooring','Flooring Materials',25)
+]);
+items['ceiling-tile'].plannedHappiness=1;
+items.flooring.plannedHappiness=2;
+Object.assign(items.extension,{name:'Power Strip',description:'Reusable electrical equipment. Additional powered slots are reserved for room customization.',future:true});
+Object.assign(items['battery-pack'],{name:'Batteries',description:'Reusable power for compatible portable equipment. Place in the same room as the device.'});
+Object.assign(items.bulb,{security:1,description:'Install in a powered floor lamp for +1 Security.'});
+Object.assign(items['colored-bulb'],{happiness:1,description:'Install in a powered floor lamp for +1 Happiness.'});
+items.tube.description='Overhead lighting material. The completed and powered assignment provides +1 Security per room.';
+items.lamp.description='Accepts an incandescent or colored bulb. Requires repaired wiring and a fueled regional generator.';
+items.generator.description='Install at a concourse or common-area generator point. Consumes 1 Fuel per operating day.';
+items.blanket.warmth=1;
+for(const [id,warmth,happiness] of [['sleeping-bag',0,0],['insulated-bag',1,0],['double-bag',0,0],['small-tent',1,0],['family-tent',2,0],['cot',0,1]]){
+ Object.assign(items[id],{shop:'205',warmth,happiness});
+}
+const furniture=(shop,rows)=>supply(shop,rows.map(([id,name,price,capacity,happiness])=>[id,name,price,'Place in a cleaned future room.',{...reusable,furnishing:true,capacity,happiness}]),'Furnishings');
+const sharedFurniture=[
+ ['area-rug','Area Rug',20,0,1],['large-rug','Large Rug',40,0,2],['armchair','Armchair',45,0,2],
+ ['sofa','Sofa',80,0,3],['single-bed','Single Bed',75,1,2],['double-bed','Double Bed',125,2,3]
+];
+furniture('department',sharedFurniture);
+furniture('119',[
+ ['recliner','Recliner',85,0,2],['sectional','Sectional Sofa',150,0,4],['queen-bed','Queen Bed',175,2,3],
+ ['retail-bunk','Bunk Bed',100,2,0],['bookshelf','Bookshelf',35,0,1],['dining-set','Dining Table & Chairs',90,0,2],
+ ['coffee-table','Coffee Table',25,0,1],['wall-art','Decorative Wall Art',15,0,1]
+]);
+const recreation=(shop,rows)=>supply(shop,rows.map(([id,name,price,happiness,requirement])=>[id,name,price,'Place in a cleaned future room for communal recreation.',{...reusable,recreation:true,happiness,requirement}]),'Recreation');
+recreation('109',[['photo-album','Photo Album',5,1],['instant-camera','Instant Camera',40,2]]);
+recreation('114',[
+ ['model-car','Model Car Kit',8,1],['model-airplane','Model Airplane Kit',12,2],['model-train','Model Train Set',65,4,'power'],
+ ['rc-car','Remote-Control Car',45,3,'battery'],['craft-kit','Arts & Crafts Kit',15,2],['easel','Painting Easel & Supplies',30,3]
+]);
+recreation('118',[['decorative-plants','Decorative Plants',10,1]]);
+supply('114',[future('glue','Multipurpose Glue',3),future('sandpaper','Sandpaper',2),future('craft-knife','Craft Knife',5,true),future('model-tools','Model Building Tools',10,true)]);
+supply('118',[future('soil','Potting Soil',5),future('fertilizer','Fertilizer',4),future('watering-can','Watering Can',8,true),future('garden-tools','Gardening Tool Kit',15,true)]);
+for(const id of ['comic-collection','paperbacks','community-books']){
+ Object.assign(items[id],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:1,reading:true,
+  description:'Consumed after reading. Provides +1 community Happiness for the current day.'});
+}
+supply('115',[
+ ['handyman-guide','Home Improvement Guide',10,'Teaches Handyman.',{...reusable,skill:'Handyman'}],
+ ['electrical-guide','Practical Electrical Repairs',12,'Teaches Electrician.',{...reusable,skill:'Electrician'}],
+ ['plumbing-guide','Home Plumbing Guide',12,'Teaches Plumber.',{...reusable,skill:'Plumber'}],
+ ['gardening-guide','Indoor Gardening Guide',10,'Teaches Gardener for future applicable gardening work.',{...reusable,skill:'Gardener'}]
+]);
+supply('116',[
+ ['soap','Soap',2,1],['toothpaste','Toothpaste',2,1],['shampoo','Shampoo',3,2],['hygiene-kit','Hygiene Kit',6,5]
+].map(([id,name,price,size])=>[id,name,price,'Adds '+size+' Hygiene to community reserves.',{size,product:'hygiene'}]),'Hygiene');
+supply(null,[['hygiene','Hygiene Supplies',0,'Shared Hygiene reserve. Each person needs one unit per day.']],'Hygiene');
+supply('117',[
+ ['pain-relievers','Pain Relievers',4],['cold-medicine','Cold & Flu Medicine',6],['antibiotics','Antibiotics',15],
+ ['first-aid','First Aid Kit',12],['vitamins','Vitamins',5],['antiseptic','Antiseptic',4],['bandages','Bandages',3]
+].map(args=>future(...args)),'Medical Supplies');
+supply('120',[
+ ['towels','Towels',5,'Provides 3 community Hygiene.',{size:3,product:'hygiene'}],
+ ['detergent','Laundry Detergent',4,'Provides 2 community Hygiene.',{size:2,product:'hygiene'}],
+ future('mop','Mop & Bucket',10,true),future('shelves','Storage Shelves',25,true),future('trash-can','Trash Can',8,true)
+]);
+supply('110',[['fuel','Fuel',8,'One generator-day of community fuel.']]);
+items.cassettes.happiness=1;
+items['vinyl-records'].happiness=1;
+Object.assign(buyers,{'111':'Jeweler','109':'Camera Clerk','113':'Record Clerk'});
+Object.assign(retailers,Object.fromEntries(['109','114','116','117','118','119','120','burger','citrus','pizza','taco','sandwich','kitchen'].map(id=>[id,'Clerk'])));
+for(const shop of ['110','department','208'])additionalStock[shop]=['battery-pack'];
+additionalStock['119']=sharedFurniture.map(([id])=>id);
+additionalStock['118']=['seeds','planter'];
+additionalStock['120']=['cleaning','garbage-bag-pack','battery-pack','blanket','bulb','extension','soap'];
+
+export const restaurantMenus={
+ burger:['Burger','Fries','Soda',"Kids’ Meal with Toy",1,1,2,5.25],
+ citrus:['Fruit Cup','Fruit Side','Orangeade','Large Fresh Fruit Smoothie',1,2,1,4.75],
+ pizza:['Pizza Slice','Breadsticks','Fountain Soda','Whole Pizza',4,0,1,9],
+ taco:['Taco','Chips','Horchata','Taco Party Pack',3,0,1,7.25],
+ sandwich:['Half Sub','Chips','Iced Tea','Footlong Sub',2,0,1,4.75],
+ kitchen:['Dinner Roll & Chicken','Mashed Potatoes','Lemonade','Family Dinner',4,0,2,10]
+};
+for(const [shop,[main,side,drink,signature,food,water,happiness,price]] of Object.entries(restaurantMenus)){
+ const menu=[
+  [main,1,0,1,2.5],[main+' & '+side,2,0,1,4.5],[main+' & '+drink,1,1,1,3.25],
+  [main+' Combo',2,1,1,5],[drink,0,1,1,.75],[signature,food,water,happiness,price]
+ ];
+ supply(shop,menu.map(([name,food,water,temporaryHappiness,price],i)=>[
+  shop+'-meal-'+i,name,price,'Prepared food court merchandise. Use from Inventory; supplies and daily Happiness are granted on use.',
+  {meal:{food,water},temporaryHappiness}
+ ]),'Prepared Food & Drinks');
+}

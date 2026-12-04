@@ -185,7 +185,7 @@ mall['111'].eras.future.art.exterior=new URL('../assets/mall/velvet-jewel/velvet
 mall['111'].eras.future.art.interior=new URL('../assets/mall/velvet-jewel/velvet-jewel_future_interior.png',import.meta.url).href;
 
 mall['112'].eras.past.art.exterior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_1986_exterior.webp?v=phase4-2',import.meta.url).href;
-mall['112'].eras.past.art.interior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_1986_interior.png',import.meta.url).href;
+mall['112'].eras.past.art.interior=new URL('../assets/mall/sunglasses-accessories/112_1986_interior_phase14.webp',import.meta.url).href;
 mall['112'].eras.future.art.exterior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_future_exterior.webp?v=phase4-2',import.meta.url).href;
 mall['112'].eras.future.art.interior=new URL('../assets/mall/sunglasses-accessories/sunglasses-accessories_future_interior.png',import.meta.url).href;
 

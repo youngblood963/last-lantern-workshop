@@ -1,20 +1,20 @@
-import {availableSample,claimSample} from './samples.mjs?v=1';
-import {recreationRequirements} from './recreation.mjs?v=1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=5';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
-import {restrooms} from './infrastructure.mjs?v=2';
-import {repairComplete} from './work.mjs?v=6';
-import {projects,projectList} from './restoration.mjs?v=4';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=7';
-import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=5';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=6';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
-import {panels} from './community-ui.mjs?v=7';
+import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=1';
+import {availableSample,claimSample} from './samples.mjs?v=2';
+import {recreationRequirements} from './recreation.mjs?v=2';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=6';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=5';
+import {restrooms} from './infrastructure.mjs?v=3';
+import {projects,projectList} from './restoration.mjs?v=5';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=8';
+import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=6';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=7';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise} from './work.mjs?v=7';
+import {panels} from './community-ui.mjs?v=8';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=15';
-import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=15';
-import {cloudSaves} from './cloud-save.mjs?v=1';
-import {cloudPanel} from './cloud-panel.mjs?v=1';
+import {mall,opening} from './data/mall.mjs?v=16';
+import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=16';
+import {cloudSaves} from './cloud-save.mjs?v=2';
+import {cloudPanel} from './cloud-panel.mjs?v=2';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -166,10 +166,14 @@ function visualState(s,id){
 function placeSprite(layer,item,x,y,preview=false,action){
  const sprite=document.createElement(action?'button':'span');
  if(action){sprite.type='button';sprite.setAttribute('aria-label',action.label);sprite.title=action.label;sprite.addEventListener('click',action.open);}
- sprite.className='room-prop'+(['resident','campfire','storage-box'].includes(item)?' '+item:'')+(preview?' preview':'');
+ sprite.className='room-prop'+(['resident','campfire','storage-box','generator'].includes(item)?' '+item:'')+(preview?' preview':'');
  sprite.style.setProperty('--left',(x*100)+'%');
  sprite.style.setProperty('--bottom',((1-y)*100)+'%');
  sprite.style.setProperty('--width',((({resident:18,campfire:9,'storage-box':18})[item]||22)*(.65+.35*y))+'%');
+ if(items[item]?.furnishing||item==='blanket'){
+  sprite.classList.add('furnishing-marker');
+  sprite.textContent=items[item].name;
+ }
  sprite.style.zIndex=String(Math.round(y*100)+(preview?100:0));
  if(spriteCells[item]){
   sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
@@ -180,6 +184,9 @@ function placeSprite(layer,item,x,y,preview=false,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
+ if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
+  placeSprite(layer,'generator',.71,.91,false,{label:'Regional generator',open:()=>generatorPanel(id)});
+ }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
  if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,false,{label:'Community Storage',open:community.dockStorage});
@@ -188,7 +195,7 @@ function showRoomProps(id,enabled){
  list.forEach(({item,x,y},index)=>{
   if(placement?.index===index)return;
   const sprite=item==='planter'&&room.crop?'crop':item;
-  if(spriteCells[sprite])placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
+  if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
  });
  const residents=Object.values(phase(state).workers).filter(worker=>worker.room===id&&!worker.job);
  const [left,right,top]=placementBounds(id);
@@ -274,11 +281,20 @@ function render(){
  document.body.dataset.era=state.era;
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
- el('art-viewport').classList.toggle('overhead-working',!atOpening&&futureInterior&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ const viewport=el('art-viewport');
+ viewport.classList.toggle('overhead-working',!atOpening&&futureInterior&&powered(state,room.id)&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
+ if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
+ else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=atOpening?'DEVTEST':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
+ const circuit=circuitFor(room.id);
+ if(!atOpening&&state.era==='future'&&circuit){
+  const operating=operatingGenerators(state).includes(circuit);
+  el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered');
+ }
  el('message').hidden=true;
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
  const upperLanding=state.history.at(-1)==='balcony'?room.eras[state.era].art.upper:null;
@@ -318,8 +334,10 @@ function render(){
   }
   return;
  }
+ if(state.era==='future'&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
- if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
+ if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&(projectList(room.id).length||room.id==='atrium'))))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
@@ -329,6 +347,7 @@ function render(){
    add(state.location==='205'?'Talk to Outfitter':'Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':state.location==='205'?'Camping, survival or basic repairs? We can get you outfitted.':'Let me know if you’re looking for something.';});
    button('Browse Merchandise',()=>commerce('buy'),actions);
   }else add('Inspect Store',()=>{feedback=state.era==='future'?'You look over the dark interior and its empty shelves.':'You take a closer look around the shop.';});
+  if(state.era==='past'&&buyers[room.id]&&retailers[room.id])button('Browse Merchandise',()=>commerce('buy'),actions);
   const sample=availableSample(state);
   if(sample)add('Free Sample · '+sample[0]+' (+1 '+(sample[1]==='food'?'Food':'Water')+')',()=>{feedback=claimSample(state)||'Today’s sample has already been collected.';});
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
@@ -374,7 +393,7 @@ function commerce(mode,id,page=0){
    const available=state.inventory.filter(entry=>eligible(state,entry));
    const furnishings=state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)):[];
    if(!available.length&&!furnishings.length)text(body,'You have nothing this shop can buy.');
-   for(const entry of available)button(itemName(entry)+' — '+money(offer(entry)),()=>commerce(mode,entry.uid),body);
+   for(const entry of available)button(itemName(entry)+' — '+money(offer(entry,state)),()=>commerce(mode,entry.uid),body);
    if(furnishings.length){
     const section=text(body,'','details');text(section,'Furnishing buyback','summary');
     for(const item of furnishings)button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),section);
@@ -382,7 +401,7 @@ function commerce(mode,id,page=0){
   }else{
    const selection=stock(state),size=selection.length<=9?9:7;
    for(const item of selection.slice(page*size,(page+1)*size)){
-    button(item.name+' — '+money(item.price)+(item.happiness?' · +'+item.happiness+' happiness':item.purchaseClass==='permanent'?' · Reusable':''),()=>commerce(mode,item.id,page),body);
+    button(item.name+' — '+money(purchasePrice(state,item))+(item.meal&&dailySpecial(state)===item.id?' · Daily special':''),()=>commerce(mode,item.id,page),body);
    }
    if(page>0)button('Previous',()=>commerce(mode,undefined,page-1),body);
    if((page+1)*size<selection.length)button('More',()=>commerce(mode,undefined,page+1),body);
@@ -400,9 +419,9 @@ function commerce(mode,id,page=0){
   const item=items[entry.id];
   text(body,item.name,'h3');
   text(body,item.id==='guitar'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
-  text(body,'Offer: '+money(offer(entry)));
-  button('Accept Offer — '+money(offer(entry))+' · '+rules.duration.trade+' min',()=>finish(()=>sell(state,id),true),body);
-  if(entry.offer===undefined)button('Haggle',()=>{
+  text(body,'Offer: '+money(offer(entry,state)));
+  button('Accept Offer — '+money(offer(entry,state))+' · '+rules.duration.trade+' min',()=>finish(()=>sell(state,id),true),body);
+  if(state.location==='107'&&entry.offer===undefined)button('Haggle',()=>{
    const response=haggle(state,id);
    if(response){
     save();commerce(mode,id);
@@ -413,13 +432,11 @@ function commerce(mode,id,page=0){
  }else{
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}
-  text(body,item.name,'h3');text(body,item.description);
-  text(body,purchaseClasses[item.purchaseClass]);
-  if(item.happiness)text(body,'+'+item.happiness+' happiness when active');
-  if(item.requirement)text(body,'Requires '+recreationRequirements(item).join(' · '));
+  const price=purchasePrice(state,item);
+  describeMerchandise(body,item,price);
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
-   button('Purchase — '+money(item.price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=item.price>state.cash;
+   button('Purchase — '+money(price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=price>state.cash;
    button('Back',change,body);
    return;
   }
@@ -431,15 +448,68 @@ function commerce(mode,id,page=0){
    if(quantity.reportValidity()&&quantity.value!=='')finish(()=>purchase(state,id,Number(quantity.value)),true);
   },body);
   function totalPrice(){
-   const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*item.price);
-   total.textContent=valid?'Total: '+money(count*item.price)+' · You have '+money(state.cash):'Enter a valid quantity.';
-   buy.disabled=!valid||count*item.price>state.cash;
+   const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*price);
+   total.textContent=valid?'Total: '+money(count*price)+' · You have '+money(state.cash):'Enter a valid quantity.';
+   buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
  }
  button('Back',change,body);
 }
 
+function describeMerchandise(body,item,price=item.price){
+ text(body,item.name,'h3');text(body,item.description);
+ if(item.purchaseClass)text(body,(item.purchaseClass==='consumable'?'Consumable':'Reusable')+' · '+purchaseClasses[item.purchaseClass]);
+ if(price>0)text(body,'Unit price '+money(price)+(price<item.price?' · 25% daily special':''));
+ text(body,'Available funds '+money(state.cash));
+ const benefits=[
+  ['Bedding',item.capacity],['Warmth',item.warmth],['Security',item.security],['Happiness when active',item.happiness],
+  ['Food on use',item.meal?.food],['Water on use',item.meal?.water],['Happiness today on use',item.temporaryHappiness],
+  ['Hygiene on purchase',item.product==='hygiene'?item.size:0]
+ ].filter(([,count])=>count>0);
+ if(benefits.length)text(body,benefits.map(([name,count])=>'+'+count+' '+name).join(' · '));
+ if(item.requirement)text(body,'Requires '+recreationRequirements(item).join(' · '));
+ if(item.skill)text(body,'Reusable survivor reading assignment · 90 min · 25% less applicable work time.');
+ if(item.future)text(body,'Gameplay reserved for future development.'+(item.plannedHappiness?' Planned: +'+item.plannedHappiness+' Happiness when completed.':''));
+}
+function inspectOwned(id,back){
+ const item=items[id],body=openPanel('Inspect merchandise');
+ describeMerchandise(body,item);
+ if(item.meal||item.reading)button(item.reading?'Read · 30 min':'Use · 5 min',()=>{panel.close();update(()=>{feedback=useMerchandise(state,id);});},body);
+ button('Back',back,body);
+}
+function showInventory(body,chosen,page=0){
+ text(body,'Cash: '+money(state.cash));
+ const categories=new Map();
+ for(const entry of state.inventory){
+  const category=inventoryCategory(entry,items[entry?.id]);
+  const group=categories.get(category)||new Map(),key=entry?.id||itemName(entry);
+  group.set(key,(group.get(key)||0)+(entry?.quantity||1));
+  categories.set(category,group);
+ }
+ if(!categories.size)text(body,'Your inventory is empty.');
+ const open=(category,next=0)=>showInventory(openPanel(category),category,next);
+ if(!chosen){
+  for(const [category,group] of categories)button(category+' · '+group.size+' types',()=>open(category),body);
+  return;
+ }
+ const entries=[...(categories.get(chosen)||[])];
+ for(const [id,count] of entries.slice(page*6,(page+1)*6)){
+  if(items[id])button(items[id].name+' ×'+count,()=>inspectOwned(id,()=>open(chosen,page)),body);
+  else text(body,id+' ×'+count);
+ }
+ if(page>0)button('Previous',()=>open(chosen,page-1),body);
+ if((page+1)*6<entries.length)button('More',()=>open(chosen,page+1),body);
+ button('Back',()=>showPanel('Inventory'),body);
+}
+function generatorPanel(id){
+ const body=openPanel('Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
+ text(body,circuits[id].label+' · '+(active?'Powered':gen?.enabled?'Unpowered · Waiting for Fuel':gen?'Switched off':'No generator installed'));
+ text(body,'A generator uses 1 Fuel per operating day. Rooms need repaired wiring before they can use it.');
+ button(gen?(gen.enabled?'Switch off':'Switch on'):'Install Portable Generator · 15 min',()=>{
+  panel.close();update(()=>{feedback=manageGenerator(state,id);});
+ },body);
+}
 function showDirectory(floor,id,enlarged=false){
  const body=openPanel('Sunnyside Acres Mall');
  panel.classList.toggle('map-enlarged',enlarged);
@@ -506,22 +576,7 @@ function showPanel(name){
  el('panel-title').textContent=name;
  const body=el('panel-content');body.replaceChildren();
 
- if(name==='Inventory'){
-  text(body,'Cash: '+money(state.cash));
-  if(!state.inventory.length)text(body,'Your inventory is empty.');
-  const categories=new Map();
-  for(const entry of state.inventory){
-   const name=itemName(entry),category=inventoryCategory(entry,items[entry?.id]);
-   const group=categories.get(category)||new Map();
-   group.set(name,(group.get(name)||0)+(entry?.quantity||1));categories.set(category,group);
-  }
-  for(const [category,group] of categories){
-   const section=text(body,'','details');
-   text(section,category+' · '+group.size+' types','summary');
-   for(const [item,count] of group)text(section,item+' ×'+count);
-  }
- }
-
+ if(name==='Inventory')showInventory(body);
 
  if(name==='Options'){
   const label=text(body,'Environmental effects','label');

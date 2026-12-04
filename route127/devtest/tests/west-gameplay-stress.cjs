@@ -2,13 +2,13 @@
  * Controlled branch fixtures are separate from browser travel counts. */
 const fs=require('node:fs'),path=require('node:path');
 const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'./helpers/menu_audit.cjs');
-const geography=process.env.LOWLANDS_REGIONAL_ONLY?'LOWLANDS':'WEST';
+const geography=process.env.EAST_REGIONAL_ONLY?'EAST':process.env.LOWLANDS_REGIONAL_ONLY?'LOWLANDS':'WEST';
 const encodedGeography=JSON.stringify(geography);
 const out=path.resolve(process.env.WEST_OUT||path.join(__dirname,'../docs/'+geography.toLowerCase()+'-gameplay-stress'));
 fs.mkdirSync(out,{recursive:true});
 const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'');
 (async()=>{
- const regionalOnly=geography==='LOWLANDS'||!!process.env.WEST_REGIONAL_ONLY;
+ const regionalOnly=geography!=='WEST'||!!process.env.WEST_REGIONAL_ONLY;
  const game=create(),{run,flush,ctx,walk}=game;await flush();await run('outputQueue');
  run(fs.readFileSync(path.join(__dirname,'support/west_stress_profile.js'),'utf8'));
  run("globalThis.westVictories=0;const westWin=finishCombatVictory;finishCombatVictory=function(...args){westVictories++;return westWin(...args)};globalThis.westInitialWandererLocations=JSON.stringify(wandererLocations)");

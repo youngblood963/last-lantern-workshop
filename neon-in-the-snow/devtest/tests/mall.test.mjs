@@ -132,3 +132,42 @@ test('the food court has unique restroom entrances and the upstairs scenes stay 
   }
  }
 });
+
+test('second-floor artwork covers all navigable scenes and preserves the first-floor escalator approaches',()=>{
+ const rooms=Object.values(mall).filter(room=>room.floor===2);
+ assert.equal(rooms.length,34);
+ const sources=new Set();
+ const verify=url=>{
+  assert.ok(url);
+  assert.ok(!sources.has(url),url);
+  sources.add(url);
+  const image=readFileSync(new URL(url));
+  assert.ok(image.subarray(0,4).toString()==='RIFF'||image.subarray(1,4).toString()==='PNG',url);
+ };
+ for(const room of rooms){
+  for(const era of ['past','future']){
+   verify(artwork(room,era,false));
+   if(room.store||room.id==='restrooms2')verify(artwork(room,era,true));
+  }
+ }
+ for(const id of ['westescalator','eastescalator']){
+  for(const era of ['past','future']){
+   const art=mall[id].eras[era].art;
+   verify(art.upper);
+   assert.notEqual(art.upper,art.exterior);
+  }
+ }
+ assert.equal(sources.size,120);
+});
+
+test('upper cleaned scenes preserve the underlying restoration availability',()=>{
+ const rooms=Object.values(mall).filter(room=>room.floor===2&&(room.store||room.id==='restrooms2'));
+ assert.equal(rooms.length,24);
+ assert.deepEqual(rooms.filter(room=>restorable(room.id)).map(room=>room.id),['restrooms2']);
+ for(const room of rooms){
+  const art=artwork(room,'future',true,'cleaned');
+  assert.notEqual(art,artwork(room,'future',true),room.name);
+  assert.equal(readFileSync(new URL(art)).toString('ascii',8,12),'WEBP',room.name);
+  assert.equal(artwork(room,'past',true,'cleaned'),artwork(room,'past',true),room.name);
+ }
+});

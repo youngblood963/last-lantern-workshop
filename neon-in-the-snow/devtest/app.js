@@ -11,7 +11,7 @@ import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campai
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
 import {panels} from './community-ui.mjs?v=7';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=14';
+import {mall,opening} from './data/mall.mjs?v=15';
 import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=15';
 import {cloudSaves} from './cloud-save.mjs?v=1';
 import {cloudPanel} from './cloud-panel.mjs?v=1';
@@ -280,7 +280,9 @@ function render(){
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  el('message').hidden=true;
- showArt(scene?.art||artwork(room,state.era,state.inside,(futureInterior?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
+ const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
+ const upperLanding=state.history.at(-1)==='balcony'?room.eras[state.era].art.upper:null;
+ showArt(scene?.art||upperLanding||artwork(room,state.era,state.inside,restoration),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');

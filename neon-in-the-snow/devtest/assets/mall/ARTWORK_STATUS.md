@@ -79,3 +79,7 @@ The artwork commits are scoped to Neon in the Snow DEVTEST. The Git history for 
 Store 205 now uses the four Trailhead Outfitters scenes under `trailhead-outfitters/`. The four previous Miniature Workshop originals remain archived at `miniature-workshop/` and their existing immutable artwork URLs remain valid. The current game no longer references them.
 
 The corrected directory artwork lives in `../maps/ground-directory.webp` and `../maps/upper-directory.webp`. Its retail and common-area labels come from the implemented mall data through `tools/neon-map/directory-art.mjs`. The original floor-plan illustrations remain available as source artwork.
+
+## Phase 11 portal artwork
+
+The Employee Corridor has matching 1986 and future WebP scenes. The relocated Hidden Room reuses the existing blue-light discovery, revealed portal, and 1986 room artwork. The old pizzeria back-room intro and unused 1986 storage-room intro images remain archived at their original tracked paths (`intro_08_abandoned_pizzeria.png` and `intro_11_storage_room_1986.webp`).

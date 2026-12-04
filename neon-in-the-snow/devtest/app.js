@@ -343,8 +343,6 @@ function render(){
   if(state.era==='past'&&buyers[room.id]){
    const introductions={
     '107':'Bring me something old with a little character.',
-    '109':'I look for collectible cameras.',
-    '113':'Bring me collectible records.',
     '201':'I buy salvaged instruments with a little history.',
     '206':'Bring me collectible cards and memorabilia.',
     '209':'I buy collectible back issues.'

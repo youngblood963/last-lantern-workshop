@@ -13,9 +13,9 @@ const save=s=>load({getItem:k=>k===key?validateCloudState(JSON.parse(serialize(s
 const end=s=>advanceClock(s,rules.end-s.phase.minute);
 
 test('room limits cap real bedding and count the player and dependent children',()=>{
- for(const id of ['food','atrium','kitchen','101','department','supermarket']){
+ for(const id of ['food','atrium','kitchen','101','department','supermarket','rink','cinema','arcade','203']){
   const s=fresh();
-  const limit=['food','atrium','kitchen','department','supermarket'].includes(id)?6:4;
+  const limit=['food','atrium','kitchen','department','supermarket','rink','cinema'].includes(id)?6:4;
   assert.equal(residentialLimit(id),limit);
   assert.equal(habitable(s,id),id==='food');
   clean(s,id);

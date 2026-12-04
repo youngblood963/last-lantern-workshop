@@ -7,7 +7,7 @@
 | Melody Junction | Buys salvaged guitars and rare instruments at 125% of pawn base value. Instruments already occur in future salvage. |
 | Electronic Horizons and Portrait Studio | Existing merchandise and roles retained. |
 | Stereo Central | Shared batteries, radio, cassette player and record player. Boombox $45 (+3 Happiness), home stereo $120 (+5), deluxe stereo $200 (+6). |
-| Trailhead Outfitters | Keeps blankets, sleeping bags, tents, cots, heaters and batteries. Drops the old hardware, construction and cleaning stock from this shop only. Adds $12 battery lanterns and $25 binoculars. |
+| Trailhead Outfitters | Keeps blankets, sleeping bags, tents, cots, heaters, batteries and the existing one-time Basic Tool Kit. Drops the eight listed cleaning, construction and electrical consumables from this shop only. Adds $12 battery lanterns and $25 binoculars. |
 | Collector’s Cabinet | Trading cards $5 (+1 Happiness), figurines $15 (+1) and vintage memorabilia $25 (+2). Buys salvaged baseball cards at 125% of pawn base value. |
 | Sporting Goods | Basketball $12 (+1 Happiness), football $10 (+1), baseball and glove $20 (+2), darts $15 (+2), table tennis $45 (+3), exercise equipment $75 (+3) and baseball bat $10. Stocks the same tents, batteries, lantern and binoculars sold at Trailhead. |
 | The Toy Chest | Retains prices and $3 batteries. The board game gives +3 Happiness. A $4 jigsaw puzzle takes 45 minutes, is consumed and grants +2 Happiness for the current day. |
@@ -30,3 +30,28 @@ Residential limits are six at the Department Store, Supermarket, Central Atrium,
 Existing installed puzzles return to inventory when loaded and can then be completed from Inventory. Existing restroom repair flags and placed equipment are preserved. Upstairs restroom Water and Hygiene now depend on fixture repairs instead of the previous generic contribution. The day already stored in local and cloud saves determines book stock, so no separate rotation data or schema change is needed.
 
 The [revised endgame roadmap](PHASE_15.md#endgame-achievement-roadmap) lists ten future projects. Phase 16 implements only ordinary restoration and its existing day-to-day benefit system.
+
+The future main-entrance Security project may include reinforced doors, secured windows, a security post, a guard sprite and fortified entrance artwork. The 1986 arcade retains its current gameplay. Original retro games, high scores, cabinet restoration, arcade Happiness and studio Easter eggs are deferred to a dedicated assignment. The roller rink retains its abandoned tent-city scenes.
+
+## Artwork and verification
+
+The targeted branding audit indexed 140 artwork references spanning 34 upper-floor locations and views. Printed merchandise, packaging, posters and storefront displays were screened at source resolution, with manual review of suspected marks. The following 34 replacement WebPs total 12,125,194 bytes. Originals are retained in the repository.
+
+| Location | Corrected views |
+| --- | --- |
+| Electronic Horizons | Cleaned interior, Abandoned interior, 1986 interior |
+| Stereo Central | Cleaned interior, Abandoned exterior, Abandoned interior, 1986 exterior, 1986 interior |
+| Sporting Goods | Cleaned interior, 1986 interior |
+| The Toy Chest | Abandoned interior, 1986 interior |
+| Cosmic Comics | Cleaned interior, Abandoned interior, 1986 interior |
+| Paperback Place | 1986 interior |
+| Pixel Planet | Cleaned interior, Abandoned exterior, Abandoned interior, 1986 exterior, 1986 interior |
+| Diamond Dugout | Abandoned exterior, Abandoned interior, 1986 interior |
+| Model Makers | Abandoned interior, 1986 exterior, 1986 interior |
+| Computer Connection | Abandoned exterior, Abandoned interior, 1986 exterior, 1986 interior |
+| East Storefronts 1 | 1986 exterior |
+| West Storefronts 1 | Abandoned exterior, 1986 exterior |
+
+The existing store names, era distinctions and cleaned-state selection are retained. The review covered recognizable branding. Some lettering on small or weathered packaging and some game-screen details are too indistinct to identify reliably. Small historical model designations remain on some Model Makers box art, including Chevy Bel Air.
+
+Verification included the complete Neon suite and artwork compiler tests, local Chromium checks at desktop and mobile viewport sizes, and a synthetic round trip against the hosted DEVTEST cloud-save endpoint. Browser checks covered X exits on both floors, uncommitted quantity and haggle menus, exact cinema charges, portal travel, QR rendering and recovery of a synchronized save in a separate mobile browser context.

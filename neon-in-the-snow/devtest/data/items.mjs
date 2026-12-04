@@ -115,7 +115,7 @@ for(const [shop,rows] of Object.entries({
 retailers['205']='Outfitter';
 export const additionalStock={
  '205':['sleeping-bag','insulated-bag','double-bag','blanket','small-tent','family-tent','cot','heater',
-  'battery-pack']
+  'battery-pack','tools']
 };
 
 const supply=(shop,rows,category='Community Supplies')=>catalog(category,shop,rows.map(

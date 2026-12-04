@@ -7,6 +7,7 @@ import {stock,purchase,scavenge,receive,eligible,offer,previewHaggle,sell} from 
 import {rules,cleanKeys,roomState,capacity,resolveDay,nextDay,waterRate,restroomHygiene} from '../campaign.mjs';
 import {changeRecreation,useMerchandise,startWork,manageGenerator} from '../work.mjs';
 import {repairKeys,residentialLimit} from '../infrastructure.mjs';
+import {roomRecreation} from '../recreation.mjs';
 
 const reload=state=>load({getItem:id=>id===key?validateCloudState(state):null});
 const clean=(state,id)=>Object.assign(roomState(state,id).done,Object.fromEntries(cleanKeys.map(key=>[key,true])));
@@ -135,4 +136,21 @@ test('public structures use ordinary repairs and upstairs service areas retain o
  state.location='balcony';
  receive(state,'generator');
  assert.match(manageGenerator(state,'balcony'),/installed/);
+});
+
+test('audio upgrades use a room’s existing power and media requirements',()=>{
+ const state={...fresh(),inside:true,location:'204'};
+ clean(state,'204');
+ for(const id of ['boombox','home-stereo','cassettes','battery-pack'])receive(state,id);
+ assert.match(changeRecreation(state,'204','boombox',true),/Placement complete/);
+ assert.match(changeRecreation(state,'204','home-stereo',true),/Placement complete/);
+ const content=()=>roomRecreation(state,'204').map(entry=>[entry.item.id,entry.points]);
+ assert.deepEqual(content(),[['boombox',0],['home-stereo',0]]);
+ assert.match(changeRecreation(state,'204','cassettes',true),/Placement complete/);
+ assert.match(changeRecreation(state,'204','battery-pack',true),/Placement complete/);
+ assert.deepEqual(content().slice(0,2),[['boombox',3],['home-stereo',0]]);
+ roomState(state,'204').done.electrical=true;
+ state.phase.generators={west2:{enabled:true}};
+ receive(state,'fuel');
+ assert.deepEqual(content().slice(0,2),[['boombox',3],['home-stereo',5]]);
 });

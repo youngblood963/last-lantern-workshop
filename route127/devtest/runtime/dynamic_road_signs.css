@@ -1,0 +1,29 @@
+.r127-road-sign-rail{flex:0 0 auto;min-width:0;margin-bottom:-3px}
+.r127-road-sign-rail[hidden],body.minigame-game-active .r127-road-sign-rail,body:has(dialog[open]) .r127-road-sign-rail{display:none!important}
+.r127-road-sign-rail.is-classic{margin:4px auto;width:min(100%,740px)}
+.r127-road-sign-board{
+ --road-width:min(100%,calc(490px * var(--road-scale,1)));
+ box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--road-count,2),minmax(0,1fr));gap:3px;
+ width:var(--road-width);margin-inline-start:calc((100% - var(--road-width)) * var(--road-x,.5));
+ padding:calc(8px * var(--road-y,.5)) 0 calc(8px * (1 - var(--road-y,.5)));
+ border:0;background:none;box-shadow:none;color:#f9e7bc;cursor:pointer;
+ font:700 calc(12px * var(--road-scale,1))/1.12 system-ui,sans-serif;
+}
+.r127-road-sign-board:focus-visible{outline:2px solid #ffe2a2;outline-offset:1px}
+.r127-road-sign{
+ min-width:0;min-height:calc(27px * var(--road-scale,1));box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;gap:.27em;padding:3px 7px;
+ border-radius:5px;background:#24241c var(--road-sign-art) center/100% 100% no-repeat;
+ text-transform:uppercase;text-align:center;text-shadow:0 1px 2px black;
+}
+.r127-road-sign-arrow,.r127-road-sign-turns{white-space:nowrap}
+.r127-road-sign-arrow{font-size:1.25em}
+.r127-road-sign.is-heading{color:#ffd684}
+.r127-road-sign-board:hover .r127-road-sign{filter:brightness(1.18)}
+@media(max-width:760px){
+ .r127-road-sign-board{--road-width:min(100%,calc(94% * var(--road-scale,1)),430px);grid-template-columns:repeat(min(var(--road-count,2),2),minmax(0,1fr))}
+}
+.r127-layout-editor .layout-unit .road-sign-editor-lettering{
+ position:absolute;inset:0;display:grid;place-content:center;background:none;border:0;
+ color:#ffe8bc;font:700 1em/1 system-ui,sans-serif;text-shadow:0 1px 2px #000;
+}

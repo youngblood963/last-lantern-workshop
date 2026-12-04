@@ -443,6 +443,10 @@
   }
   function changeScene(){
    row=L.rows.get(picker.value);
+   for(const field of ['width','height','z'])values[field].parentElement.hidden=!!row?.roadSign;
+   flipWrap.hidden=!!row?.roadSign;
+   values.scale.min=row?.roadSign ? .65 : .1;values.scale.max=row?.roadSign ? 1.5 : 3;
+   if(row?.roadSign)updateStatus('X and Y align the signs within the navigation strip above the artwork. Scale adjusts the plate and lettering together.');
    refreshReview();
    if(!row){nodes.clear();draft={};initial={};baseline={};metadata.textContent='No encounters match these filters.';canvas.replaceChildren();options(units,[]);updateFields();return;}
    const active=L.activeScene();
@@ -504,7 +508,11 @@
   }
   function position(node,key){
    const u=draft[key];
-   Object.assign(node.style,{left:u.x+'%',top:u.y+'%',width:u.width+'%',height:u.height+'%',zIndex:String(u.z),
+   if(row?.roadSign){
+    const width=Math.min(72,42*u.scale);
+    Object.assign(node.style,{left:(100-width)*u.x/100+'%',top:1+u.y*.025+'%',width:width+'%',height:7*u.scale+'%',zIndex:String(u.z),
+     transform:'none',fontSize:(12*u.scale)+'px'});
+   }else Object.assign(node.style,{left:u.x+'%',top:u.y+'%',width:u.width+'%',height:u.height+'%',zIndex:String(u.z),
     transform:'translate(-50%,-50%) scale('+u.scale+')'});
    node.firstChild.style.transform=u.flip?'scaleX(-1)':'none';
    node.setAttribute('aria-pressed',String(units.value===key));
@@ -561,6 +569,7 @@
     if(layoutRegion())img.style.objectPosition='center';
     img.addEventListener('error',()=>{img.alt='Missing: '+L.assetName(record.path);});
     node.append(img);
+    if(row?.roadSign&&!record.background){const lettering=el('span','↑ SOLACE · 4T');lettering.className='road-sign-editor-lettering';node.append(lettering);}
     if(phase.value==='combat'&&!record.background&&!record.nonCombatant)node.append(el('span','HP'));
     node.addEventListener('click',()=>{units.value=key;updateFields();});
     node.addEventListener('pointerdown',event=>{
@@ -571,7 +580,7 @@
      node.setPointerCapture(event.pointerId);
      node.onpointermove=move=>{
       draft[key].x=Math.max(0,Math.min(100,origin.x+(move.clientX-x)/bounds.width*100));
-      draft[key].y=Math.max(0,Math.min(100,origin.y+(move.clientY-y)/bounds.height*100));
+      draft[key].y=Math.max(0,Math.min(100,origin.y+(move.clientY-y)/(row?.roadSign?bounds.height*.025:bounds.height)*100));
       updateFields();
      };
      node.onlostpointercapture=()=>{node.onpointermove=null;};
@@ -728,3 +737,4 @@
  if(new URLSearchParams(location.search).get('visual-testing')==='1')
   document.addEventListener('DOMContentLoaded',show,{once:true});
 })();
+

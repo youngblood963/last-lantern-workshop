@@ -54,23 +54,5 @@ GraphicalUI.choices=function(){return routeChoices.call(this).filter(c=>!/^nudge
 // Prevent diagnostic command echoes from entering either desktop or mobile logs.
 const routeAdd=add,routeImmediate=addImmediate;
 function routeDiagnostic(text){return /^\s*(?:>\s*)?nudge(?:\s*[:—-].*)?\s*$/i.test(String(text));}
-add=function(text='',cls=''){if(routeDiagnostic(text))return;if(!CorvetteRestoration.state().found&&/^MURPHY’S RIDE — .*tires submitted/.test(String(text)))text='MURPHY’S RIDE — Find and inspect the lost Corvette along Route 127.';return routeAdd(PlaythroughRepairs.cleanLabel(text),cls);};
+add=function(text='',cls=''){if(routeDiagnostic(text))return;return routeAdd(PlaythroughRepairs.cleanLabel(text),cls);};
 addImmediate=function(text='',cls=''){if(routeDiagnostic(text))return;return routeImmediate(PlaythroughRepairs.cleanLabel(text),cls);};
-// Discovery-only guards around existing Corvette behavior; no restoration/gate rewrite.
-const routeCorvetteNeeds=RoadScenarioRegistry.wo3Needs;
-RoadScenarioRegistry.wo3Needs=function(...args){return !!CorvetteRestoration.state().found&&routeCorvetteNeeds.apply(this,args);};
-for(const method of ['options','report','deliver','tires','station','silas']){
- const previous=CorvetteRestoration[method];
- CorvetteRestoration[method]=function(...args){
-  if(!this.state().found){
-   if(method==='options')return [];
-   if(method==='tires')return false;
-   if(method==='silas'&&args[0]!=='ask silas about engine')return previous.apply(this,args);
-   add('MURPHY’S RIDE — Find and inspect the lost Corvette along Route 127 before collecting restoration parts.','system');
-   return method==='silas'||method==='station'?true:undefined;
-  }
-  return previous.apply(this,args);
- };
-}
-const routeMurphyParts=CorvetteRestoration.murphy;
-CorvetteRestoration.murphy=function(cmd){if(cmd==='ask about corvette parts'&&!this.state().found){this.state().active=true;add('MURPHY > Find my lost Corvette along Route 127 and inspect it first. Then bring me its location.','bright');murphyTalkMenu();this.save();return true;}return routeMurphyParts.call(this,cmd);};

@@ -1,0 +1,23 @@
+{
+  "name": "llw-neon-devtest-saves",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "routes": [
+    { "pattern": "lastlanternworkshop.com/neon-in-the-snow/devtest/api/save*", "zone_name": "lastlanternworkshop.com" }
+  ],
+  "ratelimits": [
+    { "name": "NEON_REQUESTS", "namespace_id": "808001", "simple": { "limit": 60, "period": 60 } },
+    { "name": "NEON_CREATES", "namespace_id": "808002", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "d1_databases": [
+    {
+      "binding": "NEON_SAVES",
+      "database_name": "llw-neon-devtest-saves",
+      "database_id": "YOUR_NEON_DEVTEST_D1_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

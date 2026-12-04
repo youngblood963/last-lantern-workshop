@@ -277,8 +277,8 @@ const encounters = [
   }},
   {exclusive:true, title:"THE WASH LINE", text:"Clean bedsheets hang between two dead trees. No house stands within sight.", choices:"CHECK CLOTHESLINE   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("clothesline") && !cmd.includes("check")) return false; addPack("Cloth","material");gainXp(10);add("The sheets are patched with surprisingly durable cloth.");return true;}},
   {exclusive:true,title:"THE PAINTED ARROWS",text:"Three arrows cross the pavement: BLUE, RED and YELLOW. Each leads in a different direction.",choices:"FOLLOW BLUE ARROW   FOLLOW RED ARROW   FOLLOW YELLOW ARROW   BACK AWAY",combat:{action:"FOLLOW RED ARROW",name:"ARROW AMBUSH",level:4,hp:44,min:4,max:8,xp:35,bolts:8,enemies:[{name:"SCAVENGER WITH CLUB",hp:22,bolts:4},{name:"SCAVENGER WITH KNIFE",hp:22,bolts:4}],end:"The ambushers abandon the red-marked path."},resolve(cmd){
-   if(cmd.includes("blue")){gainBolts(7);gainXp(Math.max(7,player.level*2));add("The blue arrow leads to a small hidden stash under a guardrail.");return true;}
-   if(cmd.includes("yellow")){add("The yellow arrow leads to an abandoned campsite. A note describes the highway and a safe place to shelter from storms.");if(!player.flags.r18ArrowCampSeen){player.flags.r18ArrowCampSeen=true;gainXp(Math.max(6,player.level*2));}return true;}
+   if(cmd.includes("blue")){gainBolts(7);gainXp(Math.max(7,player.level*2));add("The blue arrow leads to a small hidden stash under a guardrail.");CorvetteRestoration.roadPaint();return true;}
+   if(cmd.includes("yellow")){add("The yellow arrow leads to an abandoned campsite. A note describes the highway and a safe place to shelter from storms.");if(!player.flags.r18ArrowCampSeen){player.flags.r18ArrowCampSeen=true;gainXp(Math.max(6,player.level*2));}CorvetteRestoration.roadPaint();return true;}
    if(cmd.includes("back")||cmd.includes("away")){add("You leave the arrows behind.");return true;}return false;
   }},
   {exclusive:true,title:"THE WHEELBARROW",text:"A wheelbarrow of stones sits in the lane. Beneath the load is a small steel case; something shifts between the rocks.",choices:"MOVE STONES CAREFULLY   TIP THE WHEELBARROW   BACK AWAY",resolve(cmd){
@@ -858,11 +858,10 @@ if(r18ScrapDuel){
  r18ScrapDuel.resolve=function(cmd){
   const q=r18ScrapDuelScene();
   if(['back','back away'].includes(cmd)){q.phase='done';add('You leave the throwing contest behind.','system');return true;}
-  // PLAYTEST does not load the DEVTEST throwing-game package. A cached or
-  // shared encounter menu must still answer safely without accepting a stake.
+  // A failed script load must never accept a stake.
   if(!globalThis.Route127RoadMinigames&&(['watch','watch the contest','compete'].includes(cmd)||cmd.startsWith('wager')||cmd.startsWith('confirm '))){
    q.phase='idle';q.stake=0;
-   add('The throwing contest is not available in this build. No wager was taken; no Bolts were spent. You can leave the contest.','system');return true;
+   add('The throwing contest could not load. No Bolts were spent.','system');return true;
   }
   if(['watch','watch the contest'].includes(cmd))return globalThis.Route127RoadMinigames.watch();
   if(cmd==='compete'&&!['confirm','custom'].includes(q.phase))return globalThis.Route127RoadMinigames.openRoadScrapDuel(q,0);
@@ -1651,13 +1650,6 @@ wo3(){
    'INTIMIDATE THE PACK':()=>{if(Math.random()<.5){r.wo2Once('wo3Dogs',()=>{r.wo2Item('Scrap Metal');add('The dogs back away. You take a piece of metal from the abandoned den supplies and keep moving.');});return true;}add('The pack answers your challenge by lunging.','danger');return r.wo3Fight('dogs',{...dogs,r18DogPack:true,enemies:dogs.enemies.map((e,i)=>({...e,name:i?'MARSH DOG':'PACK LEADER'}))});},
    'DISTRACT WITH FOOD':food
   },'wo3Dogs');
- // Extend Murphy's existing conversation, not the vehicle or turn-in systems.
- const priorTalk=murphyTalkMenu;murphyTalkMenu=function(){priorTalk();add('ASK ABOUT CORVETTE PARTS','system');};
- const priorSolace=handleSolace;handleSolace=function(cmd,...args){if(mercyLocation==='murphy'&&cmd==='ask about corvette parts'){
-  const q=player.flags.wo3Corvette||(player.flags.wo3Corvette={active:true,batteryDraws:0,windshieldDraws:0});q.active=true;
-  add('MURPHY > Keep an eye out for a usable battery and that curved Corvette windshield. I can set parts aside long before she is ready for the road.','bright');
-  const needed=[...(r.wo3Needs('battery')?['Corvette Battery']:[]),...(r.wo3Needs('windshield')?['Damaged Corvette Windshield']:[])];add(needed.length?'PARTS STILL NEEDED: '+needed.join(', '):'Requested parts secured.','system');return murphyTalkMenu();}
-  return priorSolace(cmd,...args);};
  this.wo3Installed=true;
 },
 // Work Order 4 — four final revisions and directly required interior/loot hooks.
@@ -3385,7 +3377,17 @@ RoadScenarioRegistry.installCorvetteDiscovery=function(){
  const encounter={title:"MURPHY'S LOST CORVETTE",displayName:"MURPHY'S LOST CORVETTE",exclusive:false,
   text:"Beyond the broken shoulder, a blue Corvette rests beneath dust and tangled weeds. Its body has survived better than its running gear. The car in Murphy's photograph looked just like this one.",
   description(){CorvetteRestoration.discover();return this.text;},
-  choices:'INSPECT THE CORVETTE   LEAVE',resolve(cmd){if(['leave','move on','back away'].includes(cmd)){CorvetteRestoration.discover();add('You leave the car where it rests. Its location is recorded for Murphy.','system');return true;}if(cmd!=='inspect the corvette')return false;const q=CorvetteRestoration.state();if(!q.found){q.found=true;q.active=true;const g=lanternState();q.discovery={edge:g?.currentEdgeId||null,step:g?.stepIndex||0};add('You record the Corvette’s position. Murphy will want to hear about this.','reward');CorvetteRestoration.save();}else add('You have already recorded this Corvette’s location.','system');return true;}};
+  choices:'INSPECT THE CORVETTE   LEAVE',
+  resolve(cmd){
+   if(!['inspect the corvette','leave','move on','back away'].includes(cmd))return false;
+   if(!CorvetteRestoration.eligible()){
+    add('You leave the Corvette where it rests. Murphy’s restoration opens at level 15.','system');
+    return true;
+   }
+   if(!CorvetteRestoration.discover())add('The Corvette’s location is already recorded for Murphy.','system');
+   return true;
+  }};
+
  const index=encounters.push(encounter)-1,id='early:'+index;
  this.originalIds.set(encounter,id);
  const metadata={number:null,id,legacyName:encounter.title,name:encounter.displayName,classification:'GLOBAL',regions:[],authority:'Owner-approved GLOBAL car discovery, follow-up to WO6',encounter};

@@ -3261,7 +3261,7 @@ const ROAD_LIFECYCLE={
     "workOrderId": "I4",
     "service": false,
     "groups": [],
-    "completion": "Engine recovery flag resolves; failed flooded approach and saved emergency shutoff persist."
+    "completion": "Successful salvage resolves the site; failed flooded approaches remain retryable."
   },
   "early:185": {
     "name": "THE TRAINING VIDEO",
@@ -3502,7 +3502,7 @@ const RoadLifecycle={
   if(id==='early:0')return f.r18CountyQuest==='done'&&!!f.r18CountyWorkerHelped&&!!f.r18CountyMapXp&&this.claimed(id,'CHECK GLOVEBOX')&&this.claimed(id,'SEARCH TRUCK BED');
   if(id==='early:8')return !!f.billboard&&(f.r18BillboardFrontSeen||[]).length>=6&&this.claimed(id,'SEARCH BASE');
   if(id==='early:9')return !!f.travelerInSolace||!!f.helpedTraveler||!!q.resolved;
-  if(id==='early:27')return !!f.r18MazeClaimed&&!(f.wo3Corvette?.active&&(Number(f.wo3Corvette.tiresRecovered)||0)<4);
+  if(id==='early:27')return !!f.r18MazeClaimed&&!(CorvetteRestoration.active()&&CorvetteRestoration.state().tiresRecovered<4);
   if(id==='early:32')return !!f.r18FreezerRescueReward;
   // Hollow-piece salvage is only a side reward; the puzzle remains unresolved.
   if(id==='early:41')return !!f.r18PicnicClaimed;
@@ -3514,7 +3514,7 @@ const RoadLifecycle={
   if(id==='east:72'&&!w.northernRidge)return false;
   if(id==='east:4'&&f.r18Ash&&f.r18AshProcessionHelped&&f.r18AshProcessionSeen)return true;
   if(id==='east:70')return !!f.wo7BatteryRecovered||hasItem('Corvette Battery')||!!w.wo3Battery||!!f.wo3Corvette?.delivered?.battery||!!q.resolved||(!RoadScenarioRegistry.wo3Needs('battery')&&this.claimed(id,'SEARCH THE TOOL TRAY')&&this.claimed(id,'STRIP THE BATTERY LEADS'));
-  if(p.workOrderId){const s=q.wo7;if(p.workOrderId==='I4')return !!f.wo7EngineRecovered||!!f.wo3Corvette?.engineDelivered;
+  if(p.workOrderId){const s=q.wo7;
    if(p.workOrderId==='I8')return !!w.wo3Battery||!!f.wo7BatteryRecovered||!!f.wo3Corvette?.delivered?.battery;
    if(p.workOrderId==='I12')return !!f.wo7GideonRescued;
    return !!s?.resolved;
@@ -3547,7 +3547,7 @@ const RoadLifecycle={
    if(result!==false)v49Autosave();
   }
  },
- updateWO7Outcome(id,key){if(EncounterInteraction.active?.information)return;const p=this.policies[id],q=this.record(id).wo7;if(!q||p.lifecycle==='Repeatable')return;const w=p.workOrderId;if(w==='I4'||w==='I8'||w==='I12')return;
+ updateWO7Outcome(id,key){if(EncounterInteraction.active?.information)return;const p=this.policies[id],q=this.record(id).wo7;if(!q||p.lifecycle==='Repeatable')return;const w=p.workOrderId;if(w==='I8'||w==='I12')return;
   if(w==='I16'&&key==='SALVAGE THE LOADING AREA')return;
   if(w==='I5'){q.resolved=key==='SALVAGE THE PROJECTOR'||this.claimed(id,'WATCH THE VIDEO')&&this.claimed(id,'SEARCH THE ROOM');return;}
   q.resolved=true;q.outcome=key;
@@ -3559,7 +3559,7 @@ const RoadLifecycle={
   q.key=key;q.seen=q.seen||{};player.flags.wo7Scene=q;return q;
  },
  battleWon(c){const origin=c.wo13Origin;if(!origin)return;const p=this.policies[origin.id],rec=this.record(origin.id),claims=origin.id==='early:32'?this.visitClaims(origin.id):p.lifecycle==='Repeatable'?this.claims(origin.id):rec.claims;claims['COMBAT:'+c.name]=true;claims[this.aliases(origin.id,origin.key)]=true;
-  if(p.workOrderId&&p.lifecycle!=='Repeatable'){const q=rec.wo7;if(q){if(!['I4','I8','I12'].includes(p.workOrderId)){q.resolved=true;q.outcome='COMBAT VICTORY';}}}
+  if(p.workOrderId&&p.lifecycle!=='Repeatable'){const q=rec.wo7;if(q){if(!['I8','I12'].includes(p.workOrderId)){q.resolved=true;q.outcome='COMBAT VICTORY';}}}
   else if(['early:6','early:7','east:26'].includes(origin.id))rec.resolved=true;
   v49Autosave();
  },

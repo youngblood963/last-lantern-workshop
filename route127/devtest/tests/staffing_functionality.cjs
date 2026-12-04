@@ -97,6 +97,7 @@ const playtest = require('./helpers/release_menu.cjs');
    completeRoadTurn=()=>{stage='between';};
    currentRoadWanderer=lisa.name;stage='wandererRoad';
    expect(portRecruitCommand('recruit'),true,'Seaport road recruitment offered');
+   if(!player.flags.portHireOffer.settlement)expect(portRecruitCommand('recruit for seaport'),true,'Select Seaport');
    expect(portRecruitCommand('confirm hire'),true,'Seaport road recruitment confirmed');
    expect(hireBalance-player.bolts,cost,'One-time hire fee');
    expect(portStaffState('seaport').hired.filter(n=>n===lisa.name).length,1,'Lisa hired once');

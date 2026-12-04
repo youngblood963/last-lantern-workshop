@@ -2,6 +2,12 @@
 globalThis.Route127ItemArtworkManifest=Object.freeze({
   "version": "20261202-public",
   "entries": [
+    {"id": "item-red-paint", "name": "Red Paint", "type": "material", "file": "item-red-paint.webp"},
+    {"id": "item-yellow-paint", "name": "Yellow Paint", "type": "material", "file": "item-yellow-paint.webp"},
+    {"id": "item-blue-paint", "name": "Blue Paint", "type": "material", "file": "item-blue-paint.webp"},
+    {"id": "item-black-paint", "name": "Black Paint", "type": "material", "file": "item-black-paint.webp"},
+    {"id": "item-seafoam-green-paint", "name": "Seafoam Green Paint", "type": "material", "file": "item-seafoam-green-paint.webp"},
+    {"id": "item-white-paint", "name": "White Paint", "type": "material", "file": "item-white-paint.webp"},
     {
       "id": "weapon-common-rusted-pipe",
       "name": "Rusted Pipe",

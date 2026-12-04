@@ -9,7 +9,7 @@
 
  // Give Silas the same reliable graphical choice registration as other
  // Seaport residents. Legacy menu producers may leave stale numberedChoices
- // when an appended Corvette action arrives after the fence menu.
+ // when a previous menu publishes graphical choices.
  if(typeof GraphicalUI!=='undefined'){
   const priorChoices=GraphicalUI.choices;
   GraphicalUI.choices=function(...args){
@@ -17,8 +17,6 @@
    const quote=player.flags.r18FenceQuote;
    const options=quote?['CONFIRM SILAS SALE','CANCEL SILAS SALE']:
     [...player.pack.filter(r18FenceEligible).map(i=>'SELL TO SILAS '+r18ItemLabel(i).toUpperCase()),
-     ...(typeof CorvetteRestoration!=='undefined'&&CorvetteRestoration.state().active&&!CorvetteRestoration.state().engineDelivered?['ASK SILAS ABOUT ENGINE']:[]),
-     ...(typeof CorvetteRestoration!=='undefined'&&CorvetteRestoration.state().engineQuest&&!CorvetteRestoration.state().engineDelivered?['RETURN NESSAS LOCKET']:[]),
      'RETURN TO SEAPORT'];
    numberedChoices={};
    options.forEach((label,i)=>numberedChoices[String(i+1)]=label.toLowerCase());

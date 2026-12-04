@@ -107,14 +107,8 @@
  port55Vendor=function(...args){
   classicCatalog=false;
   if(!graphical())add('NESSA > These strays choose their people. Choose a pet to buy or inspect one by name.','bright');
-  // This remains the original vendor stage: quest dialogue stays available.
-  const rescued=player.flags?.r18SilasOutcome==='released';
-  const engine=typeof CorvetteRestoration!=='undefined'?CorvetteRestoration.state():null;
-  const extras=rescued?[
-   'ASK NESSA ABOUT SILAS','INSPECT NESSA LOCKET',
-   ...(engine?.engineQuest&&!engine.engineDelivered&&!engine.locketTaken?['STEAL NESSAS LOCKET']:[])
-  ]:[];
-  port55Submenu('Pet Vendor — Nessa',['PURCHASE PETS',...extras,'BACK']);
+  const silas=player.flags?.r18SilasOutcome==='released'?['ASK NESSA ABOUT SILAS']:[];
+  port55Submenu('Pet Vendor — Nessa',['PURCHASE PETS',...silas,'BACK']);
   currentHotkeys.b='back';
  };
  const previousCommand=port55Command;

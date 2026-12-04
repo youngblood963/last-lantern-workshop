@@ -1,4 +1,5 @@
-import {phase,roomState} from './campaign.mjs?v=5';
+import {openFloor} from './infrastructure.mjs?v=5';
+import {phase,roomState} from './campaign.mjs?v=10';
 
 export const spriteCells={
  'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],'small-tent':[0,0],'family-tent':[0,0],
@@ -32,7 +33,7 @@ export function placements(state,id){
 }
 export const positionOccupied=(list,pos,skip=-1)=>list.some((entry,index)=>index!==skip&&Math.hypot(entry.x-pos.x,(entry.y-pos.y)*.6)<.031);
 export function placePosition(state,id,index,pos){
- if(phase(state).results||state.location!==id||state.era!=='future'||(!state.inside&&id!=='food'))return false;
+ if(phase(state).results||state.location!==id||state.era!=='future'||(!state.inside&&!openFloor(id)))return false;
  const list=placements(state,id);
  if(!list[index]||!validPosition(id,pos)||positionOccupied(list,pos,index)||Object.values(phase(state).workers).some(w=>w.job?.room===id&&w.job.spec.position&&positionOccupied([w.job.spec.position],pos)))return false;
  Object.assign(list[index],pos);

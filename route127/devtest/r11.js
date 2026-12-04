@@ -123,7 +123,7 @@ for(const key of R11_RETIRED_RECIPES){
 function r11RecipeAvailable(key){
  if(R11_DISABLED_EPIC_RECIPES.has(key)||R11_RETIRED_RECIPES.has(key))return false;
  if(key==='corvetteGlue'||key==='corvetteWindshield'){
-  return !CorvetteRestoration.state().delivered.windshield&&!CorvetteRestoration.count('Restored Corvette Windshield');
+  return CorvetteRestoration.active()&&!CorvetteRestoration.state().delivered.windshield&&!CorvetteRestoration.count('Restored Corvette Windshield');
  }
  return true;
 }

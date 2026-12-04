@@ -37,6 +37,7 @@
    const fallback=this.region('encounter');return this.regionalLevels[fallback]?fallback:'CENTRAL';
   },
   exception(s,source){
+   if(s.factionOutrider)return 'authored elite faction combat';
    if(['roadWanderer','townWanderer'].includes(source))return 'wanderer systems excluded';
    if(source==='r11Elephant')return 'scripted one-HP comic encounter';
    if(source==='serviceBoss')return 'Yardman level 2 tutorial, telegraphed swings and miss chance';

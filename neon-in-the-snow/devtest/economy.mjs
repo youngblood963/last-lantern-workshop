@@ -1,5 +1,5 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=5';
-import {toolQuantity} from './restoration.mjs?v=4';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=10';
+import {toolQuantity} from './restoration.mjs?v=5';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});
@@ -23,6 +23,9 @@ export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/2);
 function atStore(state,era){return state.era===era&&state.inside;}
 export function scavenge(state){
  const source=salvage[state.location];
+ if(state.location==='docks'&&state.era==='future'&&!state.salvaged.docks){
+  state.salvaged.docks=true;receive(state,'fuel',5);return 'Recovered 5 Fuel at the loading docks.';
+ }
  if(!atStore(state,'future')||!source||state.salvaged[state.location])return 'There is nothing left to recover here.';
  state.salvaged[state.location]=true;
  for(const id of source.finds)receive(state,id);
@@ -30,23 +33,41 @@ export function scavenge(state){
 }
 export function eligible(state,entry){
  const item=items[entry?.id];
- return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&(state.location==='107'||item.jewelry));
+ const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record'],'201':['guitar','rare-instrument'],'206':['baseball-cards'],'209':['salvaged-comic'],'220':['wristwatch','pocket-watch']};
+ return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&
+  (state.location==='107'||specialties[state.location]?.includes(item.id)));
 }
 function offeredHere(state,item){
- return atStore(state,'past')&&Boolean(retailers[state.location])&&item?.shop===state.location;
+ if(!atStore(state,'past'))return false;
+ const bookSection=bookstoreSections.findIndex(section=>section.includes(item?.id));
+ if(bookSection>=0&&['115','210'].includes(state.location))return state.location===(state.day%2===1?['115','210']:['210','115'])[bookSection];
+ return Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
 }
 function alreadyOwned(state,item){
  const ownedItem=item.product||item.id;
  return items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0;
 }
 export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
-export const offer=entry=>entry.offer??items[entry.id].resale;
-export function haggle(state,uid,random=Math.random){
+export const offer=(entry,state)=>state&&state.location!=='107'?Math.round(items[entry.id].resale*1.25):entry.offer??items[entry.id].resale;
+export const dailySpecial=(state,shop=state.location)=>shop+'-meal-'+((state.day-1+[...shop].reduce((n,c)=>n+c.charCodeAt(0),0))%6);
+export const purchasePrice=(state,item)=>item.meal&&state.location===item.shop&&specialRestaurants.has(item.shop)&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
+export function previewHaggle(state,uid,random){
  const entry=state.inventory.find(item=>item?.uid===uid);
- if(!eligible(state,entry)||entry.offer!==undefined)return false;
- const roll=random(),percentage=roll<.15?140:roll<.65?120:90;
- entry.offer=Math.round(items[entry.id].resale*percentage/100);
- return offerDialogue(percentage);
+ if(state.location!=='107'||!eligible(state,entry)||entry.offer!==undefined)return null;
+ // Reopening or restoring a save preserves the roll without consuming the chance.
+ let hash=2166136261;
+ for(const char of uid+':'+entry.id)hash=Math.imul(hash^char.charCodeAt(0),16777619);
+ hash=Math.imul(hash^(hash>>>16),2246822507);
+ hash=Math.imul(hash^(hash>>>13),3266489909);
+ const roll=random?random():((hash^(hash>>>16))>>>0)/4294967296;
+ const percentage=roll<.15?140:roll<.65?120:90;
+ return {value:Math.round(items[entry.id].resale*percentage/100),message:offerDialogue(percentage)};
+}
+export function haggle(state,uid,random=Math.random){
+ const quote=previewHaggle(state,uid,random);
+ if(!quote)return false;
+ state.inventory.find(item=>item?.uid===uid).offer=quote.value;
+ return quote.message;
 }
 function offerDialogue(percent){
  if(percent===140)return 'I know someone who might want this. Here’s what I can do.';
@@ -62,10 +83,10 @@ export function sellFurnishing(state,id){
  state.cash+=value;
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';
 }
-export function sell(state,uid){
+export function sell(state,uid,negotiated=false){
  const index=state.inventory.findIndex(item=>item?.uid===uid),entry=state.inventory[index];
  if(!eligible(state,entry))return 'This item is no longer available to sell here.';
- const value=offer(entry);
+ const value=(negotiated?previewHaggle(state,uid)?.value:null)??offer(entry,state);
  if(!Number.isSafeInteger(state.cash+value))return 'That transaction is too large.';
  state.inventory.splice(index,1);state.cash+=value;
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';
@@ -75,8 +96,9 @@ export function purchase(state,id,count){
  if(!offeredHere(state,item))return 'This item is unavailable here.';
  if(alreadyOwned(state,item))return 'You already own '+items[item.product||id].name+'.';
  if(item.purchaseClass==='permanent'&&count!==1)return 'Enter a valid purchase quantity of one for permanent equipment.';
- if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(item.price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
- const total=item.price*count;
+ const price=purchasePrice(state,item);
+ if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
+ const total=price*count;
  if(total>state.cash)return 'You need '+money(total)+' for this purchase.';
  state.cash-=total;
  receive(state,item.product||id,count*(item.size||1));

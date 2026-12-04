@@ -1,16 +1,20 @@
-import {directory,inventoryCategory} from './directory-ui.mjs?v=2';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
-import {restrooms} from './infrastructure.mjs?v=2';
-import {repairComplete} from './work.mjs?v=5';
-import {projects,projectList} from './restoration.mjs?v=4';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=5';
-import {receive,money,itemName,scavenge,eligible,stock,offer,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=4';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=5';
-import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=5';
-import {panels} from './community-ui.mjs?v=6';
+import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=2';
+import {availableSample,claimSample} from './samples.mjs?v=2';
+import {recreationRequirements} from './recreation.mjs?v=5';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=9';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=6';
+import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=5';
+import {projects,projectList} from './restoration.mjs?v=5';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=10';
+import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=8';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=10';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise} from './work.mjs?v=10';
+import {panels} from './community-ui.mjs?v=18';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=11';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
+import {mall,opening} from './data/mall.mjs?v=18';
+import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=18';
+import {cloudSaves} from './cloud-save.mjs?v=2';
+import {cloudPanel} from './cloud-panel.mjs?v=2';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -19,6 +23,37 @@ const shownNotices=new Set();
 const noticeQueue=[];
 let noticeTimer;
 recordLegacy(state);
+const cloudDateKey=key+'.saved-at';
+const recoveryHash=location.hash.startsWith('#recover=')?location.hash.slice(9):null;
+if(recoveryHash!==null)history.replaceState(history.state,'',location.pathname+location.search);
+function storedState(){
+ try{
+  const raw=localStorage.getItem(key);
+  return raw===null?null:JSON.parse(raw);
+ }catch{return null;}
+}
+const cloud=cloudSaves({
+ storage:localStorage,
+ localState:storedState,
+ status:label=>{el('save-status').textContent=label;},
+ onConflict:()=>cloudUI.refresh(),
+ replaceLocal(next,{expectedLocal,savedAt}){
+  if(JSON.stringify(storedState())!==expectedLocal)throw Error('Local progress changed. Review both saves again.');
+  const backup=localStorage.getItem(key);
+  if(backup!==null)localStorage.setItem(key+'.recovery-backup',backup);
+  localStorage.setItem(key,JSON.stringify(next));
+  state=load(localStorage);
+  try{localStorage.setItem(cloudDateKey,String(savedAt));}catch{}
+ }
+});
+const cloudUI=cloudPanel({
+ cloud,openPanel,text,button,localState:storedState,localSummary:()=>state,saveLocal:save,
+ localDate:()=>{try{return Number(localStorage.getItem(cloudDateKey));}catch{return 0;}},
+ returnOptions:()=>showPanel('Options'),
+ returnGame:()=>{if(panel.open)panel.close();render();}
+});
+addEventListener('online',()=>cloud.resume());
+
 const community=panels({
  getState:()=>state,text,button,openPanel,beginPlacement,
  commit(action,returnTo){
@@ -34,8 +69,20 @@ const community=panels({
   }
  }
 });
-panel.addEventListener('close',()=>{if(!panel.open)document.body.append(el('survivor-notice'));});
+let closeMapViewer;
+function clearMapViewer(){
+ closeMapViewer?.();
+ closeMapViewer=undefined;
+ panel.classList.remove('map-enlarged');
+}
+panel.addEventListener('close',()=>{
+ if(!panel.open){
+  clearMapViewer();
+  document.body.append(el('survivor-notice'));
+ }
+});
 function openPanel(title){
+ clearMapViewer();
  el('close').hidden=Boolean(phase(state).results);
  el('panel-title').textContent=title;
  const body=el('panel-content');body.replaceChildren();
@@ -43,8 +90,17 @@ function openPanel(title){
  return body;
 }
 function save(){
- try{localStorage.setItem(key,JSON.stringify(state));return true;}
- catch{return false;}
+ try{
+  const serialized=serialize(state);
+  if(localStorage.getItem(key)===serialized)return true;
+  localStorage.setItem(key,serialized);
+  try{localStorage.setItem(cloudDateKey,String(Date.now()));}catch{}
+  cloud.localSaved();
+  return true;
+ }catch{
+  el('save-status').textContent='Local saving unavailable';
+  return false;
+ }
 }
 function update(action){
  if(crossing)return;
@@ -91,7 +147,7 @@ async function travelThroughPortal(intro){
  const figure=el('scene');
  figure.classList.add('crossing');
  for(const action of el('actions').children)action.disabled=true;
- const destination=intro?opening[10].art:mall.storage.eras[state.era==='past'?'future':'past'].art.exterior;
+ const destination=intro?opening[state.intro+1].art:mall.storage.eras[state.era==='past'?'future':'past'].art.exterior;
  useArtwork(activeArt,destination);
  await prepare(destination);
  const animated=state.settings.effects!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,10 +166,15 @@ function visualState(s,id){
 function placeSprite(layer,item,x,y,preview=false,action){
  const sprite=document.createElement(action?'button':'span');
  if(action){sprite.type='button';sprite.setAttribute('aria-label',action.label);sprite.title=action.label;sprite.addEventListener('click',action.open);}
- sprite.className='room-prop'+(['resident','campfire','storage-box'].includes(item)?' '+item:'')+(preview?' preview':'');
+ sprite.className='room-prop'+(['resident','campfire','storage-box','generator'].includes(item)?' '+item:'')+(preview?' preview':'');
  sprite.style.setProperty('--left',(x*100)+'%');
  sprite.style.setProperty('--bottom',((1-y)*100)+'%');
  sprite.style.setProperty('--width',((({resident:18,campfire:9,'storage-box':18})[item]||22)*(.65+.35*y))+'%');
+ if(item==='waterbed')sprite.classList.add('waterbed');
+ else if(items[item]?.furnishing||item==='blanket'){
+  sprite.classList.add('furnishing-marker');
+  sprite.textContent=items[item].name;
+ }
  sprite.style.zIndex=String(Math.round(y*100)+(preview?100:0));
  if(spriteCells[item]){
   sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
@@ -124,6 +185,9 @@ function placeSprite(layer,item,x,y,preview=false,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
+ if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
+  placeSprite(layer,'generator',.71,.91,false,{label:'Regional generator',open:()=>generatorPanel(id)});
+ }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
  if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,false,{label:'Community Storage',open:community.dockStorage});
@@ -132,7 +196,7 @@ function showRoomProps(id,enabled){
  list.forEach(({item,x,y},index)=>{
   if(placement?.index===index)return;
   const sprite=item==='planter'&&room.crop?'crop':item;
-  if(spriteCells[sprite])placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
+  if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
  });
  const residents=Object.values(phase(state).workers).filter(worker=>worker.room===id&&!worker.job);
  const [left,right,top]=placementBounds(id);
@@ -144,7 +208,7 @@ function showRoomProps(id,enabled){
  if(placement?.position)placeSprite(layer,placement.item,placement.position.x,placement.position.y,true);
 }
 function beginPlacement(id,item,index,worker){
- if(state.era!=='future'||(!state.inside&&id!=='food')||state.location!==id){
+ if(state.era!=='future'||(!state.inside&&!openFloor(id))||state.location!==id){
   notify('Enter the room in the future before placing furnishings.','failure');return;
  }
  panel.close();
@@ -168,7 +232,8 @@ el('art-viewport').addEventListener('pointerdown',event=>{
 });
 function renderPlacement(actions){
  const {id,item,index,position,worker}=placement;
- el('description').textContent='Choose a floor position for '+items[item].name+'.';
+ const water=index===undefined&&items[item].installWater;
+ el('description').textContent='Choose a floor position for '+items[item].name+'.'+(water?' Installation uses '+water+' Water.':'');
  const stage=el('art-viewport');
  stage.classList.add('placing');
  const [left,right,top,bottom]=placementBounds(id);
@@ -212,19 +277,30 @@ function perform(minutes,action){const message=timed(state,minutes,action);feedb
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?opening[state.intro]:null;
- const futureInterior=state.era==='future'&&(state.inside||['food','docks'].includes(room.id));
+ const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);
  document.body.dataset.era=state.era;
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
- el('art-viewport').classList.toggle('overhead-working',!atOpening&&futureInterior&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ const viewport=el('art-viewport');
+ viewport.classList.toggle('overhead-working',!atOpening&&futureInterior&&powered(state,room.id)&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
+ if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
+ else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=atOpening?'DEVTEST':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
+ const circuit=circuitFor(room.id);
+ if(!atOpening&&state.era==='future'&&circuit){
+  const operating=operatingGenerators(state).includes(circuit);
+  el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered');
+ }
  el('message').hidden=true;
- showArt(scene?.art||artwork(room,state.era,state.inside,(futureInterior?visualState(state,room.id):null)||state.restoration[room.id]),atOpening?opening[state.intro+1]?.art:null);
+ const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
+ const upperLanding=state.history.at(-1)==='balcony'?room.eras[state.era].art.upper:null;
+ showArt(scene?.art||upperLanding||artwork(room,state.era,state.inside,restoration),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');
@@ -242,15 +318,11 @@ function render(){
  if(placement){renderPlacement(actions);return;}
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
-  if(state.intro===11){
-   add('Take It All In',()=>{feedback='Behind the counter, Tony slides a fresh pizza onto a tray.';});
-   add('Talk to Tony',()=>{
-    feedback=state.tastedPizza?'Tony gives you a wave from behind the counter.':'Tony says, “You look frozen. Here, have a slice.” You take the warm slice.';
-    if(!state.tastedPizza){state.inventory.push('Slice of pizza');state.tastedPizza=true;}
-   });
-  }
-  if(state.intro===9)button(scene.action,()=>travelThroughPortal(true),actions);
-  else add(scene.action,()=>advance(state));
+  if(scene.stage==='crossing')button(scene.action,()=>travelThroughPortal(true),actions);
+  else add(scene.action,()=>{
+   const sample=advance(state);
+   if(sample)feedback=sample;
+  });
   return;
  }
  if(restrooms(room.id)){
@@ -264,17 +336,29 @@ function render(){
   }
   return;
  }
+ if(state.era==='future'&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
- if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&projectList(room.id).length)))button('Restore Location',()=>community.room(room.id),actions);
+ if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&(projectList(room.id).length||room.id==='atrium'))))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
-   add('Talk to '+buyers[room.id],()=>{feedback=room.id==='107'?'Bring me something old with a little character.':'I can appraise jewelry, coins, and precious metals.';});
+   const introductions={
+    '107':'Bring me something old with a little character.',
+    '201':'I buy salvaged instruments with a little history.',
+    '206':'Bring me collectible cards and memorabilia.',
+    '209':'I buy collectible back issues.',
+    '220':'I buy salvaged wristwatches and pocket watches.'
+   };
+   add('Talk to '+buyers[room.id],()=>{feedback=introductions[room.id]||'I can appraise jewelry, coins, and precious metals.';});
    button('Sell Valuables',()=>commerce('sell'),actions);
   }else if(state.era==='past'&&retailers[room.id]){
-   add('Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':'Let me know if you’re looking for something.';});
+   add(state.location==='205'?'Talk to Outfitter':'Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':state.location==='205'?'Camping or outdoor survival? We can get you outfitted.':'Let me know if you’re looking for something.';});
    button('Browse Merchandise',()=>commerce('buy'),actions);
   }else add('Inspect Store',()=>{feedback=state.era==='future'?'You look over the dark interior and its empty shelves.':'You take a closer look around the shop.';});
+  if(state.era==='past'&&buyers[room.id]&&retailers[room.id])button('Browse Merchandise',()=>commerce('buy'),actions);
+  const sample=availableSample(state);
+  if(sample)add('Free Sample · '+sample[0]+' (+1 '+(sample[1]==='food'?'Food':'Water')+')',()=>{feedback=claimSample(state)||'Today’s sample has already been collected.';});
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   spend('Exit Store','entry',()=>{state.inside=false;});
   if(room.id==='pizza')spend('Employee Service Corridor','travel',()=>move(state,'service'));
@@ -296,11 +380,11 @@ function render(){
   show(0);
  }
 }
-function commerce(mode,id){
+function commerce(mode,id,page=0,quote=null){
+ if(crossing||phase(state).results)return;
  const selling=mode==='sell';
- showPanel(selling?'Sell Valuables':'Browse Merchandise');
- const body=el('panel-content');
- const change=()=>commerce(mode);
+ const body=openPanel(selling?'Sell Valuables':'Browse Merchandise');
+ const change=()=>commerce(mode,undefined,page);
  let committed=false;
  const finish=(message,trade=false)=>{
   if(committed||!panel.open)return;
@@ -314,16 +398,18 @@ function commerce(mode,id){
   });
  };
  if(id===undefined){
-  if(selling){
-   const available=state.inventory.filter(entry=>eligible(state,entry));
-   const furnishings=state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)):[];
-   if(!available.length&&!furnishings.length)text(body,'You have nothing this shop can buy.');
-   for(const entry of available)button(itemName(entry)+' — '+money(offer(entry)),()=>commerce(mode,entry.uid),body);
-   if(furnishings.length){
-    const section=text(body,'','details');text(section,'Furnishing buyback','summary');
-    for(const item of furnishings)button(itemName(item)+' — '+money(buyback(item)),()=>commerce(mode,item.id),section);
-   }
-  }else for(const item of stock(state))button(item.name+' — '+money(item.price)+(item.purchaseClass==='permanent'?' · Reusable':''),()=>commerce(mode,item.id),body);
+  const listings=selling?[
+   ...state.inventory.filter(entry=>eligible(state,entry)).map(entry=>[itemName(entry)+' — '+money(offer(entry,state)),entry.uid]),
+   ...(state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)).map(entry=>[itemName(entry)+' — '+money(buyback(entry)),entry.id]):[])
+  ]:stock(state).map(item=>[
+   item.name+' — '+money(purchasePrice(state,item))+
+   (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),item.id
+  ]);
+  if(!listings.length)text(body,selling?'You have nothing this shop can buy.':'Nothing is in stock today.');
+  const size=listings.length<=9?9:7;
+  for(const [label,id] of listings.slice(page*size,(page+1)*size))button(label,()=>commerce(mode,id,page),body);
+  if(page>0)button('Previous',()=>commerce(mode,undefined,page-1),body);
+  if((page+1)*size<listings.length)button('More',()=>commerce(mode,undefined,page+1),body);
   return;
  }
  if(selling&&typeof id==='string'){
@@ -336,25 +422,24 @@ function commerce(mode,id){
   if(!eligible(state,entry)){change();return;}
   const item=items[entry.id];
   text(body,item.name,'h3');
-  text(body,item.id==='guitar'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
-  text(body,'Offer: '+money(offer(entry)));
-  button('Accept Offer — '+money(offer(entry))+' · '+rules.duration.trade+' min',()=>finish(()=>sell(state,id),true),body);
-  if(entry.offer===undefined)button('Haggle',()=>{
-   const response=haggle(state,id);
-   if(response){
-    save();commerce(mode,id);
-    text(el('panel-content'),response);
-   }
+  text(body,item.id==='guitar'&&state.location==='107'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
+  const value=quote?.value??offer(entry,state);
+  text(body,'Offer: '+money(value));
+  if(quote)text(body,quote.message);
+  button('Accept Offer — '+money(value)+' · '+rules.duration.trade+' min',()=>finish(()=>sell(state,id,Boolean(quote)),true),body);
+  if(state.location==='107'&&entry.offer===undefined&&!quote)button('Haggle',()=>{
+   const preview=previewHaggle(state,id);
+   if(preview)commerce(mode,id,page,preview);
   },body);
-  button('Decline Offer',()=>finish(()=>'You kept the '+item.name+'.'),body);
+  button('Decline Offer',()=>panel.close(),body);
  }else{
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}
-  text(body,item.name,'h3');text(body,item.description);
-  text(body,purchaseClasses[item.purchaseClass]);
+  const price=purchasePrice(state,item);
+  describeMerchandise(body,item,price);
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
-   button('Purchase — '+money(item.price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=item.price>state.cash;
+   button('Purchase — '+money(price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=price>state.cash;
    button('Back',change,body);
    return;
   }
@@ -366,18 +451,72 @@ function commerce(mode,id){
    if(quantity.reportValidity()&&quantity.value!=='')finish(()=>purchase(state,id,Number(quantity.value)),true);
   },body);
   function totalPrice(){
-   const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*item.price);
-   total.textContent=valid?'Total: '+money(count*item.price)+' · You have '+money(state.cash):'Enter a valid quantity.';
-   buy.disabled=!valid||count*item.price>state.cash;
+   const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*price);
+   total.textContent=valid?'Total: '+money(count*price)+' · You have '+money(state.cash):'Enter a valid quantity.';
+   buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
  }
  button('Back',change,body);
 }
 
-function showDirectory(floor,id){
+function describeMerchandise(body,item,price=item.price){
+ text(body,item.name,'h3');text(body,item.description);
+ if(item.purchaseClass)text(body,(item.purchaseClass==='consumable'?'Consumable':'Reusable')+' · '+purchaseClasses[item.purchaseClass]);
+ if(price>0)text(body,'Unit price '+money(price)+(price<item.price?' · 25% daily special':''));
+ text(body,'Available funds '+money(state.cash));
+ const benefits=[
+  ['Bedding',item.capacity],['infant Bedding',item.infantBedding],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
+  ['Food on use',item.meal?.food],['Water on use',item.meal?.water],['Happiness today on use',item.temporaryHappiness],
+  ['Hygiene on purchase',item.product==='hygiene'?item.size:0]
+ ].filter(([,count])=>count>0);
+ if(benefits.length)text(body,benefits.map(([name,count])=>'+'+count+' '+name).join(' · '));
+ if(item.requirement)text(body,'Requires '+recreationRequirements(item).join(' · '));
+ if(item.skill)text(body,'Reusable survivor reading assignment · 90 min · 25% less applicable work time.');
+ if(item.future)text(body,'Gameplay reserved for future development.'+(item.plannedHappiness?' Planned: +'+item.plannedHappiness+' Happiness when completed.':''));
+}
+function inspectOwned(id,back){
+ const item=items[id],body=openPanel('Inspect merchandise');
+ describeMerchandise(body,item);
+ if(item.meal||item.temporaryHappiness)button(item.meal?'Use · 5 min':'Use · No time',()=>{panel.close();update(()=>{feedback=useMerchandise(state,id);});},body);
+ button('Back',back,body);
+}
+function showInventory(body,chosen,page=0){
+ text(body,'Cash: '+money(state.cash));
+ const categories=new Map();
+ for(const entry of state.inventory){
+  const category=inventoryCategory(entry,items[entry?.id]);
+  const group=categories.get(category)||new Map(),key=entry?.id||itemName(entry);
+  group.set(key,(group.get(key)||0)+(entry?.quantity||1));
+  categories.set(category,group);
+ }
+ if(!categories.size)text(body,'Your inventory is empty.');
+ const open=(category,next=0)=>showInventory(openPanel(category),category,next);
+ if(!chosen){
+  for(const [category,group] of categories)button(category+' · '+group.size+' types',()=>open(category),body);
+  return;
+ }
+ const entries=[...(categories.get(chosen)||[])];
+ for(const [id,count] of entries.slice(page*6,(page+1)*6)){
+  if(items[id])button(items[id].name+' ×'+count,()=>inspectOwned(id,()=>open(chosen,page)),body);
+  else text(body,id+' ×'+count);
+ }
+ if(page>0)button('Previous',()=>open(chosen,page-1),body);
+ if((page+1)*6<entries.length)button('More',()=>open(chosen,page+1),body);
+ button('Back',()=>showPanel('Inventory'),body);
+}
+function generatorPanel(id){
+ const body=openPanel('Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
+ text(body,circuits[id].label+' · '+(active?'Powered':gen?.enabled?'Unpowered · Waiting for Fuel':gen?'Switched off':'No generator installed'));
+ text(body,'A generator uses 1 Fuel per operating day. Rooms need repaired wiring before they can use it.');
+ button(gen?(gen.enabled?'Switch off':'Switch on'):'Install Portable Generator · 15 min',()=>{
+  panel.close();update(()=>{feedback=manageGenerator(state,id);});
+ },body);
+}
+function showDirectory(floor,id,enlarged=false){
  const body=openPanel('Sunnyside Acres Mall');
- directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id);
+ panel.classList.toggle('map-enlarged',enlarged);
+ closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
 }
 function devtools(body){
  const select=document.createElement('select');
@@ -440,22 +579,7 @@ function showPanel(name){
  el('panel-title').textContent=name;
  const body=el('panel-content');body.replaceChildren();
 
- if(name==='Inventory'){
-  text(body,'Cash: '+money(state.cash));
-  if(!state.inventory.length)text(body,'Your inventory is empty.');
-  const categories=new Map();
-  for(const entry of state.inventory){
-   const name=itemName(entry),category=inventoryCategory(entry,items[entry?.id]);
-   const group=categories.get(category)||new Map();
-   group.set(name,(group.get(name)||0)+(entry?.quantity||1));categories.set(category,group);
-  }
-  for(const [category,group] of categories){
-   const section=text(body,'','details');
-   text(section,category+' · '+group.size+' types','summary');
-   for(const [item,count] of group)text(section,item+' ×'+count);
-  }
- }
-
+ if(name==='Inventory')showInventory(body);
 
  if(name==='Options'){
   const label=text(body,'Environmental effects','label');
@@ -468,6 +592,7 @@ function showPanel(name){
   label.append(settings);
   button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},body);
   button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);feedback='Local progress loaded.';panel.close();render();},body);
+  button('Cloud Saves',cloudUI.menu,body);
   button('DEVTOOLS',()=>showPanel('DEVTOOLS'),body);
   if(state.intro>=opening.length)button('End day early',community.confirmEnd,body);
  }
@@ -486,3 +611,5 @@ document.addEventListener('keydown',event=>{
  if(/^[1-9]$/.test(event.key))el('actions').children[Number(event.key)-1]?.click();
 });
 render();
+cloud.resume();
+if(recoveryHash!==null)cloudUI.entry(recoveryHash);

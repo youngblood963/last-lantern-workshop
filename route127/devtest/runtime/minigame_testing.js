@@ -1,7 +1,8 @@
-/* DEVTEST practice rounds. Only the board, timing and scoring helpers are shared. */
+/* Road minigames shared with PLAYTEST, plus DEVTEST-only practice rounds. */
 (()=>{
 'use strict';
-if(globalThis.ROUTE127_ENV?.name!=='DEVTEST')return;
+const devtest=globalThis.ROUTE127_ENV?.name==='DEVTEST';
+if(!devtest&&globalThis.ROUTE127_ENV?.name!=='PLAYTEST')return;
 
 const scrapArt='../devtest/assets/minigames/scrap-duel/';
 const games=[
@@ -158,7 +159,7 @@ function previewChampionCombat(allMisses){
  content.replaceChildren(viewport,button('Return to Minigame Menu',showMenu));
  cleanup=()=>{frame.remove();};
 }
-if(globalThis.ROUTE127_ENV.scrapCombatPreview){
+if(devtest&&globalThis.ROUTE127_ENV.scrapCombatPreview){
  globalThis.Route127ScrapCombatPreview=(profile,allMisses)=>{
   resetPlayer();
   Object.assign(player,{
@@ -180,7 +181,7 @@ if(globalThis.ROUTE127_ENV.scrapCombatPreview){
  };
 }
 
-globalThis.Route127MinigameTesting={directions,open(){showDialog();showMenu();}};
+if(devtest)globalThis.Route127MinigameTesting={directions,open(){showDialog();showMenu();}};
 function openRoadGame(title){
  if(dialog?.open||typeof HTMLDialogElement==='undefined')return null;
  clearGame();

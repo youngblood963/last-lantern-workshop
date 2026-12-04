@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {restorable} from '../infrastructure.mjs';
 import {mall,opening} from '../data/mall.mjs';
-import {key,fresh,load,move,back,cross,advance,artwork} from '../state.mjs';
+import {key,fresh,load,move,back,cross,advance,artwork,serialize} from '../state.mjs';
 
 test('every location has symmetric exits and both eras are reachable',()=>{
  const stores=Object.values(mall).filter(room=>room.store);
  assert.equal(stores.length,51);
  assert.equal(stores.filter(room=>/^\d+$/.test(room.id)).length,40);
- assert.equal(Object.keys(mall).length,77);
+ assert.equal(Object.keys(mall).length,78);
  for(const era of ['future','past']){
   const visited=new Set(),queue=['entrance'];
   while(queue.length){
@@ -49,17 +50,21 @@ test('opening takes the player through the one hidden portal and saves location 
  assert.equal(s.location,'food');assert.equal(s.day,1);assert.equal(s.era,'past');assert.ok(s.portal);
  assert.ok(!mall.food.links.includes('storage'));
  assert.ok(move(s,'pizza'));s.inside=true;
- assert.ok(move(s,'service'));assert.ok(move(s,'storage'));assert.ok(cross(s));
+ assert.ok(move(s,'service'));assert.equal(move(s,'storage'),false);
+ assert.ok(move(s,'docks'));
+ assert.ok(move(s,'atrium',{jump:true}));
+ for(const id of ['westescalator','balcony','service2','corridor2','storage'])assert.ok(move(s,id));
+ assert.ok(cross(s));
  assert.equal(s.location,'storage');assert.equal(s.era,'future');
- assert.deepEqual(s.inventory,['test item']);assert.deepEqual(s.restoration,{food:'heated'});
- const storage={getItem(id){assert.equal(id,key);return JSON.stringify(s);}};
+ assert.deepEqual(s.inventory,['test item',{id:'food',quantity:1}]);assert.deepEqual(s.restoration,{food:'heated'});
+ const storage={getItem(id){assert.equal(id,key);return serialize(s);}};
  assert.deepEqual(load(storage),s);
- assert.equal(artwork(mall.storage,'future',false),opening[9].art);
+ assert.equal(artwork(mall.storage,'future',false),opening.find(scene=>scene.stage==='crossing').art);
 });
 
 test('Back follows the route in reverse and the portal unlocks at discovery',()=>{
  const s=fresh();
- for(let i=0;i<9;i++)advance(s);
+ for(let i=0;opening[i].stage!=='crossing';i++)advance(s);
  assert.equal(s.location,'storage');assert.equal(s.era,'future');assert.ok(s.portal);
  advance(s);assert.equal(s.era,'past');
  const route=fresh();
@@ -68,8 +73,8 @@ test('Back follows the route in reverse and the portal unlocks at discovery',()=
 });
 
 test('old in-progress and completed saves migrate once',()=>{
- for(const [old,current] of [[3,4],[5,6],[7,8],[8,9],[9,10],[10,11],[11,11],[12,12]]){
-  const state=fresh();delete state.introRevision;state.intro=old;state.day=7;state.inventory=['supplies'];state.era=old>=9?'past':'future';
+ for(const [old,current] of [[3,4],[5,6],[7,10],[8,11],[9,12],[10,16],[11,16],[12,17]]){
+  const state=fresh();delete state.introRevision;delete state.portalLayout;state.intro=old;state.day=7;state.inventory=['supplies'];state.era=old>=9?'past':'future';
   const get=value=>load({getItem:()=>JSON.stringify(value)});
   const migrated=get(state);
   assert.equal(migrated.intro,current);assert.equal(migrated.day,7);assert.deepEqual(migrated.inventory,state.inventory);
@@ -101,5 +106,68 @@ test('first-floor artwork maps to distinct, intact image files',()=>{
     }
    }
   }
+ }
+});
+
+test('every Phase 12 restorable location has a distinct cleaned view that preserves the 1986 art',()=>{
+ const cleanedImages=new Set();
+ for(const room of Object.values(mall).filter(room=>room.floor===1&&(room.store||['food','docks','restrooms1'].includes(room.id)))){
+  const inside=room.store||room.id==='restrooms1';
+  const clean=artwork(room,'future',inside,'cleaned');
+  assert.notEqual(clean,artwork(room,'future',inside),room.name);
+  assert.equal(artwork(room,'past',inside,'cleaned'),artwork(room,'past',inside),room.name);
+  assert.ok(!cleanedImages.has(clean),room.name);
+  cleanedImages.add(clean);
+  assert.equal(readFileSync(new URL(clean)).toString('ascii',8,12),'WEBP',room.name);
+ }
+ assert.equal(cleanedImages.size,31);
+});
+
+test('the food court has unique restroom entrances and the upstairs scenes stay intact',()=>{
+ for(const [era,name] of [['past','1986'],['future','future']]){
+  assert.match(artwork(mall.restrooms1,era,false),new RegExp('/food-court-restrooms_'+name+'_exterior\\.webp$'));
+  assert.match(artwork(mall.restrooms2,era,false),new RegExp('/restrooms_'+name+'_exterior\\.webp$'));
+  for(const id of ['restrooms1','restrooms2']){
+   assert.ok(artwork(mall[id],era,true).endsWith('/'+id+'_'+era+'.webp'));
+  }
+ }
+});
+
+test('second-floor artwork covers all navigable scenes and preserves the first-floor escalator approaches',()=>{
+ const rooms=Object.values(mall).filter(room=>room.floor===2);
+ assert.equal(rooms.length,34);
+ const sources=new Set();
+ const verify=url=>{
+  assert.ok(url);
+  assert.ok(!sources.has(url),url);
+  sources.add(url);
+  const image=readFileSync(new URL(url));
+  assert.ok(image.subarray(0,4).toString()==='RIFF'||image.subarray(1,4).toString()==='PNG',url);
+ };
+ for(const room of rooms){
+  for(const era of ['past','future']){
+   verify(artwork(room,era,false));
+   if(room.store||room.id==='restrooms2')verify(artwork(room,era,true));
+  }
+ }
+ for(const id of ['westescalator','eastescalator']){
+  for(const era of ['past','future']){
+   const art=mall[id].eras[era].art;
+   verify(art.upper);
+   assert.notEqual(art.upper,art.exterior);
+  }
+ }
+ assert.equal(sources.size,120);
+});
+
+test('upper cleaned scenes preserve the underlying restoration availability',()=>{
+ const rooms=Object.values(mall).filter(room=>room.floor===2&&(room.store||room.id==='restrooms2'));
+ assert.equal(rooms.length,24);
+ assert.equal(rooms.filter(room=>restorable(room.id)).length,24);
+ for(const room of rooms){
+  const art=artwork(room,'future',true,'cleaned');
+  assert.notEqual(art,artwork(room,'future',true),room.name);
+  assert.equal(readFileSync(new URL(art)).toString('ascii',8,12),'WEBP',room.name);
+  assert.equal(artwork(room,'past',true,'cleaned'),artwork(room,'past',true),room.name);
  }
 });

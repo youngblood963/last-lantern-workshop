@@ -265,10 +265,10 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
 .mall-plan img{width:100%;height:100%;display:block}
 .mall-plan .map-marker{
  position:absolute;min-height:0;padding:0;border:1px solid #fff7;border-radius:2px;
- text-align:center;background:#112235ea;color:white;font-size:clamp(.44rem,1.35vw,.65rem);
+ text-align:center;background:#11223516;color:transparent;font-size:clamp(.44rem,1.35vw,.65rem);
  line-height:1;overflow:hidden;cursor:pointer;
 }
-.mall-plan .map-marker.here{outline:2px solid #60ddaf;background:#005648}
+.mall-plan .map-marker.here{outline:2px solid #60ddaf;background:#00564826}
 .map-tabs,.directory-row{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
 .directory-row{margin:.25rem 0}
 .directory-row p{font-size:.85rem;color:var(--muted)}
@@ -312,3 +312,69 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
  aspect-ratio:1.4;
 }
 #art-viewport.overhead-working>img{filter:brightness(1.22)}
+
+.header-status { text-align: right; }
+#save-status { color: var(--muted); font-size: .75rem; }
+.cloud-panel > p + p { margin-top: .6rem; }
+.cloud-panel input { display: block; width: 100%; }
+.cloud-details { margin: .55rem 0; padding: .5rem .7rem; border: 1px solid var(--edge); border-radius: .4rem; }
+.cloud-details h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.cloud-panel canvas { display: block; margin: .75rem auto 0; max-width: 100%; height: auto; image-rendering: pixelated; }
+
+#panel.map-enlarged[open] {
+ display:grid;grid-template-rows:auto minmax(0,1fr);
+ width:calc(100% - 1rem);max-width:none;height:calc(100dvh - 1rem);max-height:none;
+ overflow:hidden;box-sizing:border-box;padding:clamp(.5rem,2vw,1rem);
+}
+.map-enlarged #panel-content {
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:.45rem;
+ min-height:0;overflow:hidden;
+}
+.map-enlarged .map-tabs button {min-height:2.75rem;padding:.25rem .55rem}
+.map-enlarged #panel-title {font-size:clamp(.95rem,4vw,1.25rem)}
+.map-viewport {
+ position:relative;overflow:hidden;min-height:0;touch-action:none;user-select:none;
+ background:#111825;border:1px solid #596783;cursor:grab;
+}
+.map-viewport:active {cursor:grabbing}
+.map-viewport .mall-plan {position:absolute;inset:0 auto auto 0;margin:0;transform-origin:0 0}
+.map-viewport .map-marker.here {pointer-events:none;outline:3px solid #60ddaf}
+.room-prop.generator {
+ aspect-ratio: 1.6;
+ border: 3px solid #293039;
+ border-radius: 5px;
+ background: repeating-linear-gradient(90deg,#182430 0 5px,#434f55 5px 8px) center / 52% 50% no-repeat,
+             linear-gradient(#bb8538 0 23%,#4b4b43 23% 83%,#20242a 83%);
+ box-shadow: 0 .35rem .45rem #030509a0;
+}
+.room-prop.generator:is(button):is(:hover,:focus-visible) {
+ background-image: repeating-linear-gradient(90deg,#182430 0 5px,#434f55 5px 8px),linear-gradient(#bb8538 0 23%,#4b4b43 23% 83%,#20242a 83%);
+ outline: 1px solid #ffd47e;
+}
+.room-prop.furnishing-marker,
+.room-prop.furnishing-marker:is(button):is(:hover,:focus-visible) {
+ aspect-ratio: auto;
+ background: #182b36e8;
+ border: 1px solid #59959b;
+ border-radius: 4px;
+ color: #eaf9fa;
+ padding: .2em .3em;
+ font-size: clamp(.5rem,1.2vw,.85rem);
+}
+#art-viewport[style*="--room-paint"] .placeholder {
+ z-index: 2;
+ opacity: .25;
+ background: linear-gradient(180deg, transparent 7%, var(--room-paint) 27%, transparent 72%);
+ mix-blend-mode: color;
+ pointer-events: none;
+}
+
+/* Keep the shared dialog exit reachable on a long inventory or narrow screen. */
+.panel-head{position:sticky;top:-1rem;z-index:5;background:var(--pane);padding:.25rem 0}
+#close{flex:0 0 44px;min-width:44px;min-height:44px;padding:0;text-align:center;font-size:1.5rem;line-height:1}
+
+.room-prop.waterbed,
+.room-prop.waterbed:is(button):is(:hover,:focus-visible){
+ aspect-ratio:3/2;
+ background:center bottom / contain no-repeat url('./assets/furnishings/waterbed.webp');
+}

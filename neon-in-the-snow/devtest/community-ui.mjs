@@ -1,13 +1,13 @@
 import {operatingGenerators,fountainActive} from './utilities.mjs?v=2';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=4';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=5';
 import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures,publicStructure} from './infrastructure.mjs?v=5';
 import {placements} from './placement.mjs?v=6';
-import {mall} from './data/mall.mjs?v=17';
-import {items} from './data/items.mjs?v=9';
-import {money} from './economy.mjs?v=7';
+import {mall} from './data/mall.mjs?v=18';
+import {items} from './data/items.mjs?v=10';
+import {money} from './economy.mjs?v=8';
 import {projectList,quantity,colors} from './restoration.mjs?v=5';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=9';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=9';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=10';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=10';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -181,7 +181,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function chooseFurnishing(id,page=0){
   const s=state(),body=openPanel('Place furnishing');
-  const entries=Object.keys(furnishings).filter(item=>quantity(s,item)&&(residentialLimit(id)||furnishings[item][0]!=='shelter'||!furnishings[item][1])).map(item=>[items[item].name+' · '+rules.duration[furnishings[item][2]]+' min',()=>furnishingWorker(id,item)]);
+  const entries=Object.keys(furnishings).filter(item=>quantity(s,item)&&(residentialLimit(id)||furnishings[item][0]!=='shelter'||(!furnishings[item][1]&&!items[item]?.infantBedding))).map(item=>[items[item].name+' · '+rules.duration[furnishings[item][2]]+' min',()=>furnishingWorker(id,item)]);
   if(!entries.length)text(body,'Bring a furnishing to place it here.');
   pageButtons(body,entries,page,n=>chooseFurnishing(id,n));
   if(entries.length<9||entries.length>9&&page===0)button('Back',()=>furnishingMenu(id),body);
@@ -228,14 +228,14 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
     text(body,memberNames(group).join(' and ')+' · '+roomName(group.room),'h3');
     if(group.room){
      const space=housing(s,group.room);
-     text(body,space.occupied+'/'+space.limit+' occupants · '+space.total+' bedding capacity'+(space.occupied>space.limit?' · Over capacity. Reassign occupants.':''));
+     text(body,space.occupied+'/'+space.limit+' occupants · '+space.total+' bedding capacity · '+space.infantBedding+' crib spaces'+(space.occupied>space.limit?' · Over capacity. Reassign occupants.':''));
     }
     const select=document.createElement('select');
     select.setAttribute('aria-label','Housing for '+group.name);
     select.add(new Option('Choose a habitable room',''));
     for(const r of rooms){
      const space=housing(s,r.id,group.name);
-     select.add(new Option(r.name+' · '+space.occupied+'/'+space.limit+' occupants'+(space.occupied>=space.limit?' · Full':'')+' · '+space.available+' bedding spaces available',r.id));
+     select.add(new Option(r.name+' · '+space.occupied+'/'+space.limit+' occupants'+(space.occupied>=space.limit?' · Full':'')+' · '+space.available+' bedding spaces and '+space.infantAvailable+' crib spaces available',r.id));
     }
     body.append(select);
     button('Assign '+group.name,()=>commit(()=>house(s,group.name,select.value)?'Housing updated.':select.value?roomName(select.value)+' needs bedding and space within its occupancy limit for everyone in '+group.name+'’s group.':'Choose a cleaned room with available sleeping accommodations.',()=>community(section,page)),body);
@@ -245,14 +245,18 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   }
   if(section==='Prospective survivors'){
    if(!p.offers.length)text(body,'No one is waiting. A survivor or family arrives at every '+rules.arrivalStep+' RP milestone.');
-   for(const offer of p.offers){
-    text(body,memberNames(offer).join(' and ')+' · '+offer.profession,'h3');
+   const pageSize=3;
+   const offerPage=Math.min(page,Math.max(0,Math.ceil(p.offers.length/pageSize)-1));
+   for(const offer of p.offers.slice(offerPage*pageSize,(offerPage+1)*pageSize)){
+    text(body,offer.name+' · '+offer.profession+(offer.child?' / '+offer.child+' · '+(infantName(offer)?'Infant':'Child'):''),'h3');
     text(body,offer.description+' '+professionDescriptions[offer.profession]+'. Available through Day '+(offer.expires-1)+'.');
     const projected=assessment(s,offer);
     text(body,'Projected shortages · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
-    button('Accept '+offer.name,()=>commit(()=>recruit(s,offer.name,true)?offer.name+' joined.':'This offer has expired.',()=>community(section)),body);
-    button('Reject '+offer.name,()=>commit(()=>recruit(s,offer.name,false)?offer.name+' departed.':'This offer has expired.',()=>community(section)),body);
+    button('Accept '+offer.name,()=>commit(()=>recruit(s,offer.name,true)?memberNames(offer).join(' and ')+' joined.':'This offer has expired.',()=>community(section,offerPage)),body);
+    button('Reject '+offer.name,()=>commit(()=>recruit(s,offer.name,false)?memberNames(offer).join(' and ')+' departed.':'This offer has expired.',()=>community(section,offerPage)),body);
    }
+   if(offerPage>0)button('Previous',()=>community(section,offerPage-1),body);
+   if((offerPage+1)*pageSize<p.offers.length)button('More',()=>community(section,offerPage+1),body);
   }
   for(const worker of Object.values(p.workers)){
    if(section==='Residents'){

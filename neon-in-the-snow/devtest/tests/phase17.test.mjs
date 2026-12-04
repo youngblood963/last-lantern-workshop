@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {fresh,load,serialize} from '../state.mjs';
+import {validateCloudState} from '../cloud-state.mjs';
+import {items} from '../data/items.mjs?v=10';
+import {stock,purchase,receive,eligible,offer,previewHaggle,purchasePrice,dailySpecial} from '../economy.mjs';
+import {rules,cleanKeys,roomState,capacity,assessment,resolveDay,nextDay,arrivals,recruit,population,house} from '../campaign.mjs';
+import {changeRecreation,useMerchandise,startWork,removeFurnishing} from '../work.mjs';
+import {placePosition} from '../placement.mjs';
+import {quantity} from '../restoration.mjs';
+import {roomRecreation} from '../recreation.mjs';
+import {claimSample} from '../samples.mjs';
+
+const reload=s=>load({getItem:()=>validateCloudState(JSON.parse(serialize(s)))});
+const clean=(s,id)=>Object.assign(roomState(s,id).done,Object.fromEntries(cleanKeys.map(key=>[key,true])));
+const shop=(location)=>({...fresh(),era:'past',inside:true,location,cash:100000});
+
+test('shared stock, ice cream rotation and watch specialist prices',()=>{
+ const prices={
+  211:{'game-console':15000,'game-cartridge':2500},
+  202:{'color-tv':20000},
+  212:{baseball:300,'baseball-bat':1000,'baseball-set':2000},
+  207:{baseball:300,'baseball-bat':1000,'baseball-set':2000,basketball:1200,football:1000},
+  213:{'model-car':800,'model-airplane':1200,'model-train':6500,'model-ship':2000,'miniature-building':2500,glue:300,sandpaper:200,'craft-knife':500,'model-tools':1000},
+  214:{'sewing-kit':600,fabric:500,yarn:300,'craft-kit':1500,easel:3000,glue:300,'craft-knife':500,'knitting-kit':1000},
+  215:{crib:4000,'baby-blanket':500,'stuffed-animal':500,'childrens-storybook':300},
+  216:{'home-computer':35000,'computer-software':2500,'computer-desk':4500,'dot-matrix-printer':10000,'floppy-disks':1000},
+  217:{waterbed:15000},
+  219:{'greeting-card':100,'gift-basket':800,'stuffed-animal':500,'decorative-figurine':1000,'snow-globe':1200,'novelty-lamp':2000}
+ };
+ for(const [location,expected] of Object.entries(prices)){
+  const listed=stock(shop(location));
+  for(const [id,price] of Object.entries(expected)){
+   assert.ok(listed.includes(items[id]),location+' '+id);
+   assert.equal(items[id].price,price);
+  }
+ }
+ const ice=shop('218');
+ assert.deepEqual(stock(ice).map(i=>i.price),[150,250,300,250,400,600]);
+ const special=dailySpecial(ice);
+ const quote=purchasePrice(ice,items[special]);
+ assert.equal(quote,Math.round(items[special].price*.75));
+ assert.match(purchase(ice,special,3),/^Purchased/);
+ assert.equal(ice.cash,100000-3*quote);
+ assert.equal(quantity(ice,special),3);
+ assert.equal(dailySpecial(reload(ice)),special);
+ assert.match(claimSample(ice),/sample collected/);
+ assert.equal(claimSample(ice),false);
+ const watches=shop('220');
+ assert.deepEqual(stock(watches),[]);
+ for(const [id,paid] of [['wristwatch',2500],['pocket-watch',3125]]){
+  receive(watches,id);
+  const entry=watches.inventory.at(-1);
+  assert.equal(eligible(watches,entry),true);
+  assert.equal(offer(entry,watches),paid);
+  assert.equal(previewHaggle(watches,entry.uid),null);
+ }
+});
+
+test('all recreational consumables use one item and zero minutes, including recovered placements',()=>{
+ let s=fresh();
+ roomState(s,'food').recreation={'model-car':1,'craft-kit':1};
+ s=reload(s);
+ assert.equal(quantity(s,'model-car'),1);
+ for(const item of Object.values(items).filter(i=>i.temporaryHappiness&&!i.meal)){
+  if(!quantity(s,item.id))receive(s,item.id);
+  const before=s.phase.dailyHappiness||0;
+  const time=s.phase.minute;
+  assert.match(useMerchandise(s,item.id),/Happiness today/);
+  assert.equal(s.phase.minute,time);
+  assert.equal(quantity(s,item.id),0);
+  assert.equal(useMerchandise(s,item.id),false);
+  assert.equal(s.phase.dailyHappiness,before+item.temporaryHappiness);
+  s=reload(s);
+  assert.equal(quantity(s,item.id),0);
+ }
+ s.phase.workers.Frank={name:'Frank',profession:'Electrician',shortages:{}};
+ receive(s,'plumbing-guide');
+ assert.match(startWork(s,'food','study:plumbing-guide',{name:'Frank'}),/assigned/);
+ assert.equal(s.phase.workers.Frank.job.left,90);
+ s.phase.minute=rules.end;
+ resolveDay(s);
+ nextDay(s);
+ assert.equal(s.phase.dailyHappiness,0);
+});
+
+test('waterbed installs in the arcade, survives recovery, and never refunds Water',()=>{
+ let s={...shop('217'),cash:30000};
+ assert.match(purchase(s,'waterbed',1),/^Purchased/);
+ Object.assign(s,{era:'future',location:'arcade'});
+ clean(s,'arcade');
+ receive(s,'water',9);
+ assert.match(startWork(s,'arcade','install:waterbed'),/Missing 1 water/);
+ assert.equal(quantity(s,'waterbed'),1);
+ assert.equal(quantity(s,'water'),9);
+ receive(s,'water',1);
+ assert.match(startWork(s,'arcade','install:waterbed',{position:{x:.4,y:.85}}),/Install Waterbed complete/);
+ assert.equal(quantity(s,'water'),0);
+ assert.equal(capacity(s,'arcade').shelter,2);
+ assert.equal(capacity(s,'arcade').happiness,3);
+ assert.equal(capacity(s,'arcade').warmth,0);
+ assert.equal(placePosition(s,'arcade',0,{x:.6,y:.85}),true);
+ s=reload(s);
+ assert.equal(roomState(s,'arcade').placements[0].x,.6);
+ assert.equal(capacity(s,'arcade').shelter,2);
+ assert.equal(quantity(s,'waterbed'),0);
+ assert.equal(removeFurnishing(s,'arcade','waterbed',0),true);
+ assert.equal(removeFurnishing(s,'arcade','waterbed',0),false);
+ assert.equal(capacity(s,'arcade').shelter,0);
+ assert.equal(quantity(s,'waterbed'),1);
+ assert.equal(quantity(s,'water'),0);
+ s.location='101';
+ clean(s,'101');
+ assert.match(startWork(s,'101','install:waterbed'),/Missing 10 water/);
+ receive(s,'water',10);
+ assert.match(startWork(s,'101','install:waterbed'),/Install Waterbed complete/);
+ assert.equal(capacity(s,'101').shelter,2);
+ assert.equal(capacity(s,'arcade').shelter,0);
+ assert.equal(quantity(s,'water'),0);
+});
+
+test('families stay together and infant bedding remains separate on recovery',()=>{
+ let s={...fresh(),location:'101',inside:true,points:550};
+ arrivals(s);
+ assert.equal(recruit(s,'Theo',true),false);
+ assert.equal(recruit(s,'Mia',false),true);
+ assert.equal(recruit(s,'Margaret',true),true);
+ assert.equal(population(s),3);
+ assert.equal(startWork(s,'101','scout',{name:'Lucy'}),'That worker is unavailable.');
+ clean(s,'101');
+ receive(s,'double-bag');
+ receive(s,'crib');
+ startWork(s,'101','install:double-bag');
+ assert.equal(house(s,'Margaret','101'),false);
+ startWork(s,'101','install:crib');
+ assert.equal(house(s,'Margaret','101'),true);
+ s=reload(s);
+ assert.equal(s.phase.workers.Margaret.child,'Lucy');
+ assert.equal(s.phase.workers.Margaret.room,'101');
+ assert.equal(assessment(s).provided.shelter,3);
+ receive(s,'food',3);
+ receive(s,'water',3);
+ s.phase.minute=rules.end;
+ resolveDay(s);
+ assert.equal(quantity(s,'food'),0);
+ assert.equal(quantity(s,'water'),0);
+});
+
+test('power, media and room placement gate new ongoing recreation and powered bedding',()=>{
+ const s={...fresh(),location:'101',inside:true};
+ clean(s,'101');
+ clean(s,'102');
+ const put=id=>{receive(s,id);assert.match(changeRecreation(s,s.location,id,true),/Placement complete/);};
+ const points=id=>roomRecreation(s,'101').find(e=>e.item.id===id)?.points;
+ for(const id of ['home-computer','model-train','novelty-lamp'])put(id);
+ receive(s,'waterbed');
+ receive(s,'water',10);
+ startWork(s,'101','install:waterbed');
+ assert.equal(capacity(s,'101').warmth,0);
+ assert.equal(points('model-train'),0);
+ assert.equal(points('novelty-lamp'),0);
+ roomState(s,'101').done.electrical=true;
+ receive(s,'fuel');
+ s.phase.generators={west1:{enabled:true}};
+ assert.equal(capacity(s,'101').warmth,1);
+ assert.equal(points('model-train'),4);
+ assert.equal(points('novelty-lamp'),2);
+ assert.equal(points('home-computer'),0);
+ s.location='102';put('computer-software');
+ assert.equal(points('home-computer'),0);
+ s.location='101';put('computer-software');
+ assert.equal(points('home-computer'),5);
+ assert.equal(points('computer-software'),1);
+ changeRecreation(s,'101','home-computer',false);
+ assert.equal(points('computer-software'),0);
+});

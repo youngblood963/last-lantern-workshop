@@ -77,7 +77,7 @@ test('legacy puzzles and cinema purchases survive recovery and grant only daily 
  assert.equal(state.cash,325);
  const minute=state.phase.minute;
  assert.match(useMerchandise(state,'jigsaw-puzzle'),/\+2 Happiness/);
- assert.equal(state.phase.minute-minute,45);
+ assert.equal(state.phase.minute-minute,0);
  assert.equal(quantity(state,'jigsaw-puzzle'),0);
  assert.match(useMerchandise(state,'popcorn-combo'),/\+1 Happiness/);
  assert.equal(quantity(state,'food'),2);

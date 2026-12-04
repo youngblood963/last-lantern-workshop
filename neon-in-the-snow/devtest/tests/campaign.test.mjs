@@ -266,8 +266,9 @@ test('four-person room limit, family occupancy and warmth recalculate on relocat
  const p=phase(s);
  completeCleaning(s,'101');
  completeCleaning(s,'102');
- stock(s,{'family-tent':1,'double-bag':1,heater:2});
+ stock(s,{'family-tent':1,'double-bag':1,crib:1,heater:2});
  startWork(s,'101','install:family-tent');
+ startWork(s,'101','install:crib');
  startWork(s,'101','install:heater');
  startWork(s,'101','install:heater');
  s.location='102';

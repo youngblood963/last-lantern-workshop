@@ -253,6 +253,7 @@
  .r127-layout-editor .layout-stage[data-sky-time=night] .layout-scene-image{filter:brightness(.62) saturate(.68) sepia(.12) hue-rotate(165deg)}
  .r127-layout-editor .layout-stage[data-sky-time=dusk] .layout-scene-image{filter:brightness(.83) saturate(.88) sepia(.18)}
  .r127-layout-editor .layout-stage[data-sky-time=dawn] .layout-scene-image{filter:brightness(.92) saturate(.91) sepia(.13)}
+ .r127-layout-editor .layout-stage[data-regional-arrows=true] .layout-region-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
  .r127-layout-editor .layout-stage[data-western=true] .layout-region-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
  .r127-layout-editor .layout-stage[data-western=true][data-sky-time=night] img:not(.layout-base){filter:brightness(.65) saturate(.65) sepia(.12) hue-rotate(165deg)}
  .r127-layout-editor .layout-stage[data-western=true][data-sky-time=dawn] img:not(.layout-base){filter:brightness(.94) saturate(.92) sepia(.16)}
@@ -386,12 +387,14 @@
    options(picker,[[id,id]]);changeScene();
   }
   const descriptor=(path,index)=>({path,key:L.unitKey(path,index),index,nonCombatant:row?.nonCombatantAssets?.includes(L.assetName(path))});
+  const layoutRegion=()=>L.hasRegionalArrowLayout(row?.id,phase.value)?background.value:undefined;
+  const currentLayoutKey=()=>L.sceneKey(row.id,phase.value,device.value,layoutRegion());
   const selected=()=>nodes.get(units.value);
   const updateStatus=text=>{message.textContent=text;};
   const hasOwn=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
   function updateSaveIndicator(){
    if(!row){saveIndicator.textContent='No encounter selected';saveIndicator.dataset.state='unsaved';return;}
-   const key=L.sceneKey(row.id,phase.value,device.value),localSaved=hasOwn(L.local(),key);
+   const key=currentLayoutKey(),localSaved=hasOwn(L.local(),key);
    const published=typeof L.published==='function'&&hasOwn(L.published(),key);
    const dirty=JSON.stringify(draft)!==JSON.stringify(baseline);
    saveIndicator.dataset.state=dirty?'dirty':localSaved?'saved':'unsaved';
@@ -445,6 +448,7 @@
    const active=L.activeScene();
    phase.value=active?.id===row.id?active.phase:'approach';
    if(region.value==='CAUSEWAY')background.value='CAUSEWAY';
+   else if(active?.id===row.id&&active.region)background.value=active.region;
    else if(row.regions.length)background.value=row.regions[0];
    // Steve is a regional sprite, not an airborne sky composition.
    // Owner-uploaded combat sprites have a regional sky preview; freight uses dirt road.
@@ -471,14 +475,15 @@
    records.unshift(...backgrounds.map(path=>({path,key:'background:'+L.assetName(path),background:true})));
    const context={id:row.id,phase:phase.value};
    const live=cemeteryMode?{}:L.capture(context,device.value);
-   const layoutKey=L.sceneKey(row.id,phase.value,device.value);
-   const saved=cemeteryMode?{...L.published()[layoutKey],...L.local()[layoutKey]}:L.get(row.id,phase.value,device.value);
+   const layoutKey=currentLayoutKey();
+   const saved=cemeteryMode?{...L.published()[layoutKey],...L.local()[layoutKey]}:L.get(row.id,phase.value,device.value,layoutRegion());
    const shared=cemeteryMode?L.local()[L.sceneKey(row.cemetery.shared,phase.value,device.value)]||{}:{};
    const selectedBackground=cemeteryMode?backgrounds.find(path=>saved['background:'+L.assetName(path)]?.visible===true)||spec.background:null;
    for(const key of Object.keys(saved))if(key.startsWith('attachment:')&&L.installed.has(key.slice(11))){
     records.push({key,path:L.installed.get(key.slice(11)),index:records.length});
    }
-   initial=Object.fromEntries(records.map(record=>[record.key,live[record.key]||
+   const startingLayouts=layoutRegion()?L.get(row.id,phase.value,device.value):live;
+   initial=Object.fromEntries(records.map(record=>[record.key,startingLayouts[record.key]||
     defaults(row,record.index,spec?.units.length,record.background)]));
    draft=Object.fromEntries(records.map(record=>{
     const {key,path}=record;
@@ -510,7 +515,8 @@
    const settings={};
    settings.western=String(!!row?.western);
    settings.device=device.value;settings.preview=String(preview);
-   const layers=backdrop.value;
+   settings.regionalArrows=String(!!layoutRegion());
+   const layers=layoutRegion()==='CAUSEWAY'&&backdrop.value==='regional'?'none':backdrop.value;
    const regionalRoot=new URL('../assets/regions/',L.root);
    const bg=el('img');bg.className='layout-base';bg.alt='';
    const bridge=layers==='none'&&background.value==='CAUSEWAY';
@@ -552,6 +558,7 @@
     const node=el('button');node.type='button';node.className='layout-unit'+(record.background?' layout-scene-image':'');
     node.setAttribute('aria-label',L.assetName(record.path));record.element=node;
     const img=el('img');img.draggable=false;img.alt='';img.src=previewURL(record.path);
+    if(layoutRegion())img.style.objectPosition='center';
     img.addEventListener('error',()=>{img.alt='Missing: '+L.assetName(record.path);});
     node.append(img);
     if(phase.value==='combat'&&!record.background&&!record.nonCombatant)node.append(el('span','HP'));
@@ -635,8 +642,12 @@
   picker.addEventListener('change',changeScene);
   phase.addEventListener('change',changePhase);
   for(const input of [variant,device])input.addEventListener('change',loadDraft);
-  background.addEventListener('change',paint);
-   region.addEventListener('change',()=>{if(region.value==='CAUSEWAY')background.value='CAUSEWAY';paint();});
+  background.addEventListener('change',()=>layoutRegion()?loadDraft():paint());
+  region.addEventListener('change',()=>{
+   if(region.value!=='CAUSEWAY')return paint();
+   background.value='CAUSEWAY';
+   return layoutRegion()?loadDraft():paint();
+  });
   skyTime.addEventListener('change',paint);
   backdrop.addEventListener('change',paint);
   for(const input of [search,region,classification,combat,coverage,multi,sort,batch])input.addEventListener('input',rebuildPicker);
@@ -659,7 +670,7 @@
   });
   button(actions,'Save Layout on This Browser',()=>{
    if(!row)return;
-   const key=L.sceneKey(row.id,phase.value,device.value);
+   const key=currentLayoutKey();
    try{
     const previous=Object.fromEntries(Object.entries(L.local()[key]||{}).filter(([unit])=>!unit.startsWith('attachment:')));
     L.save({...L.local(),[key]:{...previous,...draft}});
@@ -669,7 +680,7 @@
   });
   const removeLocalSave=button(actions,'Unsave this layout',()=>{
    if(!row)return;
-   const key=L.sceneKey(row.id,phase.value,device.value);
+   const key=currentLayoutKey();
    if(!hasOwn(L.local(),key))return;
    if(!confirm('Remove the browser save for '+row.name+' ('+phase.value+', '+device.value+')? Other layouts and published game artwork will not be changed.'))return;
    try{

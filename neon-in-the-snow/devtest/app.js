@@ -1,5 +1,6 @@
+import {availableSample,claimSample} from './samples.mjs?v=1';
 import {recreationRequirements} from './recreation.mjs?v=1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=4';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=5';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=4';
 import {restrooms} from './infrastructure.mjs?v=2';
 import {repairComplete} from './work.mjs?v=6';
@@ -10,8 +11,8 @@ import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campai
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
 import {panels} from './community-ui.mjs?v=7';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=12';
-import {key,fresh,load,move,back,cross,advance,artwork} from './state.mjs?v=14';
+import {mall,opening} from './data/mall.mjs?v=13';
+import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=15';
 import {cloudSaves} from './cloud-save.mjs?v=1';
 import {cloudPanel} from './cloud-panel.mjs?v=1';
 
@@ -41,7 +42,7 @@ const cloud=cloudSaves({
   const backup=localStorage.getItem(key);
   if(backup!==null)localStorage.setItem(key+'.recovery-backup',backup);
   localStorage.setItem(key,JSON.stringify(next));
-  state=next;
+  state=load(localStorage);
   try{localStorage.setItem(cloudDateKey,String(savedAt));}catch{}
  }
 });
@@ -90,7 +91,7 @@ function openPanel(title){
 }
 function save(){
  try{
-  const serialized=JSON.stringify(state);
+  const serialized=serialize(state);
   if(localStorage.getItem(key)===serialized)return true;
   localStorage.setItem(key,serialized);
   try{localStorage.setItem(cloudDateKey,String(Date.now()));}catch{}
@@ -146,7 +147,7 @@ async function travelThroughPortal(intro){
  const figure=el('scene');
  figure.classList.add('crossing');
  for(const action of el('actions').children)action.disabled=true;
- const destination=intro?opening[10].art:mall.storage.eras[state.era==='past'?'future':'past'].art.exterior;
+ const destination=intro?opening[state.intro+1].art:mall.storage.eras[state.era==='past'?'future':'past'].art.exterior;
  useArtwork(activeArt,destination);
  await prepare(destination);
  const animated=state.settings.effects!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -297,15 +298,11 @@ function render(){
  if(placement){renderPlacement(actions);return;}
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
-  if(state.intro===11){
-   add('Take It All In',()=>{feedback='Behind the counter, Tony slides a fresh pizza onto a tray.';});
-   add('Talk to Tony',()=>{
-    feedback=state.tastedPizza?'Tony gives you a wave from behind the counter.':'Tony says, “You look frozen. Here, have a slice.” You take the warm slice.';
-    if(!state.tastedPizza){state.inventory.push('Slice of pizza');state.tastedPizza=true;}
-   });
-  }
-  if(state.intro===9)button(scene.action,()=>travelThroughPortal(true),actions);
-  else add(scene.action,()=>advance(state));
+  if(scene.stage==='crossing')button(scene.action,()=>travelThroughPortal(true),actions);
+  else add(scene.action,()=>{
+   const sample=advance(state);
+   if(sample)feedback=sample;
+  });
   return;
  }
  if(restrooms(room.id)){
@@ -330,6 +327,8 @@ function render(){
    add(state.location==='205'?'Talk to Outfitter':'Talk to Clerk',()=>{feedback=room.id==='106'?'Doing a little remodeling?':state.location==='205'?'Camping, survival or basic repairs? We can get you outfitted.':'Let me know if you’re looking for something.';});
    button('Browse Merchandise',()=>commerce('buy'),actions);
   }else add('Inspect Store',()=>{feedback=state.era==='future'?'You look over the dark interior and its empty shelves.':'You take a closer look around the shop.';});
+  const sample=availableSample(state);
+  if(sample)add('Free Sample · '+sample[0]+' (+1 '+(sample[1]==='food'?'Food':'Water')+')',()=>{feedback=claimSample(state)||'Today’s sample has already been collected.';});
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   spend('Exit Store','entry',()=>{state.inside=false;});
   if(room.id==='pizza')spend('Employee Service Corridor','travel',()=>move(state,'service'));

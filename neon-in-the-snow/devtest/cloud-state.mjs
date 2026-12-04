@@ -1,4 +1,4 @@
-import {mall,opening} from './data/mall.mjs?v=12';
+import {mall,opening} from './data/mall.mjs?v=13';
 import {population} from './campaign.mjs?v=6';
 
 export const maxSaveBytes=256*1024;

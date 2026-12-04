@@ -1,6 +1,6 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
-import {mall} from './data/mall.mjs?v=12';
+import {mall} from './data/mall.mjs?v=13';
 import {cleaned,phase} from './campaign.mjs?v=6';
 import {facilities,repairComplete} from './work.mjs?v=6';
 
@@ -31,15 +31,16 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  }else button('Enlarge Map',()=>refresh(floor,chosen,true),tabs);
  const stage=text(viewport||body,'','div');stage.className='mall-plan';
  const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'-directory.webp');art.alt='Sunnyside Acres Mall floor plan';art.draggable=false;stage.append(art);
+ const currentMarker=['corridor2','storage'].includes(state.location)?'service2':state.location;
  function marker(id,box,label){
-  if(enlarged&&state.location!==id)return;
+  if(enlarged&&currentMarker!==id)return;
   const node=enlarged?text(stage,'','span'):button(label,()=>refresh(floor,id),stage);
   node.className='map-marker';
   node.title=mall[id].name;
   node.setAttribute('aria-label',mall[id].name+(/^\d+$/.test(id)?' · Store '+id:''));
   const [x,y,width,height]=box;
   Object.assign(node.style,{left:x/10+'%',top:y/6.67+'%',width:width/10+'%',height:height/6.67+'%'});
-  if(state.location===id)node.classList.add('here');
+  if(currentMarker===id)node.classList.add('here');
   if(chosen===id)node.classList.add('selected');
  }
  for(const [block,[x,y,width,height]] of rows[floor].entries()){

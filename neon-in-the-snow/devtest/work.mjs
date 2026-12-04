@@ -1,6 +1,6 @@
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=2';
 import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=4';
-import {mall} from './data/mall.mjs?v=12';
+import {mall} from './data/mall.mjs?v=13';
 import {items} from './data/items.mjs?v=7';
 import {receive} from './economy.mjs?v=5';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=4';

@@ -13,8 +13,8 @@ room('fountain','Grand Fountain',1,'Ice holds the last coins in the fountain.','
 room('balcony','Upper Atrium Balcony',2,'Frost coats the railing above the silent fountain.','You can hear the fountain from the balcony.');
 room('food','Food Court',1,'Your campfire casts a small patch of warmth over the frozen tiles.','Families crowd the tables and paper trays rattle.');
 room('service','Employee Service Corridor',1,'Dark doorways line the passage behind the kitchens.','Kitchen noise is muffled behind closed doors.',{privateRoom:true});
-room('storage','Hidden Storage Room',1,'Pale blue light spills from the opening behind the wallpaper.','A pale blue opening lights the back of the secluded room.',{privateRoom:true});
-connect('entrance','atrium');connect('atrium','fountain','food');connect('service','storage');
+room('storage','Hidden Room',2,'Pale blue light spills from the opening behind the wallpaper.','A pale blue opening lights the back of the secluded room.',{privateRoom:true});
+connect('entrance','atrium');connect('atrium','fountain','food');
 for(const [id,name,floor,parent] of [
  ['maintenance','Maintenance Center',1,'service'],['docks','Loading Docks',1,'service'],
  ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,'balcony'],
@@ -22,6 +22,8 @@ for(const [id,name,floor,parent] of [
 ]){
  room(id,name,floor,'The fixtures are cold and still.','The fixtures are clean and in use.',{privateRoom:id.startsWith('service')});connect(parent,id);
 }
+room('corridor2','Employee Corridor',2,'At the far end of the service corridor, a narrow seam traces a door in the wall.','Fluorescent tubes hum over the utility pipes. The unmarked door is still here.',{privateRoom:true});
+connect('service2','corridor2');connect('corridor2','storage');
 for(const wing of ['west','east']){
  const name=wing==='west'?'West':'East';
  room(wing+'escalator',name+' Escalator',1,'The steel steps are still.','The steps carry shoppers between floors.');
@@ -70,19 +72,23 @@ const openingRows=[
  ['Mall Entrance','The sign hangs over shattered glass. At least the building is still standing.','Enter the Mall','entrance','blizzard','04_mall_entrance.webp'],
  ['The Abandoned Atrium','The wind falls quiet. Snow drifts through the broken skylights above the fountain.','Search for Shelter','atrium','indoor','05_abandoned_atrium.webp'],
  ['The Frozen Food Court','There’s enough broken furniture here to start a fire. For tonight, this will have to do.','Start a Fire','food','indoor','06_food_court.png'],
- ['A Little Warmth','The fire crackles. As feeling returns to your hands, you notice a pizza restaurant across the food court.',"Investigate Tony’s Pizza Palace",'food','fire','07_campfire.webp?v=phase4-2','Warm Your Hands','You hold your hands over the barrel until your fingers stop aching.'],
- ["Tony’s Pizza Palace",'Pizza boxes sit beside rusted ovens. A narrow doorway leads behind the counter.','Investigate the Back Room','pizza','dust','08_abandoned_pizzeria.png'],
- ['The Mysterious Blue Light','A pale blue glow seeps beneath the wallpaper. There shouldn’t be electricity here.','Peel Away the Wallpaper','storage','anomaly','09_hidden_blue_light.png','Examine the Light','The glow brightens and fades beneath the torn edge of the paper.'],
- ['The Portal','The paper falls away. Warm air brushes your face as blue light folds into itself.','Step Through','storage','portal','10_portal_revealed.webp','Examine the Portal','You can feel the warmth from here. The opening seems to lead somewhere.'],
- ['Something Has Changed','The room smells of cardboard and fresh pizza. Beyond the door, you hear music and voices.','Leave the Storage Room','storage','warm','11_storage_room_1986.webp'],
- ['Welcome to 1986','The mall is alive. For a moment you forget what happened. Then you notice the date. 1986.','Explore the Mall','pizza','warm','12_pizzeria_1986.webp']
+ ['A Little Warmth','The fire crackles. As feeling returns to your hands, you decide to see what else is inside the mall.','Wander the Mall','food','fire','07_campfire.webp?v=phase4-2','Warm Your Hands','You hold your hands over the barrel until your fingers stop aching.'],
+ ['Upper Atrium Balcony','You climb the central escalator. Beyond the balcony railing, a door marked Employees Only stands ajar.','Enter the Employee Service Area','balcony','indoor'],
+ ['Employee Service Area','Utility pipes lead away from the public mall into a narrow corridor.','Follow the Employee Corridor','service2','indoor'],
+ ['Employee Corridor','A thin seam in the wall outlines an old access door. A faint blue light seeps from beneath it.','Open the Concealed Door','corridor2','indoor'],
+ ['The Mysterious Blue Light','Inside the hidden room, a pale blue glow seeps beneath the wallpaper. There shouldn’t be electricity here.','Peel Away the Wallpaper','storage','anomaly','09_hidden_blue_light.png','Examine the Light','The glow brightens and fades beneath the torn edge of the paper.','hidden'],
+ ['The Portal','The paper falls away. Warm air brushes your face as blue light folds into itself.','Step Through','storage','portal','10_portal_revealed.webp','Examine the Portal','You can feel the warmth from here. The opening seems to lead somewhere.','crossing'],
+ ['Something Has Changed','The room is still empty. Beyond the door, you hear the hum of lights and music from the mall.','Leave the Hidden Room','storage','warm',null,null,null,'arrival'],
+ ['Employee Corridor','Fluorescent lights flicker overhead. The utility pipes are warm to the touch.','Return to the Upper Atrium Balcony','corridor2','warm',null,null,null,'pastCorridor'],
+ ['Welcome to 1986','Shoppers lean over the balcony rail. The date printed on a nearby flyer is 1986.','Head to the Food Court','balcony','warm',null,null,null,'pastBalcony'],
+ ['The Food Court','The escalator carries you downstairs. Behind the food court counter, Tony pulls a pizza from the oven.','Visit Tony’s Pizza Palace','food','warm',null,null,null,'pastFood'],
+ ['Tony’s Pizza Palace','Tony slides a fresh pizza onto a tray. “You look frozen. Here, have a slice.”','Take Tony’s Free Sample','pizza','warm',null,null,null,'sample']
 ];
 const introArt=file=>new URL('../assets/intro/intro_'+file,import.meta.url).href;
-export const opening=openingRows.map(([title,description,action,location,effects,file,extra,response])=>({
- title,description,action,location,effects,art:introArt(file),extra,response
+export const opening=openingRows.map(([title,description,action,location,effects,file,extra,response,stage])=>({
+ title,description,action,location,effects,art:file?introArt(file):null,extra,response,stage
 }));
-mall.storage.eras.future.art.exterior=opening[9].art;
-mall.pizza.eras.past.art.interior=opening[11].art;
+mall.storage.eras.future.art.exterior=opening.find(scene=>scene.stage==='crossing').art;
 
 mall.entrance.eras.past.art.exterior=new URL('../assets/mall/entrance/entrance_1986_exterior.webp',import.meta.url).href;
 mall.entrance.eras.future.art.exterior=new URL('../assets/mall/entrance/entrance_future_exterior.webp',import.meta.url).href;
@@ -100,7 +106,7 @@ mall.service.eras.past.art.exterior=new URL('../assets/mall/service-corridor/ser
 mall.service.eras.future.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_future_exterior.webp',import.meta.url).href;
 
 mall.storage.eras.past.art.exterior=new URL('../assets/mall/storage/storage_1986_exterior.webp?v=3',import.meta.url).href;
-opening[10].art=mall.storage.eras.past.art.exterior;
+
 
 mall.maintenance.eras.past.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_1986_exterior.webp',import.meta.url).href;
 mall.maintenance.eras.future.art.exterior=new URL('../assets/mall/maintenance-center/maintenance-center_future_exterior.webp',import.meta.url).href;
@@ -370,8 +376,15 @@ mall['west1-1'].eras.future.art.exterior=new URL('../assets/mall/west-storefront
 
 // The opening uses the same Food Court layout and counters as the explorable mall.
 opening[5].art=mall.food.eras.future.art.exterior;
-opening[7].art=mall.pizza.eras.future.art.interior;
-opening[11].art=mall.pizza.eras.past.art.interior;
+mall.corridor2.eras.past.art.exterior=new URL('../assets/mall/employee-corridor/employee-corridor_1986.webp',import.meta.url).href;
+mall.corridor2.eras.future.art.exterior=new URL('../assets/mall/employee-corridor/employee-corridor_future.webp',import.meta.url).href;
+mall.service2.eras.past.art.exterior=mall.corridor2.eras.past.art.exterior;
+mall.service2.eras.future.art.exterior=mall.service.eras.future.art.exterior;
+for(const scene of opening.filter(scene=>!scene.art)){
+ const era=['arrival','pastCorridor','pastBalcony','pastFood','sample'].includes(scene.stage)?'past':'future';
+ scene.art=mall[scene.location].eras[era].art[scene.stage==='sample'?'interior':'exterior']
+  ||mall.atrium.eras[era].art.exterior;
+}
 
 mall['109'].eras.future.art.restoration={
  cleaned:{interior:new URL('../assets/mall/camera-corner/camera-corner_future_cleaned.webp',import.meta.url).href},

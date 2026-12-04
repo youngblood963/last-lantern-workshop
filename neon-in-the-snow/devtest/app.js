@@ -11,7 +11,7 @@ import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campai
 import {advanceClock,timed,usableStore,recordLegacy,startWork} from './work.mjs?v=6';
 import {panels} from './community-ui.mjs?v=7';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=13';
+import {mall,opening} from './data/mall.mjs?v=14';
 import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=15';
 import {cloudSaves} from './cloud-save.mjs?v=1';
 import {cloudPanel} from './cloud-panel.mjs?v=1';

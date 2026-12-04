@@ -114,8 +114,8 @@ mall.maintenance.eras.future.art.exterior=new URL('../assets/mall/maintenance-ce
 mall.docks.eras.past.art.exterior=new URL('../assets/mall/loading-docks/loading-docks_1986_exterior.webp',import.meta.url).href;
 mall.docks.eras.future.art.exterior=new URL('../assets/mall/loading-docks/loading-docks_future_exterior.webp',import.meta.url).href;
 
-mall.restrooms1.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms_1986_exterior.webp',import.meta.url).href;
-mall.restrooms1.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms_future_exterior.webp',import.meta.url).href;
+mall.restrooms1.eras.past.art.exterior=new URL('../assets/mall/restrooms/food-court-restrooms_1986_exterior.webp',import.meta.url).href;
+mall.restrooms1.eras.future.art.exterior=new URL('../assets/mall/restrooms/food-court-restrooms_future_exterior.webp',import.meta.url).href;
 
 mall.westescalator.eras.past.art.exterior=new URL('../assets/mall/escalators/west-escalator_1986_exterior.webp',import.meta.url).href;
 mall.westescalator.eras.future.art.exterior=new URL('../assets/mall/escalators/west-escalator_future_exterior.webp',import.meta.url).href;
@@ -402,7 +402,7 @@ mall['103'].eras.future.art.restoration={};
 mall['103'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/hats-things/103_cleaned.webp',import.meta.url).href};
 mall['103'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/hats-things/103_repaired.webp',import.meta.url).href};
 mall['104'].eras.future.art.restoration={};
-mall['104'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/mens-fashion/104_cleaned.webp',import.meta.url).href};
+mall['104'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/mens-fashion/104_cleaned_phase12.webp',import.meta.url).href};
 mall['104'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/mens-fashion/104_repaired.webp',import.meta.url).href};
 mall['105'].eras.future.art.restoration={};
 mall['105'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mall/pink-willow-boutique/105_cleaned.webp',import.meta.url).href};
@@ -429,14 +429,20 @@ mall['110'].eras.future.art.restoration.cleaned={interior:new URL('../assets/mal
 mall['110'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/electrical-supply/110_repaired.webp',import.meta.url).href};
 mall.restrooms1.eras.future.art.interior=new URL('../assets/mall/restrooms/restrooms1_future.webp',import.meta.url).href;
 mall.restrooms1.eras.past.art.interior=new URL('../assets/mall/restrooms/restrooms1_past.webp',import.meta.url).href;
-mall.restrooms2.eras.future.art.exterior=mall.restrooms1.eras.future.art.exterior;
-mall.restrooms2.eras.past.art.exterior=mall.restrooms1.eras.past.art.exterior;
+mall.restrooms2.eras.future.art.exterior=new URL('../assets/mall/restrooms/restrooms_future_exterior.webp',import.meta.url).href;
+mall.restrooms2.eras.past.art.exterior=new URL('../assets/mall/restrooms/restrooms_1986_exterior.webp',import.meta.url).href;
 mall.restrooms2.eras.future.art.interior=new URL('../assets/mall/restrooms/restrooms2_future.webp',import.meta.url).href;
 mall.restrooms2.eras.past.art.interior=new URL('../assets/mall/restrooms/restrooms2_past.webp',import.meta.url).href;
 
 for(const id of ['restrooms1','restrooms2'])for(const era of ['future','past'])mall[id].eras[era].interior=mall[id].eras[era].description;
 
 for(const [id,folder,view] of [
+ ['111','velvet-jewel','interior'],['112','sunglasses-accessories','interior'],
+ ['113','needle-groove-records','interior'],['114','hobby-workshop','interior'],
+ ['115','paper-prose-books','interior'],['116','health-beauty','interior'],
+ ['117','sunnyside-pharmacy','interior'],['118','greenhouse','interior'],
+ ['119','home-furnishings','interior'],['120','household-essentials','interior'],
+ ['department','department-store','interior'],['supermarket','supermarket','interior'],
  ['food','food-court','exterior'],['docks','loading-docks','exterior'],
  ['restrooms1','restrooms','interior'],['burger','burger-junction','interior'],
  ['citrus','citrus-sunshine','interior'],['pizza','pizza-palace','interior'],

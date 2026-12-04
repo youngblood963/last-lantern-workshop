@@ -83,3 +83,11 @@ The corrected directory artwork lives in `../maps/ground-directory.webp` and `..
 ## Phase 11 portal artwork
 
 The Employee Corridor has matching 1986 and future WebP scenes. The relocated Hidden Room reuses the existing blue-light discovery, revealed portal, and 1986 room artwork. The old pizzeria back-room intro and unused 1986 storage-room intro images remain archived at their original tracked paths (`intro_08_abandoned_pizzeria.png` and `intro_11_storage_room_1986.webp`).
+
+## Phase 12 first-floor continuity and cleaned artwork
+
+The current floor has 44 accessible locations and 146 foundational views. Stores and the food court restrooms have separate approach and interior views. Common areas without a separate entrance action have one environmental view per era. The two food court restroom entrances now match the food court's tile and trim in both eras. Both upstairs entrances and all restroom interiors retain their existing artwork.
+
+All 31 first-floor locations with an existing cleaning mechanic now have a distinct cleaned view. Twelve previously missing views cover stores 111–120, Sunnyside Department Store, and Sunnyside Supermarket. The new Men's Fashion cleaned scene corrects an image that showed electrical supply shelving instead of the store's interior. The original file remains in the repository. The other 18 existing cleaned scenes remain in use, including Camera Corner. Common areas without a cleaning mechanic retain their era-specific views.
+
+The new cleaned interiors retain the abandoned scenes' retail identity, fixed layout and visible deterioration. Existing repaired and repurposed artwork stays in use where already implemented.

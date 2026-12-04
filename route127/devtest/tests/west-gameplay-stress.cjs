@@ -2,11 +2,13 @@
  * Controlled branch fixtures are separate from browser travel counts. */
 const fs=require('node:fs'),path=require('node:path');
 const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'./helpers/menu_audit.cjs');
-const out=path.resolve(process.env.WEST_OUT||path.join(__dirname,'../docs/west-gameplay-stress'));
+const geography=process.env.LOWLANDS_REGIONAL_ONLY?'LOWLANDS':'WEST';
+const encodedGeography=JSON.stringify(geography);
+const out=path.resolve(process.env.WEST_OUT||path.join(__dirname,'../docs/'+geography.toLowerCase()+'-gameplay-stress'));
 fs.mkdirSync(out,{recursive:true});
 const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'');
 (async()=>{
- const regionalOnly=!!process.env.WEST_REGIONAL_ONLY;
+ const regionalOnly=geography==='LOWLANDS'||!!process.env.WEST_REGIONAL_ONLY;
  const game=create(),{run,flush,ctx,walk}=game;await flush();await run('outputQueue');
  run(fs.readFileSync(path.join(__dirname,'support/west_stress_profile.js'),'utf8'));
  run("globalThis.westVictories=0;const westWin=finishCombatVictory;finishCombatVictory=function(...args){westVictories++;return westWin(...args)};globalThis.westInitialWandererLocations=JSON.stringify(wandererLocations)");
@@ -17,11 +19,11 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
  const state=()=>{const result=JSON.parse(run(`JSON.stringify({stage,location:mercyLocation,hp:player.hp,maxHp:player.maxHp,turns:player.turns,bolts:player.bolts,xp:player.xp,pack:player.pack,flags:player.flags,combat:combatState?{name:combatState.name,hp:combatState.hp,enemies:combatState.enemies?.map(e=>({name:e.name,hp:e.hp}))}:null,pending:lanternState()?.pending,messages:menuAuditMessages,victories:westVictories,art:GraphicalUI.model().art,title:GraphicalUI.model().title})`));result.dialogs=walk(ctx.document.body).filter(n=>n.tagName==='DIALOG'&&n.open).map(n=>({text:n.textContent,inputs:walk(n).filter(x=>['INPUT','SELECT'].includes(x.tagName)).map(x=>({value:x.value,required:x.required}))}));return result;};
  async function boot(id,condition,steps=[]){await dismissResults();run('TravelerPanels.close();Route127MapOverlay.close();Route127Community.close();SeaportRoomChest.close()');await settle();
   run('WestStressFixture.prepare('+JSON.stringify(condition)+');wandererLocations=JSON.parse(westInitialWandererLocations);GraphicalUI.active=()=>true;GraphicalUI.preferred="graphics";outputQueue=Promise.resolve();');ctx.Math.random=()=>condition.roll;
-  run('WestStressFixture.enter('+JSON.stringify(id)+','+'{fromRoad:'+regionalOnly+'})');await settle();
+  run('WestStressFixture.enter('+JSON.stringify(id)+','+'{fromRoad:'+regionalOnly+',geography:'+encodedGeography+'})');await settle();
   for(const step of steps){const c=choices().find(c=>c.command===step);if(!c)throw Error('Replay unavailable: '+step);await dispatch(c);await dismissResults();}
  }
- const scope=regionalOnly?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes("WEST"))':'';
- const roster=JSON.parse(run('JSON.stringify(WestStressFixture.roster()'+scope+'.map(e=>({id:e.id,name:e.encounter.displayName||e.encounter.title,policy:RoadLifecycle.policies[e.id].lifecycle,regions:["WEST"]})))'));
+ const scope=regionalOnly?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes('+encodedGeography+'))':'';
+ const roster=JSON.parse(run('JSON.stringify(WestStressFixture.roster('+encodedGeography+')'+scope+'.map(e=>({id:e.id,name:e.encounter.displayName||e.encounter.title,policy:RoadLifecycle.policies[e.id].lifecycle,regions:['+encodedGeography+']})))'));
  fs.writeFileSync(path.join(out,'roster.json'),JSON.stringify(roster,null,2));
  const all=[],issues=[],limits=[],combatStats={completed:0,commands:0,retreats:0,deaths:0};
  const selected=process.env.WEST_IDS?roster.filter(e=>process.env.WEST_IDS.split(',').includes(e.id)):roster;

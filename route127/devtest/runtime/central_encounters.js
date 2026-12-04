@@ -238,6 +238,37 @@
   'early:179':{after:{'INVESTIGATE THE GRAVES':'The shovel is already beside the empty marker. Taking the wager is a separate choice.'}},
   'early:180':{after:{'QUESTION THE TAXIDERMIST':'He will trade for eligible meat or bones. Asking about the ring leaves that trade open.'}}
  };
+ const lowlands={
+  'east:36':{after:{'WATCH THE BIRDS':'One circles while the other holds the nest. The flash comes from a length of Wire woven into the grass. Reaching for it puts you within diving range.'},
+   look:{'VIEW THE NEST WIRE':{item:'Wire',text:'The wire is still woven into the nest. You can see it from here without reaching past the birds.',after:'WATCH THE BIRDS',requires:'SEARCH THE NEST'}}},
+  'east:59':{after:{'OBSERVE THE PACK':'An Energy Bar or Preserved Meat can draw the pack away from the den. A bluff uses no food but may start a fight.'}},
+  'east:62':seaport['east:62'],
+  'east:64':seaport['east:64'],
+  'early:14':industrial['early:14'],
+  'early:34':{look:{'INSPECT THE IRRIGATION':()=>player.flags.r18GreenhouseRepaired
+   ?'The line you mended still waters both surviving beds. The marble-filled barrel is separate from the clean-water supply.'
+   :'Water runs out of a split before it reaches the beds. One Wire can bind the split so both beds get water. The clean-water supply is separate from the barrel holding marbles.'}},
+  'east:27':west['east:27'],
+  'east:4':west['east:4'],
+  'east:29':{look:{'ASK ABOUT RING RULES':'REFEREE > Three sanctioned opponents. No gear or healing in the ring. You can withdraw between bouts. Watching an exhibition is free, and a wager is optional.'}},
+  'east:42':{look:{'READ THE OLD MATCH BOARD':'The qualifying roster lists Drifter, Ironback and Gravekeeper. All three bouts are unarmed. The old training device is separate from the championship.'}},
+  'early:1':west['early:1'],
+  'east:31':{look:{'INSPECT THE TAR LINE':'The sealed case lies beyond the cool shoreline. Rope or a suitable pole can reach it without wading. You can also check the shoreline by itself.'}},
+  'east:71':industrial['east:71'],
+  'east:28':causeway['east:28'],
+  'east:19':{after:{'INSPECT THE WAGON':()=>player.flags.r18QuicksandOutcome
+   ?(!player.flags.r18QuicksandSatchel?'The satchel is still within reach.':'You and the scavenger can leave the wagon behind.')
+   :'The branch reaches from firm ground to the wagon. Rope gives you a secure line and you can recover it afterward. Taking the satchel is a separate choice.'}},
+  'east:77':{after:{'EXAMINE THE MEASUREMENTS':'The load figures are estimates for Broken Bridge. The report records a possible repair, with no safe crossing marked.'},
+   look:{'READ THE FIELD REPORT':{text:'The surveyors marked the broken span and recorded its load measurements. Their report ends before any repair is approved.',after:'EXAMINE THE MEASUREMENTS'}}},
+  'east:52':{look:{'OBSERVE THE FIRE LINE':'A drainage ledge bypasses the heat. The narrow gap crosses the burned shoulder, where fuel still flares. A piece of Cloth could smother a small edge.'}},
+  'early:160':{look:{'OBSERVE THE FLOODED SHOULDER':'The alligator rests where the shoulder disappears under water. The raised roadbed gives you a route outside the flooded verge.'},peaceful:'You keep to the raised roadbed and leave the alligator at the waterline.'},
+  'early:161':{look:{'OBSERVE THE GRASS':'The reeds move against the current. Test the flooded grass from dry ground before stepping through it.'},peaceful:'You probe ahead from the dry bank and pass where the grass stays still.'},
+  'early:162':{look:{'OBSERVE THE CAMP':'The hunters watch the open trail to their fire. Reeds screen the far side of the bank, though they could spot you as you leave.'},peaceful:'The reeds close behind you and hide your route away from the fire.'},
+  'early:163':{look:{'OBSERVE THE MUDDY CROSSING':'The turtles are close enough to snap at boots in the mud. The dry edge takes you around the crossing.'},peaceful:'You take the dry edge and leave the turtles in the mud.'},
+  'early:164':{look:{'OBSERVE THE SWARM':'The mosquitoes hang above still water. The sheltered bank gives you cover while the worst of the swarm passes.'},peaceful:'You wait under cover, then pass when the cloud thins.'},
+  'early:165':{look:{'ASK ABOUT THE PLANK CROSSING':'TOLL KEEPER > Six Bolts for the crossing. Stay on this side of the planks until you decide.'},peaceful:'The toll keeper counts six Bolts and clears the plank crossing.'}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -246,7 +277,7 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west}[region])?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west,LOWLANDS:lowlands}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
@@ -265,7 +296,7 @@
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west),...Object.keys(lowlands)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;

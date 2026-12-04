@@ -15,6 +15,7 @@ function identify(){
  return name==='THE FIGHTING RING'?'ring':name==='THE FORGOTTEN ARENA'?'grave':null;
 }
 let session=null,timer=0;
+const canReturnToEncounter=()=>session?.key!=='deep'&&lanternState()?.pending&&identify()===session?.key&&r10Geography()==='LOWLANDS';
 const active=()=>stage==='r127ArenaLobby'&&!!session;
 const resolve=raw=>{const key=String(raw||'').trim().toLowerCase();return String(numberedChoices?.[key]||currentHotkeys?.[key]||key).toLowerCase();};
 function menu(){
@@ -23,7 +24,11 @@ function menu(){
  add(title(session.key),'place');
  if(session.result)add(session.result,'reward');
  add('Watch the exhibition, back a fighter, or enter the championship. Spectating costs no travel turns.','system');
- DevtestMenuModel.publishQueued('arena-exhibition-lobby',['WATCH A ROUND','BET ON A ROUND','ENTER TOURNAMENT','BACK AWAY'],'BACK AWAY',r5DirectChoices,{direct:true});
+ const choices=['WATCH A ROUND','BET ON A ROUND','ENTER TOURNAMENT'];
+ const canReturn=canReturnToEncounter();
+ if(canReturn)choices.push('BACK TO ENCOUNTER');
+ choices.push('BACK AWAY');
+ DevtestMenuModel.publishQueued('arena-exhibition-lobby',choices,canReturn?'BACK TO ENCOUNTER':'BACK AWAY',r5DirectChoices,{direct:true});
  GraphicalUI.schedule();
 }
 globalThis.Route127ArenaLobby=Object.freeze({open(key){
@@ -104,6 +109,13 @@ function command(raw){
   if(cmd==='watch a round'){session.fighters=pick();session.bet=null;start();return;}
   if(cmd==='bet on a round')return select();
   if(cmd==='enter tournament'){if(!r18TournamentEnter(session.key))menu();return;}
+  if(['back to encounter','back','b'].includes(cmd)&&canReturnToEncounter()){
+   session=null;
+   stage='encounter';
+   renderCurrentChoices();
+   GraphicalUI.schedule();
+   return;
+  }
   if(['back away','back','b'].includes(cmd))return leave();
   return menu();
  }

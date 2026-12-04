@@ -953,7 +953,12 @@ if(r18Quicksand){
  r18Quicksand.exclusive=false;
  r18Quicksand.prompt=function(){const f=player.flags;return ["INSPECT THE WAGON",...(!f.r18QuicksandOutcome?["RESCUE WITH ROPE","TRY IMPROVISED RESCUE"]:[]),...(!f.r18QuicksandSatchel?["TAKE THE SATCHEL"]:[]),"BACK AWAY"].join('   ');};
  r18Quicksand.resolve=function(cmd){const f=player.flags;
-  if(cmd.includes('inspect')){add('The mud is deep around the wagon, but a fallen branch reaches the firmer bank. The scavenger is still breathing.');return true;}
+  if(cmd.includes('inspect')){
+   add(f.r18QuicksandOutcome==='rescued'
+    ?'The scavenger is on firm ground. The wagon is still sinking.'
+    :'The mud is deep around the wagon, but a fallen branch reaches the firmer bank. The scavenger is still breathing.');
+   return true;
+  }
   if(cmd.includes('satchel')){if(f.r18QuicksandSatchel)return false;f.r18QuicksandSatchel=true;gainBolts(12);add('You take twelve Bolts from the satchel.','reward');return true;}
   if(cmd.includes('rescue')){if(f.r18QuicksandOutcome)return false;const rope=cmd.includes('rope');if(rope&&!hasItem('Rope')){add('You need Rope for this rescue.','system');return false;}if(!rope&&Math.random()<.4){environmentalHurt('moderate');add('The bank gives way. You pull yourself back, but the scavenger remains trapped.','danger');return true;}f.r18QuicksandOutcome='rescued';r18RetainRoadReward('Wire','material');gainXp(Math.max(10,player.level*3));add(rope?'You pull the scavenger out with Rope, then recover your line. They thank you with Wire.':'You use the fallen branch to pull the scavenger to firm ground. They thank you with Wire.','reward');return true;}
   if(cmd.includes('back')||cmd.includes('away')){if(!f.r18QuicksandOutcome){add('You withdraw from the unstable bank. The rescue remains unresolved.');}else add('You leave the wagon behind.');return true;}return false;

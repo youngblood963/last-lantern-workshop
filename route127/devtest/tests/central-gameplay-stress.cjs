@@ -16,7 +16,7 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
  const state=()=>{const result=JSON.parse(run(`JSON.stringify({stage,location:mercyLocation,hp:player.hp,maxHp:player.maxHp,turns:player.turns,bolts:player.bolts,xp:player.xp,pack:player.pack,flags:player.flags,combat:combatState?{name:combatState.name,hp:combatState.hp,enemies:combatState.enemies?.map(e=>({name:e.name,hp:e.hp}))}:null,pending:lanternState()?.pending,messages:menuAuditMessages,victories:centralVictories,art:GraphicalUI.model().art,title:GraphicalUI.model().title})`));result.dialogs=walk(ctx.document.body).filter(n=>n.tagName==='DIALOG'&&n.open).map(n=>({text:n.textContent,inputs:walk(n).filter(x=>['INPUT','SELECT'].includes(x.tagName)).map(x=>({value:x.value,required:x.required}))}));return result;};
  async function boot(id,condition,steps=[]){await dismissResults();run('TravelerPanels.close();Route127MapOverlay.close();Route127Community.close();SeaportRoomChest.close()');await settle();
   run('CentralStressFixture.prepare('+JSON.stringify(condition)+');wandererLocations=JSON.parse(centralInitialWandererLocations);GraphicalUI.active=()=>true;GraphicalUI.preferred="graphics";outputQueue=Promise.resolve();');ctx.Math.random=()=>condition.roll;
-  run('CentralStressFixture.enter('+JSON.stringify(id)+')');await settle();
+  run('CentralStressFixture.enter('+JSON.stringify(id)+',{fromRoad:'+(process.env.CENTRAL_REGIONAL_ONLY?'true':'false')+'})');await settle();
   for(const step of steps){const c=choices().find(c=>c.command===step);if(!c)throw Error('Replay unavailable: '+step);await dispatch(c);await dismissResults();}
  }
  const scope=process.env.CENTRAL_REGIONAL_ONLY?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes("CENTRAL"))':'';

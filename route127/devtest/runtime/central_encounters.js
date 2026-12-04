@@ -62,7 +62,7 @@
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
-  if(stage!=='encounter')return null;
+  // The first prompt is assembled before showEncounter sets the encounter stage.
   const g=lanternState();
   if(!g?.pending||r10Geography()!=='CENTRAL'||currentEncounter()!==e)return null;
   const row=RoadLifecycle.entry(e);

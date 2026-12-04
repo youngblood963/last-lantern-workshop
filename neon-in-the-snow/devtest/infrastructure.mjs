@@ -1,4 +1,4 @@
-import {mall} from './data/mall.mjs?v=17';
+import {mall} from './data/mall.mjs?v=18';
 
 export const restrooms=id=>id==='restrooms1'||id==='restrooms2';
 export const plumbing=id=>restrooms(id)||['atrium','burger','citrus','pizza','taco','kitchen','sandwich','118','supermarket'].includes(id);

@@ -289,10 +289,10 @@ mall['212'].eras.past.art.interior=new URL('../assets/mall/diamond-dugout/diamon
 mall['212'].eras.future.art.exterior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_exterior-phase16.webp',import.meta.url).href;
 mall['212'].eras.future.art.interior=new URL('../assets/mall/diamond-dugout/diamond-dugout_future_interior-phase16.webp',import.meta.url).href;
 
-mall['213'].eras.past.art.exterior=new URL('../assets/mall/model-makers/model-makers_1986_exterior-phase16.webp',import.meta.url).href;
-mall['213'].eras.past.art.interior=new URL('../assets/mall/model-makers/model-makers_1986_interior-phase16.webp',import.meta.url).href;
+mall['213'].eras.past.art.exterior=new URL('../assets/mall/model-makers/model-makers_1986_exterior-phase17.webp',import.meta.url).href;
+mall['213'].eras.past.art.interior=new URL('../assets/mall/model-makers/model-makers_1986_interior-phase17.webp',import.meta.url).href;
 mall['213'].eras.future.art.exterior=new URL('../assets/mall/model-makers/model-makers_future_exterior.png',import.meta.url).href;
-mall['213'].eras.future.art.interior=new URL('../assets/mall/model-makers/model-makers_future_interior-phase16.webp',import.meta.url).href;
+mall['213'].eras.future.art.interior=new URL('../assets/mall/model-makers/model-makers_future_interior-phase17.webp',import.meta.url).href;
 
 mall['214'].eras.past.art.exterior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_exterior.png',import.meta.url).href;
 mall['214'].eras.past.art.interior=new URL('../assets/mall/arts-crafts/arts-crafts_1986_interior.png',import.meta.url).href;

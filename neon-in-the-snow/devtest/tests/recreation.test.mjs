@@ -61,7 +61,7 @@ test('equipment and media need compatible support in the same room',()=>{
  receive(s,'fuel');s.phase.generators={west1:{enabled:true}};
  assert.equal(recreationCapacity(s),12,'keyboard works; TV and console lack a source');
  place('record-player');assert.equal(recreationCapacity(s),18);
- place('game-cartridge');assert.equal(recreationCapacity(s),34);
+ place('game-cartridge');assert.equal(recreationCapacity(s),26);
  changeRecreation(s,'101','game-console',false);
  assert.equal(recreationCapacity(s),18);
  place('vcr');assert.equal(recreationCapacity(s),18);

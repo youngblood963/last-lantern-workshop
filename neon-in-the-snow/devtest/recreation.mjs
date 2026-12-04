@@ -1,5 +1,5 @@
 import {powered} from './utilities.mjs?v=2';
-import {items} from './data/items.mjs?v=9';
+import {items} from './data/items.mjs?v=10';
 
 function missingRequirements(item,installed,power,occupied=false){
  const has=id=>installed[id]>0;
@@ -17,10 +17,12 @@ function missingRequirements(item,installed,power,occupied=false){
   }
   case 'record':return [...powered,...(has('record-player')||has('home-stereo')||has('deluxe-stereo')?[]:['Record Player or Stereo System'])];
   case 'tv':{
-   const source=(has('vcr')&&has('vhs-movies'))||(has('game-console')&&has('game-cartridge'));
-   return [...powered,...(source?[]:['VCR and VHS movies, or console and game cartridge'])];
+   const source=has('vcr')&&has('vhs-movies');
+   return [...powered,...(source?[]:['VCR and VHS movies'])];
   }
   case 'console':return [...powered,...(has('color-tv')?[]:['Color Television']),...(has('game-cartridge')?[]:['Video Game Cartridge'])];
+  case 'computer':return [...powered,...(has('computer-software')?[]:['Computer Software Collection'])];
+  case 'software':return [...powered,...(has('home-computer')?[]:['Home Computer'])];
   default:return [];
  }
 }

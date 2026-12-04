@@ -1,11 +1,11 @@
 import {circuits,fountainActive} from './utilities.mjs?v=2';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,residentialLimit} from './infrastructure.mjs?v=5';
 import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=6';
-import {mall} from './data/mall.mjs?v=17';
-import {items} from './data/items.mjs?v=9';
-import {receive} from './economy.mjs?v=7';
+import {mall} from './data/mall.mjs?v=18';
+import {items} from './data/items.mjs?v=10';
+import {receive} from './economy.mjs?v=8';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=5';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=9';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=10';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -51,7 +51,11 @@ export function task(state,id,key,color,count=1){
  }
  if(key.startsWith('install:')){
   const item=key.slice(8);
-  if(furnishings[item])return {key,label:'Install '+item,duration:furnishings[item][2],materials:{[item]:1},item,tools:[]};
+  if(furnishings[item]){
+   const materials={[item]:1};
+   if(items[item]?.installWater)materials.water=items[item].installWater;
+   return {key,label:'Install '+items[item].name,duration:furnishings[item][2],materials,item,tools:[]};
+  }
  }
  if(key.startsWith('facility:')){
   const facility=key.slice(9),entry=facilities[facility];
@@ -104,7 +108,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(id==='docks'&&spec.key!=='debris')return 'Clear debris to open the Loading Docks storage area.';
  if(publicStructure(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This public structure supports cleaning and its listed repairs.';
  if(downstairsConcourse(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This concourse supports cleaning, overhead lighting, wiring and paint.';
- if(!residentialLimit(id)&&(spec.key==='bed'||spec.key==='bunk'||furnishings[spec.item]?.[0]==='shelter'&&furnishings[spec.item][1]>0||['residential','dormitory'].includes(spec.facility)))return 'Residential furnishings require a location that allows occupancy.';
+ if(!residentialLimit(id)&&(spec.key==='bed'||spec.key==='bunk'||(furnishings[spec.item]?.[0]==='shelter'&&furnishings[spec.item][1]>0||items[spec.item]?.infantBedding)||['residential','dormitory'].includes(spec.facility)))return 'Residential furnishings require a location that allows occupancy.';
  if(restroomFixtures[spec.key]&&(!restrooms(id)||!cleaned(state,id)||!room.done.plumbing))return 'Clean this restroom and complete its plumbing first.';
  if(spec.key==='bulb'&&(!Number.isSafeInteger(spec.count)||spec.count<1||spec.count>spec.remaining))return spec.remaining?'Choose a valid number of tubes.':'Completed';
  if(spec.key==='fountain'&&(id!=='atrium'||!room.done.plumbing))return 'Complete the atrium plumbing repair first.';
@@ -368,13 +372,13 @@ export function manageGenerator(state,id){
 
 export function useMerchandise(state,id){
  const item=items[id];
- if(!item?.meal&&!item?.reading&&!item?.activityMinutes)return false;
- const duration=item.activityMinutes||(item.reading?30:rules.duration.entry);
+ if(!item?.temporaryHappiness&&!item?.meal)return false;
+ const duration=item.meal?rules.duration.entry:0;
  const blocked=actionAllowed(state,duration);
  if(blocked)return blocked;
  if(!take(state,id,1))return false;
  if(item.meal)for(const [resource,count] of Object.entries(item.meal))if(count)produce(state,resource,count);
  phase(state).dailyHappiness=(phase(state).dailyHappiness||0)+item.temporaryHappiness;
- advanceClock(state,duration);
+ if(duration)advanceClock(state,duration);
  return item.name+' used. +'+item.temporaryHappiness+' Happiness today.';
 }

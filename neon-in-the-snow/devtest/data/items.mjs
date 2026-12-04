@@ -161,8 +161,8 @@ recreation('118',[['decorative-plants','Decorative Plants',10,1]]);
 supply('114',[future('glue','Multipurpose Glue',3),future('sandpaper','Sandpaper',2),future('craft-knife','Craft Knife',5,true),future('model-tools','Model Building Tools',10,true)]);
 supply('118',[future('soil','Potting Soil',5),future('fertilizer','Fertilizer',4),future('watering-can','Watering Can',8,true),future('garden-tools','Gardening Tool Kit',15,true)]);
 for(const id of ['comic-collection','paperbacks','community-books']){
- Object.assign(items[id],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:1,reading:true,
-  description:'Consumed after reading. Provides +1 community Happiness for the current day.'});
+ Object.assign(items[id],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:1,
+  description:'Use from Inventory without spending time. Provides +1 community Happiness for the current day.'});
 }
 supply('115',[
  ['handyman-guide','Home Improvement Guide',10,'Teaches Handyman.',{...reusable,skill:'Handyman'}],
@@ -242,8 +242,8 @@ recreation('207',[
 ]);
 Object.assign(items['baseball-bat'],{security:1,description:'Provides +1 community Security when placed in an occupied room.'});
 recreation('209',[['action-figures','Action Figure Collection',10,1]]);
-Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,activityMinutes:45,
- description:'Complete from Inventory in 45 minutes. The puzzle is consumed and grants +2 Happiness for the current day.'});
+Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,
+ description:'Use from Inventory without spending time. The puzzle is consumed and grants +2 Happiness for the current day.'});
 items['board-game'].happiness=3;
 const concessions=[
  ['candy-bar','Candy Bar',1,1,0,1],['boxed-candy','Box of Candy',2,1,0,2],
@@ -256,3 +256,58 @@ supply('cinema',concessions.map(([id,name,price,food,water,temporaryHappiness])=
 // Cinema soft drinks share Burger Junction’s existing 75-cent soda.
 additionalStock.cinema=['burger-meal-4'];
 items['burger-meal-4'].name='Soft Drink';
+
+
+const dailyRecreation=(id,temporaryHappiness)=>Object.assign(items[id],{
+ recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness,
+ description:'Use one from Inventory for +'+temporaryHappiness+' Happiness today without spending time.'
+});
+Object.assign(retailers,{
+ '211':'Game Clerk','212':'Baseball Clerk','213':'Model Clerk','214':'Craft Clerk',
+ '215':'Nursery Clerk','216':'Computer Clerk','217':'Bedding Clerk','218':'Ice Cream Clerk','219':'Gift Clerk'
+});
+additionalStock['211']=['game-console','game-cartridge'];
+// Electronic Horizons is the directory’s television retailer and already carries the shared TV.
+recreation('207',[['baseball','Baseball',3,1]]);
+additionalStock['212']=['baseball-bat','baseball','baseball-set'];
+
+recreation('114',[['model-ship','Model Ship Kit',20,3],['miniature-building','Miniature Building Kit',25,3]]);
+additionalStock['213']=['model-car','model-airplane','model-train','model-ship','miniature-building','glue','sandpaper','craft-knife','model-tools'];
+supply('214',[future('sewing-kit','Sewing Kit',6,true),future('fabric','Fabric',5),future('yarn','Yarn',3)]);
+recreation('214',[['knitting-kit','Knitting Kit',10,2]]);
+additionalStock['214']=['craft-kit','easel','glue','craft-knife'];
+
+furniture('215',[['crib','Crib',40,0,0],['baby-blanket','Baby Blanket',5,0,0]]);
+Object.assign(items.crib,{infantBedding:1,description:'Place in a residential room for one infant Bedding space.'});
+Object.assign(items['baby-blanket'],{warmth:1});
+recreation('215',[['stuffed-animal','Stuffed Animal',5,1],['childrens-storybook',"Children’s Storybook",3,1]]);
+
+recreation('216',[
+ ['home-computer','Home Computer',350,5,'computer'],
+ ['computer-software','Computer Software Collection',25,1,'software']
+]);
+furniture('216',[['computer-desk','Computer Desk',45,0,1]]);
+supply('216',[future('dot-matrix-printer','Dot Matrix Printer',100,true),future('floppy-disks','Floppy Disk Collection',10,true)]);
+
+furniture('217',[['waterbed','Waterbed',150,2,3]]);
+Object.assign(items.waterbed,{installWater:10,poweredWarmth:1,
+ description:'Install in a residential room with 10 Water. Provides +1 Warmth when powered. Removing and reinstalling requires a fresh fill.'});
+
+export const specialRestaurants=new Set([...Object.keys(restaurantMenus),'218']);
+supply('218',[
+ ['Ice Cream Cone',1.5,1,0,1],['Double Scoop',2.5,2,0,1],['Sundae',3,1,0,2],
+ ['Milkshake',2.5,1,1,1],['Banana Split',4,2,0,2],['Family Ice Cream Tub',6,4,0,2]
+].map(([name,price,food,water,temporaryHappiness],i)=>[
+ '218-meal-'+i,name,price,'Consume from Inventory for the listed supplies and daily Happiness.',{meal:{food,water},temporaryHappiness}
+]),'Prepared Food & Drinks');
+
+recreation('219',[
+ ['greeting-card','Greeting Card',1,1],['gift-basket','Gift Basket',8,3],
+ ['decorative-figurine','Decorative Figurine',10,1],['snow-globe','Snow Globe',12,2],['novelty-lamp','Novelty Lamp',20,2,'power']
+]);
+additionalStock['219']=['stuffed-animal'];
+buyers['220']='Watch Buyer';
+
+for(const id of ['model-car','model-airplane','model-ship','miniature-building','craft-kit','knitting-kit','childrens-storybook','greeting-card','gift-basket']){
+ dailyRecreation(id,items[id].happiness);
+}

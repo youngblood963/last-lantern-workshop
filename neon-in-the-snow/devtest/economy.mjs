@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,restaurantMenus} from './data/items.mjs?v=9';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=10';
 import {toolQuantity} from './restoration.mjs?v=5';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
@@ -33,7 +33,7 @@ export function scavenge(state){
 }
 export function eligible(state,entry){
  const item=items[entry?.id];
- const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record'],'201':['guitar','rare-instrument'],'206':['baseball-cards'],'209':['salvaged-comic']};
+ const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record'],'201':['guitar','rare-instrument'],'206':['baseball-cards'],'209':['salvaged-comic'],'220':['wristwatch','pocket-watch']};
  return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&
   (state.location==='107'||specialties[state.location]?.includes(item.id)));
 }
@@ -50,7 +50,7 @@ function alreadyOwned(state,item){
 export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
 export const offer=(entry,state)=>state&&state.location!=='107'?Math.round(items[entry.id].resale*1.25):entry.offer??items[entry.id].resale;
 export const dailySpecial=(state,shop=state.location)=>shop+'-meal-'+((state.day-1+[...shop].reduce((n,c)=>n+c.charCodeAt(0),0))%6);
-export const purchasePrice=(state,item)=>item.meal&&state.location===item.shop&&Object.hasOwn(restaurantMenus,item.shop)&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
+export const purchasePrice=(state,item)=>item.meal&&state.location===item.shop&&specialRestaurants.has(item.shop)&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
 export function previewHaggle(state,uid,random){
  const entry=state.inventory.find(item=>item?.uid===uid);
  if(state.location!=='107'||!eligible(state,entry)||entry.offer!==undefined)return null;

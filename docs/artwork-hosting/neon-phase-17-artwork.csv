@@ -1,0 +1,5 @@
+path,project,environment,bytes,sha256,content_type
+neon-in-the-snow/devtest/assets/furnishings/waterbed.webp,Neon in the Snow,devtest,72134,8487eafe2e5086c7797b31a3137b3c4784fcd71471b606532c3edefd2b372476,image/webp
+neon-in-the-snow/devtest/assets/mall/model-makers/model-makers_1986_exterior-phase17.webp,Neon in the Snow,devtest,231690,8ef1bcdec526f63c70264667aba42336244a3a6dd6ff40d3d22831eb60c66208,image/webp
+neon-in-the-snow/devtest/assets/mall/model-makers/model-makers_1986_interior-phase17.webp,Neon in the Snow,devtest,241050,d98eaea44fd12b2b98a2032a55e75efe59f226ab497249fc3b66eed9cba112f0,image/webp
+neon-in-the-snow/devtest/assets/mall/model-makers/model-makers_future_interior-phase17.webp,Neon in the Snow,devtest,296266,806b9e7887ccbcbae08ed9623f38f12f5903c094bdbbb8debb8e4b77ce129f3c,image/webp

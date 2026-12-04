@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers} from './data/items.mjs?v=6';
+import {items,salvage,buyers,retailers,additionalStock} from './data/items.mjs?v=7';
 import {toolQuantity} from './restoration.mjs?v=4';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
@@ -33,7 +33,7 @@ export function eligible(state,entry){
  return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&(state.location==='107'||item.jewelry));
 }
 function offeredHere(state,item){
- return atStore(state,'past')&&Boolean(retailers[state.location])&&item?.shop===state.location;
+ return atStore(state,'past')&&Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
 }
 function alreadyOwned(state,item){
  const ownedItem=item.product||item.id;

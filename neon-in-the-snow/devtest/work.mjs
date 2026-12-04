@@ -1,8 +1,8 @@
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget} from './infrastructure.mjs?v=2';
 import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=4';
-import {mall} from './data/mall.mjs?v=11';
-import {items} from './data/items.mjs?v=6';
-import {receive} from './economy.mjs?v=4';
+import {mall} from './data/mall.mjs?v=12';
+import {items} from './data/items.mjs?v=7';
+import {receive} from './economy.mjs?v=5';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=4';
 import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,habitable,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=6';
 

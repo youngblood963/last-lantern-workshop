@@ -1,6 +1,6 @@
 const retail = [
  ["Marigold Fashions","Walkaway Shoes","Hats & Things","Men's Fashion","Pink Willow Boutique","Sunnyside Hardware","The Copper Nickel Pawn Shop","Acre Gold & Silver","Camera Corner","Sunnyside Electrical Supply","The Velvet Jewel","Sunglasses & Accessories","Needle & Groove Records","Hobby Workshop","Paper & Prose Books","Health & Beauty","Sunnyside Pharmacy","The Greenhouse","Home Furnishings","Household Essentials"],
- ["Melody Junction","Electronic Horizons","Portrait Studio","Stereo Central","Miniature Workshop","Collector's Cabinet","Sporting Goods","The Toy Chest","Cosmic Comics","Paperback Place","Pixel Planet","Diamond Dugout","Model Makers","Arts & Crafts","Little Sprouts","Computer Connection","The Waterbed Gallery","Sugar & Swirl","Gifts & Novelties","Watches & Accessories"]
+ ["Melody Junction","Electronic Horizons","Portrait Studio","Stereo Central","Trailhead Outfitters","Collector's Cabinet","Sporting Goods","The Toy Chest","Cosmic Comics","Paperback Place","Pixel Planet","Diamond Dugout","Model Makers","Arts & Crafts","Little Sprouts","Computer Connection","The Waterbed Gallery","Sugar & Swirl","Gifts & Novelties","Watches & Accessories"]
 ];
 export const mall = {};
 function room(id,name,floor,future,past,{store=false,privateRoom=false}={}){
@@ -47,6 +47,15 @@ function store(id,name,floor,parent){
  mall[id].eras.future.interior='Cold air hangs over the empty shop floor.';
  mall[id].eras.past.interior='Warm light falls across the shop floor.';
 }
+mall['205'].category='Camping, Outdoor Equipment & Survival Supplies';
+Object.assign(mall['205'].eras.past,{
+ description:'Display tents and outdoor gear fill the second-floor windows of Trailhead Outfitters.',
+ interior:'Warm lights fall on rolled sleeping bags, camp stoves, coolers and shelves of outdoor and repair supplies.'
+});
+Object.assign(mall['205'].eras.future,{
+ description:'The Trailhead Outfitters sign still hangs over frost-clouded display windows.',
+ interior:'A sagging display tent and scattered outdoor gear remain among the stripped shelves.'
+});
 for(const [id,name,floor,parent] of [
  ['department','Sunnyside Department Store',1,'west1'],['supermarket','Sunnyside Supermarket',1,'east1'],
  ['rink','Sunnyside Roller Rink',2,'west2'],['cinema','Sunnyside Cinema',2,'east2'],['arcade','Sunnyside Video Arcade',2,'east2'],
@@ -234,10 +243,10 @@ mall['204'].eras.past.art.interior=new URL('../assets/mall/stereo-central/stereo
 mall['204'].eras.future.art.exterior=new URL('../assets/mall/stereo-central/stereo-central_future_exterior.png',import.meta.url).href;
 mall['204'].eras.future.art.interior=new URL('../assets/mall/stereo-central/stereo-central_future_interior.png',import.meta.url).href;
 
-mall['205'].eras.past.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_exterior.png',import.meta.url).href;
-mall['205'].eras.past.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_1986_interior.png',import.meta.url).href;
-mall['205'].eras.future.art.exterior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_exterior.png',import.meta.url).href;
-mall['205'].eras.future.art.interior=new URL('../assets/mall/miniature-workshop/miniature-workshop_future_interior.png',import.meta.url).href;
+mall['205'].eras.past.art.exterior=new URL('../assets/mall/trailhead-outfitters/trailhead_1986_exterior.webp',import.meta.url).href;
+mall['205'].eras.past.art.interior=new URL('../assets/mall/trailhead-outfitters/trailhead_1986_interior.webp',import.meta.url).href;
+mall['205'].eras.future.art.exterior=new URL('../assets/mall/trailhead-outfitters/trailhead_future_exterior.webp',import.meta.url).href;
+mall['205'].eras.future.art.interior=new URL('../assets/mall/trailhead-outfitters/trailhead_future_interior.webp',import.meta.url).href;
 
 mall['206'].eras.past.art.exterior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_exterior.png',import.meta.url).href;
 mall['206'].eras.past.art.interior=new URL('../assets/mall/collectors-cabinet/collectors-cabinet_1986_interior.png',import.meta.url).href;

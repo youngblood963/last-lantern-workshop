@@ -1,5 +1,5 @@
 import {artworkSource} from './art.js';
-import {mall} from './data/mall.mjs?v=11';
+import {mall} from './data/mall.mjs?v=12';
 import {cleaned,phase} from './campaign.mjs?v=6';
 import {facilities,repairComplete} from './work.mjs?v=6';
 
@@ -8,8 +8,8 @@ const rows={
  2:[[185,224,245,65],[185,376,245,65],[582,224,245,65],[582,376,245,65]]
 };
 const anchors={
- 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
- 2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[586,155,44,39],west2:[186,311,216,44],east2:[611,311,211,44]}
+ 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],fountain:[452,294,94,25],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
+ 2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[581,142,49,52],service2:[711,136,146,33],westescalator:[342,333,65,18],eastescalator:[587,333,64,18],west2:[186,311,216,44],east2:[611,311,211,44]}
 };
 const routeMinutes=5;
 const labels={west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'};
@@ -17,7 +17,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  const tabs=text(body,'','div');tabs.className='map-tabs';
  for(const n of [1,2])button(n===1?'First Floor':'Second Floor',()=>refresh(n),tabs).disabled=n===floor;
  const stage=text(body,'','div');stage.className='mall-plan';
- const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'.webp');art.alt='Sunnyside Acres Mall floor plan';stage.append(art);
+ const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'-directory.webp');art.alt='Sunnyside Acres Mall floor plan';stage.append(art);
  function marker(id,box,label){
   const node=button(label,()=>refresh(floor,id),stage);
   node.className='map-marker';
@@ -36,6 +36,9 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   const section=(block<2?'west':'east')+floor+'-'+block%2;
   marker(section,[x,y+height+1,width,18],mall[section].name);
  }
+ if(floor===1)for(const [index,id] of ['burger','citrus','pizza','taco','kitchen','sandwich'].entries()){
+  marker(id,[623+index*45.5,445,44,36],mall[id].name);
+ }
  for(const [id,region] of Object.entries(anchors[floor]))marker(id,region,labels[id]||mall[id].name);
  text(body,'You are here · '+mall[state.location].name);
  const here=mall[state.location],destination=mall[chosen];
@@ -46,6 +49,13 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   if(active)button('Travel · '+routeMinutes+' min',()=>visit(chosen),body);
   else if(chosen!==state.location)text(body,here.store&&!state.inside?'Enter the store or use Back to reach the concourse.':'Travel through adjacent locations to reach this destination.');
  }
+ const common=text(body,'','details');
+ text(common,'Concourse, transport and common areas','summary');
+ for(const location of Object.values(mall).filter(r=>r.floor===floor&&!r.store&&!r.privateRoom)){
+  const row=text(common,'','div');row.className='directory-row';
+  button(location.name,()=>refresh(floor,location.id),row);
+  text(row,location.links.filter(id=>!mall[id].privateRoom).map(id=>mall[id].name).join(' · '));
+ }
  const list=text(body,'','details');list.open=true;
  text(list,'Current directory','summary');
  for(const r of Object.values(mall).filter(r=>r.floor===floor&&r.store&&!r.privateRoom)){
@@ -54,6 +64,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   const status=local?.facility?facilities[local.facility]?.[0]:local&&repairComplete(state,r.id)?'Repaired':cleaned(state,r.id)?'Cleaned':'Unrestored';
   const row=text(list,'','div');row.className='directory-row';
   button(r.name+(/^\d+$/.test(r.id)?' · Store '+r.id:''),()=>refresh(floor,r.id),row);
+  if(r.category)text(row,r.category);
   text(row,(floor===1?'First':'Second')+' Floor · '+section+' · '+status);
  }
 }

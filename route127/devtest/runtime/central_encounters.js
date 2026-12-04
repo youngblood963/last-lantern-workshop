@@ -168,6 +168,28 @@
    peaceful:'You leave the wreck to the scavengers. They step off the road and let you pass.'},
   'early:171':{look:{'OBSERVE THE GULLS':'The birds are diving at the food, not the road itself. Cover your pack and back away to keep your supplies out of reach.'}}
  };
+ const causeway={
+  'east:57':seaport['east:57'],
+  'east:60':seaport['east:60'],
+  'east:62':seaport['east:62'],
+  'east:64':seaport['east:64'],
+  'early:3':scenes['early:3'],
+  'early:41':scenes['early:41'],
+  'east:13':north['east:13'],
+  'east:69':seaport['east:69'],
+  'east:70':scenes['east:70'],
+  'east:1':scenes['east:1'],
+  'east:28':{look:{'OBSERVE THE LIME FOG':'The wind briefly clears the shoulder between gusts. You can wait, cover your face with carried Cloth, or risk the thicker dust to search the plant stash.'}},
+  'east:54':seaport['east:54'],
+  'east:73':seaport['east:73'],
+  'east:78':scenes['east:78'],
+  'east:158':{look:{'OBSERVE THE BOMBER':'The bomber keeps arguing with the dud. You can back away from here. Trying to calm them or slipping past could draw their attention and start a fight.'}},
+  'east:159':seaport['east:159'],
+  'east:160':seaport['east:160'],
+  'early:171':seaport['early:171'],
+  'early:191':{look:{'LISTEN AT THE SIDE DOOR':'A frightened person is moving behind the jammed door. The ledger and payment stash are still outside. Searching for survivors means opening the door.'},
+   after:{'INVESTIGATE THE RECORDS':'The invoice gives you no reason to disturb the stash. You can look for survivors, leave the ledger, or decide what to do with it.'}}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -176,7 +198,7 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport}[region])?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
@@ -196,7 +218,7 @@
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;

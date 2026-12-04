@@ -22,7 +22,7 @@ function relayDetails(){
   return details;
  }
  if(f.relayQuest==='stabilize'){
-  const parts=typeof ensureRelayParts==='function'?ensureRelayParts():{};
+  const parts=f.relayParts||{};
   const count=['johnny','yard','branch','east'].filter(k=>!!parts[k]).length;
   const systems={johnny:'console',yard:'antenna',branch:'cables',east:'monitor'};
   const names={johnny:'Power Regulator',yard:'Antenna Servo',branch:'Shielded Feed Coupler',east:'Signal-Conditioning Module'};
@@ -56,6 +56,51 @@ const descriptions={
  jenUnpaidTab:'Settle the unpaid tavern tab.',
  jenFamiliarFace:'Follow Jen’s lead on the familiar traveler.'
 };
+const relayCount=f=>['johnny','yard','branch','east'].filter(key=>f.relayParts?.[key]).length;
+const turnIn={
+ timQuest:'Return the badge to Tim.',
+ murphyQuest:'Return the belt to Murphy.',
+ johnnyQuest:'Deliver the ledger to Johnny.',
+ amiiQuest:'Deliver the satchel to Amii.',
+ waynePatientQuest:'Deliver the medicine to Wayne.',
+ timHouseBounty:'Report back to Tim.',
+ terribleBillyBounty:'Return proof to Tim or Kaiden.'
+};
+const searches={
+ timQuest:'Find Tim’s old badge.',
+ murphyQuest:'Find a usable serpentine belt.',
+ johnnyQuest:'Find Johnny’s missing ledger.',
+ amiiQuest:'Find the missing bank satchel.',
+ waynePatientQuest:'Find medicine for Wayne’s patient.'
+};
+function sideObjective(key,state){
+ if(key==='jenQuest')return jenQuestObjective();
+ if(key==='houseQuest'&&state==='cleared')return 'Check the loose floorboard.';
+ if(['found','recovered','proof','ready'].includes(state)&&turnIn[key])return turnIn[key];
+ return searches[key]||descriptions[key];
+}
+function corvetteObjective(q,requirements){
+ if(!q.retrieved&&!(q.retrievalEndsAt&&q.retrievalEndsAt<=Date.now())){
+  return q.retrievalEndsAt?'Wait for Astrid to recover the Corvette.':
+   q.found?'Report the Corvette’s location to Murphy.':'Find the abandoned Corvette.';
+ }
+ const labels=['Collect tires','Find a battery','Repair the windshield','Collect scrap metal'];
+ for(const [i,[name,needed,type]] of requirements.entries()){
+  const count=CorvetteRestoration.count(name,type);
+  if(count>=needed)continue;
+  const installed=i===0?4-needed:0;
+  return labels[i]+(i===0||i===3?' ('+(installed+count)+'/'+(installed+needed)+')':'')+'.';
+ }
+ return CorvetteRestoration.paints().length?'Return to Murphy to restore the Corvette.':'Find a can of paint.';
+}
+function factoryObjective(f){
+ if(f.portChargePrepared||f.factoryFinalComponent)return objective();
+ if(!f.v49FactoryMet&&!f.r5ForgeBriefed&&!f.factoryDungeon?.done?.length)return 'Find Forge at the Factory.';
+ if(!f.r5ForgeBriefed&&!f.factoryDungeon)return 'Speak to Forge at the Factory.';
+ const floors=f.factoryDungeon?.done||[];
+ const cleared=[0,1,2].filter(index=>floors.includes(index)).length;
+ return cleared===3?'Recover the final charge component.':'Clear the Factory’s upper floors ('+cleared+'/3).';
+}
 function storyProgress(){
  const f=player.flags;
  // Later milestones are proof of earlier progress, even if old save slots
@@ -76,17 +121,17 @@ function objective(){
   return 'Reach Solace and find shelter.';
  if(!done(f.relayQuest)){
   if(f.relayQuest==='stabilize')return 'Restore the Relay — recover the four components ('+
-   (typeof ensureRelayParts==='function'?Object.values(ensureRelayParts()).filter(Boolean).length:0)+'/4).';
+   relayCount(f)+'/4).';
   return relayNames[f.relayQuest]||'Speak with Tim about restoring the Relay Station.';
  }
  return typeof portQuestObjective==='function'?portQuestObjective():'Continue toward the Factory.';
 }
 function build(page){
  const f=player.flags,rows=[],seen=new Set();
- function push(title,details){
+ function push(title,details,summary,main=false){
   const key=title.toLowerCase().replace(/[^a-z0-9]/g,'');
   if(seen.has(key))return;
-  seen.add(key);rows.push({title,details:Array.isArray(details)?details:[details]});
+  seen.add(key);rows.push({id:key,title,details:Array.isArray(details)?details:[details],summary,main});
  }
  if(page==='locations'){
   if(f.wo4Hospital?.discovered){
@@ -110,25 +155,39 @@ function build(page){
   if(progress.seaportLiberated)
    push('Liberate Seaport',['Fishermen defeated; prisoners freed. Seaport liberated.','Completed.']);
  }else if(progress.seaportLiberated){
-  if(!f.chapterTwoTransmission)push('The Road to Seaport — Tomorrow Project',[portQuestObjective()]);
+  if(!f.chapterTwoTransmission)push('The Road to Seaport — Tomorrow Project',[portQuestObjective()],portQuestObjective(),true);
  }else if(progress.boulderCleared){
-  push('Liberate Seaport',['Travel to Seaport, defeat the fishermen enforcers and free the survivors at Harbor Docks.']);
+  push('Liberate Seaport',['Travel to Seaport, defeat the fishermen enforcers and free the survivors at Harbor Docks.'],'Free the survivors at Harbor Docks.',true);
  }else if(progress.factoryReached){
-  push('Factory — Prepare the Dynamite',[typeof portQuestObjective==='function'?portQuestObjective():'Prepare the charge and clear Boulder Junction.']);
+  push('Factory — Prepare the Dynamite',[objective()],factoryObjective(f),true);
+ }else if(done(f.relayQuest)){
+  push('Reach the Factory',['Follow the southern road to the Factory and find Forge in the entrance workshop.'],'Find Forge at the Factory.',true);
+ }else if(!done(f.mainSolaceQuest)&&!visible(f.relayQuest)){
+  push('Head to Solace',['Reach Solace and find shelter.'],'Reach Solace and find shelter.',true);
+ }else if(!visible(f.relayQuest)){
+  push('Restore the Relay',[objective()],'Speak to Tim about the Relay.',true);
  }
  // Quest flags are authoritative; raw log strings and location breadcrumbs are not.
  if(typeof R5_QUESTS!=='undefined')for(const [key,name] of R5_QUESTS){
-  if(key==='relayQuest')continue;
+  if(key==='relayQuest'||key==='mainSolaceQuest'&&!completed)continue;
   const state=f[key];if(!visible(state)||done(state)!==completed)continue;
-  push(name,[descriptions[key]||'Quest status: '+String(state)+'.',
-    ...(completed?['Completed.']:[])]);
+  const summary=sideObjective(key,state)||'Quest status: '+String(state)+'.';
+  const details=[descriptions[key]||summary];
+  if(completed)details.push('Completed.');
+  else if(details[0]!==summary)details.unshift(summary);
+  push(name,details,summary);
  }
  if(visible(f.relayQuest)&&done(f.relayQuest)===completed)
-  push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails());
+  push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails(),
+   f.relayQuest==='stabilize'?(relayCount(f)===4?'Return to the Relay Station.':
+    (f.relayPartsRevealed||relayCount(f)>0?'Recover Relay components ('+relayCount(f)+'/4).':'Inspect the Relay Station systems.')):relayNames[f.relayQuest],!progress.factoryReached);
  if(globalThis.Route127Dominion?.eligible()&&Route127Dominion.cleared()===completed)
-  push('Papers, Please',[Route127Dominion.objective()]);
+  {
+  const detail=Route127Dominion.objective();
+  push('Papers, Please',[detail],detail.split(' Known providers:')[0],true);
+ }
  for(const entry of [globalThis.Route127OriginalInvention?.journal(),globalThis.Route127BartenderName?.journal()])
-  if(entry?.completed===completed)push(entry.title,entry.details);
+  if(entry?.completed===completed)push(entry.title,entry.details,entry.summary);
  if(completed){
   if(f.tomorrowProjectChoice)push('The Road to Seaport',['Demo complete.']);
   if(f.r18Courier?.delivered?.tim&&f.r18Courier?.delivered?.jen&&f.r18Courier?.delivered?.docks)
@@ -139,28 +198,31 @@ function build(page){
    const d=f.r18Courier.delivered||{};
    const remaining=[['tim','Tim in Solace'],['jen','Jen in Solace'],
     ['docks','Seaport docks (after liberation)']].filter(([k])=>!d[k]).map(([,v])=>v);
-   push('Neither Rain Nor Ruin',['Deliver the remaining sealed mail: '+remaining.join('; ')+'.']);
+   if(remaining.length)push('Neither Rain Nor Ruin',['Deliver the remaining sealed mail: '+remaining.join('; ')+'.'],
+    'Deliver sealed mail ('+(3-remaining.length)+'/3).');
   }
   if(f.r18Courier?.job){
    push('Postal Delivery',['Destination: '+f.r18Courier.job.destination+
       '. Status: '+f.r18Courier.job.status+'.'+(f.r18Courier.job.status==='delivered'?
-      ' Return to Solace Post Office for payment.':'')]);
+      ' Return to Solace Post Office for payment.':'')],
+    f.r18Courier.job.status==='delivered'?'Return to the Solace Post Office.':'Deliver mail to '+f.r18Courier.job.destination+'.');
   }
   if(f.r18Station&&!f.r18Station.restored&&f.r18Station.hunters)
    push('Station Nine',['Resolve the Signal Hunters and repair the tower.']);
  }
- const corvette=CorvetteRestoration.state();
- if(completed&&corvette.complete){
-  const color=CORVETTE_PAINT[corvette.paint].replace(/ Paint$/,'');
+ const corvette=f.wo3Corvette;
+ if(completed&&corvette?.complete){
+  const color=(CORVETTE_PAINT[corvette.paint]||CORVETTE_PAINT.blue).replace(/ Paint$/,'');
   push('Murphy’s Ride',[(corvette.name||'The Corvette')+' was restored in '+color+'.','Astrid’s Road Flare pickup is available.']);
- }else if(!completed&&CorvetteRestoration.active()){
+ }else if(!completed&&corvette?.active&&!corvette.complete&&CorvetteRestoration.eligible()){
   const objectives=[corvette.retrieved?'Corvette recovered.':
    corvette.retrievalEndsAt?'Wait for Astrid to recover the Corvette (24 hours from reporting).':
    corvette.found?'Report the Corvette’s location to Murphy.':'Find and inspect the abandoned Corvette.'];
-  const needed=CorvetteRestoration.required(corvette).filter(([,n])=>n>0).map(([name,n])=>n+' '+name);
+  const requirements=CorvetteRestoration.required({...corvette,tiresSubmitted:corvette.tiresSubmitted||0,delivered:corvette.delivered||{}});
+  const needed=requirements.filter(([,n])=>n>0).map(([name,n])=>n+' '+name);
   if(needed.length)objectives.push('Remaining parts: '+needed.join(', ')+'.');
   objectives.push('Any one paint color is accepted. Return to Murphy to restore the car.');
-  push('Murphy’s Ride',objectives);
+  push('Murphy’s Ride',objectives,corvetteObjective(corvette,requirements));
  }
  if(typeof R11_QUESTS!=='undefined'&&f.r11Quests)for(const [key,state] of Object.entries(f.r11Quests)){
   if(visible(state)&&done(state)===completed&&R11_QUESTS[key])
@@ -168,13 +230,15 @@ function build(page){
     [key==='lights'&&state==='ready'?'Use FIX COMPUTER in the Rusty Anchor back room.':
      state==='ready'?'Return to '+R11_QUESTS[key].giver+' to report your findings.':'Follow the leads from '+R11_QUESTS[key].giver+'.']);
  }
- return rows;
+ return rows.sort((a,b)=>Number(b.main)-Number(a.main));
 }
-panel.journalOutput=async function(){
+panel.journalOutput=async function(entryId){
  this.working=true;
  if(this.closeButton)this.closeButton.disabled=true;
  try{
   this.questEntries=build(this.page);
+  const selected=this.questEntries.findIndex(entry=>entry.id===entryId);
+  if(selected>=0)this.questIndex=selected;
   this.questIndex=Math.min(Math.max(0,this.questIndex||0),Math.max(0,this.questEntries.length-1));
   this.mainObjective=objective();
  }finally{

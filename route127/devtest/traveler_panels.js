@@ -186,7 +186,7 @@ const wo17OpenInterface=openInterface;
 openInterface=function(which,...args){
  if(GraphicalUI.active()&&['inventory','status','quests'].includes(which)){
   const opened=TravelerPanels.open(which);
-  if(opened&&which==='quests'&&TravelerPanels.dialog)TravelerPanels.ready=TravelerPanels.journalOutput().then(()=>TravelerPanels.render());
+  if(opened&&which==='quests'&&TravelerPanels.dialog)TravelerPanels.ready=TravelerPanels.journalOutput(args[0]).then(()=>TravelerPanels.render());
   return opened;
  }
  return wo17OpenInterface(which,...args);

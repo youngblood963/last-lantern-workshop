@@ -336,13 +336,14 @@ globalThis.Route127Dominion=Object.freeze({eligible,cleared,showCheckpoint,showR
  },
  objective(){
   if(cleared())return 'Permanent access to the Abandoned Motel.';
-  if(state().permit)return 'Present the permit at the New Dominion checkpoint.';
-  if(state().claims?.length)return 'Resolve a confiscated permit with its original banker, or pursue another route.';
- if(state().learned){
-  const known=state().seenProviders?.map(providerName);
+  const q=player.flags.newDominion||{};
+  if(q.permit)return 'Present the permit at the New Dominion checkpoint.';
+  if(q.claims?.length)return 'Resolve a confiscated permit with its original banker, or pursue another route.';
+ if(q.learned){
+  const known=q.seenProviders?.map(providerName);
   return 'Obtain an entry permit or challenge the checkpoint.'+(known?.length?' Known providers: '+known.join(', ')+'.':'');
  }
-  if(state().discovered)return 'Ask the commander about Motel entry.';
+  if(q.discovered)return 'Ask the commander about Motel entry.';
   return 'Investigate the New Dominion checkpoint outside the Abandoned Motel.';
  }
 });

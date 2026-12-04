@@ -159,7 +159,9 @@ globalThis.Route127BartenderName=Object.freeze({
    [Object.keys(state.questioned).length+' of '+clues.length+' witnesses questioned.',
     ...clues.map(([name])=>name+': '+(Object.hasOwn(state.questioned,name)?state.questioned[name]||'Questioned; no name': 'Still to ask')),
     state.phase==='name'?'Choose what to call the bartender.':ready(state)?'Return to the Lounge with your findings.':'Ask around the Motel and the checkpoint.'];
-  return {title,completed,details};
+  const summary=state.phase==='name'||ready(state)?details.at(-1):
+   'Question witnesses ('+Object.keys(state.questioned).length+'/'+clues.length+').';
+  return {title,completed,details,summary};
  }
 });
 })();

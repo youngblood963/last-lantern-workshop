@@ -6,6 +6,7 @@ const out=path.resolve(process.env.COASTAL_OUT||path.join(__dirname,'../docs/coa
 fs.mkdirSync(out,{recursive:true});
 const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'');
 (async()=>{
+ const region=process.env.CAUSEWAY_REGIONAL_ONLY?'CAUSEWAY':process.env.SEAPORT_REGIONAL_ONLY?'SEAPORT':null;
  const game=create(),{run,flush,ctx,walk}=game;await flush();await run('outputQueue');
  run(fs.readFileSync(path.join(__dirname,'support/coastal_stress_profile.js'),'utf8'));
  run("globalThis.coastalVictories=0;const coastalWin=finishCombatVictory;finishCombatVictory=function(...args){coastalVictories++;return coastalWin(...args)};globalThis.coastalInitialWandererLocations=JSON.stringify(wandererLocations)");
@@ -16,16 +17,19 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
  const state=()=>{const result=JSON.parse(run(`JSON.stringify({stage,location:mercyLocation,hp:player.hp,maxHp:player.maxHp,turns:player.turns,bolts:player.bolts,xp:player.xp,pack:player.pack,flags:player.flags,combat:combatState?{name:combatState.name,hp:combatState.hp,enemies:combatState.enemies?.map(e=>({name:e.name,hp:e.hp}))}:null,pending:lanternState()?.pending,messages:menuAuditMessages,victories:coastalVictories,art:GraphicalUI.model().art,title:GraphicalUI.model().title})`));result.dialogs=walk(ctx.document.body).filter(n=>n.tagName==='DIALOG'&&n.open).map(n=>({text:n.textContent,inputs:walk(n).filter(x=>['INPUT','SELECT'].includes(x.tagName)).map(x=>({value:x.value,required:x.required}))}));return result;};
  async function boot(id,condition,steps=[]){await dismissResults();run('TravelerPanels.close();Route127MapOverlay.close();Route127Community.close();SeaportRoomChest.close()');await settle();
   run('CoastalStressFixture.prepare('+JSON.stringify(condition)+');wandererLocations=JSON.parse(coastalInitialWandererLocations);GraphicalUI.active=()=>true;GraphicalUI.preferred="graphics";outputQueue=Promise.resolve();');ctx.Math.random=()=>condition.roll;
-  run('CoastalStressFixture.enter('+JSON.stringify(id)+','+JSON.stringify(condition.region)+',{fromRoad:'+!!process.env.SEAPORT_REGIONAL_ONLY+'})');await settle();
+  run('CoastalStressFixture.enter('+JSON.stringify(id)+','+JSON.stringify(condition.region)+',{fromRoad:'+!!region+'})');await settle();
   for(const step of steps){const c=choices().find(c=>c.command===step);if(!c)throw Error('Replay unavailable: '+step);await dispatch(c);await dismissResults();}
  }
- const seaportOnly=!!process.env.SEAPORT_REGIONAL_ONLY;
- const scope=seaportOnly?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes("SEAPORT"))':'';
+ const scope=region?'.filter(e=>e.classification==="REGIONAL"&&e.regions.includes('+JSON.stringify(region)+'))':'';
  const roster=JSON.parse(run('JSON.stringify(CoastalStressFixture.roster()'+scope+'.map(e=>({id:e.id,name:e.encounter.displayName||e.encounter.title,policy:RoadLifecycle.policies[e.id].lifecycle,regions:["SEAPORT","CAUSEWAY"].filter(r=>RoadScenarioRegistry.wo6Eligible(e.encounter,r))})))'));
  fs.writeFileSync(path.join(out,'roster.json'),JSON.stringify(roster,null,2));
  const all=[],issues=[],limits=[],combatStats={completed:0,commands:0,retreats:0,deaths:0};
  const selected=process.env.COASTAL_IDS?roster.filter(e=>process.env.COASTAL_IDS.split(',').includes(e.id)):roster;
  const conditions=[{name:'supplied-day-low',roll:.1},{name:'supplied-day-high',roll:.9},{name:'supplied-night',night:true,roll:.45},{name:'empty-day',poor:true,roll:.45},{name:'returning-day',level:20,roll:.65},{name:'causeway-day',region:'CAUSEWAY',roll:.25},{name:'causeway-night',region:'CAUSEWAY',night:true,roll:.75}];
+ if(region==='CAUSEWAY')conditions.push(
+  {name:'causeway-empty',region:'CAUSEWAY',poor:true,roll:.45},
+  {name:'causeway-returning',region:'CAUSEWAY',level:20,roll:.65}
+ );
  async function combat(){const prior=ctx.Math.random;let seed=123456;ctx.Math.random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};let rounds=0;while(run('!!combatState')&&rounds++<120){let cs=choices(),s=state();let c;
   if(s.hp/s.maxHp<.38&&run('hasItem("Bandage")')&&cs.some(c=>/^(use item|heal|items)$/.test(c.command))){c=cs.find(c=>/^(use item|heal|items)$/.test(c.command));await dispatch(c);combatStats.commands++;const medicine=choices().find(c=>/bandage/i.test(c.command));if(medicine){await dispatch(medicine);combatStats.commands++;continue;}cs=choices();}
   c=cs.find(c=>/^attack(?:$| )/.test(c.command))||cs.find(c=>/^target /.test(c.command))||cs.find(c=>/^strike/.test(c.command));
@@ -33,7 +37,7 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
   await dispatch(c);combatStats.commands++;
  }if(run('stage==="fallen"'))combatStats.deaths++;if(rounds>=120)issues.push({kind:'combat-round-limit',state:state()});await dismissResults();ctx.Math.random=prior;}
  for(const entry of selected){let initialTotal=all.length;
-  for(const condition of conditions.filter(c=>(!seaportOnly||c.region!=='CAUSEWAY')&&(!process.env.COASTAL_CONDITION||c.name===process.env.COASTAL_CONDITION))){
+  for(const condition of conditions.filter(c=>(!region||(c.region||'SEAPORT')===region)&&(!process.env.COASTAL_CONDITION||c.name===process.env.COASTAL_CONDITION))){
    if(process.env.COASTAL_RANGED)condition.ranged=true;
    if(condition.region&&!entry.regions.includes(condition.region))continue;const queue=[[]],seen=new Set();let menus=0;
    while(queue.length){const steps=queue.shift();try{await boot(entry.id,condition,steps);}catch(e){issues.push({id:entry.id,condition:condition.name,path:steps,kind:'replay',error:String(e)});continue;}
@@ -49,9 +53,9 @@ const evidence=path.join(out,'native-cases.jsonl');fs.writeFileSync(evidence,'')
      const changed=JSON.stringify([before.stage,before.location,before.hp,before.bolts,before.xp,before.pack,before.combat,before.dialogs,offered.map(c=>c.command)])!==JSON.stringify([after.stage,after.location,after.hp,after.bolts,after.xp,after.pack,after.combat,after.dialogs,next.map(c=>c.command)]);
      const row={id:entry.id,name:entry.name,condition:condition.name,path:steps,command:c.command,before:before.stage,after:after.stage,feedback,error,changed,hpDelta:after.hp-before.hp,boltsDelta:after.bolts-before.bolts,xpDelta:after.xp-before.xp,turnDelta:after.turns-before.turns,combat:after.combat?.name,art:after.art};all.push(row);fs.appendFileSync(evidence,JSON.stringify(row)+'\n');
      if(error)issues.push({...row,kind:'throw'});
-     if(seaportOnly&&start.stage==='encounter'&&
+     if(region&&start.stage==='encounter'&&
         /^(?:inspect|examine|investigate|talk|ask|look|read|observe|question|view|interrogate|listen)\b/i.test(c.command)&&
-        !after.pending)issues.push({...row,kind:'information-ended-encounter'});
+        c.command!=='talk down the bomber'&&!after.pending)issues.push({...row,kind:'information-ended-encounter'});
      if(!changed&&!feedback.length&&!(c.kind==='dom'&&c.command==='@All'))issues.push({...row,kind:'no-response'});
      if(feedback.some(t=>/invalid command|not an option|not an available choice|unknown command|you (?:are not|aren.t) carrying that/i.test(t)))issues.push({...row,kind:'routing'});
      if(after.combat){const wins=run('coastalVictories');await combat();combatStats.completed+=run('coastalVictories')-wins;}

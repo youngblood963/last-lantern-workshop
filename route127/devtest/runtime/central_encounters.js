@@ -145,6 +145,29 @@
    look:{'INSPECT THE RUNOFF':'The high ledge stays clear of the liquid and reaches the loose cable. Closing the valve exposes the dry stones leading to the toolbox.'}},
   'early:198':{look:{'OBSERVE THE SECURITY HOUNDS':'The hounds spread across the approach. They are already tracking you. Disabling them or fleeing carries risk even if you do not attack.'}}
  };
+ const seaport={
+  'east:57':industrial['east:57'],
+  'east:60':industrial['east:60'],
+  'east:62':{after:{'OBSERVE THE CONTAINER':'The service box is behind the swarm. The crabs are already spilling through the opening, so crossing to the box means engaging them.'}},
+  'east:63':industrial['east:63'],
+  'east:64':{after:{'INSPECT THE NEST':'The guardian holds the hollow beneath the drum. You can leave the equipment pouch there or fight to reach the wreckage.'}},
+  'early:3':scenes['early:3'],
+  'early:43':scenes['early:43'],
+  'east:68':scenes['east:68'],
+  'east:2':industrial['east:2'],
+  'east:69':{look:{...scenes['east:69'].look,
+   'VIEW THE WRAPPED BANDAGE':{item:'Bandage',text:'There is a dry Bandage in the common cache. Viewing it leaves the bundle in place. Either opening reaches the same cache.',after:'INSPECT THE MILEPOST',requires:'LIFT THE CACHE LID'}}},
+  'east:54':{look:{'OBSERVE THE WASHOUT':'Water has hollowed out the ground beneath the guardrail. Testing the edge means putting weight on it. The wide path stays clear of the broken shoulder.'},
+   after:{'INSPECT THE DISCOVERY':'The lookout silhouette marks a lead for Watchtower Ruins. It does not make the washed-out shoulder passable.'}},
+  'east:73':industrial['east:73'],
+  'east:159':{look:{'OBSERVE THE ROADSIDE WRECK':'The scavenger watches the open lane from beside the wreck. The lower side of the wreck offers a way past under cover, or you can back away.'}},
+  'east:160':{look:{'OBSERVE THE SEARCH OPTIC':'The drone sweeps the open lane, then swings back toward the harbor. The roadside wreckage blocks its view if you choose to slip past.'}},
+  'early:169':{look:{'ASK ABOUT PASSAGE':'PIRATE > Six Bolts gets you past the mooring rope. Keep your hands clear of it while you decide.'},
+   peaceful:'The pirates take the six Bolts and lower the mooring rope so you can pass.'},
+  'early:170':{look:{'ASK WHAT THEY CLAIM':'SCAVENGER > Just the wreck and what washes out of it. Leave it with us and we’ll clear the way.'},
+   peaceful:'You leave the wreck to the scavengers. They step off the road and let you pass.'},
+  'early:171':{look:{'OBSERVE THE GULLS':'The birds are diving at the food, not the road itself. Cover your pack and back away to keep your supplies out of reach.'}}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -153,7 +176,7 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial}[region])?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
@@ -173,7 +196,7 @@
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;

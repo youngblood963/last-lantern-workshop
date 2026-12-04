@@ -16,11 +16,11 @@
    if(typeof FocusedEntry!=='undefined'){FocusedEntry.close();FocusedEntry.dismissed=null;}
    return player;
   },
-  enter(id,geography){
+  enter(id,geography,{fromRoad=false}={}){
    const entry=this.roster().find(e=>e.id===id);if(!entry)throw Error('Not an Coastal eligible scenario: '+id);
    const [region,index]=id.split(':');geography=geography||(['SEAPORT','CAUSEWAY'].find(r=>RoadScenarioRegistry.wo6Eligible(entry.encounter,r))); 
    Object.assign(lanternState(),{nodeId:'boulder-junction',currentEdgeId:'boulder-junction--seaport',stepIndex:geography==='CAUSEWAY'?4:1,direction:1,pending:true,sceneId:'coastal-controlled-'+Date.now()+'-'+(++serial),encounterRegion:region,encounterIndex:+index});
-   if(r10Geography()!==geography)throw Error('Checkpoint region mismatch: '+r10Geography()+' / '+geography);lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage='encounter';showEncounter();return entry;
+   if(r10Geography()!==geography)throw Error('Checkpoint region mismatch: '+r10Geography()+' / '+geography);lanternProject();delete player.encounterDone[roadTurn];roadTurnCharged=true;resumeSavedEncounter=true;stage=fromRoad?'lanternRoad':'encounter';showEncounter();return entry;
   }
  };
  globalThis.CoastalStressFixture=api;

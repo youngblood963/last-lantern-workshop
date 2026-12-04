@@ -1,5 +1,7 @@
 name: Upload verified artwork
 on:
+  push:
+    branches: [artwork/neon-phase-16-complement]
   workflow_dispatch:
     inputs:
       manifest:
@@ -31,8 +33,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           LLW_R2_BUCKET: last-lantern-assets
           AWS_PAGER: ""
-          MANIFEST: ${{ inputs.manifest }}
-          MODE: ${{ inputs.mode }}
+          MANIFEST: ${{ inputs.manifest || 'docs/artwork-hosting/neon-phase-16-artwork.csv' }}
+          MODE: ${{ inputs.mode || 'upload' }}
         shell: bash
         run: |
           set -euo pipefail

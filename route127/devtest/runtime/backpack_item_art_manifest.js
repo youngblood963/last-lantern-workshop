@@ -2,6 +2,12 @@
 globalThis.Route127ItemArtworkManifest=Object.freeze({
   "version": "20261125",
   "entries": [
+    {"id": "item-red-paint", "name": "Red Paint", "type": "material", "file": "item-red-paint.webp"},
+    {"id": "item-yellow-paint", "name": "Yellow Paint", "type": "material", "file": "item-yellow-paint.webp"},
+    {"id": "item-blue-paint", "name": "Blue Paint", "type": "material", "file": "item-blue-paint.webp"},
+    {"id": "item-black-paint", "name": "Black Paint", "type": "material", "file": "item-black-paint.webp"},
+    {"id": "item-seafoam-green-paint", "name": "Seafoam Green Paint", "type": "material", "file": "item-seafoam-green-paint.webp"},
+    {"id": "item-white-paint", "name": "White Paint", "type": "material", "file": "item-white-paint.webp"},
     {"id": "accessory-worn-military-watch", "name": "Worn Military Watch", "type": "accessory", "file": "accessory-worn-military-watch.webp"},
     {"id": "accessory-survivors-canteen", "name": "Survivor's Canteen", "type": "accessory", "file": "accessory-survivors-canteen.webp"},
     {"id": "accessory-lucky-rabbits-foot", "name": "Lucky Rabbit's Foot", "type": "accessory", "file": "accessory-lucky-rabbits-foot.webp"},
@@ -594,18 +600,6 @@ globalThis.Route127ItemArtworkManifest=Object.freeze({
       "name": "Usable Serpentine Belt",
       "type": "quest",
       "file": "item-usable-serpentine-belt.webp"
-    },
-    {
-      "id": "item-corvette-brake-lines",
-      "name": "Corvette Brake Lines",
-      "type": "quest",
-      "file": "item-corvette-brake-lines.webp"
-    },
-    {
-      "id": "item-nessa-s-locket",
-      "name": "Nessa's Locket",
-      "type": "quest",
-      "file": "item-nessa-s-locket.webp"
     },
     {
       "id": "item-astrid-road-flare",

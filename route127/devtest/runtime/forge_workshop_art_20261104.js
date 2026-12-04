@@ -326,8 +326,7 @@
   return baseCore.apply(this,arguments);
  };
 })();
-/* DEVTEST Nessa menu: Corvette's queued appended choices can displace the
- * vendor's numbered pet purchases in graphical mode. Build one atomic menu. */
+/* DEVTEST Nessa menu and her optional dialogue after Silas is released. */
 (function(){
  if(!location.pathname.includes('/route127/devtest/'))return;
  if(typeof port55Vendor!=='function'||typeof port55Submenu!=='function'||typeof PORT55_PETS==='undefined')return;
@@ -337,15 +336,8 @@
    .filter(([,def])=>!def.rescueOnly)
    .map(([name,def])=>name+' — '+def.rarity.toUpperCase()+' — '+def.price+' BOLTS'+
      ((player.flags.ownedPets||[]).includes(name)?' — OWNED':''));
-  // Silas is a hidden character until the player has found and released him.
-  // Only offer locket theft after the Corvette engine bargain is actually active.
-  const silasRescued=player.flags?.r18SilasOutcome==='released';
-  const engine=typeof CorvetteRestoration!=='undefined'?CorvetteRestoration.state():null;
-  const quest=silasRescued
-   ?['ASK NESSA ABOUT SILAS','INSPECT NESSA LOCKET',
-     ...(engine?.engineQuest&&!engine?.engineDelivered&&!engine?.locketTaken?['STEAL NESSAS LOCKET']:[])]
-   :[];
-  port55Submenu('Pet Vendor — Nessa',[...pets,...quest,'BACK']);
+  const silas=player.flags?.r18SilasOutcome==='released'?['ASK NESSA ABOUT SILAS']:[];
+  port55Submenu('Pet Vendor — Nessa',[...pets,...silas,'BACK']);
   currentHotkeys.b='back';
  };
  // Do not expose or execute Silas-specific Nessa actions before Silas is rescued,
@@ -353,12 +345,8 @@
  const priorCommand=port55Command;
  port55Command=function(cmd){
   const command=String(cmd||'').trim().toLowerCase();
-  if(stage==='port55Vendor'&&['ask nessa about silas','inspect nessa locket','steal nessas locket'].includes(command)){
-   const rescued=player.flags?.r18SilasOutcome==='released';
-   const engine=typeof CorvetteRestoration!=='undefined'?CorvetteRestoration.state():null;
-   if(!rescued||(command==='steal nessas locket'&&(!engine?.engineQuest||engine?.engineDelivered||engine?.locketTaken))){
-    add('That option is not available.','system');port55Vendor();return true;
-   }
+  if(stage==='port55Vendor'&&command==='ask nessa about silas'&&player.flags?.r18SilasOutcome==='released'){
+   add('NESSA > Silas Crowe is my boyfriend.','bright');port55Vendor();return true;
   }
   return priorCommand.apply(this,arguments);
  };

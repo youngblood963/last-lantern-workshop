@@ -167,7 +167,7 @@ const WO7_DEFINITIONS=[
   "THE BATTERY ROOM",
   "INDUSTRIAL",
   "salvage",
-  "Floodwater surrounds energized battery racks. A maintenance bay beyond them holds a compatible donor engine for Murphy's Corvette.",
+  "Floodwater surrounds energized battery racks. An old maintenance bay beyond them holds repair supplies.",
   [
    "CROSS THE FLOODED FLOOR",
    "FIND THE EMERGENCY SHUTOFF",
@@ -390,9 +390,7 @@ const WO7={
   startCombat({name,level,hp:elite?Math.round(baseHpForLevel(level)*.30):each*count,min:elite?6:2,max:elite?9:5,
    ...(elite?{armorDef:2+Math.floor((level-1)/6)}:{}),xp:0,bolts:0,enemies,wo2Reward:'wo7Victory',wo7Key:q.key,wo7Id:q.id,wo2NoEquipment:type!=='human',end:'The roadside confrontation ends.'},'encounter');this.save();return true;
  },
- engineAvailable(){return !player.flags.wo7EngineRecovered&&!player.flags.wo3Corvette?.engineDelivered;},
- recoverEngine(){if(!this.engineAvailable())return false;player.flags.wo7EngineRecovered=true;player.flags.wo7EnginePending=true;add('You secure the donor engine for Murphy. Submit Corvette parts at his workshop to accept the recovered engine.','reward');return true;},
- batteryAvailable(){return !RoadScenarioRegistry.wo2State().wo3Battery&&!player.flags.wo3Corvette?.delivered?.battery&&!this.has('Corvette Battery');},
+ batteryAvailable(){return CorvetteRestoration.eligible()&&!CorvetteRestoration.state().complete&&!RoadScenarioRegistry.wo2State().wo3Battery&&!player.flags.wo3Corvette?.delivered?.battery&&!this.has('Corvette Battery');},
  recoverBattery(){if(!this.batteryAvailable())return false;RoadScenarioRegistry.wo2State().wo3Battery=true;player.flags.wo7BatteryRecovered=true;r18RetainRoadReward('Corvette Battery','quest');add('You secure the existing Corvette Battery for Murphy.','reward');return true;},
  rescue(q){player.flags.wo7GideonRescued=true;this.ensureGideon();return this.finish(q,'You free Gideon Briggs. He can meet you on the road; recruitment still requires liberated Seaport.',{xp:this.xp(1.5),items:[['Wire']]});},
  ensureGideon(){if(!player.flags.wo7GideonRescued)return;let w=wandererByName('Gideon Briggs');if(!w){w={name:'Gideon Briggs',level:7,definitionLevel:7,occupation:'Mechanic',specialty:'Industrial Mechanic',vibe:'practical and stubborn',lines:['GIDEON BRIGGS > You pulled a whole damn machine off me. Least I can do is help keep yours running.','Gideon checks the pump fasteners he carried out of the industrial wreck.']};wanderers.push(w);wandererLocations[w.name]='road';RoadScenarioRegistry.wanderers.push({id:'wanderer:'+w.name,name:w.name,region:'GLOBAL',category:'wanderer',npc:w});}v50EnsureWandererLevel(w);const s=ws(w.name);s.seaportAptitudes=s.seaportAptitudes||{medicine:2,trading:2,mechanics:5,banking:1};},
@@ -448,8 +446,8 @@ const WO7={
   return finish('The door opens. "YOU ARE LATE FOR WORK. THIS INCIDENT HAS BEEN RECORDED." Maintenance supplies wait beyond the reader.',{xp:xp(.8),items:[['Scrap Metal'],['Cloth']]});
  case 'I4':
   if(cmd==='FIND THE EMERGENCY SHUTOFF'){q.safe=true;return observe('shutoff','The disconnect is above the waterline. You cut power; the maintenance bay can now be reached safely.');}
-  if(!q.safe&&Math.random()<.6){if(!this.damage('severe','Current arcs across the flooded floor. You retreat before reaching the maintenance bay.'))return true;return finish('The engine remains in the maintenance bay. It can be recovered on a future visit; nothing unique was claimed.');}
-  this.recoverEngine();return finish('You reach the maintenance bay and recover usable battery leads.',{xp:xp(1.1),items:[['Wire'],['Scrap Metal']]});
+  if(!q.safe&&Math.random()<.6){if(!this.damage('severe','Current arcs across the flooded floor. You retreat before reaching the maintenance bay.'))return true;return finish('The maintenance bay remains out of reach. You can try again on a future visit.');}
+  return finish('You reach the maintenance bay and recover usable battery leads.',{xp:xp(1.1),items:[['Wire'],['Scrap Metal']]});
  case 'I5':
   return finish(cmd==='WATCH THE VIDEO'?'IN THE EVENT OF NUCLEAR WAR, PLEASE REMAIN AT YOUR WORKSTATION UNTIL MANAGEMENT PROVIDES FURTHER INSTRUCTIONS. The tape loops back to workplace punctuality.':cmd==='SEARCH THE ROOM'?'A sealed emergency ration survives behind the training-room chair.':'You salvage the tired video equipment without waiting for further instructions.',{xp:xp(.7),...(cmd==='WATCH THE VIDEO'?{}:{items:[[cmd==='SEARCH THE ROOM'?'Energy Bars':'Electronics',cmd==='SEARCH THE ROOM'?'consumable':'material']]})});
  case 'I6':
@@ -529,7 +527,6 @@ const WO7={
   const unlocked=portRecruitUnlocked;portRecruitUnlocked=function(){wo.ensureGideon();return unlocked();};
   const dialogue=wandererDialogue;wandererDialogue=function(w){if(w?.name!=='Gideon Briggs')return dialogue(w);const st=ws(w.name),lines=[w.lines[0],"GIDEON BRIGGS > Those parts were for a settlement water pump. After what you did, I would rather help keep Seaport running than leave good people waiting."];const line=lines[st.lastLine===lines[0]?1:0];st.lastLine=line;st.talks++;return line;};
   const cost=portHireCost;portHireCost=function(w){return w?.name==='Gideon Briggs'&&player.flags.wo7GideonRescued?0:cost(w);};
-  const deliver=CorvetteRestoration.deliver;CorvetteRestoration.deliver=function(){const q=this.state();if(q.active&&player.flags.wo7EnginePending){if(!q.engineDelivered){q.engineDelivered=true;q.engineDeliveredAt=Date.now();q.engineAcknowledged=true;add('MURPHY > That donor engine you recovered fits the Corvette. I have it safe in the workshop.','reward');}delete player.flags.wo7EnginePending;}return deliver.call(this);};
  }
 };
 WO7.install();

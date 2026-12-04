@@ -118,6 +118,8 @@ function portStoreStock(){
  delete state.stock.Tent;
  state.stock.Glass??=6;
  state.stock['Clean Water']??=10;
+ const paint=portStaffSettlement()==='motel'?'White Paint':'Seafoam Green Paint';
+ state.stock[paint]??=2;
  return state.stock;
 }
 function portStorePrice(n){const base=VENDOR_BASE[n]||Math.max(1,(V48_LOOT_PRICES[n]||2)*2);return RaniAccessories.vendorPrice(Math.max(1,Math.round(base*(1-(portStaffRating('general store')-1)*.02))),portStoreSellPrice({name:n,type:v52ItemType(n),qty:1}));}

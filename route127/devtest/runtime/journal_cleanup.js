@@ -94,12 +94,22 @@ function corvetteObjective(q,requirements){
  return CorvetteRestoration.paints().length?'Return to Murphy to restore the Corvette.':'Find a can of paint.';
 }
 function factoryObjective(f){
- if(f.portChargePrepared||f.factoryFinalComponent)return objective();
- if(!f.v49FactoryMet&&!f.r5ForgeBriefed&&!f.factoryDungeon?.done?.length)return 'Find Forge at the Factory.';
- if(!f.r5ForgeBriefed&&!f.factoryDungeon)return 'Speak to Forge at the Factory.';
- const floors=f.factoryDungeon?.done||[];
- const cleared=[0,1,2].filter(index=>floors.includes(index)).length;
- return cleared===3?'Recover the final charge component.':'Clear the Factory’s upper floors ('+cleared+'/3).';
+ if(f.portChargePrepared)return 'Use dynamite at the collapsed overpass.';
+ if(f.r5ChargeJob)return 'Return to Forge when the charge is ready.';
+ if(!f.v49FactoryMet)return 'Find Forge at the Factory.';
+ if(!f.v49TerminalRead)return 'Investigate the Factory terminal.';
+ if(!f.r5ForgeBriefed)return 'Speak to Forge about the blocked road.';
+ const count=Object.values(R5_CHARGE_SITES).filter(name=>f.r5ChargeParts?.[name]).length;
+ if(count<4)return 'Recover charge materials ('+count+'/4).';
+ return f.factoryDungeon?.done?.length>=4?'Return to Forge to craft dynamite.':'Clear the Factory to reach the Foreman.';
+}
+function seaportObjective(f){
+ if(!f.seaportRoute?.arrived)return 'Follow the freight line to Seaport.';
+ switch(f.seaport55?.stage){
+  case 'free':return 'Free the survivors at Harbor Docks.';
+  case 'confront':return 'Confront the fishermen at Harbor Docks.';
+  default:return 'Investigate the fishermen at Harbor Docks.';
+ }
 }
 function storyProgress(){
  const f=player.flags;
@@ -113,18 +123,22 @@ function storyProgress(){
 }
 function objective(){
  const f=player.flags,p=storyProgress();
- if(p.seaportLiberated)return portQuestObjective();
- if(p.boulderCleared)return 'Liberate Seaport — defeat the fishermen and free the survivors at Harbor Docks.';
- if(p.factoryReached)
-  return typeof portQuestObjective==='function'?portQuestObjective():'Prepare the charge at the Factory.';
- if(f.mainSolaceQuest!=='done'&&f.mainSolaceQuest!=='complete')
-  return 'Reach Solace and find shelter.';
- if(!done(f.relayQuest)){
-  if(f.relayQuest==='stabilize')return 'Restore the Relay — recover the four components ('+
-   relayCount(f)+'/4).';
-  return relayNames[f.relayQuest]||'Speak with Tim about restoring the Relay Station.';
+ if(p.seaportLiberated){
+  if(f.chapterTwoTransmission)return Route127Dominion.eligible()&&!Route127Dominion.cleared()?
+   Route127Dominion.objective():'Continue exploring.';
+  if(f.tomorrowProjectChoice)return 'Check the Seaport terminal for a new transmission.';
+  return 'Use the Tomorrow Project terminal in Seaport Workshop.';
  }
- return typeof portQuestObjective==='function'?portQuestObjective():'Continue toward the Factory.';
+ if(p.boulderCleared)return seaportObjective(f);
+ if(p.factoryReached||done(f.relayQuest))return factoryObjective(f);
+ if(!done(f.mainSolaceQuest)&&!visible(f.relayQuest))return 'Reach Solace and find shelter.';
+ if(f.relayQuest==='stabilize'){
+  const count=relayCount(f);
+  if(count===4)return 'Return to the Relay Station.';
+  if(f.relayPartsRevealed||count)return 'Recover Relay components ('+count+'/4).';
+  return 'Inspect the Relay Station systems.';
+ }
+ return relayNames[f.relayQuest]||'Speak to Tim about the Relay.';
 }
 function build(page){
  const f=player.flags,rows=[],seen=new Set();
@@ -155,11 +169,15 @@ function build(page){
   if(progress.seaportLiberated)
    push('Liberate Seaport',['Fishermen defeated; prisoners freed. Seaport liberated.','Completed.']);
  }else if(progress.seaportLiberated){
-  if(!f.chapterTwoTransmission)push('The Road to Seaport — Tomorrow Project',[portQuestObjective()],portQuestObjective(),true);
+  if(!f.chapterTwoTransmission)push('The Road to Seaport — Tomorrow Project',[objective()],objective(),true);
  }else if(progress.boulderCleared){
-  push('Liberate Seaport',['Travel to Seaport, defeat the fishermen enforcers and free the survivors at Harbor Docks.'],'Free the survivors at Harbor Docks.',true);
+  push('Liberate Seaport',['Travel to Seaport, defeat the fishermen enforcers and free the survivors at Harbor Docks.'],objective(),true);
  }else if(progress.factoryReached){
-  push('Factory — Prepare the Dynamite',[objective()],factoryObjective(f),true);
+  const detail=objective();
+  const details=[detail];
+  if(f.r5ForgeBriefed&&detail.startsWith('Recover charge materials'))
+   details.push('Search the Shipping Office, Maintenance Workshop, Observation Room and Underground Storage.');
+  push('Factory — Prepare the Dynamite',details,detail,true);
  }else if(done(f.relayQuest)){
   push('Reach the Factory',['Follow the southern road to the Factory and find Forge in the entrance workshop.'],'Find Forge at the Factory.',true);
  }else if(!done(f.mainSolaceQuest)&&!visible(f.relayQuest)){
@@ -179,8 +197,7 @@ function build(page){
  }
  if(visible(f.relayQuest)&&done(f.relayQuest)===completed)
   push('Restore the Relay',completed?[...relayDetails(),'The Factory is the next lead.']:relayDetails(),
-   f.relayQuest==='stabilize'?(relayCount(f)===4?'Return to the Relay Station.':
-    (f.relayPartsRevealed||relayCount(f)>0?'Recover Relay components ('+relayCount(f)+'/4).':'Inspect the Relay Station systems.')):relayNames[f.relayQuest],!progress.factoryReached);
+   f.relayQuest==='stabilize'&&!progress.factoryReached?objective():relayNames[f.relayQuest],!progress.factoryReached);
  if(globalThis.Route127Dominion?.eligible()&&Route127Dominion.cleared()===completed)
   {
   const detail=Route127Dominion.objective();

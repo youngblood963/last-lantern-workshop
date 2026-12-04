@@ -83,7 +83,7 @@ function sync(){
  const e=GraphicalUI.element;
  if(!e)return;
  if(!prefs.enabled||e.frame.hidden||e.figure.hidden||!player.flags.interfaceUnlocked||
-    document.body.classList.contains('traveler-panel-open')||
+    document.body.classList.contains('traveler-panel-open')||stage==='mercy'&&mercyLocation==='casinoGame'||
     /^(?:r18Maze|r18Arena|r18Scrap|r18Dice|r18Rps|r18Rat|r18Tournament|r6Casino|deadMansDraw|sunkenChapel|casino|interfaceSave)/i.test(stage)){
   hud.hidden=true;
   return;

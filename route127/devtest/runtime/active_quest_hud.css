@@ -12,6 +12,7 @@
   font:500 calc(var(--quest-text,12px) * var(--quest-size,1))/1.2 system-ui,sans-serif;
   text-shadow:0 1px 2px #000,0 0 3px #000;
 }
+.gfx-art[data-load-state="loading"] .r127-quest-hud { top:max(28px,var(--quest-y,3%)); }
 .r127-quest-hud[hidden],
 body:has(dialog[open]) .gfx-art .r127-quest-hud,
 body.minigame-game-active .gfx-art .r127-quest-hud,

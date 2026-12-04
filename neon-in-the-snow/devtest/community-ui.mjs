@@ -1,14 +1,15 @@
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=1';
-import {plumbing,restrooms,repairKeys,bulbTarget} from './infrastructure.mjs?v=2';
-import {placements} from './placement.mjs?v=4';
-import {mall} from './data/mall.mjs?v=13';
-import {items} from './data/items.mjs?v=7';
-import {money} from './economy.mjs?v=5';
-import {projectList,quantity,colors} from './restoration.mjs?v=4';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,maxOccupancy} from './campaign.mjs?v=6';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=6';
+import {operatingGenerators,fountainActive} from './utilities.mjs?v=1';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=2';
+import {plumbing,restrooms,repairKeys,bulbTarget} from './infrastructure.mjs?v=3';
+import {placements} from './placement.mjs?v=5';
+import {mall} from './data/mall.mjs?v=16';
+import {items} from './data/items.mjs?v=8';
+import {money} from './economy.mjs?v=6';
+import {projectList,quantity,colors} from './restoration.mjs?v=5';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,professionDescriptions,nextDay,housing,habitable,maxOccupancy} from './campaign.mjs?v=7';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=7';
 
-export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness'};
+export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  const state=getState;
  const roomName=id=>mall[id]?.name||'Unassigned';
@@ -22,7 +23,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   text(body,original.label,'h3');
   let color, selection, bulbs;
   if(key==='bulb'&&original.remaining>0){
-   const label=text(body,'Bulbs to install','label');
+   const label=text(body,'Fluorescent tubes to install','label');
    bulbs=document.createElement('select');
    for(let count=1;count<=original.remaining;count++)bulbs.add(new Option(String(count),String(count)));
    label.append(bulbs);
@@ -69,7 +70,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const entries=[];
   text(body,s.points+' RP');
   const target=bulbTarget(id);
-  if(usableStore(id))text(body,'Lighting · '+(local?.done.bulb?target:local?.bulbsInstalled||0)+'/'+target+' bulbs installed');
+  if(usableStore(id))text(body,'Lighting · '+(local?.done.bulb?target:local?.bulbsInstalled||0)+'/'+target+' tubes installed');
   if(id==='docks'&&ready)entries.push(['Community Storage',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
@@ -88,11 +89,13 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
     const legacy=key==='paint'&&projectList(id).find(project=>project.id===id+'-paint');
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
-  }else if(restrooms(id))text(body,'Infrastructure restored · '+rules.waterYield+' Water/day.');
+  }else if(restrooms(id))text(body,'Infrastructure restored · '+rules.waterYield+' Water/day · 3 daily Hygiene capacity.');
+  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +2 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
   else if(id!=='docks'){
    if(local?.facility)entries.push(['Manage '+facilities[local.facility][0],()=>manage(id)]);
    entries.push(['Choose facility',()=>chooseFacility(id)]);
   }
+  if(ready&&(local?.done.paint||s.projects[id+'-paint']))entries.push(['Repaint walls',()=>details('paint')]);
   if(habitable(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
   if(ready&&habitable(s,id))entries.push(['Recreation',()=>recreation(id)]);
   if(id==='food')entries.push(['Prepare food',()=>details('cook')]);
@@ -159,6 +162,11 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const body=openPanel(roomName(id)+' · Furnishings');
   button('Place furnishing',()=>chooseFurnishing(id),body);
   button('Manage installed furnishings',()=>installed(id),body);
+  const local=phase(state()).rooms[id];
+  if(local?.installed.lamp){
+   button('Fit incandescent bulb',()=>taskDetail(id,'lamp:bulb',()=>furnishingMenu(id)),body);
+   button('Fit colored bulb',()=>taskDetail(id,'lamp:colored-bulb',()=>furnishingMenu(id)),body);
+  }
   button('Build a bed',()=>taskDetail(id,'bed',()=>furnishingMenu(id)),body);
   button('Build bunks',()=>taskDetail(id,'bunk',()=>furnishingMenu(id)),body);
   button('Back',()=>room(id),body);
@@ -237,13 +245,13 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   for(const worker of Object.values(p.workers)){
    if(section==='Residents'){
     text(body,memberNames(worker).join(' and ')+' · '+worker.profession,'h3');
-    text(body,roomName(worker.room)+' · '+professionDescriptions[worker.profession]+'.');
+    text(body,roomName(worker.room)+' · '+professionDescriptions[worker.profession]+'.'+(worker.skills?.length?' Learned: '+worker.skills.join(', '):''));
    }
    if(section==='Work assignments'){
     text(body,worker.name+' · '+worker.profession,'h3');
     if(worker.job)text(body,worker.job.spec.label+' · '+worker.job.left+' min remaining'+(p.minute+worker.job.left<=rules.end?' · '+formatTime(p.minute+worker.job.left):' · Continues tomorrow'));
     else if(worker.guard)button('End watch at '+roomName(worker.guard),()=>commit(()=>{delete worker.guard;return 'Watch ended.';},()=>community(section)),body);
-    else button('Assign '+worker.name+' to outside scavenging · '+rules.duration.scout+' min',()=>commit(()=>startWork(s,'food','scout',{name:worker.name}),()=>community(section)),body);
+    else button('Assign '+worker.name,()=>workerAssignment(worker.name),body);
    }
   }
   if(section==='Concerns'){
@@ -276,6 +284,17 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const low=!shortage&&['food','water'].some(n=>f.available[n]<2*f.needed);
   return {f,shortage,style:shortage?'warning':low?'low':'success'};
  }
+ function workerAssignment(name,page=0){
+  const s=state(),body=openPanel(name+' · Work assignment'),back=()=>community('Work assignments');
+  const choices=['scout','scout-fuel',...Object.values(items).filter(i=>i.skill&&quantity(s,i.id)).map(i=>'study:'+i.id)];
+  const entries=choices.map(key=>{
+   const spec=task(s,'food',key),issue=problem(s,'food',spec,name);
+   return [spec.label+' · '+(issue||minutesFor(s,'food',spec,phase(s).workers[name])+' min'),
+    ()=>commit(()=>startWork(s,'food',key,{name}),back)];
+  });
+  pageButtons(body,entries,page,n=>workerAssignment(name,n),1);
+  button('Back',back,body);
+ }
  function resources(){
   const {f}=resourceStatus(),body=openPanel('Community Resources');
   text(body,'Population '+f.needed+' · Food and water are shown as stored supplies. Happiness includes shared recreation. Bedding and warmth reflect capacity in occupied rooms. Status includes production and room assignments.');
@@ -289,6 +308,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
    for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
+  text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
   text(body,'Active recreation · '+f.recreation+' happiness points.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
   text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.provided.water));

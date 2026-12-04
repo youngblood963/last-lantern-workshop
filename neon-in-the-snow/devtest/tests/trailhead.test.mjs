@@ -37,6 +37,6 @@ test('Trailhead shares canonical prices and global permanent ownership',()=>{
   assert.equal(balance-s.cash,items[id].price);
  }
  s.location='106';assert.ok(!stock(s).some(item=>item.id==='tools'));
- s.location='department';assert.ok(stock(s).some(item=>item.id==='sleeping-bag'));
+ s.location='department';assert.ok(!stock(s).some(item=>item.id==='sleeping-bag'));
  s.location='205';s.era='future';assert.deepEqual(stock(s),[]);
 });

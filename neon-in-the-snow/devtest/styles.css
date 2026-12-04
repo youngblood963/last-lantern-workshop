@@ -339,3 +339,32 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
 .map-viewport:active {cursor:grabbing}
 .map-viewport .mall-plan {position:absolute;inset:0 auto auto 0;margin:0;transform-origin:0 0}
 .map-viewport .map-marker.here {pointer-events:none;outline:3px solid #60ddaf}
+.room-prop.generator {
+ aspect-ratio: 1.6;
+ border: 3px solid #293039;
+ border-radius: 5px;
+ background: repeating-linear-gradient(90deg,#182430 0 5px,#434f55 5px 8px) center / 52% 50% no-repeat,
+             linear-gradient(#bb8538 0 23%,#4b4b43 23% 83%,#20242a 83%);
+ box-shadow: 0 .35rem .45rem #030509a0;
+}
+.room-prop.generator:is(button):is(:hover,:focus-visible) {
+ background-image: repeating-linear-gradient(90deg,#182430 0 5px,#434f55 5px 8px),linear-gradient(#bb8538 0 23%,#4b4b43 23% 83%,#20242a 83%);
+ outline: 1px solid #ffd47e;
+}
+.room-prop.furnishing-marker,
+.room-prop.furnishing-marker:is(button):is(:hover,:focus-visible) {
+ aspect-ratio: auto;
+ background: #182b36e8;
+ border: 1px solid #59959b;
+ border-radius: 4px;
+ color: #eaf9fa;
+ padding: .2em .3em;
+ font-size: clamp(.5rem,1.2vw,.85rem);
+}
+#art-viewport[style*="--room-paint"] .placeholder {
+ z-index: 2;
+ opacity: .25;
+ background: linear-gradient(180deg, transparent 7%, var(--room-paint) 27%, transparent 72%);
+ mix-blend-mode: color;
+ pointer-events: none;
+}

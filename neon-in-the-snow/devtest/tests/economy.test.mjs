@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,load,cross} from '../state.mjs';
-import {scavenge,receive,offer,haggle,sell,purchase,money,stock} from '../economy.mjs';
+import {scavenge,receive,offer,haggle,sell,purchase,money,stock,purchasePrice} from '../economy.mjs';
 
 test('finite storefront salvage, persistent unit offer, correct cash and quantity',()=>{
  const player={...fresh(),inside:true,location:'113'};
@@ -34,8 +34,8 @@ test('one negotiation per unit and precious metal eligibility',()=>{
  assert.equal(offer(a),9100);assert.equal(offer(b),7800);
  p.location='108';
  assert.match(sell(p,a.uid),/no longer available/);
- assert.match(sell(p,c.uid),/\$50.00/);
- assert.equal(p.cash,5000);
+ assert.match(sell(p,c.uid),/\$62.50/);
+ assert.equal(p.cash,6250);
 });
 test('Phase 2 dollar saves migrate to cents once without dropping the pizza',()=>{
  const legacy={...fresh(),cash:12.5,inventory:['Slice of pizza']};
@@ -53,9 +53,10 @@ import {advanceClock,startWork} from '../work.mjs';
 test('every retail listing honors its cents price and bundle size',()=>{
  for(const item of Object.values(items).filter(item=>item.price&&item.purchaseClass!=='permanent')){
   assert.ok(retailers[item.shop]);
-  const state={...fresh(),cash:item.price*2,era:'past',location:item.shop,inside:true};
+  const state={...fresh(),era:'past',location:item.shop,inside:true};
+  const price=purchasePrice(state,item);state.cash=price*2;
   for(const invalid of [-1,0,1.5,Infinity,Number.MAX_SAFE_INTEGER])assert.match(purchase(state,item.id,invalid),/valid/);
-  assert.equal(state.cash,item.price*2);assert.deepEqual(state.inventory,[]);
+  assert.equal(state.cash,price*2);assert.deepEqual(state.inventory,[]);
   assert.match(purchase(state,item.id,2),/Purchased/);
   assert.equal(state.cash,0);assert.equal(quantity(state,item.product||item.id),2*(item.size||1));
   assert.match(purchase(state,item.id,1),/You need/);
@@ -67,7 +68,7 @@ test('all six salvage locations fund all eight projects; repairs persist and awa
  for(const location of Object.keys(salvage)){state.location=location;scavenge(state);assert.match(scavenge(state),/nothing left/);}
  assert.equal(state.inventory.length,12);state.era='past';state.location='107';
  for(const entry of [...state.inventory])sell(state,entry.uid);
- for(const [id,count] of Object.entries({cleaning:1,remover:2,'paint-white':3,brush:1,lumber:2,hardware:1,tools:1,glass:2})){
+ for(const [id,count] of Object.entries({cleaning:1,remover:2,'paint-white':3,brush:2,lumber:2,hardware:1,tools:1,glass:2})){
   state.location=items[id].shop;
   assert.match(purchase(state,id,count),/Purchased/);
  }
@@ -81,7 +82,7 @@ test('all six salvage locations fund all eight projects; repairs persist and awa
   state.era='past';
  }
  assert.equal(state.points,185);
- assert.equal(quantity(state,'tools'),1);assert.equal(quantity(state,'brush'),1);
+ assert.equal(quantity(state,'tools'),1);assert.equal(quantity(state,'brush'),0);
  for(const id of ['cleaning','remover','paint-white','lumber','hardware','glass'])assert.equal(quantity(state,id),0);
  assert.deepEqual(load({getItem:()=>JSON.stringify(state)}).projects,state.projects);
 });
@@ -93,7 +94,7 @@ test('all five colors save independently and failed requirements do not consume 
   receive(state,'brush');
   assert.match(restore(state,'food-paint',''),/Select a paint color/);assert.equal(state.points,0);
   assert.match(restore(state,'food-paint',color.id),/complete/);
-  assert.equal(quantity(state,color.id),0);assert.equal(quantity(state,'brush'),1);
+  assert.equal(quantity(state,color.id),0);assert.equal(quantity(state,'brush'),0);
   assert.equal(state.projects['food-paint'].color,color.id);assert.equal(state.points,25);
  }
 });

@@ -10,9 +10,9 @@ import {validateCloudState} from '../cloud-state.mjs';
 
 const expected={
  '208':[['playing-cards',2,1],['jigsaw-puzzle',4,1],['board-game',10,2],['tabletop-games',25,4]],
- '115':[['comic-collection',3,1],['paperbacks',8,2],['community-books',25,4]],
+ '115':[['comic-collection',3,0],['paperbacks',8,0],['community-books',25,0]],
  '201':[['harmonica',8,2],['acoustic-guitar',65,5],['electronic-keyboard',120,8]],
- '113':[['cassettes',10,2],['vinyl-records',20,3]],
+ '113':[['cassettes',10,1],['vinyl-records',20,1]],
  '202':[['cassette-player',30,3],['record-player',75,5],['color-tv',200,8],['game-console',150,8],['battery-pack',3,0],['game-cartridge',25,0],['vcr',180,0],['vhs-movies',20,0]]
 };
 function clean(state,id){
@@ -23,7 +23,7 @@ test('all 1986 recreation stock, prices, backup compatibility, and communal plac
  s.cash=200000;s.era='past';s.inside=true;s.portal=true;
  for(const [store,goods] of Object.entries(expected)){
   s.location=store;
-  assert.deepEqual(stock(s).map(({id})=>id),goods.map(([id])=>id));
+  assert.deepEqual(stock(s).map(({id})=>id).filter(id=>goods.some(([key])=>key===id)),goods.map(([id])=>id));
   for(const [id,price,points] of goods){
    const before=s.cash;
    assert.equal(items[id].happiness,points);
@@ -40,6 +40,7 @@ test('all 1986 recreation stock, prices, backup compatibility, and communal plac
  receive(s,'playing-cards');
  assert.match(changeRecreation(s,'101','playing-cards',true),/already has/);
  assert.equal(recreationCapacity(s),1);
+ receive(s,'hygiene');
  assert.equal(assessment(s).provided.happiness,1,'supports the player outside their sleeping room');
  assert.match(changeRecreation(s,'101','playing-cards',false),/Removed/);
  assert.equal(recreationCapacity(s),0);
@@ -55,16 +56,17 @@ test('equipment and media need compatible support in the same room',()=>{
  assert.equal(recreationCapacity(s),0);
  place('cassette-player');assert.equal(recreationCapacity(s),0);
  s.location='102';place('battery-pack');assert.equal(recreationCapacity(s),0);
- s.location='101';place('battery-pack');assert.equal(recreationCapacity(s),5);
+ s.location='101';place('battery-pack');assert.equal(recreationCapacity(s),4);
  roomState(s,'101').done.electrical=true;
- assert.equal(recreationCapacity(s),13,'keyboard works; TV and console lack a source');
- place('record-player');assert.equal(recreationCapacity(s),21);
- place('game-cartridge');assert.equal(recreationCapacity(s),37);
+ receive(s,'fuel');s.phase.generators={west1:{enabled:true}};
+ assert.equal(recreationCapacity(s),12,'keyboard works; TV and console lack a source');
+ place('record-player');assert.equal(recreationCapacity(s),18);
+ place('game-cartridge');assert.equal(recreationCapacity(s),34);
  changeRecreation(s,'101','game-console',false);
- assert.equal(recreationCapacity(s),21);
- place('vcr');assert.equal(recreationCapacity(s),21);
+ assert.equal(recreationCapacity(s),18);
+ place('vcr');assert.equal(recreationCapacity(s),18);
  assert.ok(roomRecreation(s,'101').find(entry=>entry.item.id==='color-tv').missing.length);
- place('vhs-movies');assert.equal(recreationCapacity(s),29);
+ place('vhs-movies');assert.equal(recreationCapacity(s),26);
 });
 test('daily happiness remains an existing need and cannot by itself cause departure',()=>{
  const s=fresh(),p=s.phase;
@@ -83,6 +85,7 @@ test('daily happiness remains an existing need and cannot by itself cause depart
 test('legacy portable radios remain installed but count once per room',()=>{
  const state=fresh();
  roomState(state,'food').installed.entertainment=7;
+ receive(state,'hygiene',2);
  assert.equal(assessment(state).provided.happiness,1);
  state.phase.workers.Frank={name:'Frank',room:'food',shortages:{}};
  assert.equal(assessment(state).provided.happiness,1);

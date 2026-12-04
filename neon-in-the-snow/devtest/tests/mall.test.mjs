@@ -109,9 +109,9 @@ test('first-floor artwork maps to distinct, intact image files',()=>{
  }
 });
 
-test('every first-floor restorable location has a distinct cleaned view that preserves the 1986 art',()=>{
+test('every Phase 12 restorable location has a distinct cleaned view that preserves the 1986 art',()=>{
  const cleanedImages=new Set();
- for(const room of Object.values(mall).filter(room=>room.floor===1&&restorable(room.id))){
+ for(const room of Object.values(mall).filter(room=>room.floor===1&&room.id!=='atrium'&&restorable(room.id))){
   const inside=room.store||room.id==='restrooms1';
   const clean=artwork(room,'future',inside,'cleaned');
   assert.notEqual(clean,artwork(room,'future',inside),room.name);

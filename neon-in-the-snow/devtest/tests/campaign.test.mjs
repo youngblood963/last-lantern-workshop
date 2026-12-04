@@ -220,7 +220,7 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
  const initial=assessment(s);
  assert.equal(initial.needed,1);
  assert.equal(phase(s).playerRoom,'food');
- assert.deepEqual(initial.provided,{food:0,water:0,shelter:1,warmth:1,security:0,happiness:0});
+ assert.deepEqual(initial.provided,{food:0,water:0,shelter:1,warmth:1,security:0,happiness:0,hygiene:0});
  assert.deepEqual(s.inventory,[]);
  assert.equal(s.cash,0);
  assert.equal(s.points,0);
@@ -236,11 +236,13 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
 test('partial lighting persists and only completed projects contribute global security',()=>{
  let s=ready('109');
  completeCleaning(s);
- stock(s,{bulb:4});
+ stock(s,{tube:4,fuel:1});
+ phase(s).generators={west1:{enabled:true}};
+ phase(s).rooms['109'].done.electrical=true;
  assert.match(startWork(s,'109','plumbing'),/no plumbing/);
  assert.ok(repairComplete(s,'109')===false);
  const start=phase(s).minute;
- assert.match(startWork(s,'109','bulb'),/1\/4 bulbs/);
+ assert.match(startWork(s,'109','bulb'),/1\/4 tubes/);
  assert.equal(phase(s).minute,start+5);
  assert.equal(assessment(s).stock.security,0);
  s=reload(s);
@@ -275,7 +277,7 @@ test('four-person room limit, family occupancy and warmth recalculate on relocat
  assert.equal(house(s,'Margaret','101'),true);
  assert.equal(house(s,'Frank','101'),true);
  assert.equal(house(s,'Steve','101'),false);
- assert.equal(assessment(s).provided.warmth,2);
+ assert.equal(assessment(s).provided.warmth,4);
  assert.equal(house(s,'Frank','102'),true);
  assert.ok(assessment(s).people.find(person=>person.name==='Frank').reasons.warmth);
  assert.equal(house(s,'Player','food'),true);
@@ -319,7 +321,8 @@ test('legacy overcrowding, completed lighting and stored valuables survive reloa
  p.dockStorage={wristwatch:2};
  for(const name of ['Frank','Rosa','Steve','June'])p.workers[name]={name,room:'food',shortages:{}};
  const restored=reload(s);
- assert.equal(assessment(restored).stock.security,1);
+ assert.equal(assessment(restored).stock.security,0);
+ assert.equal(phase(restored).rooms.food.done.bulb,true);
  assert.equal(assessment(restored).provided.food,1);
  assert.equal(housing(restored,'food').occupied,5);
  assert.equal(housing(restored,'food','Frank').available,0);

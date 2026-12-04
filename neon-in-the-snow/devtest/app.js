@@ -1,18 +1,18 @@
-import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=1';
+import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=2';
 import {availableSample,claimSample} from './samples.mjs?v=2';
-import {recreationRequirements} from './recreation.mjs?v=2';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=6';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=5';
-import {restrooms} from './infrastructure.mjs?v=3';
+import {recreationRequirements} from './recreation.mjs?v=3';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=7';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=6';
+import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=4';
 import {projects,projectList} from './restoration.mjs?v=5';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=8';
 import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,haggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=6';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=7';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise} from './work.mjs?v=7';
-import {panels} from './community-ui.mjs?v=8';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=8';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise} from './work.mjs?v=8';
+import {panels} from './community-ui.mjs?v=9';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=16';
-import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=16';
+import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=17';
 import {cloudSaves} from './cloud-save.mjs?v=2';
 import {cloudPanel} from './cloud-panel.mjs?v=2';
 
@@ -207,7 +207,7 @@ function showRoomProps(id,enabled){
  if(placement?.position)placeSprite(layer,placement.item,placement.position.x,placement.position.y,true);
 }
 function beginPlacement(id,item,index,worker){
- if(state.era!=='future'||(!state.inside&&id!=='food')||state.location!==id){
+ if(state.era!=='future'||(!state.inside&&!openFloor(id))||state.location!==id){
   notify('Enter the room in the future before placing furnishings.','failure');return;
  }
  panel.close();
@@ -275,7 +275,7 @@ function perform(minutes,action){const message=timed(state,minutes,action);feedb
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?opening[state.intro]:null;
- const futureInterior=state.era==='future'&&(state.inside||['food','docks'].includes(room.id));
+ const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);
  document.body.dataset.era=state.era;

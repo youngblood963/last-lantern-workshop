@@ -1,18 +1,7 @@
 name: Upload verified artwork
 on:
-  workflow_dispatch:
-    inputs:
-      manifest:
-        description: Tracked artwork manifest under docs/artwork-hosting
-        required: true
-        default: docs/artwork-hosting/migration-artwork.csv
-      mode:
-        description: Upload original bytes or verify artwork already in R2
-        type: choice
-        options:
-          - upload
-          - verify
-        default: upload
+  push:
+    branches: [staging/route127-road-sign-art-upload]
 permissions:
   contents: read
 concurrency: llw-r2-artwork-upload
@@ -31,8 +20,8 @@ jobs:
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           LLW_R2_BUCKET: last-lantern-assets
           AWS_PAGER: ""
-          MANIFEST: ${{ inputs.manifest }}
-          MODE: ${{ inputs.mode }}
+          MANIFEST: docs/artwork-hosting/route127-road-sign-upload.csv
+          MODE: upload
         shell: bash
         run: |
           set -euo pipefail

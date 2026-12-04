@@ -54,6 +54,7 @@ test('every retail listing honors its cents price and bundle size',()=>{
  for(const item of Object.values(items).filter(item=>item.price&&item.purchaseClass!=='permanent')){
   assert.ok(retailers[item.shop]);
   const state={...fresh(),era:'past',location:item.shop,inside:true};
+  if(!stock(state).some(entry=>entry.id===item.id))state.day++;
   const price=purchasePrice(state,item);state.cash=price*2;
   for(const invalid of [-1,0,1.5,Infinity,Number.MAX_SAFE_INTEGER])assert.match(purchase(state,item.id,invalid),/valid/);
   assert.equal(state.cash,price*2);assert.deepEqual(state.inventory,[]);
@@ -63,10 +64,10 @@ test('every retail listing honors its cents price and bundle size',()=>{
   assert.equal(quantity(state,item.product||item.id),2*(item.size||1));
  }
 });
-test('all six salvage locations fund all eight projects; repairs persist and award 185 RP once',()=>{
+test('all seven salvage locations fund all eight projects; repairs persist and award 185 RP once',()=>{
  const state={...fresh(),inside:true};
  for(const location of Object.keys(salvage)){state.location=location;scavenge(state);assert.match(scavenge(state),/nothing left/);}
- assert.equal(state.inventory.length,12);state.era='past';state.location='107';
+ assert.equal(state.inventory.length,13);state.era='past';state.location='107';
  for(const entry of [...state.inventory])sell(state,entry.uid);
  for(const [id,count] of Object.entries({cleaning:1,remover:2,'paint-white':3,brush:2,lumber:2,hardware:1,tools:1,glass:2})){
   state.location=items[id].shop;

@@ -9,7 +9,7 @@ import {recreationCapacity,roomRecreation} from '../recreation.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
 
 const expected={
- '208':[['playing-cards',2,1],['jigsaw-puzzle',4,1],['board-game',10,2],['tabletop-games',25,4]],
+ '208':[['playing-cards',2,1],['jigsaw-puzzle',4,0],['board-game',10,3],['tabletop-games',25,4]],
  '115':[['comic-collection',3,0],['paperbacks',8,0],['community-books',25,0]],
  '201':[['harmonica',8,2],['acoustic-guitar',65,5],['electronic-keyboard',120,8]],
  '113':[['cassettes',10,1],['vinyl-records',20,1]],

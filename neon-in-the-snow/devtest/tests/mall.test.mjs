@@ -163,7 +163,7 @@ test('second-floor artwork covers all navigable scenes and preserves the first-f
 test('upper cleaned scenes preserve the underlying restoration availability',()=>{
  const rooms=Object.values(mall).filter(room=>room.floor===2&&(room.store||room.id==='restrooms2'));
  assert.equal(rooms.length,24);
- assert.deepEqual(rooms.filter(room=>restorable(room.id)).map(room=>room.id),['restrooms2']);
+ assert.equal(rooms.filter(room=>restorable(room.id)).length,24);
  for(const room of rooms){
   const art=artwork(room,'future',true,'cleaned');
   assert.notEqual(art,artwork(room,'future',true),room.name);

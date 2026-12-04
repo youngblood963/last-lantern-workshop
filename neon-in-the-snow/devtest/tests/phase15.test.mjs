@@ -15,7 +15,7 @@ const end=s=>advanceClock(s,rules.end-s.phase.minute);
 test('room limits cap real bedding and count the player and dependent children',()=>{
  for(const id of ['food','atrium','kitchen','101','department','supermarket']){
   const s=fresh();
-  const limit=['food','atrium','kitchen'].includes(id)?6:4;
+  const limit=['food','atrium','kitchen','department','supermarket'].includes(id)?6:4;
   assert.equal(residentialLimit(id),limit);
   assert.equal(habitable(s,id),id==='food');
   clean(s,id);
@@ -78,7 +78,9 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(quantity(s,'hygiene'),5);
  assert.equal(assessment(s).stock.hygiene,9);
  clean(s,'restrooms2');roomState(s,'restrooms2').done.plumbing=true;
- assert.equal(restroomHygiene(s),7);assert.equal(waterRate(s),6);
+ assert.equal(restroomHygiene(s),4);assert.equal(waterRate(s),2);
+ Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true});
+ assert.equal(restroomHygiene(s),8);assert.equal(waterRate(s),4);
 });
 
 test('first-floor passages restore without residential functions and docks retain chest and one-time Fuel',()=>{

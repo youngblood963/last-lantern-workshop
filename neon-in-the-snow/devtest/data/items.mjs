@@ -48,8 +48,8 @@ catalog('Bedding Supplies','department',[
  ['sleeping-bag','Basic Sleeping Bag',15,'A basic roll-up sleeping bag.',{capacity:1}],
  ['insulated-bag','Insulated Sleeping Bag',25,'A thicker sleeping bag.',{capacity:1}],
  ['double-bag','Double Sleeping Bag',35,'An extra-wide sleeping bag.',{capacity:2}],
- ['small-tent','Small Tent',45,'A compact two-person tent.',{capacity:2}],
- ['family-tent','Family Tent',80,'A four-person tent.',{capacity:4}],
+ ['small-tent','Small Tent',45,'A compact two-person tent.',{capacity:2,warmth:1}],
+ ['family-tent','Family Tent',80,'A four-person tent.',{capacity:4,warmth:2}],
  ['cot','Folding Cot',30,'A collapsible single cot.',{capacity:1}]
 ]);
 catalog('Food','supermarket',[
@@ -115,7 +115,7 @@ for(const [shop,rows] of Object.entries({
 retailers['205']='Outfitter';
 export const additionalStock={
  '205':['sleeping-bag','insulated-bag','double-bag','blanket','small-tent','family-tent','cot','heater',
-  'battery-pack','tools','cleaning','remover','garbage-bag-pack','lumber','hardware','glass','wire','electrical-kit']
+  'battery-pack']
 };
 
 const supply=(shop,rows,category='Community Supplies')=>catalog(category,shop,rows.map(
@@ -211,3 +211,48 @@ for(const [shop,[main,side,drink,signature,food,water,happiness,price]] of Objec
   {meal:{food,water},temporaryHappiness}
  ]),'Prepared Food & Drinks');
 }
+
+catalog('Valuables',null,[['salvaged-comic','Collectible Comic',40,'A preserved back issue from an early print run.']],'resale');
+salvage['209']={finds:['salvaged-comic'],description:'A bagged back issue survived inside a sealed display drawer.'};
+Object.assign(buyers,{'201':'Instrument Buyer','206':'Collectibles Buyer','209':'Comic Buyer'});
+Object.assign(retailers,{'204':'Audio Clerk','206':'Collector','207':'Sporting Goods Clerk','209':'Comic Clerk','210':'Bookseller',cinema:'Concession Clerk'});
+additionalStock['204']=['battery-pack','entertainment','cassette-player','record-player'];
+additionalStock['207']=['small-tent','family-tent','battery-lantern','battery-pack','binoculars'];
+additionalStock['208']=['battery-pack'];
+additionalStock['209']=['comic-collection'];
+export const bookstoreSections=[
+ ['comic-collection','paperbacks','community-books'],
+ ['handyman-guide','electrical-guide','plumbing-guide','gardening-guide']
+];
+recreation('204',[
+ ['boombox','Boombox',45,3,'battery-media'],['home-stereo','Home Stereo System',120,5,'powered-media'],
+ ['deluxe-stereo','Deluxe Stereo System',200,6,'powered-media']
+]);
+recreation('205',[['battery-lantern','Battery Lantern',12,0,'battery']]);
+Object.assign(items['battery-lantern'],{security:1,description:'Place with Batteries for +1 Security without regional power.'});
+supply('205',[future('binoculars','Binoculars',25,true)]);
+recreation('206',[
+ ['trading-cards','Trading Card Collection',5,1],['collectible-figurines','Collectible Figurines',15,1],
+ ['vintage-memorabilia','Vintage Memorabilia',25,2]
+]);
+recreation('207',[
+ ['basketball','Basketball',12,1],['football','Football',10,1],['baseball-set','Baseball & Glove Set',20,2],
+ ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',45,3],
+ ['exercise-equipment','Exercise Equipment',75,3],['baseball-bat','Baseball Bat',10,0,'occupied']
+]);
+Object.assign(items['baseball-bat'],{security:1,description:'Provides +1 community Security when placed in an occupied room.'});
+recreation('209',[['action-figures','Action Figure Collection',10,1]]);
+Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,activityMinutes:45,
+ description:'Complete from Inventory in 45 minutes. The puzzle is consumed and grants +2 Happiness for the current day.'});
+items['board-game'].happiness=3;
+const concessions=[
+ ['candy-bar','Candy Bar',1,1,0,1],['boxed-candy','Box of Candy',2,1,0,2],
+ ['popcorn','Popcorn',2.5,2,0,1],['popcorn-combo','Popcorn & Drink Combo',3,2,1,1],
+ ['movie-snack-bundle','Movie Snack Bundle',5,3,1,2]
+];
+supply('cinema',concessions.map(([id,name,price,food,water,temporaryHappiness])=>[
+ id,name,price,'Consume from Inventory for the listed supplies and daily Happiness.',{meal:{food,water},temporaryHappiness}
+]),'Prepared Food & Drinks');
+// Cinema soft drinks share Burger Junction’s existing 75-cent soda.
+additionalStock.cinema=['burger-meal-4'];
+items['burger-meal-4'].name='Soft Drink';

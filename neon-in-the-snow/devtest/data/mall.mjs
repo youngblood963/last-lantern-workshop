@@ -265,17 +265,17 @@ mall['207'].eras.future.art.exterior=new URL('../assets/mall/sporting-goods/spor
 mall['207'].eras.future.art.interior=new URL('../assets/mall/sporting-goods/sporting-goods_future_interior.png',import.meta.url).href;
 
 mall['208'].eras.past.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_1986_exterior.png',import.meta.url).href;
-mall['208'].eras.past.art.interior=new URL('../assets/mall/toy-chest/toy-chest_1986_interior.png',import.meta.url).href;
+mall['208'].eras.past.art.interior=new URL('../assets/mall/toy-chest/toy-chest_1986_interior_phase16.webp',import.meta.url).href;
 mall['208'].eras.future.art.exterior=new URL('../assets/mall/toy-chest/toy-chest_future_exterior.png',import.meta.url).href;
-mall['208'].eras.future.art.interior=new URL('../assets/mall/toy-chest/toy-chest_future_interior.png',import.meta.url).href;
+mall['208'].eras.future.art.interior=new URL('../assets/mall/toy-chest/toy-chest_future_interior-phase16.webp',import.meta.url).href;
 
 mall['209'].eras.past.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_exterior.png',import.meta.url).href;
-mall['209'].eras.past.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_interior.png',import.meta.url).href;
+mall['209'].eras.past.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_1986_interior_phase16.webp',import.meta.url).href;
 mall['209'].eras.future.art.exterior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_exterior.png',import.meta.url).href;
-mall['209'].eras.future.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_interior.png',import.meta.url).href;
+mall['209'].eras.future.art.interior=new URL('../assets/mall/cosmic-comics/cosmic-comics_future_interior-phase16.webp',import.meta.url).href;
 
 mall['210'].eras.past.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_1986_exterior.png',import.meta.url).href;
-mall['210'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior.png',import.meta.url).href;
+mall['210'].eras.past.art.interior=new URL('../assets/mall/paperback-place/paperback-place_1986_interior_phase16.webp',import.meta.url).href;
 mall['210'].eras.future.art.exterior=new URL('../assets/mall/paperback-place/paperback-place_future_exterior.png',import.meta.url).href;
 mall['210'].eras.future.art.interior=new URL('../assets/mall/paperback-place/paperback-place_future_interior.png',import.meta.url).href;
 
@@ -467,3 +467,6 @@ for(const [id,folder,view] of [
  art.restoration??={};
  art.restoration.cleaned={[view]:new URL('../assets/mall/'+folder+'/'+id+'_cleaned.webp',import.meta.url).href};
 }
+// Phase 16 fictional-brand artwork variants.
+mall['209'].eras.future.art.restoration.cleaned.interior=new URL('../assets/mall/upper-floor/209-cleaned-phase16.webp',import.meta.url).href;
+mall['east2-0'].eras.past.art.exterior=new URL('../assets/mall/upper-floor/east2-0-past-exterior-phase16.webp',import.meta.url).href;

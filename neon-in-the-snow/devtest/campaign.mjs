@@ -1,14 +1,14 @@
-import {mall} from './data/mall.mjs?v=16';
+import {mall} from './data/mall.mjs?v=17';
 import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=2';
-import {recreationCapacity} from './recreation.mjs?v=3';
-import {plumbing,repairKeys,restrooms,residentialLimit,restroomFixtures} from './infrastructure.mjs?v=4';
-import {receive} from './economy.mjs?v=6';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=4';
+import {plumbing,repairKeys,restrooms,residentialLimit,restroomFixtures} from './infrastructure.mjs?v=5';
+import {receive} from './economy.mjs?v=7';
 import {quantity} from './restoration.mjs?v=5';
-import {items} from './data/items.mjs?v=8';
+import {items} from './data/items.mjs?v=9';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:3,
- duration:{travel:5,entry:5,portal:0,trade:5,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:5,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -62,7 +62,7 @@ export function migrateCampaign(state){
  const p=phase(state);
  p.events??=[];
  for(const room of Object.values(p.rooms)){
-  for(const id of ['comic-collection','paperbacks','community-books']){
+  for(const id of ['comic-collection','paperbacks','community-books','jigsaw-puzzle']){
    const copies=room.recreation?.[id];
    if(copies){receive(state,id,copies);delete room.recreation[id];}
   }
@@ -157,6 +157,7 @@ export function capacity(state,id){
   total.happiness+=(items[item]?.happiness||0)*count;
  }
  const power=powered(state,id);
+ total.security+=roomRecreation(state,id).reduce((sum,entry)=>sum+(entry.missing.length?0:entry.item.security||0),0);
  total.security+=Number(power&&Boolean(done.bulb))+Number(Boolean(done.lock));
  if(power){
   total.security+=room?.lampBulbs?.bulb||0;
@@ -168,16 +169,15 @@ export function capacity(state,id){
  if(room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
  return total;
 }
-function downstairsFixtureYield(state,resource){
- const done=phase(state).rooms.restrooms1?.done;
- if(!done?.plumbing||!cleaned(state,'restrooms1'))return 0;
+function restroomFixtureYield(state,id,resource){
+ const done=phase(state).rooms[id]?.done;
+ if(!done?.plumbing||!cleaned(state,id))return 0;
  return Object.entries(restroomFixtures).reduce((sum,[id,fixture])=>sum+(done[id]?(fixture[resource]||0):0),0);
 }
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
- !['atrium','restrooms1'].includes(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
- downstairsFixtureYield(state,'water')+(fountainActive(state)?2:0);
-export const restroomHygiene=state=>downstairsFixtureYield(state,'hygiene')+
- (cleaned(state,'restrooms2')&&phase(state).rooms.restrooms2?.done.plumbing?3:0);
+ id!=='atrium'&&!restrooms(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
+ restroomFixtureYield(state,'restrooms1','water')+restroomFixtureYield(state,'restrooms2','water')+(fountainActive(state)?2:0);
+export const restroomHygiene=state=>restroomFixtureYield(state,'restrooms1','hygiene')+restroomFixtureYield(state,'restrooms2','hygiene');
 export const habitable=(state,id)=>residentialLimit(id)>0&&(id==='food'||cleaned(state,id));
 export const canFurnish=(state,id)=>habitable(state,id)||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)&&cleaned(state,id));
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);

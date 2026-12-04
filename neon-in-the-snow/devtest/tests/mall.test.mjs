@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {restorable} from '../infrastructure.mjs';
 import {mall,opening} from '../data/mall.mjs';
 import {key,fresh,load,move,back,cross,advance,artwork,serialize} from '../state.mjs';
 
@@ -104,6 +105,30 @@ test('first-floor artwork maps to distinct, intact image files',()=>{
      assert.equal(bytes.subarray(-12).toString('hex'),'0000000049454e44ae426082',label+' is missing its PNG end marker');
     }
    }
+  }
+ }
+});
+
+test('every first-floor restorable location has a distinct cleaned view that preserves the 1986 art',()=>{
+ const cleanedImages=new Set();
+ for(const room of Object.values(mall).filter(room=>room.floor===1&&restorable(room.id))){
+  const inside=room.store||room.id==='restrooms1';
+  const clean=artwork(room,'future',inside,'cleaned');
+  assert.notEqual(clean,artwork(room,'future',inside),room.name);
+  assert.equal(artwork(room,'past',inside,'cleaned'),artwork(room,'past',inside),room.name);
+  assert.ok(!cleanedImages.has(clean),room.name);
+  cleanedImages.add(clean);
+  assert.equal(readFileSync(new URL(clean)).toString('ascii',8,12),'WEBP',room.name);
+ }
+ assert.equal(cleanedImages.size,31);
+});
+
+test('the food court has unique restroom entrances and the upstairs scenes stay intact',()=>{
+ for(const [era,name] of [['past','1986'],['future','future']]){
+  assert.match(artwork(mall.restrooms1,era,false),new RegExp('/food-court-restrooms_'+name+'_exterior\\.webp$'));
+  assert.match(artwork(mall.restrooms2,era,false),new RegExp('/restrooms_'+name+'_exterior\\.webp$'));
+  for(const id of ['restrooms1','restrooms2']){
+   assert.ok(artwork(mall[id],era,true).endsWith('/'+id+'_'+era+'.webp'));
   }
  }
 });

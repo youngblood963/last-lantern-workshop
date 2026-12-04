@@ -60,6 +60,18 @@ const CorvetteRestoration = {
    q.paintRestorationVersion=1;
   }
   q.delivered??={};
+  // The shared tire minigame reads the active flag directly. Suspend only
+  // eligibility across the new threshold while preserving the old progress.
+  if(q.complete){
+   q.active=false;
+   q.tiresSubmitted=4;
+   q.delivered.battery=true;q.delivered.windshield=true;
+   delete q.suspendedUntilLevel;
+  }else if(!this.eligible()&&q.active){
+   q.active=false;q.suspendedUntilLevel=true;
+  }else if(this.eligible()&&q.suspendedUntilLevel){
+   q.active=true;delete q.suspendedUntilLevel;
+  }
   q.tiresSubmitted=Math.max(0,Math.min(4,Number(q.tiresSubmitted)||0));
   q.tiresRecovered=Math.max(q.tiresSubmitted,Math.min(4,Number(q.tiresRecovered)||0));
   if(q.complete&&!Object.hasOwn(CORVETTE_PAINT,q.paint))q.paint='blue';
@@ -230,7 +242,7 @@ const CorvetteRestoration = {
  },
  tires(){
   const q=this.state();
-  if(!this.active()||!q.found||q.tiresRecovered>=4)return false;
+  if(!this.active()||q.tiresRecovered>=4)return false;
   const maze=r18MazeScene();
   if(!maze.finished&&!player.flags.r18MazeClaimed){add('Search the maze before selecting suitable tires.','system');return false;}
   if(addPack('Corvette Tire','quest',1,true)){
@@ -265,7 +277,7 @@ r10Candidates=function(region,kind){
  return q.found||q.complete?candidates.filter(i=>r10Pool(region)[i]?.title!=="MURPHY'S LOST CORVETTE"):candidates;
 };
 // Existing maze content/rewards remain intact; tire recovery is a separate protected objective.
-for(const e of new Set([...encounters,...eastEncounters]))if(e.title==='CEMETERY OF TIRES'){const prompt=e.prompt,resolve=e.resolve;e.prompt=function(){const text=prompt.call(this),q=CorvetteRestoration.state();return text+(CorvetteRestoration.active()&&q.found&&q.tiresRecovered<4&&(r18MazeScene().finished||player.flags.r18MazeClaimed)?'   RECOVER SUITABLE TIRE':'');};e.resolve=function(cmd){if(cmd==='recover suitable tire')return CorvetteRestoration.tires();return resolve.call(this,cmd);};}
+for(const e of new Set([...encounters,...eastEncounters]))if(e.title==='CEMETERY OF TIRES'){const prompt=e.prompt,resolve=e.resolve;e.prompt=function(){const text=prompt.call(this),q=CorvetteRestoration.state();return text+(CorvetteRestoration.active()&&q.tiresRecovered<4&&(r18MazeScene().finished||player.flags.r18MazeClaimed)?'   RECOVER SUITABLE TIRE':'');};e.resolve=function(cmd){if(cmd==='recover suitable tire')return CorvetteRestoration.tires();return resolve.call(this,cmd);};}
 function ordinaryGuardOption(){if(stage==='settlement'&&player.flags.solaceGateChallenge)lanternAppendChoices(['OFFER GUARD 50 BOLTS']);}
 const corvetteRender=renderCurrentChoices;
 renderCurrentChoices=function(){

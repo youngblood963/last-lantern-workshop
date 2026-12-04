@@ -190,6 +190,54 @@
   'early:191':{look:{'LISTEN AT THE SIDE DOOR':'A frightened person is moving behind the jammed door. The ledger and payment stash are still outside. Searching for survivors means opening the door.'},
    after:{'INVESTIGATE THE RECORDS':'The invoice gives you no reason to disturb the stash. You can look for survivors, leave the ledger, or decide what to do with it.'}}
  };
+ const west={
+  'east:23':north['east:23'],
+  'early:37':{talk:{'KNOCK ON THE DOOR':'The spring can answer without anyone opening the door. The landing and the foundation are still yours to examine.'},
+   look:{'VIEW THE CANVAS BAG':{item:'Cloth',text:'There is a usable canvas bag on the landing, but the boards sag. Searching the foundation avoids putting your weight on them.',after:'KNOCK ON THE DOOR',requires:'SEARCH THE LANDING'}}},
+  'early:32':{actions:{'TALK TO PRISONER':['TALK TO PRISONER','HELP LISA LEAVE']},
+   look:{'TALK TO PRISONER':{text:'LISA > Lisa Stevens. Someone blocked the freezer from outside. I can get myself down the road if you let me collect my pack.',requires:'HELP LISA LEAVE'}},
+   after:{'INSPECT RESTAURANT':'Opening the freezer is a separate decision. You can still back away from the building.'}},
+  'early:36':{after:{'LOOK FOR SNARES':'The lines lead to little bells. Avoiding them leaves the porch quiet. Provoking the collector is a separate choice.'}},
+  'early:41':scenes['early:41'],
+  'east:43':{look:{'READ THE ORCHARD SIGN':'The sign asks each traveler to take one apple. The broken fence can be reinforced with Scrap Metal, Wire or Rope.'}},
+  'east:17':scenes['east:17'],
+  'east:27':{look:{'INSPECT THE PUMP PLATFORM':{text:'The pump is above the waterline. Repairing it is separate from diving. The collection box remains below, and you can still leave from here.',requires:'DIVE WITHOUT ROPE'}}},
+  'east:35':{after:{'QUESTION HARLAN':'Sarah is still here to question. Their accounts can be compared with the notebook.',
+   'EXAMINE THE NOTEBOOK':'The entry is evidence you can use to expose Deke. You can still rescue Owen directly.'}},
+  'east:4':{after:{'OBSERVE FROM THE ROAD':'They are heading into the hills. You can follow to see where they are going, offer to help with the coffin, or leave the procession alone.'}},
+  'east:66':{after:scenes['east:66'].after,
+   look:{'VIEW THE ROADHOUSE HASH':{item:'Roadhouse Hash',text:'The card shows how the cook stretched meat with vegetables. Viewing the dish claims nothing from the sealed pantry.',after:'READ THE CHALK WALL',requires:'PRY OPEN THE PANTRY'}}},
+  'early:1':{look:{'ASK ABOUT THE GENERATOR':'SCAVENGER > Help me pull it clear and I can spare some Wire. The toolbox and the old utility cable are still where the rain uncovered them.'}},
+  'early:53':{talk:{'RESPECT THE MEMORIAL':'Someone still leaves offerings beside the family photo. You can leave them undisturbed and move on when you are ready.'},
+   look:{'READ THE MEMORIAL NOTE':{text:'The family asks travelers to remember Ella, Thomas and Mary. The photograph is marked “Our last summer together.”',after:'RESPECT THE MEMORIAL'}}},
+  'early:28':{look:{'VIEW THE HONEY JAR':{item:'Wild Honey',text:'The honey is still in the hollow tree. You can examine it from here. Harvesting means reaching toward the hive, where the bees are active.',after:'INSPECT BEEKEEPER GEAR',requires:'HARVEST HONEY'}}},
+  'east:20':industrial['east:20'],
+  'early:55':north['early:55'],
+  'early:24':scenes['early:24'],
+  'early:31':scenes['early:31'],
+  'east:15':north['east:15'],
+  'east:16':scenes['east:16'],
+  'east:32':scenes['east:32'],
+  'east:40':north['east:40'],
+  'east:72':north['east:72'],
+  'east:74':north['east:74'],
+  'east:75':north['east:75'],
+  'east:78':scenes['east:78'],
+  'early:143':{look:{'OBSERVE THE VULTURES':'The birds crowd the carcass. Their attention stays there as long as you give them a wide berth.'},peaceful:'You leave the carcass to the vultures and pass along the far shoulder.'},
+  'early:144':{look:{'OBSERVE THE BADGERS':'They keep circling the same patch of ground. The long way around keeps you clear of the spot they are defending.'},peaceful:'You follow the long path outside the badgers’ territory.'},
+  'early:145':{look:{'OBSERVE THE HERD':'The buck stands between you and the animals. He watches you while the herd finishes crossing.'},peaceful:'You wait outside the buck’s reach until the last of the herd crosses.'},
+  'early:149':scenes['early:149'],
+  'early:172':{look:{'ASK WHAT THE FAMILY NEEDS':'The vehicle needs Wire and Scrap Metal to run again. The family can also use food, medicine or repair supplies, even if you leave the vehicle where it is.'}},
+  'early:173':{look:{'EXAMINE THE TRAP':'The chain and jaws are still under tension. Freeing the animal could bring you within kicking distance. Dismantling the trap is another way to release it.'}},
+  'early:174':{after:{'INVESTIGATE THE OWNER':'The note asks travelers to account for what they take. You can leave the cache as you found it or donate supplies.'}},
+  'early:175':{after:{'EXAMINE BELONGINGS':'The label is a clue, but it does not settle whose medicine it was. You can decide what to do with the prisoner after asking them.'}},
+  'early:176':{look:{'OBSERVE THE ANT TRAIL':'The ants cross the strap of the backpack. An Energy Bar can draw them away. Grabbing the bag means reaching into the colony.'}},
+  'early:177':{look:{'LISTEN AT THE HATCH':{text:'Someone below keeps asking for a unit and password. You can answer from here or risk climbing down.',requires:'CALL DOWN PEACEFULLY'},
+   'ASK WHO IS BELOW':{text:'The survivor has kept the radio on for orders. They want to know who sent you. Reassuring or threatening them would settle the conversation.',requires:'REASSURE THE SURVIVOR'}}},
+  'early:178':{look:{'INSPECT THE RATION SEALS':'The seal has been pressed down again. Loose sawdust sticks to the inside. You can show the evidence to the other travelers or deal with the merchant.'}},
+  'early:179':{after:{'INVESTIGATE THE GRAVES':'The shovel is already beside the empty marker. Taking the wager is a separate choice.'}},
+  'early:180':{after:{'QUESTION THE TAXIDERMIST':'He will trade for eligible meat or bones. Asking about the ring leaves that trade open.'}}
+ };
  const replaces={'east:65':['INVESTIGATE THE CARGO','SEARCH THE CAB']};
 
  function scene(e){
@@ -198,7 +246,7 @@
   if(!g?.pending||currentEncounter()!==e)return null;
   const region=r10Geography(),row=RoadLifecycle.entry(e);
   if(row?.classification!=='REGIONAL'||!row.regions.includes(region))return null;
-  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway}[region])?.[row.id]||null;
+  return ({CENTRAL:scenes,NORTH:north,INDUSTRIAL:industrial,SEAPORT:seaport,CAUSEWAY:causeway,WEST:west}[region])?.[row.id]||null;
  }
  function extra(data,e){
   return Object.entries(data.look||{}).filter(([,entry])=>
@@ -206,19 +254,18 @@
  }
  function menu(labels,data,e,id){
   if(labels.length===1&&labels[0]==='LEAVE'&&e.wo7)return labels;
-  const region=r10Geography();
   labels=labels.filter(label=>
    !replaces[id]?.includes(label)&&
    !(id==='east:21'&&player.flags.r18DanielQuest==='done'&&data.talk?.[label])&&
    !(id==='early:43'&&player.flags.r18EnidSculptureLost&&data.talk?.[label])&&
    !(id==='east:16'&&player.flags.r18PickensResolved&&label==='FIGHT MR PICKENS'));
-  if(region==='INDUSTRIAL')labels=labels.flatMap(label=>data.actions?.[label]||[label]);
+  if(data.actions)labels=labels.flatMap(label=>data.actions?.[label]||[label]);
   const additions=extra(data,e).filter(([label,entry])=>!labels.includes(label)&&(!entry.requires||labels.includes(entry.requires)));
   const exit=labels.findIndex(label=>RoadLifecycle.leaving(label));
   labels.splice(exit<0?labels.length:exit,0,...additions.map(([label])=>label));
   return labels;
  }
- for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway)])){
+ for(const id of new Set([...Object.keys(scenes),...Object.keys(north),...Object.keys(industrial),...Object.keys(seaport),...Object.keys(causeway),...Object.keys(west)])){
   const e=RoadScenarioRegistry.regionalById.get(id)?.encounter;
   if(!e||e.wo7)continue;
   const prompt=e.prompt;

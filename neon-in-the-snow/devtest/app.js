@@ -276,7 +276,7 @@ function showNotices(){
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
- const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM'}:opening[state.intro]):null;
+ const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
  const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);

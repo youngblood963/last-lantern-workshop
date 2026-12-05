@@ -1,4 +1,4 @@
-import {mall} from './data/mall.mjs?v=18';
+import {mall} from './data/mall.mjs?v=19';
 import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=2';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=6';
 import {plumbing,repairKeys,restrooms,residentialLimit,restroomFixtures} from './infrastructure.mjs?v=5';

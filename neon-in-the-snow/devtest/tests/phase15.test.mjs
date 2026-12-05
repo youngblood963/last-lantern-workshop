@@ -12,14 +12,14 @@ const clean=(s,id)=>Object.assign(roomState(s,id).done,Object.fromEntries(cleanK
 const save=s=>load({getItem:k=>k===key?validateCloudState(JSON.parse(serialize(s))):null});
 const end=s=>advanceClock(s,rules.end-s.phase.minute);
 
-test('room limits cap real bedding and count the player and dependent children',()=>{
+test('room limits cap survivor bedding and dependent children without counting the player',()=>{
  for(const id of ['food','atrium','kitchen','101','department','supermarket','rink','cinema','arcade','203']){
   const s=fresh();
   const limit=['food','atrium','kitchen','department','supermarket','rink','cinema'].includes(id)?6:4;
   assert.equal(residentialLimit(id),limit);
   assert.equal(habitable(s,id),id==='food');
   clean(s,id);
-  assert.equal(housing(s,id,'Player').available,id==='food'?1:0);
+  assert.equal(housing(s,id,'Player').required,0);
   roomState(s,id).installed['family-tent']=2;
   s.phase.workers.A={name:'A',child:'Child',room:id,shortages:{}};
   s.phase.workers.B={name:'B',room:id,shortages:{}};
@@ -27,7 +27,7 @@ test('room limits cap real bedding and count the player and dependent children',
   s.phase.workers.C={name:'C',child:'Second child',room:null,shortages:{}};
   assert.equal(house(s,'C',id),limit===6);
   s.phase.workers.D={name:'D',room:null,shortages:{}};
-  assert.equal(house(s,'D',id),false);
+  assert.ok(house(s,'D',id));
   assert.equal(housing(s,id).occupied,limit);
  }
 });
@@ -47,7 +47,7 @@ test('restricted legacy room occupants and work survive reload and can move',()=
  assert.equal(s.phase.playerRoom,'pizza');assert.equal(s.phase.workers.Steve.room,'pizza');
  assert.equal(s.phase.rooms.pizza.installed.bed,2);
  assert.equal(s.phase.rooms.pizza.done.electrical,true);
- assert.ok(s.phase.notices.some(n=>n.message.includes('Housing reassignment required')&&n.message.includes('2/0')));
+ assert.ok(s.phase.notices.some(n=>n.message.includes('Housing reassignment required')&&n.message.includes('1/0')));
  assert.match(startWork(s,'pizza','bulb',{name:'Steve',devtest:true}),/assigned/);
  end(s);assert.ok(nextDay(s));
  assert.ok(s.phase.workers.Steve);

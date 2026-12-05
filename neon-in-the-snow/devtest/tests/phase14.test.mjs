@@ -83,6 +83,7 @@ test('regional fuel, wiring, overhead lights and fountain survive a save and sho
 
 test('Hygiene uses available restroom capacity before supplies and shortages reduce Happiness',()=>{
  const s={...fresh(),location:'116',era:'past',inside:true,cash:9999};
+ s.phase.workers.Frank={name:'Frank',profession:'Electrician',room:'food',shortages:{}};
  assert.match(purchase(s,'soap',2),/Purchased/);
  assert.equal(quantity(s,'hygiene'),2);
  {

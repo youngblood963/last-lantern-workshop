@@ -1,5 +1,5 @@
 import {claimSample} from './samples.mjs?v=2';
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=11";
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=12";
 import {fieldState,withEconomy} from './economy.mjs?v=9';
 import { mall, opening } from './data/mall.mjs?v=18';
 export const key='llw.neon-in-the-snow.devtest.v1';

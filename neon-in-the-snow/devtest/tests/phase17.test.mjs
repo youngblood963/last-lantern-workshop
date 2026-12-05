@@ -129,7 +129,7 @@ test('families stay together and infant bedding remains separate on recovery',()
  assert.equal(recruit(s,'Theo',true),false);
  assert.equal(recruit(s,'Mia',false),true);
  assert.equal(recruit(s,'Margaret',true),true);
- assert.equal(population(s),3);
+ assert.equal(population(s),2);
  assert.equal(startWork(s,'101','scout',{name:'Lucy'}),'That worker is unavailable.');
  clean(s,'101');
  receive(s,'double-bag');
@@ -141,13 +141,13 @@ test('families stay together and infant bedding remains separate on recovery',()
  s=reload(s);
  assert.equal(s.phase.workers.Margaret.child,'Lucy');
  assert.equal(s.phase.workers.Margaret.room,'101');
- assert.equal(assessment(s).provided.shelter,3);
+ assert.equal(assessment(s).provided.shelter,2);
  receive(s,'food',3);
  receive(s,'water',3);
  s.phase.minute=rules.end;
  resolveDay(s);
- assert.equal(quantity(s,'food'),0);
- assert.equal(quantity(s,'water'),0);
+ assert.equal(quantity(s,'food'),1);
+ assert.equal(quantity(s,'water'),1);
 });
 
 test('power, media and room placement gate new ongoing recreation and powered bedding',()=>{

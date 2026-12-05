@@ -37,5 +37,16 @@ export function roomRecreation(state,id){
  });
 }
 export function recreationCapacity(state){
- return Object.keys(state.phase.rooms).reduce((total,id)=>total+roomRecreation(state,id).reduce((sum,entry)=>sum+entry.points,0),0);
+ // Reusable recreational goods contribute while the community owns them. Items
+ // moved into a room leave inventory and are counted from the room record, so
+ // moving them never creates or removes a benefit.
+ const owned={};
+ for(const entry of state.inventory||[]){
+  const item=items[entry?.id];
+  if(item?.recreation&&item.happiness>0&&!item.temporaryHappiness)owned[item.id]=(owned[item.id]||0)+(entry.quantity||1);
+ }
+ for(const room of Object.values(state.phase.rooms||{}))for(const [id,count] of Object.entries(room.recreation||{})){
+  if(items[id]?.recreation&&items[id].happiness>0&&!items[id].temporaryHappiness)owned[id]=(owned[id]||0)+count;
+ }
+ return Object.entries(owned).reduce((sum,[id,count])=>sum+items[id].happiness*count,0);
 }

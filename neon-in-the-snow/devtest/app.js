@@ -11,7 +11,7 @@ import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campai
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=13';
 import {panels} from './community-ui.mjs?v=21';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=18';
+import {mall,opening} from './data/mall.mjs?v=19';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=21';
 import {cloudSaves} from './cloud-save.mjs?v=3';
 import {cloudPanel} from './cloud-panel.mjs?v=3';
@@ -370,7 +370,6 @@ function render(){
   if(sample)add('Free Sample · '+sample[0]+' (+1 '+(sample[1]==='food'?'Food':'Water')+')',()=>{feedback=claimSample(state)||'Today’s sample has already been collected.';});
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   spend('Exit Store','entry',()=>{state.inside=false;});
-  if(room.id==='pizza')spend('Employee Service Corridor','travel',()=>move(state,'service'));
   return;
  }
  for(const id of room.links){

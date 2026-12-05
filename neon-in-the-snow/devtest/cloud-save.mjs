@@ -1,6 +1,7 @@
-import {digest,recoveryPattern,saveEndpoint,validateCloudState} from './cloud-state.mjs';
+import {digest,recoveryPattern,saveEndpoint,validateCloudState} from './cloud-state.mjs?v=2';
 
 export const bindingKey='llw.neon-in-the-snow.devtest.cloud.v1';
+export const archiveKey=bindingKey+'.previous';
 const localLabel='Saved locally';
 const pendingLabel='Cloud save pending';
 const syncedLabel='Cloud save synchronized';
@@ -33,6 +34,17 @@ export function parseRecovery(input,href=location.href){
 
 export function cloudSaves({storage,fetcher=fetch,localState,replaceLocal,status=()=>{},onConflict=()=>{},schedule=setTimeout,cancel=clearTimeout}){
  let binding,timer,inFlight,blocked=null,retry=0;
+ function archives(){
+  try{
+   const value=JSON.parse(storage.getItem(archiveKey)||'[]');
+   return Array.isArray(value)?value.filter(item=>recoveryPattern.test(item?.credential||'')&&Number.isSafeInteger(item.revision)&&item.revision>0):[];
+  }catch{return [];}
+ }
+ function removeArchive(credential){
+  const left=archives().filter(item=>item.credential!==credential);
+  if(left.length)storage.setItem(archiveKey,JSON.stringify(left));
+  else storage.removeItem(archiveKey);
+ }
  try{
   const candidate=JSON.parse(storage.getItem(bindingKey));
   if(recoveryPattern.test(candidate?.credential||'')&&Number.isSafeInteger(candidate.revision)&&candidate.revision>=0)binding=candidate;
@@ -111,10 +123,24 @@ export function cloudSaves({storage,fetcher=fetch,localState,replaceLocal,status
   }
   blocked=null;
   connect(next);
+  removeArchive(candidate.credential);
   status(syncedLabel);
  }
  return {
   credential:()=>binding?.revision>0?binding.credential:undefined,
+  archives,
+  async prepareNewCampaign(){
+   if(inFlight)await inFlight;
+   cancel(timer);timer=null;
+   const candidate=blocked||binding;
+   if(candidate&&candidate.revision>0){
+    const existing=archives().filter(item=>item.credential!==candidate.credential);
+    storage.setItem(archiveKey,JSON.stringify([{credential:candidate.credential,revision:candidate.revision,savedAt:candidate.savedAt},...existing]));
+   }
+   if(binding)storage.removeItem(bindingKey);
+   binding=undefined;blocked=null;retry=0;
+   status(localLabel);
+  },
   conflict:()=>blocked,
   localSaved(){
    status(binding?pendingLabel:localLabel);

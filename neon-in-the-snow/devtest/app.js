@@ -8,13 +8,13 @@ import {projects,projectList} from './restoration.mjs?v=5';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=12';
 import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=9';
 import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=11';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=11';
-import {panels} from './community-ui.mjs?v=19';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=12';
+import {panels} from './community-ui.mjs?v=20';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=18';
-import {key,fresh,load,serialize,move,back,cross,advance,artwork,beginDay,discoverAtm} from './state.mjs?v=19';
-import {cloudSaves} from './cloud-save.mjs?v=2';
-import {cloudPanel} from './cloud-panel.mjs?v=2';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=20';
+import {cloudSaves} from './cloud-save.mjs?v=3';
+import {cloudPanel} from './cloud-panel.mjs?v=3';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -276,7 +276,7 @@ function showNotices(){
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
- const scene=atOpening?opening[state.intro]:null;
+ const scene=atOpening?(state.intro===3&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'A cash cassette is still locked inside the abandoned ATM. You can take its physical currency through the portal to 1986.',action:'Pry Open Abandoned ATM'}:opening[state.intro]):null;
  const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);
@@ -331,9 +331,6 @@ function render(){
  }
  if(state.setupActive){
   add('Begin Day 1',()=>{feedback=beginDay(state);});
-  if(state.era==='future'&&room.id==='entrance'&&!state.atmCashAwarded){
-   add('Pry open abandoned ATM',()=>{feedback=discoverAtm(state);});
-  }
  }
  if(restrooms(room.id)){
   if(!state.inside){
@@ -532,61 +529,113 @@ function showDirectory(floor,id,enlarged=false){
  panel.classList.toggle('map-enlarged',enlarged);
  closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
 }
-function devtools(body){
- const select=document.createElement('select');
- select.setAttribute('aria-label','Location');
- for(const room of Object.values(mall)){
-  const option=document.createElement('option');option.value=room.id;option.textContent=room.name+' ('+room.id+')';select.append(option);
+const devtoolSections=['Navigation & Timeline','Time & Campaign','Inventory & Economy','Restoration & Repairs','Survivor Testing','Advanced Reset Tools'];
+function devtools(body,section){
+ if(!section){
+  text(body,'Choose a focused test area. Restart Opening replays the introduction; test resets affect only the selected system; Reset DEVTEST Save starts a fresh campaign.');
+  const menu=text(body,'','div');menu.className='panel-actions';
+  for(const name of devtoolSections)button(name,()=>showPanel('DEVTOOLS · '+name),menu);
+  return;
  }
- select.value=state.location;body.append(select);
  const actions=text(body,'','div');actions.className='panel-actions';
- const tool=(label,action)=>button(label,()=>{update(action);if(!phase(state).results)showPanel('DEVTOOLS');},actions);
- tool('Jump to Location',()=>{state.intro=opening.length;move(state,select.value,{jump:true});});
- tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';});
- tool('Unlock Portal',()=>{state.portal=true;});
- tool('Complete Opening',()=>{state.intro=opening.length;state.portal=true;});
- tool('Restart Opening',()=>{Object.assign(state,{intro:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
- tool('Add $100 Test Cash',()=>{state.cash+=10000;});
- const day=document.createElement('input');day.type='number';day.min='1';day.max='30';day.value=state.day;day.setAttribute('aria-label','Campaign day');body.append(day);
- tool('Set Day',()=>{state.day=Math.min(rules.days,Math.max(1,Math.trunc(Number(day.value)||1)));phase(state).results=null;phase(state).minute=rules.start;});
- const clock=document.createElement('input');clock.type='number';clock.min=rules.start;clock.max=rules.end;clock.value=phase(state).minute;clock.setAttribute('aria-label','Minute of day');body.append(clock);
- tool('Set Clock',()=>{phase(state).minute=Math.min(rules.end-1,Math.max(rules.start,Math.trunc(Number(clock.value)||rules.start)));});
- tool('Advance 30 Minutes',()=>advanceClock(state,30));
- tool('Resolve Test Day',()=>advanceClock(state,rules.end-phase(state).minute));
- tool('Trigger Next Arrival',()=>{
-  state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep);
-  arrivals(state);
- });
- tool('Reset DEVTEST Save',()=>{if(confirm('Reset all Neon in the Snow DEVTEST progress?'))state=fresh();});
- const itemSelect=document.createElement('select');itemSelect.setAttribute('aria-label','Test item');
- for(const item of Object.values(items).filter(item=>!item.product))itemSelect.add(new Option(item.name,item.id));
- body.append(itemSelect);tool('Add Test Item',()=>receive(state,itemSelect.value));
- tool('Remove Test Item',()=>take(state,itemSelect.value,1));
- const salvageSelect=document.createElement('select');salvageSelect.setAttribute('aria-label','Salvage location');
- for(const id of Object.keys(salvage))salvageSelect.add(new Option(mall[id].name,id));
- body.append(salvageSelect);tool('Reset Selected Salvage',()=>{delete state.salvaged[salvageSelect.value];});
- const projectSelect=document.createElement('select');projectSelect.setAttribute('aria-label','Test project');
- for(const project of Object.values(projects))projectSelect.add(new Option(project.name,project.id));
- body.append(projectSelect);
- tool('Complete Test Project',()=>{feedback=startWork(state,projects[projectSelect.value].location,projectSelect.value,{color:'paint-white',devtest:true});});
- tool('Complete Test Cleaning',()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,select.value,key,{devtest:true});});
- const testTask=document.createElement('select');testTask.setAttribute('aria-label','Community test task');
- for(const key of ['electrical','plumbing','heating','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook']){
-  testTask.add(new Option(key,key));
+ const tool=(label,action)=>button(label,()=>{update(action);if(!phase(state).results)showPanel('DEVTOOLS · '+section);},actions);
+ const back=()=>button('Back to DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
+ const select=(label,entries,value)=>{
+  const field=document.createElement('select');field.setAttribute('aria-label',label);
+  for(const [name,id] of entries)field.add(new Option(name,id));
+  if(value!==undefined)field.value=value;
+  body.append(field);return field;
+ };
+ if(section==='Navigation & Timeline'){
+  const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
+  tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});
+  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';});
+  tool('Unlock Portal',()=>{state.portal=true;});
+  tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;});
+  tool('Restart Opening',()=>{Object.assign(state,{intro:0,openingBeat:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
+  back();
+  text(body,'Restart Opening preserves campaign resources and does not repeat an already claimed ATM reward.');
+  return;
  }
- body.append(testTask);
- tool('Complete Community Test Task',()=>{feedback=startWork(state,select.value,testTask.value,{color:'paint-white',devtest:true});});
- tool('Set Test Crop Ready',()=>{const crop=phase(state).rooms[select.value]?.crop;if(crop)crop.ready=state.day;});
- tool('Reset Test Project',()=>{
-  if(state.projects[projectSelect.value]){state.points-=projects[projectSelect.value].reward;delete state.projects[projectSelect.value];}
- });
- tool('Reset Economy Test State',()=>{
-  if(confirm('Reset this save’s inventory, cash, salvage and projects?')){
-   state.inventory=state.inventory.filter(item=>typeof item==='string');
-   Object.assign(state,{cash:0,salvaged:{},points:0,projects:{},nextItem:1});
+ if(section==='Time & Campaign'){
+  const day=document.createElement('input');day.type='number';day.min='1';day.max=String(rules.days);day.value=state.day;day.setAttribute('aria-label','Campaign day');body.append(day);
+  tool('Set Day',()=>{state.day=Math.min(rules.days,Math.max(1,Math.trunc(Number(day.value)||1)));phase(state).results=null;phase(state).minute=rules.start;});
+  const clock=document.createElement('input');clock.type='number';clock.min=String(rules.start);clock.max=String(rules.end);clock.value=phase(state).minute;clock.setAttribute('aria-label','Minute of day');body.append(clock);
+  tool('Set Clock',()=>{phase(state).minute=Math.min(rules.end-1,Math.max(rules.start,Math.trunc(Number(clock.value)||rules.start)));});
+  tool('Advance 30 Minutes',()=>advanceClock(state,30));
+  tool('Resolve Test Day',()=>advanceClock(state,rules.end-phase(state).minute));
+  back();return;
+ }
+ if(section==='Inventory & Economy'){
+  const item=select('Test item',Object.values(items).filter(entry=>!entry.product).map(entry=>[entry.name,entry.id]));
+  tool('Add Test Item',()=>receive(state,item.value));
+  tool('Remove Test Item',()=>take(state,item.value,1));
+  const salvageLocation=select('Salvage location',Object.keys(salvage).map(id=>[mall[id].name,id]));
+  tool('Reset Selected Salvage',()=>{delete state.salvaged[salvageLocation.value];});
+  tool('Add $100 Test Cash',()=>{state.cash+=10000;});
+  tool('Reset Economy Test State',()=>{
+   if(confirm('Reset only this campaign’s test inventory, cash, salvage and projects?')){
+    state.inventory=state.inventory.filter(entry=>typeof entry==='string');
+    Object.assign(state,{cash:0,salvaged:{},points:0,projects:{},nextItem:1});
+   }
+  });
+  back();return;
+ }
+ if(section==='Restoration & Repairs'){
+  const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
+  const project=select('Test project',Object.values(projects).map(entry=>[entry.name,entry.id]));
+  tool('Complete Test Project',()=>{feedback=startWork(state,projects[project.value].location,project.value,{color:'paint-white',devtest:true});});
+  tool('Complete Test Cleaning',()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,location.value,key,{devtest:true});});
+  const task=select('Community test task',['electrical','plumbing','heating','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
+  tool('Complete Community Test Task',()=>{feedback=startWork(state,location.value,task.value,{color:'paint-white',devtest:true});});
+  tool('Set Test Crop Ready',()=>{const crop=phase(state).rooms[location.value]?.crop;if(crop)crop.ready=state.day;});
+  tool('Reset Test Project',()=>{if(state.projects[project.value]){state.points-=projects[project.value].reward;delete state.projects[project.value];}});
+  back();return;
+ }
+ if(section==='Survivor Testing'){
+  tool('Trigger Next Arrival',()=>{
+   state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep);
+   arrivals(state);
+  });
+  text(body,'Adds the next eligible survivor arrival for interface and assignment testing.');
+  back();return;
+ }
+ if(section==='Advanced Reset Tools'){
+  text(body,'Reset DEVTEST Save replaces the active local campaign with a new campaign at the beginning of the opening. Any linked cloud save is preserved under Previous Cloud Saves.');
+  button('Reset DEVTEST Save',event=>{void startNewCampaign('devtools',event.currentTarget);},actions);
+  back();
+  const snapshot=document.createElement('details');
+  const summary=document.createElement('summary');summary.textContent='State snapshot';snapshot.append(summary);
+  const pre=document.createElement('pre');pre.textContent=JSON.stringify(state,null,2);snapshot.append(pre);body.append(snapshot);
+ }
+}
+
+async function startNewCampaign(source,control){
+ const cloudLinked=Boolean(cloud.credential());
+ const prompt=source==='devtools'
+  ?'Reset the DEVTEST save and start a completely fresh campaign? This replaces the active campaign progress in this browser.'
+  :'Start a new campaign? This replaces the active campaign progress in this browser.';
+ const cloudNote=cloudLinked?' Your linked cloud save will be preserved under Cloud Saves → Previous Cloud Saves and will not be overwritten.':'';
+ if(!confirm(prompt+cloudNote))return;
+ if(control)control.disabled=true;
+ const previous=state;
+ try{
+  await cloud.prepareNewCampaign();
+  state=newCampaign();
+  shownNotices.clear();noticeQueue.length=0;
+  if(!save()){
+   state=previous;feedback='A new campaign could not be saved locally. The current campaign remains active.';
+   if(control)control.disabled=false;
+   render();return;
   }
- });
- text(body,JSON.stringify(state,null,2),'pre');
+  if(panel.open)panel.close();
+  feedback='New campaign started. Complete the opening, receive the ATM cash, then choose Begin Day 1.';
+  render();
+ }catch(error){
+  state=previous;feedback='The new campaign was not started because the previous cloud save could not be preserved. '+error.message;
+  if(control)control.disabled=false;
+  render();
+ }
 }
 function showPanel(name){
  if(crossing||phase(state).results)return;
@@ -604,13 +653,18 @@ function showPanel(name){
   settings.value=state.settings.effects||'full';
   settings.addEventListener('change',()=>update(()=>{state.settings.effects=settings.value;}));
   label.append(settings);
-  button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},body);
-  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);feedback='Local progress loaded.';panel.close();render();},body);
-  button('Cloud Saves',cloudUI.menu,body);
-  button('DEVTOOLS',()=>showPanel('DEVTOOLS'),body);
-  if(state.intro>=opening.length)button('End day early',community.confirmEnd,body);
+  const actions=text(body,'','div');actions.className='panel-actions';
+  button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},actions);
+  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);feedback='Local progress loaded.';panel.close();render();},actions);
+  button('Cloud Saves',cloudUI.menu,actions);
+  button('New Game',event=>{void startNewCampaign('options',event.currentTarget);},actions);
+  const endDay=button('End Day Early',community.confirmEnd,actions);
+  endDay.disabled=state.setupActive;
+  if(state.setupActive)endDay.title='Begin Day 1 before ending the day.';
+  button('DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
  }
  if(name==='DEVTOOLS')devtools(body);
+ if(name.startsWith('DEVTOOLS · '))devtools(body,name.slice('DEVTOOLS · '.length));
  if(!panel.open)panel.showModal();
 }
 const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};

@@ -27,7 +27,7 @@ export function cloudPanel({cloud,openPanel,text,button,returnOptions,returnGame
  }
  function menu(){
   const body=open('Cloud Saves');
-  text(body,'Keep an optional cloud copy of your mall. Local saving continues automatically.');
+  text(body,'Keep an optional cloud copy of your mall. Local saving continues automatically. A New Game keeps a linked save here instead of overwriting it.');
   const note=message(body,'');
   const row=actions(body);
   button(cloud.credential()?'Sync Cloud Save':'Enable Cloud Saves',async event=>{
@@ -44,8 +44,22 @@ export function cloudPanel({cloud,openPanel,text,button,returnOptions,returnGame
   },row);
   button('Restore Cloud Save',()=>entry(),row);
   button('View Recovery Information',information,row);
+  if(cloud.archives?.().length)button('Previous Cloud Saves · '+cloud.archives().length,archivesMenu,row);
   if(cloud.conflict())button('Compare Saves',()=>compare(cloud.conflict(),true),row);
   button('Return',returnOptions,row);
+ }
+ function archivesMenu(page=0){
+  const body=open('Previous Cloud Saves');
+  const saved=cloud.archives?.()||[];
+  text(body,saved.length?'Choose a preserved cloud save to inspect and restore.':'No previous cloud saves are stored on this device.');
+  const pageSize=6,visible=saved.slice(page*pageSize,(page+1)*pageSize);
+  for(const item of visible){
+   const label=item.savedAt?'Saved '+time(item.savedAt):'Saved cloud campaign';
+   button(label,()=>entry(recoveryLink(item.credential)),body);
+  }
+  if(page>0)button('Previous',()=>archivesMenu(page-1),body);
+  if((page+1)*pageSize<saved.length)button('More',()=>archivesMenu(page+1),body);
+  button('Back',menu,body);
  }
  function information(){
   const body=open('Recovery Information');

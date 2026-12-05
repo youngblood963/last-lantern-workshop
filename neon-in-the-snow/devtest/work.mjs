@@ -243,8 +243,7 @@ export function forecast(state){
 }
 export function advanceClock(state,minutes){
  const p=phase(state);
- if(p.results||!Number.isFinite(minutes)||minutes<0)return false;
- if(state.setupActive)return true;
+ if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
  const active=Object.values(p.workers).filter(worker=>worker.job);

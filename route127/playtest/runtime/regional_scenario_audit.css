@@ -1,0 +1,9 @@
+dialog.r127-central-inspection {
+  width:min(92vw,420px);
+  height:auto;
+  max-height:85dvh;
+  overflow:auto;
+  padding:12px;
+}
+.r127-central-inspection .traveler-detail { max-height:none; }
+.r127-central-inspection .traveler-art { width:100%; height:min(26dvh,190px); }

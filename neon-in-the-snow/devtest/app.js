@@ -626,15 +626,17 @@ async function startNewCampaign(source,control){
   if(!save()){
    state=previous;feedback='A new campaign could not be saved locally. The current campaign remains active.';
    if(control)control.disabled=false;
-   render();return;
+   render();notify(feedback,'failure');return;
   }
   if(panel.open)panel.close();
   feedback='New campaign started. Complete the opening, receive the ATM cash, then choose Begin Day 1.';
   render();
+  notify(feedback,'info');
  }catch(error){
   state=previous;feedback='The new campaign was not started because the previous cloud save could not be preserved. '+error.message;
   if(control)control.disabled=false;
   render();
+  notify(feedback,'failure');
  }
 }
 function showPanel(name){

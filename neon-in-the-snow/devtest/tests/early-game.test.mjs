@@ -47,24 +47,41 @@ test('new campaigns start in a persistent paused setup; legacy campaigns stay in
  assert.equal(migrated.phase.dailyHappiness,0);
 });
 
-test('new campaigns require the ATM story step and award exactly $1,000 once across reloads',()=>{
+test('new campaigns reach the ATM only after the fire is lit and award exactly $1,000 once across reloads',()=>{
  let state=newCampaign();
- for(let i=0;i<3;i++)advance(state);
- assert.equal(state.intro,3);
+ for(let i=0;i<6;i++)advance(state);
+ assert.equal(state.intro,6);
+ assert.equal(state.cash,0,'the mandatory ATM story beat has not been reached before the fire is lit');
  assert.equal(advance(state),undefined);
  assert.equal(state.openingBeat,1);
  assert.equal(state.cash,0);
  state=reload(state);
  assert.equal(state.openingBeat,1);
- assert.match(advance(state),/pocket \$1,000/);
+ const reward=advance(state);
+ assert.match(reward,/take \$1,000/);
+ assert.doesNotMatch(reward,/1986|portal/i);
  assert.equal(state.cash,100000);
  assert.equal(state.startingCashEligible,false);
  assert.equal(state.atmCashAwarded,true);
  state=reload(state);
  assert.equal(state.cash,100000);
  assert.equal(discoverAtm(state),false);
- state.intro=3;state.openingBeat=1;
+ state.intro=6;state.openingBeat=1;
  assert.equal(discoverAtm(state),false);
+ assert.equal(state.cash,100000);
+});
+
+test('an in-progress older ATM beat migrates forward to the post-fire position',()=>{
+ const oldSetup={...newCampaign(),intro:3,openingBeat:1};
+ let state=reload(oldSetup);
+ assert.equal(state.intro,3);
+ assert.equal(state.openingBeat,1);
+ for(let i=0;i<3;i++)advance(state);
+ assert.equal(state.intro,6);
+ assert.equal(state.cash,0);
+ const notice=advance(state);
+ assert.match(notice,/\$1,000/);
+ assert.doesNotMatch(notice,/1986|portal/i);
  assert.equal(state.cash,100000);
 });
 

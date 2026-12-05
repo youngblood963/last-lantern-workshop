@@ -12,7 +12,7 @@ import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,man
 import {panels} from './community-ui.mjs?v=20';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=18';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=20';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=21';
 import {cloudSaves} from './cloud-save.mjs?v=3';
 import {cloudPanel} from './cloud-panel.mjs?v=3';
 
@@ -276,7 +276,7 @@ function showNotices(){
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
- const scene=atOpening?(state.intro===3&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'A cash cassette is still locked inside the abandoned ATM. You can take its physical currency through the portal to 1986.',action:'Pry Open Abandoned ATM'}:opening[state.intro]):null;
+ const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM'}:opening[state.intro]):null;
  const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
  const sidebar=el('sidebar'),main=document.querySelector('main');
  if(sidebar.parentElement!==main)main.prepend(sidebar);

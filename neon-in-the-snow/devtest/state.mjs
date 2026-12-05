@@ -6,9 +6,9 @@ export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
 const oldOpeningEnd=12;
 
-const blankState=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],setupVersion:1,setupActive:false,atmCashAwarded:false,phase:campaign(),settings:{},...fieldState()});
+const blankState=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,openingBeat:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],setupVersion:1,setupActive:false,startingCashEligible:false,atmCashAwarded:false,phase:campaign(),settings:{},...fieldState()});
 export const fresh=()=>blankState();
-export const newCampaign=()=>({...blankState(),setupActive:true});
+export const newCampaign=()=>({...blankState(),setupActive:true,startingCashEligible:true});
 // Retain the existing DEVTEST cloud protocol while storing the expanded opening and new corridor.
 export function serialize(state){
  const {intro,location,...rest}=state;
@@ -33,7 +33,10 @@ export function load(storage){
   }
   const {portalIntro,portalLocation,...saved}=parsed;
   const state=migrateCampaign(withEconomy({...fresh(),...saved,location,intro,introRevision:2,portalLayout:1,economyRevision:parsed.economyRevision,
-   setupVersion:1,setupActive:parsed.setupVersion===1&&parsed.setupActive===true,atmCashAwarded:parsed.setupVersion===1&&parsed.atmCashAwarded===true}));
+   openingBeat:parsed.openingBeat===1&&intro===3?1:0,
+   setupVersion:1,setupActive:parsed.setupVersion===1&&parsed.setupActive===true,
+   startingCashEligible:parsed.startingCashEligible===true&&parsed.atmCashAwarded!==true,
+   atmCashAwarded:parsed.atmCashAwarded===true}));
   if(legacy){
    if(intro>=sceneIndex('crossing')||parsed.era==='past'||(location==='storage'&&intro===opening.length))state.portal=true;
    if(intro<opening.length&&opening[intro].location)state.location=opening[intro].location;
@@ -45,14 +48,15 @@ export function load(storage){
  }catch{return newCampaign();}
 }
 export function discoverAtm(state){
- if(!state.setupActive||state.atmCashAwarded||state.era!=='future'||state.location!=='entrance')return false;
+ if(!state.setupActive||state.openingBeat!==1||!state.startingCashEligible||state.atmCashAwarded)return false;
  state.atmCashAwarded=true;
+ state.startingCashEligible=false;
  state.cash+=100000;
- logEvent(state,'Pried open an abandoned ATM and recovered $1,000 in physical cash for the trip to 1986.');
- return 'You pry open the abandoned ATM. Inside, usable physical currency is still bundled in the cash cassette. You take $1,000 through the portal to 1986.';
+ logEvent(state,'Pried open an abandoned ATM and recovered $1,000 in physical cash to carry through the portal to 1986.');
+ return 'You pry open the abandoned ATM. Usable physical currency is bundled in the cash cassette. You pocket $1,000 to carry through the portal to 1986.';
 }
 export function beginDay(state){
- if(!state.setupActive)return false;
+ if(!state.setupActive||state.intro<opening.length||(state.startingCashEligible&&!state.atmCashAwarded))return false;
  state.setupActive=false;
  return 'Day 1 begins at 8:00 AM. Survival needs and normal time costs are now active.';
 }
@@ -83,6 +87,15 @@ export function cross(state){
 export function advance(state){
  if(state.intro>=opening.length)return;
  const scene=opening[state.intro];
+ if(state.intro===3&&state.startingCashEligible&&state.openingBeat===0){
+  state.openingBeat=1;
+  return;
+ }
+ let atmMessage;
+ if(state.intro===3&&state.openingBeat===1){
+  atmMessage=discoverAtm(state);
+  state.openingBeat=2;
+ }
  if(scene.stage==='crossing')cross(state);
  const sample=scene.stage==='sample'?claimSample(state):null;
  state.intro++;
@@ -98,7 +111,7 @@ export function advance(state){
   move(state,'food',{jump:true});
  }
  if(state.intro===opening.length&&!state.objectives.includes('Find a way to restore Sunnyside Acres'))state.objectives.push('Find a way to restore Sunnyside Acres');
- return sample;
+ return atmMessage||sample;
 }
 export function artwork(room,era,inside,restoration){
  const art=room.eras[era].art;

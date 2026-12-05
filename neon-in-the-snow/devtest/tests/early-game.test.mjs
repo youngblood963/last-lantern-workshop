@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,load,key,serialize,newCampaign,discoverAtm,beginDay,move} from '../state.mjs';
+import {fresh,load,key,serialize,newCampaign,discoverAtm,beginDay,move,advance} from '../state.mjs';
 import {purchase,receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {rules,phase,cleaned,communitySecurity,assessment,nextDay} from '../campaign.mjs';
+import {opening} from '../data/mall.mjs';
 import {advanceClock,timed,startWork,autoPlacePurchasedFurnishings} from '../work.mjs';
 
 const storage=value=>({getItem:name=>name===key?value:null});
@@ -13,7 +14,7 @@ test('new campaigns start in a persistent paused setup; legacy campaigns stay in
  let state=load({getItem:()=>null});
  assert.equal(state.setupActive,true);
  assert.equal(phase(state).minute,rules.start);
- advanceClock(state,840);
+ assert.equal(advanceClock(state,840),false);
  assert.equal(state.day,1);
  assert.equal(phase(state).minute,rules.start);
  assert.equal(phase(state).results,null);
@@ -23,6 +24,8 @@ test('new campaigns start in a persistent paused setup; legacy campaigns stay in
  assert.equal(phase(state).minute,rules.start);
  state=reload(state);
  assert.equal(state.setupActive,true);
+ assert.equal(beginDay(state),false,'the setup action cannot be triggered before the opening is complete');
+ state.intro=opening.length;state.startingCashEligible=false;state.atmCashAwarded=true;
  assert.equal(beginDay(state).startsWith('Day 1 begins'),true);
  assert.equal(beginDay(state),false);
  assert.equal(reload(state).setupActive,false);
@@ -44,14 +47,50 @@ test('new campaigns start in a persistent paused setup; legacy campaigns stay in
  assert.equal(migrated.phase.dailyHappiness,0);
 });
 
-test('abandoned ATM awards exactly $1,000 once and saves the claim',()=>{
+test('new campaigns require the ATM story step and award exactly $1,000 once across reloads',()=>{
  let state=newCampaign();
- assert.match(discoverAtm(state),/usable physical currency/);
+ for(let i=0;i<3;i++)advance(state);
+ assert.equal(state.intro,3);
+ assert.equal(advance(state),undefined);
+ assert.equal(state.openingBeat,1);
+ assert.equal(state.cash,0);
+ state=reload(state);
+ assert.equal(state.openingBeat,1);
+ assert.match(advance(state),/pocket \$1,000/);
  assert.equal(state.cash,100000);
- assert.equal(discoverAtm(state),false);
+ assert.equal(state.startingCashEligible,false);
+ assert.equal(state.atmCashAwarded,true);
  state=reload(state);
  assert.equal(state.cash,100000);
  assert.equal(discoverAtm(state),false);
+ state.intro=3;state.openingBeat=1;
+ assert.equal(discoverAtm(state),false);
+ assert.equal(state.cash,100000);
+});
+
+test('legacy campaigns never become eligible for introductory cash',()=>{
+ const legacy={...fresh(),setupActive:true,setupVersion:1,intro:3,cash:4321};
+ delete legacy.startingCashEligible;
+ let state=load(storage(JSON.stringify(legacy)));
+ assert.equal(state.setupActive,true);
+ assert.equal(state.startingCashEligible,false);
+ advance(state);
+ assert.equal(state.cash,4321);
+});
+
+test('the complete new campaign opening reaches 1986 with the ATM cash ready',()=>{
+ const state=newCampaign();
+ let steps=0;
+ while(state.intro<opening.length&&steps++<opening.length+3)advance(state);
+ assert.equal(state.intro,opening.length);
+ assert.equal(state.location,'food');
+ assert.equal(state.era,'past');
+ assert.equal(state.setupActive,true);
+ assert.equal(phase(state).minute,rules.start);
+ assert.equal(state.cash,100000);
+ assert.equal(state.atmCashAwarded,true);
+ assert.match(beginDay(state),/^Day 1 begins/);
+ assert.equal(phase(state).minute,rules.start);
 });
 
 test('bulk food, water, hygiene, recreation and bats apply shared benefits directly',()=>{

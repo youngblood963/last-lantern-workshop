@@ -25,6 +25,9 @@ export function validateCloudState(state){
     (state.setupVersion!==undefined&&state.setupVersion!==1)||
     (state.setupActive!==undefined&&typeof state.setupActive!=='boolean')||
     (state.atmCashAwarded!==undefined&&typeof state.atmCashAwarded!=='boolean')||
+    (state.startingCashEligible!==undefined&&typeof state.startingCashEligible!=='boolean')||
+    (state.startingCashEligible===true&&(state.atmCashAwarded===true||state.setupActive!==true))||
+    (state.openingBeat!==undefined&&![0,1,2].includes(state.openingBeat))||
     !record(p)||!whole(p.minute)||p.minute>1440||!record(p.rooms)||!record(p.workers)||
     !record(p.dayLog)||!record(p.accomplished)||!record(p.recruitment)||
     !['offers','history','events','notices'].every(k=>Array.isArray(p[k]))||

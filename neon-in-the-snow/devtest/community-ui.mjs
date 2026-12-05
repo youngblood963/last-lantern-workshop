@@ -345,6 +345,11 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function confirmEnd(){
   const body=openPanel('End day');
+  if(state().setupActive){
+   text(body,'Day 1 setup is paused. Begin Day 1 before ending the day.');
+   button('Return to Community',()=>community(),body);
+   return;
+  }
   text(body,'Survivors work through 10:00 PM before daily needs are resolved.');
   const {f}=resourceStatus();
   const gaps=needs.filter(n=>f.provided[n]<f.needed);

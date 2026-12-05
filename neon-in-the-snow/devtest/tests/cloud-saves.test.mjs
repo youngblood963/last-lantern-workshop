@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import worker from '../../../tools/neon-cloud/worker.mjs';
-import {bindingKey,cloudSaves,parseRecovery,recoveryLink} from '../cloud-save.mjs';
+import {bindingKey,archiveKey,cloudSaves,parseRecovery,recoveryLink} from '../cloud-save.mjs';
 import {digest,saveEndpoint,validateCloudState} from '../cloud-state.mjs';
 import {fresh} from '../state.mjs';
 
@@ -104,6 +104,24 @@ test('offline edits continue, retries converge, malformed state never replaces l
  await assert.rejects(client.restore(candidate,JSON.stringify(candidate.state)));
  assert.equal(phone.store.get(bindingKey),before,'failed overwrite restores the old binding');
  assert.equal(phone.get().points,100);
+});
+test('starting a new campaign archives the linked cloud save and prevents its automatic overwrite',async t=>{
+ const api=fixture(t),phone=device(api.fetch,mall()),client=phone.game();
+ const oldCredential=await client.enable();
+ const oldState=await client.preview(oldCredential);
+ const oldRevision=oldState.revision;
+ await client.prepareNewCampaign();
+ assert.equal(client.credential(),undefined);
+ assert.equal(client.archives().length,1);
+ assert.equal(client.archives()[0].credential,oldCredential);
+ phone.set({...fresh(),setupActive:true,startingCashEligible:true});
+ client.localSaved();
+ assert.equal(phone.timers.size,0,'the new campaign does not queue a write to the previous cloud save');
+ assert.equal((await client.preview(oldCredential)).revision,oldRevision);
+ assert.deepEqual((await client.preview(oldCredential)).state,oldState.state);
+ const newCredential=await client.enable();
+ assert.notEqual(newCredential,oldCredential);
+ assert.equal(client.archives().length,1,'the old recovery path remains available after enabling a new cloud save');
 });
 test('API scope, authentication, revision validation, and atomic competing writes',async t=>{
  const api=fixture(t),credential='c'.repeat(64);

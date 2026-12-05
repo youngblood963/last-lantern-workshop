@@ -33,7 +33,7 @@ export function load(storage){
   }
   const {portalIntro,portalLocation,...saved}=parsed;
   const state=migrateCampaign(withEconomy({...fresh(),...saved,location,intro,introRevision:2,portalLayout:1,economyRevision:parsed.economyRevision,
-   openingBeat:parsed.openingBeat===1&&intro===3?1:0,
+   openingBeat:parsed.openingBeat===1&&[3,6].includes(intro)?1:0,
    setupVersion:1,setupActive:parsed.setupVersion===1&&parsed.setupActive===true,
    startingCashEligible:parsed.startingCashEligible===true&&parsed.atmCashAwarded!==true,
    atmCashAwarded:parsed.atmCashAwarded===true}));
@@ -52,8 +52,8 @@ export function discoverAtm(state){
  state.atmCashAwarded=true;
  state.startingCashEligible=false;
  state.cash+=100000;
- logEvent(state,'Pried open an abandoned ATM and recovered $1,000 in physical cash to carry through the portal to 1986.');
- return 'You pry open the abandoned ATM. Usable physical currency is bundled in the cash cassette. You pocket $1,000 to carry through the portal to 1986.';
+ logEvent(state,'Pried open an abandoned ATM and recovered $1,000 in usable physical cash.');
+ return 'You pry open the abandoned ATM. The cash cassette still holds usable bills. You take $1,000.';
 }
 export function beginDay(state){
  if(!state.setupActive||state.intro<opening.length||(state.startingCashEligible&&!state.atmCashAwarded))return false;
@@ -87,12 +87,12 @@ export function cross(state){
 export function advance(state){
  if(state.intro>=opening.length)return;
  const scene=opening[state.intro];
- if(state.intro===3&&state.startingCashEligible&&state.openingBeat===0){
+ if(state.intro===6&&state.startingCashEligible&&state.openingBeat===0){
   state.openingBeat=1;
   return;
  }
  let atmMessage;
- if(state.intro===3&&state.openingBeat===1){
+ if(state.intro===6&&state.openingBeat===1){
   atmMessage=discoverAtm(state);
   state.openingBeat=2;
  }

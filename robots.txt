@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: /route127/
+Disallow: /neon-in-the-snow/devtest/api/
 
 Sitemap: https://lastlanternworkshop.com/sitemap.xml

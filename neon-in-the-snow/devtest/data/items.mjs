@@ -162,7 +162,7 @@ supply('114',[future('glue','Multipurpose Glue',3),future('sandpaper','Sandpaper
 supply('118',[future('soil','Potting Soil',5),future('fertilizer','Fertilizer',4),future('watering-can','Watering Can',8,true),future('garden-tools','Gardening Tool Kit',15,true)]);
 for(const id of ['comic-collection','paperbacks','community-books']){
  Object.assign(items[id],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:1,
-  description:'Use from Inventory without spending time. Provides +1 community Happiness for the current day.'});
+  description:'Purchasing applies +1 community Happiness for the current day immediately.'});
 }
 supply('115',[
  ['handyman-guide','Home Improvement Guide',10,'Teaches Handyman.',{...reusable,skill:'Handyman'}],
@@ -207,7 +207,7 @@ for(const [shop,[main,side,drink,signature,food,water,happiness,price]] of Objec
   [main+' Combo',2,1,1,5],[drink,0,1,1,.75],[signature,food,water,happiness,price]
  ];
  supply(shop,menu.map(([name,food,water,temporaryHappiness,price],i)=>[
-  shop+'-meal-'+i,name,price,'Prepared food court merchandise. Use from Inventory; supplies and daily Happiness are granted on use.',
+  shop+'-meal-'+i,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',
   {meal:{food,water},temporaryHappiness}
  ]),'Prepared Food & Drinks');
 }
@@ -240,10 +240,10 @@ recreation('207',[
  ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',45,3],
  ['exercise-equipment','Exercise Equipment',75,3],['baseball-bat','Baseball Bat',10,0,'occupied']
 ]);
-Object.assign(items['baseball-bat'],{security:1,description:'Provides +1 community Security when placed in an occupied room.'});
+Object.assign(items['baseball-bat'],{security:1,description:'Adds +1 community Security immediately when purchased.'});
 recreation('209',[['action-figures','Action Figure Collection',10,1]]);
 Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,
- description:'Use from Inventory without spending time. The puzzle is consumed and grants +2 Happiness for the current day.'});
+ description:'Purchasing applies +2 community Happiness for the current day immediately.'});
 items['board-game'].happiness=3;
 const concessions=[
  ['candy-bar','Candy Bar',1,1,0,1],['boxed-candy','Box of Candy',2,1,0,2],
@@ -251,7 +251,7 @@ const concessions=[
  ['movie-snack-bundle','Movie Snack Bundle',5,3,1,2]
 ];
 supply('cinema',concessions.map(([id,name,price,food,water,temporaryHappiness])=>[
- id,name,price,'Consume from Inventory for the listed supplies and daily Happiness.',{meal:{food,water},temporaryHappiness}
+ id,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',{meal:{food,water},temporaryHappiness}
 ]),'Prepared Food & Drinks');
 // Cinema soft drinks share Burger Junction’s existing 75-cent soda.
 additionalStock.cinema=['burger-meal-4'];
@@ -260,7 +260,7 @@ items['burger-meal-4'].name='Soft Drink';
 
 const dailyRecreation=(id,temporaryHappiness)=>Object.assign(items[id],{
  recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness,
- description:'Use one from Inventory for +'+temporaryHappiness+' Happiness today without spending time.'
+ description:'Purchasing applies +'+temporaryHappiness+' community Happiness today immediately.'
 });
 Object.assign(retailers,{
  '211':'Game Clerk','212':'Baseball Clerk','213':'Model Clerk','214':'Craft Clerk',
@@ -298,7 +298,7 @@ supply('218',[
  ['Ice Cream Cone',1.5,1,0,1],['Double Scoop',2.5,2,0,1],['Sundae',3,1,0,2],
  ['Milkshake',2.5,1,1,1],['Banana Split',4,2,0,2],['Family Ice Cream Tub',6,4,0,2]
 ].map(([name,price,food,water,temporaryHappiness],i)=>[
- '218-meal-'+i,name,price,'Consume from Inventory for the listed supplies and daily Happiness.',{meal:{food,water},temporaryHappiness}
+ '218-meal-'+i,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',{meal:{food,water},temporaryHappiness}
 ]),'Prepared Food & Drinks');
 
 recreation('219',[

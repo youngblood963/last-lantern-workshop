@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=10';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=12';
 import {toolQuantity} from './restoration.mjs?v=5';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
@@ -101,6 +101,25 @@ export function purchase(state,id,count){
  const total=price*count;
  if(total>state.cash)return 'You need '+money(total)+' for this purchase.';
  state.cash-=total;
- receive(state,item.product||id,count*(item.size||1));
- return 'Purchased '+item.name+' ×'+count+' for '+money(total)+'.';
+ const units=count*(item.size||1),effects=[];
+ if(item.meal){
+  for(const [resource,amount] of Object.entries(item.meal))if(amount){receive(state,resource,amount*units);effects.push('+'+(amount*units)+' '+(resource==='food'?'Food':'Water'));}
+  if(item.temporaryHappiness){
+   state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;
+   effects.push('+'+(item.temporaryHappiness*count)+' Happiness today');
+  }
+ }else if(item.product){
+  receive(state,item.product,units);
+  if(['food','water','hygiene'].includes(item.product))effects.push('+'+units+' '+(item.product==='hygiene'?'Hygiene':item.product[0].toUpperCase()+item.product.slice(1)));
+ }else if(id==='food'||id==='water'){
+  receive(state,id,units);effects.push('+'+units+' '+(id==='food'?'Food':'Water'));
+ }else if(id==='baseball-bat'){
+  const p=state.phase;
+  p.purchasedSecurity=(p.purchasedSecurity||0)+count;
+  effects.push('+'+count+' Security');
+ }else if(item.temporaryHappiness){
+  state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;
+  effects.push('+'+(item.temporaryHappiness*count)+' Happiness today');
+ }else receive(state,item.product||id,units);
+ return 'Purchased '+item.name+' ×'+count+' for '+money(total)+(effects.length?'. '+effects.join(' · ')+'.':'.');
 }

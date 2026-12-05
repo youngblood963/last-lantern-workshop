@@ -79,10 +79,10 @@ test('legacy puzzles and cinema purchases survive recovery and grant only daily 
  assert.match(useMerchandise(state,'jigsaw-puzzle'),/\+2 Happiness/);
  assert.equal(state.phase.minute-minute,0);
  assert.equal(quantity(state,'jigsaw-puzzle'),0);
- assert.match(useMerchandise(state,'popcorn-combo'),/\+1 Happiness/);
- assert.equal(quantity(state,'food'),2);
- assert.equal(quantity(state,'water'),1);
- assert.equal(reload(state).phase.dailyHappiness,3);
+ assert.equal(useMerchandise(state,'popcorn-combo'),false);
+ assert.equal(quantity(state,'food'),4);
+ assert.equal(quantity(state,'water'),3);
+ assert.equal(reload(state).phase.dailyHappiness,5);
  state.era='future';
  state.phase.minute=rules.end;
  assert.equal(resolveDay(state),true);

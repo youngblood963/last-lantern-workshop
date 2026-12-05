@@ -2,19 +2,19 @@ import {mall} from './data/mall.mjs?v=18';
 import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=2';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=5';
 import {plumbing,repairKeys,restrooms,residentialLimit,restroomFixtures} from './infrastructure.mjs?v=5';
-import {receive} from './economy.mjs?v=8';
+import {receive} from './economy.mjs?v=9';
 import {quantity} from './restoration.mjs?v=5';
-import {items} from './data/items.mjs?v=10';
+import {items} from './data/items.mjs?v=12';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:3,
- duration:{travel:5,entry:5,portal:0,trade:5,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
 export const needs=['food','water','shelter','warmth','security','happiness','hygiene'];
 export const ledger=()=>({earned:0,spent:0,produced:{},restored:[],assignments:[],recruited:[],arrivals:[],rp:0});
-export const campaign=()=>({minute:rules.start,playerRoom:'food',rooms:{},workers:{},offers:[],recruitment:{cursor:0,seen:[]},events:[],accomplished:{},dayLog:ledger(),results:null,history:[],notices:[]});
+export const campaign=()=>({minute:rules.start,playerRoom:'food',rooms:{},workers:{},offers:[],recruitment:{cursor:0,seen:[]},events:[],accomplished:{},dayLog:ledger(),results:null,history:[],notices:[],dailyHappiness:0,purchasedSecurity:0});
 export const phase=state=>state.phase;
 export function formatTime(minute){
  return (Math.floor(minute/60)%12||12)+':'+String(minute%60).padStart(2,'0')+' '+(minute<720?'AM':'PM');
@@ -62,6 +62,8 @@ export function logEvent(state,message){
 }
 export function migrateCampaign(state){
  const p=phase(state);
+ p.dailyHappiness??=0;
+ p.purchasedSecurity??=0;
  p.events??=[];
  for(const room of Object.values(p.rooms)){
   for(const id of Object.keys(room.recreation||{}).filter(id=>items[id]?.temporaryHappiness&&!items[id].meal)){
@@ -94,6 +96,8 @@ export function migrateCampaign(state){
   for(const item of ['bed','bunk'])if(Object.keys(p.accomplished).some(key=>key.endsWith(':'+item)))p.accomplished['furnish:'+item]=true;
   for(const offer of p.offers)offer.expires=state.day+rules.arrivalDays;
  }
+ // Existing clean rooms are already past their first-clean reward. Never back-award it on migration.
+ for(const id of Object.keys(p.rooms))if(cleaned(state,id))p.accomplished[id+':cleaned-happiness']=true;
  for(const worker of Object.values(p.workers)){
   if(worker.job?.key==='plumbing'&&!plumbing(worker.job.room)){
    for(const [item,count] of worker.job.materials||[])receive(state,item,count);
@@ -188,6 +192,7 @@ export const restroomHygiene=state=>restroomFixtureYield(state,'restrooms1','hyg
 export const habitable=(state,id)=>residentialLimit(id)>0&&(id==='food'||cleaned(state,id));
 export const canFurnish=(state,id)=>habitable(state,id)||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)&&cleaned(state,id));
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);
+export const communitySecurity=state=>securityCapacity(state)+(phase(state).purchasedSecurity||0);
 export function housing(state,id,name){
  const p=phase(state), worker=p.workers[name], playerRoom=p.playerRoom||'food';
  const otherGroups=Object.values(p.workers).filter(w=>w.room===id&&w.name!==name);
@@ -227,7 +232,7 @@ export function assessment(state,extra=null,{consume=false}={}){
  const groups=[{name:'Player',room:phase(state).playerRoom||'food'},...Object.values(phase(state).workers),...(extra?[extra]:[])];
  const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
  const hygieneCapacity=restroomHygiene(state);
- const available={hygiene:quantity(state,'hygiene')+hygieneCapacity,food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),water:quantity(state,'water')+(consume?0:waterRate(state)),security:securityCapacity(state)};
+ const available={hygiene:quantity(state,'hygiene')+hygieneCapacity,food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),water:quantity(state,'water')+(consume?0:waterRate(state)),security:communitySecurity(state)};
  const provided=Object.fromEntries(needs.map(need=>[need,0]));
  const recreation=recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0);
  let sharedRecreation=recreation;
@@ -273,7 +278,7 @@ export function assessment(state,extra=null,{consume=false}={}){
 }
 export function resolveDay(state){
  const p=phase(state);
- if(p.results||p.minute<rules.end)return false;
+ if(state.setupActive||p.results||p.minute<rules.end)return false;
  const running=operatingGenerators(state);
  const water=waterRate(state);
  if(water)produce(state,'water',water);

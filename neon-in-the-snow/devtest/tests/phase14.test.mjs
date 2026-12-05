@@ -118,24 +118,30 @@ test('study reserves a reusable book, preserves natural skills and shortens late
  advanceClock(s,210);assert.equal(quantity(s,'fuel'),2);
 });
 
-test('all six restaurant specials persist, no purchase bonus, consumption expires; installed books move to inventory',()=>{
+test('restaurant purchases apply shared meals and temporary Happiness immediately; installed books move to inventory',()=>{
  let s={...fresh(),location:'pizza',era:'past',inside:true,cash:50000};
+ let happiness=0;
  for(const shop of Object.keys(restaurantMenus)){
   s.location=shop;
   const id=dailySpecial(s),item=items[id];
   assert.equal(stock(s).length,6);
   assert.equal(purchasePrice(s,item),Math.round(item.price*.75));
   assert.match(purchase(s,id,2),/Purchased/);
+  happiness+=item.temporaryHappiness*2;
   const after=saved(s);
   assert.equal(dailySpecial(after),id);
-  assert.equal(after.phase.dailyHappiness,undefined);
+  assert.equal(after.phase.dailyHappiness,happiness);
+  assert.equal(quantity(after,id),0);
  }
- s.location='pizza';assert.match(purchase(s,'pizza-meal-5',1),/Purchased/);
- assert.match(useMerchandise(s,'pizza-meal-5'),/1 Happiness/);
- assert.equal(quantity(s,'food'),4);
+ s={...fresh(),location:'pizza',era:'past',inside:true,cash:50000};
+ const pizza=items['pizza-meal-5'];
+ assert.match(purchase(s,'pizza-meal-5',1),/Purchased/);
+ assert.equal(s.phase.dailyHappiness,pizza.temporaryHappiness);
+ assert.equal(quantity(s,'food'),pizza.meal.food);
+ assert.equal(quantity(s,'pizza-meal-5'),0);
  roomState(s,'food').recreation={'community-books':1,'playing-cards':1};
  s=saved(s);assert.equal(quantity(s,'community-books'),1);assert.equal(s.phase.rooms.food.recreation['playing-cards'],1);
- assert.match(useMerchandise(s,'community-books'),/1 Happiness/);assert.equal(s.phase.dailyHappiness,2);
+ assert.match(useMerchandise(s,'community-books'),/1 Happiness/);assert.equal(s.phase.dailyHappiness,pizza.temporaryHappiness+1);
  const special=dailySpecial(s);end(s);nextDay(s);
  assert.equal(s.phase.dailyHappiness,0);assert.notEqual(dailySpecial(s),special);
 });

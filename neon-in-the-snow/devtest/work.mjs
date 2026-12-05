@@ -1,11 +1,11 @@
 import {circuits,fountainActive} from './utilities.mjs?v=2';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,residentialLimit} from './infrastructure.mjs?v=5';
-import {placements,rememberPlacement,validPosition,positionOccupied} from './placement.mjs?v=6';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=6';
 import {mall} from './data/mall.mjs?v=18';
-import {items} from './data/items.mjs?v=10';
-import {receive} from './economy.mjs?v=8';
+import {items} from './data/items.mjs?v=12';
+import {receive} from './economy.mjs?v=9';
 import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=5';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent} from './campaign.mjs?v=10';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=11';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -200,6 +200,12 @@ function finish(state,id,spec,worker){
    rp+=award(state,id+':cleaned',rewards.cleaned);
    effects.push('Cleaning complete. Repair phase unlocked.');
    logEvent(state,'Completed cleaning '+mall[id].name+'.');
+   if(!p.accomplished[id+':cleaned-happiness']){
+    p.accomplished[id+':cleaned-happiness']=true;
+    const reward=population(state);
+    p.dailyHappiness=(p.dailyHappiness||0)+reward;
+    effects.push('+'+reward+' Happiness today for the community.');
+   }
   }
   if(restorable(id)&&repairKeys(id).length&&repairComplete(state,id)&&!p.accomplished[id+':repaired']){
    rp+=award(state,id+':repaired',rewards.repaired);
@@ -238,6 +244,7 @@ export function forecast(state){
 export function advanceClock(state,minutes){
  const p=phase(state);
  if(p.results||!Number.isFinite(minutes)||minutes<0)return false;
+ if(state.setupActive)return true;
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
  const active=Object.values(p.workers).filter(worker=>worker.job);
@@ -256,8 +263,7 @@ export function advanceClock(state,minutes){
  return true;
 }
 export function timed(state,duration,action){
- const blocked=actionAllowed(state,duration);
- if(blocked)return blocked;
+ if(!state.setupActive){const blocked=actionAllowed(state,duration);if(blocked)return blocked;}
  const cash=state.cash;
  const result=action();
  if(result===false)return 'Action unavailable here. Check the current location and requirements.';
@@ -267,6 +273,7 @@ export function timed(state,duration,action){
  return typeof result==='string'?result:'';
 }
 export function startWork(state,id,key,{name,color,count,position,devtest=false}={}){
+ if(state.setupActive&&!devtest)return 'Begin Day 1 before starting restoration or repairs.';
  const spec=task(state,id,key,color,count);
  const blocked=problem(state,id,spec,name,{devtest});
  if(blocked)return blocked;
@@ -291,6 +298,40 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
  const message=finish(state,id,spec,null);
  if(!devtest)advanceClock(state,duration);
  return message;
+}
+
+export function autoPlacePurchasedFurnishings(state,id,count=1){
+ if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
+ const p=phase(state),placed=[];
+ const destinations=[...new Set([p.playerRoom||'food',...Object.values(p.workers).map(worker=>worker.room).filter(Boolean)])];
+ const [need,units]=furnishings[id];
+ for(let n=0;n<count;n++){
+  const destination=destinations.find(roomId=>{
+   const room=roomState(state,roomId),list=placements(state,roomId);
+   if(!cleaned(state,roomId)||!canFurnish(state,roomId)||list.length>=9)return false;
+   if(need==='shelter'&&units>0&&!residentialLimit(roomId))return false;
+   if(items[id]?.infantBedding&&!residentialLimit(roomId))return false;
+   const [left,right,top,bottom]=placementBounds(roomId);
+   const points=[bottom,(top+bottom)/2,top].flatMap(y=>[left,(left+right)/2,right].map(x=>({x,y})));
+   return points.some(point=>validPosition(roomId,point)&&!positionOccupied(list,point));
+  });
+  if(!destination||!take(state,id,1))break;
+  const room=roomState(state,destination);
+  if(items[id]?.installWater&&!take(state,'water',items[id].installWater)){
+   // Preserve the purchase when its contextual installation requirement cannot be met.
+   const inventory=state.inventory.find(entry=>entry?.id===id);
+   if(inventory)inventory.quantity++;
+   else state.inventory.push({id,quantity:1});
+   break;
+  }
+  rememberPlacement(state,destination,id);
+  room.installed[id]=(room.installed[id]||0)+1;
+  const rp=award(state,'furnish:'+id,rewards[id]||rewards.furnishing);
+  if(rp)p.dayLog.restored.push(mall[destination].name+' · Auto-placed '+items[id].name+' · +'+rp+' RP');
+  if(rp)arrivals(state);
+  placed.push(mall[destination].name);
+ }
+ return placed;
 }
 export function removeFurnishing(state,id,item,index){
  const room=roomState(state,id);
@@ -334,6 +375,7 @@ export function collectDockStorage(state){
 }
 
 export function changeRecreation(state,id,item,placing){
+ if(state.setupActive)return 'Begin Day 1 before setting up community recreation.';
  if(!items[item]?.recreation||state.era!=='future'||state.location!==id||(!state.inside&&!openFloor(id))||
     !canFurnish(state,id)||!cleaned(state,id)||phase(state).results)return 'Enter this cleaned room in the future to manage recreation.';
  const room=roomState(state,id),installed=room.recreation||{};
@@ -356,6 +398,7 @@ export function changeRecreation(state,id,item,placing){
 
 
 export function manageGenerator(state,id){
+ if(state.setupActive)return 'Begin Day 1 before installing or managing generators.';
  if(!circuits[id]||state.location!==id||state.era!=='future'||phase(state).results)return false;
  const generators=phase(state).generators??={};
  if(generators[id]){

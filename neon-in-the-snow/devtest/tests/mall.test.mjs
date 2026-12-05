@@ -49,7 +49,8 @@ test('opening takes the player through the one hidden portal and saves location 
  for(let i=0;i<opening.length;i++)advance(s);
  assert.equal(s.location,'food');assert.equal(s.day,1);assert.equal(s.era,'past');assert.ok(s.portal);
  assert.ok(!mall.food.links.includes('storage'));
- assert.ok(back(s));assert.equal(s.location,'food');
+ assert.equal(s.location,'food');
+ assert.ok(mall.food.links.includes('service'));assert.ok(!mall.pizza.links.includes('service'));
  assert.ok(move(s,'service'));assert.equal(move(s,'storage'),false);
  assert.ok(move(s,'docks'));
  assert.ok(move(s,'atrium',{jump:true}));

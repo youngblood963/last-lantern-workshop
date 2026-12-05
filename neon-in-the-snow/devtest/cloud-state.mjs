@@ -1,5 +1,5 @@
 import {mall,opening} from './data/mall.mjs?v=18';
-import {population} from './campaign.mjs?v=10';
+import {population} from './campaign.mjs?v=11';
 
 export const maxSaveBytes=256*1024;
 export const recoveryPattern=/^[a-f0-9]{64}$/;
@@ -22,6 +22,9 @@ export function validateCloudState(state){
     typeof state.name!=='string'||typeof state.inside!=='boolean'||typeof state.portal!=='boolean'||
     !['history','discovered','objectives','inventory','survivors'].every(k=>Array.isArray(state[k]))||
     !['settings','restoration','projects','salvaged'].every(k=>record(state[k]))||
+    (state.setupVersion!==undefined&&state.setupVersion!==1)||
+    (state.setupActive!==undefined&&typeof state.setupActive!=='boolean')||
+    (state.atmCashAwarded!==undefined&&typeof state.atmCashAwarded!=='boolean')||
     !record(p)||!whole(p.minute)||p.minute>1440||!record(p.rooms)||!record(p.workers)||
     !record(p.dayLog)||!record(p.accomplished)||!record(p.recruitment)||
     !['offers','history','events','notices'].every(k=>Array.isArray(p[k]))||

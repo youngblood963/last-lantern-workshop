@@ -3,11 +3,11 @@ import {recreationCapacity,roomRecreation} from './recreation.mjs?v=5';
 import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures,publicStructure} from './infrastructure.mjs?v=5';
 import {placements} from './placement.mjs?v=6';
 import {mall} from './data/mall.mjs?v=18';
-import {items} from './data/items.mjs?v=10';
-import {money} from './economy.mjs?v=8';
+import {items} from './data/items.mjs?v=12';
+import {money} from './economy.mjs?v=9';
 import {projectList,quantity,colors} from './restoration.mjs?v=5';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,securityCapacity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=10';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=10';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=11';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=11';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -144,7 +144,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  function manage(id){
   const s=state(),local=phase(s).rooms[id],body=openPanel(facilities[local.facility][0]);
   const cap=capacity(s,id),back=()=>manage(id);
-  text(body,'Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Mall security '+securityCapacity(s)+' · Happiness '+cap.happiness);
+  text(body,'Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Community Security '+communitySecurity(s)+' · Happiness '+cap.happiness);
   if(local.facility==='garden'){
    if(local.crop)text(body,'Crop · '+(s.day>=local.crop.ready?'Ready to harvest':'Ready on day '+local.crop.ready));
    const key=local.crop?'harvest':'plant';

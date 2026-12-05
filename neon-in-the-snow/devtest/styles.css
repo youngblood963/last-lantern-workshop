@@ -235,7 +235,7 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
  body #actions button {font-size:.76rem;line-height:1.15;min-height:34px}
 }
 #survivor-notice{
- position:fixed;bottom:.7rem;right:.7rem;max-width:min(24rem,90vw);padding:.45rem .65rem;
+ position:fixed;top:4.6rem;right:max(.7rem,calc((100vw - 1280px)/2 + .7rem));max-width:min(24rem,90vw);padding:.45rem .65rem;
  background:#142438;border:1px solid var(--edge);border-radius:.4rem;opacity:0;pointer-events:none;z-index:5;
 }
 #survivor-notice.visible{animation:survivor-notice 4s ease both}

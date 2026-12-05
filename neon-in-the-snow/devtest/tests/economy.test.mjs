@@ -59,9 +59,11 @@ test('every retail listing honors its cents price and bundle size',()=>{
   for(const invalid of [-1,0,1.5,Infinity,Number.MAX_SAFE_INTEGER])assert.match(purchase(state,item.id,invalid),/valid/);
   assert.equal(state.cash,price*2);assert.deepEqual(state.inventory,[]);
   assert.match(purchase(state,item.id,2),/Purchased/);
-  assert.equal(state.cash,0);assert.equal(quantity(state,item.product||item.id),2*(item.size||1));
+  assert.equal(state.cash,0);
+  const consumedAtPurchase=Boolean(item.meal||item.temporaryHappiness||item.id==='baseball-bat');
+  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
   assert.match(purchase(state,item.id,1),/You need/);
-  assert.equal(quantity(state,item.product||item.id),2*(item.size||1));
+  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
  }
 });
 test('all seven salvage locations fund all eight projects; repairs persist and award 185 RP once',()=>{

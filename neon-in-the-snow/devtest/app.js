@@ -5,14 +5,14 @@ import {directory,inventoryCategory} from './directory-ui.mjs?v=9';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=6';
 import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=5';
 import {projects,projectList} from './restoration.mjs?v=5';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=10';
-import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=8';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=10';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise} from './work.mjs?v=10';
-import {panels} from './community-ui.mjs?v=18';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=12';
+import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=9';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=11';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=11';
+import {panels} from './community-ui.mjs?v=19';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=18';
-import {key,fresh,load,serialize,move,back,cross,advance,artwork} from './state.mjs?v=18';
+import {key,fresh,load,serialize,move,back,cross,advance,artwork,beginDay,discoverAtm} from './state.mjs?v=19';
 import {cloudSaves} from './cloud-save.mjs?v=2';
 import {cloudPanel} from './cloud-panel.mjs?v=2';
 
@@ -289,7 +289,7 @@ function render(){
  if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
- el('status').textContent=atOpening?'DEVTEST':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
+ el('status').textContent=(atOpening?(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':'DEVTEST'):(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
@@ -304,15 +304,19 @@ function render(){
  showRoomProps(room.id,!atOpening&&futureInterior);
  el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');
- if(!atOpening){
+ if(!atOpening&&!state.setupActive){
   const {shortage,style}=community.resourceStatus();
   resource.textContent=shortage?'Resources · '+shortage:'Resources';
   resource.dataset.kind=style;
   resource.title=shortage?shortage+' projected unmet needs':'Projected needs met';
+ }else if(!atOpening){
+  resource.textContent='Setup · Needs paused';
+  resource.dataset.kind='info';
+  resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
- const spend=(label,key,action)=>add(label+' · '+rules.duration[key]+'m',()=>perform(rules.duration[key],action));
+ const spend=(label,key,action)=>add(label+(state.setupActive?' · Free':' · '+rules.duration[key]+'m'),()=>perform(rules.duration[key],action));
  if(!atOpening)showNotices();
  if(!atOpening&&phase(state).results){community.results();return;}
  if(placement){renderPlacement(actions);return;}
@@ -325,21 +329,27 @@ function render(){
   });
   return;
  }
+ if(state.setupActive){
+  add('Begin Day 1',()=>{feedback=beginDay(state);});
+  if(state.era==='future'&&room.id==='entrance'&&!state.atmCashAwarded){
+   add('Pry open abandoned ATM',()=>{feedback=discoverAtm(state);});
+  }
+ }
  if(restrooms(room.id)){
   if(!state.inside){
    spend('Enter Bathroom','entry',()=>{state.inside=true;});
    spend('Back','travel',()=>back(state));
   }else{
-   if(state.era==='future')button('Restore Bathroom',()=>community.room(room.id),actions);
+   if(state.era==='future'&&!state.setupActive)button('Restore Bathroom',()=>community.room(room.id),actions);
    add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    spend('Exit Bathroom','entry',()=>{state.inside=false;});
   }
   return;
  }
- if(state.era==='future'&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
- if(state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&(projectList(room.id).length||room.id==='atrium'))))button('Restore Location',()=>community.room(room.id),actions);
+ if(!state.setupActive&&state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&(projectList(room.id).length||room.id==='atrium'))))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
@@ -390,11 +400,15 @@ function commerce(mode,id,page=0,quote=null){
   if(committed||!panel.open)return;
   committed=true;panel.close();update(()=>{
    if(!trade){feedback=message();return;}
-   perform(rules.duration.trade,()=>{
-    const before=state.cash;
-    feedback=message();
-    return state.cash!==before;
-   });
+   const before=state.cash;
+   feedback=message();
+   const delta=state.cash-before;
+   if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
+   if(!selling&&/^Purchased /.test(feedback)){
+    const quantity=Number(body.querySelector('input[type="number"]')?.value||1);
+    const placed=autoPlacePurchasedFurnishings(state,id,quantity);
+    if(placed.length)feedback+=' Auto-placed in '+placed.join(', ')+'.';
+   }
   });
  };
  if(id===undefined){
@@ -416,7 +430,7 @@ function commerce(mode,id,page=0,quote=null){
   const entry=state.inventory.find(item=>item?.id===id);
   if(!entry||!resaleFurnishings.has(id)||state.location!=='107'){change();return;}
   text(body,itemName(entry),'h3');
-  button('Accept Offer — '+money(buyback(entry))+' · '+rules.duration.trade+' min',()=>finish(()=>sellFurnishing(state,id),true),body);
+  button('Accept Offer — '+money(buyback(entry)),()=>finish(()=>sellFurnishing(state,id),true),body);
  }else if(selling){
   const entry=state.inventory.find(item=>item?.uid===id);
   if(!eligible(state,entry)){change();return;}
@@ -426,7 +440,7 @@ function commerce(mode,id,page=0,quote=null){
   const value=quote?.value??offer(entry,state);
   text(body,'Offer: '+money(value));
   if(quote)text(body,quote.message);
-  button('Accept Offer — '+money(value)+' · '+rules.duration.trade+' min',()=>finish(()=>sell(state,id,Boolean(quote)),true),body);
+  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id,Boolean(quote)),true),body);
   if(state.location==='107'&&entry.offer===undefined&&!quote)button('Haggle',()=>{
    const preview=previewHaggle(state,id);
    if(preview)commerce(mode,id,page,preview);
@@ -439,7 +453,7 @@ function commerce(mode,id,page=0,quote=null){
   describeMerchandise(body,item,price);
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
-   button('Purchase — '+money(price)+' · '+rules.duration.trade+' min',()=>finish(()=>purchase(state,id,1),true),body).disabled=price>state.cash;
+   button('Purchase — '+money(price),()=>finish(()=>purchase(state,id,1),true),body).disabled=price>state.cash;
    button('Back',change,body);
    return;
   }
@@ -447,7 +461,7 @@ function commerce(mode,id,page=0,quote=null){
   const quantity=document.createElement('input');
   quantity.type='number';quantity.min=1;quantity.step=1;quantity.value=1;label.append(quantity);
   const total=text(body,'');
-  const buy=button('Purchase · '+rules.duration.trade+' min',()=>{
+  const buy=button('Purchase',()=>{
    if(quantity.reportValidity()&&quantity.value!=='')finish(()=>purchase(state,id,Number(quantity.value)),true);
   },body);
   function totalPrice(){
@@ -467,7 +481,7 @@ function describeMerchandise(body,item,price=item.price){
  text(body,'Available funds '+money(state.cash));
  const benefits=[
   ['Bedding',item.capacity],['infant Bedding',item.infantBedding],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
-  ['Food on use',item.meal?.food],['Water on use',item.meal?.water],['Happiness today on use',item.temporaryHappiness],
+  ['Food on purchase',item.meal?.food],['Water on purchase',item.meal?.water],['Happiness today',item.temporaryHappiness],
   ['Hygiene on purchase',item.product==='hygiene'?item.size:0]
  ].filter(([,count])=>count>0);
  if(benefits.length)text(body,benefits.map(([name,count])=>'+'+count+' '+name).join(' · '));

@@ -1,12 +1,14 @@
 import {claimSample} from './samples.mjs?v=2';
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=10";
-import {fieldState,withEconomy} from './economy.mjs?v=8';
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=11";
+import {fieldState,withEconomy} from './economy.mjs?v=9';
 import { mall, opening } from './data/mall.mjs?v=18';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
 const oldOpeningEnd=12;
 
-export const fresh=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],phase:campaign(),settings:{},...fieldState()});
+const blankState=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],setupVersion:1,setupActive:false,atmCashAwarded:false,phase:campaign(),settings:{},...fieldState()});
+export const fresh=()=>blankState();
+export const newCampaign=()=>({...blankState(),setupActive:true});
 // Retain the existing DEVTEST cloud protocol while storing the expanded opening and new corridor.
 export function serialize(state){
  const {intro,location,...rest}=state;
@@ -15,12 +17,14 @@ export function serialize(state){
 }
 export function load(storage){
  try{
-  const parsed=JSON.parse(storage.getItem(key));
-  if(parsed?.version!==1||!['future','past'].includes(parsed.era))return fresh();
+  const raw=storage.getItem(key);
+  if(raw===null)return newCampaign();
+  const parsed=JSON.parse(raw);
+  if(parsed?.version!==1||!['future','past'].includes(parsed.era))return newCampaign();
   const legacy=parsed.portalLayout!==1||parsed.introRevision!==2;
   const location=legacy?parsed.location:parsed.portalLocation??parsed.location;
   let intro=legacy?parsed.intro:parsed.portalIntro??parsed.intro;
-  if(!Object.hasOwn(mall,location)||!Number.isInteger(intro)||intro<0||intro>(legacy?oldOpeningEnd:opening.length))return fresh();
+  if(!Object.hasOwn(mall,location)||!Number.isInteger(intro)||intro<0||intro>(legacy?oldOpeningEnd:opening.length))return newCampaign();
   if(legacy&&parsed.introRevision!==2)intro=[0,1,2,4,5,6,7,8,9,10,11,11,12][intro];
   if(legacy){
    const oldStages=[...Array.from({length:7},(_,i)=>i),7,sceneIndex('hidden'),sceneIndex('crossing'),sceneIndex('arrival'),sceneIndex('sample'),opening.length];
@@ -28,7 +32,8 @@ export function load(storage){
    if(parsed.era==='past'&&intro<sceneIndex('arrival'))intro=sceneIndex('arrival');
   }
   const {portalIntro,portalLocation,...saved}=parsed;
-  const state=migrateCampaign(withEconomy({...fresh(),...saved,location,intro,introRevision:2,portalLayout:1,economyRevision:parsed.economyRevision}));
+  const state=migrateCampaign(withEconomy({...fresh(),...saved,location,intro,introRevision:2,portalLayout:1,economyRevision:parsed.economyRevision,
+   setupVersion:1,setupActive:parsed.setupVersion===1&&parsed.setupActive===true,atmCashAwarded:parsed.setupVersion===1&&parsed.atmCashAwarded===true}));
   if(legacy){
    if(intro>=sceneIndex('crossing')||parsed.era==='past'||(location==='storage'&&intro===opening.length))state.portal=true;
    if(intro<opening.length&&opening[intro].location)state.location=opening[intro].location;
@@ -37,7 +42,19 @@ export function load(storage){
    if(state.tastedPizza||state.inventory.includes('Slice of pizza'))(state.phase.sampleDays??={}).pizza??=1;
   }
   return state;
- }catch{return fresh();}
+ }catch{return newCampaign();}
+}
+export function discoverAtm(state){
+ if(!state.setupActive||state.atmCashAwarded||state.era!=='future'||state.location!=='entrance')return false;
+ state.atmCashAwarded=true;
+ state.cash+=100000;
+ logEvent(state,'Pried open an abandoned ATM and recovered $1,000 in physical cash for the trip to 1986.');
+ return 'You pry open the abandoned ATM. Inside, usable physical currency is still bundled in the cash cassette. You take $1,000 through the portal to 1986.';
+}
+export function beginDay(state){
+ if(!state.setupActive)return false;
+ state.setupActive=false;
+ return 'Day 1 begins at 8:00 AM. Survival needs and normal time costs are now active.';
 }
 export function move(state,id,{jump=false,remember=true}={}){
  const from=mall[state.location],to=mall[id];

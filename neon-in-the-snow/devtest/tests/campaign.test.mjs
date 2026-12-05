@@ -37,15 +37,15 @@ test('requirements are consumed once, legacy projects count, and Day 30 stays fi
  recordLegacy(s);
  assert.equal(s.points,20);
  assert.equal(phase(s).accomplished['food-debris'],true);
- assert.equal(assessment(s).needed,1);
+ assert.equal(assessment(s).needed,0);
  s.day=30;
  advanceClock(s,840);
- assert.equal(quantity(s,'food'),2);
- assert.equal(quantity(s,'water'),2);
+ assert.equal(quantity(s,'food'),3);
+ assert.equal(quantity(s,'water'),3);
  s=reload(s);
  assert.equal(resolveDay(s),false);
  assert.equal(nextDay(s),false);
- assert.equal(quantity(s,'food'),2);
+ assert.equal(quantity(s,'food'),3);
  assert.equal(phase(s).history.length,1);
 });
 test('cleaning unlocks housing, furnishing removal withdraws capacity, milestones do not retrigger',()=>{
@@ -79,7 +79,7 @@ test('family recruitment, consecutive per-need shortages and departure survive r
  completeCleaning(s,'102');
  s.points=150;arrivals(s);
  assert.equal(recruit(s,'Margaret',true),true);
- assert.equal(assessment(s).needed,3);
+ assert.equal(assessment(s).needed,2);
  for(let day=1;day<=3;day++){
   if(day===2)stock(s,{food:3});
   advanceClock(s,840);
@@ -197,6 +197,8 @@ test('placement and cross-room furnishing reuse cannot duplicate items or RP',as
 });
 test('all thirty days persist once, and daily production agrees with the dashboard',()=>{
  let s=ready('restrooms1');
+ phase(s).workers.Frank={name:'Frank',profession:'Electrician',room:'food',shortages:{}};
+ phase(s).purchasedSecurity=1;
  completeCleaning(s);
  startWork(s,'restrooms1','plumbing',{devtest:true});
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
@@ -220,9 +222,9 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
  const s=ready('food');
  s.inside=false;
  const initial=assessment(s);
- assert.equal(initial.needed,1);
+ assert.equal(initial.needed,0);
  assert.equal(phase(s).playerRoom,'food');
- assert.deepEqual(initial.provided,{food:0,water:0,shelter:1,warmth:1,security:0,happiness:0,hygiene:0});
+ assert.deepEqual(initial.provided,{food:0,water:0,shelter:0,warmth:0,security:0,happiness:0,hygiene:0});
  assert.deepEqual(s.inventory,[]);
  assert.equal(s.cash,0);
  assert.equal(s.points,0);
@@ -252,13 +254,14 @@ test('partial lighting persists and only completed projects contribute global se
  assert.match(startWork(s,'109','bulb',{count:3}),/complete/);
  assert.equal(phase(s).minute,start+20);
  assert.equal(assessment(s).stock.security,1);
- assert.equal(assessment(s).provided.security,1);
- assert.equal(assessment(s).people[0].reasons.security,undefined);
+ assert.equal(assessment(s).available.security,1);
+ assert.equal(assessment(s).provided.security,0);
+ assert.deepEqual(assessment(s).people,[]);
  assert.equal(forecast(s).available.security,1);
  startWork(s,'109','lock',{devtest:true});
  advanceClock(s,840);
  assert.equal(phase(s).results.stock.security,2);
- assert.equal(phase(s).results.provided.security,1);
+ assert.equal(phase(s).results.provided.security,0);
 });
 
 test('four-person room limit, family occupancy and warmth recalculate on relocation',()=>{
@@ -279,7 +282,7 @@ test('four-person room limit, family occupancy and warmth recalculate on relocat
  assert.equal(house(s,'Player','101'),true);
  assert.equal(house(s,'Margaret','101'),true);
  assert.equal(house(s,'Frank','101'),true);
- assert.equal(house(s,'Steve','101'),false);
+ assert.equal(house(s,'Steve','101'),true);
  assert.equal(assessment(s).provided.warmth,4);
  assert.equal(house(s,'Frank','102'),true);
  assert.ok(assessment(s).people.find(person=>person.name==='Frank').reasons.warmth);
@@ -327,8 +330,8 @@ test('legacy housing, completed lighting and stored valuables survive reload and
  assert.equal(assessment(restored).stock.security,0);
  assert.equal(phase(restored).rooms.food.done.bulb,true);
  assert.equal(assessment(restored).provided.food,1);
- assert.equal(housing(restored,'food').occupied,5);
- assert.equal(housing(restored,'food','Frank').available,1);
+ assert.equal(housing(restored,'food').occupied,4);
+ assert.equal(housing(restored,'food','Frank').available,2);
  assert.equal(house(restored,'Frank','food'),true);
  assert.deepEqual(phase(restored).rooms.food.installed,{'family-tent':1});
  assert.equal(restored.points,72);

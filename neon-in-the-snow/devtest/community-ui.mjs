@@ -1,13 +1,13 @@
 import {operatingGenerators,fountainActive} from './utilities.mjs?v=2';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=5';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=6';
 import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures,publicStructure} from './infrastructure.mjs?v=5';
 import {placements} from './placement.mjs?v=6';
 import {mall} from './data/mall.mjs?v=18';
 import {items} from './data/items.mjs?v=12';
 import {money} from './economy.mjs?v=9';
 import {projectList,quantity,colors} from './restoration.mjs?v=5';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=11';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,collectDockStorage,changeRecreation} from './work.mjs?v=11';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=12';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=13';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -114,7 +114,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const installed=roomRecreation(s,id);
   if(!installed.length)text(body,'Nothing has been placed in this room.');
   for(const {item,points,missing} of installed){
-   text(body,item.name+' · '+(missing.length?'Inactive · Needs '+missing.join(' · '):item.security?'Active · +'+item.security+' Security':points?'Active · +'+points+' happiness':'Available for compatible equipment'));
+   text(body,item.name+' · '+(item.happiness>0?'Owned · +'+item.happiness+' shared Happiness':missing.length?'Inactive · Needs '+missing.join(' · '):item.security?'Active · +'+item.security+' Security':points?'Active · +'+points+' happiness':'Available for compatible equipment'));
   }
   button('Place recreation item',()=>recreationItems(id,true),body);
   if(installed.length)button('Remove recreation item',()=>recreationItems(id,false),body);
@@ -222,7 +222,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   button('Community overview',()=>community(),body);
   if(section==='Housing'){
    const rooms=Object.values(mall).filter(r=>habitable(s,r.id));
-   const groups=[{name:'Player',room:p.playerRoom||'food'},...Object.values(p.workers)];
+  const groups=Object.values(p.workers);
    const pageSize=6;
    for(const group of groups.slice(page*pageSize,(page+1)*pageSize)){
     text(body,memberNames(group).join(' and ')+' · '+roomName(group.room),'h3');
@@ -272,7 +272,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   }
   if(section==='Concerns'){
    let count=0;
-   for(const id of new Set([p.playerRoom||'food',...Object.values(p.workers).map(w=>w.room)])){
+  for(const id of new Set(Object.values(p.workers).map(w=>w.room))){
     if(!id)continue;
     const {occupied,limit}=housing(s,id);
     if(occupied>limit){
@@ -297,9 +297,10 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function resourceStatus(){
   const f=forecast(state());
-  const shortage=needs.filter(n=>f.provided[n]<f.needed).length;
-  const low=!shortage&&['food','water'].some(n=>f.available[n]<2*f.needed);
-  return {f,shortage,style:shortage?'warning':low?'low':'success'};
+  const gaps=needs.map(n=>[n,Math.max(0,f.needed-f.provided[n])]).filter(([,gap])=>gap);
+  const shortage=gaps.reduce((sum,[,gap])=>sum+gap,0);
+  const low=!shortage&&f.needed>0&&['food','water'].some(n=>f.available[n]<2*f.needed);
+  return {f,shortage,gaps,style:shortage?'warning':low?'low':'success'};
  }
  function workerAssignment(name,page=0){
   const s=state(),body=openPanel(name+' · Work assignment'),back=()=>community('Work assignments');
@@ -314,20 +315,20 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function resources(){
   const {f}=resourceStatus(),body=openPanel('Community Resources');
-  text(body,'Population '+f.needed+' · Food and water are shown as stored supplies. Happiness includes shared recreation. Bedding and warmth reflect capacity in occupied rooms. Status includes production and room assignments.');
+  text(body,'Population '+f.needed+' · Food and water include available supplies and production. Happiness includes owned recreation and other active sources. Bedding and warmth reflect capacity in survivor rooms. Status uses the same survivor-only assessment as the daily review.');
   const table=text(body,'','table');
   const head=text(table,'','tr');
   for(const title of ['Need','Available','Required','Production','Status'])text(head,title,'th');
   for(const need of needs){
    const row=text(table,'','tr');
    const gap=f.needed-f.provided[need];
-   const available=['food','water'].includes(need)?f.available[need]-(f.production[need]||0):f.provided[need];
+   const available=f.available[need]||0;
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
    for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
   text(body,'Restrooms provide '+restroomHygiene(state())+' daily Hygiene capacity before supplies are consumed.');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
-  text(body,'Active recreation · '+f.recreation+' happiness points.');
+  text(body,'Available Happiness · '+f.available.happiness+' points, including owned recreation, daily benefits, and occupied-room capacity.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
   text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.provided.water));
   text(body,'Scheduled production and harvests','h3');

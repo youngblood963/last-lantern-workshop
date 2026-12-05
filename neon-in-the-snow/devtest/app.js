@@ -1,15 +1,15 @@
 import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=2';
 import {availableSample,claimSample} from './samples.mjs?v=2';
-import {recreationRequirements} from './recreation.mjs?v=5';
+import {recreationRequirements} from './recreation.mjs?v=6';
 import {directory,inventoryCategory} from './directory-ui.mjs?v=9';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=6';
 import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=5';
 import {projects,projectList} from './restoration.mjs?v=5';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=12';
 import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=9';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=11';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=12';
-import {panels} from './community-ui.mjs?v=20';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=12';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=13';
+import {panels} from './community-ui.mjs?v=21';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=18';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=21';
@@ -305,15 +305,17 @@ function render(){
  el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');
  if(!atOpening&&!state.setupActive){
-  const {shortage,style}=community.resourceStatus();
-  resource.textContent=shortage?'Resources · '+shortage:'Resources';
+  const {shortage,gaps,style}=community.resourceStatus();
+  resource.textContent=shortage?'Resources · Short '+shortage:'Resources · Met';
   resource.dataset.kind=style;
-  resource.title=shortage?shortage+' projected unmet needs':'Projected needs met';
+  resource.title=shortage?'Projected shortfalls · '+gaps.map(([need,count])=>need+': '+count).join(', '):'All projected community needs are met.';
  }else if(!atOpening){
   resource.textContent='Setup · Needs paused';
   resource.dataset.kind='info';
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
+ const restorationShortcut=el('restoration-shortcut');
+ restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location);
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>add(label+(state.setupActive?' · Free':' · '+rules.duration[key]+'m'),()=>perform(rules.duration[key],action));
@@ -337,7 +339,7 @@ function render(){
    spend('Enter Bathroom','entry',()=>{state.inside=true;});
    spend('Back','travel',()=>back(state));
   }else{
-   if(state.era==='future'&&!state.setupActive)button('Restore Bathroom',()=>community.room(room.id),actions);
+   if(state.era==='future'&&!state.setupActive&&restorationAvailable(state,room.id))button('Restore Bathroom',()=>community.room(room.id),actions);
    add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    spend('Exit Bathroom','entry',()=>{state.inside=false;});
   }
@@ -346,7 +348,7 @@ function render(){
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
- if(!state.setupActive&&state.era==='future'&&((usableStore(room.id)&&futureInterior)||(!room.store&&(projectList(room.id).length||room.id==='atrium'))))button('Restore Location',()=>community.room(room.id),actions);
+ if(!state.setupActive&&state.era==='future'&&futureInterior&&restorationAvailable(state,room.id))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){
@@ -697,6 +699,7 @@ const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory
 for(const [name,action] of Object.entries(sidebarActions)){
  const node=button(name,()=>{if(!crossing&&!placement&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';
+ if(name==='Restoration')node.id='restoration-shortcut';
 }
 el('close').addEventListener('click',()=>{if(!phase(state).results)panel.close();});
 panel.addEventListener('cancel',event=>{if(phase(state).results)event.preventDefault();});

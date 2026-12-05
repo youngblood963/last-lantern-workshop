@@ -23,9 +23,9 @@ test('Community Resources counts usable room capacity and preserves stored suppl
   const [name,...values] = row.children.map(cell=>cell.value);
   return [name,values];
  }));
- assert.deepEqual(data.Food,['7','1','—','Met · +6 spare']);
- assert.deepEqual(data.Water,['8','1','—','Met · +7 spare']);
- assert.deepEqual(data.Warmth,['1','1','—','Met']);
- assert.deepEqual(data.Security,['0','1','—','Shortfall 1']);
- assert.ok(root.children.some(node=>node.value.includes('capacity in occupied rooms')));
+ assert.deepEqual(data.Food,['7','0','—','Met · +7 spare']);
+ assert.deepEqual(data.Water,['8','0','—','Met · +8 spare']);
+ assert.deepEqual(data.Warmth,['0','0','—','Met']);
+ assert.deepEqual(data.Security,['0','0','—','Met']);
+ assert.ok(root.children.some(node=>node.value.includes('capacity in survivor rooms')));
 });

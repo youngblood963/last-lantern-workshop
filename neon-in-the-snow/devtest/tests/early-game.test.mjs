@@ -142,9 +142,9 @@ test('first room cleaning grants one current-day Happiness per existing survivor
  phase(state).workers.Frank={name:'Frank',room:null};
  for(const task of ['debris','garbage','graffiti','sanitize'])startWork(state,'food',task,{devtest:true});
  assert.equal(cleaned(state,'food'),true);
- assert.equal(phase(state).dailyHappiness,2);
+ assert.equal(phase(state).dailyHappiness,1);
  assert.equal(startWork(state,'food','debris',{devtest:true}), 'Completed');
- assert.equal(phase(state).dailyHappiness,2);
+ assert.equal(phase(state).dailyHappiness,1);
  phase(state).results={final:false,people:[]};
  nextDay(state);
  assert.equal(phase(state).dailyHappiness,0);

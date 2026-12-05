@@ -4,8 +4,8 @@ import {placements,rememberPlacement,validPosition,positionOccupied,placementBou
 import {mall} from './data/mall.mjs?v=18';
 import {items} from './data/items.mjs?v=12';
 import {receive} from './economy.mjs?v=9';
-import {projects,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=5';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=11';
+import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=5';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=12';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -73,6 +73,23 @@ export function task(state,id,key,color,count=1){
 }
 export const usableStore=id=>restorable(id);
 export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]||(key==='paint'&&state.projects[id+'-paint']));
+export function restorationAvailable(state,id){
+ const room=phase(state).rooms[id]||{done:{},facility:null};
+ if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id]);
+ const unfinishedCleaning=cleaningKeys(id).some(key=>{
+  const legacy=id==='food'&&key==='debris'?'food-debris':id==='food'&&key==='sanitize'?'food-tables':id+'-graffiti';
+  const legacyTask=(key==='graffiti'||id==='food'&&['debris','sanitize'].includes(key))&&projects[legacy];
+  return !room.done[key]&&!(legacyTask&&state.projects[legacy]);
+ });
+ const unfinishedRepair=repairKeys(id).some(key=>!room.done[key]&&!(key==='paint'&&state.projects[id+'-paint']));
+ const unfinishedProject=projectList(id).some(project=>!state.projects[project.id]);
+ const ongoingFacility=Boolean(room.facility);
+ const repeatablePaint=Boolean(room.done.paint||state.projects[id+'-paint']);
+ const ownedFurnishing=Object.keys(furnishings).some(item=>quantity(state,item)>0);
+ const installedFurnishing=Object.values(room.installed||{}).some(count=>count>0);
+ const furnishingOpportunity=canFurnish(state,id)&&(ownedFurnishing||installedFurnishing);
+ return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity;
+}
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
 const repeatable=new Set(['plant','harvest','cook','scout','scout-fuel','guard','bed','bunk','paint']);
@@ -236,9 +253,7 @@ export function forecast(state){
  const production={food:quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated)};
  const scheduled=Object.values(p.workers).filter(w=>w.job&&['harvest','cook','scout','scout-fuel','plumbing','fountain'].includes(w.job.key)).map(w=>w.name+' · '+w.job.spec.label+' · '+w.job.left+' min remaining');
  for(const [id,room] of Object.entries(p.rooms))if(room.crop)scheduled.push(mall[id].name+' · Harvest Day '+room.crop.ready);
- const available={...summary.stock};
- for(const need of ['shelter','warmth','happiness'])available[need]=['food',...Object.keys(p.rooms).filter(id=>id!=='food')].reduce((sum,id)=>sum+capacity(simulated,id)[need],0);
- available.happiness+=summary.recreation;
+ const available={...summary.available};
  return {...summary,available,production,scheduled};
 }
 export function advanceClock(state,minutes){
@@ -302,7 +317,8 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
- const destinations=[...new Set([p.playerRoom||'food',...Object.values(p.workers).map(worker=>worker.room).filter(Boolean)])];
+ const assigned=[p.playerRoom||'food',...Object.values(p.workers).map(worker=>worker.room).filter(Boolean)];
+ const destinations=[...new Set([...assigned,...Object.keys(mall).filter(roomId=>cleaned(state,roomId))])];
  const [need,units]=furnishings[id];
  for(let n=0;n<count;n++){
   const destination=destinations.find(roomId=>{

@@ -537,18 +537,24 @@ function devtools(body,section){
   for(const name of devtoolSections)button(name,()=>showPanel('DEVTOOLS · '+name),menu);
   return;
  }
+ const [category,toolName]=section.split(' · ');
  const actions=text(body,'','div');actions.className='panel-actions';
  const tool=(label,action)=>button(label,()=>{update(action);if(!phase(state).results)showPanel('DEVTOOLS · '+section);},actions);
+ const openTool=label=>button(label,()=>showPanel('DEVTOOLS · '+category+' · '+label),actions);
  const back=()=>button('Back to DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
+ const backToCategory=()=>button('Back to '+category,()=>showPanel('DEVTOOLS · '+category),actions);
  const select=(label,entries,value)=>{
   const field=document.createElement('select');field.setAttribute('aria-label',label);
   for(const [name,id] of entries)field.add(new Option(name,id));
   if(value!==undefined)field.value=value;
   body.append(field);return field;
  };
- if(section==='Navigation & Timeline'){
-  const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
-  tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});
+ if(category==='Navigation & Timeline'){
+  if(toolName==='Jump to Location'){
+   const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
+   tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});backToCategory();return;
+  }
+  openTool('Jump to Location');
   tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';});
   tool('Unlock Portal',()=>{state.portal=true;});
   tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;});
@@ -557,21 +563,30 @@ function devtools(body,section){
   text(body,'Restart Opening preserves campaign resources and does not repeat an already claimed ATM reward.');
   return;
  }
- if(section==='Time & Campaign'){
-  const day=document.createElement('input');day.type='number';day.min='1';day.max=String(rules.days);day.value=state.day;day.setAttribute('aria-label','Campaign day');body.append(day);
-  tool('Set Day',()=>{state.day=Math.min(rules.days,Math.max(1,Math.trunc(Number(day.value)||1)));phase(state).results=null;phase(state).minute=rules.start;});
-  const clock=document.createElement('input');clock.type='number';clock.min=String(rules.start);clock.max=String(rules.end);clock.value=phase(state).minute;clock.setAttribute('aria-label','Minute of day');body.append(clock);
-  tool('Set Clock',()=>{phase(state).minute=Math.min(rules.end-1,Math.max(rules.start,Math.trunc(Number(clock.value)||rules.start)));});
+ if(category==='Time & Campaign'){
+  if(toolName==='Set Day'){
+   const day=document.createElement('input');day.type='number';day.min='1';day.max=String(rules.days);day.value=state.day;day.setAttribute('aria-label','Campaign day');body.append(day);
+   tool('Set Day',()=>{state.day=Math.min(rules.days,Math.max(1,Math.trunc(Number(day.value)||1)));phase(state).results=null;phase(state).minute=rules.start;});backToCategory();return;
+  }
+  if(toolName==='Set Clock'){
+   const clock=document.createElement('input');clock.type='number';clock.min=String(rules.start);clock.max=String(rules.end);clock.value=phase(state).minute;clock.setAttribute('aria-label','Minute of day');body.append(clock);
+   tool('Set Clock',()=>{phase(state).minute=Math.min(rules.end-1,Math.max(rules.start,Math.trunc(Number(clock.value)||rules.start)));});backToCategory();return;
+  }
+  openTool('Set Day');openTool('Set Clock');
   tool('Advance 30 Minutes',()=>advanceClock(state,30));
   tool('Resolve Test Day',()=>advanceClock(state,rules.end-phase(state).minute));
   back();return;
  }
- if(section==='Inventory & Economy'){
-  const item=select('Test item',Object.values(items).filter(entry=>!entry.product).map(entry=>[entry.name,entry.id]));
-  tool('Add Test Item',()=>receive(state,item.value));
-  tool('Remove Test Item',()=>take(state,item.value,1));
-  const salvageLocation=select('Salvage location',Object.keys(salvage).map(id=>[mall[id].name,id]));
-  tool('Reset Selected Salvage',()=>{delete state.salvaged[salvageLocation.value];});
+ if(category==='Inventory & Economy'){
+  if(toolName==='Add Test Item'||toolName==='Remove Test Item'){
+   const item=select('Test item',Object.values(items).filter(entry=>!entry.product).map(entry=>[entry.name,entry.id]));
+   tool(toolName,()=>toolName==='Add Test Item'?receive(state,item.value):take(state,item.value,1));backToCategory();return;
+  }
+  if(toolName==='Reset Selected Salvage'){
+   const salvageLocation=select('Salvage location',Object.keys(salvage).map(id=>[mall[id].name,id]));
+   tool('Reset Selected Salvage',()=>{delete state.salvaged[salvageLocation.value];});backToCategory();return;
+  }
+  openTool('Add Test Item');openTool('Remove Test Item');openTool('Reset Selected Salvage');
   tool('Add $100 Test Cash',()=>{state.cash+=10000;});
   tool('Reset Economy Test State',()=>{
    if(confirm('Reset only this campaign’s test inventory, cash, salvage and projects?')){
@@ -581,18 +596,27 @@ function devtools(body,section){
   });
   back();return;
  }
- if(section==='Restoration & Repairs'){
-  const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
-  const project=select('Test project',Object.values(projects).map(entry=>[entry.name,entry.id]));
-  tool('Complete Test Project',()=>{feedback=startWork(state,projects[project.value].location,project.value,{color:'paint-white',devtest:true});});
-  tool('Complete Test Cleaning',()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,location.value,key,{devtest:true});});
-  const task=select('Community test task',['electrical','plumbing','heating','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
-  tool('Complete Community Test Task',()=>{feedback=startWork(state,location.value,task.value,{color:'paint-white',devtest:true});});
-  tool('Set Test Crop Ready',()=>{const crop=phase(state).rooms[location.value]?.crop;if(crop)crop.ready=state.day;});
-  tool('Reset Test Project',()=>{if(state.projects[project.value]){state.points-=projects[project.value].reward;delete state.projects[project.value];}});
+ if(category==='Restoration & Repairs'){
+  if(toolName==='Complete Test Project'||toolName==='Reset Test Project'){
+   const project=select('Test project',Object.values(projects).map(entry=>[entry.name,entry.id]));
+   if(toolName==='Complete Test Project')tool(toolName,()=>{feedback=startWork(state,projects[project.value].location,project.value,{color:'paint-white',devtest:true});});
+   else tool(toolName,()=>{if(state.projects[project.value]){state.points-=projects[project.value].reward;delete state.projects[project.value];}});
+   backToCategory();return;
+  }
+  if(toolName==='Complete Test Cleaning'||toolName==='Complete Community Test Task'||toolName==='Set Test Crop Ready'){
+   const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
+   if(toolName==='Complete Test Cleaning')tool(toolName,()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,location.value,key,{devtest:true});});
+   if(toolName==='Complete Community Test Task'){
+    const task=select('Community test task',['electrical','plumbing','heating','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
+    tool(toolName,()=>{feedback=startWork(state,location.value,task.value,{color:'paint-white',devtest:true});});
+   }
+   if(toolName==='Set Test Crop Ready')tool(toolName,()=>{const crop=phase(state).rooms[location.value]?.crop;if(crop)crop.ready=state.day;});
+   backToCategory();return;
+  }
+  openTool('Complete Test Project');openTool('Complete Test Cleaning');openTool('Complete Community Test Task');openTool('Reset Test Project');openTool('Set Test Crop Ready');
   back();return;
  }
- if(section==='Survivor Testing'){
+ if(category==='Survivor Testing'){
   tool('Trigger Next Arrival',()=>{
    state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep);
    arrivals(state);
@@ -600,7 +624,7 @@ function devtools(body,section){
   text(body,'Adds the next eligible survivor arrival for interface and assignment testing.');
   back();return;
  }
- if(section==='Advanced Reset Tools'){
+ if(category==='Advanced Reset Tools'){
   text(body,'Reset DEVTEST Save replaces the active local campaign with a new campaign at the beginning of the opening. Any linked cloud save is preserved under Previous Cloud Saves.');
   button('Reset DEVTEST Save',event=>{void startNewCampaign('devtools',event.currentTarget);},actions);
   back();

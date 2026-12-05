@@ -438,7 +438,7 @@ const WO7={
   if(!q.seen.mechanism&&Math.random()<.3&&!this.damage('moderate','The moving belt snags your sleeve before the stop catches.'))return true;return finish('The conveyor stops. You remove recoverable controls instead of the useless stamped parts.',{xp:xp(.8),items:[['Electronics'],['Wire']]});
  case 'I2':
   if(cmd==='REPLY TO THE FAX')return finish('The fax prints: YOUR APPEAL HAS BEEN DENIED. A loose cable comes free as the paper tray falls shut.',{xp:xp(.7),items:[['Wire']]});
-  return finish(cmd==='INVESTIGATE HUMAN RESOURCES'?'Human Resources contains blank review forms and a stamp reading SATISFACTORY ABSENCE. You take the clean packing cloth.':'You disconnect the fax. The overdue-review notice is its final performance.',{xp:xp(.7),items:[[cmd==='SALVAGE THE MACHINE'?'Electronics':'Cloth']]});
+  return finish(['INVESTIGATE HUMAN RESOURCES','SALVAGE HR PACKING CLOTH'].includes(cmd)?'Human Resources contains blank review forms and a stamp reading SATISFACTORY ABSENCE. You take the clean packing cloth.':'You disconnect the fax. The overdue-review notice is its final performance.',{xp:xp(.7),items:[[cmd==='SALVAGE THE MACHINE'?'Electronics':'Cloth']]});
  case 'I3':
   if(cmd==='SEARCH FOR A BADGE'){q.badge=true;return observe('badge','A cracked badge is still clipped to the inside of a discarded coat. You can use it here without keeping another access card.');}
   if(cmd==='TAMPER WITH THE READER'&&!this.take([['Wire',1]]))return false;
@@ -476,7 +476,7 @@ const WO7={
   return finish('The cage opens. "LATE RETURN FEE: EXCEEDS AVAILABLE DISPLAY SPACE." You take tools as ordinary salvage, not a permanent loan.',{xp:xp(.8),items:[['Scrap Metal'],['Wire']]});
  case 'I11':
   if(cmd==='INVESTIGATE THE RECORDS')return observe('ledger','Human names sit beside shipment weights. A Dominion shipping notation appears on an old invoice, but the ledger alone cannot distinguish wages from prices.');
-  if(cmd==='SEARCH FOR SURVIVORS')return finish('You open a jammed side door and a frightened scavenger escapes. They cannot tell you what the ledger means.',{xp:xp(1.2),items:[['Cloth']]});
+  if(['SEARCH FOR SURVIVORS','OPEN THE JAMMED SIDE DOOR'].includes(cmd))return finish('You open a jammed side door and a frightened scavenger escapes. They cannot tell you what the ledger means.',{xp:xp(1.2),items:[['Cloth']]});
   if(cmd==='STEAL THE PAYMENT STASH'){if(!r18TheftAllowed())return false;if(Math.random()<.35)r18TheftCaught('Salvage yard payment keeper');return finish('You take the payment stash, leaving the names and unanswered questions behind.',{xp:xp(.4),bolts:bolts(3)});}
   return finish('The ledger burns. It may protect the named people from being traced; it may also destroy the only evidence they had.',{xp:xp(.6)});
  case 'I12':
@@ -504,7 +504,7 @@ const WO7={
   return finish('You salvage the loading area and leave the still-repeating shift behind.',{xp:xp(.5),items:[['Scrap Metal','material',2]]});
  case 'I17':
   if(cmd==='CLOSE THE LEAKING VALVE'){q.safe=true;return observe('valve','You close the source valve. The drainage level falls, exposing dry maintenance stones across the channel.');}
-  if(cmd==='SEARCH FOR A SAFER ROUTE')return finish('You follow the high maintenance ledge and retrieve the toolbox\'s loose cable without entering the runoff.',{xp:xp(.6),items:[['Wire']]});
+  if(['SEARCH FOR A SAFER ROUTE','TAKE THE MAINTENANCE LEDGE'].includes(cmd))return finish('You follow the high maintenance ledge and retrieve the toolbox\'s loose cable without entering the runoff.',{xp:xp(.6),items:[['Wire']]});
   if(!q.safe&&!this.damage('severe','Chemical waste splashes your boots and burns exposed skin as you cross.'))return true;
   return finish(q.safe?'With the source stopped, you bring the maintenance toolbox across dry stones.':'You reach the toolbox and retreat across the contaminated ground.',{xp:xp(q.safe?1:.6),items:q.safe?[['Scrap Metal','material',2],['Wire']]:[['Scrap Metal']]});
  }

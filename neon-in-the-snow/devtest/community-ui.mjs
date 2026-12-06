@@ -9,6 +9,7 @@ import {projectList,quantity,colors} from './restoration.mjs?v=7';
 import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=15';
 import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=16';
 import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
+import {artworkSource} from './art.js?v=r2-direct-1';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -215,6 +216,30 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   button('Return to inventory',()=>commit(()=>removeFurnishing(s,id,item,index)?'Furnishing returned to inventory.':'Enter this room first. Empty the planter before moving it to inventory.',()=>installed(id)),body);
   button('Back',()=>installed(id),body);
  }
+ 
+ function survivorPortraits(body,names){
+  const known=new Set(['frank','steve','margaret','lucy','rosa','harold','nora','gus','alma','devin','june','mia','theo','walt','elaine','isaac','diane','leon','ada','omar','nell','ruth','jesse','pat','tess','sam','eli','jo','irene','mabel','lee','ivy']);
+  const members=names.filter(name=>known.has(String(name).toLowerCase()));
+  if(!members.length)return;
+  const strip=document.createElement('div');
+  strip.className='survivor-portraits';
+  strip.setAttribute('role','group');
+  strip.setAttribute('aria-label',members.length>1?'Survivor family portraits':'Survivor portrait');
+  for(const name of members){
+   const card=document.createElement('div');
+   card.className='survivor-portrait';
+   const image=document.createElement('img');
+   image.src=artworkSource('./assets/survivors/'+String(name).toLowerCase()+'.webp');
+   image.alt=name;
+   image.loading='lazy';
+   const caption=document.createElement('span');
+   caption.textContent=name;
+   card.append(image,caption);
+   strip.append(card);
+  }
+  body.append(strip);
+ }
+
  function community(section='Overview',page=0){
   const s=state(),p=phase(s),body=openPanel('Community · '+section),summary=assessment(s);
   const sections=['Residents','Prospective survivors','Work assignments','Concerns'];
@@ -231,6 +256,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    const offerPage=Math.min(page,Math.max(0,Math.ceil(p.offers.length/pageSize)-1));
    for(const offer of p.offers.slice(offerPage*pageSize,(offerPage+1)*pageSize)){
     text(body,offer.name+' · '+offer.profession+(offer.child?' / '+offer.child+' · '+(infantName(offer)?'Infant':'Child'):''),'h3');
+    survivorPortraits(body,memberNames(offer));
     text(body,offer.description+' '+professionDescriptions[offer.profession]+'. Available through Day '+(offer.expires-1)+'.');
     const projected=assessment(s,offer);
     text(body,'Projected shortages · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
@@ -243,6 +269,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   for(const worker of Object.values(p.workers)){
    if(section==='Residents'){
     text(body,memberNames(worker).join(' and ')+' · '+worker.profession,'h3');
+    survivorPortraits(body,memberNames(worker));
     text(body,professionDescriptions[worker.profession]+'.'+(worker.skills?.length?' Learned: '+worker.skills.join(', '):''));
    }
    if(section==='Work assignments'){

@@ -125,12 +125,15 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  completeCleaning(s,'restrooms1');
  startWork(s,'restrooms1','plumbing',{devtest:true});
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
- assert.equal(waterRate(s),2);
+ startWork(s,'restrooms1','sinks',{devtest:true});
+ startWork(s,'restrooms1','toilets',{devtest:true});
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
+ assert.equal(waterRate(s),5);
  startWork(s,'food','cook',{name:'Margaret'});
  startWork(s,'food','scout',{name:'Frank'});
  const estimate=forecast(s);
  assert.equal(estimate.production.food,4);
- assert.equal(estimate.production.water,2);
+ assert.equal(estimate.production.water,5);
  assert.equal(quantity(s,'food'),20);
  const original=Math.random;
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}

@@ -1,10 +1,10 @@
 import {mall} from './data/mall.mjs?v=19';
 import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=3';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=7';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=8';
 import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=6';
-import {receive} from './economy.mjs?v=10';
-import {quantity} from './restoration.mjs?v=6';
-import {items} from './data/items.mjs?v=13';
+import {receive} from './economy.mjs?v=11';
+import {quantity} from './restoration.mjs?v=7';
+import {items} from './data/items.mjs?v=14';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 export const rules={
@@ -197,15 +197,12 @@ export function communityCapacity(state){
  if(!Object.hasOwn(phase(state).rooms,'food')){total.shelter++;total.warmth++;}
  return total;
 }
-function restroomFixtureYield(state,id,resource){
- const done=phase(state).rooms[id]?.done;
- if(!done?.plumbing||!cleaned(state,id))return 0;
- return Object.entries(restroomFixtures).reduce((sum,[id,fixture])=>sum+(done[id]?(fixture[resource]||0):0),0);
-}
+const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
+const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*5;
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
  id!=='atrium'&&!restrooms(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
- restroomFixtureYield(state,'restrooms1','water')+restroomFixtureYield(state,'restrooms2','water')+(fountainActive(state)?2:0);
-export const restroomHygiene=state=>restroomFixtureYield(state,'restrooms1','hygiene')+restroomFixtureYield(state,'restrooms2','hygiene');
+ restroomProduction(state)+(fountainActive(state)?2:0);
+export const restroomHygiene=restroomProduction;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
 export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)));
 export const canPlaceBedding=(state,id)=>cleaned(state,id);

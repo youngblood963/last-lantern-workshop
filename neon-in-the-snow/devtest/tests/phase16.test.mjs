@@ -97,8 +97,10 @@ test('restroom repairs add benefits after cleaning and plumbing, independent of 
  clean(state,'restrooms2');
  assert.equal(waterRate(state),0);
  fixtures.plumbing=true;
- assert.equal(waterRate(reload(state)),2);
- assert.equal(restroomHygiene(state),4);
+ assert.equal(waterRate(reload(state)),0);
+ fixtures.electrical=true;
+ assert.equal(waterRate(reload(state)),5);
+ assert.equal(restroomHygiene(state),5);
  assert.equal(capacity(state,'restrooms2').security,0);
 });
 

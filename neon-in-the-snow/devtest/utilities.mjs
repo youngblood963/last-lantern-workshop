@@ -1,5 +1,5 @@
 import {mall} from './data/mall.mjs?v=19';
-import {quantity} from './restoration.mjs?v=6';
+import {quantity} from './restoration.mjs?v=7';
 
 // Each room belongs to one circuit. Storefront blocks inherit their concourse circuit.
 export const circuits={

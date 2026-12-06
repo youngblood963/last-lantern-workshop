@@ -38,6 +38,7 @@ catalog('Electrical Supplies','110',[
  ['bulb','Incandescent Light Bulb',1,'A standard incandescent bulb.'],
  ['colored-bulb','Colored Light Bulb',2,'A colored bulb for accent lighting.'],
  ['tube','Fluorescent Tube',4,'A replacement tube for an overhead fixture.'],
+ ['tube-pack','Fluorescent Tubes — 10 Pack',35,'Ten replacement tubes for overhead lighting. Save $5 compared with buying ten individual tubes.',{product:'tube',size:10}],
  ['wire','Electrical Wire',5,'A coil of insulated wire.'],
  ['electrical-kit','Electrical Repair Kit',12,'Connectors and spare parts for basic repairs.'],
  ['extension','Extension Cord',8,'A grounded power cord.',{purchaseClass:'installable'}],

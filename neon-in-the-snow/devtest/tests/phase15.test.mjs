@@ -45,15 +45,15 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  }
  assert.equal(quantity(s,'pipe'),0);assert.equal(quantity(s,'plumbing-kit'),0);
  assert.equal(s.points,25);
- assert.equal(restroomHygiene(s),4);assert.equal(waterRate(s),2);
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
+ assert.equal(restroomHygiene(s),5);assert.equal(waterRate(s),5);
  receive(s,'hygiene',5);end(s);s=save(s);
- assert.equal(s.phase.results.log.produced.water,2);
+ assert.equal(s.phase.results.log.produced.water,5);
  assert.equal(quantity(s,'hygiene'),5);
- assert.equal(assessment(s).stock.hygiene,9);
+ assert.equal(assessment(s).stock.hygiene,10);
  clean(s,'restrooms2');roomState(s,'restrooms2').done.plumbing=true;
- assert.equal(restroomHygiene(s),4);assert.equal(waterRate(s),2);
- Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true});
- assert.equal(restroomHygiene(s),8);assert.equal(waterRate(s),4);
+ Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true});
+ assert.equal(restroomHygiene(s),10);assert.equal(waterRate(s),10);
 });
 
 test('first-floor passages restore without residential functions and docks retain chest and one-time Fuel',()=>{

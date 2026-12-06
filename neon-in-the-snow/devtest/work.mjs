@@ -2,10 +2,10 @@ import {circuits,fountainActive} from './utilities.mjs?v=3';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=6';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=13';
-import {receive} from './economy.mjs?v=10';
-import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=6';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=14';
+import {items} from './data/items.mjs?v=14';
+import {receive} from './economy.mjs?v=11';
+import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=7';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=15';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 const taskRows=[
@@ -236,8 +236,7 @@ function finish(state,id,spec,worker){
   const after=capacity(state,id);
   for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+(need==='shelter'?'bedding':need));
   if(key==='plumbing'&&id!=='atrium'&&!restrooms(id))effects.push('+'+rules.waterYield+' Water/day');
-  if(restroomFixtures[key]?.water)effects.push('+'+restroomFixtures[key].water+' Water/day');
-  if(restroomFixtures[key]?.hygiene)effects.push('+'+restroomFixtures[key].hygiene+' daily Hygiene capacity');
+  if(restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(required=>room.done[required]))effects.push('+5 Water/day · +5 Hygiene capacity/day');
   if(key==='fountain')effects.push(fountainActive(state)?'+2 Water/day · +2 Happiness':'Requires regional electricity to operate.');
   if(rp)effects.push('+'+rp+' RP');
   p.dayLog.restored.push(mall[id].name+' · '+spec.label+(rp?' · +'+rp+' RP':''));

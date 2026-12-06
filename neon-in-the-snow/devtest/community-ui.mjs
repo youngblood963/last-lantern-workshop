@@ -1,13 +1,13 @@
 import {operatingGenerators,fountainActive} from './utilities.mjs?v=3';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=7';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=8';
 import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=6';
 import {placements} from './placement.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=13';
-import {money} from './economy.mjs?v=10';
-import {projectList,quantity,colors} from './restoration.mjs?v=6';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding,restroomHygiene} from './campaign.mjs?v=14';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=15';
+import {items} from './data/items.mjs?v=14';
+import {money} from './economy.mjs?v=11';
+import {projectList,quantity,colors} from './restoration.mjs?v=7';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=15';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=16';
 import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
@@ -73,9 +73,11 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   const target=bulbTarget(id);
   if(usableStore(id)&&!cleaningOnly(id))text(body,'Lighting · '+(local?.done.bulb?target:local?.bulbsInstalled||0)+'/'+target+' tubes installed');
   if(restrooms(id)){
-   text(body,'Fixture benefits begin after cleaning and plumbing.');
+   const complete=cleaned(s,id)&&repairKeys(id).every(key=>local?.done?.[key]);
+   text(body,'Restore cleaning, electrical service, plumbing, and all fixtures to complete this restroom.');
    for(const [key,fixture] of Object.entries(restroomFixtures))
-    text(body,fixture.label+' · '+(local?.done[key]?'+ '+(fixture.water?fixture.water+' Water/day':fixture.hygiene+' daily Hygiene capacity'):'Pending'));
+    text(body,fixture.label+' · '+(local?.done?.[key]?'Complete':'Pending'));
+   text(body,complete?'Completed · +5 Water/day · +5 Hygiene capacity/day':'Completion benefit · +5 Water/day · +5 Hygiene capacity/day');
   }
   if(id==='docks'&&ready)entries.push(['Community Storage',dockStorage]);
   if(!usableStore(id)){
@@ -298,7 +300,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
    for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
-  text(body,'Restrooms provide '+restroomHygiene(state())+' daily Hygiene capacity before supplies are consumed.');
+  text(body,'Fully restored restrooms provide +5 daily Hygiene capacity each and produce +5 Water each.');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
   text(body,'Available Happiness · '+f.available.happiness+' points, including installed furnishings, owned recreation, daily benefits, and active community sources.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));

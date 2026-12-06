@@ -314,8 +314,10 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   for(const project of majorProjects){
    const done=Boolean(phase(s).majorProjects?.[project.id]?.completed);
    text(body,project.title+(done?' · COMPLETED':' · IN PROGRESS'),'h3');
-   for(const requirement of majorProjectProgress(s,project))
-    text(body,(requirement.complete?'✓ ':'○ ')+requirement.label,requirement.complete?'success':'p');
+   for(const requirement of majorProjectProgress(s,project)){
+    const row=text(body,(requirement.complete?'✓ ':'○ ')+requirement.label);
+    row.className=requirement.complete?'project-complete':'project-pending';
+   }
    text(body,'Completion Rewards','h3');
    text(body,'+'+project.rewardRp+' RP');
    text(body,project.reward);

@@ -279,6 +279,8 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
 #resource-status[data-kind=warning]{border-color:#ff827d;color:#ffc1bd}
 #resource-status[data-kind=low]{border-color:#e7bb60;color:#ffdc98}
 #resource-status[data-kind=success]{border-color:#6acaaa;color:#a2edda}
+#panel-content .project-complete{color:#a2edda}
+#panel-content .project-pending{color:var(--muted)}
 #survivor-notice[data-kind=failure]{border-color:#ff827d}
 #survivor-notice[data-kind=warning]{border-color:#e7bb60}
 #survivor-notice[data-kind=success]{border-color:#6acaaa}

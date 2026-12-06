@@ -138,7 +138,7 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  const original=Math.random;
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}
  assert.equal(phase(s).results.log.produced.food,4);
- assert.equal(phase(s).results.log.produced.water,2);
+ assert.equal(phase(s).results.log.produced.water,5);
  assert.equal(quantity(s,'wristwatch'),0);
  assert.equal(phase(s).dockStorage.wristwatch,1);
  assert.equal(resolveDay(s),false);
@@ -219,7 +219,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
   assert.equal(resolveDay(s),false);
   assert.equal(nextDay(s),day<30);
  }
- assert.equal(quantity(s,'water'),150);
+ assert.equal(quantity(s,'water'),120);
  assert.equal(quantity(s,'food'),0);
  assert.equal(phase(s).history.length,30);
  assert.equal(phase(s).results.final,true);

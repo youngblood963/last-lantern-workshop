@@ -1,13 +1,14 @@
-import {operatingGenerators,fountainActive} from './utilities.mjs?v=2';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=6';
-import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,residentialLimit,restroomFixtures,publicStructure} from './infrastructure.mjs?v=5';
-import {placements} from './placement.mjs?v=6';
+import {operatingGenerators,fountainActive} from './utilities.mjs?v=3';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=7';
+import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=6';
+import {placements} from './placement.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=12';
-import {money} from './economy.mjs?v=9';
-import {projectList,quantity,colors} from './restoration.mjs?v=5';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,house,cleaned,cleaningKeys,capacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,housing,habitable,canFurnish,restroomHygiene} from './campaign.mjs?v=12';
-import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=13';
+import {items} from './data/items.mjs?v=13';
+import {money} from './economy.mjs?v=10';
+import {projectList,quantity,colors} from './restoration.mjs?v=6';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,furnishings,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding,restroomHygiene} from './campaign.mjs?v=14';
+import {usableStore,facilities,task,problem,minutesFor,startWork,removeFurnishing,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,changeRecreation} from './work.mjs?v=15';
+import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,beginPlacement}){
@@ -101,7 +102,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    entries.push(['Choose facility',()=>chooseFacility(id)]);
   }
   if(ready&&(local?.done.paint||s.projects[id+'-paint']))entries.push(['Repaint walls',()=>details('paint')]);
-  if(canFurnish(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
+  if(canFurnish(s,id)||canPlaceBedding(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
   if(ready&&canFurnish(s,id))entries.push(['Recreation',()=>recreation(id)]);
   if(id==='food')entries.push(['Prepare food',()=>details('cook')]);
   if(ready)for(const project of projectList(id).filter(project=>!s.projects[project.id]&&!['graffiti','paint'].some(key=>project.id===id+'-'+key)&&!['food-debris','food-tables'].includes(project.id)))entries.push([project.name,()=>details(project.id)]);
@@ -135,7 +136,6 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  function chooseFacility(id){
   const s=state(),body=openPanel(roomName(id)+' · Facility conversion');
   for(const [type,[name]] of Object.entries(facilities)){
-   if(!residentialLimit(id)&&['residential','dormitory'].includes(type))continue;
    if(type==='kitchen'&&!plumbing(id))continue;
    if(phase(s).rooms[id]?.facility!==type)button(name,()=>taskDetail(id,'facility:'+type,()=>room(id)),body);
   }
@@ -143,8 +143,8 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function manage(id){
   const s=state(),local=phase(s).rooms[id],body=openPanel(facilities[local.facility][0]);
-  const cap=capacity(s,id),back=()=>manage(id);
-  text(body,'Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Community Security '+communitySecurity(s)+' · Happiness '+cap.happiness);
+  const cap=communityCapacity(s),back=()=>manage(id);
+  text(body,'Community Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Security '+communitySecurity(s)+' · Happiness '+(cap.happiness+recreationCapacity(s)));
   if(local.facility==='garden'){
    if(local.crop)text(body,'Crop · '+(s.day>=local.crop.ready?'Ready to harvest':'Ready on day '+local.crop.ready));
    const key=local.crop?'harvest':'plant';
@@ -173,15 +173,18 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    button('Fit incandescent bulb',()=>taskDetail(id,'lamp:bulb',()=>furnishingMenu(id)),body);
    button('Fit colored bulb',()=>taskDetail(id,'lamp:colored-bulb',()=>furnishingMenu(id)),body);
   }
-  if(residentialLimit(id)){
-   button('Build a bed',()=>taskDetail(id,'bed',()=>furnishingMenu(id)),body);
-   button('Build bunks',()=>taskDetail(id,'bunk',()=>furnishingMenu(id)),body);
-  }
+  button('Build a bed · +1 Bedding',()=>taskDetail(id,'bed',()=>furnishingMenu(id)),body);
+  button('Build bunks · +2 Bedding',()=>taskDetail(id,'bunk',()=>furnishingMenu(id)),body);
   button('Back',()=>room(id),body);
  }
  function chooseFurnishing(id,page=0){
   const s=state(),body=openPanel('Place furnishing');
-  const entries=Object.keys(furnishings).filter(item=>quantity(s,item)&&(residentialLimit(id)||furnishings[item][0]!=='shelter'||(!furnishings[item][1]&&!items[item]?.infantBedding))).map(item=>[items[item].name+' · '+rules.duration[furnishings[item][2]]+' min',()=>furnishingWorker(id,item)]);
+  const entries=Object.keys(furnishings).filter(item=>quantity(s,item)&&(canFurnish(s,id)||(canPlaceBedding(s,id)&&(furnishings[item][0]==='shelter'||items[item]?.infantBedding)))).map(item=>{
+   const bedding=items[item]?.capacity||furnishings[item][0]==='shelter'&&furnishings[item][1]||0;
+   const warmth=items[item]?.warmth||0;
+   const benefits=[bedding?'+'+bedding+' Bedding':'',warmth?'+'+warmth+' Warmth':''].filter(Boolean).join(' · ');
+   return [items[item].name+' · '+rules.duration[furnishings[item][2]]+' min'+(benefits?' · '+benefits:''),()=>furnishingWorker(id,item)];
+  });
   if(!entries.length)text(body,'Bring a furnishing to place it here.');
   pageButtons(body,entries,page,n=>chooseFurnishing(id,n));
   if(entries.length<9||entries.length>9&&page===0)button('Back',()=>furnishingMenu(id),body);
@@ -212,7 +215,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function community(section='Overview',page=0){
   const s=state(),p=phase(s),body=openPanel('Community · '+section),summary=assessment(s);
-  const sections=['Residents','Prospective survivors','Housing','Work assignments','Concerns'];
+  const sections=['Residents','Prospective survivors','Work assignments','Concerns'];
   text(body,'Population · '+summary.needed);
   if(section==='Overview'){
    for(const label of sections)button(label,()=>community(label),body);
@@ -220,29 +223,6 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    return;
   }
   button('Community overview',()=>community(),body);
-  if(section==='Housing'){
-   const rooms=Object.values(mall).filter(r=>habitable(s,r.id));
-  const groups=Object.values(p.workers);
-   const pageSize=6;
-   for(const group of groups.slice(page*pageSize,(page+1)*pageSize)){
-    text(body,memberNames(group).join(' and ')+' · '+roomName(group.room),'h3');
-    if(group.room){
-     const space=housing(s,group.room);
-     text(body,space.occupied+'/'+space.limit+' occupants · '+space.total+' bedding capacity · '+space.infantBedding+' crib spaces'+(space.occupied>space.limit?' · Over capacity. Reassign occupants.':''));
-    }
-    const select=document.createElement('select');
-    select.setAttribute('aria-label','Housing for '+group.name);
-    select.add(new Option('Choose a habitable room',''));
-    for(const r of rooms){
-     const space=housing(s,r.id,group.name);
-     select.add(new Option(r.name+' · '+space.occupied+'/'+space.limit+' occupants'+(space.occupied>=space.limit?' · Full':'')+' · '+space.available+' bedding spaces and '+space.infantAvailable+' crib spaces available',r.id));
-    }
-    body.append(select);
-    button('Assign '+group.name,()=>commit(()=>house(s,group.name,select.value)?'Housing updated.':select.value?roomName(select.value)+' needs bedding and space within its occupancy limit for everyone in '+group.name+'’s group.':'Choose a cleaned room with available sleeping accommodations.',()=>community(section,page)),body);
-   }
-   if(page>0)button('Previous',()=>community(section,page-1),body);
-   if((page+1)*pageSize<groups.length)button('More',()=>community(section,page+1),body);
-  }
   if(section==='Prospective survivors'){
    if(!p.offers.length)text(body,'No one is waiting. A survivor or family arrives at every '+rules.arrivalStep+' RP milestone.');
    const pageSize=3;
@@ -261,7 +241,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   for(const worker of Object.values(p.workers)){
    if(section==='Residents'){
     text(body,memberNames(worker).join(' and ')+' · '+worker.profession,'h3');
-    text(body,roomName(worker.room)+' · '+professionDescriptions[worker.profession]+'.'+(worker.skills?.length?' Learned: '+worker.skills.join(', '):''));
+    text(body,professionDescriptions[worker.profession]+'.'+(worker.skills?.length?' Learned: '+worker.skills.join(', '):''));
    }
    if(section==='Work assignments'){
     text(body,worker.name+' · '+worker.profession,'h3');
@@ -272,14 +252,6 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   }
   if(section==='Concerns'){
    let count=0;
-  for(const id of new Set(Object.values(p.workers).map(w=>w.room))){
-    if(!id)continue;
-    const {occupied,limit}=housing(s,id);
-    if(occupied>limit){
-     text(body,roomName(id)+' has '+occupied+'/'+limit+' occupants. Reassign occupants to free up space.');
-     count++;
-    }
-   }
    for(const person of summary.people)for(const [need,reason] of Object.entries(person.reasons)){
     const streak=p.workers[person.group]?.shortages[person.name]?.[need]||0;
     text(body,person.name+' · '+reason+(streak?' '+streak+' consecutive day(s).':''));
@@ -315,7 +287,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  function resources(){
   const {f}=resourceStatus(),body=openPanel('Community Resources');
-  text(body,'Population '+f.needed+' · Food and water include available supplies and production. Happiness includes owned recreation and other active sources. Bedding and warmth reflect capacity in survivor rooms. Status uses the same survivor-only assessment as the daily review.');
+  text(body,'Population '+f.needed+' · Food and water include available supplies and production. Bedding, warmth, lighting benefits, and installed furnishings count across the whole community. Status uses the same global assessment as the daily review.');
   const table=text(body,'','table');
   const head=text(table,'','tr');
   for(const title of ['Need','Available','Required','Production','Status'])text(head,title,'th');
@@ -328,12 +300,27 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
   }
   text(body,'Restrooms provide '+restroomHygiene(state())+' daily Hygiene capacity before supplies are consumed.');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
-  text(body,'Available Happiness · '+f.available.happiness+' points, including owned recreation, daily benefits, and occupied-room capacity.');
+  text(body,'Available Happiness · '+f.available.happiness+' points, including installed furnishings, owned recreation, daily benefits, and active community sources.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
   text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.provided.water));
   text(body,'Scheduled production and harvests','h3');
   for(const line of f.scheduled)text(body,line);
   if(!f.scheduled.length)text(body,'None scheduled.');
+ }
+ function majorProjectsPanel(){
+  const s=state(),body=openPanel('Major Restoration Projects');
+  text(body,'Significant mall restorations grant permanent rewards and remain recorded as completed achievements.','p');
+  if(freeMovementUnlocked(s))text(body,'Free Movement · Unlocked throughout the mall.');
+  for(const project of majorProjects){
+   const done=Boolean(phase(s).majorProjects?.[project.id]?.completed);
+   text(body,project.title+(done?' · COMPLETED':' · IN PROGRESS'),'h3');
+   for(const requirement of majorProjectProgress(s,project))
+    text(body,(requirement.complete?'✓ ':'○ ')+requirement.label,requirement.complete?'success':'p');
+   text(body,'Completion Rewards','h3');
+   text(body,'+'+project.rewardRp+' RP');
+   text(body,project.reward);
+   if(done)text(body,'Completed achievement · reward already claimed.');
+  }
  }
  function communityLog(){
   const body=openPanel('Community Log'),events=phase(state()).events;
@@ -396,5 +383,5 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
    text(body,'Recorded days '+days.length+' · Days with all needs met '+days.filter(d=>needs.every(n=>d.provided[n]===d.needed)).length+' · Restoration points '+s.points);
   }else button('Start next day',()=>commit(()=>nextDay(s)),body);
  }
- return {dockStorage,room,community,results,confirmEnd,resources,resourceStatus,communityLog,installedDetail};
+ return {dockStorage,room,community,results,confirmEnd,resources,resourceStatus,communityLog,installedDetail,majorProjects:majorProjectsPanel};
 }

@@ -7,6 +7,7 @@ import {purchase,receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {recreationCapacity} from '../recreation.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
+import {items} from '../data/items.mjs';
 
 const sixSurvivors=()=>{
  const state=fresh();
@@ -35,10 +36,11 @@ test('all seven resources report 0, 3, 6 and 7 against six survivor requirements
   const state=sixSurvivors();setAvailable(state,need,target);
   const summary=assessment(state);
   assert.equal(summary.needed,6,need+' population');
-  assert.equal(summary.available[need],target,need+' available');
-  assert.equal(summary.provided[need],Math.min(6,target),need+' assigned');
+  const baseline=['shelter','warmth'].includes(need)?1:0;
+  assert.equal(summary.available[need],target+baseline,need+' available');
+  assert.equal(summary.provided[need],Math.min(6,target+baseline),need+' assigned');
   const shortfall=Math.max(0,6-summary.provided[need]);
-  assert.equal(shortfall,target<6?6-target:0,need+' shortfall');
+  assert.equal(shortfall,target+baseline<6?6-target-baseline:0,need+' shortfall');
  }
 });
 
@@ -56,6 +58,29 @@ test('seven available points meet six needs with one spare, and the net Happines
  assert.equal(phase(state).results.stock.hygiene,7);
  assert.equal(phase(state).results.consumed['Hygiene supplies'],6);
  assert.equal(quantity(state,'hygiene'),1);
+});
+
+test('insulated bedding and powered lighting contribute globally once and match daily review',()=>{
+ const state=fresh();
+ roomState(state,'pizza').installed={'sleeping-bag':1,'insulated-bag':1};
+ roomState(state,'102').installed.heater=1;
+ roomState(state,'102').done.heating=true;
+ roomState(state,'101').done={electrical:true,bulb:true};
+ phase(state).generators={west1:{enabled:true}};
+ receive(state,'fuel',2);
+ phase(state).workers.Frank={name:'Frank',profession:'Electrician',shortages:{}};
+ assert.match(items['sleeping-bag'].description,/\+1 community Bedding/);
+ assert.match(items['insulated-bag'].description,/\+1 community Bedding and \+1 Warmth/);
+ const before=assessment(state);
+ assert.equal(before.available.shelter,3);
+ assert.equal(before.available.warmth,6);
+ assert.equal(before.available.security,1);
+ phase(state).minute=rules.end;
+ assert.equal(resolveDay(state),true);
+ assert.deepEqual(phase(state).results.provided,before.provided);
+ const restored=load({getItem:id=>id===key?validateCloudState(JSON.parse(serialize(state))):null});
+ assert.deepEqual(assessment(restored).available,before.available);
+ assert.equal(assessment(restored).available.shelter,3,'installed bedding is not credited twice after save migration');
 });
 
 test('restroom Hygiene capacity combines with purchased supplies and is not consumed as stock',()=>{
@@ -149,4 +174,13 @@ test('purchased furnishings auto-place in any cleaned compatible room without mo
  assert.equal(quantity(state,'heater'),0);
  assert.equal(roomState(state,'102').installed.heater,1);
  assert.equal(phase(state).minute,before);
+});
+
+test('bedding installs in a cleaned nonresidential mall location and joins the global total',()=>{
+ const state=fresh();
+ roomState(state,'docks').done.debris=true;
+ receive(state,'sleeping-bag',1);
+ assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),['Loading Docks']);
+ assert.equal(roomState(state,'docks').installed['sleeping-bag'],1);
+ assert.equal(assessment(state).available.shelter,2);
 });

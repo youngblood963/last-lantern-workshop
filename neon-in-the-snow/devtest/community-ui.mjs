@@ -218,6 +218,7 @@ export function panels({getState,text,button,openPanel,commit,beginPlacement}){
  }
  
  function survivorPortraits(body,names){
+  if(typeof document==='undefined')return;
   const known=new Set(['frank','steve','margaret','lucy','rosa','harold','nora','gus','alma','devin','june','mia','theo','walt','elaine','isaac','diane','leon','ada','omar','nell','ruth','jesse','pat','tess','sam','eli','jo','irene','mabel','lee','ivy']);
   const members=names.filter(name=>known.has(String(name).toLowerCase()));
   if(!members.length)return;

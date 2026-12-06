@@ -1,8 +1,9 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=19';
-import {cleaned,phase} from './campaign.mjs?v=12';
-import {facilities,repairComplete} from './work.mjs?v=13';
+import {cleaned,phase} from './campaign.mjs?v=14';
+import {facilities,repairComplete} from './work.mjs?v=15';
+import {movementDuration} from './major-projects.mjs?v=1';
 
 const rows={
  1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],
@@ -12,7 +13,6 @@ const anchors={
  1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],fountain:[452,294,94,25],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
  2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[581,142,49,52],service2:[711,136,146,33],westescalator:[342,333,65,18],eastescalator:[587,333,64,18],west2:[186,311,216,44],east2:[611,311,211,44]}
 };
-const routeMinutes=5;
 const labels={west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'};
 export function directory({state,body,text,button,visit,refresh},floor=mall[state.location].floor,chosen=null,enlarged=false){
  const tabs=text(body,'','div');tabs.className='map-tabs';
@@ -62,7 +62,10 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   const active=here.links.includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
   const label=destination.name+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
   text(body,label,'h3');
-  if(active)button('Travel · '+routeMinutes+' min',()=>visit(chosen),body);
+  if(active){
+   const duration=movementDuration(state,'travel',{duration:{travel:5,entry:5}});
+   button('Travel · '+(duration?'5 min':'Free'),()=>visit(chosen),body);
+  }
   else if(chosen!==state.location)text(body,here.store&&!state.inside?'Enter the store or use Back to reach the concourse.':'Travel through adjacent locations to reach this destination.');
  }
  const common=text(body,'','details');

@@ -1,20 +1,21 @@
-import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=2';
-import {availableSample,claimSample} from './samples.mjs?v=2';
-import {recreationRequirements} from './recreation.mjs?v=6';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=9';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=6';
-import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=5';
-import {projects,projectList} from './restoration.mjs?v=5';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=12';
-import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=9';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=12';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=13';
-import {panels} from './community-ui.mjs?v=21';
+import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
+import {availableSample,claimSample} from './samples.mjs?v=3';
+import {recreationRequirements} from './recreation.mjs?v=7';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=11';
+import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=7';
+import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=6';
+import {projects,projectList} from './restoration.mjs?v=6';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=13';
+import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=10';
+import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=14';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=15';
+import {panels} from './community-ui.mjs?v=23';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=19';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=21';
-import {cloudSaves} from './cloud-save.mjs?v=3';
-import {cloudPanel} from './cloud-panel.mjs?v=3';
+import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=23';
+import {cloudSaves} from './cloud-save.mjs?v=4';
+import {cloudPanel} from './cloud-panel.mjs?v=4';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
@@ -104,12 +105,13 @@ function save(){
 }
 function update(action){
  if(crossing)return;
+ const hadFreeMovement=freeMovementUnlocked(state);
  feedback='';
  const result=action();
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
- if(feedback&&!phase(state).results){
+ if(feedback&&!phase(state).results&&!( !hadFreeMovement&&freeMovementUnlocked(state))){
   const failure=/^(Missing|Action unavailable|There is not|This |That |Go inside|Requires|Finish|Choose|Complete the required|Already|Enter this)| needs an available bed/i.test(feedback);
   notify(feedback,failure?'failure':/complete|joined|returned|installed|updated|purchased|sold/i.test(feedback)?'success':'info');
  }
@@ -198,7 +200,13 @@ function showRoomProps(id,enabled){
   const sprite=item==='planter'&&room.crop?'crop':item;
   if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
  });
- const residents=Object.values(phase(state).workers).filter(worker=>worker.room===id&&!worker.job);
+ const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&cleaned(state,roomId));
+ const workers=Object.values(phase(state).workers);
+ const residents=residentRooms.length?workers.filter((worker,index)=>{
+  let hash=state.day*31+index*17;
+  for(const char of worker.name)hash=(hash*33+char.charCodeAt(0))>>>0;
+  return residentRooms[hash%residentRooms.length]===id;
+ }):[];
  const [left,right,top]=placementBounds(id);
  const spots=[left,right,(left+right)/2].map(x=>({x,y:top})).filter(point=>!positionOccupied(list,point));
  residents.slice(0,spots.length).forEach((worker,i)=>{
@@ -246,7 +254,13 @@ function renderPlacement(actions){
  button('Cancel',()=>{placement=null;render();},actions);
 }
 function notify(message,kind='info',queue=false){
- if(queue&&noticeTimer){noticeQueue.push({message,kind});return;}
+ if(queue&&noticeTimer){
+  if(kind==='major-project'){
+   clearTimeout(noticeTimer);noticeTimer=null;
+   notify(message,kind);
+  }else noticeQueue.push({message,kind});
+  return;
+ }
  const toast=el('survivor-notice');
  toast.textContent=message;toast.dataset.kind=kind;
  toast.classList.remove('visible');
@@ -268,9 +282,10 @@ function showNotices(){
   const id=state.day+':'+notice.id;
   if(shownNotices.has(id))continue;
   shownNotices.add(id);
-  notify(notice.message,/needs|Clean the Loading Dock/.test(notice.message)?'warning':'info',true);
+  const kind=notice.id.startsWith('major-project:')?'major-project':/needs|Clean the Loading Dock/.test(notice.message)?'warning':'info';
+  notify(notice.message,kind,true);
  }
- current.notices=current.notices.filter(notice=>!notice.id.startsWith('job-'));
+ current.notices=current.notices.filter(notice=>!notice.id.startsWith('job-')&&!notice.id.startsWith('major-project:'));
  if(current.notices.length!==count)save();
 }
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
@@ -318,7 +333,10 @@ function render(){
  restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location);
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
- const spend=(label,key,action)=>add(label+(state.setupActive?' · Free':' · '+rules.duration[key]+'m'),()=>perform(rules.duration[key],action));
+ const spend=(label,key,action)=>{
+  const duration=movementDuration(state,key,rules);
+  add(label+(duration===0?' · Free':' · '+duration+'m'),()=>perform(duration,action));
+ };
  if(!atOpening)showNotices();
  if(!atOpening&&phase(state).results){community.results();return;}
  if(placement){renderPlacement(actions);return;}
@@ -528,7 +546,7 @@ function generatorPanel(id){
 function showDirectory(floor,id,enlarged=false){
  const body=openPanel('Sunnyside Acres Mall');
  panel.classList.toggle('map-enlarged',enlarged);
- closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
+ closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(movementDuration(state,'travel',rules),()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
 }
 const devtoolSections=['Navigation & Timeline','Time & Campaign','Inventory & Economy','Restoration & Repairs','Survivor Testing','Advanced Reset Tools'];
 function devtools(body,section){
@@ -694,7 +712,7 @@ function showPanel(name){
  if(name.startsWith('DEVTOOLS · '))devtools(body,name.slice('DEVTOOLS · '.length));
  if(!panel.open)panel.showModal();
 }
-const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
+const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),'Major Projects':()=>community.majorProjects(),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
 for(const [name,action] of Object.entries(sidebarActions)){
  const node=button(name,()=>{if(!crossing&&!placement&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';

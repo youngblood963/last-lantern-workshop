@@ -1,11 +1,11 @@
-import {powered} from './utilities.mjs?v=2';
-import {items} from './data/items.mjs?v=12';
+import {powered} from './utilities.mjs?v=3';
+import {items} from './data/items.mjs?v=13';
 
 function missingRequirements(item,installed,power,occupied=false){
  const has=id=>installed[id]>0;
  const powered=power?[]:['Regional generator and repaired wiring'];
  switch(item.requirement){
-  case 'occupied':return occupied?[]:['An occupied room'];
+  case 'occupied':return [];
   case 'battery-media':return [...(has('battery-pack')?[]:['Batteries']),...(has('cassettes')?[]:['Cassette Collection'])];
   case 'powered-media':return [...powered,...(has('cassettes')||has('vinyl-records')?[]:['Cassette or Vinyl Record Collection'])];
   case 'power':return powered;
@@ -29,10 +29,9 @@ function missingRequirements(item,installed,power,occupied=false){
 export const recreationRequirements=item=>missingRequirements(item,{},false);
 export function roomRecreation(state,id){
  const room=state.phase.rooms[id],installed=room?.recreation||{};
- const occupied=(state.phase.playerRoom||'food')===id||Object.values(state.phase.workers).some(w=>w.room===id);
  return Object.keys(installed).filter(key=>items[key]?.recreation&&installed[key]>0).map(key=>{
   const item=items[key];
-  const missing=missingRequirements(item,installed,powered(state,id),occupied);
+  const missing=missingRequirements(item,installed,powered(state,id));
   return {item,missing,points:missing.length?0:item.happiness};
  });
 }

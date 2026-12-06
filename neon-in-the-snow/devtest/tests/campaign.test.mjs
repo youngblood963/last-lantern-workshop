@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh,load,key,cross} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,housing,recruit,house,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=5';
+import {rules,phase,assessment,arrivals,recruit,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=5';
 import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=5';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
@@ -48,7 +48,7 @@ test('requirements are consumed once, legacy projects count, and Day 30 stays fi
  assert.equal(quantity(s,'food'),3);
  assert.equal(phase(s).history.length,1);
 });
-test('cleaning unlocks housing, furnishing removal withdraws capacity, milestones do not retrigger',()=>{
+test('cleaned locations accept bedding and installed capacity counts community-wide',()=>{
  const s=ready();
  stock(s,{remover:1,cleaning:1,'garbage-bag':1,'double-bag':2,lumber:2,hardware:1,tools:1});
  assert.match(startWork(s,'101','install:double-bag'),/Finish cleaning/);
@@ -61,14 +61,15 @@ test('cleaning unlocks housing, furnishing removal withdraws capacity, milestone
  assert.match(startWork(s,'101','facility:dormitory'),/required repairs/);
  s.points=50;arrivals(s);
  assert.equal(recruit(s,'Frank',true),true);
- assert.equal(house(s,'Frank','101'),false);
  startWork(s,'101','install:double-bag');
- assert.equal(house(s,'Frank','101'),true);
  assert.equal(capacity(s,'101').shelter,2);
+ assert.equal(assessment(s).available.shelter,3);
  startWork(s,'101','facility:dormitory',{devtest:true});
  assert.equal(capacity(s,'101').shelter,4);
+ assert.equal(assessment(s).available.shelter,5);
  removeFurnishing(s,'101','double-bag');
  assert.equal(capacity(s,'101').shelter,0);
+ assert.equal(assessment(s).available.shelter,1);
  startWork(s,'101','install:double-bag');
  assert.equal(s.points,70);
  assert.equal(phase(s).offers.length,0);
@@ -223,7 +224,6 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
  s.inside=false;
  const initial=assessment(s);
  assert.equal(initial.needed,0);
- assert.equal(phase(s).playerRoom,'food');
  assert.deepEqual(initial.provided,{food:0,water:0,shelter:0,warmth:0,security:0,happiness:0,hygiene:0});
  assert.deepEqual(s.inventory,[]);
  assert.equal(s.cash,0);
@@ -264,7 +264,7 @@ test('partial lighting persists and only completed projects contribute global se
  assert.equal(phase(s).results.provided.security,0);
 });
 
-test('four-person room limit, family occupancy and warmth recalculate on relocation',()=>{
+test('community Bedding and Warmth count equipment across rooms without survivor assignments',()=>{
  const s=ready('101');
  const p=phase(s);
  completeCleaning(s,'101');
@@ -279,16 +279,10 @@ test('four-person room limit, family occupancy and warmth recalculate on relocat
  p.workers.Frank={name:'Frank',room:null,shortages:{}};
  p.workers.Margaret={name:'Margaret',child:'Lucy',room:null,shortages:{}};
  p.workers.Steve={name:'Steve',room:null,shortages:{}};
- assert.equal(house(s,'Player','101'),true);
- assert.equal(house(s,'Margaret','101'),true);
- assert.equal(house(s,'Frank','101'),true);
- assert.equal(house(s,'Steve','101'),true);
- assert.equal(assessment(s).provided.warmth,4);
- assert.equal(house(s,'Frank','102'),true);
- assert.ok(assessment(s).people.find(person=>person.name==='Frank').reasons.warmth);
- assert.equal(house(s,'Player','food'),true);
- assert.equal(assessment(s).provided.warmth,3);
- assert.equal(house(s,'Steve','101'),true);
+ assert.equal(assessment(s).available.warmth,5);
+ const before=assessment(s).provided;
+ p.workers.Frank.room='102';p.workers.Margaret.room='food';p.workers.Steve.room='atrium';
+ assert.deepEqual(assessment(s).provided,before);
 });
 
 test('survivors return in 210 minutes in 1986 and pending dock loot survives reload',()=>{
@@ -319,7 +313,7 @@ test('survivors return in 210 minutes in 1986 and pending dock loot survives rel
  assert.equal(quantity(reload(s),'wristwatch'),1);
 });
 
-test('legacy housing, completed lighting and stored valuables survive reload and travel',()=>{
+test('save migration removes survivor room assignments while preserving installed equipment',()=>{
  const s=ready('storage');
  Object.assign(s,{portal:true,points:72,cash:200,salvaged:{109:true},inventory:['Slice of pizza']});
  const p=phase(s);
@@ -330,9 +324,8 @@ test('legacy housing, completed lighting and stored valuables survive reload and
  assert.equal(assessment(restored).stock.security,0);
  assert.equal(phase(restored).rooms.food.done.bulb,true);
  assert.equal(assessment(restored).provided.food,1);
- assert.equal(housing(restored,'food').occupied,4);
- assert.equal(housing(restored,'food','Frank').available,2);
- assert.equal(house(restored,'Frank','food'),true);
+ assert.ok(Object.values(phase(restored).workers).every(worker=>!Object.hasOwn(worker,'room')));
+ assert.equal(Object.hasOwn(phase(restored),'playerRoom'),false);
  assert.deepEqual(phase(restored).rooms.food.installed,{'family-tent':1});
  assert.equal(restored.points,72);
  assert.equal(restored.cash,200);

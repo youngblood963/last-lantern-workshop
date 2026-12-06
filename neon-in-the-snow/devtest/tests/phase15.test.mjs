@@ -4,58 +4,31 @@ import {fresh,load,key,serialize} from '../state.mjs';
 import {items} from '../data/items.mjs';
 import {receive,scavenge} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
-import {assessment,cleanKeys,habitable,housing,house,nextDay,restroomHygiene,roomState,rules,waterRate} from '../campaign.mjs';
+import {assessment,cleanKeys,nextDay,restroomHygiene,roomState,rules,waterRate} from '../campaign.mjs';
 import {advanceClock,collectDockStorage,manageGenerator,startWork} from '../work.mjs';
-import {repairKeys,residentialLimit,restroomFixtures} from '../infrastructure.mjs';
+import {repairKeys,restroomFixtures} from '../infrastructure.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
 const clean=(s,id)=>Object.assign(roomState(s,id).done,Object.fromEntries(cleanKeys.map(k=>[k,true])));
 const save=s=>load({getItem:k=>k===key?validateCloudState(JSON.parse(serialize(s))):null});
 const end=s=>advanceClock(s,rules.end-s.phase.minute);
 
-test('room limits cap survivor bedding and dependent children without counting the player',()=>{
- for(const id of ['food','atrium','kitchen','101','department','supermarket','rink','cinema','arcade','203']){
-  const s=fresh();
-  const limit=['food','atrium','kitchen','department','supermarket','rink','cinema'].includes(id)?6:4;
-  assert.equal(residentialLimit(id),limit);
-  assert.equal(habitable(s,id),id==='food');
-  clean(s,id);
-  assert.equal(housing(s,id,'Player').required,0);
-  roomState(s,id).installed['family-tent']=2;
-  s.phase.workers.A={name:'A',child:'Child',room:id,shortages:{}};
-  s.phase.workers.B={name:'B',room:id,shortages:{}};
-  assert.ok(house(s,'Player',id));
-  s.phase.workers.C={name:'C',child:'Second child',room:null,shortages:{}};
-  assert.equal(house(s,'C',id),limit===6);
-  s.phase.workers.D={name:'D',room:null,shortages:{}};
-  assert.ok(house(s,'D',id));
-  assert.equal(housing(s,id).occupied,limit);
- }
-});
-
-test('restricted legacy room occupants and work survive reload and can move',()=>{
+test('Bedding and Warmth pool across rooms regardless of legacy survivor assignments',()=>{
  let s=fresh();
- const restricted=['pizza','burger','citrus','taco','sandwich','west1','east1-0','west2','service','corridor2','restrooms1','restrooms2','docks','maintenance'];
- for(const id of restricted){
-  clean(s,id);roomState(s,id).installed.bed=2;
-  assert.equal(residentialLimit(id),0);
-  assert.equal(house(s,'Player',id),false);
- }
- s.phase.playerRoom='pizza';
+ clean(s,'pizza');clean(s,'101');
+ roomState(s,'pizza').installed['single-bed']=2;
+ roomState(s,'101').installed.heater=2;
  s.phase.workers.Steve={name:'Steve',room:'pizza',profession:'General laborer',shortages:{}};
- s.phase.rooms.pizza.done.electrical=true;
+ const before=assessment(s);
+ assert.equal(before.available.shelter,3);
+ assert.equal(before.available.warmth,3);
  s=save(s);
- assert.equal(s.phase.playerRoom,'pizza');assert.equal(s.phase.workers.Steve.room,'pizza');
- assert.equal(s.phase.rooms.pizza.installed.bed,2);
- assert.equal(s.phase.rooms.pizza.done.electrical,true);
- assert.ok(s.phase.notices.some(n=>n.message.includes('Housing reassignment required')&&n.message.includes('1/0')));
+ assert.equal(s.phase.workers.Steve.room,undefined);
+ assert.equal(s.phase.rooms.pizza.installed['single-bed'],2);
+ assert.deepEqual([assessment(s).available.shelter,assessment(s).available.warmth],[3,3]);
+ assert.ok(!s.phase.notices.some(n=>n.id.startsWith('housing-reassignment-')));
  assert.match(startWork(s,'pizza','bulb',{name:'Steve',devtest:true}),/assigned/);
  end(s);assert.ok(nextDay(s));
  assert.ok(s.phase.workers.Steve);
- assert.ok(s.phase.notices.some(n=>n.id==='housing-reassignment-pizza'));
- assert.ok(house(s,'Player','food'));
- clean(s,'atrium');roomState(s,'atrium').installed.bed=1;
- assert.ok(house(s,'Steve','atrium'));
- assert.ok(!s.phase.notices.some(n=>n.id==='housing-reassignment-pizza'));
 });
 
 test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures contribute once',()=>{
@@ -115,11 +88,10 @@ test('restaurant repairs stay available to workers and the atrium accepts beddin
   clean(s,id);
   for(const k of ['electrical','bulb','plumbing','lock','paint','heating'])assert.ok(repairKeys(id).includes(k));
   assert.match(startWork(s,id,'plumbing',{devtest:true}),/complete/);
-  if(id!=='kitchen')assert.match(startWork(s,id,'install:single-bed',{devtest:true}),/requires? a location/i);
+  if(id!=='kitchen')assert.match(startWork(s,id,'install:single-bed',{devtest:true}),/complete/);
  }
  s.location='atrium';s.inside=false;
  clean(s,'atrium');receive(s,'single-bed');
  assert.match(startWork(s,'atrium','install:single-bed'),/complete/);
- assert.ok(house(s,'Player','atrium'));
  assert.equal(s.phase.rooms.atrium.facility,undefined);
 });

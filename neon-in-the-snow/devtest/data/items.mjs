@@ -45,12 +45,12 @@ catalog('Electrical Supplies','110',[
 ]);
 catalog('Furnishings','department',[['blanket','Blanket',8,'A warm blanket.']]);
 catalog('Bedding Supplies','department',[
- ['sleeping-bag','Basic Sleeping Bag',15,'A basic roll-up sleeping bag.',{capacity:1}],
- ['insulated-bag','Insulated Sleeping Bag',25,'A thicker sleeping bag.',{capacity:1}],
- ['double-bag','Double Sleeping Bag',35,'An extra-wide sleeping bag.',{capacity:2}],
- ['small-tent','Small Tent',45,'A compact two-person tent.',{capacity:2,warmth:1}],
- ['family-tent','Family Tent',80,'A four-person tent.',{capacity:4,warmth:2}],
- ['cot','Folding Cot',30,'A collapsible single cot.',{capacity:1}]
+ ['sleeping-bag','Basic Sleeping Bag',15,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}],
+ ['insulated-bag','Insulated Sleeping Bag',25,'Place in any cleaned future location for +1 community Bedding and +1 Warmth.',{capacity:1}],
+ ['double-bag','Double Sleeping Bag',35,'Place in any cleaned future location for +2 community Bedding.',{capacity:2}],
+ ['small-tent','Small Tent',45,'Place in any cleaned future location for +2 community Bedding and +1 Warmth.',{capacity:2,warmth:1}],
+ ['family-tent','Family Tent',80,'Place in any cleaned future location for +4 community Bedding and +2 Warmth.',{capacity:4,warmth:2}],
+ ['cot','Folding Cot',30,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}]
 ]);
 catalog('Food','supermarket',[
  ['food','Food Supplies',2,'One unit of shelf-stable food.'],
@@ -133,7 +133,7 @@ Object.assign(items.extension,{name:'Power Strip',description:'Reusable electric
 Object.assign(items['battery-pack'],{name:'Batteries',description:'Reusable power for compatible portable equipment. Place in the same room as the device.'});
 Object.assign(items.bulb,{security:1,description:'Install in a powered floor lamp for +1 Security.'});
 Object.assign(items['colored-bulb'],{happiness:1,description:'Install in a powered floor lamp for +1 Happiness.'});
-items.tube.description='Overhead lighting material. The completed and powered assignment provides +1 Security per room.';
+items.tube.description='Overhead lighting material. Completed and powered overhead lighting adds +1 community Security.';
 items.lamp.description='Accepts an incandescent or colored bulb. Requires repaired wiring and a fueled regional generator.';
 items.generator.description='Install at a concourse or common-area generator point. Consumes 1 Fuel per operating day.';
 items.blanket.warmth=1;
@@ -240,7 +240,7 @@ recreation('207',[
  ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',45,3],
  ['exercise-equipment','Exercise Equipment',75,3],['baseball-bat','Baseball Bat',10,0,'occupied']
 ]);
-Object.assign(items['baseball-bat'],{security:1,description:'Adds +1 community Security immediately when purchased.'});
+Object.assign(items['baseball-bat'],{requirement:null,security:1,description:'Adds +1 community Security immediately when purchased.'});
 recreation('209',[['action-figures','Action Figure Collection',10,1]]);
 Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,
  description:'Purchasing applies +2 community Happiness for the current day immediately.'});
@@ -278,7 +278,7 @@ recreation('214',[['knitting-kit','Knitting Kit',10,2]]);
 additionalStock['214']=['craft-kit','easel','glue','craft-knife'];
 
 furniture('215',[['crib','Crib',40,0,0],['baby-blanket','Baby Blanket',5,0,0]]);
-Object.assign(items.crib,{infantBedding:1,description:'Place in a residential room for one infant Bedding space.'});
+Object.assign(items.crib,{infantBedding:1,description:'Place in any cleaned future location for one community infant Bedding space.'});
 Object.assign(items['baby-blanket'],{warmth:1});
 recreation('215',[['stuffed-animal','Stuffed Animal',5,1],['childrens-storybook',"Children’s Storybook",3,1]]);
 
@@ -291,7 +291,7 @@ supply('216',[future('dot-matrix-printer','Dot Matrix Printer',100,true),future(
 
 furniture('217',[['waterbed','Waterbed',150,2,3]]);
 Object.assign(items.waterbed,{installWater:10,poweredWarmth:1,
- description:'Install in a residential room with 10 Water. Provides +1 Warmth when powered. Removing and reinstalling requires a fresh fill.'});
+ description:'Install in any cleaned future location with 10 Water. Provides +1 community Warmth when powered. Removing and reinstalling requires a fresh fill.'});
 
 export const specialRestaurants=new Set([...Object.keys(restaurantMenus),'218']);
 supply('218',[

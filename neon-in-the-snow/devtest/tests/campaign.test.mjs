@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh,load,key,cross} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,recruit,capacity,cleaned,nextDay,resolveDay,waterRate} from '../campaign.mjs?v=5';
+import {rules,phase,assessment,arrivals,recruit,capacity,cleaned,nextDay,resolveDay,waterRate,roomState} from '../campaign.mjs?v=5';
 import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=5';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
@@ -206,6 +206,9 @@ test('all thirty days persist once, and daily production agrees with the dashboa
  completeCleaning(s);
  startWork(s,'restrooms1','plumbing',{devtest:true});
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
+ startWork(s,'restrooms1','sinks',{devtest:true});
+ startWork(s,'restrooms1','toilets',{devtest:true});
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
  stock(s,{food:30});
  for(let day=1;day<=30;day++){
   assert.equal(s.day,day);
@@ -216,7 +219,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
   assert.equal(resolveDay(s),false);
   assert.equal(nextDay(s),day<30);
  }
- assert.equal(quantity(s,'water'),30);
+ assert.equal(quantity(s,'water'),150);
  assert.equal(quantity(s,'food'),0);
  assert.equal(phase(s).history.length,30);
  assert.equal(phase(s).results.final,true);

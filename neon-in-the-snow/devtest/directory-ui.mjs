@@ -1,8 +1,8 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
-import {mall} from './data/mall.mjs?v=18';
-import {cleaned,phase} from './campaign.mjs?v=12';
-import {facilities,repairComplete} from './work.mjs?v=13';
+import {mall} from './data/mall.mjs?v=19';
+import {cleaned,phase} from './campaign.mjs?v=13';
+import {facilities,repairComplete} from './work.mjs?v=14';
 
 const rows={
  1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],

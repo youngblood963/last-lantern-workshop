@@ -6,7 +6,7 @@ import {validateCloudState} from '../cloud-state.mjs';
 import {stock,purchase,scavenge,receive,eligible,offer,previewHaggle,sell} from '../economy.mjs';
 import {rules,cleanKeys,roomState,capacity,resolveDay,nextDay,waterRate,restroomHygiene} from '../campaign.mjs';
 import {changeRecreation,useMerchandise,startWork,manageGenerator} from '../work.mjs';
-import {repairKeys,residentialLimit} from '../infrastructure.mjs';
+import {repairKeys} from '../infrastructure.mjs';
 import {roomRecreation} from '../recreation.mjs';
 
 const reload=state=>load({getItem:id=>id===key?validateCloudState(state):null});
@@ -48,7 +48,7 @@ test('Comic buyer pays a fixed premium on finite salvage and refuses retail comi
  assert.equal(state.cash,700+quote.value);
 });
 
-test('security equipment requires local batteries or occupancy and only counts once per room',()=>{
+test('security equipment counts globally without room occupancy or duplicate credits',()=>{
  const state={...fresh(),inside:true,location:'208'};
  clean(state,'208');
  receive(state,'baseball-bat',2);
@@ -57,11 +57,10 @@ test('security equipment requires local batteries or occupancy and only counts o
  assert.match(changeRecreation(state,'208','baseball-bat',true),/Placement complete/);
  assert.match(changeRecreation(state,'208','baseball-bat',true),/already has/);
  assert.match(changeRecreation(state,'208','battery-lantern',true),/Placement complete/);
- assert.equal(capacity(state,'208').security,0);
+ assert.equal(capacity(state,'208').security,1,'a baseball bat adds Security in an unoccupied room');
  assert.match(changeRecreation(state,'208','battery-pack',true),/Placement complete/);
- assert.equal(capacity(state,'208').security,1);
- state.phase.playerRoom='208';
- assert.equal(capacity(reload(state),'208').security,2);
+ assert.equal(capacity(state,'208').security,2);
+ assert.equal(capacity(reload(state),'208').security,2,'legacy player room assignment does not change resource totals');
  assert.match(changeRecreation(state,'208','battery-pack',false),/Removed/);
  assert.equal(capacity(state,'208').security,1);
 });
@@ -111,7 +110,6 @@ test('public structures use ordinary repairs and upstairs service areas retain o
   ['westescalator','escalator-repair',{hardware:2,'electrical-kit':1},60]
  ]){
   const state={...fresh(),location:id};
-  assert.equal(residentialLimit(id),0);
   assert.match(startWork(state,id,key),/clean/i);
   clean(state,id);
   state.phase.accomplished[id+':cleaned']=true;
@@ -128,7 +126,6 @@ test('public structures use ordinary repairs and upstairs service areas retain o
  const state={...fresh(),location:'balcony'};
  for(const id of ['balcony','service2','corridor2']){
   state.location=id;
-  assert.equal(residentialLimit(id),0);
   assert.deepEqual(repairKeys(id),[]);
   assert.match(startWork(state,id,'debris'),/complete/i);
   assert.match(startWork(state,id,'electrical'),/cleaning only/);

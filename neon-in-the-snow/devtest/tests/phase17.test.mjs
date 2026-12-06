@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fresh,load,serialize} from '../state.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
-import {items} from '../data/items.mjs?v=12';
+import {items} from '../data/items.mjs?v=13';
 import {stock,purchase,receive,eligible,offer,previewHaggle,purchasePrice,dailySpecial} from '../economy.mjs';
-import {rules,cleanKeys,roomState,capacity,assessment,resolveDay,nextDay,arrivals,recruit,population,house} from '../campaign.mjs';
+import {rules,cleanKeys,roomState,capacity,assessment,resolveDay,nextDay,arrivals,recruit,population} from '../campaign.mjs';
 import {changeRecreation,useMerchandise,startWork,removeFurnishing} from '../work.mjs';
 import {placePosition} from '../placement.mjs';
 import {quantity} from '../restoration.mjs';
@@ -123,7 +123,7 @@ test('waterbed installs in the arcade, survives recovery, and never refunds Wate
  assert.equal(quantity(s,'water'),0);
 });
 
-test('families stay together and infant bedding remains separate on recovery',()=>{
+test('family recruitment, community Bedding and crib capacity survive recovery without room assignments',()=>{
  let s={...fresh(),location:'101',inside:true,points:550};
  arrivals(s);
  assert.equal(recruit(s,'Theo',true),false);
@@ -135,12 +135,10 @@ test('families stay together and infant bedding remains separate on recovery',()
  receive(s,'double-bag');
  receive(s,'crib');
  startWork(s,'101','install:double-bag');
- assert.equal(house(s,'Margaret','101'),false);
  startWork(s,'101','install:crib');
- assert.equal(house(s,'Margaret','101'),true);
  s=reload(s);
  assert.equal(s.phase.workers.Margaret.child,'Lucy');
- assert.equal(s.phase.workers.Margaret.room,'101');
+ assert.equal(s.phase.workers.Margaret.room,undefined);
  assert.equal(assessment(s).provided.shelter,2);
  receive(s,'food',3);
  receive(s,'water',3);

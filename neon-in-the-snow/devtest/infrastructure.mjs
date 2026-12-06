@@ -1,4 +1,4 @@
-import {mall} from './data/mall.mjs?v=18';
+import {mall} from './data/mall.mjs?v=19';
 
 export const restrooms=id=>id==='restrooms1'||id==='restrooms2';
 export const plumbing=id=>restrooms(id)||['atrium','burger','citrus','pizza','taco','kitchen','sandwich','118','supermarket'].includes(id);
@@ -9,10 +9,6 @@ export const escalator=id=>id==='westescalator'||id==='eastescalator';
 export const publicStructure=id=>id==='entrance'||escalator(id);
 export const openFloor=id=>id==='food'||id==='atrium';
 export const needsEntry=id=>Boolean(mall[id]?.store||restrooms(id));
-export const residentialLimit=id=>{
- if(['food','atrium','kitchen','department','supermarket','rink','cinema'].includes(id))return 6;
- return mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id)?4:0;
-};
 export const restroomFixtures={
  'drinking-fountains':{label:'Repair Drinking Fountains',water:2,minutes:30,rp:5},
  sinks:{label:'Repair Sinks',hygiene:2,minutes:30,rp:5},

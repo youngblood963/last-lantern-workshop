@@ -1,4 +1,4 @@
-import {receive} from './economy.mjs?v=9';
+import {receive} from './economy.mjs?v=10';
 
 export const samples={
  pizza:['Pizza','food'],

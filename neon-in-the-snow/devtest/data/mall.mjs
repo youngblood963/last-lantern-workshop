@@ -12,9 +12,9 @@ room('atrium','Central Atrium',1,'Muted light falls through a frosted skylight.'
 room('fountain','Grand Fountain',1,'Ice holds the last coins in the fountain.','Water splashes over a scatter of pennies.');
 room('balcony','Upper Atrium Balcony',2,'Frost coats the railing above the silent fountain.','You can hear the fountain from the balcony.');
 room('food','Food Court',1,'Your campfire casts a small patch of warmth over the frozen tiles.','Families crowd the tables and paper trays rattle.');
-room('service','Employee Service Corridor',1,'Dark doorways line the passage behind the kitchens.','Kitchen noise is muffled behind closed doors.',{privateRoom:true});
+room('service','Employee Service Corridor',1,'A staff-only passage runs behind the food court. The Loading Docks and Maintenance Center branch off from it.','A marked staff corridor runs behind the food court, with doors to the Loading Docks and Maintenance Center.',{privateRoom:true});
 room('storage','Hidden Room',2,'Pale blue light spills from the opening behind the wallpaper.','A pale blue opening lights the back of the secluded room.',{privateRoom:true});
-connect('entrance','atrium');connect('atrium','fountain','food');
+connect('entrance','atrium');connect('atrium','fountain','food');connect('food','service');
 for(const [id,name,floor,parent] of [
  ['maintenance','Maintenance Center',1,'service'],['docks','Loading Docks',1,'service'],
  ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,'balcony'],
@@ -64,7 +64,7 @@ for(const [id,name,floor,parent] of [
  ['burger','Burger Junction',1,'food'],['citrus','Citrus Sunshine',1,'food'],['pizza',"Tony's Pizza Palace",1,'food'],
  ['taco','The Taco Counter',1,'food'],['kitchen','Golden Lantern Kitchen',1,'food'],['sandwich','The Sandwich Counter',1,'food']
 ])store(id,name,floor,parent);
-connect('pizza','service');
+
 const openingRows=[
  ['Lost in the Blizzard','The wind cuts through your coat. You can barely feel your hands.','Keep Walking',null,'blizzard','01_blizzard.webp'],
  ['A Distant Structure','Something breaks the horizon. A building. Perhaps shelter.','Head Toward the Building',null,'distant','02_distant_structure.webp'],

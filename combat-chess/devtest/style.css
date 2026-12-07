@@ -89,6 +89,7 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .capture-sprite .sprite-clip {position:absolute;inset:0}
 .capture-actor[data-piece="outrider"] .capture-sprite {width:30%;height:53%}
 .capture-swapping .sprite-clip {visibility:hidden}
+.clip-playing.capture-swapping > .capture-swap {visibility:visible}
 
 .capture-fx-pow .capture-particle {
   left:-8cqw;bottom:-4cqh;padding:3cqh 2.5cqw;color:#432013;background:#ffe099;

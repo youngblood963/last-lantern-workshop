@@ -1,11 +1,10 @@
 import {pieces} from './pieces.mjs?v=2';
 import {cinematicClips, playClip} from './idle-clips.mjs?v=5';
 
-const sceneArt = '/route127/runtime/scene-art/';
 const factions = {
   w: {
     name: 'THE TOMORROW PROJECT',
-    background: sceneArt + 'causeway-272600e1.webp',
+    background: new URL('./art/arena-harbor.webp', import.meta.url).href,
     lineup: [
       ['wr', 'corvette'], ['wb', 'steveScratch'], ['wq', 'lunaSip'],
       ['wk', 'synKnuckles'], ['wn', 'jinxHorsePats'], ['wp', 'floraWarDance']
@@ -13,7 +12,7 @@ const factions = {
   },
   b: {
     name: 'THE NEW DOMINION',
-    background: sceneArt + 'industrial-239842ba.webp',
+    background: new URL('./art/arena-factory.webp', import.meta.url).href,
     lineup: [
       ['br', 'taxiIdle'], ['bb', 'preacherSermon'], ['bk', 'foremanLaugh'],
       ['bq', 'shadowGlitch'], ['bn', 'outriderRev'], ['bp', 'dogHowl']

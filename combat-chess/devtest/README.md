@@ -33,6 +33,32 @@ The chess engine commits each capture once, then the director plays a short side
 
 Encounters combine the roster's one-shot sprite clips, Flora's run GIF, timed movement, effects and props. Fender Bender retains its approved collision frames. Corvette versus Outrider uses a separate two-vehicle impact clip. Quiet checkmate remains distinct. **Skip** closes the current scene, and **Capture cinematics** controls future captures. Reduced motion defaults to suppressing capture scenes and suppresses board and faction animations.
 
+## Capture coverage
+
+Each row names the piece that captured. Each column names the piece defeated. Kings appear only as capturers because the chess engine ends the game at checkmate. The 60 distinct directions cover 71 roster pairings when the two Preacher positions are counted separately.
+
+### The Tomorrow Project captures
+
+| Capturer | User4387 | Autonomous Taxi | Preacher | Outrider | Feral Dog |
+| --- | --- | --- | --- | --- | --- |
+| Syn | Unplugged | Out of Service | A Step to the Side | End of the Road | The Bigger Growl |
+| Luna | Coffee Break | Taxi! | Selective Hearing | Coffee Before Chaos | Come Here, You |
+| Corvette | Burnout | Fender Bender | Exhausted Sermon | Two Wheels Too Many | High Beams |
+| Crazy Steve | Sign Through Static | Stop Means Stop | Interrupted Sermon | Ramp Special | A Very Loud Sign |
+| Jinx | Ride Through the Static | Reverse, Please | Borrowed Scripture | Wasteland Jousting | Easy, Now |
+| Flora | Unwanted Passenger | Under the Hood | Something Under the Robes | Unwanted Pillion | Dust Bowl |
+
+### The New Dominion captures
+
+| Capturer | Luna | Corvette | Crazy Steve | Jinx | Flora |
+| --- | --- | --- | --- | --- | --- |
+| Foreman | Closing Time | Under New Management | The Exit Is That Way | Carrot Negotiations | A Small Containment Issue |
+| User4387 | Coffee Break | Check Engine | Too Many Shadows | Bad Ground | Signal Interference |
+| Autonomous Taxi | No Coffee in the Cab | Fender Bender | Horn Section | High Beams on the Trail | High Beams |
+| Preacher | Storm in a Coffee Cup | Divine Service Warning | Interrupted Sermon | Thunder on the Trail | A Small Sign from Above |
+| Outrider | Coffee to Go | Two Wheels Too Many | Playing Dead | Wasteland Jousting | Loud Pipes |
+| Feral Dog | Coffee to Go | Hold That Bumper | That Is a Big Dog | Heel! | Dust Bowl |
+
 ## Match results
 
 White represents the Tomorrow Project and Black represents the New Dominion. After the final move presentation, the winning faction appears with all six characters. Draws share a neutral result screen and the public Route 127 link. Play Again starts a match with the current settings, while Main Menu offers a choice of opponent.

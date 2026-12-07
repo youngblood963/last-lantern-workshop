@@ -1,9 +1,9 @@
 import {idleProfiles} from './idle-clips.mjs?v=5';
 
-const road = '/route127/runtime/scene-art/central-c40a9164.webp';
-const factory = '/route127/runtime/scene-art/industrial-239842ba.webp';
-const harbor = '/route127/runtime/scene-art/causeway-272600e1.webp';
-const floraRun = '/route127/devtest/assets/tomorrow_project/flora/flora_run.gif';
+const road = new URL('./art/arena-road.webp', import.meta.url).href;
+const factory = new URL('./art/arena-factory.webp', import.meta.url).href;
+const harbor = new URL('./art/arena-harbor.webp', import.meta.url).href;
+const floraRun = new URL('./art/flora-run.webp', import.meta.url).href;
 
 const names = {
   syn: 'Syn', luna: 'Luna', corvette: 'Corvette', steve: 'Crazy Steve',

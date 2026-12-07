@@ -1,10 +1,9 @@
 import {cinematicClips, playClip} from './idle-clips.mjs?v=5';
-import {playOutriderImpact, preloadOutriderImpact, playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=2';
-import {characterScene} from './choreography.mjs?v=4';
-import {hybridEncounter} from './encounters.mjs?v=1';
+import {playOutriderImpact, preloadOutriderImpact, playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=3';
+import {characterScene} from './choreography.mjs?v=5';
+import {hybridEncounter} from './encounters.mjs?v=2';
 
-const scenery = '/route127/runtime/scene-art/';
-const factoryRoad = scenery + 'industrial-239842ba.webp';
+const factoryRoad = new URL('./art/arena-factory.webp', import.meta.url).href;
 const pose = (time, x, options = {}) => ({time, x, ...options});
 
 const fender = {

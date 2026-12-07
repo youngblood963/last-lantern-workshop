@@ -1,7 +1,7 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs?v=2';
-import {createCaptureDirector} from './capture.mjs?v=10';
-import {createVictoryDirector} from './victory.mjs?v=1';
+import {createCaptureDirector} from './capture.mjs?v=11';
+import {createVictoryDirector} from './victory.mjs?v=2';
 import {createBoardIdles} from './idle-clips.mjs?v=5';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 

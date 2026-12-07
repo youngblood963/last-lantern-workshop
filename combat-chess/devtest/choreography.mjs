@@ -1,8 +1,7 @@
-const sceneArt = '/route127/runtime/scene-art/';
-const road = sceneArt + 'central-c40a9164.webp';
-const works = sceneArt + 'industrial-239842ba.webp';
-const harbor = sceneArt + 'causeway-272600e1.webp';
-const floraRun = '/route127/devtest/assets/tomorrow_project/flora/flora_run.gif';
+const road = new URL('./art/arena-road.webp', import.meta.url).href;
+const works = new URL('./art/arena-factory.webp', import.meta.url).href;
+const harbor = new URL('./art/arena-harbor.webp', import.meta.url).href;
+const floraRun = new URL('./art/flora-run.webp', import.meta.url).href;
 const lunaCoffee = '/route127/devtest/assets/tomorrow_project/luna/luna_coffee.gif';
 
 const pose = (time, x, options = {}) => ({time, x, ...options});

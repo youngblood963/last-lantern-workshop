@@ -306,6 +306,7 @@ function render(){
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=(atOpening?(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':'DEVTEST'):(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
+ delete el('description').dataset.storefrontPreview;
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
  if(!atOpening&&state.era==='future'&&circuit){
@@ -335,7 +336,7 @@ function render(){
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>{
   const duration=movementDuration(state,key,rules);
-  add(label+(duration===0?' · Free':' · '+duration+'m'),()=>perform(duration,action));
+  return add(label+(duration===0?' · Free':' · '+duration+'m'),()=>perform(duration,action));
  };
  if(!atOpening)showNotices();
  if(!atOpening&&phase(state).results){community.results();return;}
@@ -393,7 +394,15 @@ function render(){
  for(const id of room.links){
   if((id==='storage'&&!state.portal)||mall[id].eras[state.era].restricted)continue;
   const target=mall[id],label=restrooms(id)?'Approach Bathroom':target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
-  spend(label,'travel',()=>move(state,id));
+  const navigation=spend(label,'travel',()=>move(state,id));
+  const stores=target.links.filter(link=>/^\d+$/.test(link)).map(link=>mall[link])
+   .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted);
+  if(stores.length){
+   const names=stores.map(store=>store.name).join(' • ');
+   const description=el('description');
+   navigation.addEventListener('mouseenter',()=>{description.dataset.storefrontPreview=names;});
+   navigation.addEventListener('mouseleave',()=>{delete description.dataset.storefrontPreview;});
+  }
  }
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
  if(actions.children.length>9){

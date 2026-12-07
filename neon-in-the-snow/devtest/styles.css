@@ -390,3 +390,18 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
 
 
 .survivor-portraits{display:flex;flex-wrap:wrap;gap:.65rem;margin:.8rem 0 1rem}.survivor-portrait{display:flex;flex-direction:column;align-items:center;gap:.3rem;width:clamp(86px,23%,116px);margin:0}.survivor-portrait img{display:block;width:100%;height:clamp(112px,28vw,168px);object-fit:contain;object-position:center bottom;background:linear-gradient(160deg,#202d43,#101827);border:1px solid var(--edge);border-radius:.45rem}.survivor-portrait span{color:var(--muted);font-size:.82rem;text-align:center;line-height:1.2}@media(max-width:650px){.survivor-portrait{width:86px}.survivor-portrait img{height:124px}}
+/* Keep the description's original footprint while a storefront list is visible. */
+#description[data-storefront-preview] {
+ position:relative;
+ color:transparent;
+}
+#description[data-storefront-preview]::after {
+ content:attr(data-storefront-preview);
+ position:absolute;
+ inset-inline:0;
+ top:-.2rem;
+ color:var(--muted);
+ pointer-events:none;
+ font-size:min(1em, .875rem);
+ line-height:1.05;
+}

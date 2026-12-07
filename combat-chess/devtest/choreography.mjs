@@ -10,21 +10,21 @@ const effect = (kind, start, end, from, bottom = 25, to = from) =>
   ({kind, start, end, from, to, bottom});
 const swap = (actor, file, start, end) => ({actor, file, start, end});
 
-// Each entry owns a winning movement, losing reaction, and staggered board idle.
+// Each entry owns a winning movement, and losing reaction.
 export const personalities = {
-  'syn.webp':                 {idle: 'steady', win: 'tactic',   lose: 'composed', title: 'One Step Ahead', background: road},
-  'luna.webp':                {idle: 'sip',    win: 'coffee',   lose: 'unfazed',  title: 'Still Time for Coffee', background: harbor},
-  'corvette.webp':            {idle: 'motor',  win: 'cruise',   lose: 'stalled',  title: 'A Little Showroom Shine', background: works},
-  'steve.webp':               {idle: 'sway',   win: 'feint',    lose: 'tumble',   title: 'Steve Has a Plan', background: road},
-  'jinx.webp':                {idle: 'mounted',win: 'circle',   lose: 'dismount', title: 'Give Jinx Some Room', background: harbor},
-  'flora.webp':               {idle: 'sniff',  win: 'burrow',   lose: 'scurry',   title: 'Now You See Her', background: road},
-  'foreman.webp':             {idle: 'heavy',  win: 'halt',     lose: 'composed', title: 'Work Stoppage', background: works},
-  'shadow.webp':              {idle: 'glitch', win: 'blink',    lose: 'panic',    title: 'Wrong Dimension', background: works},
-  'taxi.webp':                {idle: 'motor',  win: 'honk',     lose: 'stalled',  title: 'Fare Refused', background: works},
-  'preacher.webp':            {idle: 'sway',   win: 'sermon',   lose: 'yield',    title: 'A Very Long Sermon', background: road},
-  'preacher-redeemed.webp':   {idle: 'steady', win: 'pardon',   lose: 'yield',    title: 'A Peaceful Resolution', background: road},
-  'outrider.webp':            {idle: 'mounted',win: 'swerve',   lose: 'skid',     title: 'Detour Ahead', background: works},
-  'dog.webp':                 {idle: 'sniff',  win: 'bark',     lose: 'startled', title: 'A Very Loud Bark', background: road},
+  'syn.webp':                 {win: 'tactic',   lose: 'composed', title: 'One Step Ahead', background: road},
+  'luna.webp':                {win: 'coffee',   lose: 'unfazed',  title: 'Still Time for Coffee', background: harbor},
+  'corvette.webp':            {win: 'cruise',   lose: 'stalled',  title: 'A Little Showroom Shine', background: works},
+  'steve.webp':               {win: 'feint',    lose: 'tumble',   title: 'Steve Has a Plan', background: road},
+  'jinx.webp':                {win: 'circle',   lose: 'dismount', title: 'Give Jinx Some Room', background: harbor},
+  'flora.webp':               {win: 'burrow',   lose: 'scurry',   title: 'Now You See Her', background: road},
+  'foreman.webp':             {win: 'halt',     lose: 'composed', title: 'Work Stoppage', background: works},
+  'shadow.webp':              {win: 'blink',    lose: 'panic',    title: 'Wrong Dimension', background: works},
+  'taxi.webp':                {win: 'honk',     lose: 'stalled',  title: 'Fare Refused', background: works},
+  'preacher.webp':            {win: 'sermon',   lose: 'yield',    title: 'A Very Long Sermon', background: road},
+  preacherPardon:   {win: 'pardon',   lose: 'yield',    title: 'A Peaceful Resolution', background: road},
+  'outrider.webp':            {win: 'swerve',   lose: 'skid',     title: 'Detour Ahead', background: works},
+  'dog.webp':                 {win: 'bark',     lose: 'startled', title: 'A Very Loud Bark', background: road},
 };
 
 const advance = (x = 42) => [pose(0, 15), pose(1000, x)];
@@ -85,7 +85,7 @@ const reactions = {
 };
 
 export function characterScene(attacker, defender, variation = 0, mate = false) {
-  const lead = personalities[attacker.file] ?? personalities['syn.webp'];
+  const lead = personalities[attacker.captureStyle ?? attacker.file] ?? personalities['syn.webp'];
   const response = personalities[defender.file] ?? personalities['syn.webp'];
   const secondBark = lead.win === 'bark' && variation % 2 === 1;
   const action = moves[secondBark ? 'circle' : lead.win]();

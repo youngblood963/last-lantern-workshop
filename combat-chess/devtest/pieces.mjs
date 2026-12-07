@@ -9,7 +9,7 @@ export const pieces = {
   bk:{name:'The Foreman',file:'foreman.webp',scale:1.16},
   bq:{name:'User4387',file:'shadow.webp',scale:1.12},
   br:{name:'Autonomous Taxi',file:'taxi.webp',scale:1.08},
-  bb:{name:'Ash Procession Preacher',file:'preacher.webp',variant:'preacher-redeemed.webp',scale:1.1},
+  bb:{name:'Ash Procession Preacher',file:'preacher.webp',scale:1.1},
   bn:{name:'New Dominion Outrider',file:'outrider.webp',scale:1.1},
   bp:{name:'Feral Dog',file:'dog.webp',scale:.95},
 };

@@ -19,19 +19,19 @@ The board surface is a top-down adaptation of `route127/devtest/assets/scenarios
 | White rook | `scenarios/corvette-restored-blue.webp` |
 | Black rook | `enemies/the_last_autonomous_taxi.gif`, static frame |
 | White bishop | `scenarios/crazy_steve.png` |
-| Black bishops | `cemetery/ash_elias_vane_undertaker.png` and `cemetery/ash_elias_vane_restoration.png` |
+| Black bishops | `cemetery/ash_elias_vane_undertaker.png` |
 | White knight | `scenarios/tomorrow_courier_mounted.webp` |
 | Black knight | `scenarios/dominion_outrider.webp` |
 | White pawn | `tomorrow_project/flora/flora_run.gif`, static frame |
 | Black pawn | `enemies/feral_dog.png` |
 
-The game uses transparent static WebP derivatives where needed. Source artwork remains in its original project. The new full-resolution character atlas is retained with the generated artwork. The prototype serves the Feral Dog through the shared artwork resolver when mapped and uses local static derivatives for the other pieces. Use **Sprite placement** to tune horizontal and vertical offsets and scale for each army and role. **Reset piece** restores its defaults. The two black bishops use different artwork with identical legal moves.
+The game uses transparent static WebP derivatives where needed. Source artwork remains in its original project. The new full-resolution character atlas is retained with the generated artwork. The prototype serves the Feral Dog through the shared artwork resolver when mapped and uses local static derivatives for the other pieces. Use **Sprite placement** to tune horizontal and vertical offsets and scale for each army and role. **Reset piece** restores its defaults. The two black bishops share one standing sprite and idle clip, with independent timers.
 
 ## Capture cinematics
 
 The chess engine commits each capture once, then the director plays a short side-view scene. Flora has special scenes against the Feral Dog and User4387. Vehicle captures use Fender Bender. Other captures combine the attacker’s winning move with the defender’s specific reaction. Repeated pawn captures alternate variations. Quiet checkmates have their own presentation, with the king remaining on the board.
 
-The director sequences actor poses, sprite swaps, effects and victory reactions. The scenes reuse existing Route 127 backgrounds, the Flora run GIF and the board's character sprites. A damaged fender is a temporary visual overlay. **Skip** closes the current scene, and **Capture cinematics** controls future captures. The default honors the browser's reduced-motion preference, which also suppresses board idles. All roster sprites use character-specific idle profiles with staggered timing.
+The director sequences actor poses, sprite swaps, effects and victory reactions. The scenes reuse existing Route 127 backgrounds, the Flora run GIF and the board's character sprites. A damaged fender is a temporary visual overlay. **Skip** closes the current scene, and **Capture cinematics** controls future captures. The default honors the browser's reduced-motion preference, which also suppresses board idles. All roster sprites use character-specific idle profiles with independent 15–45 second delays. The taxi idle reuses the six source GIF frames.
 
 ## Verification
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,load,key,serialize,newCampaign,discoverAtm,beginDay,move,advance} from '../state.mjs';
-import {purchase,receive} from '../economy.mjs';
+import {purchase,receive,starterFinds,scavengeStarterLoot} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {rules,phase,cleaned,communitySecurity,assessment,nextDay} from '../campaign.mjs';
 import {opening} from '../data/mall.mjs';
@@ -156,8 +156,36 @@ test('automatic furnishing uses only a cleaned designated room and retains the i
  assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),[]);
  assert.equal(quantity(state,'sleeping-bag'),1);
  for(const task of ['debris','garbage','graffiti','sanitize'])startWork(state,'food',task,{devtest:true});
- assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),['Food Court']);
+ assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),[]);
  assert.equal(quantity(state,'sleeping-bag'),0);
  assert.equal(phase(state).rooms.food.installed['sleeping-bag'],1);
  assert.equal(phase(state).rooms.food.placements.filter(item=>item.item==='sleeping-bag').length,1);
+});
+
+
+test('new campaigns earn fire warmth and each free starter resource once',()=>{
+ let state=newCampaign();
+ assert.deepEqual(Object.values(assessment(state).available),[0,0,0,0,0,0,0]);
+ assert.equal(assessment(state).needed,0);
+ for(let n=0;n<6;n++)advance(state);
+ assert.equal(assessment(state).available.warmth,1);
+ assert.equal(assessment(state).available.shelter,0);
+ const initial=Object.entries(state.starterLoot);
+ assert.equal(initial.length,6);
+ assert.equal(state.starterLoot['sleeping-bag'],'205');
+ state=reload(state);
+ assert.deepEqual(Object.entries(state.starterLoot),initial);
+ const time=phase(state).minute;
+ for(const room of new Set(initial.map(([,room])=>room))){
+  Object.assign(state,{location:room,inside:true,era:'past'});
+  assert.equal(scavengeStarterLoot(state),false);
+  state.era='future';
+  assert.ok(starterFinds(state).length);
+  assert.ok(scavengeStarterLoot(state));
+  state=reload(state);
+  assert.equal(scavengeStarterLoot(state),false);
+ }
+ assert.deepEqual(Object.values(assessment(state).available),[1,1,1,1,1,1,1]);
+ assert.equal(phase(state).minute,time);
+ assert.equal(state.cash,0);
 });

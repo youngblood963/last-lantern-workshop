@@ -2,28 +2,29 @@ import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v
 import {availableSample,claimSample} from './samples.mjs?v=4';
 import {recreationRequirements} from './recreation.mjs?v=8';
 import {directory,inventoryCategory} from './directory-ui.mjs?v=13';
-import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=7';
-import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=6';
-import {projects,projectList} from './restoration.mjs?v=7';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=14';
-import {receive,money,itemName,scavenge,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=11';
-import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campaign.mjs?v=15';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=16';
-import {panels} from './community-ui.mjs?v=25';
+import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=7';
+import {restrooms,needsEntry} from './infrastructure.mjs?v=6';
+import {projects,projectList,quantity} from './restoration.mjs?v=7';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=15';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=12';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=16';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=17';
+import {panels} from './community-ui.mjs?v=26';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=20';
 import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=25';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=26';
 import {cloudSaves} from './cloud-save.mjs?v=4';
 import {cloudPanel} from './cloud-panel.mjs?v=4';
 
 const el=id=>document.getElementById(id);
-let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false, placement=null;
+let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
 const panel=el('panel');
 const shownNotices=new Set();
 const noticeQueue=[];
 let noticeTimer;
 recordLegacy(state);
+autoPlaceCommunityGoods(state);
 const cloudDateKey=key+'.saved-at';
 const recoveryHash=location.hash.startsWith('#recover=')?location.hash.slice(9):null;
 if(recoveryHash!==null)history.replaceState(history.state,'',location.pathname+location.search);
@@ -44,6 +45,7 @@ const cloud=cloudSaves({
   if(backup!==null)localStorage.setItem(key+'.recovery-backup',backup);
   localStorage.setItem(key,JSON.stringify(next));
   state=load(localStorage);
+  autoPlaceCommunityGoods(state);
   try{localStorage.setItem(cloudDateKey,String(savedAt));}catch{}
  }
 });
@@ -56,7 +58,7 @@ const cloudUI=cloudPanel({
 addEventListener('online',()=>cloud.resume());
 
 const community=panels({
- getState:()=>state,text,button,openPanel,beginPlacement,
+ getState:()=>state,text,button,openPanel,
  commit(action,returnTo){
   panel.close();
   update(()=>{
@@ -108,6 +110,7 @@ function update(action){
  const hadFreeMovement=freeMovementUnlocked(state);
  feedback='';
  const result=action();
+ autoPlaceCommunityGoods(state);
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
@@ -165,10 +168,10 @@ function visualState(s,id){
  if(facility&&art?.[facility])return facility;
  return art?.repaired&&(repairComplete(s,id)||(id==='109'&&room?.done.electrical))?'repaired':'cleaned';
 }
-function placeSprite(layer,item,x,y,preview=false,action){
+function placeSprite(layer,item,x,y,action){
  const sprite=document.createElement(action?'button':'span');
  if(action){sprite.type='button';sprite.setAttribute('aria-label',action.label);sprite.title=action.label;sprite.addEventListener('click',action.open);}
- sprite.className='room-prop'+(['resident','campfire','storage-box','generator'].includes(item)?' '+item:'')+(preview?' preview':'');
+ sprite.className='room-prop'+(['resident','campfire','storage-box','generator'].includes(item)?' '+item:'');
  sprite.style.setProperty('--left',(x*100)+'%');
  sprite.style.setProperty('--bottom',((1-y)*100)+'%');
  sprite.style.setProperty('--width',((({resident:18,campfire:9,'storage-box':18})[item]||22)*(.65+.35*y))+'%');
@@ -177,7 +180,7 @@ function placeSprite(layer,item,x,y,preview=false,action){
   sprite.classList.add('furnishing-marker');
   sprite.textContent=items[item].name;
  }
- sprite.style.zIndex=String(Math.round(y*100)+(preview?100:0));
+ sprite.style.zIndex=String(Math.round(y*100));
  if(spriteCells[item]){
   sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
   sprite.style.setProperty('--sprite-y',spriteCells[item][1]+'%');
@@ -188,17 +191,16 @@ function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
  if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
-  placeSprite(layer,'generator',.71,.91,false,{label:'Regional generator',open:()=>generatorPanel(id)});
+  placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(id)});
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
- if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,false,{label:'Community Storage',open:community.dockStorage});
+ if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Storage',open:community.dockStorage});
  if(!room)return;
  const list=placements(state,id);
- list.forEach(({item,x,y},index)=>{
-  if(placement?.index===index)return;
+ list.forEach(({item,x,y})=>{
   const sprite=item==='planter'&&room.crop?'crop':item;
-  if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y,false,placement?null:{label:items[item].name,open:()=>community.installedDetail(id,item,index)});
+  if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y);
  });
  const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&cleaned(state,roomId));
  const workers=Object.values(phase(state).workers);
@@ -211,47 +213,8 @@ function showRoomProps(id,enabled){
  const spots=[left,right,(left+right)/2].map(x=>({x,y:top})).filter(point=>!positionOccupied(list,point));
  residents.slice(0,spots.length).forEach((worker,i)=>{
   const {x,y}=spots[i];
-  placeSprite(layer,'resident',x,y,false,placement?null:{label:worker.name,open:()=>community.community('Residents')});
+  placeSprite(layer,'resident',x,y,{label:worker.name,open:()=>community.community('Residents')});
  });
- if(placement?.position)placeSprite(layer,placement.item,placement.position.x,placement.position.y,true);
-}
-function beginPlacement(id,item,index,worker){
- if(state.era!=='future'||(!state.inside&&!openFloor(id))||state.location!==id){
-  notify('Enter the room in the future before placing furnishings.','failure');return;
- }
- panel.close();
- const existing=placements(state,id)[index];
- const [left,right,top,bottom]=placementBounds(id);
- const list=placements(state,id);
- const points=[bottom,(top+bottom)/2,top].flatMap(y=>[(left+right)/2,left,right].map(x=>({x,y})));
- const initial=existing||points.find(point=>!positionOccupied(list,point));
- placement={id,item,index,worker,position:initial?{x:initial.x,y:initial.y}:null};
- render();
-}
-el('art-viewport').addEventListener('pointerdown',event=>{
- if(!placement)return;
- const rect=el('art-viewport').getBoundingClientRect();
- const point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height};
- if(!validPosition(placement.id,point)||positionOccupied(placements(state,placement.id),point,placement.index)){
-  notify('Choose a free spot within the marked floor area.','failure');return;
- }
- placement.position=point;
- render();
-});
-function renderPlacement(actions){
- const {id,item,index,position,worker}=placement;
- const water=index===undefined&&items[item].installWater;
- el('description').textContent='Choose a floor position for '+items[item].name+'.'+(water?' Installation uses '+water+' Water.':'');
- const stage=el('art-viewport');
- stage.classList.add('placing');
- const [left,right,top,bottom]=placementBounds(id);
- for(const [key,n] of Object.entries({left,right:1-right,top,bottom:1-bottom}))stage.style.setProperty('--placement-'+key,n*100+'%');
- button(index===undefined?'Confirm placement · '+rules.duration[furnishings[item][2]]+' min':'Confirm move · Free',()=>{
-  const result=index===undefined?startWork(state,id,'install:'+item,{position,name:worker}):placePosition(state,id,index,position)?'Furnishing moved.':'Choose a valid free floor position.';
-  if(/complete|moved|assigned/i.test(result))placement=null;
-  update(()=>{feedback=result;});
- },actions).disabled=!position;
- button('Cancel',()=>{placement=null;render();},actions);
 }
 function notify(message,kind='info',queue=false){
  if(queue&&noticeTimer){
@@ -318,7 +281,6 @@ function render(){
  const upperLanding=state.history.at(-1)==='balcony'?room.eras[state.era].art.upper:null;
  showArt(scene?.art||upperLanding||artwork(room,state.era,state.inside,restoration),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
- el('art-viewport').classList.remove('placing');
  const resource=el('resource-status');
  if(!atOpening&&!state.setupActive){
   const {shortage,gaps,style}=community.resourceStatus();
@@ -340,7 +302,6 @@ function render(){
  };
  if(!atOpening)showNotices();
  if(!atOpening&&phase(state).results){community.results();return;}
- if(placement){renderPlacement(actions);return;}
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
   if(scene.stage==='crossing')button(scene.action,()=>travelThroughPortal(true),actions);
@@ -387,6 +348,11 @@ function render(){
   if(state.era==='past'&&buyers[room.id]&&retailers[room.id])button('Browse Merchandise',()=>commerce('buy'),actions);
   const sample=availableSample(state);
   if(sample)add('Free Sample · '+sample[0]+' (+1 '+(sample[1]==='food'?'Food':'Water')+')',()=>{feedback=claimSample(state)||'Today’s sample has already been collected.';});
+  if(starterFinds(state).length){
+   const search=()=>scavengeStarterLoot(state);
+   if(state.setupActive)add('Search for Supplies · Free',()=>{feedback=search();});
+   else spend('Search for Supplies','salvage',search);
+  }
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   spend('Exit Store','entry',()=>{state.inside=false;});
   return;
@@ -421,20 +387,20 @@ function commerce(mode,id,page=0,quote=null){
  const body=openPanel(selling?'Sell Valuables':'Browse Merchandise');
  const change=()=>commerce(mode,undefined,page);
  let committed=false;
- const finish=(message,trade=false)=>{
+ const finish=message=>{
   if(committed||!panel.open)return;
   committed=true;panel.close();update(()=>{
-   if(!trade){feedback=message();return;}
    const before=state.cash;
    feedback=message();
    const delta=state.cash-before;
    if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
-   if(!selling&&/^Purchased /.test(feedback)){
-    const quantity=Number(body.querySelector('input[type="number"]')?.value||1);
-    const placed=autoPlacePurchasedFurnishings(state,id,quantity);
-    if(placed.length)feedback+=' Auto-placed in '+placed.join(', ')+'.';
-   }
   });
+  if(!selling&&/^Purchased /.test(feedback)){
+   commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page);
+   const receipt=text(el('panel-content'),feedback);
+   receipt.className='panel-feedback';
+   receipt.setAttribute('role','status');
+  }
  };
  if(id===undefined){
   const listings=selling?[
@@ -455,7 +421,7 @@ function commerce(mode,id,page=0,quote=null){
   const entry=state.inventory.find(item=>item?.id===id);
   if(!entry||!resaleFurnishings.has(id)||state.location!=='107'){change();return;}
   text(body,itemName(entry),'h3');
-  button('Accept Offer — '+money(buyback(entry)),()=>finish(()=>sellFurnishing(state,id),true),body);
+  button('Accept Offer — '+money(buyback(entry)),()=>finish(()=>sellFurnishing(state,id)),body);
  }else if(selling){
   const entry=state.inventory.find(item=>item?.uid===id);
   if(!eligible(state,entry)){change();return;}
@@ -465,7 +431,7 @@ function commerce(mode,id,page=0,quote=null){
   const value=quote?.value??offer(entry,state);
   text(body,'Offer: '+money(value));
   if(quote)text(body,quote.message);
-  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id,Boolean(quote)),true),body);
+  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id,Boolean(quote))),body);
   if(state.location==='107'&&entry.offer===undefined&&!quote)button('Haggle',()=>{
    const preview=previewHaggle(state,id);
    if(preview)commerce(mode,id,page,preview);
@@ -475,9 +441,10 @@ function commerce(mode,id,page=0,quote=null){
   if(!item){change();return;}
   const price=purchasePrice(state,item);
   describeMerchandise(body,item,price);
+  showMerchantOwnership(body,item);
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
-   button('Purchase — '+money(price),()=>finish(()=>purchase(state,id,1),true),body).disabled=price>state.cash;
+   button('Purchase — '+money(price),()=>finish(()=>purchase(state,id,1)),body).disabled=price>state.cash;
    button('Back',change,body);
    return;
   }
@@ -486,11 +453,11 @@ function commerce(mode,id,page=0,quote=null){
   quantity.type='number';quantity.min=1;quantity.step=1;quantity.value=1;label.append(quantity);
   const total=text(body,'');
   const buy=button('Purchase',()=>{
-   if(quantity.reportValidity()&&quantity.value!=='')finish(()=>purchase(state,id,Number(quantity.value)),true);
+   if(quantity.reportValidity()&&quantity.value!=='')finish(()=>purchase(state,id,Number(quantity.value)));
   },body);
   function totalPrice(){
    const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*price);
-   total.textContent=valid?'Total: '+money(count*price)+' · You have '+money(state.cash):'Enter a valid quantity.';
+   total.textContent=valid?'Total: '+money(count*price):'Enter a valid quantity.';
    buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
@@ -498,11 +465,27 @@ function commerce(mode,id,page=0,quote=null){
  button('Back',change,body);
 }
 
+function showMerchantOwnership(body,item){
+ const id=item.product||item.id;
+ const matches=[
+  ['food','Food',id==='food'||item.meal?.food],
+  ['water','Water',id==='water'||item.meal?.water],
+  ['shelter','Bedding',item.capacity||item.infantBedding],
+  ['warmth','Warmth',item.warmth||item.poweredWarmth],
+  ['security','Security',item.security],
+  ['happiness','Happiness',item.happiness||item.temporaryHappiness||item.id==='entertainment'],
+  ['hygiene','Hygiene',id==='hygiene']
+ ].filter(([, ,applies])=>applies);
+
+ const totals=communityResources(state);
+ const labels=matches.map(([key,name])=>name+': '+(totals[key]+(key==='shelter'?totals.infantBedding:0)));
+ const holdings=labels.length&&!['bulb','colored-bulb'].includes(id)?labels.join(' · '):'You Own: '+quantity(state,id);
+ text(body,holdings+' · Available funds '+money(state.cash));
+}
 function describeMerchandise(body,item,price=item.price){
  text(body,item.name,'h3');text(body,item.description);
  if(item.purchaseClass)text(body,(item.purchaseClass==='consumable'?'Consumable':'Reusable')+' · '+purchaseClasses[item.purchaseClass]);
  if(price>0)text(body,'Unit price '+money(price)+(price<item.price?' · 25% daily special':''));
- text(body,'Available funds '+money(state.cash));
  const benefits=[
   ['Bedding',item.capacity],['infant Bedding',item.infantBedding],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
   ['Food on purchase',item.meal?.food],['Water on purchase',item.meal?.water],['Happiness today',item.temporaryHappiness],
@@ -708,7 +691,7 @@ function showPanel(name){
   label.append(settings);
   const actions=text(body,'','div');actions.className='panel-actions';
   button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},actions);
-  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);feedback='Local progress loaded.';panel.close();render();},actions);
+  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);autoPlaceCommunityGoods(state);feedback='Local progress loaded.';panel.close();render();},actions);
   button('Cloud Saves',cloudUI.menu,actions);
   button('New Game',event=>{void startNewCampaign('options',event.currentTarget);},actions);
   const endDay=button('End Day Early',community.confirmEnd,actions);
@@ -722,7 +705,7 @@ function showPanel(name){
 }
 const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),'Major Projects':()=>community.majorProjects(),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
 for(const [name,action] of Object.entries(sidebarActions)){
- const node=button(name,()=>{if(!crossing&&!placement&&!phase(state).results)action();},el('sidebar'));
+ const node=button(name,()=>{if(!crossing&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';
  if(name==='Restoration')node.id='restoration-shortcut';
 }

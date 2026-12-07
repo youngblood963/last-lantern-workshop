@@ -2,13 +2,13 @@ import {mall} from './data/mall.mjs?v=19';
 import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=3';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=8';
 import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=6';
-import {receive} from './economy.mjs?v=11';
+import {receive} from './economy.mjs?v=12';
 import {quantity} from './restoration.mjs?v=7';
-import {items} from './data/items.mjs?v=14';
+import {items} from './data/items.mjs?v=15';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 export const rules={
- days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:3,
+ days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
  duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
@@ -164,7 +164,9 @@ export const furnishings={
 export function capacity(state,id){
  const room=phase(state).rooms[id],done=room?.done||{};
  const power=powered(state,id);
- const total={infantBedding:0,shelter:id==='food'?1:0,warmth:id==='food'?1:0,security:0,happiness:0};
+ const camp=id==='food';
+ const legacy=state.starterLoot===undefined;
+ const total={infantBedding:0,shelter:Number(camp&&legacy),warmth:Number(camp&&(legacy||state.intro>=6)),security:0,happiness:0};
  for(const [item,count] of Object.entries(room?.installed||{})){
   const [need,units]=furnishings[item]||[];
   if(need&&item!=='entertainment')total[need]+=units*count;
@@ -192,9 +194,25 @@ export function communityCapacity(state){
   const room=capacity(state,id);
   for(const key of Object.keys(total))total[key]+=room[key]||0;
  }
- // The food-court fire is an established community shelter and heat source,
- // even before the room has a saved restoration record.
- if(!Object.hasOwn(phase(state).rooms,'food')){total.shelter++;total.warmth++;}
+ if(!Object.hasOwn(phase(state).rooms,'food')){
+  const camp=capacity(state,'food');
+  total.shelter+=camp.shelter;
+  total.warmth+=camp.warmth;
+ }
+ // Waiting furnishings have the same passive benefits as installed ones.
+ // Waterbeds still need installation water, and powered benefits require a room.
+ if(state.starterLoot!==undefined||state.intro>=6)for(const entry of state.inventory){
+  const item=items[entry?.id], spec=furnishings[entry?.id];
+  if(!spec||item?.installWater)continue;
+  const [need,units]=spec;
+  const count=entry.quantity;
+  if(entry.id==='entertainment'){
+   if(!Object.values(phase(state).rooms).some(room=>room.installed?.entertainment))total.happiness+=units;
+  }else if(need)total[need]+=units*count;
+  total.warmth+=(entry.id==='blanket'?0:item?.warmth||0)*count;
+  total.happiness+=(item?.happiness||0)*count;
+  total.infantBedding+=(item?.infantBedding||0)*count;
+ }
  return total;
 }
 const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
@@ -208,19 +226,24 @@ export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocatio
 export const canPlaceBedding=(state,id)=>cleaned(state,id);
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);
 export const communitySecurity=state=>securityCapacity(state)+(phase(state).purchasedSecurity||0);
+export function communityResources(state){
+ const installed=communityCapacity(state);
+ return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
+  water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth,security:communitySecurity(state),
+  happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
+  hygiene:quantity(state,'hygiene'),infantBedding:installed.infantBedding};
+}
 export function assessment(state,extra=null,{consume=false}={}){
  const groups=[...Object.values(phase(state).workers),...(extra?[extra]:[])];
  const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
  const hygieneCapacity=restroomHygiene(state);
- const installed=communityCapacity(state);
- const available={food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
-  water:quantity(state,'water')+(consume?0:waterRate(state)),shelter:installed.shelter,warmth:installed.warmth,security:communitySecurity(state),
-  happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
-  hygiene:quantity(state,'hygiene')+hygieneCapacity};
+ const {infantBedding,...available}=communityResources(state);
+ if(!consume)available.water+=waterRate(state);
+ available.hygiene+=hygieneCapacity;
  const provided=Object.fromEntries(needs.map(need=>[need,0]));
  const recreation=available.happiness;
  let sharedRecreation=0;
- let infantBedding=installed.infantBedding;
+ let infantBeds=infantBedding;
  const people=[];
  const stock={...available};
  for(const group of groups)for(const name of memberNames(group)){
@@ -229,7 +252,7 @@ export function assessment(state,extra=null,{consume=false}={}){
    const supply=available;
    const infant=need==='shelter'&&name===infantName(group);
    const label=need==='shelter'?'bedding':need;
-   if(infant&&infantBedding>0){infantBedding--;provided[need]++;}
+   if(infant&&infantBeds>0){infantBeds--;provided[need]++;}
    else if(infant)reasons[need]='Needs an infant crib in community storage.';
    else if(supply[need]>0){supply[need]--;provided[need]++;}
    else if(need==='happiness'&&sharedRecreation>0){sharedRecreation--;provided.happiness++;}

@@ -31,6 +31,7 @@ catalog('Construction Supplies','106',[
  ['brush','Paint Brushes',3,'Brushes for applying paint.'],
  ['lumber','Lumber',5,'Cut boards for patching and building.'],
  ['hardware','Hardware Kit',4,'Basic fasteners and fittings.'],
+ ['lockset','Lockset',10,'Replacement door lock and associated mounting hardware.'],
  ['glass','Replacement Glass',15,'A pane of clear replacement glass.'],
  ['tools','Basic Tool Kit',20,'Common hand tools for repair work.',{purchaseClass:'permanent'}]
 ]);

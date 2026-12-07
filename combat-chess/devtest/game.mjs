@@ -1,7 +1,7 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
 import {personalities} from './choreography.mjs?v=3';
-import {createCaptureDirector} from './capture.mjs?v=3';
+import {createCaptureDirector} from './capture.mjs?v=4';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);

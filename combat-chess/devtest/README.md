@@ -29,9 +29,9 @@ The game uses transparent static WebP derivatives where needed. Source artwork r
 
 ## Capture cinematics
 
-The chess engine commits each capture once, then the director plays a short side-view scene. Flora has special scenes against the Feral Dog and User4387. Vehicle captures use Fender Bender. Reverse and other captures use variations of the standoff, with the capturing piece always winning.
+The chess engine commits each capture once, then the director plays a short side-view scene. Flora has special scenes against the Feral Dog and User4387. Vehicle captures use Fender Bender. Other captures combine the attacker’s winning move with the defender’s specific reaction. Repeated pawn captures alternate variations. Quiet checkmates have their own presentation, with the king remaining on the board.
 
-The director sequences actor poses, sprite swaps, effects and victory reactions. The scenes reuse existing Route 127 backgrounds, the Flora run GIF and the board's character sprites. A damaged fender is a temporary visual overlay. **Skip** closes the current scene, and **Capture cinematics** controls future captures. The default honors the browser's reduced-motion preference.
+The director sequences actor poses, sprite swaps, effects and victory reactions. The scenes reuse existing Route 127 backgrounds, the Flora run GIF and the board's character sprites. A damaged fender is a temporary visual overlay. **Skip** closes the current scene, and **Capture cinematics** controls future captures. The default honors the browser's reduced-motion preference, which also suppresses board idles. All roster sprites use character-specific idle profiles with staggered timing.
 
 ## Verification
 

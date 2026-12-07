@@ -2,14 +2,14 @@
 // Material counts include multiple tubes in a visible troffer where applicable.
 const tube='tube', bulb='bulb';
 export const lighting={
- 101:{materials:{[tube]:4,[bulb]:6},fixtures:[[30,10,11],[46,23],[59,28],[73,13,9]]},
+ 101:{materials:{[tube]:4,[bulb]:6},fixtures:[[46,5,9],[55,27],[70,9,8],[64,16,7]]},
  102:{materials:{[tube]:13},fixtures:[[29,16,9],[50,8,8],[70,17,9],[50,27,5],[39,30,5],[61,30,5]]},
  103:{materials:{[bulb]:8},fixtures:[[24,13],[36,24],[45,29],[56,31],[65,27],[74,21]]},
  104:{materials:{[tube]:9},fixtures:[[51,5,12],[53,15,10],[53,24,9],[52,32,7],[54,40,5]]},
  105:{materials:{[bulb]:10},fixtures:[[22,10],[31,20],[38,27],[59,28],[69,21],[79,10]]},
  106:{materials:{[tube]:7},fixtures:[[53,12,16],[52,21,13],[51,29,8],[47,36,5],[58,35,5]]},
  107:{materials:{[tube]:7},fixtures:[[38,7,9],[44,18,7],[54,30,5],[66,19,7],[74,8,9]]},
- 108:{materials:{[tube]:4,[bulb]:8},fixtures:[[33,10,10],[51,18],[68,8,10],[65,26]]},
+ 108:{materials:{[tube]:4,[bulb]:8},fixtures:[[35,4,12],[68,4,12],[39,14,9],[64,14,9],[52,16],[23,9],[26,13],[73,17],[80,12],[86,3]]},
  109:{materials:{[tube]:4},fixtures:[[37,5,12],[51,17,12],[69,14,12],[88,5,9]]},
  110:{materials:{[tube]:3,[bulb]:8},fixtures:[[33,26],[38,26],[48,21],[68,22],[76,20],[50,12,12]]},
  111:{materials:{[bulb]:7},fixtures:[[21,24],[37,11],[47,23],[62,21],[75,12]]},

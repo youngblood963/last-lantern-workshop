@@ -1,4 +1,4 @@
-import {lightingArtwork} from './lighting-art.mjs?v=1';
+import {lightingArtwork} from './lighting-art.mjs?v=2';
 import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
 import {availableSample,claimSample} from './samples.mjs?v=4';
 import {recreationRequirements} from './recreation.mjs?v=8';

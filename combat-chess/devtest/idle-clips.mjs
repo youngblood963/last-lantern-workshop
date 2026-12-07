@@ -17,8 +17,8 @@ export const cinematicClips = {
   dogScratch: spriteClip('dog-scratch', 320, 239, 220),
   floraWarDance: spriteClip('flora-war-dance', 300, 223, 140),
   floraEarScratch: spriteClip('flora-ear-scratch', 300, 223, 180),
-  foremanLaugh: spriteClip('foreman-laugh', 260, 285, 230),
-  jinxHorsePats: spriteClip('jinx-horse-pats', 278, 284, 180, 4, 16)
+  foremanLaugh: {...spriteClip('foreman-laugh', 260, 285, 230), boardLayout: 'standing'},
+  jinxHorsePats: {...spriteClip('jinx-horse-pats', 278, 284, 180, 4, 16), boardLayout: 'standing'}
 };
 
 export const idleProfiles = {
@@ -46,6 +46,7 @@ export function playClip(host, clip, duration = clip.frameMs * clip.frames) {
   canvas.width = clip.width;
   canvas.height = clip.height;
   canvas.className = 'sprite-clip';
+  if (clip.boardLayout) canvas.dataset.boardLayout = clip.boardLayout;
   if (clip.motion) canvas.dataset.clipMotion = clip.motion;
   const context = canvas.getContext('2d');
   if (!context) return null;

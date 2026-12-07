@@ -1,7 +1,7 @@
 import {claimSample} from './samples.mjs?v=4';
 import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=16";
 import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=12';
-import { mall, opening } from './data/mall.mjs?v=20';
+import { mall, opening } from './data/mall.mjs?v=21';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
 const oldOpeningEnd=12;
@@ -118,8 +118,8 @@ export function advance(state){
  if(state.intro===opening.length&&!state.objectives.includes('Find a way to restore Sunnyside Acres'))state.objectives.push('Find a way to restore Sunnyside Acres');
  return atmMessage||sample;
 }
-export function artwork(room,era,inside,restoration){
+export function artwork(room,era,inside,restoration,upperLanding=false){
  const art=room.eras[era].art;
- const view=inside?'interior':'exterior';
- return art.restoration?.[restoration]?.[view]||art[view]||null;
+ const view=upperLanding&&art.upper?'upper':inside?'interior':'exterior';
+ return art.restoration?.[restoration]?.[view]||(restoration&&view==='upper'?art.restoration?.cleaned?.upper:null)||art[view]||null;
 }

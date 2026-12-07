@@ -246,7 +246,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
         const {signal} = run;
         dialog.querySelector('#skip-capture').addEventListener('click', resolve, {once: true, signal});
         dialog.addEventListener('cancel', event => { event.preventDefault(); resolve(); }, {once: true, signal});
-        dialog.addEventListener('close', resolve, {once: true, signal});
+        dialog.addEventListener('close', () => { if (!dialog.open) resolve(); }, {signal});
         window.addEventListener('pagehide', resolve, {once: true, signal});
         timer = setTimeout(resolve, scene.duration);
       });

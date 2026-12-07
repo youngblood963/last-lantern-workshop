@@ -3,26 +3,30 @@ const corvette = {
   motion: 'rev',
   url: new URL('./art/corvette-rev.webp', import.meta.url)
 };
-function spriteClip(name, width, height, frameMs) {
+function spriteClip(name, width, height, frameMs, columns = 3, frames = 9) {
   return {
-    width, height, frames: 9, columns: 3, frameMs,
+    width, height, frames, columns, frameMs,
     url: new URL(`./art/${name}.webp`, import.meta.url)
   };
 }
 
-// The director can use floraWarDance for idle poses or a victory celebration.
+// Flora’s war dance and the Foreman’s laugh are also available as victory celebrations.
 export const cinematicClips = {
   corvette,
   dogHowl: spriteClip('dog-howl', 320, 239, 220),
   dogScratch: spriteClip('dog-scratch', 320, 239, 220),
   floraWarDance: spriteClip('flora-war-dance', 300, 223, 140),
-  floraEarScratch: spriteClip('flora-ear-scratch', 300, 223, 180)
+  floraEarScratch: spriteClip('flora-ear-scratch', 300, 223, 180),
+  foremanLaugh: spriteClip('foreman-laugh', 260, 285, 230),
+  jinxHorsePats: spriteClip('jinx-horse-pats', 278, 284, 180, 4, 16)
 };
 
 export const idleProfiles = {
   'corvette.webp': {minDelay: 15000, maxDelay: 45000, clips: [corvette]},
   'dog.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.dogHowl, cinematicClips.dogScratch]},
-  'flora.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.floraWarDance, cinematicClips.floraEarScratch]}
+  'flora.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.floraWarDance, cinematicClips.floraEarScratch]},
+  'foreman.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.foremanLaugh]},
+  'jinx.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.jinxHorsePats]}
 };
 
 const atlases = new Map();

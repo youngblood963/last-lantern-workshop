@@ -3,19 +3,26 @@ const corvette = {
   motion: 'rev',
   url: new URL('./art/corvette-rev.webp', import.meta.url)
 };
-function dogClip(name) {
+function spriteClip(name, width, height, frameMs) {
   return {
-    width: 320, height: 239, frames: 9, columns: 3, frameMs: 220,
-    url: new URL(`./art/dog-${name}.webp`, import.meta.url)
+    width, height, frames: 9, columns: 3, frameMs,
+    url: new URL(`./art/${name}.webp`, import.meta.url)
   };
 }
 
-// Named clips are available to capture choreography through playClip.
-export const cinematicClips = {corvette, dogHowl: dogClip('howl'), dogScratch: dogClip('scratch')};
+// The director can use floraWarDance for idle poses or a victory celebration.
+export const cinematicClips = {
+  corvette,
+  dogHowl: spriteClip('dog-howl', 320, 239, 220),
+  dogScratch: spriteClip('dog-scratch', 320, 239, 220),
+  floraWarDance: spriteClip('flora-war-dance', 300, 223, 140),
+  floraEarScratch: spriteClip('flora-ear-scratch', 300, 223, 180)
+};
 
 export const idleProfiles = {
   'corvette.webp': {minDelay: 15000, maxDelay: 45000, clips: [corvette]},
-  'dog.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.dogHowl, cinematicClips.dogScratch]}
+  'dog.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.dogHowl, cinematicClips.dogScratch]},
+  'flora.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.floraWarDance, cinematicClips.floraEarScratch]}
 };
 
 const atlases = new Map();

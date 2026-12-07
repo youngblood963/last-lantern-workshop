@@ -1,15 +1,16 @@
+import {lightingArtwork} from './lighting-art.mjs?v=1';
 import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
 import {availableSample,claimSample} from './samples.mjs?v=4';
 import {recreationRequirements} from './recreation.mjs?v=8';
 import {directory,inventoryCategory} from './directory-ui.mjs?v=13';
 import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=7';
-import {restrooms,needsEntry} from './infrastructure.mjs?v=6';
+import {restrooms,needsEntry} from './infrastructure.mjs?v=7';
 import {projects,projectList,quantity} from './restoration.mjs?v=7';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=15';
 import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=12';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=16';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=17';
-import {panels} from './community-ui.mjs?v=26';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=18';
+import {panels} from './community-ui.mjs?v=27';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=20';
 import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
@@ -262,7 +263,7 @@ function render(){
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
- viewport.classList.toggle('overhead-working',!atOpening&&futureInterior&&powered(state,room.id)&&Boolean(phase(state).rooms[room.id]?.done.bulb));
+ lightingArtwork(viewport,!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb?room.id:null);
  const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
  if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');

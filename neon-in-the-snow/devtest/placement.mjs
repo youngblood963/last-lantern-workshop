@@ -1,4 +1,4 @@
-import {openFloor} from './infrastructure.mjs?v=6';
+import {openFloor} from './infrastructure.mjs?v=7';
 import {phase,roomState} from './campaign.mjs?v=16';
 
 export const spriteCells={

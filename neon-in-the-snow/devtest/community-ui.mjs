@@ -1,12 +1,12 @@
 import {operatingGenerators,fountainActive} from './utilities.mjs?v=3';
 import {recreationCapacity} from './recreation.mjs?v=8';
-import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=6';
+import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
 import {items} from './data/items.mjs?v=15';
 import {money} from './economy.mjs?v=12';
 import {projectList,quantity,colors} from './restoration.mjs?v=7';
 import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=16';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=17';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=18';
 import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
@@ -24,7 +24,7 @@ export function panels({getState,text,button,openPanel,commit}){
   text(body,original.label,'h3');
   let color, selection, bulbs;
   if(key==='bulb'&&original.remaining>0){
-   const label=text(body,'Fluorescent tubes to install','label');
+   const label=text(body,'Lights to install','label');
    bulbs=document.createElement('select');
    for(let count=1;count<=original.remaining;count++)bulbs.add(new Option(String(count),String(count)));
    label.append(bulbs);
@@ -71,7 +71,7 @@ export function panels({getState,text,button,openPanel,commit}){
   const entries=[];
   text(body,s.points+' RP');
   const target=bulbTarget(id);
-  if(usableStore(id)&&!cleaningOnly(id))text(body,'Lighting · '+(local?.done.bulb?target:local?.bulbsInstalled||0)+'/'+target+' tubes installed');
+  if(target>0)text(body,'Lighting · '+(local?.done.bulb?target:Math.min(target,local?.bulbsInstalled||0))+'/'+target+' lights installed');
   if(restrooms(id)){
    const complete=cleaned(s,id)&&repairKeys(id).every(key=>local?.done?.[key]);
    text(body,'Restore cleaning, electrical service, plumbing, and all fixtures to complete this restroom.');

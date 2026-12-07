@@ -1,3 +1,4 @@
+import {lighting} from './data/lighting.mjs?v=1';
 import {mall} from './data/mall.mjs?v=19';
 
 export const restrooms=id=>id==='restrooms1'||id==='restrooms2';
@@ -15,14 +16,23 @@ export const restroomFixtures={
  toilets:{label:'Repair Toilets',hygiene:2,minutes:30,rp:5}
 };
 export const restorable=id=>restrooms(id)||openFloor(id)||cleaningOnly(id)||downstairsConcourse(id)||publicStructure(id)||Boolean(mall[id]?.store);
-// Counts follow the clearly visible ceiling fixtures and fixed wall lights.
-export const bulbRequirements={
- atrium:8,west1:6,east1:6,'west1-0':4,'west1-1':4,'east1-0':4,'east1-1':4,food:7,docks:6,restrooms1:3,restrooms2:6,entrance:4,eastescalator:4,westescalator:4,rink:12,cinema:8,arcade:6,department:17,supermarket:10,
- burger:4,citrus:2,pizza:2,taco:2,kitchen:2,sandwich:5,
- 101:6,102:13,103:5,104:9,105:6,106:7,107:7,108:8,109:4,110:7,
- 111:7,112:5,113:4,114:4,115:5,116:8,117:4,118:3,119:12,120:6
-};
-export const bulbTarget=id=>bulbRequirements[id]||1;
+export const bulbRequirements=Object.fromEntries(Object.entries(lighting).map(([id,profile])=>
+ [id,Object.values(profile.materials).reduce((sum,count)=>sum+count,0)]));
+export const bulbTarget=id=>bulbRequirements[id]||0;
+
+// Installed units are credited in recipe order, including partial repairs from older saves.
+export function lightingMaterials(id,installed,count){
+ const materials={};
+ let skip=installed,left=count;
+ for(const [item,total] of Object.entries(lighting[id]?.materials||{})){
+  const units=Math.min(left,Math.max(0,total-skip));
+  if(units>0)materials[item]=units;
+  skip=Math.max(0,skip-total);
+  left-=units;
+  if(left<=0)break;
+ }
+ return materials;
+}
 export function repairKeys(id){
  if(cleaningOnly(id))return [];
  if(downstairsConcourse(id))return ['electrical','bulb','paint'];

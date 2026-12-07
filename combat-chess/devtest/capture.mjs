@@ -1,4 +1,4 @@
-import {characterScene} from './choreography.mjs';
+import {characterScene} from './choreography.mjs?v=3';
 
 const scenery = '/route127/runtime/scene-art/';
 const floraRun = '/route127/devtest/assets/tomorrow_project/flora/flora_run.gif';

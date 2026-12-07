@@ -65,9 +65,15 @@ const playtest = require('./helpers/release_menu.cjs');
    await command('accept quest');
    assert(journal(title)?.details[0].includes(objective), title);
   }
-  run('stage="house";localStorage.setItem(FACTORY_AUTOSAVE_KEY,JSON.stringify(saveSnapshot()));player.flags.r11Quests={};player.flags.timQuest="locked";loadGame("auto");');
+  run('stage="factoryForge";player.bolts=200;v49Forge();');
+  await flush();
+  assert(!choices().some(command=>command.includes('floodlight controller')));
+  await command('buy harbor floodlight controller');
+  assert.equal(run('player.bolts'), 200);
+  run('player.pack.push({name:"Harbor Floodlight Controller",type:"quest",qty:1});stage="house";localStorage.setItem(FACTORY_AUTOSAVE_KEY,JSON.stringify(saveSnapshot()));player.flags.r11Quests={};player.flags.timQuest="locked";loadGame("auto");');
   assert.equal(run('player.flags.timQuest'), 'active');
   assert.equal(run('player.flags.r11Quests.lights'), 'active');
+  assert.equal(run('r11HasCommunicationsModule()'), true);
   assert(journal('Keeping the Lights On')?.details[0].includes('Old Man Finn'));
   console.log(run('ROUTE127_ENV.name')+' quest offers, journal objectives and save restoration passed');
  }

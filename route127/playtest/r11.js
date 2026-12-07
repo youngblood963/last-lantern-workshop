@@ -390,7 +390,7 @@ function r11QuestMenu(key){
  else if(state==='done'){add('This job is finished. The harbor remembers your help.','bright');r5DirectChoices(['BACK']);}
  else{add(key==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':key==='houseRules'?'Search the gambler’s camp on the coastal approach to Seaport, near the Causeway.':'Visit Old Man Finn on the Causeway and buy the Pre-War Communications Interface Module for 100 Bolts.','system');r5DirectChoices(['BACK']);}
 }
-function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else if(k==='lights'&&globalThis.Route127OldManFinn){globalThis.Route127OldManFinn.menu();}else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','RETURN TO HARBOR']);}}
+function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else if(k==='lights'&&globalThis.Route127OldManFinn?.roadAction()){globalThis.Route127OldManFinn.menu();}else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','RETURN TO HARBOR']);}}
 function r11QuestComplete(key,onComplete=r11QuestReturn){
  if(!portRecruitUnlocked()||r11QuestState()[key]!=='ready')return;
  if(key==='lights'&&(stage!=='port55TomorrowBackRoom'||!r11HasCommunicationsModule()))return;

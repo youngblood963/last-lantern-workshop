@@ -83,3 +83,137 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 }
 @keyframes scene-rev {50% {transform:translateY(-1.5%) rotate(1.4deg)}}
 @media(prefers-reduced-motion:reduce){.piece .sprite-clip[data-clip-motion="rev"],.capture-sprite .sprite-clip[data-clip-motion="rev"]{animation:none}}
+
+/* The one-shot canvas overlays the sprite without changing its height. */
+.capture-sprite {grid-template: minmax(0, 1fr) / minmax(0, 1fr)}
+.capture-sprite .sprite-clip {position:absolute;inset:0}
+.capture-actor[data-piece="outrider"] .capture-sprite {width:30%;height:53%}
+.capture-swapping .sprite-clip {visibility:hidden}
+.clip-playing.capture-swapping > .capture-swap {visibility:visible}
+
+.capture-fx-pow .capture-particle {
+  left:-8cqw;bottom:-4cqh;padding:3cqh 2.5cqw;color:#432013;background:#ffe099;
+  font:bold italic 5cqw/1 system-ui;transform:rotate(-9deg);
+  clip-path:polygon(5% 37%,20% 32%,16% 6%,38% 20%,55% 0,65% 20%,89% 7%,86% 33%,100% 45%,85% 58%,94% 89%,67% 85%,54% 100%,42% 82%,13% 94%,22% 70%,0 62%);
+}
+.capture-fx-lightning .capture-particle {
+  left:-4cqw;width:10cqw;height:72cqh;background:#fff1ac;
+  filter:drop-shadow(0 0 8px #fff6ad);animation:capture-pulse .21s steps(2,end) infinite;
+  clip-path:polygon(61% 0,99% 0,49% 39%,81% 36%,4% 100%,35% 57%,7% 60%);
+}
+.capture-fx-dustball .capture-particle {
+  width:19cqw;height:23cqh;border-radius:44% 55% 50% 53%;
+  left:calc((var(--i) - 6) * 3cqw);bottom:calc(2cqh + mod(var(--i),3) * 5cqh);
+  background:radial-gradient(at 40% 30%,#f4d3a1,#bd8758 70%);
+  box-shadow:inset -1cqw -.7cqh 1cqw #855844;
+  animation:dust-tumble .62s ease-in-out infinite alternate;
+  animation-delay:calc(var(--i) * -.08s);
+}
+.capture-effect-sprite {position:absolute;pointer-events:none;object-fit:contain}
+.capture-fx-dustball .capture-effect-sprite {
+  width:11cqw;height:13cqh;bottom:calc(14cqh + var(--i) * 3cqh);left:calc((var(--i) - 2) * 9cqw);
+  clip-path:inset(0 0 59% 0);animation:dust-tumble .51s ease-in-out infinite alternate;
+  animation-delay:calc(var(--i) * -.13s);
+}
+.capture-fx-dustball .capture-effect-sprite:first-of-type {clip-path:inset(5% 64% 24% 0)}
+.capture-fx-dustball .capture-effect-sprite:last-of-type {clip-path:inset(55% 16% 0 25%)}
+@keyframes dust-tumble {
+  0% {transform:translate(-1cqw,-1cqh) rotate(-15deg) scale(.9)}
+  100% {transform:translate(3cqw,2cqh) rotate(22deg) scale(1.1)}
+}
+.capture-fx-shockwave .capture-particle {
+  width:14cqw;height:24cqh;border:.6cqw solid #bc89f8;border-radius:50%;bottom:-6cqh;
+  box-shadow:inset 0 0 1cqw #71e7e0,0 0 1.2cqw #71e7e0;
+  animation:shockwave .55s ease-out infinite;
+}
+@keyframes shockwave {from{transform:scale(.4);opacity:.9}to{transform:scale(1.9);opacity:.1}}
+.capture-fx-duplicate .capture-effect-sprite {
+  bottom:0;left:calc((var(--i) - 1) * 24cqw);width:17cqw;height:55cqh;
+  filter:drop-shadow(.8cqw 0 #9c82ed);animation:capture-pulse .32s steps(2,end) infinite;
+}
+
+.capture-fx :is(.capture-particle) {white-space:nowrap}
+.capture-fx:is(.capture-fx-growl,.capture-fx-clang,.capture-fx-hail,.capture-fx-pat,.capture-fx-pant,.capture-fx-dizzy,.capture-fx-exit) .capture-particle {
+  font:bold 2.7cqw/1 system-ui;text-shadow:0 2px #301e17;
+}
+.capture-fx-pat .capture-particle:nth-child(2) {left:2cqw;bottom:-2cqh}
+.capture-fx-mug .capture-particle {
+  width:3.4cqw;height:5.8cqh;background:linear-gradient(90deg,#6f7569,#d9d7c4,#939383);
+  border-radius:12% 12% 28% 28%;box-shadow:inset 0 .5cqh #5d3c24;
+}
+.capture-fx-mug .capture-particle::after {
+  content:'';position:absolute;left:90%;top:22%;width:35%;height:48%;border:.35cqw solid #bdb8a4;border-radius:0 45% 45% 0;
+}
+.capture-fx-book .capture-particle {
+  width:7cqw;height:6cqh;transform:rotate(-15deg);border:.35cqw solid #563021;border-radius:12%;
+  background:linear-gradient(90deg,#ede1bd 46%,#a88363 50%,#ede1bd 54%);
+}
+.capture-fx:is(.capture-fx-board,.capture-fx-ramp,.capture-fx-stop) .capture-particle {
+  padding:1cqh 1cqw;border:.39cqw solid #6f3824;border-radius:8%;color:#8e201b;
+  font:900 1.9cqw/1 Georgia,serif;background:repeating-linear-gradient(#edcd82 0 1.8cqh,#be925c 2cqh 2.1cqh);
+  box-shadow:.35cqw .55cqh #32251f;
+}
+.capture-fx-ramp .capture-particle {transform-origin:left bottom;transform:rotate(-26deg) scaleX(1.5)}
+.capture-fx-stop .capture-particle {background:#ab3228;color:#fff5d3}
+.capture-fx-cage .capture-particle {
+  left:-6.5cqw;bottom:0;width:13cqw;height:18cqh;border:.42cqw solid #ccc9b9;border-radius:24% 24% 3% 3%;
+  background:repeating-linear-gradient(90deg,#d1cbbd 0 .32cqw,transparent .45cqw 2.3cqw);box-shadow:0 .6cqh 1cqw #1e1815;
+}
+.capture-fx-carrot .capture-particle {
+  width:5cqw;height:2.6cqh;background:#ec8734;transform:rotate(-15deg);
+  clip-path:polygon(0 50%,75% 12%,80% 34%,100% 5%,95% 53%,100% 91%,79% 68%,75% 92%);
+  background:linear-gradient(90deg,#ed7d22 80%,#76a050 80%);
+}
+.capture-fx-rope .capture-particle {left:-9cqw;width:18cqw;height:2cqh;border-bottom:.55cqw solid #cda875;border-radius:50%}
+.capture-fx-remote .capture-particle {
+  width:2.6cqw;height:6cqh;border:.25cqw solid #ada38e;border-radius:14%;transform:rotate(20deg);
+  background:radial-gradient(circle at 50% 35%,#fa6862 0 16%,#333735 21%);
+}
+.capture-fx-plug .capture-particle {
+  width:4.6cqw;height:3.6cqh;background:#d0c5ae;
+  clip-path:polygon(0 33%,37% 33%,37% 10%,70% 10%,70% 20%,100% 20%,100% 36%,70% 36%,70% 64%,100% 64%,100% 80%,70% 80%,70% 90%,37% 90%,37% 66%,0 66%);
+}
+.capture-fx-wrench .capture-particle {
+  width:6cqw;height:3.5cqh;background:linear-gradient(#a7ab9d,#e7e0c8,#8b897b);transform:rotate(-35deg);
+  clip-path:polygon(0 28%,68% 28%,83% 5%,100% 8%,88% 47%,100% 89%,83% 93%,68% 72%,0 72%);
+}
+.capture-fx-watch .capture-particle {width:3cqw;height:5cqh;border:.5cqw solid #b5a18a;border-radius:50%;background:#242522}
+.capture-fx-earplugs .capture-particle {width:1.1cqw;height:1.8cqh;border-radius:50%;background:#f6b054}
+.capture-fx-outOfService .capture-particle {
+  left:-9cqw;padding:1cqh 1cqw;background:#1d2522;border:.2cqw solid #bcac77;color:#f6dc9a;
+  font:bold 1.7cqw/1.1 monospace;
+}
+
+#victory {width:min(93vw,820px);max-height:94dvh;overflow:auto;padding:0;text-align:center;background:#251a16}
+#victory-title {margin:.75rem .7rem .25rem;color:var(--gold);font-size:clamp(1.18rem,4vw,2rem);line-height:1.12}
+#victory-summary {margin:.15rem .65rem .6rem;color:var(--muted)}
+.faction-stage {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:1.28fr .78fr .85fr .85fr 1.1fr .68fr;
+  align-items:end;padding:1.75% 2% 5%;aspect-ratio:2.85;overflow:hidden;
+  background:linear-gradient(#362736,#734937 56%,#322620 57%,#191517);
+}
+.faction-stage[hidden] {display:none}
+.faction-stage .capture-background {inset:0;z-index:-1}
+.faction-member {height:100%;min-height:0;position:relative;filter:drop-shadow(0 .35rem .23rem #130b07)}
+.faction-member img,.faction-member .sprite-clip {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.faction-member:is([data-piece="taxi"],[data-piece="corvette"],[data-piece="outrider"]) {height:68%}
+.faction-member:is([data-piece="flora"],[data-piece="dog"]) {height:40%}
+.route-promotion {
+  padding:clamp(.65rem,2.4vw,1.15rem) .65rem;
+  background:radial-gradient(ellipse at 50% 0%,#594029,#2d231a 75%);
+  border-block:1px solid #866346;
+}
+.route-promotion p {margin:0 0 .35rem;color:#f4dabb;font-size:clamp(.76rem,2.4vw,1rem)}
+.route-promotion h3 {margin:0 0 .35rem;font-size:clamp(1.5rem,6vw,2.65rem);color:#ffcc83;letter-spacing:.07em}
+.route-promotion-link {
+  display:inline-block;margin-top:.28rem;padding:.55rem .9rem;border-radius:.35rem;
+  background:#f1bd75;color:#27180d;font-weight:800;text-decoration:none;
+}
+.route-promotion-link:hover,.route-promotion-link:focus-visible {background:#ffda9f}
+.victory-actions {justify-content:center;align-items:center;padding:.67rem}
+.victory-actions a {color:#f4d19b}
+#main-menu {text-align:center}
+#main-menu .links {justify-content:center}
+
+.outrider-impact {position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.outrider-impact.impact-mirrored {transform:scaleX(-1)}

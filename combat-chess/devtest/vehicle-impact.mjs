@@ -62,12 +62,54 @@ export function playVehicleImpact(stage, atlas, actors, attackerFile, schedule, 
     impact.hidden = true;
     corvette.hidden = taxi.hidden = false;
     animate(loser, [{filter: 'brightness(1)'}, {filter: 'brightness(.68)'}], 470);
+    animate(loser, [{opacity: 1}, {opacity: 0}], 640, 1020);
     const direction = corvetteWins ? 1 : -1;
     animate(winner, [
       {transform: 'translate(0, 0)'},
       {offset: .25, transform: 'translate(' + direction * 26 + '%, 9%)'},
-      {transform: 'translate(' + direction * 250 + '%, 15%)'}
+      {transform: 'translate(' + direction * 100 + '%, 15%)'}
     ], 1530, exitAt - resolveAt);
   }, resolveAt);
   return true;
+}
+
+const outriderImpact = {
+  width: 512, height: 288, columns: 4, frames: 12, frameMs: 70,
+  url: new URL('./art/outrider-impact.webp', import.meta.url)
+};
+
+export function preloadOutriderImpact() {
+  const atlas = new Image();
+  atlas.src = outriderImpact.url;
+  return atlas;
+}
+
+export function playOutriderImpact(stage, atlas, actors, attackerFile, schedule) {
+  if (!atlas.complete || atlas.naturalWidth !== outriderImpact.width * outriderImpact.columns) return;
+  const {width, height, columns, frames, frameMs} = outriderImpact;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'outrider-impact';
+  canvas.width = width;
+  canvas.height = height;
+  canvas.hidden = true;
+  canvas.classList.toggle('impact-mirrored', attackerFile === 'outrider.webp');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  stage.append(canvas);
+  const start = 1710;
+  for (let index = 0; index < frames; index++) {
+    schedule(() => {
+      context.clearRect(0, 0, width, height);
+      context.drawImage(atlas, index % columns * width, Math.floor(index / columns) * height,
+        width, height, 0, 0, width, height);
+      canvas.hidden = false;
+      actors.attacker.track.hidden = true;
+      actors.defender.track.hidden = true;
+    }, start + index * frameMs);
+  }
+  schedule(() => {
+    canvas.remove();
+    actors.attacker.track.hidden = false;
+    actors.defender.track.hidden = false;
+  }, start + frames * frameMs);
 }

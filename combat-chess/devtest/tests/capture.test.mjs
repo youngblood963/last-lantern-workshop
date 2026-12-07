@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {captureScene} from '../capture.mjs';
-import {personalities} from '../choreography.mjs';
-import {cinematicClips, idleProfiles} from '../idle-clips.mjs';
+import {encounterPairs} from '../encounters.mjs';
+import {cinematicClips, idleProfiles} from '../idle-clips.mjs?v=5';
 import {pieces} from '../pieces.mjs';
 
 const roster = color => Object.entries(pieces).filter(([key]) => key[0] === color)
@@ -11,48 +11,64 @@ const roster = color => Object.entries(pieces).filter(([key]) => key[0] === colo
     ...(key === 'bb' ? [{...spec, type: key[1], captureStyle: 'preacherPardon'}] : [])
   ]);
 
-test('all 71 ordered roster pairings give the attacker a win and the defender a loss', () => {
-  let count = 0;
+test('all 60 unique opposing captures and 71 roster pairings have explicit winning scenes', () => {
+  const pairs = new Set();
+  const planned = new Set([...encounterPairs, 'corvette/taxi', 'taxi/corvette']);
+  let checked = 0;
   for (const [attackers, defenders] of [[roster('w'), roster('b')], [roster('b'), roster('w')]]) {
     for (const attacker of attackers) {
-      assert(idleProfiles[attacker.file]?.clips.length, attacker.file);
-      assert(personalities[attacker.captureStyle ?? attacker.file]?.win, attacker.file);
       for (const defender of defenders.filter(piece => piece.type !== 'k')) {
-        assert(personalities[defender.file]?.lose, defender.file);
+        const pair = [attacker.file, defender.file].map(file => file.replace('.webp', '')).join('/');
+        pairs.add(pair);
         for (let variation = 0; variation < 2; variation++) {
           const scene = captureScene(attacker, defender, {variation});
+          assert(scene.explicit || scene.title === 'Fender Bender', pair);
           assert(scene.title && scene.background);
-          assert(scene.duration >= 4000 && scene.duration <= 8000);
+          assert(scene.duration >= 3000 && scene.duration <= 6000);
           assert(scene.celebration < scene.duration);
-          assert(scene.defender.at(-1).x > 100 || scene.defender.at(-1).dim < 1);
+          assert.equal(scene.defender.at(-1).opacity, 0, pair);
+          assert((scene.attacker.at(-1).opacity ?? 1) > 0 && scene.attacker.at(-1).x < 93, pair);
           for (const side of ['attacker', 'defender']) {
             assert.equal(scene[side][0].time, 0);
             assert(scene[side].every((frame, index, frames) =>
-              frame.time <= scene.duration && (!index || frame.time > frames[index - 1].time)));
+              frame.time < scene.duration && (!index || frame.time > frames[index - 1].time)), pair);
+          }
+          for (const effect of scene.effects) assert(effect.start >= 0 && effect.end <= scene.duration);
+          for (const clip of scene.clips ?? []) {
+            assert(Object.values(cinematicClips).includes(clip.clip));
+            assert(clip.start + clip.length < scene.duration);
+            if (clip.actor === 'defender') assert(clip.start < scene.celebration);
           }
         }
-        count++;
+        checked++;
       }
     }
   }
-  assert.equal(count, 71);
+  assert.equal(checked, 71);
+  assert.equal(pairs.size, 60);
+  assert.deepEqual(pairs, planned);
 });
 
-test('prototype encounters, reverse winners, pawn variants and checkmate are distinct', () => {
+test('signature matchups have the right stories in both directions', () => {
   const title = (a, d, context) => captureScene(pieces[a], pieces[d], context).title;
-  assert.equal(title('wp', 'bp'), 'The Surprise');
-  assert.equal(title('wp', 'bp', {variation: 1}), 'Now You See Her');
-  assert.equal(title('bp', 'wp'), 'A Very Loud Bark');
-  assert.equal(title('bp', 'wp', {variation: 1}), 'Dog Takes the Shortcut');
+  for (const [a, d, expected] of [
+    ['wp', 'bp', 'Dust Bowl'], ['wn', 'bn', 'Wasteland Jousting'],
+    ['wq', 'bq', 'Coffee Break'], ['wb', 'bb', 'Interrupted Sermon'],
+    ['wr', 'br', 'Fender Bender'], ['wr', 'bn', 'Two Wheels Too Many']
+  ]) {
+    assert.equal(title(a, d), expected);
+    assert.equal(title(d, a), expected);
+  }
   assert.equal(title('wp', 'bq'), 'Unwanted Passenger');
-  assert.equal(title('bq', 'wp'), 'Wrong Dimension');
-  assert.equal(title('wr', 'br'), 'Fender Bender');
-  assert.equal(title('br', 'wr'), 'Fender Bender');
+  assert.equal(title('wq', 'bp'), 'Come Here, You');
+  assert.equal(title('bk', 'wp'), 'A Small Containment Issue');
   assert.equal(title('wq', 'bk', {mate: true}), 'Checkmate');
-  assert.equal(title('wp', 'bp', {mate: true, capture: true}), 'The Surprise');
+  assert.equal(title('wp', 'bp', {mate: true, capture: true}), 'Dust Bowl');
+  const victory = v => captureScene(pieces.wp, pieces.bp, {variation: v}).clips.at(-1).clip;
+  assert.notEqual(victory(0), victory(1));
 });
 
-test('each roster sprite uses registered, one-shot clips with independent delay bounds', () => {
+test('each roster sprite retains registered one-shot board clips', () => {
   for (const {file} of Object.values(pieces)) {
     const {clips, minDelay, maxDelay} = idleProfiles[file];
     assert.equal(minDelay, 15000);
@@ -60,7 +76,4 @@ test('each roster sprite uses registered, one-shot clips with independent delay 
     assert(clips.length > 0);
     assert(clips.every(clip => Object.values(cinematicClips).includes(clip)));
   }
-  const bishop = pieces.bb;
-  assert.equal(captureScene({...bishop, captureStyle: 'preacherPardon'}, pieces.wp).title, 'A Peaceful Resolution');
-  assert.equal(captureScene(bishop, pieces.wp).title, 'A Very Long Sermon');
 });

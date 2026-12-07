@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Route 127: Combat Chess</title><link rel="stylesheet" href="./style.css?v=capture-9"><script src="/artwork-hosting.js"></script><script type="module" src="./game.mjs?v=capture-9"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Route 127: Combat Chess</title><link rel="stylesheet" href="./style.css?v=combat-6a"><script src="/artwork-hosting.js"></script><script type="module" src="./game.mjs?v=combat-6a"></script></head>
 <body>
 <header><a href="/">Last Lantern Workshop™</a><h1>Route 127 <span>Combat Chess</span></h1></header>
 <main>
@@ -9,13 +9,37 @@
 <p id="status" role="status" aria-live="polite">Loading board…</p>
 <p id="captured" aria-label="Captured pieces" hidden></p>
 <div class="record"><h2>Move history</h2><ol id="history" aria-label="Move history"></ol></div>
-<div class="links"><button data-open="roster">Piece guide</button><button data-open="placement">Sprite placement</button><button id="draw">Draw</button><label class="capture-setting"><input id="capture-enabled" type="checkbox"> Capture cinematics</label></div>
+<div class="links"><button data-open="roster">Piece guide</button><button data-open="placement">Sprite placement</button><button id="draw">Draw</button><button id="match-result" hidden>Match result</button><label class="capture-setting"><input id="capture-enabled" type="checkbox"> Capture cinematics</label></div>
 </aside>
 </main>
 <dialog id="capture" aria-labelledby="capture-title" aria-describedby="capture-matchup">
   <div class="capture-heading"><div><h2 id="capture-title"></h2><p id="capture-matchup"></p></div><button type="button" id="skip-capture" autofocus>Skip</button></div>
   <div class="capture-stage" aria-hidden="true"></div>
   <p id="capture-outcome" role="status"></p>
+</dialog>
+<dialog id="victory" aria-labelledby="victory-title" aria-describedby="victory-summary">
+  <h2 id="victory-title"></h2>
+  <p id="victory-summary"></p>
+  <div class="faction-stage"></div>
+  <section class="route-promotion" aria-labelledby="route-promotion-title">
+    <p>THE BATTLE IS OVER. THE WASTELAND AWAITS.</p>
+    <h3 id="route-promotion-title">ROUTE 127</h3>
+    <p>Explore the world behind Combat Chess.</p>
+    <a class="route-promotion-link" href="https://lastlanternworkshop.com/route127/">PLAY ROUTE 127 NOW</a>
+  </section>
+  <div class="links victory-actions">
+    <button id="play-again" autofocus>Play Again</button>
+    <button id="return-menu">Return to Main Menu</button>
+    <a href="https://lastlanternworkshop.com/">Visit Last Lantern Workshop</a>
+  </div>
+</dialog>
+<dialog id="main-menu" aria-labelledby="menu-title">
+  <h2 id="menu-title">Combat Chess</h2>
+  <div class="links">
+    <button data-start-mode="computer" autofocus>Play vs. Computer</button>
+    <button data-start-mode="local">Local Two-Player</button>
+    <button data-close>Review Board</button>
+  </div>
 </dialog>
 <dialog id="promotion"><h2>Promote pawn</h2><div id="promotions" class="links"></div><button data-close>Cancel</button></dialog>
 <dialog id="confirm"><h2 id="confirm-title"></h2><p id="confirm-text"></p><div class="links"><button id="confirm-action">Confirm</button><button data-close>Cancel</button></div></dialog>

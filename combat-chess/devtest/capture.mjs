@@ -1,6 +1,6 @@
-import {cinematicClips, playClip} from './idle-clips.mjs?v=4';
+import {cinematicClips, playClip} from './idle-clips.mjs?v=5';
 import {playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=1';
-import {characterScene} from './choreography.mjs?v=3';
+import {characterScene} from './choreography.mjs?v=4';
 
 const scenery = '/route127/runtime/scene-art/';
 const floraRun = '/route127/devtest/assets/tomorrow_project/flora/flora_run.gif';

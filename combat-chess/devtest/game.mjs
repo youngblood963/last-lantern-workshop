@@ -1,8 +1,7 @@
 import {Chess} from './vendor/chess.mjs';
-import {pieces,roles,glyphs} from './pieces.mjs';
-import {personalities} from './choreography.mjs?v=3';
-import {createCaptureDirector} from './capture.mjs?v=8';
-import {createBoardIdles, idleProfiles} from './idle-clips.mjs?v=4';
+import {pieces,roles,glyphs} from './pieces.mjs?v=2';
+import {createCaptureDirector} from './capture.mjs?v=9';
+import {createBoardIdles} from './idle-clips.mjs?v=5';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);
@@ -34,7 +33,7 @@ document.addEventListener('visibilitychange', refreshIdleAvailability);
 const placementKey = 'llw-combat-chess-devtest-placement-v1';
 const placement = (()=>{try{return JSON.parse(localStorage.getItem(placementKey)) || {}}catch{return {}}})();
 const artStatus = new Map();
-const pieceIdentity = new Map(), repetitions = new Map(), captureVariations = new Map();
+const captureStyles = new Map(), repetitions = new Map(), captureVariations = new Map();
 let mode='computer', difficulty=2, selection=null, legal=[], last=null, result='', notice='';
 let worker, watchdog, request=0, computerPending=false, claimArmed=false;
 
@@ -49,7 +48,7 @@ function imageURL(file) {
 }
 function createPiece(piece,square) {
   const key=piece.color+piece.type, spec=pieces[key], tune=placement[key] || {};
-  const file=pieceIdentity.get(square) || spec.file;
+  const file=spec.file;
   const identity = [key, file, tune.scale, tune.x, tune.y].join(':');
   if(graphics.get(square)?.identity===identity)return graphics.get(square).elements;
   const graphic=document.createElement('span');
@@ -57,19 +56,9 @@ function createPiece(piece,square) {
   graphic.style.setProperty('--scale',tune.scale??spec.scale);
   graphic.style.setProperty('--x',(tune.x??0)+'%');
   graphic.style.setProperty('--y',(tune.y??0)+'%');
-  if(!idleProfiles[file])graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
-  graphic.classList.toggle('taxi',file==='taxi.webp');
-  const phase=(square.charCodeAt(0)-97)*13+Number(square[1])*17;
-  graphic.style.setProperty('--idle-delay',-(phase%47)/10+'s');
-  graphic.style.setProperty('--idle-period',(4.8+(phase%17)/5)+'s');
   const fallback=document.createElement('span');
   fallback.className='glyph'; fallback.textContent=glyphs[piece.type];
   graphic.append(fallback);
-  if(file==='luna.webp'){
-    const cup=document.createElement('span');
-    cup.className='idle-cup';cup.setAttribute('aria-hidden','true');
-    graphic.append(cup);
-  }
   if(file&&artStatus.get(file)!==false){
     const image=document.createElement('img');
     image.alt='';image.src=imageURL(file);image.hidden=artStatus.get(file)!==true;
@@ -130,7 +119,7 @@ function captureActors(move, mate) {
   const takenSquare = move.isEnPassant() ? move.to[0] + move.from[1] : move.to;
   const identify = (color, type, square) => {
     const spec = pieces[color + type];
-    return {...spec, file: pieceIdentity.get(square) || spec.file, glyph: glyphs[type]};
+    return {...spec, captureStyle: captureStyles.get(square), glyph: glyphs[type]};
   };
   return [
     identify(move.color, move.piece, move.from),
@@ -155,10 +144,10 @@ async function commit(move) {
   }
   const mate=game.isCheckmate();
   const actors=(actual.captured||mate)&&captureSetting.checked?captureActors(actual,mate&&!actual.captured):null;
-  const variant=pieceIdentity.get(actual.from);
-  pieceIdentity.delete(actual.from);pieceIdentity.delete(actual.to);
-  if(actual.isEnPassant())pieceIdentity.delete(actual.to[0]+actual.from[1]);
-  if(variant)pieceIdentity.set(actual.to,variant);
+  const style=captureStyles.get(actual.from);
+  captureStyles.delete(actual.from);captureStyles.delete(actual.to);
+  if(actual.isEnPassant())captureStyles.delete(actual.to[0]+actual.from[1]);
+  if(style)captureStyles.set(actual.to,style);
   const key=repetitionKey(game);
   repetitions.set(key,(repetitions.get(key)??0)+1);
   last=actual; selection=null; legal=[]; notice='';
@@ -214,7 +203,7 @@ function queueComputer() {
 function reset() {
   idles.clear(); graphics.clear();
   stopWorker(); game.reset(); mode=$('mode').value; difficulty=Number($('difficulty').value);
-  captureVariations.clear();pieceIdentity.clear();pieceIdentity.set('f8',pieces.bb.variant);
+  captureVariations.clear();captureStyles.clear();captureStyles.set('f8','preacherPardon');
   repetitions.clear();repetitions.set(repetitionKey(game),1);
   selection=null;legal=[];last=null;result='';notice='';claimArmed=false;
   $('difficulty').disabled=mode==='local';record();render();

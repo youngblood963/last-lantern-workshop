@@ -18,7 +18,14 @@ export const cinematicClips = {
   floraWarDance: spriteClip('flora-war-dance', 300, 223, 140),
   floraEarScratch: spriteClip('flora-ear-scratch', 300, 223, 180),
   foremanLaugh: {...spriteClip('foreman-laugh', 260, 285, 230), boardLayout: 'standing'},
-  jinxHorsePats: {...spriteClip('jinx-horse-pats', 278, 284, 180, 4, 16), boardLayout: 'standing'}
+  jinxHorsePats: {...spriteClip('jinx-horse-pats', 278, 284, 180, 4, 16), boardLayout: 'standing'},
+  lunaSip: {...spriteClip('luna-sip', 206, 228, 160, 4, 12), boardLayout: 'standing'},
+  synKnuckles: {...spriteClip('syn-knuckles', 208, 228, 145, 4, 12), boardLayout: 'standing'},
+  shadowGlitch: {...spriteClip('shadow-glitch', 206, 228, 95, 4, 12), boardLayout: 'standing'},
+  steveScratch: {...spriteClip('steve-scratch', 162, 228, 180, 4, 12), boardLayout: 'standing'},
+  preacherSermon: {...spriteClip('preacher-sermon', 150, 228, 170, 4, 12), boardLayout: 'standing'},
+  taxiIdle: spriteClip('taxi-idle', 240, 134, 260, 3, 6),
+  outriderRev: spriteClip('outrider-rev', 240, 160, 140, 4, 12)
 };
 
 export const idleProfiles = {
@@ -26,7 +33,14 @@ export const idleProfiles = {
   'dog.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.dogHowl, cinematicClips.dogScratch]},
   'flora.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.floraWarDance, cinematicClips.floraEarScratch]},
   'foreman.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.foremanLaugh]},
-  'jinx.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.jinxHorsePats]}
+  'jinx.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.jinxHorsePats]},
+  'luna.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.lunaSip]},
+  'syn.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.synKnuckles]},
+  'shadow.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.shadowGlitch]},
+  'steve.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.steveScratch]},
+  'preacher.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.preacherSermon]},
+  'taxi.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.taxiIdle]},
+  'outrider.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.outriderRev]}
 };
 
 const atlases = new Map();

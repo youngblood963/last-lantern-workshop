@@ -1,8 +1,8 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
 import {personalities} from './choreography.mjs?v=3';
-import {createCaptureDirector} from './capture.mjs?v=6';
-import {createBoardIdles, idleProfiles} from './idle-clips.mjs?v=2';
+import {createCaptureDirector} from './capture.mjs?v=7';
+import {createBoardIdles, idleProfiles} from './idle-clips.mjs?v=3';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);

@@ -1,4 +1,4 @@
-import {cinematicClips, playClip} from './idle-clips.mjs?v=2';
+import {cinematicClips, playClip} from './idle-clips.mjs?v=3';
 import {playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=1';
 import {characterScene} from './choreography.mjs?v=3';
 

@@ -14,3 +14,38 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 @media(max-height:485px) and (orientation:landscape){header{padding:.2rem .6rem}main{padding-bottom:.3rem}#board{width:min(100%,calc(100dvh - 42px))}aside{padding:.4rem;gap:.3rem}}
 .piece img[hidden],.glyph[hidden]{display:none}
 #captured{color:var(--muted);font-size:.8rem;max-height:2.8em;overflow:auto}
+
+.capture-setting {display:flex;align-items:center;gap:.3rem;min-height:30px}
+.capture-setting input {accent-color:var(--gold)}
+#capture {width:min(94vw, 880px, calc((100dvh - 116px) * 1.75));max-height:96dvh;overflow:hidden;padding:0;background:#1e1815;border-color:#a17a50}
+#capture::backdrop {background:#0b0807f5}
+#capture > * {margin:0}
+.capture-heading {padding:.55rem .8rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.capture-heading h2 {color:var(--gold);font-size:clamp(1rem,3.5vw,1.4rem)}
+#capture-matchup {color:var(--muted);font-size:clamp(.65rem,2.5vw,.88rem)}
+.capture-stage {position:relative;isolation:isolate;overflow:hidden;aspect-ratio:16/9;background:linear-gradient(#251822,#734937 54%,#322620 55%,#191517);container-type:size}
+.capture-stage::after {content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(transparent 65%,#100b0880),radial-gradient(ellipse at 50% 55%,transparent 47%,#10090776)}
+.capture-background {position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 59%;filter:brightness(.77) saturate(.85)}
+.capture-actor {position:absolute;inset:0;z-index:3;pointer-events:none}
+.capture-sprite {position:absolute;left:0;bottom:21%;width:25%;height:66%;display:grid;place-items:end center;transform-origin:center bottom}
+.capture-image,.capture-glyph {grid-area:1/1}
+.capture-image {width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 .45rem .25rem #100802c0)}
+.capture-image[hidden],.capture-fender[hidden],.capture-swapping .capture-image:not(.capture-swap) {display:none}
+.capture-glyph {font-size:clamp(2rem,10vw,5.5rem);color:#ffe4af;text-shadow:0 2px 5px #000}
+.capture-actor[data-piece="flora"] .capture-sprite {width:13%;height:35%}
+.capture-actor[data-piece="dog"] .capture-sprite {width:24%;height:41%}
+.capture-actor:is([data-piece="taxi"],[data-piece="corvette"]) .capture-sprite {width:33%;height:54%}
+.capture-actor[data-piece="flora"] .capture-swap {width:123%;height:123%;max-width:none;object-position:center bottom}
+.capture-fender {position:absolute;right:3%;bottom:8%;width:19%;height:15%;background:linear-gradient(155deg,#97908b 12%,#36291e 26%,#b39a77 34%,#30211e 45%,#79634e 56%,#352725 68%);clip-path:polygon(1% 32%,26% 0,49% 23%,72% 8%,100% 21%,84% 56%,95% 98%,44% 87%,10% 72%);filter:drop-shadow(1px 2px 1px #000)}
+.capture-actor[data-piece="taxi"] .capture-fender {right:auto;left:2%}
+.capture-fx {position:absolute;z-index:6;width:1px;height:1px;opacity:0;pointer-events:none;color:#ffd392}
+.capture-particle {position:absolute;display:block;left:calc((var(--i) - 2) * 1.1cqw);bottom:calc(mod(var(--i),3) * 1.15cqh);line-height:1}
+.capture-fx-dirt .capture-particle {color:#c99660;font-size:clamp(.5rem,2.8cqw,1.6rem);text-shadow:1px 2px #60412d}
+.capture-fx-dust .capture-particle,.capture-fx-smoke .capture-particle {width:6cqw;height:4cqh;border-radius:50%;background:#c9a07399;filter:blur(.55cqw)}
+.capture-fx-smoke .capture-particle {width:5cqw;height:7cqh;background:#b9b3ac88;bottom:calc(var(--i) * 2.2cqh);filter:blur(.7cqw)}
+.capture-fx-impact .capture-particle {left:calc((var(--i) - 2) * 3cqw);bottom:calc(var(--i) * 1.5cqh);font-size:clamp(.65rem,5cqw,3rem);color:#ffdf9c;text-shadow:0 0 8px #ff913e}
+.capture-fx-startle .capture-particle {font:bold clamp(1rem,5cqw,2.7rem) Georgia,serif;text-shadow:0 2px 2px #27130c}
+.capture-fx-glitch .capture-particle {width:calc(3cqw + (var(--i) * 1.1cqw));height:.5cqh;bottom:calc(var(--i) * 3.7cqh);background:#c49ce6;box-shadow:5px 2px #68b7b499;animation:capture-pulse .3s steps(2,end) infinite}
+@keyframes capture-pulse {0%,100%{transform:translateX(-.8cqw);opacity:.45}50%{transform:translateX(.8cqw);opacity:1}}
+#capture-outcome {padding:.35rem .8rem;min-height:2.1rem;color:var(--gold);font-weight:650;text-align:center}
+@media (max-height:485px) and (orientation:landscape) {#capture{width:min(88vw,calc((100dvh - 84px) * 1.75))}.capture-heading{padding:.2rem .55rem}#capture-outcome{min-height:1.5rem;padding:.1rem .55rem}}

@@ -1,8 +1,8 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
 import {personalities} from './choreography.mjs?v=3';
-import {createCaptureDirector} from './capture.mjs?v=5';
-import {createBoardIdles, idleClips} from './idle-clips.mjs?v=1';
+import {createCaptureDirector} from './capture.mjs?v=6';
+import {createBoardIdles, idleProfiles} from './idle-clips.mjs?v=2';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);
@@ -57,7 +57,7 @@ function createPiece(piece,square) {
   graphic.style.setProperty('--scale',tune.scale??spec.scale);
   graphic.style.setProperty('--x',(tune.x??0)+'%');
   graphic.style.setProperty('--y',(tune.y??0)+'%');
-  if(!idleClips[file])graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
+  if(!idleProfiles[file])graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
   graphic.classList.toggle('taxi',file==='taxi.webp');
   const phase=(square.charCodeAt(0)-97)*13+Number(square[1])*17;
   graphic.style.setProperty('--idle-delay',-(phase%47)/10+'s');

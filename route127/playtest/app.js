@@ -2376,11 +2376,10 @@ function offerHouseQuest(){
   ensureHousing();
   if(player.flags.houseQuest==="locked"){
     if(player.level<3){add("WAYNE > Travelers saw lights at that old house north of here. Get your road legs first; we'll talk when you're ready.","bright");add("HOUSE LEAD — Speak with Wayne again at Level 3.","system");return;}
-    player.flags.houseQuest="active";
+    player.flags.pendingQuest="house";
     add("WAYNE > Travelers saw a light in the house you left north of here. Someone moved in after you headed out. Check before you shelter there again; I do not want to patch you up over a surprise at your own doorway.","bright");
-    add("QUEST ADDED — INVESTIGATE THE ABANDONED HOUSE","reward");
-    add("Check QUESTS (Q) for this objective. At the house, choose INVESTIGATE OCCUPATION.","system");
     add("Return to your original starting house north of Solace. Suggested level: 3–5.","system");
+    return showSolaceQuestDecision();
   }else if(player.flags.houseQuest==="active")add("WAYNE > Check that old house north of town. Preferably without giving me more work.","bright");
   else if(player.flags.houseQuest==="cleared")add("WAYNE > You've cleared it? Take a proper look around before you leave.","bright");
   else add("WAYNE > Your own roof and a place to stash things. That's practically civilization.","bright");
@@ -2800,10 +2799,10 @@ function enterRelayStation(){
 }
 function smallTalk(name){
   if(name==="tim" && player.flags.timQuest==="locked"){
-    player.flags.pendingQuest="tim"; add("TIM > Funny thing. I used to carry an old badge. Lost it somewhere on Route 127 between here and that abandoned house you came from.","bright"); add("TIM > Doesn't mean much to anybody else. Means something to me."); add("ACCEPT — LOOK FOR TIM'S BADGE   DECLINE","system"); return;
+    player.flags.pendingQuest="tim"; add("TIM > Funny thing. I used to carry an old badge. Lost it somewhere on Route 127 between here and that abandoned house you came from.","bright"); add("TIM > Doesn't mean much to anybody else. Means something to me."); return showSolaceQuestDecision();
   }
   if(name==="murphy" && player.flags.murphyQuest==="locked"){
-    player.flags.pendingQuest="murphy"; add("MURPHY > I need one good serpentine belt. Passed a wreck near that service-road fork on the way toward the old house. Didn't have time to crawl through it.","bright"); add("MURPHY > If you're heading that way, keep an eye out."); add("ACCEPT — LOOK FOR A BELT   DECLINE","system"); return;
+    player.flags.pendingQuest="murphy"; add("MURPHY > I need one good serpentine belt. Passed a wreck near that service-road fork on the way toward the old house. Didn't have time to crawl through it.","bright"); add("MURPHY > If you're heading that way, keep an eye out."); return showSolaceQuestDecision();
   }
   const lines={
     jen:["JEN > Sit a while. Road'll still be ugly when you get back to it.","JEN > People talk more after the second drink. Luckily, they talk plenty after water too.","Jen glances toward the door. JEN > Quiet night. I don't trust those."],
@@ -2886,8 +2885,7 @@ function showPurchaseComplete(){player.flags.solaceMenu="purchaseComplete";add("
 function showPersonalQuestOffer(key){
  const intro={jenQuest:["LAST CALL","JEN > My runner was bringing a supply cart back from the Factory road. The cart never arrived, and neither did they. Supplies I can replace. People are harder. Will you look for them?"],johnnyQuest:["A DEAL GONE BAD","JOHNNY > A runner lost my ledger on the road north toward House. Names, debts, promises. Bad hands could turn that book into trouble for half of Solace. Bring it back?"],amiiQuest:["THE MISSING DEPOSIT","AMII > A deposit satchel went missing north of town. Those Bolts belong to people who trusted us. I need it found before I have to tell them. Can you help?"],waynePatientQuest:["THE LAST PATIENT","WAYNE > A patient needs medicine I don't have. An old ambulance on the south gate road toward Factory might still carry it. I'd ask nicely, but we're running out of time. Will you search?" ]}[key];
  add(intro[0],"place");add(intro[1],"bright");
- if(typeof r5DirectChoices==="function")r5DirectChoices(["ACCEPT","DECLINE"]);
- else add("ACCEPT   DECLINE","system");
+ showSolaceQuestDecision();
 }
 function murphyMainMenu(){
  player.flags.solaceMenu="murphyMain";
@@ -2899,7 +2897,37 @@ function murphyTalkMenu(){
  add("MURPHY — TALK", "place");
  add("[1] ASK ABOUT WORK   [2] ASK ABOUT CORVETTE   [3] ASK ABOUT RELAY STATION   [4] BACK", "system");
 }
+const SOLACE_QUEST_OFFERS={
+ tim:['timQuest','The Old Badge'],murphy:['murphyQuest','One Good Belt'],
+ house:['houseQuest','Investigate the Abandoned House'],
+ jenQuest:['jenQuest','Last Call'],johnnyQuest:['johnnyQuest','A Deal Gone Bad'],
+ amiiQuest:['amiiQuest','The Missing Deposit'],waynePatientQuest:['waynePatientQuest','The Last Patient']
+};
+function showSolaceQuestDecision(){
+ r5DirectChoices(["ACCEPT QUEST","DECLINE QUEST"]);
+ return true;
+}
+function handleSolaceQuestDecision(cmd){
+ const f=player.flags,offer=SOLACE_QUEST_OFFERS[f.pendingQuestOffer||f.pendingQuest];
+ if(!offer)return false;
+ const [flag,title]=offer;
+ const accept=["accept","accept quest","1","accept — look for tim's badge","accept — look for a belt","look for tim's badge","look for a belt"].includes(cmd);
+ const decline=["decline","decline quest","2","back","b"].includes(cmd);
+ if(!accept&&!decline)return showSolaceQuestDecision();
+ f.pendingQuestOffer="";
+ f.pendingQuest="";
+ if(accept&&(!f[flag]||f[flag]==="locked")){
+  f[flag]="active";
+  if(flag==="timQuest"||flag==="murphyQuest")f[flag+"Steps"]=0;
+  add("QUEST ADDED — "+title.toUpperCase(),"reward");
+  add("Check QUESTS for your next objective.","system");
+ }else if(decline)add("Maybe another time. The offer remains available.","system");
+ npcTalk(mercyLocation);
+ v49Autosave();
+ return true;
+}
 function handleSolace(cmd, raw=cmd){
+ if(handleSolaceQuestDecision(cmd))return;
  if(mercyLocation==="murphy"&&player.flags.solaceMenu==="murphyMain"){
   if(["1","crafting recipes","recipes"].includes(cmd)){v49MurphyRecipes();return;}
   if(["2","inspect corvette","inspect corvette photo","corvette photo"].includes(cmd)){add("You step closer to the faded photograph. A bright blue Corvette sits under a sky that looks almost impossibly clean.");add("Murphy glances over and smiles. MURPHY > Blue Corvette. That's what cars were supposed to look like.","bright");murphyMainMenu();return;}
@@ -2907,7 +2935,10 @@ function handleSolace(cmd, raw=cmd){
   if(["b","back","return"].includes(cmd)){mercyLocation="town";player.flags.solaceMenu="";mercyMenu();return;}
  }
  if(mercyLocation==="murphy"&&player.flags.solaceMenu==="murphyTalk"){
-  if(["1","ask about work","about work"].includes(cmd)){add("MURPHY > Anything mechanical comes through here eventually. I could use a usable serpentine belt; the old one is cracked clean through.","bright");if(player.flags.murphyQuest==="locked")player.flags.murphyQuest="active";murphyTalkMenu();return;}
+  if(["1","ask about work","about work"].includes(cmd)){
+   if(player.flags.murphyQuest==="locked")return smallTalk("murphy");
+   add("MURPHY > Still working on the machines. Check back when there is a new job.","bright");murphyTalkMenu();return;
+  }
   if(["2","ask about corvette","about corvette"].includes(cmd)){add("MURPHY > Blue Corvette. One day I will get her running. Right now she is a photograph, a pile of parts, and an unreasonable amount of hope.","bright");murphyTalkMenu();return;}
   if(["3","ask about relay station","about relay station","relay station"].includes(cmd)){askAboutRelay("murphy");return;}
   if(["4","b","back","return"].includes(cmd)){murphyMainMenu();return;}
@@ -2917,7 +2948,6 @@ function handleSolace(cmd, raw=cmd){
   if(cmd==="talk"||cmd==="small talk"){npcTalk("johnny");return;}
   if(cmd==="b"||cmd==="back"||cmd==="return"){mercyLocation="town";mercyMenu();return;}
  }
- if(player.flags.pendingQuestOffer){const key=player.flags.pendingQuestOffer;if(cmd==="accept"){player.flags[key]="active";player.flags.pendingQuestOffer="";add(`NEW QUEST — ${ {jenQuest:"LAST CALL",johnnyQuest:"A DEAL GONE BAD",amiiQuest:"THE MISSING DEPOSIT",waynePatientQuest:"THE LAST PATIENT"}[key] }`,"reward");npcTalk(mercyLocation);return;}if(cmd==="decline"||cmd==="back"||cmd==="b"){player.flags.pendingQuestOffer="";add("Maybe another time. The offer remains available.","system");npcTalk(mercyLocation);return;}showPersonalQuestOffer(key);return;}
 
  if(handleCasinoCommand(cmd))return;
  if(handleV48Command(cmd))return;
@@ -2950,7 +2980,7 @@ function handleSolace(cmd, raw=cmd){
     if(cmd==="return to town"||cmd==="town"||cmd==="back"||cmd==="b"){mercyLocation="town";mercyMenu();return;}
     showPurchaseComplete();return;
   }
-  if(mercyLocation==="wayne" && cmd.includes("old house")){offerHouseQuest();npcTalk("wayne");return;}
+  if(mercyLocation==="wayne" && cmd.includes("old house")){if(!offerHouseQuest())npcTalk("wayne");return;}
   if(mercyLocation==="johnny" && relayPartDiscovered('johnny') && (cmd.includes("relay")||cmd.includes("regulator"))){ if(!ensureRelayParts().johnny){ add("JOHNNY > That old thing? Yeah, I've got one under the counter somewhere.","bright"); add("Johnny digs through a crate, produces a dust-covered power regulator, and drops it into your hands."); add("JOHNNY > Take it. Seriously. You've improved my inventory by removing it.","bright"); awardRelayPart("johnny","POWER REGULATOR"); } else add("JOHNNY > Already gave you the only one I had. You're welcome twice, apparently.","bright"); johnnyShop(); return; }
   // B is reserved for Back. Buying drinks uses the numbered local action.
   if(mercyLocation==="jen" && cmd==="g") cmd="gamble";
@@ -2963,10 +2993,6 @@ function handleSolace(cmd, raw=cmd){
     const d=R11_DRINKS[cmd.split(" — ")[0]];
     if(d){Economy.drink(d);showDrinkMenu();return;}
     add("That's not an option.","system"); showDrinkMenu(); return;
-  }
-  if(player.flags.pendingQuest){
-    if(cmd.includes("accept")||cmd.includes("look for")){const q=player.flags.pendingQuest; player.flags[q+"Quest"]="active"; player.flags[q+"QuestSteps"]=0; player.flags.pendingQuest=""; add(q==="tim"?"LEAD ADDED — THE OLD BADGE":"LEAD ADDED — ONE GOOD BELT","reward"); add("Check QUESTS anytime to review ACTIVE and COMPLETED objectives.","system"); return;}
-    if(cmd.includes("decline")){player.flags.pendingQuest="";add("Maybe another time.","system");return;}
   }
   if((cmd.includes("talk to tim")||cmd==="talk tim"||cmd==="tim") && player.flags.timQuest==="found" && hasItem("Tim's Old Badge")){removeItem("Tim's Old Badge");player.flags.timQuest="done";add("Tim turns the badge over in his palm for a long moment.");add(`TIM > Thought I'd lost this part of myself for good. Thanks, ${player.handle}.`,"bright");add("QUEST COMPLETE — THE OLD BADGE","place");gainXp(120);gainBolts(30);return;}
   if((cmd.includes("talk to murphy")||cmd==="talk murphy"||cmd==="murphy") && player.flags.murphyQuest==="found" && hasItem("Usable Serpentine Belt")){removeItem("Usable Serpentine Belt");player.flags.murphyQuest="done";add("Murphy bends the belt, checks the ribs, then actually smiles.");add("MURPHY > That's one good belt. Knew there had to be one left out there.","bright");add("QUEST COMPLETE — ONE GOOD BELT","place");gainXp(120);gainBolts(35);if(!hasItem("Reinforced Work Vest")&&player.armor!=="Reinforced Work Vest")addPack("Reinforced Work Vest","armor");return;}
@@ -3171,7 +3197,7 @@ function showSolaceContext(){
   if(pendingTownFight && currentTownWanderer){add("CONFIRM FIGHT   BACK OFF","system");return;}
   if(townWandererFocus && currentTownWanderer){add(`SMALL TALK ${currentTownWanderer.toUpperCase()}   INSPECT ${currentTownWanderer.toUpperCase()}   FIGHT ${currentTownWanderer.toUpperCase()}   (T) TOWN`,"system");return;}
   if(player.flags.pendingQuestOffer)return showPersonalQuestOffer(player.flags.pendingQuestOffer);
-  if(player.flags.pendingQuest){const q=player.flags.pendingQuest;add(q==="tim"?"ACCEPT — LOOK FOR TIM'S BADGE   DECLINE":"ACCEPT — LOOK FOR A BELT   DECLINE","system");return;}
+  if(player.flags.pendingQuest)return showSolaceQuestDecision();
   if(mercyLocation==="johnny"&&player.flags.solaceMenu==="equipment")return showEquipmentShop();
   if(mercyLocation==="johnny"&&player.flags.solaceMenu==="purchaseComplete")return showPurchaseComplete();
   if(player.flags.solaceMenu==="board" && mercyLocation==="town")return showBulletinBoard();

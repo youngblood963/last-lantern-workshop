@@ -6,6 +6,11 @@
 'use strict';
 if(globalThis.ROUTE127_ENV?.name!=='DEVTEST'||typeof TravelerPanels==='undefined')return;
 const panel=TravelerPanels;
+const seaportObjectives={
+ shipment:'Search the abandoned loading area on the Causeway between Boulder Junction and Seaport.',
+ houseRules:'Search the gambler’s camp on the coastal approach to Seaport, near the Causeway.',
+ lights:'Buy the communications module from Old Man Finn on the Causeway for 100 Bolts.'
+};
 const done=state=>['done','complete','completed'].includes(String(state||'').toLowerCase());
 const visible=state=>state!==undefined&&state!==null&&state!==false&&
   !['','locked','upcoming','new'].includes(String(state).toLowerCase());
@@ -245,7 +250,7 @@ function build(page){
   if(visible(state)&&done(state)===completed&&R11_QUESTS[key])
    push(R11_QUESTS[key].name,completed?['Completed.']:
     [key==='lights'&&state==='ready'?'Use FIX COMPUTER in the Rusty Anchor back room.':
-     state==='ready'?'Return to '+R11_QUESTS[key].giver+' to report your findings.':'Follow the leads from '+R11_QUESTS[key].giver+'.']);
+     state==='ready'?'Return to '+R11_QUESTS[key].giver+' to report your findings.':seaportObjectives[key]]);
  }
  return rows.sort((a,b)=>Number(b.main)-Number(a.main));
 }

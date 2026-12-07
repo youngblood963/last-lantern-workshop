@@ -135,6 +135,7 @@ function timDialogue(){
  const bounty=v52Crime().bounty;
  DevtestMenuModel.publishLabels('solace-dialogue:tim',[
   ...(player.flags.timQuest==='found'&&hasItem("Tim's Old Badge")?['RETURN OLD BADGE']:[]),
+  ...(player.flags.timQuest==='locked'?['ASK ABOUT OLD BADGE']:[]),
   'ASK ABOUT WORK',...(player.flags.timHouseBounty==='proof'?['COLLECT BOUNTY']:[]),...(bounty>0?['PAY FINE','OFFER BRIBE']:[]),'ASK ABOUT RELAY STATION',
   ...(player.flags.r18BribePending?.lawman==='Tim'?['CONFIRM BRIBE','CANCEL BRIBE']:[]),
   'NEVER MIND'
@@ -163,6 +164,7 @@ smallTalk=function(name,...args){
  if(!inTown()||!Object.hasOwn(npcMenus,name))return previousSmallTalk.call(this,name,...args);
  townWandererFocus=null;mercyLocation=name;
  v50OldSmallTalk(name);
+ if(player.flags.pendingQuest)return;
  npcTalk(name);
  if(name==='wayne')offerHouseQuest();
 };
@@ -248,6 +250,8 @@ handleCommandCore=async function(raw){
  if(!inTown()||busy)return previousCore.apply(this,arguments);
  const typed=String(raw??'').trim().toLowerCase();
  const cmd=String(numberedChoices[typed]||currentHotkeys[typed]||typed).trim().toLowerCase();
+ if(inTown()&&(player.flags.pendingQuest||player.flags.pendingQuestOffer))
+  return previousCore.apply(this,arguments);
  if(mercyLocation==='tim'&&['cleared','done'].includes(player.flags.houseQuest)&&
     ['accept trouble at the old house','trouble at old house','collect bounty'].includes(cmd)&&
     (!player.flags.timHouseBounty||player.flags.timHouseBounty==='active')){
@@ -326,6 +330,7 @@ handleCommandCore=async function(raw){
  }
  if(at('amii')&&back.includes(cmd)&&section==='amiiTalk'){return v48BankMain();}
  if(at('tim')){
+   if(cmd==='ask about old badge'&&player.flags.timQuest==='locked')return smallTalk('tim');
    if(cmd==='inspect tim'||cmd==='inspect tim mercer'){return v53TimMenu();}
    if(cmd==='collect bounty'&&player.flags.timHouseBounty==='proof'){const result=await previousCore.apply(this,arguments);if(player.flags.timHouseBounty==='done')v49Autosave();return result;}
    if(cmd==='collect bounty')return v53TimMenu();

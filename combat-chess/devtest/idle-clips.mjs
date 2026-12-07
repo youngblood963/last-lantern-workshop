@@ -1,9 +1,22 @@
 const corvette = {
   width: 600, height: 327, frames: 9, columns: 3, frameMs: 220,
-  minDelay: 15000, maxDelay: 45000,
+  motion: 'rev',
   url: new URL('./art/corvette-rev.webp', import.meta.url)
 };
-export const idleClips = {'corvette.webp': corvette};
+function dogClip(name) {
+  return {
+    width: 320, height: 239, frames: 9, columns: 3, frameMs: 220,
+    url: new URL(`./art/dog-${name}.webp`, import.meta.url)
+  };
+}
+
+// Named clips are available to capture choreography through playClip.
+export const cinematicClips = {corvette, dogHowl: dogClip('howl'), dogScratch: dogClip('scratch')};
+
+export const idleProfiles = {
+  'corvette.webp': {minDelay: 15000, maxDelay: 45000, clips: [corvette]},
+  'dog.webp': {minDelay: 15000, maxDelay: 45000, clips: [cinematicClips.dogHowl, cinematicClips.dogScratch]}
+};
 
 const atlases = new Map();
 function atlasFor(clip) {
@@ -22,6 +35,7 @@ export function playClip(host, clip, duration = clip.frameMs * clip.frames) {
   canvas.width = clip.width;
   canvas.height = clip.height;
   canvas.className = 'sprite-clip';
+  if (clip.motion) canvas.dataset.clipMotion = clip.motion;
   const context = canvas.getContext('2d');
   if (!context) return null;
   let raf, frame = -1;
@@ -49,8 +63,8 @@ export function playClip(host, clip, duration = clip.frameMs * clip.frames) {
   return stop;
 }
 
-export function idleDelay(clip, random = Math.random) {
-  return clip.minDelay + random() * (clip.maxDelay - clip.minDelay);
+export function idleDelay(profile, random = Math.random) {
+  return profile.minDelay + random() * (profile.maxDelay - profile.minDelay);
 }
 
 export function createBoardIdles(canPlay) {
@@ -64,28 +78,31 @@ export function createBoardIdles(canPlay) {
   function schedule(entry) {
     entry.timer = setTimeout(() => {
       if (canPlay() && entry.host?.isConnected) {
-        entry.stop = playClip(entry.host, entry.clip);
+        const {clips} = entry.profile;
+        const clip = clips.length === 1 ? clips[0] : clips[Math.floor(Math.random() * clips.length)];
+        entry.stop = playClip(entry.host, clip);
         if (entry.stop) {
           entry.finish = setTimeout(() => {
+            entry.stop?.();
             entry.stop = null;
             schedule(entry);
-          }, entry.clip.frameMs * entry.clip.frames);
+          }, clip.frameMs * clip.frames);
           return;
         }
       }
       schedule(entry);
-    }, idleDelay(entry.clip));
+    }, idleDelay(entry.profile));
   }
   return {
     bind(square, host, file) {
-      const clip = idleClips[file];
-      if (!clip) return;
+      const profile = idleProfiles[file];
+      if (!profile) return;
       let entry = pieces.get(square);
-      if (entry?.clip !== clip) {
+      if (entry?.profile !== profile) {
         dispose(entry);
-        entry = {clip};
+        entry = {profile};
         pieces.set(square, entry);
-        atlasFor(clip);
+        for (const clip of profile.clips) atlasFor(clip);
         schedule(entry);
       }
       if (entry.host !== host) entry.stop?.();

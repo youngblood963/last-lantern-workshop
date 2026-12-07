@@ -99,11 +99,13 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .clip-playing > img,.clip-playing > .glyph,.clip-playing > .capture-glyph {visibility:hidden}
 .piece .sprite-clip {
   position:absolute;inset:0;transform:translate(var(--x),var(--y)) scale(var(--scale));
-  filter:drop-shadow(1px 2px 2px #000);animation:board-rev .34s ease-in-out infinite;
+  filter:drop-shadow(1px 2px 2px #000);
 }
-.capture-sprite .sprite-clip {filter:drop-shadow(0 .45rem .25rem #100802c0);animation:scene-rev .36s ease-in-out infinite}
+.capture-sprite .sprite-clip {filter:drop-shadow(0 .45rem .25rem #100802c0)}
+.piece .sprite-clip[data-clip-motion="rev"] {animation:board-rev .34s ease-in-out infinite}
+.capture-sprite .sprite-clip[data-clip-motion="rev"] {animation:scene-rev .36s ease-in-out infinite}
 @keyframes board-rev {
   50% {transform:translate(var(--x),calc(var(--y) - 1%)) scale(var(--scale)) rotate(.65deg)}
 }
 @keyframes scene-rev {50% {transform:translateY(-1.5%) rotate(1.4deg)}}
-@media(prefers-reduced-motion:reduce){.piece .sprite-clip,.capture-sprite .sprite-clip{animation:none}}
+@media(prefers-reduced-motion:reduce){.piece .sprite-clip[data-clip-motion="rev"],.capture-sprite .sprite-clip[data-clip-motion="rev"]{animation:none}}

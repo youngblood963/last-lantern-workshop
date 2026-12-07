@@ -1,7 +1,7 @@
 import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
 import {availableSample,claimSample} from './samples.mjs?v=4';
 import {recreationRequirements} from './recreation.mjs?v=8';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=12';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=13';
 import {placements,placementBounds,validPosition,positionOccupied,placePosition,spriteCells} from './placement.mjs?v=7';
 import {restrooms,openFloor,needsEntry} from './infrastructure.mjs?v=6';
 import {projects,projectList} from './restoration.mjs?v=7';
@@ -11,9 +11,9 @@ import {rules,phase,formatTime,take,arrivals,cleaned,furnishings} from './campai
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlacePurchasedFurnishings} from './work.mjs?v=16';
 import {panels} from './community-ui.mjs?v=25';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=19';
+import {mall,opening} from './data/mall.mjs?v=20';
 import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=24';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=25';
 import {cloudSaves} from './cloud-save.mjs?v=4';
 import {cloudPanel} from './cloud-panel.mjs?v=4';
 

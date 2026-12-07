@@ -1,6 +1,6 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
-import {mall} from './data/mall.mjs?v=19';
+import {mall} from './data/mall.mjs?v=20';
 import {cleaned,phase} from './campaign.mjs?v=15';
 import {facilities,repairComplete} from './work.mjs?v=16';
 import {movementDuration} from './major-projects.mjs?v=1';

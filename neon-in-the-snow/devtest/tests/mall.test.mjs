@@ -49,11 +49,14 @@ test('opening takes the player through the one hidden portal and saves location 
  for(let i=0;i<opening.length;i++)advance(s);
  assert.equal(s.location,'food');assert.equal(s.day,1);assert.equal(s.era,'past');assert.ok(s.portal);
  assert.ok(!mall.food.links.includes('storage'));
- assert.equal(s.location,'food');
- assert.ok(mall.food.links.includes('service'));assert.ok(!mall.pizza.links.includes('service'));
+ assert.equal(move(s,'service'),false);
+ assert.ok(!mall.pizza.links.includes('service'));
+ assert.ok(move(s,'atrium'));
  assert.ok(move(s,'service'));assert.equal(move(s,'storage'),false);
  assert.ok(move(s,'docks'));
- assert.ok(move(s,'atrium',{jump:true}));
+ assert.ok(move(s,'service'));
+ assert.ok(move(s,'maintenance'));
+ assert.ok(move(s,'service'));assert.ok(move(s,'atrium'));
  for(const id of ['westescalator','balcony','service2','corridor2','storage'])assert.ok(move(s,id));
  assert.ok(cross(s));
  assert.equal(s.location,'storage');assert.equal(s.era,'future');
@@ -61,6 +64,20 @@ test('opening takes the player through the one hidden portal and saves location 
  const storage={getItem(id){assert.equal(id,key);return serialize(s);}};
  assert.deepEqual(load(storage),s);
  assert.equal(artwork(mall.storage,'future',false),opening.find(scene=>scene.stage==='crossing').art);
+});
+
+test('saved routes through the old employee corridor entrance remain traversable',()=>{
+ for(const era of ['future','past']){
+  for(const [origin,destination] of [['food','service'],['service','food']]){
+   const saved={...fresh(),era,intro:opening.length,location:destination,history:[origin]};
+   const state=load({getItem:()=>serialize(saved)});
+   assert.equal(state.location,destination);
+   assert.deepEqual(state.history,[origin,'atrium']);
+   assert.deepEqual(load({getItem:()=>serialize(state)}),state);
+   assert.ok(back(state));assert.equal(state.location,'atrium');
+   assert.ok(back(state));assert.equal(state.location,origin);
+  }
+ }
 });
 
 test('Back follows the route in reverse and the portal unlocks at discovery',()=>{

@@ -176,7 +176,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       dialog.showModal();
       dialog.querySelector('#skip-capture').focus({preventScroll: true});
 
-      const hybrid = scene === fender && vehicleAtlas.naturalWidth === 1536 &&
+      const hybrid = scene === fender && vehicleAtlas.complete && vehicleAtlas.naturalWidth === 1536 &&
         playVehicleImpact(stage, vehicleAtlas, actors, attacker.file, schedule, animate);
       if (hybrid) stage.classList.add('hybrid-vehicles');
 

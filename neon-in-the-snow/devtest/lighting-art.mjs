@@ -1,4 +1,4 @@
-import {lighting} from './data/lighting.mjs?v=1';
+import {lighting} from './data/lighting.mjs?v=2';
 
 // The existing image supplies the geometry and surface texture. The layer adds
 // fixture emission, localized spill and soft floor reflections in the same frame.

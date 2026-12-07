@@ -1,4 +1,4 @@
-import {lighting} from './data/lighting.mjs?v=1';
+import {lighting} from './data/lighting.mjs?v=2';
 import {mall} from './data/mall.mjs?v=19';
 
 export const restrooms=id=>id==='restrooms1'||id==='restrooms2';

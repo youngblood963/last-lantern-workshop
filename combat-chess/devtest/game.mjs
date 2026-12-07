@@ -149,7 +149,7 @@ async function commit(move) {
   idles.move(actual.from,actual.to);
   graphics.delete(actual.from);graphics.delete(actual.to);
   if(actual.isEnPassant())idles.remove(actual.to[0]+actual.from[1]);
-  if(actual.isCastle()){
+  if(actual.isKingsideCastle()||actual.isQueensideCastle()){
     const rank=actual.to[1], short=actual.isKingsideCastle();
     idles.move((short?'h':'a')+rank,(short?'f':'d')+rank);
   }

@@ -1,7 +1,7 @@
 import {claimSample} from './samples.mjs?v=4';
 import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=15";
 import {fieldState,withEconomy} from './economy.mjs?v=11';
-import { mall, opening } from './data/mall.mjs?v=19';
+import { mall, opening } from './data/mall.mjs?v=20';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
 const oldOpeningEnd=12;
@@ -44,6 +44,11 @@ export function load(storage){
    state.history=state.location==='storage'?['balcony','service2','corridor2']:state.history.filter(id=>id!=='storage');
    if(state.tastedPizza||state.inventory.includes('Slice of pizza'))(state.phase.sampleDays??={}).pizza??=1;
   }
+  // Keep old route history traversable through the corridor's new atrium entrance.
+  state.history=state.history.flatMap((id,index,route)=>{
+   const next=route[index+1]??state.location;
+   return (id==='food'&&next==='service')||(id==='service'&&next==='food')?[id,'atrium']:[id];
+  });
   return state;
  }catch{return newCampaign();}
 }

@@ -12,9 +12,9 @@ room('atrium','Central Atrium',1,'Muted light falls through a frosted skylight.'
 room('fountain','Grand Fountain',1,'Ice holds the last coins in the fountain.','Water splashes over a scatter of pennies.');
 room('balcony','Upper Atrium Balcony',2,'Frost coats the railing above the silent fountain.','You can hear the fountain from the balcony.');
 room('food','Food Court',1,'Your campfire casts a small patch of warmth over the frozen tiles.','Families crowd the tables and paper trays rattle.');
-room('service','Employee Service Corridor',1,'A staff-only passage runs behind the food court. The Loading Docks and Maintenance Center branch off from it.','A marked staff corridor runs behind the food court, with doors to the Loading Docks and Maintenance Center.',{privateRoom:true});
+room('service','Employee Service Corridor',1,'A staff-only passage leads from the Central Atrium to the Loading Docks and Maintenance Center.','A marked staff corridor branches off the Central Atrium, with doors to the Loading Docks and Maintenance Center.',{privateRoom:true});
 room('storage','Hidden Room',2,'Pale blue light spills from the opening behind the wallpaper.','A pale blue opening lights the back of the secluded room.',{privateRoom:true});
-connect('entrance','atrium');connect('atrium','fountain','food');connect('food','service');
+connect('entrance','atrium');connect('atrium','fountain','food','service');
 for(const [id,name,floor,parent] of [
  ['maintenance','Maintenance Center',1,'service'],['docks','Loading Docks',1,'service'],
  ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,'balcony'],

@@ -1,5 +1,5 @@
 import {circuits,fountainActive} from './utilities.mjs?v=3';
-import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=6';
+import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=7';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
 import {items} from './data/items.mjs?v=15';
@@ -65,8 +65,8 @@ export function task(state,id,key,color,count=1){
  if(key==='bulb'){
   const room=phase(state).rooms[id];
   const target=bulbTarget(id);
-  const installed=room?.done.bulb?target:room?.bulbsInstalled||0;
-  return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' tubes installed',count,remaining:target-installed,materials:{tube:count}};
+  const installed=room?.done.bulb?target:Math.min(target,room?.bulbsInstalled||0);
+  return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' lights installed',count,remaining:target-installed,materials:lightingMaterials(id,installed,count)};
  }
  if(key==='cook')return {...base.cook,materials:{[quantity(state,'produce')?'produce':'ingredients']:1}};
  if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1,brush:1},color};
@@ -127,7 +127,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(publicStructure(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This public structure supports cleaning and its listed repairs.';
  if(downstairsConcourse(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This concourse supports cleaning, overhead lighting, wiring and paint.';
  if(restroomFixtures[spec.key]&&(!restrooms(id)||!cleaned(state,id)||!room.done.plumbing))return 'Clean this restroom and complete its plumbing first.';
- if(spec.key==='bulb'&&(!Number.isSafeInteger(spec.count)||spec.count<1||spec.count>spec.remaining))return spec.remaining?'Choose a valid number of tubes.':'Completed';
+ if(spec.key==='bulb'&&(!Number.isSafeInteger(spec.count)||spec.count<1||spec.count>spec.remaining))return spec.remaining?'Choose a valid number of lights.':'Completed';
  if(spec.key==='fountain'&&(id!=='atrium'||!room.done.plumbing))return 'Complete the atrium plumbing repair first.';
  if(spec.bulb&&fittedLamps(room)+pendingLamps(state,id)>=(room.installed.lamp||0))return 'Install an empty floor lamp first.';
  if(restrooms(id)&&(spec.item||spec.facility||(!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))))return 'Restrooms support cleaning and infrastructure repairs only.';
@@ -199,7 +199,7 @@ function finish(state,id,spec,worker){
  else if(key==='bulb'){
   room.bulbsInstalled=(room.bulbsInstalled||0)+(spec.count||1);
   if(room.bulbsInstalled<bulbTarget(id)){
-   const progress='Lighting restoration: '+room.bulbsInstalled+'/'+bulbTarget(id)+' tubes installed.';
+   const progress='Lighting restoration: '+room.bulbsInstalled+'/'+bulbTarget(id)+' lights installed.';
    p.dayLog.restored.push(mall[id].name+' · '+progress);
    return progress;
   }

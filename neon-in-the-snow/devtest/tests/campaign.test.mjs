@@ -255,7 +255,7 @@ test('partial lighting persists and only completed projects contribute global se
  assert.match(startWork(s,'109','plumbing'),/no plumbing/);
  assert.ok(repairComplete(s,'109')===false);
  const start=phase(s).minute;
- assert.match(startWork(s,'109','bulb'),/1\/4 tubes/);
+ assert.match(startWork(s,'109','bulb'),/1\/4 lights/);
  assert.equal(phase(s).minute,start+5);
  assert.equal(assessment(s).stock.security,0);
  s=reload(s);

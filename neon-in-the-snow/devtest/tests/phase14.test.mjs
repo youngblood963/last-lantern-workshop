@@ -56,7 +56,7 @@ test('regional fuel, wiring, overhead lights and fountain survive a save and sho
  assert.equal(quantity(s,'fuel'),5);
  assert.equal(circuitFor('109'),'west1');assert.equal(circuitFor('120'),'east1');
  assert.equal(circuitFor('restrooms1'),'food');assert.equal(circuitFor('storage'),'balcony');
- give(s,{generator:2,tube:8,hardware:1,tools:1,wire:1,'electrical-kit':1,pipe:1,'plumbing-kit':1});
+ give(s,{generator:2,bulb:8,hardware:1,tools:1,wire:1,'electrical-kit':1,pipe:1,'plumbing-kit':1});
  s.location='atrium';clean(s,'atrium');
  assert.match(startWork(s,'atrium','fountain'),/plumbing/);
  assert.match(startWork(s,'atrium','plumbing'),/complete/);

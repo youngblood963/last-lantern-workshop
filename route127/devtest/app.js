@@ -2898,7 +2898,8 @@ const SOLACE_QUEST_OFFERS={
  tim:['timQuest','The Old Badge'],murphy:['murphyQuest','One Good Belt'],
  house:['houseQuest','Investigate the Abandoned House'],
  jenQuest:['jenQuest','Last Call'],johnnyQuest:['johnnyQuest','A Deal Gone Bad'],
- amiiQuest:['amiiQuest','The Missing Deposit'],waynePatientQuest:['waynePatientQuest','The Last Patient']
+ amiiQuest:['amiiQuest','The Missing Deposit'],waynePatientQuest:['waynePatientQuest','The Last Patient'],
+ jenUnpaidTab:['jenUnpaidTab','Unpaid Tab'],jenFamiliarFace:['jenFamiliarFace','A Familiar Face']
 };
 function showSolaceQuestDecision(){
  r5DirectChoices(["ACCEPT QUEST","DECLINE QUEST"]);
@@ -3039,13 +3040,13 @@ function handleSolace(cmd, raw=cmd){
   if(cmd.includes("rumor")){add("JEN > Travelers brought stories of tribute collectors south of the Factory. Stories travel faster than proof. Murphy blamed raiders; Wayne said guessing would not patch anyone up.","bright");return;}
   // Jen's two additional side quests use per-character flags, explicit costs, and journal-visible state.
   if(mercyLocation==="jen" && (cmd.includes("unpaid tab")||cmd.includes("settle tab"))){
-    if(!f.jenUnpaidTab){f.jenUnpaidTab="active";add("JEN > One regular left a 12-Bolt tab. Cover it and I can close that account against my relief fund. There is a twenty-Bolt allowance for settling it, including your trouble.","bright");add("QUEST ACCEPTED — UNPAID TAB. Choose SETTLE UNPAID TAB when ready.","reward");}
+    if(!f.jenUnpaidTab){f.pendingQuest="jenUnpaidTab";add("JEN > One regular left a 12-Bolt tab. Cover it and I can close that account against my relief fund. There is a twenty-Bolt allowance for settling it, including your trouble.","bright");return showSolaceQuestDecision();}
     else if(f.jenUnpaidTab==="active"&&(cmd.includes("settle")||cmd.includes("pay"))){if(player.bolts<12){add("You need 12 Bolts to settle the tab.","system");return;}player.bolts-=12;f.jenUnpaidTab="done";gainBolts(20);gainXp(25);updateHud();add("QUEST COMPLETE — UNPAID TAB. The books balance. +25 XP, +8 net Bolts.","reward");}
     else add(`UNPAID TAB — ${String(f.jenUnpaidTab).toUpperCase()}.`,"system");
     npcTalk("jen");return;
   }
   if(mercyLocation==="jen"&&(cmd.includes("familiar face")||cmd.includes("tell jen about the familiar"))){
-    if(!f.jenFamiliarFace){f.jenFamiliarFace="active";add("JEN > My old friend Vale passed the south gate. Dark braid, faded red scarf, big pack with a bedroll strapped to it. She carries a rifle over her shoulder. If you see her, tell me how she is doing.","bright");add("QUEST ACCEPTED — A FAMILIAR FACE.","reward");}
+    if(!f.jenFamiliarFace){f.pendingQuest="jenFamiliarFace";add("JEN > My old friend Vale passed the south gate. Dark braid, faded red scarf, big pack with a bedroll strapped to it. She carries a rifle over her shoulder. If you see her, tell me how she is doing.","bright");return showSolaceQuestDecision();}
     else if(f.jenFamiliarFace==="active"&&cmd.includes("tell")){
       if(!storyHasValeEvidence()){add("JEN > You have not seen Vale yet. Look for the dark braid, red scarf, and bedroll on her pack; I need news, not a guess.","bright");npcTalk("jen");return;}
       f.jenFamiliarFace="done";gainXp(30);gainBolts(10);updateHud();

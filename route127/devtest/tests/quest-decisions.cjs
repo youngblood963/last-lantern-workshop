@@ -26,6 +26,8 @@ const playtest = require('./helpers/release_menu.cjs');
    ['murphy', 'murphyMainMenu()', 'ask about work', 'murphyQuest', 'One Good Belt'],
    ['wayne', 'npcTalk("wayne")', 'ask about old house', 'houseQuest', 'Abandoned House'],
    ['jen', 'npcTalk("jen")', 'ask about missing shipment', 'jenQuest', 'Last Call'],
+   ['jen', 'npcTalk("jen")', 'ask about unpaid tab', 'jenUnpaidTab', 'Unpaid Tab'],
+   ['jen', 'npcTalk("jen")', 'ask about familiar face', 'jenFamiliarFace', 'A Familiar Face'],
    ['johnny', 'npcTalk("johnny")', 'ask about lost ledger', 'johnnyQuest', 'A Deal Gone Bad'],
    ['amii', 'npcTalk("amii")', 'ask about missing deposit', 'amiiQuest', 'The Missing Deposit'],
    ['wayne', 'npcTalk("wayne")', 'ask about last patient', 'waynePatientQuest', 'The Last Patient']
@@ -47,6 +49,7 @@ const playtest = require('./helpers/release_menu.cjs');
    assert(journal(title)?.summary, title);
   }
   run('Object.assign(port55State(),{freed:true,stage:"done"});');
+  assert(journal('The Road to Seaport — Tomorrow Project')?.summary.includes('Old Man Finn'));
   for (const [key,title,objective] of [
    ['shipment','The Last Shipment','loading area'],
    ['houseRules','House Rules','gambler’s camp'],

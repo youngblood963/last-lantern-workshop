@@ -132,7 +132,7 @@ function objective(){
   if(f.chapterTwoTransmission)return Route127Dominion.eligible()&&!Route127Dominion.cleared()?
    Route127Dominion.objective():'Continue exploring.';
   if(f.tomorrowProjectChoice)return 'Check the Seaport terminal for a new transmission.';
-  return 'Use the Tomorrow Project terminal in Seaport Workshop.';
+  return portQuestObjective();
  }
  if(p.boulderCleared)return seaportObjective(f);
  if(p.factoryReached||done(f.relayQuest))return factoryObjective(f);

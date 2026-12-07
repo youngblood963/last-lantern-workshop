@@ -49,3 +49,37 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 @keyframes capture-pulse {0%,100%{transform:translateX(-.8cqw);opacity:.45}50%{transform:translateX(.8cqw);opacity:1}}
 #capture-outcome {padding:.35rem .8rem;min-height:2.1rem;color:var(--gold);font-weight:650;text-align:center}
 @media (max-height:485px) and (orientation:landscape) {#capture{width:min(88vw,calc((100dvh - 84px) * 1.75))}.capture-heading{padding:.2rem .55rem}#capture-outcome{min-height:1.5rem;padding:.1rem .55rem}}
+
+/* Animate the graphic wrapper so placement, hit areas and role labels stay fixed. */
+.piece[data-idle] {animation:idle-steady var(--idle-period) var(--idle-delay) ease-in-out infinite}
+.piece[data-idle="sip"] {animation-name:idle-sip}
+.piece[data-idle="heavy"] {animation-name:idle-heavy}
+.piece[data-idle="sway"] {animation-name:idle-sway}
+.piece[data-idle="sniff"] {animation-name:idle-sniff}
+.piece[data-idle="mounted"] {animation-name:idle-mounted}
+.piece[data-idle="glitch"] {animation-name:idle-glitch;animation-timing-function:steps(1,end)}
+.piece[data-idle="motor"] {animation-name:idle-motor}
+.piece[data-idle="motor"]::after {
+  content:"";position:absolute;inset:54% 12% 17% 12%;background:radial-gradient(ellipse at 74% 50%,#fff1af99,transparent 30%);
+  opacity:0;animation:idle-lights var(--idle-period) var(--idle-delay) infinite
+}
+.piece.taxi::after {background:radial-gradient(ellipse at 38% 50%,#fff1af99,transparent 30%)}
+.idle-cup {
+  position:absolute;left:53%;top:52%;width:10%;height:12%;background:#fff0c6;border-right:1px solid #925b32;border-radius:0 0 40% 40%;
+  opacity:0;z-index:1;animation:idle-cup var(--idle-period) var(--idle-delay) ease-in-out infinite
+}
+@keyframes idle-steady {0%,72%,100%{transform:none}79%{transform:scaleY(1.025)}}
+@keyframes idle-heavy {0%,50%,100%{transform:none}58%{transform:scaleY(1.035)}66%{transform:translateY(1%)}}
+@keyframes idle-sway {0%,67%,86%,100%{transform:none}72%{transform:rotate(-2deg)}81%{transform:rotate(1.4deg)}}
+@keyframes idle-sniff {0%,70%,83%,100%{transform:none}74%,79%{transform:translate(1%,-3%) rotate(-3deg)}}
+@keyframes idle-mounted {0%,58%,79%,100%{transform:none}64%{transform:translateY(-2%) rotate(-1deg)}73%{transform:translateY(-1%) rotate(1deg)}}
+@keyframes idle-glitch {0%,85%,92%,100%{transform:none;filter:none}87%{transform:translateX(2%);filter:drop-shadow(-1px 0 #9a83bd)}90%{transform:translateX(-1%)}}
+@keyframes idle-motor {0%,80%,92%,100%{transform:none}84%,89%{transform:translateY(-1%)}}
+@keyframes idle-lights {0%,78%,91%,100%{opacity:0}83%{opacity:.7}86%{opacity:.1}88%{opacity:.45}}
+@keyframes idle-sip {0%,64%,82%,100%{transform:none}70%,77%{transform:rotate(-2deg) translateY(1%)}}
+@keyframes idle-cup {0%,64%,82%,100%{opacity:0;transform:translateY(0)}69%,76%{opacity:.85;transform:translate(-14%,-50%)}}
+@media(prefers-reduced-motion:reduce){.piece[data-idle],.piece[data-idle="motor"]::after,.idle-cup{animation:none}}
+.capture-fx-steam .capture-particle,.capture-fx-light .capture-particle {width:4cqw;height:2cqh;border-radius:50%;background:#ffd79b88;filter:blur(.55cqw)}
+.capture-fx-steam .capture-particle {background:#fdf4da88;bottom:calc(var(--i)*1.5cqh)}
+.capture-fx-light .capture-particle {background:#fff1b3cc;width:5cqw}
+.capture-fx-confused,.capture-fx-halt,.capture-fx-honk,.capture-fx-bark,.capture-fx-salute {font-size:clamp(.7rem,3.6cqw,1.9rem);font-weight:750;white-space:nowrap;text-shadow:0 2px 3px #120903}

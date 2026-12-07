@@ -1,3 +1,5 @@
+import {characterScene} from './choreography.mjs';
+
 const scenery = '/route127/runtime/scene-art/';
 const floraRun = '/route127/devtest/assets/tomorrow_project/flora/flora_run.gif';
 const crossroads = scenery + 'central-c40a9164.webp';
@@ -73,34 +75,15 @@ const fender = {
   damage: 1810
 };
 
-function standoff(attacker, defender) {
-  const dog = attacker.file === 'dog.webp' && defender.file === 'flora.webp';
-  const shadow = attacker.file === 'shadow.webp' && defender.file === 'flora.webp';
-  return {
-    title: dog ? 'A Very Loud Bark' : shadow ? 'Personal Space' : 'The Standoff',
-    background: crossroads, duration: 4600, celebration: 3300,
-    attacker: [
-      pose(0, 17), pose(1150, 48), pose(1560, 48), pose(1800, 53, {y: -5, tilt: 8}),
-      pose(2050, 55), pose(3260, 55), pose(3450, 55, {y: -5}), pose(3730, 55)
-    ],
-    defender: [
-      pose(0, 75, {face: -1}), pose(1800, 71, {face: -1}),
-      pose(2060, 75, {y: -9, tilt: 9}), pose(2290, 78), pose(3300, 113, {opacity: 0})
-    ],
-    effects: [
-      {kind: shadow ? 'glitch' : 'startle', start: 1720, end: 2310, from: shadow ? 52 : 72, bottom: 40},
-      {kind: 'dust', start: 2310, end: 3430, from: 76, to: 98, bottom: 20}
-    ]
-  };
-}
-
 const vehicles = new Set(['corvette.webp', 'taxi.webp']);
 
-export function captureScene(attacker, defender) {
-  if (vehicles.has(attacker.file) && vehicles.has(defender.file)) return fender;
-  if (attacker.file === 'flora.webp' && defender.file === 'dog.webp') return surprise;
-  if (attacker.file === 'flora.webp' && defender.file === 'shadow.webp') return passenger;
-  return standoff(attacker, defender);
+export function captureScene(attacker, defender, {variation = 0, mate = false, capture = false} = {}) {
+  if (!mate || capture) {
+    if (vehicles.has(attacker.file) && vehicles.has(defender.file)) return fender;
+    if (attacker.file === 'flora.webp' && defender.file === 'dog.webp' && variation % 2 === 0) return surprise;
+    if (attacker.file === 'flora.webp' && defender.file === 'shadow.webp') return passenger;
+  }
+  return characterScene(attacker, defender, variation, mate);
 }
 
 function node(tag, className) {
@@ -134,7 +117,14 @@ const effects = {
   impact: ['✦', '·', '✧', '·', '✦'],
   startle: ['!'],
   glitch: ['', '', '', ''],
-  smoke: ['', '', '', '']
+  smoke: ['', '', '', ''],
+  steam: ['', '', ''],
+  light: ['', ''],
+  confused: ['?'],
+  halt: ['‖'],
+  honk: ['Honk!'],
+  bark: ['Woof!'],
+  salute: ['✧']
 };
 
 function effectLayer(kind, x, bottom) {
@@ -157,7 +147,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
   const outcome = dialog.querySelector('#capture-outcome');
   let playing = false;
 
-  async function play(attacker, defender) {
+  async function play(attacker, defender, context = {}) {
     if (playing || typeof dialog.showModal !== 'function' || !stage.animate) return;
     playing = true;
     const animations = [];
@@ -169,7 +159,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       animations.push(el.animate(frames, {duration, delay, fill}));
     };
     try {
-      const scene = captureScene(attacker, defender);
+      const scene = captureScene(attacker, defender, context);
       const actors = {attacker: actor(attacker, imageURL), defender: actor(defender, imageURL)};
       const background = node('img', 'capture-background');
       background.alt = '';
@@ -177,7 +167,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       background.src = resolveArtwork(scene.background);
       stage.replaceChildren(background, actors.attacker.track, actors.defender.track);
       title.textContent = scene.title;
-      matchup.textContent = attacker.name + ' vs. ' + defender.name;
+      matchup.textContent = context.mate && !context.capture ? defender.name + ' is checkmated' : attacker.name + ' vs. ' + defender.name;
       outcome.textContent = '';
       stage.dataset.attacker = attacker.file;
       stage.dataset.defender = defender.file;
@@ -235,13 +225,14 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
         ], 290, 1310, 'none');
         schedule(() => { actors.attacker.damage.hidden = false; }, scene.damage);
       }
-      schedule(() => { outcome.textContent = attacker.name + ' wins'; }, scene.celebration);
+      schedule(() => { outcome.textContent = context.result || attacker.name + ' wins'; }, scene.celebration);
       animate(dialog, [{opacity: 0}, {offset: .06, opacity: 1}, {offset: .94, opacity: 1}, {opacity: 0}], scene.duration);
       await new Promise(resolve => {
         const {signal} = run;
         dialog.querySelector('#skip-capture').addEventListener('click', resolve, {once: true, signal});
         dialog.addEventListener('cancel', event => { event.preventDefault(); resolve(); }, {once: true, signal});
         dialog.addEventListener('close', resolve, {once: true, signal});
+        window.addEventListener('pagehide', resolve, {once: true, signal});
         timer = setTimeout(resolve, scene.duration);
       });
     } catch {

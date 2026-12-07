@@ -1,5 +1,6 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
+import {personalities} from './choreography.mjs';
 import {createCaptureDirector} from './capture.mjs';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
@@ -24,7 +25,7 @@ const squares = new Map();
 const placementKey = 'llw-combat-chess-devtest-placement-v1';
 const placement = (()=>{try{return JSON.parse(localStorage.getItem(placementKey)) || {}}catch{return {}}})();
 const artStatus = new Map();
-const pieceIdentity = new Map(), repetitions = new Map();
+const pieceIdentity = new Map(), repetitions = new Map(), captureVariations = new Map();
 let mode='computer', difficulty=2, selection=null, legal=[], last=null, result='', notice='';
 let worker, watchdog, request=0, computerPending=false, claimArmed=false;
 
@@ -45,9 +46,19 @@ function createPiece(piece,square) {
   graphic.style.setProperty('--x',(tune.x??0)+'%');
   graphic.style.setProperty('--y',(tune.y??0)+'%');
   const file=pieceIdentity.get(square) || spec.file;
+  graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
+  graphic.classList.toggle('taxi',file==='taxi.webp');
+  const phase=(square.charCodeAt(0)-97)*13+Number(square[1])*17;
+  graphic.style.setProperty('--idle-delay',-(phase%47)/10+'s');
+  graphic.style.setProperty('--idle-period',(4.8+(phase%17)/5)+'s');
   const fallback=document.createElement('span');
   fallback.className='glyph'; fallback.textContent=glyphs[piece.type];
   graphic.append(fallback);
+  if(file==='luna.webp'){
+    const cup=document.createElement('span');
+    cup.className='idle-cup';cup.setAttribute('aria-hidden','true');
+    graphic.append(cup);
+  }
   if(file&&artStatus.get(file)!==false){
     const image=document.createElement('img');
     image.alt='';image.src=imageURL(file);image.hidden=artStatus.get(file)!==true;
@@ -99,14 +110,17 @@ function record() {
   }).join(' · ');
   history.scrollTop=history.scrollHeight;
 }
-function captureActors(move) {
+function captureActors(move, mate) {
   const enemy = move.color === 'w' ? 'b' : 'w';
   const takenSquare = move.isEnPassant() ? move.to[0] + move.from[1] : move.to;
   const identify = (color, type, square) => {
     const spec = pieces[color + type];
     return {...spec, file: pieceIdentity.get(square) || spec.file, glyph: glyphs[type]};
   };
-  return [identify(move.color, move.piece, move.from), identify(enemy, move.captured, takenSquare)];
+  return [
+    identify(move.color, move.piece, move.from),
+    identify(enemy, move.captured || 'k', mate ? '' : takenSquare)
+  ];
 }
 async function commit(move) {
   if(captures.playing)return;
@@ -117,7 +131,8 @@ async function commit(move) {
     render();return;
   }
   const actual=game.move({from:move.from,to:move.to,promotion:move.promotion});
-  const actors=actual.captured&&captureSetting.checked?captureActors(actual):null;
+  const mate=game.isCheckmate();
+  const actors=(actual.captured||mate)&&captureSetting.checked?captureActors(actual,mate&&!actual.captured):null;
   const variant=pieceIdentity.get(actual.from);
   pieceIdentity.delete(actual.from);pieceIdentity.delete(actual.to);
   if(actual.isEnPassant())pieceIdentity.delete(actual.to[0]+actual.from[1]);
@@ -127,7 +142,12 @@ async function commit(move) {
   last=actual; selection=null; legal=[]; notice='';
   result=gameResult(game,repetitions);
   record();render();
-  if(actors)await captures.play(...actors);
+  if(actors){
+    const pair=actors.map(actor=>actor.file).join('/');
+    const variation=captureVariations.get(pair)??0;
+    captureVariations.set(pair,variation+1);
+    await captures.play(...actors,{variation,mate,capture:!!actual.captured,result:mate?result:''});
+  }
   queueComputer();
 }
 function choose(square) {
@@ -169,7 +189,7 @@ function queueComputer() {
 }
 function reset() {
   stopWorker(); game.reset(); mode=$('mode').value; difficulty=Number($('difficulty').value);
-  pieceIdentity.clear();pieceIdentity.set('f8',pieces.bb.variant);
+  captureVariations.clear();pieceIdentity.clear();pieceIdentity.set('f8',pieces.bb.variant);
   repetitions.clear();repetitions.set(repetitionKey(game),1);
   selection=null;legal=[];last=null;result='';notice='';claimArmed=false;
   $('difficulty').disabled=mode==='local';record();render();

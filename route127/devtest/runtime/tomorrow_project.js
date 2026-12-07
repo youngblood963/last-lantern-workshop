@@ -239,7 +239,7 @@
     if(['use computer','access terminal'].includes(cmd)&&(repaired()||completed())){resetConversation();return connect();}
     if(cmd==='fix computer'&&!repaired()){
      if(lights()==='ready'&&r11HasCommunicationsModule())return r11QuestComplete('lights',()=>{activating=true;room();});
-     add('The computer needs the Pre-War Communications Interface Module from Forge at the Factory.','system');
+     add('The computer needs the Pre-War Communications Interface Module from Old Man Finn on the Causeway.','system');
     }
     if(['examine computer','examine terminal'].includes(cmd)&&repaired())
      add('The computer is running. The communications link is ready.','bright');
@@ -321,8 +321,8 @@
    :'Demo complete. Return to the Seaport computer for a new transmission.';
    if(repaired())return 'Access the terminal in the Rusty Anchor back room.';
   if(lights()==='ready')return 'Use FIX COMPUTER in the Rusty Anchor back room to install the communications module.';
-  if(lights()==='active')return 'Buy the Pre-War Communications Interface Module from Forge at the Factory.';
-  return 'Find Sheriff Kaiden on Town Streets and ask about Keeping the Lights On under Small Talk.';
+  if(lights()==='active')return 'Buy the Pre-War Communications Interface Module from Old Man Finn on the Causeway.';
+  return 'Find Old Man Finn at his supply boat on the Causeway and ask about Keeping the Lights On.';
  }
  const originalQuestObjective=portQuestObjective;
  portQuestObjective=function(){

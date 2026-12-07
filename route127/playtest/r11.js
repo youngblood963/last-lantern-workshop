@@ -384,13 +384,13 @@ function r11QuestMenu(key){
  if(!portRecruitUnlocked())return;
  stage='r11Quest';player.flags.r11QuestFocus=key;const q=R11_QUESTS[key],state=r11QuestState()[key];add(q.giver.toUpperCase()+' — '+q.name.toUpperCase(),'place');
  const intro={shipment:'The relief cargo was signed over to an empty freight spur. Find the redirected crates and the duplicate manifest before the harbor blames its own workers.',houseRules:'A gambler left owing Mia money, but his room still holds everything he owns. Look for his camp on the coastal approach to Seaport, near the Causeway. Ask why he vanished before deciding what to do.',lights:'Kaiden said you might come by. I used to work with the Tomorrow Project. Their old communications terminal is in the Rusty Anchor back room, and I can sell you a Pre-War Communications Interface Module for 100 Bolts. Install it in the terminal and see who answers.'};
- if(!state){add(intro[key]);r5DirectChoices(['ACCEPT QUEST','BACK']);}
+ if(!state){add(intro[key]);r5DirectChoices(['ACCEPT QUEST','DECLINE QUEST']);}
  else if(state==='ready'&&key==='lights'){add('Install the communications module in the Rusty Anchor back room with FIX COMPUTER.','system');r5DirectChoices(['BACK']);}
  else if(state==='ready'){add('You have what you need. Report what happened.','system');r5DirectChoices(['COMPLETE QUEST','BACK']);}
  else if(state==='done'){add('This job is finished. The harbor remembers your help.','bright');r5DirectChoices(['BACK']);}
  else{add(key==='shipment'?'Search the abandoned loading area on the Causeway, between Boulder Junction and Seaport.':key==='houseRules'?'Search the gambler’s camp on the coastal approach to Seaport, near the Causeway.':'Visit Old Man Finn on the Causeway and buy the Pre-War Communications Interface Module for 100 Bolts.','system');r5DirectChoices(['BACK']);}
 }
-function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else if(k==='lights'&&globalThis.Route127OldManFinn){globalThis.Route127OldManFinn.menu();}else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','RETURN TO HARBOR']);}}
+function r11QuestReturn(){const k=player.flags.r11QuestFocus;if(k==='shipment')r11HollisMenu();else if(k==='houseRules')port55MiaMenu();else if(k==='lights'&&globalThis.Route127OldManFinn?.roadAction()){globalThis.Route127OldManFinn.menu();}else{stage='port55Kaiden';port55Submenu('Kaiden — Town Lawman',['SMALL TALK','RETURN TO HARBOR']);}}
 function r11QuestComplete(key,onComplete=r11QuestReturn){
  if(!portRecruitUnlocked()||r11QuestState()[key]!=='ready')return;
  if(key==='lights'&&(stage!=='port55TomorrowBackRoom'||!r11HasCommunicationsModule()))return;
@@ -469,8 +469,12 @@ handleCommandCore=async function(raw){
   return r11HollisMenu();
  }
  if(stage==='r11Quest'){
-  if(['back','b'].includes(cmd))return r11QuestReturn();const key=player.flags.r11QuestFocus;if(!portRecruitUnlocked())return port55Menu();
-  if(cmd==='accept quest'&&!r11QuestState()[key]){r11QuestState()[key]='active';r11Quiet(()=>v49Autosave());r11QuestReturn();return;}
+  if(['back','b','decline','decline quest'].includes(cmd)){
+   if(!r11QuestState()[player.flags.r11QuestFocus])add('Maybe another time. The offer remains available.','system');
+   return r11QuestReturn();
+  }
+  const key=player.flags.r11QuestFocus;if(!portRecruitUnlocked())return port55Menu();
+  if(['accept quest','accept'].includes(cmd)&&!r11QuestState()[key]){r11QuestState()[key]='active';add('QUEST ADDED — '+R11_QUESTS[key].name,'reward');r11Quiet(()=>v49Autosave());r11QuestReturn();return;}
   if(cmd==='complete quest')return r11QuestComplete(key);return r11QuestMenu(key);
  }
  if(stage==='r11Gambler'){

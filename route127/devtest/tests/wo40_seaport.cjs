@@ -4,7 +4,7 @@ const command=async input=>{await run('handleCommand('+JSON.stringify(input)+')'
 function check(expected,exit){
  const rows=JSON.parse(run('JSON.stringify(GraphicalUI.choices())'));
  const commands=rows.map(row=>row.command);
- assert(rows.length&&rows.every(row=>row.id?.startsWith('seaport:')),JSON.stringify(rows));
+ assert(rows.length&&rows.every(row=>row.id?.startsWith('seaport:')||(row.key==='b'&&row.command==='back')),JSON.stringify(rows));
  assert.equal(commands.length,new Set(commands).size);
  if(expected)assert.deepEqual(commands,expected);
  if(exit)assert.equal(commands.at(-1),exit);
@@ -35,9 +35,8 @@ function check(expected,exit){
    assert.equal(await run("GraphicalUI.dispatch(GraphicalUI.choices().find(row=>row.command==='small talk'))"),true);
    await flush();
   }else await command('2');
-  check(['how is seaport holding up?','ask about keeping the lights on','back'],'back');
-  await command('2');check(['accept quest','back'],'back');
-  await command('back');check(['how is seaport holding up?','ask about keeping the lights on','back'],'back');
+  check(['how is seaport holding up?','ask about old man finn','back'],'back');
+  await command('2');assert.equal(run('player.flags.r11Quests?.lights'),undefined);check(['how is seaport holding up?','ask about old man finn','back'],'back');
   await command('back');await command('back');assert.equal(run('player.flags.port55CurrentStop'),'Town Streets');
   run("stage='seaport';port55Menu()");await flush();
   run('player.flags.r18CalebRescued=true;');

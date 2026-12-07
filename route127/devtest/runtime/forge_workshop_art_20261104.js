@@ -200,7 +200,7 @@
   page=next;
   if(next==='small-talk')
    baseSubmenu('Sheriff Kaiden — Small Talk',
-    ['HOW IS SEAPORT HOLDING UP?','ASK ABOUT KEEPING THE LIGHTS ON','BACK']);
+    ['HOW IS SEAPORT HOLDING UP?','ASK ABOUT OLD MAN FINN','BACK']);
   else if(next==='bribe'){
    if(player.flags?.r18BribePending?.lawman!=='Kaiden')return menu();
    baseSubmenu('Sheriff Kaiden — Bribe Offer',
@@ -256,12 +256,12 @@
   }
   if(page==='small-talk'){
    if(cmd==='how is seaport holding up?'||cmd==='how is seaport holding up'){
-    add('KAIDEN > The docks are open again. Keeping them safe is the hard part. An old communications terminal in the Rusty Anchor back room might help us reach the Tomorrow Project. I used to work with them. Ask me about Keeping the Lights On if you want to get it running.','bright');
+    add('KAIDEN > The docks are open again. Keeping them safe is the hard part. An old communications terminal in the Rusty Anchor back room might help us reach the Tomorrow Project. Old Man Finn can help you get it running.','bright');
     menu('small-talk');return true;
    }
-   if(cmd==='ask about keeping the lights on'){
-    // Canonical R11 quest stage owns acceptance, rewards, and save flags.
-    r11QuestMenu('lights');return true;
+   if(['ask about old man finn','ask about keeping the lights on'].includes(cmd)){
+    add('KAIDEN > Look for Finn at his supply boat halfway along the Causeway, between Boulder Junction and Seaport. Ask him about Keeping the Lights On.','bright');
+    menu('small-talk');return true;
    }
    menu('small-talk');return true;
   }

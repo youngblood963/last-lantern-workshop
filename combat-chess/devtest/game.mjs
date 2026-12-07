@@ -1,6 +1,7 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs?v=2';
-import {createCaptureDirector} from './capture.mjs?v=9';
+import {createCaptureDirector} from './capture.mjs?v=10';
+import {createVictoryDirector} from './victory.mjs?v=1';
 import {createBoardIdles} from './idle-clips.mjs?v=5';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
@@ -17,12 +18,14 @@ try {
 captureSetting.onchange = () => {
   try { localStorage.setItem(capturePreference, captureSetting.checked ? 'on' : 'off'); } catch {}
 };
-const captures = createCaptureDirector($('capture'), imageURL, path => {
+function resolveArtwork(path) {
   const url = new URL(path, document.baseURI).href;
   return globalThis.LastLanternArtwork?.resolve(url, document.baseURI) ?? url;
-});
+}
+const captures = createCaptureDirector($('capture'), imageURL, resolveArtwork);
 const squares = new Map(), graphics = new Map();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const victory = createVictoryDirector($('victory'), imageURL, resolveArtwork, motion);
 const idles = createBoardIdles(() => !motion.matches && !document.hidden && !captures.playing && !document.querySelector('dialog[open]'));
 function refreshIdleAvailability() {
   idles.pause();
@@ -98,6 +101,16 @@ function render() {
   }
   $('status').textContent=result||notice||(current+' to move'+(game.isCheck()?' · Check':'')+(computerPending?' · Computer thinking…':'')+(claimArmed?' · Select a move that allows a draw claim':''));
   $('draw').disabled=!!result||computerPending;
+  $('match-result').hidden=!result;
+}
+function showMatchResult() {
+  if (!result || captures.playing) return;
+  const winner = game.isCheckmate() ? (game.turn() === 'b' ? 'w' : 'b') : null;
+  idles.pause();
+  victory.show(winner, winner ? 'Checkmate.' : result);
+}
+function finishDraw(reason) {
+  result=reason;render();showMatchResult();
 }
 function record() {
   const history=$('history'), moves=game.history();
@@ -130,9 +143,9 @@ async function commit(move) {
   if(captures.playing)return;
   if(claimArmed){
     claimArmed=false; selection=null; legal=[];
-    if(canClaim(game,repetitions,move))result='Draw claimed.';
-    else notice='That move does not allow a draw claim. Choose a move to continue.';
-    render();return;
+    if(canClaim(game,repetitions,move))finishDraw('Draw claimed.');
+    else {notice='That move does not allow a draw claim. Choose a move to continue.';render();}
+    return;
   }
   const actual=game.move({from:move.from,to:move.to,promotion:move.promotion});
   idles.move(actual.from,actual.to);
@@ -161,7 +174,8 @@ async function commit(move) {
     await captures.play(...actors,{variation,mate,capture:!!actual.captured,result:mate?result:''});
     refreshIdleAvailability();
   }
-  queueComputer();
+  if(result)showMatchResult();
+  else queueComputer();
 }
 function choose(square) {
   if(captures.playing||result||computerPending||mode==='computer'&&game.turn()==='b')return;
@@ -183,7 +197,7 @@ function stopWorker() {
 }
 function queueComputer() {
   if(result||mode!=='computer'||game.turn()!=='b')return;
-  if(canClaim(game,repetitions)){result='Draw claimed by Black.';render();return;}
+  if(canClaim(game,repetitions)){finishDraw('Draw claimed by Black.');return;}
   const id=++request;
   computerPending=true; render();
   const finish=(proposed)=>{
@@ -236,15 +250,23 @@ for(const [id,setting] of [['mode',()=>mode],['difficulty',()=>String(difficulty
 }
 $('draw').onclick=()=>{
   if(canClaim(game,repetitions)){
-    confirm('Claim a draw?','This position meets the repetition or 50-move rule.',()=>{result='Draw claimed.';render()});
+    confirm('Claim a draw?','This position meets the repetition or 50-move rule.',()=>finishDraw('Draw claimed.'));
   }else if(game.moves({verbose:true}).some(move=>canClaim(game,repetitions,move))){
     claimArmed=!claimArmed;selection=null;legal=[];render();
   }else if(mode==='local'){
-    confirm('Agree to a draw?','Confirm only if both players agree.',()=>{result='Draw by agreement.';render()});
+    confirm('Agree to a draw?','Confirm only if both players agree.',()=>finishDraw('Draw by agreement.'));
   }else{
     notice='No draw can be claimed in this position.';render();
   }
 };
+$('match-result').onclick=showMatchResult;
+$('victory').addEventListener('close',refreshIdleAvailability);
+$('play-again').onclick=()=>{$('victory').close();reset();};
+$('return-menu').onclick=()=>{$('victory').close();$('main-menu').showModal();};
+$('main-menu').addEventListener('close',refreshIdleAvailability);
+for(const button of document.querySelectorAll('[data-start-mode]')){
+  button.onclick=()=>{$('mode').value=button.dataset.startMode;$('main-menu').close();reset();};
+}
 for(const button of document.querySelectorAll('[data-open]'))button.onclick=()=>$(button.dataset.open).showModal();
 for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=>button.closest('dialog').close();
 for(const [role,name] of Object.entries(roles)){

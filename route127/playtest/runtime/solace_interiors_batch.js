@@ -9,8 +9,16 @@ const menu=(id,title,choices,navigation='BACK')=>{
  DevtestMenuModel.publishLabels(id,choices,navigation);
 };
 const backLabel='BACK';
+const deliveries={
+ johnny:{flag:'johnnyQuest',item:"Johnny's Ledger",label:"Deliver Johnny's Ledger"},
+ amii:{flag:'amiiQuest',item:'Bank Satchel',label:'Deliver Bank Satchel'},
+ wayne:{flag:'waynePatientQuest',item:'Clinic Medicine',label:'Deliver Clinic Medicine'}
+};
+const deliveryReady=({flag,item})=>player.flags[flag]==='recovered'&&hasItem(item);
+const deliveryChoices=npc=>deliveryReady(deliveries[npc])?[deliveries[npc].label]:[];
 const johnnyRoot=()=>{section='johnnyMain';johnnyMainMenu();};
 const publishClinic=()=>DevtestMenuModel.publishLabels('solace-clinic',[
+ ...deliveryChoices('wayne'),
  'TREAT WOUNDS — 2% MAX HP PER BOLT (MIN 5)','BUY BANDAGE — 8 BOLTS','SELL ITEMS','SMALL TALK WAYNE','(B) BACK'
 ],'(B) BACK');
 const clinicRoot=()=>{section='clinicMain';player.flags.solaceMenu='clinic';add('LAST CHANCE CLINIC','place');return publishClinic();};
@@ -93,7 +101,7 @@ johnnyMainMenu=function(){
   player.flags.solaceMenu="johnnyMain";
   add("JOHNNY'S TRADING POST","place");
   add("JOHNNY > Buying, selling, or talking? Pick your poison.","bright");
-  DevtestMenuModel.publishLabels('solace-johnny',["VIEW STOCK","SELL ITEMS","TALK",...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),"(B) BACK"], "(B) BACK");
+  DevtestMenuModel.publishLabels('solace-johnny',[...deliveryChoices('johnny'),"VIEW STOCK","SELL ITEMS","TALK",...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),"(B) BACK"], "(B) BACK");
 };
 johnnyShop=function(){
   section='johnnyStock';
@@ -105,12 +113,11 @@ johnnyShop=function(){
   if(!player.flags.backpackUpgrade)add(`16-SLOT BACKPACK — ${V48_BACKPACK_PRICE} BOLTS`,"system");
   const blackPaint='BUY BLACK PAINT — '+CorvetteRestoration.PAINT_PRICE+' BOLTS';
   const scrap=findItem("Scrap Metal"),sq=scrap?scrap.qty:0;add(`SCRAP: ${sq} — ${sq*4} BOLTS. Stock refreshes at daily refill.`,"system");
-  DevtestMenuModel.publishLabels('solace-johnny-stock',["BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",blackPaint,...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
+  DevtestMenuModel.publishLabels('solace-johnny-stock',[...deliveryChoices('johnny'),"BUY ENERGY BAR",...(johnnyWaterStock().qty>0?["BUY CLEAN WATER"]:[]),"BUY BANDAGE","BUY BATTERED FLASHLIGHT",blackPaint,...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=="complete"?["ASK ABOUT RELAY PARTS"]:[]),...(player.flags.r18MarthaSettled?["OLD WORLD COUNTER"]:[]),...(!player.flags.backpackUpgrade?["BUY 16-SLOT BACKPACK"]:[]),"(B) BACK"], "(B) BACK");
 };
 const npcMenus={
  johnny:{
   intro:'Johnny folds his arms, wearing the expression of a man who could turn this conversation into a sale.',
-  notice:["johnnyQuest","Johnny's Ledger"],
   choices:()=>['ASK ABOUT LOST LEDGER','ASK ABOUT ROAD',
    ...(relayPartDiscovered("johnny")&&!ensureRelayParts().johnny&&player.flags.relayQuest!=='complete'?['ASK ABOUT RELAY PARTS']:[])]
  },
@@ -120,7 +127,6 @@ const npcMenus={
  },
  amii:{
   intro:'Amii smiles. Niko thumps his tail. Alex continues conducting a background check with his eyes.',
-  notice:['amiiQuest','Bank Satchel'],
   choices:()=>['ASK ABOUT MISSING DEPOSIT','ASK ABOUT BANKING','ASK ABOUT NIKO AND ALEX']
  }
 };
@@ -147,12 +153,13 @@ npcTalk=function(name,...args){
  const npc=name.toLowerCase();
  if(inTown()&&npc==='tim')return timDialogue();
  if(!inTown()||!Object.hasOwn(npcMenus,npc))return previousNpc.call(this,name,...args);
- const {intro,notice,choices}=npcMenus[npc];
+ const {intro,choices}=npcMenus[npc];
+ const handIn=deliveryChoices(npc);
  section=npc+'Talk';mercyLocation=npc;player.flags.solaceMenu='dialogue';
- if(notice&&player.flags[notice[0]]==='recovered')add('DELIVER '+notice[1].toUpperCase()+' — available now','reward');
+ if(handIn.length)add(handIn[0].toUpperCase()+' — available now','reward');
  add(npc.toUpperCase(),'place');
  v48NpcIntro(npc,intro);
- DevtestMenuModel.publishLabels('solace-dialogue:'+npc,[...choices(),'(B) BACK'],'(B) BACK');
+ DevtestMenuModel.publishLabels('solace-dialogue:'+npc,[...handIn,...choices(),'(B) BACK'],'(B) BACK');
 };
 const previousSmallTalk=smallTalk;
 smallTalk=function(name,...args){
@@ -197,6 +204,20 @@ handleSolace=function(cmd,...args){
    updateHud();add('ROOM PURCHASED — 2000 BOLTS','reward');
   }
   return roomMenu();
+ }
+ const delivery=inTown()?deliveries[mercyLocation]:null;
+ if(delivery&&[delivery.label.toLowerCase(),'return '+delivery.item.toLowerCase()].includes(cmd)&&
+    deliveryReady(delivery)&&!player.flags.pendingQuest&&!player.flags.pendingQuestOffer){
+  const result=previousSolace.call(this,cmd,...args);
+  if(player.flags[delivery.flag]==='done'){
+   v49Autosave();
+   if(at('johnny')&&player.flags.solaceMenu==='johnnyMain')johnnyMainMenu();
+   else if(at('johnny')&&player.flags.solaceMenu==='shop')johnnyShop();
+   else if(at('amii')&&player.flags.v55AmiiTalk)handleV48Command('talk');
+   else if(at('wayne')&&player.flags.solaceMenu==='clinic')publishClinic();
+   else npcTalk(mercyLocation);
+  }
+  return result;
  }
  if(!inTown()||!['clinic','wayne','last chance clinic'].includes(cmd)||
     player.flags.pendingQuest||player.flags.pendingQuestOffer)

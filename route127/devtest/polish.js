@@ -104,8 +104,8 @@ function handleV48Command(cmd){
  if(['bank','bank stash','amii','visit bank'].includes(cmd)){delete player.flags.v48Shop;v48BankMain(true);return true;}
  const bankWords=/^(?:deposit|withdraw|stash|retrieve|view storage|view stash)/.test(cmd);
  if(bankWords&&mercyLocation!=='amii'){add("Visit Amii's bank for transactions.",'system');return true;}
- if(mercyLocation==='amii'&&cmd==='talk'){player.flags.v55AmiiTalk=true;add('AMII — TALK','place');v48Choices(['ASK ABOUT BANKING','ASK ABOUT NIKO AND ALEX','PET NIKO','PET ALEX',...(player.flags.nikoPendingRewards?.length?['CLAIM NIKO GIFT']:[]),'(B) BACK']);return true;}
- if(mercyLocation==='amii'&&player.flags.v55AmiiTalk){
+ if(mercyLocation==='amii'&&cmd==='talk'){player.flags.v55AmiiTalk=true;add('AMII — TALK','place');v48Choices([...(player.flags.amiiQuest==='recovered'&&hasItem('Bank Satchel')?['DELIVER BANK SATCHEL']:[]),'ASK ABOUT BANKING','ASK ABOUT NIKO AND ALEX','PET NIKO','PET ALEX',...(player.flags.nikoPendingRewards?.length?['CLAIM NIKO GIFT']:[]),'(B) BACK']);return true;}
+ if(mercyLocation==='amii'&&player.flags.v55AmiiTalk&&!['deliver bank satchel','return bank satchel'].includes(cmd)){
   if(cmd==='b'||cmd==='back'){delete player.flags.v55AmiiTalk;v48BankMain();return true;}
   if(cmd==='ask about banking'){add('AMII > Bolts stored here stay safe, even when the road does not.','bright');return true;}
   if(cmd==='ask about niko and alex'){add('Niko thumps his tail. Alex keeps watching. AMII > They take their jobs seriously. Especially Alex.','bright');return true;}

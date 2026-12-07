@@ -1,10 +1,25 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
+import {createCaptureDirector} from './capture.mjs';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);
 const game = new Chess();
 const board = $('board');
+const capturePreference = 'llw-combat-chess-captures';
+const captureSetting = $('capture-enabled');
+captureSetting.checked = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+try {
+  const saved = localStorage.getItem(capturePreference);
+  if (saved !== null) captureSetting.checked = saved === 'on';
+} catch {}
+captureSetting.onchange = () => {
+  try { localStorage.setItem(capturePreference, captureSetting.checked ? 'on' : 'off'); } catch {}
+};
+const captures = createCaptureDirector($('capture'), imageURL, path => {
+  const url = new URL(path, document.baseURI).href;
+  return globalThis.LastLanternArtwork?.resolve(url, document.baseURI) ?? url;
+});
 const squares = new Map();
 const placementKey = 'llw-combat-chess-devtest-placement-v1';
 const placement = (()=>{try{return JSON.parse(localStorage.getItem(placementKey)) || {}}catch{return {}}})();
@@ -84,7 +99,17 @@ function record() {
   }).join(' · ');
   history.scrollTop=history.scrollHeight;
 }
-function commit(move) {
+function captureActors(move) {
+  const enemy = move.color === 'w' ? 'b' : 'w';
+  const takenSquare = move.isEnPassant() ? move.to[0] + move.from[1] : move.to;
+  const identify = (color, type, square) => {
+    const spec = pieces[color + type];
+    return {...spec, file: pieceIdentity.get(square) || spec.file, glyph: glyphs[type]};
+  };
+  return [identify(move.color, move.piece, move.from), identify(enemy, move.captured, takenSquare)];
+}
+async function commit(move) {
+  if(captures.playing)return;
   if(claimArmed){
     claimArmed=false; selection=null; legal=[];
     if(canClaim(game,repetitions,move))result='Draw claimed.';
@@ -92,17 +117,21 @@ function commit(move) {
     render();return;
   }
   const actual=game.move({from:move.from,to:move.to,promotion:move.promotion});
+  const actors=actual.captured&&captureSetting.checked?captureActors(actual):null;
   const variant=pieceIdentity.get(actual.from);
   pieceIdentity.delete(actual.from);pieceIdentity.delete(actual.to);
+  if(actual.isEnPassant())pieceIdentity.delete(actual.to[0]+actual.from[1]);
   if(variant)pieceIdentity.set(actual.to,variant);
   const key=repetitionKey(game);
   repetitions.set(key,(repetitions.get(key)??0)+1);
   last=actual; selection=null; legal=[]; notice='';
   result=gameResult(game,repetitions);
-  record();render(); queueComputer();
+  record();render();
+  if(actors)await captures.play(...actors);
+  queueComputer();
 }
 function choose(square) {
-  if(result||computerPending||mode==='computer'&&game.turn()==='b')return;
+  if(captures.playing||result||computerPending||mode==='computer'&&game.turn()==='b')return;
   notice='';
   const moves=legal.filter(move=>move.to===square);
   if(moves.length>1){

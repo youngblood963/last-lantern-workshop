@@ -1,6 +1,6 @@
 # Route 127: Combat Chess
 
-Phase 1 runs at `/combat-chess/devtest/`. It is a standalone static browser app. The only persisted value is this prototype’s local sprite placement configuration.
+The prototype runs at `/combat-chess/devtest/` as a standalone static browser app. Sprite placement and the capture cinematic preference are stored locally.
 
 ## Chess and computer play
 
@@ -27,6 +27,12 @@ The board surface is a top-down adaptation of `route127/devtest/assets/scenarios
 
 The game uses transparent static WebP derivatives where needed. Source artwork remains in its original project. The new full-resolution character atlas is retained with the generated artwork. The prototype serves the Feral Dog through the shared artwork resolver when mapped and uses local static derivatives for the other pieces. Use **Sprite placement** to tune horizontal and vertical offsets and scale for each army and role. **Reset piece** restores its defaults. The two black bishops use different artwork with identical legal moves.
 
+## Capture cinematics
+
+The chess engine commits each capture once, then the director plays a short side-view scene. Flora has special scenes against the Feral Dog and User4387. Vehicle captures use Fender Bender. Reverse and other captures use variations of the standoff, with the capturing piece always winning.
+
+The director sequences actor poses, sprite swaps, effects and victory reactions. The scenes reuse existing Route 127 backgrounds, the Flora run GIF and the board's character sprites. A damaged fender is a temporary visual overlay. **Skip** closes the current scene, and **Capture cinematics** controls future captures. The default honors the browser's reduced-motion preference.
+
 ## Verification
 
-Run `node --test tests/chess.test.mjs` from this directory. The standalone page must be served over HTTP to use its module worker.
+Run `node --test tests/*.test.mjs` from this directory. The standalone page must be served over HTTP to use its module worker.

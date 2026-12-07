@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fresh,load,key,cross} from '../state.mjs';
 import {receive} from '../economy.mjs';
 import {quantity,restore} from '../restoration.mjs';
-import {rules,phase,assessment,arrivals,recruit,capacity,cleaned,nextDay,resolveDay,waterRate,roomState} from '../campaign.mjs?v=5';
+import {rules,phase,assessment,arrivals,recruit,capacity,communitySecurity,cleaned,nextDay,resolveDay,waterRate,roomState} from '../campaign.mjs?v=5';
 import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=5';
 
 const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
@@ -50,7 +50,7 @@ test('requirements are consumed once, legacy projects count, and Day 30 stays fi
 });
 test('cleaned locations accept bedding and installed capacity counts community-wide',()=>{
  const s=ready();
- stock(s,{remover:1,cleaning:1,'garbage-bag':1,'double-bag':2,lumber:2,hardware:1,tools:1});
+ stock(s,{remover:1,cleaning:1,'garbage-bag':1,lumber:2,hardware:1,tools:1});
  assert.match(startWork(s,'101','install:double-bag'),/Finish cleaning/);
  for(const task of ['debris','garbage','graffiti','sanitize'])startWork(s,'101',task);
  assert.equal(phase(s).minute,600);
@@ -61,15 +61,16 @@ test('cleaned locations accept bedding and installed capacity counts community-w
  assert.match(startWork(s,'101','facility:dormitory'),/required repairs/);
  s.points=50;arrivals(s);
  assert.equal(recruit(s,'Frank',true),true);
+ receive(s,'double-bag',2);
  startWork(s,'101','install:double-bag');
  assert.equal(capacity(s,'101').shelter,2);
- assert.equal(assessment(s).available.shelter,3);
+ assert.equal(assessment(s).available.shelter,5);
  startWork(s,'101','facility:dormitory',{devtest:true});
  assert.equal(capacity(s,'101').shelter,4);
- assert.equal(assessment(s).available.shelter,5);
+ assert.equal(assessment(s).available.shelter,7);
  removeFurnishing(s,'101','double-bag');
  assert.equal(capacity(s,'101').shelter,0);
- assert.equal(assessment(s).available.shelter,1);
+ assert.equal(assessment(s).available.shelter,5);
  startWork(s,'101','install:double-bag');
  assert.equal(s.points,70);
  assert.equal(phase(s).offers.length,0);
@@ -81,14 +82,16 @@ test('family recruitment, consecutive per-need shortages and departure survive r
  s.points=150;arrivals(s);
  assert.equal(recruit(s,'Margaret',true),true);
  assert.equal(assessment(s).needed,2);
- for(let day=1;day<=3;day++){
-  if(day===2)stock(s,{food:3});
+ stock(s,{water:10,'family-tent':1,crib:1});
+ phase(s).purchasedSecurity=2;
+ for(let day=1;day<=4;day++){
+  if(day===2)stock(s,{food:2});
   advanceClock(s,840);
   s=reload(s);
   const r=phase(s).results;
-  assert.equal(r.people.find(p=>p.name==='Lucy').streaks.food,day===2?undefined:1);
-  assert.deepEqual(r.departures,day===3?['Margaret','Lucy']:[]);
-  if(day<3)assert.equal(nextDay(s),true);
+  assert.equal(r.people.find(p=>p.name==='Lucy').streaks.food,day===2?undefined:day===4?2:1);
+  assert.deepEqual(r.departures,day===4?['Margaret','Lucy']:[]);
+  if(day<4)assert.equal(nextDay(s),true);
  }
 });
 test('concurrent work reserves materials, uses profession durations and carries across days',()=>{
@@ -341,4 +344,31 @@ test('save migration removes survivor room assignments while preserving installe
  assert.equal(nextDay(restored),true);
  assert.equal(cross(restored),true);
  assert.deepEqual(phase(restored).dockStorage,{wristwatch:2});
+});
+
+
+test('lock repairs consume a Lockset and preserve the clock, reward and legacy work',()=>{
+ let s=ready();
+ completeCleaning(s);
+ stock(s,{hardware:2});
+ const time=phase(s).minute,rp=s.points;
+ assert.match(startWork(s,'101','lock'),/lockset/i);
+ assert.equal(phase(s).minute,time);
+ stock(s,{lockset:1});
+ assert.match(startWork(s,'101','lock'),/complete/);
+ assert.equal(quantity(s,'hardware'),2);
+ assert.equal(quantity(s,'lockset'),0);
+ assert.equal(phase(s).minute,time+rules.duration.lock);
+ assert.equal(s.points,rp+5);
+ assert.equal(communitySecurity(reload(s)),1);
+ // Old worker jobs reserved their materials when the job began.
+ const legacy=ready();
+ completeCleaning(legacy);
+ phase(legacy).workers.Frank={name:'Frank',profession:'Carpenter',shortages:{},
+  job:{room:'101',key:'lock',left:1,materials:[['hardware',1]],
+   spec:{key:'lock',label:'Replace the door lock',materials:{hardware:1}}}};
+ s=reload(legacy);
+ advanceClock(s,1);
+ assert.equal(phase(s).rooms['101'].done.lock,true);
+ assert.equal(communitySecurity(s),1);
 });

@@ -1,4 +1,4 @@
-import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=14';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=15';
 import {toolQuantity} from './restoration.mjs?v=7';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
@@ -21,6 +21,31 @@ export const itemName=entry=>typeof entry==='string'?entry:items[entry.id]?.name
 export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter','lamp']);
 export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/2);
 function atStore(state,era){return state.era===era&&state.inside;}
+const starterSources={
+ food:['supermarket','burger','pizza','kitchen','sandwich'],
+ water:['supermarket','citrus','taco','sandwich'],
+ 'sleeping-bag':['205'],
+ 'baseball-bat':['207','212'],
+ 'playing-cards':['208','114'],
+ hygiene:['117','supermarket','116']
+};
+export function starterLoot(random=Math.random){
+ return Object.fromEntries(Object.entries(starterSources).map(([item,locations])=>[item,locations[Math.floor(random()*locations.length)]]));
+}
+export function starterFinds(state){
+ if(!atStore(state,'future'))return [];
+ return Object.entries(state.starterLoot||{}).filter(([item,room])=>room===state.location&&Object.hasOwn(starterSources,item)&&starterSources[item].includes(room)).map(([item])=>item);
+}
+export function scavengeStarterLoot(state){
+ const finds=starterFinds(state);
+ if(!finds.length)return false;
+ for(const id of finds){
+  if(id==='baseball-bat')state.phase.purchasedSecurity=(state.phase.purchasedSecurity||0)+1;
+  else receive(state,id);
+  delete state.starterLoot[id];
+ }
+ return 'Recovered: '+finds.map(id=>({food:'Canned Food',water:'Bottled Water',hygiene:'Bar of Soap'})[id]||items[id].name).join(' · ')+'.';
+}
 export function scavenge(state){
  const source=salvage[state.location];
  if(state.location==='docks'&&state.era==='future'&&!state.salvaged.docks){

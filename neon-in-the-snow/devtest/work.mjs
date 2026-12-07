@@ -2,17 +2,17 @@ import {circuits,fountainActive} from './utilities.mjs?v=3';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=6';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=14';
-import {receive} from './economy.mjs?v=11';
+import {items} from './data/items.mjs?v=15';
+import {receive} from './economy.mjs?v=12';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=7';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,capacity,logEvent,population} from './campaign.mjs?v=15';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=16';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
  ['graffiti','Remove graffiti','Janitor',{remover:1}],['sanitize','Sanitize interior','Janitor',{cleaning:1}],
  ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{'electrical-kit':1,wire:1}],
- ['lock','Replace the door lock','Carpenter',{hardware:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
+ ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
  ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],['fountain','Restore the fountain','Plumber',{hardware:1},['tools']],['heating','Repair major heating','Mechanic',{'electrical-kit':1,hardware:2},['tools']],
  ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
  ['entrance-doors','Repair entrance doors','Carpenter',{hardware:2,lumber:2},['tools']],
@@ -243,6 +243,7 @@ function finish(state,id,spec,worker){
   if(facility||['plumbing','electrical','bulb'].includes(key))logEvent(state,mall[id].name+' · '+spec.label+' completed.');
   arrivals(state);
  }
+ if(cleaningKeys(id).includes(key)||spec.project||key==='cook'||key==='harvest')autoPlaceCommunityGoods(state);
  return spec.label+' complete.'+(effects.length?' '+effects.join(' · '):'');
 }
 export function forecast(state){
@@ -253,7 +254,7 @@ export function forecast(state){
   if(job&&job.left<=minutes&&job.key!=='scout')finish(simulated,job.room,job.spec,worker);
  }
  const summary=assessment(simulated);
- const production={food:quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated)};
+ const production={food:quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated),hygiene:restroomHygiene(simulated)};
  const scheduled=Object.values(p.workers).filter(w=>w.job&&['harvest','cook','scout','scout-fuel','plumbing','fountain'].includes(w.job.key)).map(w=>w.name+' · '+w.job.spec.label+' · '+w.job.left+' min remaining');
  for(const [id,room] of Object.entries(p.rooms))if(room.crop)scheduled.push(mall[id].name+' · Harvest Day '+room.crop.ready);
  const available={...summary.available};
@@ -317,6 +318,25 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
  return message;
 }
 
+export function autoPlaceCommunityGoods(state){
+ for(const entry of [...state.inventory]){
+  const item=items[entry?.id];
+  if(!item)continue;
+  if(furnishings[item.id]){
+   autoPlacePurchasedFurnishings(state,item.id,entry.quantity);
+   continue;
+  }
+  if(!item.recreation||item.id==='baseball-bat')continue;
+  // Keep related recreation equipment together where practical.
+  const eligible=Object.keys(mall).filter(id=>canFurnish(state,id));
+  const destination=eligible.find(id=>Object.keys(phase(state).rooms[id]?.recreation||{}).length)||eligible[0];
+  const count=entry.quantity;
+  if(!destination||!take(state,item.id,count))continue;
+  const installed=roomState(state,destination).recreation??={};
+  installed[item.id]=(installed[item.id]||0)+count;
+ }
+}
+
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
@@ -324,7 +344,7 @@ export function autoPlacePurchasedFurnishings(state,id,count=1){
  const bedding=furnishings[id][0]==='shelter'||items[id]?.infantBedding;
  for(let n=0;n<count;n++){
   const destination=destinations.find(roomId=>{
-   const room=roomState(state,roomId),list=placements(state,roomId);
+   const list=placements(state,roomId);
    if(!cleaned(state,roomId)||!(bedding?canPlaceBedding(state,roomId):canFurnish(state,roomId))||list.length>=9)return false;
    const [left,right,top,bottom]=placementBounds(roomId);
    const points=[bottom,(top+bottom)/2,top].flatMap(y=>[left,(left+right)/2,right].map(x=>({x,y})));

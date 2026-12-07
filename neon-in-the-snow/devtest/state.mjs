@@ -1,6 +1,6 @@
 import {claimSample} from './samples.mjs?v=4';
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=15";
-import {fieldState,withEconomy} from './economy.mjs?v=11';
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=16";
+import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=12';
 import { mall, opening } from './data/mall.mjs?v=20';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
@@ -8,7 +8,7 @@ const oldOpeningEnd=12;
 
 const blankState=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,openingBeat:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],setupVersion:1,setupActive:false,startingCashEligible:false,atmCashAwarded:false,phase:campaign(),settings:{},...fieldState()});
 export const fresh=()=>blankState();
-export const newCampaign=()=>({...blankState(),setupActive:true,startingCashEligible:true});
+export const newCampaign=()=>({...blankState(),setupActive:true,startingCashEligible:true,starterLoot:starterLoot()});
 // Retain the existing DEVTEST cloud protocol while storing the expanded opening and new corridor.
 export function serialize(state){
  const {intro,location,...rest}=state;

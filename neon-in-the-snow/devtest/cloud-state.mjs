@@ -1,5 +1,5 @@
 import {mall,opening} from './data/mall.mjs?v=19';
-import {population} from './campaign.mjs?v=13';
+import {population} from './campaign.mjs?v=16';
 
 export const maxSaveBytes=256*1024;
 export const recoveryPattern=/^[a-f0-9]{64}$/;

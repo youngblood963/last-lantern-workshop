@@ -1,3 +1,4 @@
+import {playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=1';
 import {characterScene} from './choreography.mjs?v=3';
 
 const scenery = '/route127/runtime/scene-art/';
@@ -145,6 +146,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
   const title = dialog.querySelector('#capture-title');
   const matchup = dialog.querySelector('#capture-matchup');
   const outcome = dialog.querySelector('#capture-outcome');
+  const vehicleAtlas = preloadVehicleImpact();
   let playing = false;
 
   async function play(attacker, defender, context = {}) {
@@ -174,10 +176,14 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       dialog.showModal();
       dialog.querySelector('#skip-capture').focus({preventScroll: true});
 
+      const hybrid = scene === fender && vehicleAtlas.naturalWidth === 1536 &&
+        playVehicleImpact(stage, vehicleAtlas, actors, attacker.file, schedule, animate);
+      if (hybrid) stage.classList.add('hybrid-vehicles');
+
       for (const [side, element] of Object.entries(actors)) {
         const spec = side === 'attacker' ? attacker : defender;
         const nativeFacing = spec.file === 'taxi.webp' ? -1 : 1;
-        const positions = scene[side];
+        const positions = hybrid ? vehicleApproach(spec.file) : scene[side];
         const frames = [...positions, {...positions.at(-1), time: scene.duration}];
         animate(element.track, frames.map(frame => ({
           offset: frame.time / scene.duration,
@@ -193,7 +199,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
             ' drop-shadow(' + (frame.glitch * 3) + 'px 0 #c49ce6) drop-shadow(' + (-frame.glitch * 2) + 'px 0 #68b7b4)' : '')
         })), scene.duration);
       }
-      for (const {kind, start, end, from, to = from, bottom} of scene.effects) {
+      for (const {kind, start, end, from, to = from, bottom} of (hybrid ? [] : scene.effects)) {
         const layer = effectLayer(kind, from, bottom);
         stage.append(layer);
         animate(layer, [
@@ -218,7 +224,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
         }, start);
         schedule(() => { swap.remove(); element.classList.remove('capture-swapping'); }, end);
       }
-      if (scene.damage) {
+      if (scene.damage && !hybrid) {
         animate(stage, [
           {transform: 'translateX(0)'}, {transform: 'translateX(-.45%)'},
           {transform: 'translateX(.3%)'}, {transform: 'translateX(0)'}
@@ -244,6 +250,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       animations.forEach(animation => animation.cancel());
       if (dialog.open) dialog.close();
       stage.replaceChildren();
+      stage.classList.remove('hybrid-vehicles');
       playing = false;
     }
   }

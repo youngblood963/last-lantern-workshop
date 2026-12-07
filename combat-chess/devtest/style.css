@@ -83,3 +83,11 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .capture-fx-steam .capture-particle {background:#fdf4da88;bottom:calc(var(--i)*1.5cqh)}
 .capture-fx-light .capture-particle {background:#fff1b3cc;width:5cqw}
 .capture-fx-confused,.capture-fx-halt,.capture-fx-honk,.capture-fx-bark,.capture-fx-salute {font-size:clamp(.7rem,3.6cqw,1.9rem);font-weight:750;white-space:nowrap;text-shadow:0 2px 3px #120903}
+
+.hybrid-vehicles .capture-actor[data-piece="corvette"] .capture-sprite {width:34.45%;bottom:21.6%}
+.hybrid-vehicles .capture-actor[data-piece="taxi"] .capture-sprite {width:30.94%;bottom:21.4%}
+.vehicle-frame {position:absolute;bottom:1%;height:auto;z-index:4;pointer-events:none}
+.vehicle-impact {left:14%;width:72%}
+.vehicle-corvette {left:14%;width:36%}
+.vehicle-taxi {left:50%;width:36%}
+.vehicle-winner {z-index:5}

@@ -91,3 +91,19 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .vehicle-corvette {left:14%;width:36%}
 .vehicle-taxi {left:50%;width:36%}
 .vehicle-winner {z-index:5}
+
+.sprite-clip {
+  grid-area:1/1;width:100%;height:100%;object-fit:contain;object-position:center bottom;
+  pointer-events:none;transform-origin:center 85%;
+}
+.clip-playing > img,.clip-playing > .glyph,.clip-playing > .capture-glyph {visibility:hidden}
+.piece .sprite-clip {
+  position:absolute;inset:0;transform:translate(var(--x),var(--y)) scale(var(--scale));
+  filter:drop-shadow(1px 2px 2px #000);animation:board-rev .34s ease-in-out infinite;
+}
+.capture-sprite .sprite-clip {filter:drop-shadow(0 .45rem .25rem #100802c0);animation:scene-rev .36s ease-in-out infinite}
+@keyframes board-rev {
+  50% {transform:translate(var(--x),calc(var(--y) - 1%)) scale(var(--scale)) rotate(.65deg)}
+}
+@keyframes scene-rev {50% {transform:translateY(-1.5%) rotate(1.4deg)}}
+@media(prefers-reduced-motion:reduce){.piece .sprite-clip,.capture-sprite .sprite-clip{animation:none}}

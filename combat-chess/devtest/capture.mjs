@@ -1,3 +1,4 @@
+import {idleClips, playClip} from './idle-clips.mjs?v=1';
 import {playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=1';
 import {characterScene} from './choreography.mjs?v=3';
 
@@ -154,6 +155,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
     playing = true;
     const animations = [];
     const changes = [];
+    const playingClips = [];
     let timer;
     const run = new AbortController();
     const schedule = (fn, time) => changes.push(setTimeout(fn, time));
@@ -224,6 +226,17 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
         }, start);
         schedule(() => { swap.remove(); element.classList.remove('capture-swapping'); }, end);
       }
+      const rev = (host, clip, start, length) => schedule(() => {
+        const stop = playClip(host, clip, length);
+        if (stop) playingClips.push(stop);
+      }, start);
+      for (const [side, spec] of Object.entries({attacker, defender})) {
+        const clip = idleClips[spec.file];
+        if (!clip) continue;
+        rev(actors[side].sprite, clip, 170, hybrid ? 850 : 1430);
+        if (side === 'attacker' && !hybrid)
+          rev(actors[side].sprite, clip, scene.celebration, Math.min(1200, scene.duration - scene.celebration));
+      }
       if (scene.damage && !hybrid) {
         animate(stage, [
           {transform: 'translateX(0)'}, {transform: 'translateX(-.45%)'},
@@ -247,6 +260,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       run.abort();
       clearTimeout(timer);
       changes.forEach(clearTimeout);
+      playingClips.forEach(stop => stop());
       animations.forEach(animation => animation.cancel());
       if (dialog.open) dialog.close();
       stage.replaceChildren();

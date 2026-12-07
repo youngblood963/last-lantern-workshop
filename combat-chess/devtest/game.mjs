@@ -1,7 +1,8 @@
 import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs';
 import {personalities} from './choreography.mjs?v=3';
-import {createCaptureDirector} from './capture.mjs?v=4';
+import {createCaptureDirector} from './capture.mjs?v=5';
+import {createBoardIdles, idleClips} from './idle-clips.mjs?v=1';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,15 @@ const captures = createCaptureDirector($('capture'), imageURL, path => {
   const url = new URL(path, document.baseURI).href;
   return globalThis.LastLanternArtwork?.resolve(url, document.baseURI) ?? url;
 });
-const squares = new Map();
+const squares = new Map(), graphics = new Map();
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const idles = createBoardIdles(() => !motion.matches && !document.hidden && !captures.playing && !document.querySelector('dialog[open]'));
+function refreshIdleAvailability() {
+  idles.pause();
+  if (!motion.matches && !document.hidden && !captures.playing) idles.resume();
+}
+motion.addEventListener('change', refreshIdleAvailability);
+document.addEventListener('visibilitychange', refreshIdleAvailability);
 const placementKey = 'llw-combat-chess-devtest-placement-v1';
 const placement = (()=>{try{return JSON.parse(localStorage.getItem(placementKey)) || {}}catch{return {}}})();
 const artStatus = new Map();
@@ -40,13 +49,15 @@ function imageURL(file) {
 }
 function createPiece(piece,square) {
   const key=piece.color+piece.type, spec=pieces[key], tune=placement[key] || {};
+  const file=pieceIdentity.get(square) || spec.file;
+  const identity = [key, file, tune.scale, tune.x, tune.y].join(':');
+  if(graphics.get(square)?.identity===identity)return graphics.get(square).elements;
   const graphic=document.createElement('span');
   graphic.className='piece '+(piece.color==='b'?'black':'white');
   graphic.style.setProperty('--scale',tune.scale??spec.scale);
   graphic.style.setProperty('--x',(tune.x??0)+'%');
   graphic.style.setProperty('--y',(tune.y??0)+'%');
-  const file=pieceIdentity.get(square) || spec.file;
-  graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
+  if(!idleClips[file])graphic.dataset.idle=personalities[file]?.idle ?? 'steady';
   graphic.classList.toggle('taxi',file==='taxi.webp');
   const phase=(square.charCodeAt(0)-97)*13+Number(square[1])*17;
   graphic.style.setProperty('--idle-delay',-(phase%47)/10+'s');
@@ -73,7 +84,10 @@ function createPiece(piece,square) {
   }
   const role=document.createElement('span');
   role.className='role '+(piece.color==='b'?'black':'white');role.textContent=piece.type.toUpperCase();
-  return [graphic,role];
+  idles.bind(square,graphic,file);
+  const elements=[graphic,role];
+  graphics.set(square,{identity,elements});
+  return elements;
 }
 function render() {
   const current=game.turn()==='w'?'White':'Black';
@@ -91,6 +105,7 @@ function render() {
       label.textContent=square==='a1'?square:square[0]==='a'?square[1]:square[0];button.append(label);
     }
     if(piece)button.append(...createPiece(piece,square));
+    else graphics.delete(square);
   }
   $('status').textContent=result||notice||(current+' to move'+(game.isCheck()?' · Check':'')+(computerPending?' · Computer thinking…':'')+(claimArmed?' · Select a move that allows a draw claim':''));
   $('draw').disabled=!!result||computerPending;
@@ -131,6 +146,13 @@ async function commit(move) {
     render();return;
   }
   const actual=game.move({from:move.from,to:move.to,promotion:move.promotion});
+  idles.move(actual.from,actual.to);
+  graphics.delete(actual.from);graphics.delete(actual.to);
+  if(actual.isEnPassant())idles.remove(actual.to[0]+actual.from[1]);
+  if(actual.isCastle()){
+    const rank=actual.to[1], short=actual.isKingsideCastle();
+    idles.move((short?'h':'a')+rank,(short?'f':'d')+rank);
+  }
   const mate=game.isCheckmate();
   const actors=(actual.captured||mate)&&captureSetting.checked?captureActors(actual,mate&&!actual.captured):null;
   const variant=pieceIdentity.get(actual.from);
@@ -146,7 +168,9 @@ async function commit(move) {
     const pair=actors.map(actor=>actor.file).join('/');
     const variation=captureVariations.get(pair)??0;
     captureVariations.set(pair,variation+1);
+    idles.pause();
     await captures.play(...actors,{variation,mate,capture:!!actual.captured,result:mate?result:''});
+    refreshIdleAvailability();
   }
   queueComputer();
 }
@@ -188,6 +212,7 @@ function queueComputer() {
   }catch{finish();}
 }
 function reset() {
+  idles.clear(); graphics.clear();
   stopWorker(); game.reset(); mode=$('mode').value; difficulty=Number($('difficulty').value);
   captureVariations.clear();pieceIdentity.clear();pieceIdentity.set('f8',pieces.bb.variant);
   repetitions.clear();repetitions.set(repetitionKey(game),1);

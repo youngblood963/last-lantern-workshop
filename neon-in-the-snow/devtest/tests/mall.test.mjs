@@ -189,3 +189,16 @@ test('upper cleaned scenes preserve the underlying restoration availability',()=
   assert.equal(artwork(room,'past',true,'cleaned'),artwork(room,'past',true),room.name);
  }
 });
+
+
+test('cleaned escalators keep their approach perspective and 1986 artwork',()=>{
+ for(const id of ['westescalator','eastescalator']){
+  const room=mall[id];
+  const past=room.eras.past.art,future=room.eras.future.art;
+  assert.equal(artwork(room,'future',false,null,true),future.upper);
+  assert.equal(artwork(room,'future',false,'cleaned',true),future.restoration.cleaned.upper);
+  assert.equal(artwork(room,'future',false,'cleaned',false),future.restoration.cleaned.exterior);
+  assert.equal(artwork(room,'past',false,'cleaned',true),past.upper);
+  assert.equal(artwork(room,'past',false,'cleaned',false),past.exterior);
+ }
+});

@@ -476,3 +476,32 @@ mall['211'].eras.future.art.restoration.cleaned.interior=new URL('../assets/mall
 mall['east2-0'].eras.past.art.exterior=new URL('../assets/mall/upper-floor/east2-0-past-exterior-phase16.webp',import.meta.url).href;
 mall['west2-0'].eras.future.art.exterior=new URL('../assets/mall/upper-floor/west2-0-future-exterior-phase16.webp',import.meta.url).href;
 mall['west2-0'].eras.past.art.exterior=new URL('../assets/mall/upper-floor/west2-0-past-exterior-phase16.webp',import.meta.url).href;
+
+// Future common-area cleaning views preserve the original vantage points.
+const cleanCommonViews={
+ 'entrance':{exterior:new URL('../assets/mall/cleaned-common/entrance.webp',import.meta.url).href},
+ 'atrium':{exterior:new URL('../assets/mall/cleaned-common/atrium.webp',import.meta.url).href},
+ 'fountain':{exterior:new URL('../assets/mall/cleaned-common/fountain.webp',import.meta.url).href},
+ 'west1':{exterior:new URL('../assets/mall/cleaned-common/west1.webp',import.meta.url).href},
+ 'east1':{exterior:new URL('../assets/mall/cleaned-common/east1.webp',import.meta.url).href},
+ 'west1-0':{exterior:new URL('../assets/mall/cleaned-common/west1-0.webp',import.meta.url).href},
+ 'west1-1':{exterior:new URL('../assets/mall/cleaned-common/west1-1.webp',import.meta.url).href},
+ 'east1-0':{exterior:new URL('../assets/mall/cleaned-common/east1-0.webp',import.meta.url).href},
+ 'east1-1':{exterior:new URL('../assets/mall/cleaned-common/east1-1.webp',import.meta.url).href},
+ 'service':{exterior:new URL('../assets/mall/cleaned-common/service.webp',import.meta.url).href},
+ 'maintenance':{exterior:new URL('../assets/mall/cleaned-common/maintenance.webp',import.meta.url).href},
+ 'balcony':{exterior:new URL('../assets/mall/cleaned-common/balcony.webp',import.meta.url).href},
+ 'west2':{exterior:new URL('../assets/mall/cleaned-common/west2.webp',import.meta.url).href},
+ 'east2':{exterior:new URL('../assets/mall/cleaned-common/east2.webp',import.meta.url).href},
+ 'west2-0':{exterior:new URL('../assets/mall/cleaned-common/west2-0.webp',import.meta.url).href},
+ 'west2-1':{exterior:new URL('../assets/mall/cleaned-common/west2-1.webp',import.meta.url).href},
+ 'east2-0':{exterior:new URL('../assets/mall/cleaned-common/east2-0.webp',import.meta.url).href},
+ 'east2-1':{exterior:new URL('../assets/mall/cleaned-common/east2-1.webp',import.meta.url).href},
+ 'service2':{exterior:new URL('../assets/mall/cleaned-common/service2.webp',import.meta.url).href},
+ 'corridor2':{exterior:new URL('../assets/mall/cleaned-common/corridor2.webp',import.meta.url).href},
+ 'westescalator':{exterior:new URL('../assets/mall/cleaned-common/westescalator.webp',import.meta.url).href,upper:new URL('../assets/mall/cleaned-common/westescalator-upper.webp',import.meta.url).href},
+ 'eastescalator':{exterior:new URL('../assets/mall/cleaned-common/eastescalator.webp',import.meta.url).href,upper:new URL('../assets/mall/cleaned-common/eastescalator-upper.webp',import.meta.url).href}
+};
+for(const [id,views] of Object.entries(cleanCommonViews)){
+ (mall[id].eras.future.art.restoration??={}).cleaned=views;
+}

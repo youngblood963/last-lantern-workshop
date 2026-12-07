@@ -1,8 +1,8 @@
-import {lighting} from './data/lighting.mjs?v=2';
+import {lighting} from './data/lighting.mjs?v=3';
 
 // The existing image supplies the geometry and surface texture. The layer adds
 // fixture emission, localized spill and soft floor reflections in the same frame.
-function fixtureLight({fixtures}){
+function fixtureLight(fixtures){
  const cores=[],spill=[],reflections=[];
  for(const [x,y,width] of fixtures){
   const tone=width?'226 239 255':'255 219 161';
@@ -13,13 +13,16 @@ function fixtureLight({fixtures}){
  }
  return [...cores,...spill,...reflections].join(',');
 }
-export function lightingArtwork(viewport,id){
- if(viewport.dataset.lighting===id)return;
- if(!lighting[id]){
+export function lightingArtwork(viewport,id,upperLanding=false){
+ const profile=lighting[id];
+ const upper=upperLanding&&profile?.upperFixtures;
+ const artId=upper?id+'-upper':id;
+ if(viewport.dataset.lighting===artId)return;
+ if(!profile){
   delete viewport.dataset.lighting;
   viewport.style.removeProperty('--fixture-light');
   return;
  }
- viewport.dataset.lighting=id;
- viewport.style.setProperty('--fixture-light',fixtureLight(lighting[id]));
+ viewport.dataset.lighting=artId;
+ viewport.style.setProperty('--fixture-light',fixtureLight(upper||profile.fixtures));
 }

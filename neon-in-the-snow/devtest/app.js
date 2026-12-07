@@ -1,4 +1,4 @@
-import {lightingArtwork} from './lighting-art.mjs?v=2';
+import {lightingArtwork} from './lighting-art.mjs?v=3';
 import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
 import {availableSample,claimSample} from './samples.mjs?v=4';
 import {recreationRequirements} from './recreation.mjs?v=8';
@@ -12,9 +12,9 @@ import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from '.
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=18';
 import {panels} from './community-ui.mjs?v=27';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=20';
+import {mall,opening} from './data/mall.mjs?v=21';
 import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=26';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=27';
 import {cloudSaves} from './cloud-save.mjs?v=4';
 import {cloudPanel} from './cloud-panel.mjs?v=4';
 
@@ -162,9 +162,13 @@ async function travelThroughPortal(intro){
  update(()=>intro?advance(state):cross(state));
  requestAnimationFrame(()=>figure.classList.remove('crossing'));
 }
+// These views share the adjoining area's cleaning work without adding tasks or rewards.
+const sharedCleaning={fountain:'atrium',maintenance:'service',west2:'balcony',east2:'balcony',
+ 'west2-0':'balcony','west2-1':'balcony','east2-0':'balcony','east2-1':'balcony'};
 function visualState(s,id){
  const room=phase(s).rooms[id],art=mall[id].eras.future.art.restoration;
- if(!cleaned(s,id))return null;
+ const shared=sharedCleaning[id];
+ if(!cleaned(s,id)&&!(shared&&cleaned(s,shared)))return null;
  const facility=room?.facility;
  if(facility&&art?.[facility])return facility;
  return art?.repaired&&(repairComplete(s,id)||(id==='109'&&room?.done.electrical))?'repaired':'cleaned';
@@ -263,7 +267,8 @@ function render(){
  document.body.dataset.intro=String(atOpening);
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
- lightingArtwork(viewport,!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb?room.id:null);
+ const upperLanding=state.history.at(-1)==='balcony'&&Boolean(room.eras[state.era].art.upper);
+ lightingArtwork(viewport,!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb?room.id:null,upperLanding);
  const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
  if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');
@@ -279,8 +284,7 @@ function render(){
  }
  el('message').hidden=true;
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
- const upperLanding=state.history.at(-1)==='balcony'?room.eras[state.era].art.upper:null;
- showArt(scene?.art||upperLanding||artwork(room,state.era,state.inside,restoration),atOpening?opening[state.intro+1]?.art:null);
+ showArt(scene?.art||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&!state.setupActive){

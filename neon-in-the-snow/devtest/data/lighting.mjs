@@ -51,7 +51,7 @@ export const lighting={
  east1:{materials:{[tube]:6},fixtures:[[25,8,11],[55,7,11],[40,24,8],[55,30,6],[67,24,8]]},
  'east1-0':{materials:{[tube]:4},fixtures:[[40,5,19],[70,12,15]]},
  'east1-1':{materials:{[tube]:4},fixtures:[[25,6,14],[51,5,12],[72,11,10]]},
- eastescalator:{materials:{[bulb]:4},fixtures:[[54,26],[65,29],[74,32],[91,37]]},
+ eastescalator:{materials:{[bulb]:4},fixtures:[[54,26],[65,29],[74,32],[91,37]],upperFixtures:[[16,41],[32,21],[85,27],[94,42]]},
  entrance:{materials:{[tube]:2,[bulb]:2},fixtures:[[36,4,14],[71,5,14],[16,21],[84,21]]},
  food:{materials:{[tube]:7},fixtures:[[22,27,11],[38,26,12],[54,27,12],[65,28,10],[81,32,8]]},
  kitchen:{materials:{[tube]:2},fixtures:[[39,32,16],[74,33,14]]},
@@ -65,5 +65,5 @@ export const lighting={
  west1:{materials:{[tube]:6},fixtures:[[44,5,12],[56,14,10],[55,22,7],[57,28,5],[57,35,4]]},
  'west1-0':{materials:{[bulb]:4},fixtures:[[21,26],[40,25],[60,24],[79,23]]},
  'west1-1':{materials:{[tube]:4},fixtures:[[19,5,11],[43,4,12],[63,7,14]]},
- westescalator:{materials:{[bulb]:4},fixtures:[[12,25],[26,31],[76,32],[93,37]]}
+ westescalator:{materials:{[bulb]:4},fixtures:[[12,25],[26,31],[76,32],[93,37]],upperFixtures:[[11,29],[22,23],[79,21],[92,29]]}
 };

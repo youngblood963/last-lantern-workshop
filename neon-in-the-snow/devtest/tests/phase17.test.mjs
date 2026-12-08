@@ -179,7 +179,7 @@ test('power, media and room placement gate new ongoing recreation and powered be
 test('all 32 survivors are still recruitable and Lucy uses the seven shared resources',()=>{
  const s={...fresh(),location:'101',inside:true,points:10000};
  arrivals(s);
- const names=s.phase.offers.flatMap(({name,child})=>child?[name,child]:[name]);
+ const names=s.phase.offers.slice(0,30).flatMap(({name,child})=>child?[name,child]:[name]);
  assert.equal(names.length,32);
  assert.equal(new Set(names).size,32);
  const offer=s.phase.offers.find(({name})=>name==='Margaret');

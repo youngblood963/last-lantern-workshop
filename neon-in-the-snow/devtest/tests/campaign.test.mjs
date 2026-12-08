@@ -158,7 +158,7 @@ test('recruitment uses cumulative RP and offers expire without returning',()=>{
  s.points=150;arrivals(s);arrivals(s);
  assert.deepEqual(phase(s).offers.map(o=>[o.name,o.expires]),[['Frank',3],['Steve',3],['Margaret',3]]);
  assert.equal(recruit(s,'Steve',false),true);
- assert.equal(recruit(s,'Margaret',true),true);
+ assert.equal(recruit(reload(s),'Margaret',true),true);
  advanceClock(s,840);nextDay(s);advanceClock(s,840);nextDay(s);
  assert.equal(phase(s).offers.length,0);
  arrivals(s);assert.equal(phase(s).offers.length,0);

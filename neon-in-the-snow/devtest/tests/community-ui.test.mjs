@@ -64,3 +64,25 @@ test('cleaning panels omit lighting and restroom repair details',()=>{
  ui.room('atrium');
  assert.deepEqual(entries.filter(value=>/lights installed/.test(value)),['Lighting restoration · 3/8 lights installed']);
 });
+
+test('completed Fountain and Central Generator open their infrastructure panels',()=>{
+ const state=fresh();
+ phase(state).majorProjects={'grand-fountain':{completed:true},'central-generator':{completed:true}};
+ phase(state).generators={loadingDocks:{enabled:true}};
+ phase(state).rooms.atrium={done:{electrical:true},installed:{}};
+ let body;
+ const ui=panels({getState:()=>state,text:(rows,value)=>rows.push(value),openPanel:title=>body=[title]});
+
+ ui.locationFunction('fountain');
+ assert.equal(body[0],'Grand Fountain Waterworks');
+ assert.ok(body.includes('Waterworks · Waiting for central power'));
+ ui.locationFunction('docks');
+ assert.equal(body[0],'Central Generator');
+ assert.ok(body.includes('Mall-wide power · Fuel required'));
+
+ receive(state,'fuel',1);
+ ui.locationFunction('fountain');
+ assert.ok(body.includes('Waterworks · +25 Water/day · +2 Happiness'));
+ ui.locationFunction('docks');
+ assert.ok(body.includes('Mall-wide power · Operational'));
+});

@@ -88,3 +88,20 @@ test('Major Projects panel shows outstanding requirements and completed achievem
  assert.ok(root.children.some(node=>node.value==='Central Atrium Restoration · COMPLETED'));
  assert.ok(root.children.some(node=>node.value==='Completed achievement · reward already claimed.'));
 });
+
+test('the arcade connects to the west concourse in both eras without changing travel time',async()=>{
+ const {move,back}=await import('../state.mjs');
+ const {mall}=await import('../data/mall.mjs');
+ for(const era of ['future','past']){
+  const s={...fresh(),era,location:'east2'};
+  assert.equal(move(s,'arcade'),false);
+  assert.equal(mall.east2.links.includes('cinema'),true);
+  s.location='west2';
+  assert.equal(movementDuration(s,'travel',rules),5);
+  assert.equal(move(s,'arcade'),true);
+  assert.equal(back(s),true);
+  assert.equal(s.location,'west2');
+  s.phase.freeMovement=true;
+  assert.equal(movementDuration(s,'travel',rules),0);
+ }
+});

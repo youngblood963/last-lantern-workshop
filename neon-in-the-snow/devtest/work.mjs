@@ -1,12 +1,12 @@
-import {circuits,fountainActive} from './utilities.mjs?v=teen-1';
-import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=7';
-import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=teen-1';
-import {mall} from './data/mall.mjs?v=19';
+import {circuits,fountainActive} from './utilities.mjs?v=restoration-audit-1';
+import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=restoration-audit-1';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=restoration-audit-1';
+import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {receive} from './economy.mjs?v=teen-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=teen-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=teen-1';
-import {completeMajorProjects} from './major-projects.mjs?v=1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=restoration-audit-1';
+import {completeMajorProjects} from './major-projects.mjs?v=restoration-audit-1';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],

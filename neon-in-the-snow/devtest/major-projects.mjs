@@ -1,5 +1,5 @@
-import {mall} from './data/mall.mjs?v=19';
-import {repairKeys} from './infrastructure.mjs?v=7';
+import {mall} from './data/mall.mjs?v=restoration-audit-1';
+import {repairKeys} from './infrastructure.mjs?v=restoration-audit-1';
 
 export const majorProjects=[
  {

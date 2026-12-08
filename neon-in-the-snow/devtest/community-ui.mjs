@@ -1,13 +1,13 @@
-import {operatingGenerators,fountainActive} from './utilities.mjs?v=teen-1';
-import {recreationCapacity} from './recreation.mjs?v=teen-1';
-import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=7';
-import {mall} from './data/mall.mjs?v=19';
+import {operatingGenerators,fountainActive} from './utilities.mjs?v=restoration-audit-1';
+import {recreationCapacity} from './recreation.mjs?v=restoration-audit-1';
+import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure} from './infrastructure.mjs?v=restoration-audit-1';
+import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {money} from './economy.mjs?v=teen-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=teen-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=teen-1';
-import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=restoration-audit-1';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=restoration-audit-1';
+import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=restoration-audit-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
 export function survivorPortraitSource(name){
@@ -74,15 +74,8 @@ export function panels({getState,text,button,openPanel,commit}){
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
   text(body,s.points+' RP');
-  const target=bulbTarget(id);
-  if(target>0)text(body,'Lighting · '+(local?.done.bulb?target:Math.min(target,local?.bulbsInstalled||0))+'/'+target+' lights installed');
-  if(restrooms(id)){
-   const complete=cleaned(s,id)&&repairKeys(id).every(key=>local?.done?.[key]);
-   text(body,'Restore cleaning, electrical service, plumbing, and all fixtures to complete this restroom.');
-   for(const [key,fixture] of Object.entries(restroomFixtures))
-    text(body,fixture.label+' · '+(local?.done?.[key]?'Complete':'Pending'));
-   text(body,complete?'Completed · +5 Water/day · +5 Hygiene capacity/day':'Completion benefit · +5 Water/day · +5 Hygiene capacity/day');
-  }
+  if(restrooms(id)&&ready&&!repaired)
+   text(body,'Completion benefit · +5 Water/day · +5 Hygiene capacity/day');
   if(id==='docks'&&ready)entries.push(['Community Storage',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);

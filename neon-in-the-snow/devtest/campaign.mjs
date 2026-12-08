@@ -1,11 +1,11 @@
-import {mall} from './data/mall.mjs?v=19';
-import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=teen-1';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=teen-1';
-import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=7';
+import {mall} from './data/mall.mjs?v=restoration-audit-1';
+import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=restoration-audit-1';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=restoration-audit-1';
+import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=restoration-audit-1';
 import {receive} from './economy.mjs?v=teen-1';
 import {quantity} from './restoration.mjs?v=teen-1';
 import {items} from './data/items.mjs?v=teen-1';
-import {completeMajorProjects} from './major-projects.mjs?v=1';
+import {completeMajorProjects} from './major-projects.mjs?v=restoration-audit-1';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,

@@ -53,8 +53,8 @@ const encounters = {
   'jinx/taxi': ['Reverse, Please', 'reverse'],
   'jinx/shadow': ['Ride Through the Static', 'rideThrough'],
   'shadow/jinx': ['Bad Ground', 'shockwave'],
-  'outrider/luna': ['Coffee to Go', 'chase'],
-  'luna/outrider': ['Coffee Before Chaos', 'sidestep'],
+  'outrider/luna': ['Coffee to Go', 'outriderChase'],
+  'luna/outrider': ['Coffee Before Chaos', 'lunaSidestep'],
   'steve/taxi': ['Stop Means Stop', 'stopSign'],
   'taxi/steve': ['Horn Section', 'honk'],
   'preacher/corvette': ['Divine Service Warning', 'lightning'],
@@ -141,6 +141,7 @@ const recipes = {
   crash: ['ram', 'collide', [pow, sparks, exhaust, brake]],
   reverse: ['charge', 'reverse', [cue('startle', 1470, 2160, 70, 49), brake]],
   rideThrough: ['cross', 'glitch', [staticBurst, sparks]],
+  outriderChase: ['charge', 'retreat', [brake]],
   sidestep: ['dodge', 'tumble', [cup, brake, sparks]],
   stopSign: ['stand', 'stall', [cue('stop', 1170, 2820, 47, 43), brake]],
   honk: ['stand', 'retreat', [cue('honk', 1190, 1670, 43, 42), cue('honk', 1800, 2330, 48, 45), cue('light', 1590, 2280, 45, 30)]],
@@ -172,7 +173,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
+  const baseStory = {lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -297,6 +298,13 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'floraShockwave') {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
+  }
+  if (story === 'lunaSidestep' || story === 'outriderChase') {
+    const riderWins = story === 'outriderChase';
+    winnerFrames = [pose(0, 21), pose(1150, 36), pose(2750, 37), pose(3330, 40)];
+    loserFrames = [pose(0, 80, faceLeft), pose(1150, 64, faceLeft),
+      pose(2750, riderWins ? 71 : 64, riderWins ? {} : faceLeft),
+      pose(3190, riderWins ? 82 : 66, riderWins ? {} : {face: -1, tilt: -5})];
   }
   if (story === 'closing' || story === 'wrench') {
     const vehicle = story === 'wrench';

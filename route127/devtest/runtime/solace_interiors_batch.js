@@ -118,12 +118,12 @@ johnnyShop=function(){
 const npcMenus={
  johnny:{
   intro:'Johnny folds his arms, wearing the expression of a man who could turn this conversation into a sale.',
-  choices:()=>['ASK ABOUT LOST LEDGER','ASK ABOUT ROAD',
+  choices:()=>[...(!solaceQuestFinished(player.flags.johnnyQuest)?['ASK ABOUT LOST LEDGER']:[]),'ASK ABOUT ROAD',
    ...(relayPartDiscovered('johnny')&&player.flags.relayQuest!=='complete'?['ASK ABOUT RELAY PARTS']:[])]
  },
  wayne:{
   intro:"Wayne looks up like he's already preparing a sarcastic diagnosis.",
-  choices:()=>['ASK ABOUT LAST PATIENT','ASK ABOUT OLD HOUSE']
+  choices:()=>[...(!solaceQuestFinished(player.flags.waynePatientQuest)?['ASK ABOUT LAST PATIENT']:[]),'ASK ABOUT OLD HOUSE']
  },
  amii:{
   intro:'Amii smiles. Niko thumps his tail. Alex continues conducting a background check with his eyes.',

@@ -194,10 +194,11 @@ function build(page){
  if(typeof R5_QUESTS!=='undefined')for(const [key,name] of R5_QUESTS){
   if(key==='relayQuest'||key==='mainSolaceQuest'&&!completed)continue;
   const state=f[key];if(!visible(state)||done(state)!==completed)continue;
-  const summary=sideObjective(key,state)||'Quest status: '+String(state)+'.';
-  const details=[descriptions[key]||summary];
+  const guidance=completed?null:solaceRoadQuestObjective(key,state);
+  const summary=guidance?.summary||sideObjective(key,state)||'Quest status: '+String(state)+'.';
+  const details=[guidance?.detail||descriptions[key]||summary];
   if(completed)details.push('Completed.');
-  else if(details[0]!==summary)details.unshift(summary);
+  else if(!guidance&&details[0]!==summary)details.unshift(summary);
   push(name,details,summary);
  }
  if(visible(f.relayQuest)&&done(f.relayQuest)===completed)

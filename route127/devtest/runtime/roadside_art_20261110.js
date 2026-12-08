@@ -51,7 +51,6 @@ const scenes={
  // These two case-sensitive assets are different characters. Keep the Warden on the original art.
  'THE WARDEN':()=>file('warden.png'),
  'THE SENTRY':()=>file('sentry.png'),
- 'THE GATELESS WALL':()=>file('sentry.png'),
  'SECURITY DRONE':()=>file('Security Drone.png'),
  'SOMETHING IN THE DRAIN':()=>file('Something in the Drain - Grate and Claw.png'),
  'THE WAX MUSEUM':()=>file('The Curator.png'),
@@ -96,7 +95,7 @@ function current(){
  // Pack combat must retain its three-dog artwork, not fall back to a newly
  // selected FERAL DOG approach variant (which can show the mother and pups).
  if(combat&&(combat.r18DogPack||raw==='FERAL DOG PACK'))spec=()=>file('feral_dog_pack_concept.png',true);
- if(combat?.r18WallFight||normalize(encounter?.displayName)==='THE SENTRY')spec=scenes['THE SENTRY'];
+ if(normalize(encounter?.title)==='THE SENTRY')spec=scenes['THE SENTRY'];
  if(combat?.r18WardenId)spec=scenes['THE WARDEN'];
  if(raw==='FERAL BOAR')spec=()=>file('Tunnel Rats - Wild Boar.png');
  if(!combat&&normalize(origin?.title)==='THE PAINTED ARROWS')return null;
@@ -208,8 +207,7 @@ GraphicalUI.sync=function(...args){
   e.frame.classList.toggle('r127-sprite-failed',!!e.figure.querySelector('img[data-failed="true"]'));
   if((inScope()||scene?.items.length)&&stage==='encounter')e.caption.textContent=currentEncounter()?.displayName||currentEncounter()?.title||e.caption.textContent;
   if((inScope()||scene?.items.length)&&['combat','combatItems'].includes(stage)&&combatState?.source==='encounter'){
-   if(combatState.r18WallFight)e.caption.textContent='THE SENTRY';
-   else if(combatState.r18WardenId)e.caption.textContent='THE WARDEN';
+   if(combatState.r18WardenId)e.caption.textContent='THE WARDEN';
    else if(combatState.r18GardenChickens||combatState.r18Harlan||currentEncounter()?.title==='THE KNIFE WIND'){
     e.caption.textContent=currentEncounter()?.displayName||e.caption.textContent;
    }else e.caption.textContent=currentEncounter()?.displayName||currentEncounter()?.title||e.caption.textContent;

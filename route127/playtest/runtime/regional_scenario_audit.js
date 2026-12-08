@@ -12,8 +12,6 @@
   'east:0':{look:{'OBSERVE THE COMBINE':'It steers toward movement. The guidance panel is reachable from the side between passes. A distraction points its blades away; reaching in is still risky.'}},
   'east:6':{look:{'INSPECT THE HANGING VALVES':'The valves are strung together as a noise alarm. Rope can hold them apart. Ringing them will deliberately bring out the raiders.'}},
   'east:10':{after:{'INSPECT FLAGS':'If the hunters close in, you can turn their snare against them. The line is low, just below the flags.'}},
-  'east:30':{talk:{'ASK THE GUARDS':'GUARD > Ten Bolts buys passage down this road. There’s no town behind the wall.'},
-   look:{'OBSERVE THE WALL':'The mounted gun covers the toll lane. A break in the masonry gives you another route, or you can try to get close enough to sabotage the gun.'}},
   'east:26':{talk:{'ASK ABOUT THE TROPHIES':'COLLECTOR > The small bones go into blade teeth. Bigger ones make better plates. I’ll buy meat, too, if you have something you can trade.'}},
   'early:2':{after:{'INSPECT VENDING MACHINE':'The loose hinge gives you somewhere to pry. Smashing the glass reaches the same snack, but puts your hands in the broken glass.',
    'CHECK SERVICE BAY':'The service radio is on a loop. The drawer and vending machine are still available if you want supplies.'}},

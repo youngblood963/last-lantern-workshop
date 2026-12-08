@@ -323,7 +323,7 @@ globalThis.Route127PublishedCombatLayouts={
         "flip": false
       }
     },
-    "east:30/approach/desktop": {
+    "road:sentry/approach/desktop": {
       "0:sentry.png": {
         "x": 54.38988178867056,
         "y": 59.23279523562467,
@@ -3344,7 +3344,7 @@ globalThis.Route127PublishedCombatLayouts={
         "flip": false
       }
     },
-    "east:30/combat/desktop": {
+    "road:sentry/combat/desktop": {
       "0:sentry.png": {
         "x": 50,
         "y": 55,

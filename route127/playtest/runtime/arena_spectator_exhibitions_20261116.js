@@ -15,7 +15,7 @@ function identify(){
  return name==='THE FIGHTING RING'?'ring':name==='THE FORGOTTEN ARENA'?'grave':null;
 }
 let session=null,timer=0;
-const canReturnToEncounter=()=>session?.key!=='deep'&&lanternState()?.pending&&identify()===session?.key&&['LOWLANDS','EAST'].includes(r10Geography());
+const canReturnToEncounter=()=>session?.key==='grave'&&lanternState()?.pending&&identify()===session?.key&&['LOWLANDS','EAST'].includes(r10Geography());
 const active=()=>stage==='r127ArenaLobby'&&!!session;
 const resolve=raw=>{const key=String(raw||'').trim().toLowerCase();return String(numberedChoices?.[key]||currentHotkeys?.[key]||key).toLowerCase();};
 function menu(){

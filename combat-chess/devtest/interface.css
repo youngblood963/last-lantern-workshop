@@ -81,14 +81,18 @@ body {
   width: min(100%, max(200px, calc(100dvh - clamp(66px, 9vw, 110px))));
 }
 
-#board::after {
-  content: '';
-  pointer-events: none;
+/* Keep percentage dimensions resolved against the square, not the image's
+   intrinsic grid-track size. Static poses and idle frames share a baseline. */
+.piece.full-body-piece { inset-inline: 8%; }
+.piece.full-body-piece > img,
+.piece.full-body-piece > .sprite-clip[data-board-layout="standing"] {
   position: absolute;
-  inset: -7px;
-  z-index: 5;
-  border: 7px solid #896341;
-  border-image: var(--metal-frame) 17 stretch;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: center;
 }
 
 aside, dialog {
@@ -98,7 +102,15 @@ aside, dialog {
   box-shadow: 0 .45rem 1.3rem #0008;
 }
 
-aside {background: #171615ec}
+aside {
+  background: #171615ec;
+  border-width: 16px;
+  border-image-repeat: repeat;
+  padding: clamp(.5rem, 1.15vw, .9rem);
+}
+.animation-settings {display: grid; gap: .3rem}
+.animation-settings .capture-setting {color: #f2e4ca; font-size: .84rem; min-height: 28px}
+
 dialog, #capture, #victory {background-color: #211d19}
 h2, .route-promotion h3 {font-family: var(--heading-face); font-weight: 400}
 .route-promotion {background: linear-gradient(#322b23,#171615)}
@@ -132,7 +144,7 @@ select:disabled, button:disabled {opacity: .55; cursor: default}
   main {grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-self: start; align-content: start; margin: 0 auto; height: auto; padding: .35rem .65rem .65rem; gap: .65rem}
   .arena {height: auto}
   #board {width: min(100%, max(240px, calc(100dvh - 290px))); height: auto; max-height: none}
-  aside {min-width: 0; border-width: 6px}
+  aside {min-width: 0; border-width: 12px}
   .controls label {min-width: 0}
   .controls select {width: 100%}
   .links button, select, #restart {min-height: 36px}

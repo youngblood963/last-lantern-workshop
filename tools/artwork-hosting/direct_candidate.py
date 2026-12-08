@@ -4,6 +4,7 @@ import csv
 from hashlib import sha256
 import io
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 from zipfile import ZipFile
@@ -53,6 +54,19 @@ def selected(root):
             verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
+def publish_combat_chess(site):
+    source = site / 'combat-chess/devtest'
+    public = site / 'combat-chess/play'
+    shutil.copytree(source, public, ignore=shutil.ignore_patterns('*.md', 'tests'))
+    entry = public / 'index.html'
+    html = entry.read_text(encoding='utf-8')
+    source_robots = '<meta name="robots" content="noindex,nofollow">'
+    if html.count(source_robots) != 1:
+        raise ValueError('Expected the isolated Combat Chess DEVTEST robots directive.')
+    entry.write_text(html.replace(source_robots,
+        '<link rel="canonical" href="https://lastlanternworkshop.com/combat-chess/play/">',
+        1), encoding='utf-8')
+
 def build(root, output, jobs, *, verify_bytes=False):
     rows = selected(root)
     with TemporaryDirectory() as directory:
@@ -64,6 +78,7 @@ def build(root, output, jobs, *, verify_bytes=False):
             writer.writerows({**row, 'url': asset_url(row)} for row in rows)
         omissions.write_text(''.join(row['path'] + '\n' for row in rows))
         stage(root, receipt, output, omissions, jobs, metadata_only=not verify_bytes)
+    publish_combat_chess(output)
     print(f'Direct R2 manifest: {len(rows):,} paths, {sum(int(row["bytes"]) for row in rows):,} bytes.')
 
 if __name__ == '__main__':

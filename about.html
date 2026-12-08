@@ -22,6 +22,8 @@
 <link rel="icon" type="image/webp" href="assets/workshop/lantern-gear-nav.webp">
 <link rel="stylesheet" href="styles.css?v=graphite-20261123">
 <link rel="stylesheet" href="assets/workshop/homepage.css?v=nav-repair-20261123">
+<link rel="stylesheet" href="/workshop-nav.css?v=1">
+<script defer src="/workshop-nav.js?v=1"></script>
 </head>
 <body class="midnight-workshop workshop-about-page">
 <header>
@@ -30,13 +32,28 @@
       <img src="assets/workshop/lantern-gear-nav.webp" alt="" width="80" height="78">
       <span class="brand-lockup"><span class="brand-monogram">LLW<sup>™</sup></span></span>
     </a>
-    <nav aria-label="Workshop navigation">
-      <a href="index.html">Home</a>
-      <a href="route127/">Route 127</a>
-      <a href="metalkeep/">MetalKeep</a>
-      <a href="veiled-moon/showcase.html">Veiled Moon</a>
-      <a href="about.html" aria-current="page">About</a>
-      <a href="support.html">Support</a>
+    <nav class="workshop-nav" aria-label="Workshop navigation">
+      <div class="workshop-desktop-links">
+        <a href="/route127/">Route 127</a>
+        <a href="/combat-chess/">Combat Chess</a>
+        <a href="/neon-in-the-snow/">Neon in the Snow</a>
+        <a href="/my-beautiful-nightmares/">My Beautiful Nightmares</a>
+        <a href="/metalkeep/">MetalKeep</a>
+        <a href="/veiled-moon/showcase.html">Veiled Moon</a>
+      </div>
+      <details class="workshop-creations">
+        <summary>Our Creations</summary>
+        <div class="workshop-creations-links">
+        <a href="/route127/">Route 127</a>
+        <a href="/combat-chess/">Combat Chess</a>
+        <a href="/neon-in-the-snow/">Neon in the Snow</a>
+        <a href="/my-beautiful-nightmares/">My Beautiful Nightmares</a>
+        <a href="/metalkeep/">MetalKeep</a>
+        <a href="/veiled-moon/showcase.html">Veiled Moon</a>
+        </div>
+      </details>
+      <a href="/about.html" aria-current="page">About</a>
+      <a href="/support.html">Support</a>
     </nav>
   </div>
 </header>
@@ -47,7 +64,7 @@
     <h1>About the Workshop</h1>
     <div class="workshop-divider" aria-hidden="true"><img src="assets/workshop/copper-divider.webp" alt="" width="231" height="36"></div>
     <img class="workshop-about-emblem" src="assets/workshop/lantern-gear.webp" alt="Weathered gear encircling a glowing lantern" width="285" height="278">
-    <p>Last Lantern Workshop™ is an independent studio creating apps, games, and digital experiences. Its public catalog includes a browser RPG playtest, an Android collection tracker, and a free online oracle experience, alongside Neon in the Snow, an upcoming survival and community restoration game.</p>
+    <p>Last Lantern Workshop™ is an independent studio creating apps, games, and digital experiences. Explore the studio’s playable games, available apps, and upcoming adventures.</p>
     <p>Different ideas belong under the same roof: a post-apocalyptic world to explore, a practical way to organize a precious-metals collection, and an oracle experience shaped by mystery and imagination.</p>
     <p>There's no single kind of project here. Just a workshop, a few tools, and another light burning for whatever comes next.</p>
   </div>
@@ -57,10 +74,12 @@
   <div class="eyebrow">From the Workshop</div>
   <h2 id="about-projects-heading">Public Projects and Upcoming Games</h2>
   <div class="workshop-about-links">
-    <a href="route127/"><strong>Route 127</strong><span>A post-apocalyptic browser RPG, now in public playtest.</span></a>
-    <a href="metalkeep/"><strong>MetalKeep</strong><span>A precious-metals portfolio tracker for Android.</span></a>
-    <a href="veiled-moon/"><strong>Veiled Moon Oracle</strong><span>A free digital oracle card experience.</span></a>
-    <a href="neon-in-the-snow/"><strong>Neon in the Snow</strong><span>Upcoming survival and community restoration game: rebuild a community in an abandoned mall and uncover a mysterious portal to 1986. In development; not yet publicly playable.</span></a>
+    <a href="/route127/"><img class="project-card-art" src="/route-127-showcase.png" alt="" loading="lazy"><strong>Route 127</strong><span class="project-status">Public Playtest</span><span>A post-apocalyptic browser RPG.</span></a>
+    <a href="/combat-chess/"><img class="project-card-art" src="/combat-chess/play/art/board.webp" alt="" loading="lazy"><strong>Combat Chess</strong><span class="project-status">Free to Play</span><span>Play classic chess with Route 127 characters and animated captures.</span></a>
+    <a href="/neon-in-the-snow/"><img class="project-card-art" src="/neon-in-the-snow/entrance-preview.webp" alt="" loading="lazy"><strong>Neon in the Snow</strong><span class="project-status">In Development</span><span>Restore a community in an abandoned mall.</span></a>
+    <a href="/my-beautiful-nightmares/"><img class="project-card-art" src="/my-beautiful-nightmares/poster.webp" alt="" loading="lazy"><strong>My Beautiful Nightmares</strong><span class="project-status">In Development</span><span>A gothic adventure about friendship and belonging.</span></a>
+    <a href="/metalkeep/"><img class="project-card-art" src="/metalkeep-showcase.png" alt="" loading="lazy"><strong>MetalKeep</strong><span class="project-status">Available</span><span>A precious-metals portfolio tracker for Android.</span></a>
+    <a href="/veiled-moon/showcase.html"><img class="project-card-art" src="/veiled-moon-showcase.png" alt="" loading="lazy"><strong>Veiled Moon Oracle</strong><span class="project-status">Available</span><span>A free digital oracle card experience.</span></a>
   </div>
   <div class="buttons"><a class="btn" href="index.html">Back to the Workshop</a></div>
  </div>

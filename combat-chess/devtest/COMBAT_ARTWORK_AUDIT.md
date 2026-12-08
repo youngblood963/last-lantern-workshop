@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Fifty of the 60 directed matchups contain qualifying primary artwork. Forty-eight directions use forty-three new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 10 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Fifty-three of the 60 directed matchups contain qualifying primary artwork. Fifty-one directions use forty-six new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 7 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -50,9 +50,12 @@ Fifty of the 60 directed matchups contain qualifying primary artwork. Forty-eigh
 | [Heel!](art/heel.gif) | The dog barks and bounds forward as Jinx and her horse wheel into a retreat. | 8 |
 | [High Beams](art/high-beams.gif) | The Corvette flashes its lights. The dog recoils and bolts. | 8 |
 | [Hold That Bumper](art/hold-that-bumper.gif) | The dog grabs the Corvette’s bumper and shakes it until the car stalls. | 8 |
+| [High Beams (Taxi)](art/taxi-high-beams.gif) | The Taxi flashes its headlights. Flora arches and scampers off. | 8 |
+| [Horn Section](art/horn-section.gif) | The Taxi honks. Steve covers his ears and retreats. | 8 |
+| [No Coffee in the Cab](art/no-coffee-in-the-cab.gif) | The Taxi honks and flashes its lights. Luna retreats with her mug. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The forty-three GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The forty-six GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -105,11 +108,11 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | User4387 | Crazy Steve | New Too Many Shadows GIF. User4387 splits into echoes, and Steve spins and staggers. |
 | User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
 | User4387 | Flora the Ferret | New Signal Interference GIF. User4387 pushes out a digital ripple, and Flora darts away. |
-| Autonomous Taxi | Luna | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |
+| Autonomous Taxi | Luna | No Coffee in the Cab GIF. |
 | Autonomous Taxi | Murphy’s Blue Corvette | Approved nine-frame interaction, reused. |
-| Autonomous Taxi | Crazy Steve | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |
+| Autonomous Taxi | Crazy Steve | Horn Section GIF. |
 | Autonomous Taxi | Jinx Calder on horseback | New High Beams on the Trail GIF. Headlights flash and Jinx’s horse rears. |
-| Autonomous Taxi | Flora the Ferret | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
+| Autonomous Taxi | Flora the Ferret | High Beams (Taxi) GIF. |
 | Ash Procession Preacher | Luna | Storm in a Coffee Cup GIF. |
 | Ash Procession Preacher | Murphy’s Blue Corvette | Divine Service Warning GIF. |
 | Ash Procession Preacher | Crazy Steve | New Interrupted Sermon GIF. Steve handles his board, the Preacher gestures, and both react. Winner follow-through uses existing animations. |

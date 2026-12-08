@@ -66,7 +66,7 @@ const encounters = {
   'luna/taxi': ['Taxi!', 'hail'],
   'taxi/luna': ['No Coffee in the Cab', 'honk'],
   'shadow/corvette': ['Check Engine', 'hack'],
-  'corvette/shadow': ['Burnout', 'smoke'],
+  'corvette/shadow': ['Burnout', 'burnout'],
   'syn/dog': ['The Bigger Growl', 'synGrowl'],
   'syn/outrider': ['End of the Road', 'rope'],
   'syn/preacher': ['A Step to the Side', 'lightningDodge'],
@@ -173,7 +173,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {exhaustSermon: 'smoke', preacherCarLightning: 'lightning', pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
+  const baseStory = {burnout: 'smoke', exhaustSermon: 'smoke', preacherCarLightning: 'lightning', pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -298,6 +298,14 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'floraShockwave') {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
+  }
+  if (story === 'burnout' || story === 'hack') {
+    const carWins = story === 'burnout';
+    winnerFrames = [pose(0, 23), pose(1150, 36, carWins ? faceLeft : {}),
+      pose(2750, 36, carWins ? faceLeft : {}), pose(3330, carWins ? 32 : 39, carWins ? faceLeft : {})];
+    loserFrames = [pose(0, 78, faceLeft), pose(1150, 65, carWins ? faceLeft : {}),
+      pose(2750, carWins ? 69 : 65, carWins ? {glitch: 1} : {dim: .82}),
+      pose(3190, carWins ? 76 : 65, carWins ? {glitch: -1} : {dim: .65})];
   }
   if (story === 'exhaustSermon' || story === 'preacherCarLightning') {
     const carWins = story === 'exhaustSermon';

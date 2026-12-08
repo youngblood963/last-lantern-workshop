@@ -240,6 +240,8 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-hail .capture-fx-hail {visibility:hidden}
 .combat-interaction-reverse .capture-fx-startle {visibility:hidden}
 .combat-interaction-boardBang :is(.capture-fx-board,.capture-fx-clang),
+.combat-interaction-burnout .capture-fx-smoke,
+.combat-interaction-hack :is(.capture-fx-glitch,.capture-fx-light,.capture-fx-smoke) {visibility:hidden}
 .combat-interaction-exhaustSermon .capture-fx-smoke,
 .combat-interaction-preacherCarLightning :is(.capture-fx-lightning,.capture-fx-impact) {visibility:hidden}
 .combat-interaction-pillion :is(.capture-fx-startle,.capture-fx-dust),

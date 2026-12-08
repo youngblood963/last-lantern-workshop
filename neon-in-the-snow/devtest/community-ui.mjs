@@ -7,7 +7,7 @@ import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
 import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing} from './work.mjs?v=pixel-prototype-1';
-import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=pixel-prototype-1';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectMaterialProgress,projectRequirementsComplete,completeProject,locationRestored} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
@@ -74,6 +74,18 @@ export function panels({getState,text,button,openPanel,commit}){
   if(page>0)button('Previous',()=>show(page-1),body);
   if((page+1)*pageSize<entries.length)button('More',()=>show(page+1),body);
  }
+ function majorProjectDetails(body,project,back){
+  const completed=Boolean(phase(state()).majorProjects?.[project.id]?.completed);
+  text(body,'Community function · '+project.title,'h3');
+  text(body,(completed?'Completed · ':'Benefits · ')+project.benefit);
+  if(completed)return;
+  text(body,'Required materials','h3');
+  for(const row of projectMaterialProgress(state(),project))text(body,row.name+' · '+Math.min(row.have,row.count)+'/'+row.count+(row.reserve?' · retained/installed':' · consumed'));
+  const prerequisites=majorProjectProgress(state(),project);
+  if(prerequisites.length){text(body,'Prerequisites','h3');for(const row of prerequisites)text(body,(row.complete?'✓ ':'○ ')+row.label);}
+  button('Complete '+project.title,()=>commit(()=>{const result=completeProject(state(),project.id);return result.ok?'Completed '+project.title+' · +'+result.awardedRp+' RP. '+project.benefit:result.reason;},back),body);
+  if(!projectRequirementsComplete(state(),project))text(body,'Completion unlocks when every prerequisite and material requirement is satisfied.');
+ }
  function retailRoom(id){
   const s=state(),done=phase(s).rooms[id]?.done||{};
   if(retailRestored(s,id))return furnishingMenu(id);
@@ -92,17 +104,19 @@ export function panels({getState,text,button,openPanel,commit}){
   const s=state();
   if(locationCompleted(s,id))return locationFunction(id);
   const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id==='maintenance'?'service':id),repaired=repairComplete(s,id);
+  const repurpose=projectDefinitions.find(project=>project.location===id&&project.id!=='mall-accessibility');
   const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
   text(body,s.points+' RP');
   if(restrooms(id)&&ready&&!repaired)
-   text(body,'Completion benefit · +2 Water/day · +2 Hygiene capacity/day');
-  if(id==='service'&&ready)entries.push(['Community Chest',dockStorage]);
+   text(body,'Standard restoration benefit · +5 Water/day · +5 Hygiene/day');
+  if(id==='docks'&&ready)entries.push(['Community Chest',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
-   if(!entries.length)text(body,'Visit a future storefront or public restroom to restore that room.');
+   if(repurpose&&locationRestored(s,id))majorProjectDetails(body,repurpose,()=>room(id,page));
+   if(!entries.length&&!repurpose)text(body,'Visit a future storefront or public restroom to restore that room.');
    pageButtons(body,entries,page,n=>room(id,n));return;
   }
   if(!ready){
@@ -119,14 +133,17 @@ export function panels({getState,text,button,openPanel,commit}){
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
   }
-  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +5 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
+  else if(repurpose&&locationRestored(s,id)){
+   majorProjectDetails(body,repurpose,()=>room(id,page));
+  }
+  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +25 Water/day and +2 Happiness.':'Fountain restored · waiting for central power.');
   else if(id==='maintenance')text(body,'Heating repaired · Waiting for electrical power.');
   else if(designated?.facility){
    const type=designated.facility;
    entries.push([designated.title,()=>taskDetail(id,'facility:'+type,()=>room(id,page))]);
    if(!facilities[type][3](s,id))text(body,'Requires '+facilities[type][2]+'.');
   }
-  else if(!designated&&!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
+  else if(!repurpose&&!designated&&!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
    if(local?.facility)entries.push(['Manage '+facilities[local.facility][0],()=>manage(id)]);
    entries.push(['Choose facility',()=>chooseFacility(id)]);
   }
@@ -134,9 +151,20 @@ export function panels({getState,text,button,openPanel,commit}){
   if(canFurnish(s,id)||canPlaceBedding(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
   if(id==='food')entries.push(['Prepare food',()=>details('cook')]);
   if(ready)for(const project of projectList(id).filter(project=>!s.projects[project.id]&&!['graffiti','paint'].some(key=>project.id===id+'-'+key)&&!['food-debris','food-tables'].includes(project.id)))entries.push([project.name,()=>details(project.id)]);
+  if(repurpose&&locationRestored(s,id)&&!phase(s).majorProjects?.[repurpose.id]?.completed)entries.push(['Repurpose · '+repurpose.title,()=>room(id,page)]);
   pageButtons(body,entries,page,n=>room(id,n));
  }
  function locationFunction(id){
+  const project=projectDefinitions.find(entry=>entry.location===id&&phase(state()).majorProjects?.[entry.id]?.completed);
+  if(project){
+   const body=openPanel(project.title);
+   text(body,'Community function · '+project.title,'h3');
+   text(body,'Operational benefit · '+project.benefit);
+   if(project.id==='central-generator')text(body,centralPowerActive(state())?'Mall-wide power · Operational':'Mall-wide power · Fuel required');
+   if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +25 Warmth':'Central heating · Waiting for central power');
+   if(project.id==='grand-fountain')text(body,fountainActive(state())?'Waterworks · +25 Water/day · +2 Happiness':'Waterworks · Waiting for central power');
+   return;
+  }
   if(['rink','supermarket','department','cinema','arcade'].includes(id))return manage(id);
   const body=openPanel(locationProjects[id].title);
   text(body,locationProjects[id].reward);
@@ -144,7 +172,7 @@ export function panels({getState,text,button,openPanel,commit}){
    button('Prepare food',()=>taskDetail(id,'cook',()=>locationFunction(id)),body);
    button('Furnishings',()=>furnishingMenu(id),body);
   }
-  if(id==='fountain')text(body,fountainActive(state())?'Fountain running':'Fountain unpowered');
+  if(id==='fountain')text(body,fountainActive(state())?'Fountain running · +25 Water/day · +2 Happiness':'Fountain unpowered');
   if(id==='maintenance')text(body,centralHeatingActive(state())?'Central Heating · Warmth met':'Central Heating · Unpowered');
  }
  function chooseFacility(id){
@@ -286,7 +314,7 @@ export function panels({getState,text,button,openPanel,commit}){
   const entries=Object.entries(phase(s).dockStorage||{});
   if(!entries.length)text(body,'No scavenged supplies are waiting.');
   for(const [item,count] of entries)text(body,items[item].name+' ×'+count);
-  if(entries.length)button('Collect All',()=>commit(()=>collectDockStorage(s)?'Collected scavenged supplies.':'Visit the cleaned Employee Service Corridor in the future.',dockStorage),body);
+  if(entries.length)button('Collect All',()=>commit(()=>collectDockStorage(s)?'Collected scavenged supplies.':'Visit the cleared Loading Docks in the future.',dockStorage),body);
  }
  function resourceStatus(){
   const f=forecast(state());
@@ -322,7 +350,7 @@ export function panels({getState,text,button,openPanel,commit}){
   text(body,'Fully restored restrooms provide +2 daily Hygiene capacity each and produce +2 Water each.');
   const {supplied,total}=powerCoverage(state());
   text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
-  if(phase(state()).rooms.maintenance?.done['central-heating'])text(body,centralHeatingActive(state())?'Central Heating · Warmth met':'Central Heating · Unpowered');
+  if(phase(state()).majorProjects?.['central-hvac']?.completed)text(body,centralHeatingActive(state())?'Central HVAC · +25 Warmth':'Central HVAC · Waiting for central power');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
   text(body,'Available Happiness · '+f.available.happiness+' points, including installed furnishings, owned recreation, daily benefits, and active community sources.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
@@ -345,8 +373,9 @@ export function panels({getState,text,button,openPanel,commit}){
     row.className=done||requirement.complete?'project-complete':'project-pending';
    }
    text(body,'Completion Rewards','h3');
-   text(body,'+'+project.rewardRp+' RP');
-   text(body,project.reward);
+   text(body,'+'+project.rp+' RP');
+   text(body,project.benefit);
+   for(const row of projectMaterialProgress(s,project))text(body,row.name+' · '+Math.min(row.have,row.count)+'/'+row.count+(row.reserve?' · retained/installed':' · consumed'));
    if(done)text(body,'Completed achievement · reward already claimed.');
   }
  }

@@ -130,7 +130,7 @@ test('bulk food, water, hygiene, recreation and bats apply shared benefits direc
  assert.match(purchase(state,'baseball-bat',2),/\+2 Security/);
  assert.equal(communitySecurity(state),2);
  assert.equal(assessment(state).stock.security,2);
- assert.equal(quantity(state,'baseball-bat'),0);
+ assert.equal(quantity(state,'baseball-bat'),2,'Purchased bats remain available for the approved security projects.');
  phase(state).results={final:false,people:[]};
  nextDay(state);
  assert.equal(phase(state).dailyHappiness,0);

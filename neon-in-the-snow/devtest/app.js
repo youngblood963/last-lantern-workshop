@@ -13,7 +13,7 @@ import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,res
 import {panels,survivorPortraitSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
 import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
@@ -198,12 +198,14 @@ function placeSprite(layer,item,x,y,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
- if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
-  placeSprite(layer,'generator',.71,.91,{label:id==='atrium'?'Central Generator':'Regional generator',open:()=>generatorPanel(id)});
+ if(state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
+  placeSprite(layer,'generator',.71,.91,{label:'Central Generator'});
+ }else if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
+  placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(id)});
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
- if(id==='service'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Chest',open:community.dockStorage});
+ if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Chest',open:community.dockStorage});
  const list=room?placements(state,id):[];
  list.forEach(({item,x,y})=>{
   const sprite=item==='planter'&&room?.crop?'crop':item;
@@ -276,7 +278,7 @@ function render(){
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
  const upperLanding=state.history.at(-1)==='balcony'&&Boolean(room.eras[state.era].art.upper);
- const completed=!atOpening&&futureInterior&&locationCompleted(state,room.id);
+ const completed=!atOpening&&futureInterior&&(locationCompleted(state,room.id)||completedRepurposeArtwork(state,room.id));
  const auditorium=completed&&room.id==='cinema';
  const lights=!auditorium&&!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb;
  const localDone=phase(state).rooms[room.id]?.done;
@@ -315,7 +317,7 @@ function render(){
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&state.era==='future'&&room.id==='maintenance'){
-  el('description').textContent+=' · Heating: '+(centralHeatingActive(state)?'Operational · Warmth met':phase(state).rooms.maintenance?.done['central-heating']?'Repaired · Waiting for power':'Awaiting repair');
+  el('description').textContent+=' · Central HVAC: '+(centralHeatingActive(state)?'Operational · +25 Warmth':'Waiting for central power');
  }
  if(!atOpening&&!state.setupActive){
   const {supplied,total}=powerCoverage(state);
@@ -363,7 +365,7 @@ function render(){
  }
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button(room.id==='atrium'?'Central Generator':'Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
- if(room.id==='service'&&state.era==='future'&&cleaned(state,'service'))button('Community Chest',community.dockStorage,actions);
+ if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
  if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);

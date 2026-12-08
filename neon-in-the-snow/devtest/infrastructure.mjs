@@ -42,10 +42,10 @@ export function retailRestored(state,id){
 }
 export function repairKeys(id){
  if(retailPrototype(id))return [...retailRepairs,'clear-room'];
- if(id==='maintenance')return ['electrical','central-heating'];
+ if(id==='maintenance')return ['electrical'];
  if(cleaningOnly(id))return [];
  if(downstairsConcourse(id))return ['electrical','bulb','paint'];
- if(id==='atrium')return ['electrical','bulb','plumbing','fountain'];
+ if(id==='atrium')return ['electrical','bulb','plumbing'];
  if(id==='entrance')return ['electrical','bulb','entrance-doors','entrance-windows'];
  if(escalator(id))return ['electrical','bulb','escalator-repair'];
  if(restrooms(id))return ['electrical','bulb','plumbing',...Object.keys(restroomFixtures)];

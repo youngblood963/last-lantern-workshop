@@ -6,7 +6,7 @@ import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,depositScavengedSupplies,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored} from './major-projects.mjs?v=self-sufficiency-1';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -17,9 +17,8 @@ const taskRows=[
  ['ceiling','Replace Ceiling Tiles','Carpenter',{'ceiling-tile':1},['tools']],
  ['flooring','Install Flooring','Carpenter',{flooring:1},['tools']],
  ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
- ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],['fountain','Restore the fountain','Plumber',{hardware:1},['tools']],
+ ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],
  ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
- ['central-heating','Repair central heating equipment','Mechanic',{'electrical-kit':1,hardware:2},['tools']],
  ['entrance-doors','Repair entrance doors','Carpenter',{hardware:2,lumber:2},['tools']],
  ['entrance-windows','Repair entrance windows','Carpenter',{glass:2,hardware:1},['tools']],
  ['escalator-repair','Repair escalator steps and rails','Mechanic',{hardware:2,'electrical-kit':1},['tools']],
@@ -84,8 +83,9 @@ export function restorationAvailable(state,id){
  if(locationCompleted(state,id))return false;
  if(retailPrototype(id))return !retailRestored(state,id);
  const room=phase(state).rooms[id]||{done:{},facility:null};
- if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id]);
- if(id==='maintenance')return cleaned(state,'service')&&!repairComplete(state,id);
+ const majorProject=projectDefinitions.find(project=>project.location===id&&project.id!=='mall-accessibility'&&!phase(state).majorProjects?.[project.id]?.completed);
+ if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id])||Boolean(majorProject&&locationRestored(state,id));
+ if(id==='maintenance')return cleaned(state,'service')&&!repairComplete(state,id)||Boolean(majorProject&&locationRestored(state,id));
  const unfinishedCleaning=cleaningKeys(id).some(key=>{
   const legacy=id==='food'&&key==='debris'?'food-debris':id==='food'&&key==='sanitize'?'food-tables':id+'-graffiti';
   const legacyTask=(key==='graffiti'||id==='food'&&['debris','sanitize'].includes(key))&&projects[legacy];
@@ -98,7 +98,7 @@ export function restorationAvailable(state,id){
  const ownedFurnishing=Object.keys(furnishings).some(item=>quantity(state,item)>0);
  const installedFurnishing=Object.values(room.installed||{}).some(count=>count>0);
  const furnishingOpportunity=canFurnish(state,id)&&(ownedFurnishing||installedFurnishing);
- return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity;
+ return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity||Boolean(majorProject&&locationRestored(state,id));
 }
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
@@ -108,19 +108,17 @@ export function minutesFor(state,id,spec,worker){
  if(worker&&worker.profession===spec.profession&&!['Cook','Farmer','General laborer','Security guard'].includes(worker.profession))duration*=rules.shorten;
  const trainedSkill=spec.profession==='Carpenter'?'Handyman':spec.profession;
  if(worker?.profession!==spec.profession&&worker?.skills?.includes(trainedSkill))duration*=.75;
- if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter'].includes(spec.profession)){
+ if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter','Painter'].includes(spec.profession)){
   if(locationCompleted(state,'department'))duration*=.5;
-  else if(Object.values(phase(state).rooms).some(r=>r.facility==='workshop'))duration*=.8;
+  else if(Object.values(phase(state).rooms).some(room=>room.facility==='workshop'))duration*=.8;
  }
  if(spec.key==='cook'&&roomState(state,id).facility==='kitchen')duration*=.75;
- return Math.ceil(duration)*(spec.count||1);
+ return duration===0?0:Math.max(1,Math.ceil(duration))*(spec.count||1);
 }
 export function problem(state,id,spec,name,{devtest=false}={}){
  if(!spec)return 'Unknown task.';
- if(spec.key==='central-heating'&&id!=='maintenance')return 'Central heating is repaired at the Maintenance Center.';
  if(id==='maintenance'&&!repairKeys(id).includes(spec.key))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
  if(id==='maintenance'&&!cleaned(state,'service'))return 'Clean the Employee Service Corridor first.';
- if(spec.key==='central-heating'&&!phase(state).rooms.maintenance?.done.electrical)return 'Repair the Maintenance Center wiring first.';
  const p=phase(state),worker=p.workers[name];
  if(p.results)return 'Review daily results first.';
  if(name&&(!worker||worker.job||worker.guard))return 'That worker is unavailable.';
@@ -225,7 +223,7 @@ function finish(state,id,spec,worker){
   produce(state,'produce',rules.harvestYield*(worker?.profession==='Farmer'?rules.farmMultiplier:1));
  }else if(key==='cook')produce(state,'food',worker?.profession==='Cook'?rules.cookYield:rules.foodYield);
  else if(key==='scout')return scouted(state);
- else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest in the Employee Service Corridor.';}
+ else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks.';}
  else if(key==='bulb'){
   room.bulbsInstalled=(room.bulbsInstalled||0)+(spec.count||1);
   if(room.bulbsInstalled<bulbTarget(id)){
@@ -242,7 +240,7 @@ function finish(state,id,spec,worker){
  }
  const restoration=project||item||facility||rewards[key]||restroomFixtures[key];
  const effects=[];
- if(restoration||key==='central-heating'){
+ if(restoration){
   if(id!=='maintenance'&&cleaned(state,id)&&!p.accomplished[id+':cleaned']){
    rp+=award(state,id+':cleaned',rewards.cleaned);
    effects.push('Cleaning complete. Repair phase unlocked.');
@@ -265,13 +263,13 @@ function finish(state,id,spec,worker){
   }
   for(const completed of completeMajorProjects(state)){
    rp+=completed.awardedRp;
-   effects.push('MAJOR PROJECT COMPLETED · +'+completed.awardedRp+' RP · Free Movement unlocked.');
+   effects.push('MAJOR PROJECT COMPLETED · '+completed.title+' · +'+completed.awardedRp+' RP.');
   }
   const after=capacity(state,id);
   for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+(need==='shelter'?'bedding':need));
   if(key==='plumbing'&&id!=='atrium'&&!restrooms(id))effects.push('+'+rules.waterYield+' Water/day');
-  if(restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(required=>room.done[required]))effects.push('+2 Water/day · +2 Hygiene capacity/day');
-  if(key==='fountain')effects.push(fountainActive(state)?'+5 Water/day · +2 Happiness':'Requires regional electricity to operate.');
+  if(restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(required=>room.done[required]))effects.push('+5 Water/day · +5 Hygiene/day');
+  if(key==='fountain')effects.push(fountainActive(state)?'+25 Water/day · +2 Happiness':'Requires the Central Generator to operate.');
   if(rp)effects.push('+'+rp+' RP');
   p.dayLog.restored.push(mall[id].name+' · '+spec.label+(rp?' · +'+rp+' RP':''));
   if(facility||['plumbing','electrical','bulb'].includes(key))logEvent(state,mall[id].name+' · '+spec.label+' completed.');
@@ -297,6 +295,7 @@ export function forecast(state){
 export function advanceClock(state,minutes){
  const p=phase(state);
  if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
+ const startMinute=p.minute;
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
  const active=Object.values(p.workers).filter(worker=>worker.job);
@@ -311,8 +310,25 @@ export function advanceClock(state,minutes){
  }
  for(const worker of active)if(worker.job)worker.job.left-=elapsed;
  p.minute=target;
+ processHourlyScavenging(state,startMinute,target);
  if(p.minute===rules.end)resolveDay(state);
  return true;
+}
+export function processHourlyScavenging(state,startMinute,endMinute,random=Math.random){
+ const p=phase(state),project=p.majorProjects?.['repurpose:arcade'];
+ if(state.setupActive||p.results||!project?.completed||endMinute<=startMinute)return 0;
+ const dayStart=rules.start,dayEnd=rules.end;
+ const start=Math.max(startMinute,dayStart,project.startedDay===state.day?project.startedMinute??dayStart:dayStart);
+ const end=Math.min(endMinute,dayEnd);
+ if(end<=start)return 0;
+ p.scavengingProgressMinutes??=0;
+ const elapsed=end-start,combined=p.scavengingProgressMinutes+elapsed,hours=Math.floor(combined/60);
+ p.scavengingProgressMinutes=combined%60;
+ for(let n=0;n<hours;n++){
+  scouted(state,random);
+  depositScavengedSupplies(state,'fuel',1);
+ }
+ return hours;
 }
 export function timed(state,duration,action){
  if(!state.setupActive){const blocked=actionAllowed(state,duration);if(blocked)return blocked;}
@@ -446,7 +462,7 @@ export function transferSupply(state,id,item,toStorage){
 }
 
 export function collectDockStorage(state){
- if(phase(state).results||state.era!=='future'||state.location!=='service'||!cleaned(state,'service'))return false;
+ if(phase(state).results||state.era!=='future'||state.location!=='docks'||!cleaned(state,'docks'))return false;
  const p=phase(state);
  for(const [item,count] of Object.entries(p.dockStorage||{}))receive(state,item,count);
  p.dockStorage={};

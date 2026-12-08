@@ -50,7 +50,7 @@ test('Pixel Planet repair gates and costs preserve power-independent lighting an
  assert.equal(restorationAvailable(s,id),true);
  s.phase.majorProjects={'repurpose:department':{completed:true}};
  assert.equal(minutesFor(s,id,task(s,id,'walls')),15);
- s.phase.generators={atrium:{enabled:true}};
+ s.phase.generators={east2:{enabled:true}};
  receive(s,'fuel');
  assert.equal(powered(s,id),true);
  assert.equal(assessment(s).available.security,2);

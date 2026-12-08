@@ -16,7 +16,6 @@ export const colors=Object.values(items).filter(item=>item.color);
 export const projectList=location=>Object.values(projects).filter(project=>project.location===location);
 export const quantity=(state,id)=>state.inventory.find(entry=>entry?.id===id)?.quantity||0;
 export function toolQuantity(state,id){
- if(items[id]?.purchaseClass!=='permanent')return quantity(state,id);
  const carried=state.inventory.reduce((total,entry)=>total+(entry?.id===id?entry.quantity:0),0);
  return Object.values(state.phase?.rooms||{}).reduce((total,room)=>total+(room.stock?.[id]||0),carried);
 }

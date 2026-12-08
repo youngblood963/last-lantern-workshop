@@ -142,6 +142,7 @@ export function purchase(state,id,count){
  }else if(id==='baseball-bat'){
   const p=state.phase;
   p.purchasedSecurity=(p.purchasedSecurity||0)+count;
+  receive(state,id,units);
   effects.push('+'+count+' Security');
  }else if(item.temporaryHappiness){
   state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;

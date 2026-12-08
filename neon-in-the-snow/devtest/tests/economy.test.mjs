@@ -60,7 +60,7 @@ test('every retail listing honors its cents price and bundle size',()=>{
   assert.equal(state.cash,price*2);assert.deepEqual(state.inventory,[]);
   assert.match(purchase(state,item.id,2),/Purchased/);
   assert.equal(state.cash,0);
-  const consumedAtPurchase=Boolean(item.meal||item.temporaryHappiness||item.id==='baseball-bat');
+  const consumedAtPurchase=Boolean(item.meal||item.temporaryHappiness);
   assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
   assert.match(purchase(state,item.id,1),/You need/);
   assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));

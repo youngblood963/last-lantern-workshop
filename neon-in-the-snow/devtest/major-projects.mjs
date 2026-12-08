@@ -1,121 +1,123 @@
-import {mall} from './data/mall.mjs?v=pixel-prototype-1';
-import {centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
+import {projectDefinitions,projectById} from './data/major-projects.mjs?v=self-sufficiency-1';
+import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {repairKeys} from './infrastructure.mjs?v=pixel-prototype-1';
+import {quantity,toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
+import {centralPowerActive,centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
+export {projectDefinitions,projectById};
 
-export const locationProjects={
- entrance:{title:'Fortified Security Checkpoint',reward:'+5 community Security',security:5},
- fountain:{title:'Operational Grand Fountain',reward:'+5 Water/day and +2 Happiness while powered'},
- rink:{title:'Residential Tent City',facility:'dormitory',reward:'+5 community Bedding'},
- supermarket:{title:'Indoor Greenhouse',facility:'garden',reward:'+5 Food/day with indoor crop production'},
- department:{title:'Community Workshop',facility:'workshop',reward:'50% reduction on eligible repair work'},
- food:{title:'Communal Kitchen & Dining Hall',reward:'+5 Food/day with communal food preparation'},
- cinema:{title:'Operational Movie Theater',facility:'recreation',reward:'+5 Happiness while powered'},
- maintenance:{title:'Central Heating Restoration',reward:'Meets community Warmth needs while powered'},
- arcade:{title:'Indoor Fitness Center',facility:'recreation',reward:'+5 community Happiness'}
-};
-const atriumProject='central-atrium-restoration';
-export const locationCompleted=(state,id)=>Boolean(locationProjects[id]&&state.phase?.majorProjects?.['repurpose:'+id]?.completed);
-
-export const majorProjects=[
- {
-  id:atriumProject,
-  title:'Central Atrium Restoration',
-  description:'Restore the heart of Sunnyside Acres Mall and reopen travel throughout the building.',
-  rewardRp:100,
-  reward:'Permanent Free Movement',
-  completion:'The heart of Sunnyside Acres Mall has been restored. With both escalators operational, traveling throughout the mall is now easier than ever.',
-  requirements:[
-   {id:'atrium',label:'Central Atrium fully restored'},
-   {id:'west-escalator',label:'West Escalator mechanical repair'},
-   {id:'east-escalator',label:'East Escalator mechanical repair'}
-  ]
- },
- {
-  id:'central-generator',location:'atrium',title:'Central Generator',rewardRp:100,
-  reward:'Mall-wide electricity while fueled',
-  requirements:[{id:'generator',label:'Install the Central Generator at the Central Atrium'}]
- },
- ...Object.entries(locationProjects).map(([location,project])=>({
-  ...project,id:'repurpose:'+location,location,rewardRp:100,
-  requirements:location==='maintenance'?[
-   {id:'restored',label:'Clean the Employee Service Corridor and repair Maintenance Center wiring and heating'},
-   {id:'heating-operational',label:'Power the repaired central heating system'}
-  ]:location==='fountain'?[{id:'operational',label:'Restore plumbing and power the Grand Fountain'}]:[
-   {id:'restored',label:'Complete cleaning and repairs'},
-   ...(location==='food'?[{id:'seating',label:'Repair Food Court seating'}]:[]),
-   ...(project.facility?[{id:'facility',label:'Establish '+project.title}]:[])
-  ]
- }))
-];
-
-function roomDone(state,id,key){
- const done=state.phase?.rooms?.[id]?.done||{};
- if(done[key])return true;
- if(key==='graffiti'&&state.projects?.[id+'-graffiti'])return true;
- if(key==='paint'&&state.projects?.[id+'-paint'])return true;
- return false;
+const labels={'west-escalator':'West Escalator mechanical repairs','east-escalator':'East Escalator mechanical repairs','central-generator':'Central Generator installed and fueled','central-hvac':'Central HVAC operational','mall-accessibility':'Mall Accessibility completed','grand-fountain':'Grand Fountain Waterworks completed','repurpose:supermarket':'Indoor Greenhouse completed','repurpose:entrance':'Security Checkpoint completed','repurpose:department':'Community Workshop completed','repurpose:food':'Communal Kitchen completed','repurpose:cinema':'Operational Movie Theater completed','repurpose:arcade':'Scavenging Operations Center completed','repurpose:rink':'Residential Tent City completed','repurpose:restrooms1':'Community Showers completed','repurpose:restrooms2':'Community Laundry completed','restored:atrium':'Central Atrium repairs and restoration complete','restored:maintenance':'Maintenance Center repairs and restoration complete','restored:docks':'Loading Docks repairs and restoration complete','restored:entrance':'Main Entrance repairs and restoration complete','restored:rink':'Roller Rink repairs and restoration complete','restored:supermarket':'Supermarket repairs and restoration complete','restored:department':'Department Store repairs and restoration complete','restored:food':'Food Court repairs and restoration complete','restored:cinema':'Cinema repairs and restoration complete','restored:arcade':'Video Arcade repairs and restoration complete','restored:restrooms1':'First-floor restroom repairs and restoration complete','restored:restrooms2':'Second-floor restroom repairs and restoration complete'};
+export const locationProjects=Object.fromEntries(projectDefinitions.filter(p=>p.id.startsWith('repurpose:')).map(p=>[p.location,{title:p.title,reward:p.benefit,security:p.location==='entrance'?25:undefined}]));
+export const majorProjects=projectDefinitions.map(p=>({...p,rewardRp:p.rp,reward:p.benefit,requirements:p.prerequisites.map(id=>({id,label:labels[id]||id}))}));
+const phase=state=>state.phase;
+const roomDone=(state,id,key)=>Boolean(phase(state).rooms?.[id]?.done?.[key]||state.projects?.[id+'-'+key]||(id==='food'&&key==='debris'&&state.projects?.['food-debris'])||(id==='food'&&key==='sanitize'&&state.projects?.['food-tables']));
+const cleanOrder=['debris','garbage','graffiti','sanitize'];
+export function locationRestored(state,id){
+ const cleanId=id==='maintenance'?'service':id;
+ const cleaned=id==='docks'?roomDone(state,id,'debris'):cleanOrder.every(k=>roomDone(state,cleanId,k));
+ return cleaned&&repairKeys(id).every(k=>roomDone(state,id,k));
 }
-
-function restored(state,id){
- if(id==='maintenance')return ['debris','garbage','graffiti','sanitize'].every(key=>roomDone(state,'service',key))&&
-  repairKeys(id).every(key=>roomDone(state,id,key));
- return ['debris','garbage','graffiti','sanitize'].every(key=>
-  roomDone(state,id,key)||(id==='food'&&Boolean(state.projects?.[{debris:'food-debris',sanitize:'food-tables'}[key]])))&&
-  repairKeys(id).every(key=>roomDone(state,id,key));
+export const locationCompleted=(state,id)=>Boolean(phase(state).majorProjects?.['repurpose:'+id]?.completed);
+export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorProjects?.[id==='fountain'?'grand-fountain':'repurpose:'+id]?.completed);
+const done=(state,id)=>Boolean(phase(state).majorProjects?.[id]?.completed);
+function requirementComplete(state,id){
+ if(id.startsWith('restored:'))return locationRestored(state,id.slice(9));
+ if(id==='west-escalator')return roomDone(state,'westescalator','escalator-repair');
+ if(id==='east-escalator')return roomDone(state,'eastescalator','escalator-repair');
+ if(id==='central-generator')return done(state,id)&&centralPowerActive(state);
+ if(id==='central-hvac')return done(state,id)&&centralHeatingActive(state);
+ return done(state,id);
 }
-
-export function majorProjectProgress(state,project=majorProjects[0]){
- const completeById={
-  'atrium':restored(state,'atrium'),
-  generator:Boolean(state.phase?.generators?.atrium),
-  'west-escalator':Boolean(state.phase?.rooms?.westescalator?.done?.['escalator-repair']),
-  'east-escalator':Boolean(state.phase?.rooms?.eastescalator?.done?.['escalator-repair'])
- };
- if(project.location){
-  const id=project.location;
-  Object.assign(completeById,{
-   operational:fountainActive(state),'heating-operational':centralHeatingActive(state),restored:restored(state,id),
-   seating:Boolean(state.projects?.['food-seating']),facility:state.phase?.rooms?.[id]?.facility===project.facility
-  });
+export function majorProjectProgress(state,projectOrId=majorProjects[0]){
+ const project=typeof projectOrId==='string'?projectById[projectOrId]:projectOrId;
+ return project.prerequisites.map(id=>({id,label:labels[id]||id,complete:requirementComplete(state,id)}));
+}
+const committed=(state,id)=>phase(state).projectCommitted?.[id]||0;
+export function projectMaterialProgress(state,projectOrId){
+ const project=typeof projectOrId==='string'?projectById[projectOrId]:projectOrId;
+ if(!project)return [];
+ const physicalCount=id=>quantity(state,id)+Object.values(phase(state).rooms||{}).reduce((n,room)=>n+(room.installed?.[id]||0)+(room.recreation?.[id]||0),0);
+ const rows=project.materials.map(row=>({id:row.id,name:items[row.id]?.name||row.id,count:row.count,have:Math.max(0,physicalCount(row.id)-committed(state,row.id)),reserve:row.reserve,consumed:!row.reserve}));
+ for(const id of project.tools||[])rows.push({id,name:items[id]?.name||id,count:1,have:toolQuantity(state,id),reserve:true,consumed:false});
+ return rows;
+}
+export function projectRequirementsComplete(state,projectOrId){
+ const project=typeof projectOrId==='string'?projectById[projectOrId]:projectOrId;
+ return Boolean(project&&!done(state,project.id)&&majorProjectProgress(state,project).every(r=>r.complete)&&projectMaterialProgress(state,project).every(r=>r.have>=r.count));
+}
+function remove(state,id,count){
+ let left=count;
+ for(let i=state.inventory.length-1;i>=0&&left>0;i--){
+  const entry=state.inventory[i];if(entry?.id!==id)continue;
+  const used=Math.min(entry.quantity,left);entry.quantity-=used;left-=used;
+  if(entry.quantity<=0)state.inventory.splice(i,1);
  }
- return project.requirements.map(requirement=>({...requirement,complete:Boolean(completeById[requirement.id])}));
+ return left===0;
 }
-
-export const freeMovementUnlocked=state=>Boolean(
- state.phase?.freeMovement||state.phase?.majorProjects?.['central-atrium-restoration']?.completed
-);
-
+function award(state,project){
+ const p=phase(state);p.majorProjects??={};p.accomplished??={};p.notices??=[];p.events??=[];
+ const key='major-project:'+project.id+':rp';
+ const awardedRp=p.accomplished[key]?0:project.rp;
+ if(awardedRp){state.points+=awardedRp;p.dayLog.rp=(p.dayLog.rp||0)+awardedRp;p.accomplished[key]=true;}
+ p.majorProjects[project.id]={completed:true,completedDay:state.day,bonusAwarded:true,projectVersion:2};
+ const event='Completed major project: '+project.title+'.';
+ if(!p.events.some(x=>x.message===event))p.events.push({day:state.day,message:event});
+ return awardedRp;
+}
+export function migrateMajorProjects(state){
+ const p=phase(state),projects=p.majorProjects||{};p.accomplished??={};
+ const oldAccess=projects['central-atrium-restoration']?.completed;
+ if(oldAccess||p.freeMovement){p.freeMovement=true;p.majorProjects??={};p.majorProjects['mall-accessibility']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:mall-accessibility:rp']=true;}
+ const oldGenerator=projects['central-generator']?.completed;
+ if(oldGenerator||p.generators?.atrium?.enabled){p.generators??={};p.generators.loadingDocks={enabled:true};p.majorProjects??={};p.majorProjects['central-generator']??={completed:true,completedDay:state.day,migrated:true};}
+ const oldHeat=projects['repurpose:maintenance']?.completed||p.rooms?.maintenance?.done?.['central-heating'];
+ if(oldHeat){p.majorProjects??={};p.majorProjects['central-hvac']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:central-hvac:rp']=true;}
+ const oldFountain=projects['repurpose:fountain']?.completed||p.rooms?.atrium?.done?.fountain||state.projects?.fountain;
+ if(oldFountain){p.majorProjects??={};p.majorProjects['grand-fountain']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:grand-fountain:rp']=true;}
+ const oldArcade=projects['repurpose:arcade'];
+ if(oldArcade?.completed&&oldArcade.projectVersion!==2){
+  p.majorProjects??={};
+  p.legacyMajorProjects??={};p.legacyMajorProjects['arcade-community-gym']=oldArcade;
+  delete p.majorProjects['repurpose:arcade'];
+  p.accomplished['major-project:repurpose:arcade:rp']=true;
+ }
+}
+export function locationReadyForProject(state,id){
+ const project=projectDefinitions.find(p=>p.location===id&&p.id.startsWith('repurpose:'))||projectDefinitions.find(p=>p.location===id);
+ return Boolean(project&&!done(state,project.id)&&locationRestored(state,id));
+}
+export function completeProject(state,id){
+ const project=projectById[id],p=phase(state);
+ if(!project||done(state,id)||!projectRequirementsComplete(state,project))return {ok:false,reason:'Complete the listed prerequisites and provide all available materials first.'};
+ for(const row of project.materials){
+  if(row.reserve){p.projectCommitted??={};p.projectCommitted[row.id]=(p.projectCommitted[row.id]||0)+row.count;}
+  else if(!remove(state,row.id,row.count))return {ok:false,reason:'The required materials changed before completion. No project reward was granted.'};
+ }
+ const awardedRp=award(state,project);
+ if(id==='repurpose:arcade'){
+  const record=p.majorProjects[id];record.startedDay=state.day;record.startedMinute=p.minute;
+  p.scavengingProgressMinutes=0;
+ }
+ if(id==='mall-accessibility')p.freeMovement=true;
+ if(id==='central-generator'){
+  p.generators??={};p.generators.loadingDocks={enabled:true};
+ }
+ return {ok:true,project,awardedRp};
+}
+export function completeMajorProjects(state){
+ migrateMajorProjects(state);
+ const project=projectById['mall-accessibility'];
+ if(!done(state,project.id)&&majorProjectProgress(state,project).every(r=>r.complete))return [completeProject(state,project.id)].filter(x=>x.ok).map(x=>({...x.project,awardedRp:x.awardedRp}));
+ if(done(state,'mall-accessibility'))phase(state).freeMovement=true;
+ return [];
+}
+export const freeMovementUnlocked=state=>Boolean(phase(state).freeMovement||done(state,'mall-accessibility')||majorProjectProgress(state,'mall-accessibility').every(r=>r.complete));
 export function movementDuration(state,key,rules){
  if(['travel','entry'].includes(key)&&(state.setupActive||freeMovementUnlocked(state)))return 0;
  return rules.duration[key]??0;
 }
-
-export function completeMajorProjects(state){
- const p=state.phase;
- const completed=[];
- for(const project of majorProjects){
-  const record=p.majorProjects?.[project.id];
-  if(record?.completed)continue;
-  const requirements=majorProjectProgress(state,project);
-  if(!requirements.every(requirement=>requirement.complete))continue;
-  p.majorProjects??={};p.accomplished??={};p.notices??=[];p.events??=[];
-  const awardKey='major-project:'+project.id+':rp';
-  const awardedRp=p.accomplished[awardKey]?0:project.rewardRp;
-  if(awardedRp){
-   state.points+=awardedRp;
-   p.dayLog.rp=(p.dayLog.rp||0)+awardedRp;
-   p.accomplished[awardKey]=true;
-  }
-  p.majorProjects[project.id]={completed:true,completedDay:state.day,bonusAwarded:true};
-  if(project.id===atriumProject)p.freeMovement=true;
-  const description=project.completion||mall[project.location].name+' is fully completed.';
-  const message=['MAJOR PROJECT COMPLETED',project.title,'',description,'','Rewards:', '+'+project.rewardRp+' Restoration Points',project.reward].join('\n');
-  const noticeId='major-project:'+project.id;
-  if(!p.notices.some(notice=>notice.id===noticeId))p.notices.push({id:noticeId,message});
-  const event='Completed major project: '+project.title+'.';
-  if(!p.events.some(entry=>entry.message===event))p.events.push({day:state.day,message:event});
-  completed.push({...project,awardedRp});
- }
- if(p.majorProjects?.['central-atrium-restoration']?.completed)p.freeMovement=true;
- return completed;
-}
+export const centralGeneratorInstalled=state=>done(state,'central-generator');
+export const centralHVACCompleted=state=>done(state,'central-hvac');
+export const greenhouseActive=state=>done(state,'repurpose:supermarket')&&centralPowerActive(state)&&centralHeatingActive(state);
+export const communalKitchenActive=state=>done(state,'repurpose:food')&&greenhouseActive(state);
+export const communityShowersActive=state=>done(state,'repurpose:restrooms1')&&centralPowerActive(state)&&centralHeatingActive(state);
+export const communityLaundryActive=state=>done(state,'repurpose:restrooms2')&&centralPowerActive(state)&&centralHeatingActive(state);

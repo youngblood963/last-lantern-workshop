@@ -8,7 +8,9 @@ const clips = {
   ramp: {file: 'ramp-special.gif', start: 1190, length: 1600, width: 57, bottom: 18},
   cage: {file: 'small-containment.gif', start: 1190, length: 1600, width: 43, bottom: 20},
   unplug: {file: 'unplugged.gif', start: 1230, length: 1560, width: 43, bottom: 20},
-  coffeeDuel: {file: 'coffee-break.gif', start: 1100, length: 1680, width: 48, bottom: 20}
+  coffeeDuel: {file: 'coffee-break.gif', start: 1100, length: 1680, width: 48, bottom: 20},
+  sermon: {file: 'interrupted-sermon.gif', start: 1170, length: 1600, width: 45, bottom: 20},
+  crash: {file: 'two-wheels-too-many.gif', start: 1280, length: 1440, width: 62, bottom: 20}
 };
 
 const sources = new Map();

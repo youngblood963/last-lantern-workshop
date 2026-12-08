@@ -1,4 +1,4 @@
-import {digest,recoveryPattern,saveEndpoint,validateCloudState} from './cloud-state.mjs?v=repurpose-2';
+import {digest,recoveryPattern,saveEndpoint,validateCloudState} from './cloud-state.mjs?v=central-power-1';
 
 export const bindingKey='llw.neon-in-the-snow.devtest.cloud.v1';
 export const archiveKey=bindingKey+'.previous';

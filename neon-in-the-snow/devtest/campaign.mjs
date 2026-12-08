@@ -1,15 +1,15 @@
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=restoration-audit-1';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=restoration-audit-1';
-import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=restoration-audit-1';
+import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=central-power-1';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=central-power-1';
+import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=central-power-1';
 import {receive} from './economy.mjs?v=teen-1';
 import {quantity} from './restoration.mjs?v=teen-1';
 import {items} from './data/items.mjs?v=teen-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-2';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=central-power-1';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
- duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,heating:240,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,'central-heating':180,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -180,10 +180,13 @@ export function capacity(state,id){
   total.security+=room?.lampBulbs?.bulb||0;
   total.happiness+=room?.lampBulbs?.['colored-bulb']||0;
  }
- total.warmth+=done.heating?3:0;
  total.happiness+=done.paint||state.projects[id+'-paint']?1:0;
- if(room?.facility==='dormitory'&&total.shelter>0)total.shelter+=2;
- if(room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
+ if(id==='rink'&&locationCompleted(state,id))total.shelter+=5;
+ else if(room?.facility==='dormitory'&&total.shelter>0)total.shelter+=2;
+ const majorEntertainment=id==='cinema'||id==='arcade';
+ if(majorEntertainment&&locationCompleted(state,id)){
+  if(id==='arcade'||power)total.happiness+=5;
+ }else if(room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
  return total;
 }
 export function communityCapacity(state){
@@ -213,20 +216,21 @@ export function communityCapacity(state){
  return total;
 }
 const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
-const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*5;
+const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*2;
+export const foodRate=state=>['supermarket','food'].filter(id=>locationCompleted(state,id)).length*5;
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
  id!=='atrium'&&!restrooms(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
- restroomProduction(state)+(fountainActive(state)?2:0);
+ restroomProduction(state)+(fountainActive(state)?5:0);
 export const restroomHygiene=restroomProduction;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
 export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)));
 export const canPlaceBedding=(state,id)=>cleaned(state,id);
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);
 export const communitySecurity=state=>securityCapacity(state)+(phase(state).purchasedSecurity||0);
-export function communityResources(state){
+export function communityResources(state,needed=population(state)){
  const installed=communityCapacity(state);
  return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
-  water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth,security:communitySecurity(state),
+  water:quantity(state,'water'),shelter:installed.shelter,warmth:centralHeatingActive(state)?Math.max(needed,installed.warmth):installed.warmth,security:communitySecurity(state),
   happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
   hygiene:quantity(state,'hygiene')};
 }
@@ -234,8 +238,11 @@ export function assessment(state,extra=null,{consume=false}={}){
  const groups=[...Object.values(phase(state).workers),...(extra?[extra]:[])];
  const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
  const hygieneCapacity=restroomHygiene(state);
- const available=communityResources(state);
- if(!consume)available.water+=waterRate(state);
+ const available=communityResources(state,needed);
+ if(!consume){
+  available.food+=foodRate(state);
+  available.water+=waterRate(state);
+ }
  available.hygiene+=hygieneCapacity;
  const provided=Object.fromEntries(needs.map(need=>[need,0]));
  const recreation=available.happiness;
@@ -284,7 +291,8 @@ export function resolveDay(state){
  if(state.setupActive||p.results||p.minute<rules.end)return false;
  if(completeMajorProjects(state).length)arrivals(state);
  const running=operatingGenerators(state);
- const water=waterRate(state);
+ const food=foodRate(state),water=waterRate(state);
+ if(food)produce(state,'food',food);
  if(water)produce(state,'water',water);
  const result=assessment(state,null,{consume:true});
  if(running.length){take(state,'fuel',running.length);result.consumed['Fuel']=running.length;}

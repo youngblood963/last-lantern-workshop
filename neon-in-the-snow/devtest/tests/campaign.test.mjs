@@ -131,17 +131,17 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  startWork(s,'restrooms1','sinks',{devtest:true});
  startWork(s,'restrooms1','toilets',{devtest:true});
  roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
- assert.equal(waterRate(s),5);
+ assert.equal(waterRate(s),2);
  startWork(s,'food','cook',{name:'Margaret'});
  startWork(s,'food','scout',{name:'Frank'});
  const estimate=forecast(s);
  assert.equal(estimate.production.food,4);
- assert.equal(estimate.production.water,5);
+ assert.equal(estimate.production.water,2);
  assert.equal(quantity(s,'food'),20);
  const original=Math.random;
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}
  assert.equal(phase(s).results.log.produced.food,4);
- assert.equal(phase(s).results.log.produced.water,5);
+ assert.equal(phase(s).results.log.produced.water,2);
  assert.equal(quantity(s,'wristwatch'),0);
  assert.equal(phase(s).dockStorage.wristwatch,1);
  assert.equal(resolveDay(s),false);
@@ -222,7 +222,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
   assert.equal(resolveDay(s),false);
   assert.equal(nextDay(s),day<30);
  }
- assert.equal(quantity(s,'water'),120);
+ assert.equal(quantity(s,'water'),30);
  assert.equal(quantity(s,'food'),0);
  assert.equal(phase(s).history.length,30);
  assert.equal(phase(s).results.final,true);

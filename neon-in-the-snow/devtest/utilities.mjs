@@ -17,7 +17,22 @@ export function circuitFor(id){
 }
 export function operatingGenerators(state){
  const fuel=quantity(state,'fuel');
- return Object.keys(circuits).filter(id=>state.phase.generators?.[id]?.enabled).slice(0,fuel);
+ const generators=state.phase.generators;
+ if(fuel>0&&generators?.atrium?.enabled)return ['atrium'];
+ return Object.keys(circuits).filter(id=>generators?.[id]?.enabled).slice(0,fuel);
 }
-export const powered=(state,id)=>Boolean(state.phase.rooms[id]?.done.electrical&&operatingGenerators(state).includes(circuitFor(id)));
+export const centralPowerActive=state=>operatingGenerators(state).includes('atrium');
+export function circuitPowered(state,circuit){
+ const running=operatingGenerators(state);
+ return Boolean(circuit&&(running.includes('atrium')||running.includes(circuit)));
+}
+export const powered=(state,id)=>Boolean(state.phase.rooms[id]?.done.electrical&&circuitPowered(state,circuitFor(id)));
 export const fountainActive=state=>Boolean(state.phase.rooms.atrium?.done.plumbing&&state.phase.rooms.atrium?.done.fountain&&powered(state,'atrium'));
+
+export const centralHeatingActive=state=>Boolean(state.phase.rooms.maintenance?.done['central-heating']&&powered(state,'maintenance'));
+export function powerCoverage(state){
+ const total=Object.keys(circuits).length;
+ const running=operatingGenerators(state);
+ const supplied=running.includes('atrium')?total:running.length;
+ return {supplied,total};
+}

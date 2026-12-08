@@ -64,7 +64,6 @@ test('insulated bedding and powered lighting contribute globally once and match 
  const state=fresh();
  roomState(state,'pizza').installed={'sleeping-bag':1,'insulated-bag':1};
  roomState(state,'102').installed.heater=1;
- roomState(state,'102').done.heating=true;
  roomState(state,'101').done={electrical:true,bulb:true};
  phase(state).generators={west1:{enabled:true}};
  receive(state,'fuel',2);
@@ -73,7 +72,7 @@ test('insulated bedding and powered lighting contribute globally once and match 
  assert.match(items['insulated-bag'].description,/\+1 community Bedding and \+1 Warmth/);
  const before=assessment(state);
  assert.equal(before.available.shelter,3);
- assert.equal(before.available.warmth,6);
+ assert.equal(before.available.warmth,3);
  assert.equal(before.available.security,1);
  phase(state).minute=rules.end;
  assert.equal(resolveDay(state),true);
@@ -88,12 +87,12 @@ test('restroom Hygiene capacity combines with purchased supplies and is not cons
  state.inventory=state.inventory.filter(entry=>entry.id!=='hygiene');
  receive(state,'hygiene',2);
  roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
- assert.equal(restroomHygiene(state),5);
- assert.equal(assessment(state).available.hygiene,7);
- assert.equal(assessment(state).provided.hygiene,6);
+ assert.equal(restroomHygiene(state),2);
+ assert.equal(assessment(state).available.hygiene,4);
+ assert.equal(assessment(state).provided.hygiene,4);
  phase(state).minute=rules.end;resolveDay(state);
- assert.equal(phase(state).results.consumed['Hygiene supplies'],1);
- assert.equal(quantity(state,'hygiene'),1);
+ assert.equal(phase(state).results.consumed['Hygiene supplies'],2);
+ assert.equal(quantity(state,'hygiene'),0);
 });
 
 test('baseball bats stack as persistent Security and remain saved without room placement',()=>{
@@ -145,11 +144,11 @@ test('persistent and temporary recreational happiness survive saves and expire o
 test('available Water includes repaired production in the forecast without charging the player',()=>{
  const state=fresh();
  roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
- assert.equal(waterRate(state),5);
+ assert.equal(waterRate(state),2);
  assert.equal(assessment(state).needed,0);
  assert.equal(assessment(state).provided.water,0);
  advanceClock(state,rules.end-phase(state).minute);
- assert.equal(quantity(state,'water'),5);
+ assert.equal(quantity(state,'water'),2);
 });
 
 test('restoration access retires by location, while unfinished repairs remain despite missing materials',()=>{
@@ -159,7 +158,7 @@ test('restoration access retires by location, while unfinished repairs remain de
  roomState(state,'101').done={debris:true,garbage:true,graffiti:true,sanitize:true};
  assert.equal(restorationAvailable(state,'101'),true,'unfinished repairs remain even when materials and tools are absent');
  const rooms=phase(state).rooms;
- rooms['101'].done={...rooms['101'].done,bulb:true,electrical:true,lock:true,paint:true,heating:true};
+ rooms['101'].done={...rooms['101'].done,bulb:true,electrical:true,lock:true,paint:true};
  assert.equal(restorationAvailable(state,'101'),true,'repeatable repainting remains available');
  assert.equal(restorationAvailable(state,'service'),false,'an unrelated exhausted location stays retired');
 });

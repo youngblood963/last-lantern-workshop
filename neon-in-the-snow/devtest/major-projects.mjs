@@ -1,16 +1,17 @@
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {fountainActive} from './utilities.mjs?v=repurpose-2';
-import {repairKeys} from './infrastructure.mjs?v=restoration-audit-1';
+import {centralHeatingActive,fountainActive} from './utilities.mjs?v=central-power-1';
+import {repairKeys} from './infrastructure.mjs?v=central-power-1';
 
 export const locationProjects={
  entrance:{title:'Fortified Security Checkpoint',reward:'+5 community Security',security:5},
- fountain:{title:'Operational Grand Fountain',reward:'+2 Water/day and +2 Happiness while powered'},
- rink:{title:'Residential Tent City',facility:'dormitory',reward:'Dormitory bedding capacity'},
- supermarket:{title:'Indoor Greenhouse',facility:'garden',reward:'Indoor crop production'},
+ fountain:{title:'Operational Grand Fountain',reward:'+5 Water/day and +2 Happiness while powered'},
+ rink:{title:'Residential Tent City',facility:'dormitory',reward:'+5 community Bedding'},
+ supermarket:{title:'Indoor Greenhouse',facility:'garden',reward:'+5 Food/day with indoor crop production'},
  department:{title:'Community Workshop',facility:'workshop',reward:'50% reduction on eligible repair work'},
- food:{title:'Communal Kitchen & Dining Hall',reward:'Communal food preparation'},
- cinema:{title:'Operational Movie Theater',facility:'recreation',reward:'Community Happiness'},
- arcade:{title:'Indoor Fitness Center',facility:'recreation',reward:'Community Happiness'}
+ food:{title:'Communal Kitchen & Dining Hall',reward:'+5 Food/day with communal food preparation'},
+ cinema:{title:'Operational Movie Theater',facility:'recreation',reward:'+5 Happiness while powered'},
+ maintenance:{title:'Central Heating Restoration',reward:'Meets community Warmth needs while powered'},
+ arcade:{title:'Indoor Fitness Center',facility:'recreation',reward:'+5 community Happiness'}
 };
 const atriumProject='central-atrium-restoration';
 export const locationCompleted=(state,id)=>Boolean(locationProjects[id]&&state.phase?.majorProjects?.['repurpose:'+id]?.completed);
@@ -29,9 +30,17 @@ export const majorProjects=[
    {id:'east-escalator',label:'East Escalator mechanical repair'}
   ]
  },
+ {
+  id:'central-generator',location:'atrium',title:'Central Generator',rewardRp:100,
+  reward:'Mall-wide electricity while fueled',
+  requirements:[{id:'generator',label:'Install the Central Generator at the Central Atrium'}]
+ },
  ...Object.entries(locationProjects).map(([location,project])=>({
   ...project,id:'repurpose:'+location,location,rewardRp:100,
-  requirements:location==='fountain'?[{id:'operational',label:'Restore plumbing and power the Grand Fountain'}]:[
+  requirements:location==='maintenance'?[
+   {id:'restored',label:'Clean the Employee Service Corridor and repair Maintenance Center wiring and heating'},
+   {id:'heating-operational',label:'Power the repaired central heating system'}
+  ]:location==='fountain'?[{id:'operational',label:'Restore plumbing and power the Grand Fountain'}]:[
    {id:'restored',label:'Complete cleaning and repairs'},
    ...(location==='food'?[{id:'seating',label:'Repair Food Court seating'}]:[]),
    ...(project.facility?[{id:'facility',label:'Establish '+project.title}]:[])
@@ -48,6 +57,8 @@ function roomDone(state,id,key){
 }
 
 function restored(state,id){
+ if(id==='maintenance')return ['debris','garbage','graffiti','sanitize'].every(key=>roomDone(state,'service',key))&&
+  repairKeys(id).every(key=>roomDone(state,id,key));
  return ['debris','garbage','graffiti','sanitize'].every(key=>
   roomDone(state,id,key)||(id==='food'&&Boolean(state.projects?.[{debris:'food-debris',sanitize:'food-tables'}[key]])))&&
   repairKeys(id).every(key=>roomDone(state,id,key));
@@ -56,13 +67,14 @@ function restored(state,id){
 export function majorProjectProgress(state,project=majorProjects[0]){
  const completeById={
   'atrium':restored(state,'atrium'),
+  generator:Boolean(state.phase?.generators?.atrium),
   'west-escalator':Boolean(state.phase?.rooms?.westescalator?.done?.['escalator-repair']),
   'east-escalator':Boolean(state.phase?.rooms?.eastescalator?.done?.['escalator-repair'])
  };
  if(project.location){
   const id=project.location;
   Object.assign(completeById,{
-   operational:fountainActive(state),restored:restored(state,id),
+   operational:fountainActive(state),'heating-operational':centralHeatingActive(state),restored:restored(state,id),
    seating:Boolean(state.projects?.['food-seating']),facility:state.phase?.rooms?.[id]?.facility===project.facility
   });
  }

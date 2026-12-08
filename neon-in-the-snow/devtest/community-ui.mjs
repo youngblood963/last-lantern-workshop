@@ -1,13 +1,13 @@
-import {operatingGenerators,fountainActive} from './utilities.mjs?v=restoration-audit-1';
-import {recreationCapacity} from './recreation.mjs?v=restoration-audit-1';
-import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure} from './infrastructure.mjs?v=restoration-audit-1';
+import {operatingGenerators,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=central-power-1';
+import {recreationCapacity} from './recreation.mjs?v=central-power-1';
+import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure} from './infrastructure.mjs?v=central-power-1';
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {money} from './economy.mjs?v=teen-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=repurpose-2';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=repurpose-2';
-import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=repurpose-2';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=central-power-1';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=central-power-1';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=central-power-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
 export function survivorPortraitSource(name){
@@ -70,14 +70,14 @@ export function panels({getState,text,button,openPanel,commit}){
  function room(id,page=0){
   const s=state();
   if(locationCompleted(s,id))return locationFunction(id);
-  const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id),repaired=repairComplete(s,id);
+  const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id==='maintenance'?'service':id),repaired=repairComplete(s,id);
   const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
   text(body,s.points+' RP');
   if(restrooms(id)&&ready&&!repaired)
-   text(body,'Completion benefit · +5 Water/day · +5 Hygiene capacity/day');
+   text(body,'Completion benefit · +2 Water/day · +2 Hygiene capacity/day');
   if(id==='docks'&&ready)entries.push(['Community Storage',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
@@ -85,7 +85,8 @@ export function panels({getState,text,button,openPanel,commit}){
    pageButtons(body,entries,page,n=>room(id,n));return;
   }
   if(!ready){
-   for(const key of cleaningKeys(id)){
+   if(id==='maintenance')text(body,'Clean the Employee Service Corridor first.');
+   for(const key of id==='maintenance'?[]:cleaningKeys(id)){
     const legacyId=id==='food'&&key==='debris'?'food-debris':id==='food'&&key==='sanitize'?'food-tables':id+'-graffiti';
     const legacy=(key==='graffiti'||id==='food'&&['debris','sanitize'].includes(key))&&projectList(id).find(project=>project.id===legacyId);
     if(local?.done[key]||legacy&&s.projects[legacy.id])continue;
@@ -97,7 +98,8 @@ export function panels({getState,text,button,openPanel,commit}){
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
   }
-  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +2 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
+  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +5 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
+  else if(id==='maintenance')text(body,'Heating repaired · Waiting for electrical power.');
   else if(designated?.facility){
    const type=designated.facility;
    entries.push([designated.title,()=>taskDetail(id,'facility:'+type,()=>room(id,page))]);
@@ -122,6 +124,7 @@ export function panels({getState,text,button,openPanel,commit}){
    button('Furnishings',()=>furnishingMenu(id),body);
   }
   if(id==='fountain')text(body,fountainActive(state())?'Fountain running':'Fountain unpowered');
+  if(id==='maintenance')text(body,centralHeatingActive(state())?'Central Heating · Warmth met':'Central Heating · Unpowered');
  }
  function chooseFacility(id){
   const s=state(),body=openPanel(roomName(id)+' · Facility conversion');
@@ -276,7 +279,10 @@ export function panels({getState,text,button,openPanel,commit}){
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
    for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
-  text(body,'Fully restored restrooms provide +5 daily Hygiene capacity each and produce +5 Water each.');
+  text(body,'Fully restored restrooms provide +2 daily Hygiene capacity each and produce +2 Water each.');
+  const {supplied,total}=powerCoverage(state());
+  text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
+  if(phase(state()).rooms.maintenance?.done['central-heating'])text(body,centralHeatingActive(state())?'Central Heating · Warmth met':'Central Heating · Unpowered');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
   text(body,'Available Happiness · '+f.available.happiness+' points, including installed furnishings, owned recreation, daily benefits, and active community sources.');
   text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));

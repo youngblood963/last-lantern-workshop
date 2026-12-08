@@ -115,7 +115,7 @@ test('all eight location projects complete once, retire restoration, and preserv
  const s=fresh();
  for(const [id,project] of Object.entries(locationProjects)){
   assert.equal(locationCompleted(s,id),false);
-  if(id==='fountain')continue;
+  if(id==='fountain'||id==='maintenance')continue;
   const local=roomState(s,id);
   for(const key of [...cleanKeys,...repairKeys(id)])local.done[key]=true;
   assert.equal(locationCompleted(s,id),false);
@@ -131,16 +131,16 @@ test('all eight location projects complete once, retire restoration, and preserv
  assert.equal(locationCompleted(s,'fountain'),false);
  phase(s).generators={atrium:{enabled:true}};
  receive(s,'fuel',1);
- assert.equal(completeMajorProjects(s).length,1);
- assert.equal(waterRate(s),waterBaseline+2);
+ assert.equal(completeMajorProjects(s).length,2);
+ assert.equal(waterRate(s),waterBaseline+5);
  assert.equal(assessment(s).available.warmth,heatingBaseline);
  assert.ok(assessment(s).available.security>=5);
- assert.equal(assessment(s).available.shelter,7); // Four tent slots, two dormitory slots, camp.
+ assert.equal(assessment(s).available.shelter,10); // Four tent slots, five Tent City slots, camp.
  assert.ok(assessment(s).available.happiness>=8);
  assert.equal(minutesFor(s,'101',task(s,'101','electrical')),30);
  assert.equal(minutesFor(s,'101',task(s,'101','debris')),30);
  assert.equal(freeMovementUnlocked(s),false);
- for(const id of Object.keys(locationProjects)){
+ for(const id of Object.keys(locationProjects).filter(id=>id!=='maintenance')){
   assert.equal(locationCompleted(s,id),true);
   assert.equal(restorationAvailable(s,id),false);
   assert.equal(phase(s).notices.filter(n=>n.id==='major-project:repurpose:'+id).length,1);
@@ -148,9 +148,9 @@ test('all eight location projects complete once, retire restoration, and preserv
  phase(s).generators.atrium.enabled=false;
  assert.equal(waterRate(s),waterBaseline);
  assert.equal(locationCompleted(s,'fountain'),true);
- assert.equal(s.points,800);
+ assert.equal(s.points,900);
  assert.deepEqual(completeMajorProjects(s),[]);
- assert.equal(reload(s).points,800);
+ assert.equal(reload(s).points,900);
 });
 
 test('a designated conversion consumes existing requirements and awards only major completion RP',async()=>{
@@ -188,4 +188,94 @@ test('purchased project furnishings reach cleaned venues before repairs finish',
  receive(s,'double-bag');
  assert.deepEqual(autoPlacePurchasedFurnishings(s,'double-bag'),['Sunnyside Roller Rink']);
  assert.equal(s.phase.minute,rules.start);
+});
+
+test('central generation powers wired rooms mall-wide for one Fuel and never repeats its award',async()=>{
+ const {centralPowerActive,powered,operatingGenerators,powerCoverage}=await import('../utilities.mjs');
+ const {receive}=await import('../economy.mjs');
+ const {advanceClock,manageGenerator}=await import('../work.mjs');
+ const {nextDay}=await import('../campaign.mjs');
+ const s={...fresh(),location:'atrium'};
+ phase(s).generators={west1:{enabled:true}, east2:{enabled:true}};
+ for(const id of ['101','120','arcade','storage','209'])roomState(s,id).done.electrical=true;
+ receive(s,'generator');receive(s,'fuel');
+ assert.match(manageGenerator(s,'atrium'),/Central Generator installed/);
+ assert.equal(s.points,100);
+ assert.equal(centralPowerActive(s),true);
+ assert.deepEqual(powerCoverage(s),{supplied:7,total:7});
+ assert.deepEqual(operatingGenerators(s),['atrium']);
+ for(const id of ['101','120','arcade','storage','209'])assert.equal(powered(s,id),true);
+ assert.equal(powered(s,'102'),false);
+ assert.equal(roomState(s,'101').done.bulb,undefined);
+ advanceClock(s,rules.end);
+ assert.equal(phase(s).results.consumed.Fuel,1);
+ assert.equal(centralPowerActive(s),false);
+ assert.deepEqual(powerCoverage(s),{supplied:0,total:7});
+ assert.equal(phase(s).majorProjects['central-generator'].completed,true);
+ assert.equal(nextDay(s),true);
+ receive(s,'fuel');
+ assert.equal(powered(s,'209'),true);
+ assert.deepEqual(completeMajorProjects(s),[]);
+ assert.equal(reload(s).points,100);
+});
+
+test('completed Food Court and greenhouse produce once at resolution without mutating forecast stock',async()=>{
+ const {foodRate,resolveDay,nextDay,assessment}=await import('../campaign.mjs');
+ const {forecast}=await import('../work.mjs');
+ const {quantity}=await import('../restoration.mjs');
+ const s=fresh();
+ const completed={completed:true};
+ phase(s).majorProjects={'repurpose:food':completed,'repurpose:supermarket':completed};
+ assert.equal(foodRate(s),10);
+ assert.equal(forecast(s).production.food,10);
+ assert.equal(assessment(s).available.food,10);
+ assert.equal(quantity(s,'food'),0);
+ phase(s).minute=rules.end;
+ assert.equal(resolveDay(s),true);
+ assert.equal(resolveDay(s),false);
+ assert.equal(quantity(s,'food'),10);
+ assert.equal(phase(s).results.log.produced.food,10);
+ assert.equal(nextDay(s),true);
+ phase(s).minute=rules.end;
+ assert.equal(resolveDay(s),true);
+ assert.equal(quantity(s,'food'),20);
+});
+
+test('central heating replaces room repairs and meets the full Warmth demand only while powered',async()=>{
+ const {mall}=await import('../data/mall.mjs');
+ const {repairKeys}=await import('../infrastructure.mjs');
+ const {locationCompleted}=await import('../major-projects.mjs');
+ const {assessment,cleanKeys}=await import('../campaign.mjs');
+ const {receive}=await import('../economy.mjs');
+ const {restorationAvailable}=await import('../work.mjs');
+ const s={...fresh(),location:'maintenance'};
+ for(const venue of Object.values(mall).filter(room=>room.store||room.id==='food'))assert.ok(!repairKeys(venue.id).includes('heating'));
+ assert.match(startWork(s,'101','central-heating'),/Maintenance Center/);
+ assert.equal(restorationAvailable(s,'maintenance'),false);
+ assert.match(startWork(s,'maintenance','electrical'),/Service Corridor/);
+ for(const k of cleanKeys)roomState(s,'service').done[k]=true;
+ assert.equal(restorationAvailable(s,'maintenance'),true);
+ assert.match(startWork(s,'maintenance','central-heating'),/wiring first/);
+ for(const [id,n] of [['electrical-kit',2],['wire',1],['hardware',2],['tools',1]])receive(s,id,n);
+ assert.match(startWork(s,'maintenance','electrical'),/complete/);
+ assert.match(startWork(s,'maintenance','central-heating'),/complete/);
+ assert.equal(phase(s).minute,rules.start+240);
+ assert.equal(restorationAvailable(s,'maintenance'),false);
+ assert.equal(locationCompleted(s,'maintenance'),false);
+ for(let i=0;i<11;i++)phase(s).workers['Resident '+i]={name:'Resident '+i,shortages:{}};
+ assert.equal(assessment(s).provided.warmth,1);
+ phase(s).generators={atrium:{enabled:true}};
+ receive(s,'fuel');
+ assert.equal(completeMajorProjects(s).length,2);
+ assert.equal(locationCompleted(s,'maintenance'),true);
+ assert.equal(assessment(s).provided.warmth,11);
+ assert.equal(assessment(s,{name:'New resident'}).provided.warmth,12);
+ const points=s.points;
+ phase(s).generators.atrium.enabled=false;
+ assert.equal(assessment(s).provided.warmth,1);
+ phase(s).generators.atrium.enabled=true;
+ assert.equal(assessment(s).provided.warmth,11);
+ assert.equal(locationCompleted(s,'maintenance'),true);
+ assert.deepEqual(completeMajorProjects(s),[]);
+ assert.equal(reload(s).points,points);
 });

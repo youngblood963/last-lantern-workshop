@@ -15,7 +15,7 @@ export const restroomFixtures={
  sinks:{label:'Repair Sinks',hygiene:2,minutes:30,rp:5},
  toilets:{label:'Repair Toilets',hygiene:2,minutes:30,rp:5}
 };
-export const restorable=id=>restrooms(id)||openFloor(id)||cleaningOnly(id)||downstairsConcourse(id)||publicStructure(id)||Boolean(mall[id]?.store);
+export const restorable=id=>id==='maintenance'||restrooms(id)||openFloor(id)||cleaningOnly(id)||downstairsConcourse(id)||publicStructure(id)||Boolean(mall[id]?.store);
 export const bulbRequirements=Object.fromEntries(Object.entries(lighting).map(([id,profile])=>
  [id,Object.values(profile.materials).reduce((sum,count)=>sum+count,0)]));
 export const bulbTarget=id=>bulbRequirements[id]||0;
@@ -34,12 +34,13 @@ export function lightingMaterials(id,installed,count){
  return materials;
 }
 export function repairKeys(id){
+ if(id==='maintenance')return ['electrical','central-heating'];
  if(cleaningOnly(id))return [];
  if(downstairsConcourse(id))return ['electrical','bulb','paint'];
  if(id==='atrium')return ['electrical','bulb','plumbing','fountain'];
  if(id==='entrance')return ['electrical','bulb','entrance-doors','entrance-windows'];
  if(escalator(id))return ['electrical','bulb','escalator-repair'];
  if(restrooms(id))return ['electrical','bulb','plumbing',...Object.keys(restroomFixtures)];
- return ['bulb','electrical','lock','paint',...(plumbing(id)?['plumbing']:[]),'heating'];
+ return ['bulb','electrical','lock','paint',...(plumbing(id)?['plumbing']:[])];
 }
-export const rewards={'entrance-doors':10,'entrance-windows':10,'escalator-repair':10,debris:5,garbage:5,graffiti:5,sanitize:5,bulb:5,electrical:10,lock:5,paint:5,plumbing:10,fountain:10,heating:10,bed:5,bunk:5,furnishing:5,cleaned:10,repaired:10,facility:15};
+export const rewards={'entrance-doors':10,'entrance-windows':10,'escalator-repair':10,debris:5,garbage:5,graffiti:5,sanitize:5,bulb:5,electrical:10,lock:5,paint:5,plumbing:10,fountain:10,bed:5,bunk:5,furnishing:5,cleaned:10,repaired:10,facility:15};

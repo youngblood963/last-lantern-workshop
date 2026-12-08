@@ -1,5 +1,5 @@
-import {parseRecovery,recoveryLink} from './cloud-save.mjs?v=repurpose-2';
-import {saveDetails} from './cloud-state.mjs?v=repurpose-2';
+import {parseRecovery,recoveryLink} from './cloud-save.mjs?v=central-power-1';
+import {saveDetails} from './cloud-state.mjs?v=central-power-1';
 
 const explanation='Your recovery link allows you to restore your mall on another device or recover your progress if your browser data is lost. Keep this link somewhere safe. Anyone with access to it may be able to access your saved game.';
 const time=when=>when?new Date(when).toLocaleString():'Date unavailable';

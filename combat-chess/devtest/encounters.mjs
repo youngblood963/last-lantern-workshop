@@ -189,6 +189,16 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     loserFrames = [pose(0, 76, faceLeft), pose(1320, 47, faceLeft),
       pose(2760, 47, {face: -1, glitch: 1}), pose(3090, 61, {face: -1, glitch: -1})];
   }
+  if (story === 'joust') {
+    winnerFrames = [pose(0, 19), pose(1250, 32), pose(2690, 73), pose(3100, 73, faceLeft)];
+    loserFrames = [pose(0, 81, faceLeft), pose(1250, 68, faceLeft),
+      pose(2690, 27, faceLeft), pose(3100, 27)];
+  }
+  if (story === 'book') {
+    winnerFrames = [pose(0, 18), pose(1310, 39), pose(2830, 39), pose(3300, 75)];
+    loserFrames = [pose(0, 75, faceLeft), pose(1310, 68, faceLeft),
+      pose(2830, 68, faceLeft), pose(3180, 64, {face: -1, tilt: -7})];
+  }
   if (story === 'crash') {
     const carWins = winner === 'corvette';
     const winnerRecoil = carWins ? 42 : 33;
@@ -207,7 +217,9 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const selected = attackerClip[story === 'dust' ? variation % attackerClip.length : 0];
   const celebration = 3530;
   const duration = 4770;
-  const timedEffects = [...effects];
+  const timedEffects = story === 'book'
+    ? [cue('book', 2830, 3460, 47, 50, 77), cue('startle', 2500, 3150, 68, 57)]
+    : [...effects];
   if (story === 'coffeeDuel' && winner === 'luna') timedEffects.push(cue('mug', 3330, 4150, 28, 21, 71));
   if ((story === 'sermon' && winner === 'steve') || story === 'boardBang') {
     timedEffects.push(cue('board', 3290, 4130, 47, 22, 54));
@@ -221,7 +233,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     return Math.min(clip.frames * clip.frameMs, 1470);
   };
   return {
-    title, story, mirrorArt: story === 'dust' && winner === 'dog', explicit: Boolean(explicit), duration, celebration,
+    title, story, mirrorArt: story === 'dust' && winner === 'dog' || story === 'joust' && winner === 'outrider', explicit: Boolean(explicit), duration, celebration,
     background: vehicles.has(winner) || vehicles.has(loser) ? factory :
       winner === 'jinx' || loser === 'jinx' ? harbor : road,
     attacker: winnerFrames,

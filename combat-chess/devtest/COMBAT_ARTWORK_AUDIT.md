@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Fifty-three of the 60 directed matchups contain qualifying primary artwork. Fifty-one directions use forty-six new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 7 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Fifty-six of the 60 directed matchups contain qualifying primary artwork. Fifty-four directions use forty-nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 4 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -53,9 +53,12 @@ Fifty-three of the 60 directed matchups contain qualifying primary artwork. Fift
 | [High Beams (Taxi)](art/taxi-high-beams.gif) | The Taxi flashes its headlights. Flora arches and scampers off. | 8 |
 | [Horn Section](art/horn-section.gif) | The Taxi honks. Steve covers his ears and retreats. | 8 |
 | [No Coffee in the Cab](art/no-coffee-in-the-cab.gif) | The Taxi honks and flashes its lights. Luna retreats with her mug. | 8 |
+| [A Step to the Side](art/a-step-to-the-side.gif) | Syn sidesteps the lightning and the Preacher recoils from his own flash. | 8 |
+| [End of the Road](art/end-of-the-road.gif) | Syn raises a rope and the Outrider brakes to a stop. | 8 |
+| [The Exit Is That Way](art/the-exit-is-that-way.gif) | The Foreman points to the exit and Steve walks away with his sandwich board. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The forty-six GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The forty-nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -65,8 +68,8 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | --- | --- | --- |
 | Syn | User4387 | New Unplugged GIF. Syn grasps and disconnects the plug. User4387 recoils and loses coherence. |
 | Syn | Autonomous Taxi | New Out of Service GIF. Syn operates the remote and the taxi stops. The service sign is an overlay. |
-| Syn | Ash Procession Preacher | Needed. Syn steps aside in changing full-body poses. The Preacher recoils from his own nearby lightning. |
-| Syn | New Dominion Outrider | Needed. Syn holds up the rope. The rider reacts and brakes with visible suspension and skid movement. |
+| Syn | Ash Procession Preacher | A Step to the Side GIF. |
+| Syn | New Dominion Outrider | End of the Road GIF. |
 | Syn | Feral Dog | New Bigger Growl GIF. Syn leans forward and outgrowls the dog, which turns away. |
 | Luna | User4387 | New Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. Luna wins this direction and retrieves the mug with a supplemental overlay. |
 | Luna | Autonomous Taxi | New Taxi! GIF. Luna raises and lowers her arm while the taxi pulls up. |
@@ -100,7 +103,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | --- | --- | --- |
 | The Foreman | Luna | Closing Time GIF. |
 | The Foreman | Murphy’s Blue Corvette | Under New Management GIF. |
-| The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
+| The Foreman | Crazy Steve | The Exit Is That Way GIF. |
 | The Foreman | Jinx Calder on horseback | New Carrot Negotiations GIF. The Foreman offers a carrot and Jinx reacts as her horse steps closer. |
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
 | User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |

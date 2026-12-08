@@ -450,10 +450,33 @@ body[data-effects="off"] .project-effects::before{animation:none!important}
 #retail-finishes>div{position:absolute;inset:0}
 #art-viewport[data-pixel-cleared][data-lighting][data-ready]::before{z-index:3}
 #art-viewport[data-pixel-cleared] .room-props{z-index:4}
-#retail-finishes[data-paint] .retail-paint{
- background:var(--pixel-paint);
- opacity:.43;
- clip-path:polygon(evenodd,11.55% 0,25.1% 0,32.7% 11%,76% 11%,83.7% 0,96.2% 0,96.2% 88.9%,75.6% 59.6%,61.4% 59.6%,57.3% 51.9%,40.7% 51.9%,36.4% 59.6%,32.7% 59.6%,11.55% 88.2%,11.55% 0,36.4% 27.7%,36.4% 27.7%,61.4% 27.7%,57.4% 32.5%,40.6% 32.5%,36.4% 27.7%,11.55% 0);
+#retail-finishes:not([data-paint]) .retail-paint{display:none}
+/* Paint covers the original patches. Separate wall planes retain the scene's
+   perspective and shadows while the ceiling and floor layers remain independent. */
+.retail-paint span{position:absolute;inset:0}
+.retail-paint span:nth-child(1){
+ background:linear-gradient(105deg,var(--pixel-paint),color-mix(in srgb,var(--pixel-paint) 56%,#231b17) 44%);
+ clip-path:polygon(11.6% 0,24% 0,32.8% 11.05%,32.8% 59.6%,11.6% 89%);
+}
+.retail-paint span:nth-child(2){
+ background:linear-gradient(260deg,var(--pixel-paint),color-mix(in srgb,var(--pixel-paint) 61%,#231b17) 50%);
+ clip-path:polygon(83.7% 0,96.25% 0,96.25% 89.5%,75.4% 59.6%,75.85% 11.05%);
+}
+.retail-paint span:nth-child(3){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--pixel-paint) 51%,#25201b),color-mix(in srgb,var(--pixel-paint) 72%,#25201b) 64%);
+ clip-path:polygon(32.8% 11.05%,75.85% 11.05%,75.4% 59.6%,61.5% 59.6%,61.5% 27.75%,36.4% 27.75%,36.4% 59.6%,32.8% 59.6%);
+}
+.retail-paint span:nth-child(4){
+ background:linear-gradient(99deg,color-mix(in srgb,var(--pixel-paint) 58%,#221b17) 36.4%,color-mix(in srgb,var(--pixel-paint) 31%,#221b17) 41%);
+ clip-path:polygon(36.4% 27.75%,40.55% 32.5%,40.55% 51.8%,36.4% 59.6%);
+}
+.retail-paint span:nth-child(5){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--pixel-paint) 28%,#221b17) 32%,color-mix(in srgb,var(--pixel-paint) 53%,#221b17) 52%);
+ clip-path:polygon(40.55% 32.5%,57.6% 32.5%,57.6% 51.8%,40.55% 51.8%);
+}
+.retail-paint span:nth-child(6){
+ background:linear-gradient(270deg,color-mix(in srgb,var(--pixel-paint) 61%,#221b17) 38.5%,color-mix(in srgb,var(--pixel-paint) 28%,#221b17) 42.4%);
+ clip-path:polygon(57.6% 32.5%,61.5% 27.75%,61.5% 59.6%,57.6% 51.8%);
 }
 #retail-finishes[data-ceiling] .retail-ceiling{
  background:center / cover no-repeat url('./assets/mall/pixel-planet/ceiling.webp');

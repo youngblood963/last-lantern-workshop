@@ -1,0 +1,61 @@
+// Primary artwork plays once. Each encounter gets a fresh URL for the same cached bytes.
+const clips = {
+  dust: {file: 'dust-bowl.gif', start: 1410, length: 1520, width: 53, bottom: 17},
+  pacify: {file: 'come-here.gif', start: 1100, length: 1760, width: 43, bottom: 18},
+  climbGlitch: {file: 'unwanted-passenger.gif', start: 1320, length: 1440, width: 38, bottom: 18}
+};
+
+const sources = new Map();
+export function preloadCombatArt() {
+  for (const clip of Object.values(clips)) {
+    if (sources.has(clip)) continue;
+    const source = {blob: null, request: null};
+    sources.set(clip, source);
+    source.request = fetch(new URL('./art/' + clip.file, import.meta.url))
+      .then(response => {
+        if (!response.ok) throw new Error('Combat artwork unavailable');
+        return response.blob();
+      })
+      .then(blob => { source.blob = blob; })
+      .catch(() => { sources.delete(clip); });
+  }
+}
+
+export function playCombatArt(scene, stage, actors, schedule, signal) {
+  const clip = clips[scene.story];
+  if (!clip) return;
+  const source = sources.get(clip);
+  if (!source) return;
+  schedule(() => {
+    if (!source.blob || signal.aborted) return;
+    const url = URL.createObjectURL(source.blob);
+    const image = new Image();
+    image.alt = '';
+    image.className = 'combat-interaction';
+    image.dataset.clip = clip.file;
+    image.dataset.story = scene.story;
+    image.hidden = true;
+    image.style.width = clip.width + '%';
+    image.style.bottom = clip.bottom + '%';
+    image.classList.toggle('combat-interaction-mirrored', scene.mirrorArt);
+    function remove() {
+      stage.classList.remove('combat-interaction-active', 'combat-interaction-' + scene.story);
+      actors.attacker.track.hidden = false;
+      actors.defender.track.hidden = false;
+      image.remove();
+      URL.revokeObjectURL(url);
+    }
+    image.addEventListener('load', () => {
+      if (signal.aborted || !image.isConnected) return;
+      image.hidden = false;
+      actors.attacker.track.hidden = true;
+      actors.defender.track.hidden = true;
+      stage.classList.add('combat-interaction-active', 'combat-interaction-' + scene.story);
+    }, {once: true});
+    image.addEventListener('error', remove, {once: true});
+    signal.addEventListener('abort', remove, {once: true});
+    stage.append(image);
+    image.src = url;
+    schedule(remove, clip.length);
+  }, clip.start);
+}

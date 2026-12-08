@@ -1,19 +1,42 @@
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
+import {fountainActive} from './utilities.mjs?v=repurpose-1';
 import {repairKeys} from './infrastructure.mjs?v=restoration-audit-1';
+
+export const locationProjects={
+ entrance:{title:'Fortified Security Checkpoint',reward:'+5 community Security',security:5},
+ fountain:{title:'Operational Grand Fountain',reward:'+2 Water/day and +2 Happiness while powered'},
+ rink:{title:'Residential Tent City',facility:'dormitory',reward:'Dormitory bedding capacity'},
+ supermarket:{title:'Indoor Greenhouse',facility:'garden',reward:'Indoor crop production'},
+ department:{title:'Community Workshop',facility:'workshop',reward:'50% reduction on eligible repair work'},
+ food:{title:'Communal Kitchen & Dining Hall',reward:'Communal food preparation'},
+ cinema:{title:'Operational Movie Theater',facility:'recreation',reward:'Community Happiness'},
+ arcade:{title:'Indoor Fitness Center',facility:'recreation',reward:'Community Happiness'}
+};
+const atriumProject='central-atrium-restoration';
+export const locationCompleted=(state,id)=>Boolean(locationProjects[id]&&state.phase?.majorProjects?.['repurpose:'+id]?.completed);
 
 export const majorProjects=[
  {
-  id:'central-atrium-restoration',
+  id:atriumProject,
   title:'Central Atrium Restoration',
   description:'Restore the heart of Sunnyside Acres Mall and reopen travel throughout the building.',
   rewardRp:100,
   reward:'Permanent Free Movement',
+  completion:'The heart of Sunnyside Acres Mall has been restored. With both escalators operational, traveling throughout the mall is now easier than ever.',
   requirements:[
    {id:'atrium',label:'Central Atrium fully restored'},
    {id:'west-escalator',label:'West Escalator mechanical repair'},
    {id:'east-escalator',label:'East Escalator mechanical repair'}
   ]
- }
+ },
+ ...Object.entries(locationProjects).map(([location,project])=>({
+  ...project,id:'repurpose:'+location,location,rewardRp:100,
+  requirements:location==='fountain'?[{id:'operational',label:'Restore plumbing and power the Grand Fountain'}]:[
+   {id:'restored',label:'Complete cleaning and repairs'},
+   ...(location==='food'?[{id:'seating',label:'Repair Food Court seating'}]:[]),
+   ...(project.facility?[{id:'facility',label:'Establish '+project.title}]:[])
+  ]
+ }))
 ];
 
 function roomDone(state,id,key){
@@ -24,17 +47,25 @@ function roomDone(state,id,key){
  return false;
 }
 
-function atriumRestored(state){
- return ['debris','garbage','graffiti','sanitize'].every(key=>roomDone(state,'atrium',key))&&
-  repairKeys('atrium').every(key=>roomDone(state,'atrium',key));
+function restored(state,id){
+ return ['debris','garbage','graffiti','sanitize'].every(key=>
+  roomDone(state,id,key)||(id==='food'&&Boolean(state.projects?.[{debris:'food-debris',sanitize:'food-tables'}[key]])))&&
+  repairKeys(id).every(key=>roomDone(state,id,key));
 }
 
 export function majorProjectProgress(state,project=majorProjects[0]){
  const completeById={
-  'atrium':atriumRestored(state),
+  'atrium':restored(state,'atrium'),
   'west-escalator':Boolean(state.phase?.rooms?.westescalator?.done?.['escalator-repair']),
   'east-escalator':Boolean(state.phase?.rooms?.eastescalator?.done?.['escalator-repair'])
  };
+ if(project.location){
+  const id=project.location;
+  Object.assign(completeById,{
+   operational:fountainActive(state),restored:restored(state,id),
+   seating:Boolean(state.projects?.['food-seating']),facility:state.phase?.rooms?.[id]?.facility===project.facility
+  });
+ }
  return project.requirements.map(requirement=>({...requirement,complete:Boolean(completeById[requirement.id])}));
 }
 
@@ -52,7 +83,7 @@ export function completeMajorProjects(state){
  const completed=[];
  for(const project of majorProjects){
   const record=p.majorProjects?.[project.id];
-  if(record?.completed){p.freeMovement=true;continue;}
+  if(record?.completed)continue;
   const requirements=majorProjectProgress(state,project);
   if(!requirements.every(requirement=>requirement.complete))continue;
   p.majorProjects??={};p.accomplished??={};p.notices??=[];p.events??=[];
@@ -64,8 +95,9 @@ export function completeMajorProjects(state){
    p.accomplished[awardKey]=true;
   }
   p.majorProjects[project.id]={completed:true,completedDay:state.day,bonusAwarded:true};
-  p.freeMovement=true;
-  const message='MAJOR PROJECT COMPLETED\n'+project.title+'\n\nThe heart of Sunnyside Acres Mall has been restored. With both escalators operational, traveling throughout the mall is now easier than ever.\n\nRewards:\n+100 Restoration Points\nFree Movement Unlocked';
+  if(project.id===atriumProject)p.freeMovement=true;
+  const description=project.completion||mall[project.location].name+' is fully completed.';
+  const message=['MAJOR PROJECT COMPLETED',project.title,'',description,'','Rewards:', '+'+project.rewardRp+' Restoration Points',project.reward].join('\n');
   const noticeId='major-project:'+project.id;
   if(!p.notices.some(notice=>notice.id===noticeId))p.notices.push({id:noticeId,message});
   const event='Completed major project: '+project.title+'.';

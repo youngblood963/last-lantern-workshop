@@ -1,9 +1,9 @@
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {cleaned,phase} from './campaign.mjs?v=restoration-audit-1';
-import {facilities,repairComplete} from './work.mjs?v=restoration-audit-1';
-import {movementDuration} from './major-projects.mjs?v=restoration-audit-1';
+import {cleaned,phase} from './campaign.mjs?v=repurpose-1';
+import {facilities,repairComplete,usableStore} from './work.mjs?v=repurpose-1';
+import {locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=repurpose-1';
 
 const rows={
  1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],
@@ -56,6 +56,9 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  }
  for(const [id,region] of Object.entries(anchors[floor]))marker(id,region,labels[id]||mall[id].name);
  text(body,'You are here · '+mall[state.location].name);
+ const restoreLocations=Object.keys(mall).filter(id=>locationProjects[id]||usableStore(id));
+ const full=restoreLocations.filter(id=>locationProjects[id]?locationCompleted(state,id):cleaned(state,id)&&repairComplete(state,id));
+ text(body,'Mall restoration · '+full.length+'/'+restoreLocations.length+' locations fully completed');
  if(enlarged)return mapViewer(viewport,stage,controls);
  const here=mall[state.location],destination=mall[chosen];
  if(destination){
@@ -73,6 +76,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  for(const location of Object.values(mall).filter(r=>r.floor===floor&&!r.store&&!r.privateRoom)){
   const row=text(common,'','div');row.className='directory-row';
   button(location.name,()=>refresh(floor,location.id),row);
+  if(locationCompleted(state,location.id))text(row,'Fully completed');
   text(row,location.links.filter(id=>!mall[id].privateRoom).map(id=>mall[id].name).join(' · '));
  }
  const list=text(body,'','details');list.open=true;
@@ -80,7 +84,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  for(const r of Object.values(mall).filter(r=>r.floor===floor&&r.store&&!r.privateRoom)){
   const section=mall[r.parent]?.name||'';
   const local=phase(state).rooms[r.id];
-  const status=local?.facility?facilities[local.facility]?.[0]:local&&repairComplete(state,r.id)?'Repaired':cleaned(state,r.id)?'Cleaned':'Unrestored';
+  const status=locationCompleted(state,r.id)?'Fully completed':local?.facility?facilities[local.facility]?.[0]:local&&repairComplete(state,r.id)?'Repaired':cleaned(state,r.id)?'Cleaned':'Unrestored';
   const row=text(list,'','div');row.className='directory-row';
   button(r.name+(/^\d+$/.test(r.id)?' · Store '+r.id:''),()=>refresh(floor,r.id),row);
   if(r.category)text(row,r.category);

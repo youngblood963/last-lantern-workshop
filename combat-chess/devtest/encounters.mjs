@@ -31,9 +31,9 @@ const encounters = {
   'dog/corvette': ['Hold That Bumper', 'bumper'],
   'taxi/flora': ['High Beams', 'headlights'],
   'corvette/dog': ['High Beams', 'headlights'],
-  'flora/outrider': ['Unwanted Pillion', 'climb'],
+  'flora/outrider': ['Unwanted Pillion', 'pillion'],
   'dog/jinx': ['Heel!', 'chase'],
-  'outrider/flora': ['Loud Pipes', 'rev'],
+  'outrider/flora': ['Loud Pipes', 'loudPipes'],
   'jinx/dog': ['Easy, Now', 'rear'],
   'flora/preacher': ['Something Under the Robes', 'underRobes'],
   'preacher/flora': ['A Small Sign from Above', 'preacherFloraLightning'],
@@ -173,7 +173,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
+  const baseStory = {pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -298,6 +298,13 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'floraShockwave') {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
+  }
+  if (story === 'pillion' || story === 'loudPipes') {
+    const floraWins = story === 'pillion';
+    winnerFrames = [pose(0, 22), pose(1150, 35), pose(2750, 36), pose(3330, 40)];
+    loserFrames = [pose(0, 79, faceLeft), pose(1150, 65, faceLeft),
+      pose(2750, floraWins ? 65 : 71, floraWins ? faceLeft : {}),
+      pose(3190, floraWins ? 68 : 82, floraWins ? faceLeft : {})];
   }
   if (story === 'lunaSidestep' || story === 'outriderChase') {
     const riderWins = story === 'outriderChase';

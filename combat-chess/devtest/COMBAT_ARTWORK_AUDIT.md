@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Forty of the 60 directed matchups contain qualifying primary artwork. Thirty-eight directions use thirty-three new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 20 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Forty-two of the 60 directed matchups contain qualifying primary artwork. Forty directions use thirty-five new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 18 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -40,9 +40,11 @@ Forty of the 60 directed matchups contain qualifying primary artwork. Thirty-eig
 | [Under New Management](art/under-new-management.gif) | Foreman opens the Corvette hood and reaches into the engine bay with a wrench. | 8 |
 | [Coffee Before Chaos](art/coffee-before-chaos.gif) | Luna sidesteps with her mug as the Outrider wheels around and skids to a stop. | 8 |
 | [Coffee to Go](art/coffee-to-go.gif) | The Outrider lunges forward on the motorcycle. Luna grabs her mug and turns to run. | 8 |
+| [Unwanted Pillion](art/unwanted-pillion.gif) | Flora climbs onto the motorcycle and startles the rider. | 8 |
+| [Loud Pipes](art/loud-pipes.gif) | The Outrider revs the motorcycle and Flora scrambles away. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The thirty-three GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The thirty-five GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -78,7 +80,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Flora the Ferret | User4387 | New Flora and User4387 GIF. Flora climbs from the leg to the shoulder and comes back down. |
 | Flora the Ferret | Autonomous Taxi | New Under the Hood GIF. Flora darts under the taxi and gets clear as it sputters. |
 | Flora the Ferret | Ash Procession Preacher | Needed. Flora enters the robe hem as the Preacher panics and lifts or shakes the fabric. |
-| Flora the Ferret | New Dominion Outrider | Needed. Flora grips the rider and climbs. Rider and mount visibly react. |
+| Flora the Ferret | New Dominion Outrider | Unwanted Pillion GIF. |
 | Flora the Ferret | Feral Dog | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |
 
 ### New Dominion captures
@@ -109,7 +111,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | New Dominion Outrider | Murphy’s Blue Corvette | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
 | New Dominion Outrider | Crazy Steve | Needed. Outrider leans into a stop as Steve drops and lies still. |
 | New Dominion Outrider | Jinx Calder on horseback | New mounted joust GIF. The riders lean into the charge, pass and pull up. |
-| New Dominion Outrider | Flora the Ferret | Needed. Show acceleration and a chassis reaction alongside a creature bracing and fleeing. |
+| New Dominion Outrider | Flora the Ferret | Loud Pipes GIF. |
 | Feral Dog | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
 | Feral Dog | Murphy’s Blue Corvette | Needed. Dog bites and shakes the bumper while the vehicle dips and stalls. |
 | Feral Dog | Crazy Steve | New That Is a Big Dog GIF. The dog growls and Steve stumbles backward. |

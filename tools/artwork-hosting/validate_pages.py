@@ -10,7 +10,9 @@ from direct_candidate import LOCAL_STENCIL, selected
 from release import PUBLISHED_BUDGET, asset_url
 
 ENTRIES = ('index.html', 'route127/devtest/index.html', 'route127/playtest/index.html',
-           'neon-in-the-snow/devtest/index.html', 'veiled-moon/index.html')
+           'neon-in-the-snow/devtest/index.html', 'veiled-moon/index.html',
+           'combat-chess/index.html', 'combat-chess/devtest/index.html',
+           'combat-chess/play/index.html', 'my-beautiful-nightmares/index.html')
 RESOLVER_ENTRIES = ENTRIES[1:4]
 
 
@@ -68,6 +70,8 @@ def validate(site, source):
             target = ((root if relative.startswith('/') else directory) / relative.lstrip('/')).resolve()
             require(target.is_relative_to(root) and target.is_file(),
                     f'Missing local script or stylesheet in {entry}: {reference}')
+    require((site / "combat-chess/play/art/board.webp").is_file(), "Public Combat Chess board artwork is missing.")
+    require((site / "my-beautiful-nightmares/poster.webp").is_file(), "Nightmares teaser artwork is missing.")
     for path in (LOCAL_STENCIL, 'route127/playtest/assets/fonts/SairaStencilOne-Regular.woff',
                  'veiled-moon/sw.js', 'veiled-moon/cards/card_01.jpg'):
         require((site / path).is_file(), f'Required local asset missing: {path}')

@@ -1,0 +1,75 @@
+.workshop-nav,
+.workshop-desktop-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(.75rem, 1.45vw, 1.55rem);
+}
+body header:has(.workshop-nav) .nav-wrap:has(> .workshop-nav) {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: .65rem;
+}
+body header:has(.workshop-nav) .nav-wrap > .workshop-nav {
+  position: static;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: center;
+  transform: none;
+  margin: 0;
+  white-space: nowrap;
+}
+.nav-wrap:has(> .workshop-nav) > .brand { flex: 0 0 auto }
+.workshop-creations { display: none; position: relative }
+.workshop-creations summary {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  min-height: 44px;
+  color: #eee7da;
+  cursor: pointer;
+  list-style: none;
+}
+.workshop-creations summary::-webkit-details-marker { display: none }
+.workshop-creations summary::after { content: "▾"; color: #d7a06b }
+.workshop-creations[open] summary::after { content: "▴" }
+.workshop-creations-links {
+  position: absolute;
+  z-index: 20;
+  top: 100%;
+  right: 0;
+  min-width: max-content;
+  display: grid;
+  padding: .4rem;
+  border: 1px solid #806349;
+  background: #171719;
+  box-shadow: 0 .5rem 1.5rem #0008;
+}
+.nav-wrap .workshop-creations-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .75rem;
+  font-size: .95rem;
+}
+.workshop-nav :is(a, summary):focus-visible { outline: 2px solid #e7ad76; outline-offset: 2px }
+.project-status { color: #e8bc91; font-weight: 650 }
+@media (max-width: 1070px) {
+  .workshop-desktop-links { display: none }
+  .workshop-creations { display: block }
+  body header:has(.workshop-nav) .nav-wrap > .workshop-nav { flex: 0 1 auto; width: auto; gap: clamp(.55rem, 2vw, 1.1rem); justify-content: flex-end }
+  .nav-wrap .workshop-nav > a { display: flex; align-items: center; min-height: 44px; font-size: .9rem }
+}
+@media (max-width: 480px) {
+  .nav-wrap .workshop-nav { font-size: .88rem }
+  .nav-wrap:has(> .workshop-nav) .brand-fullname { display: none }
+  .workshop-creations-links { right: auto; left: max(-40px, calc(280px - 100vw)); }
+}
+.project-card-art {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: #121118;
+  border-radius: .3rem;
+}

@@ -95,6 +95,7 @@ export function idleDelay(profile, random = Math.random) {
 
 export function createBoardIdles(canPlay) {
   const pieces = new Map();
+  let running = false;
   function dispose(entry) {
     if (!entry) return;
     clearTimeout(entry.timer);
@@ -102,6 +103,8 @@ export function createBoardIdles(canPlay) {
     entry.stop?.();
   }
   function schedule(entry) {
+    if (!running) return;
+    for (const clip of entry.profile.clips) atlasFor(clip);
     entry.timer = setTimeout(() => {
       if (canPlay() && entry.host?.isConnected) {
         const {clips} = entry.profile;
@@ -128,7 +131,6 @@ export function createBoardIdles(canPlay) {
         dispose(entry);
         entry = {profile};
         pieces.set(square, entry);
-        for (const clip of profile.clips) atlasFor(clip);
         schedule(entry);
       }
       if (entry.host !== host) entry.stop?.();
@@ -146,12 +148,15 @@ export function createBoardIdles(canPlay) {
       pieces.set(to, entry);
     },
     pause() {
+      running = false;
       for (const entry of pieces.values()) {
         dispose(entry);
         entry.stop = null;
       }
     },
     resume() {
+      if (running) return;
+      running = true;
       for (const entry of pieces.values()) schedule(entry);
     },
     clear() {

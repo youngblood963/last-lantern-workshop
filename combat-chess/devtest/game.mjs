@@ -2,37 +2,42 @@ import {Chess} from './vendor/chess.mjs';
 import {pieces,roles,glyphs} from './pieces.mjs?v=2';
 import {createCaptureDirector} from './capture.mjs?v=35';
 import {createVictoryDirector} from './victory.mjs?v=2';
-import {createBoardIdles} from './idle-clips.mjs?v=5';
+import {createBoardIdles} from './idle-clips.mjs?v=6';
 import {repetitionKey,gameResult,canClaim,engineMove} from './rules.mjs';
 
 const $ = id => document.getElementById(id);
 const game = new Chess();
 const board = $('board');
-const capturePreference = 'llw-combat-chess-captures';
-const captureSetting = $('capture-enabled');
-captureSetting.checked = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-try {
-  const saved = localStorage.getItem(capturePreference);
-  if (saved !== null) captureSetting.checked = saved === 'on';
-} catch {}
-captureSetting.onchange = () => {
-  try { localStorage.setItem(capturePreference, captureSetting.checked ? 'on' : 'off'); } catch {}
-};
+function animationSetting(id, preference, onChange = () => {}) {
+  const setting = $(id);
+  try { setting.checked = localStorage.getItem(preference) !== 'off'; } catch {}
+  setting.addEventListener('change', () => {
+    try { localStorage.setItem(preference, setting.checked ? 'on' : 'off'); } catch {}
+    onChange();
+  });
+  return setting;
+}
+const captureSetting = animationSetting('capture-enabled', 'llw-combat-chess-captures');
+const characterSetting = animationSetting('character-enabled', 'llw-combat-chess-character-animations', refreshIdleAvailability);
 function resolveArtwork(path) {
   const url = new URL(path, document.baseURI).href;
   return globalThis.LastLanternArtwork?.resolve(url, document.baseURI) ?? url;
 }
 const captures = createCaptureDirector($('capture'), imageURL, resolveArtwork);
+captureSetting.addEventListener('change', () => {
+  if (!captureSetting.checked && captures.playing) $('skip-capture').click();
+});
 const squares = new Map(), graphics = new Map();
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const victory = createVictoryDirector($('victory'), imageURL, resolveArtwork, motion);
 const idles = createBoardIdles(() => !motion.matches && !document.hidden && !captures.playing && !document.querySelector('dialog[open]'));
 function refreshIdleAvailability() {
   idles.pause();
-  if (!motion.matches && !document.hidden && !captures.playing) idles.resume();
+  if (characterSetting.checked && !motion.matches && !document.hidden && !captures.playing) idles.resume();
 }
 motion.addEventListener('change', refreshIdleAvailability);
 document.addEventListener('visibilitychange', refreshIdleAvailability);
+refreshIdleAvailability();
 const artStatus = new Map();
 const captureStyles = new Map(), repetitions = new Map(), captureVariations = new Map();
 let mode='computer', difficulty=2, selection=null, legal=[], last=null, result='', notice='';
@@ -40,7 +45,7 @@ let worker, watchdog, request=0, computerPending=false, claimArmed=false;
 
 function imageURL(file) {
   const url = new URL('./art/'+file,import.meta.url).href;
-  if(file==='dog.webp'&&globalThis.LastLanternArtwork){
+  if(file==='dog.webp'&&location.pathname.startsWith('/combat-chess/devtest/')&&globalThis.LastLanternArtwork){
     const source=new URL('/route127/devtest/assets/enemies/feral_dog.png',document.baseURI).href;
     const hosted=globalThis.LastLanternArtwork.resolve(source,document.baseURI);
     if(hosted!==source)return hosted;
@@ -54,6 +59,7 @@ function createPiece(piece,square) {
   if(graphics.get(square)?.identity===identity)return graphics.get(square).elements;
   const graphic=document.createElement('span');
   graphic.className='piece '+(piece.color==='b'?'black':'white');
+  if (['steve.webp','preacher.webp','foreman.webp'].includes(file)) graphic.classList.add('full-body-piece');
   graphic.style.setProperty('--scale',spec.scale);
   graphic.style.setProperty('--x','0%');
   graphic.style.setProperty('--y','0%');
@@ -218,7 +224,7 @@ function reset() {
   captureVariations.clear();captureStyles.clear();captureStyles.set('f8','preacherPardon');
   repetitions.clear();repetitions.set(repetitionKey(game),1);
   selection=null;legal=[];last=null;result='';notice='';claimArmed=false;
-  $('difficulty').disabled=mode==='local';record();render();
+  $('difficulty').disabled=mode==='local';record();render();refreshIdleAvailability();
 }
 function confirm(title,message,callback,onCancel) {
   const dialog=$('confirm');

@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Thirty-six of the 60 directed matchups contain qualifying primary artwork. Thirty-four directions use twenty-nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 24 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Thirty-eight of the 60 directed matchups contain qualifying primary artwork. Thirty-six directions use thirty-one new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 22 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -36,9 +36,11 @@ Thirty-six of the 60 directed matchups contain qualifying primary artwork. Thirt
 | [Signal Interference](art/signal-interference.gif) | User4387 pushes out a digital ripple. Flora arches and scurries away. | 8 |
 | [Selective Hearing](art/selective-hearing.gif) | Luna puts in an earplug, sips and ignores the Preacher as his gestures subside. | 8 |
 | [Storm in a Coffee Cup](art/storm-in-a-coffee-cup.gif) | The Preacher raises a hand. A nearby flash startles Luna and sends her mug flying. | 8 |
+| [Closing Time](art/closing-time.gif) | Foreman gestures at his wrist and points to the exit. Luna sips her coffee before turning to leave. | 8 |
+| [Under New Management](art/under-new-management.gif) | Foreman opens the Corvette hood and reaches into the engine bay with a wrench. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The twenty-nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The thirty-one GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -81,8 +83,8 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 
 | Capturer | Defeated | Primary artwork status |
 | --- | --- | --- |
-| The Foreman | Luna | Needed. Foreman gestures to his wrist and the exit. Luna reacts, takes a sip, and walks away. |
-| The Foreman | Murphy’s Blue Corvette | Needed. Foreman lifts the hood and makes a visible wrenching motion. The car body reacts and stalls. |
+| The Foreman | Luna | Closing Time GIF. |
+| The Foreman | Murphy’s Blue Corvette | Under New Management GIF. |
 | The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
 | The Foreman | Jinx Calder on horseback | New Carrot Negotiations GIF. The Foreman offers a carrot and Jinx reacts as her horse steps closer. |
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |

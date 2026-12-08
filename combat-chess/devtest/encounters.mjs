@@ -298,6 +298,14 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
   }
+  if (story === 'closing' || story === 'wrench') {
+    const vehicle = story === 'wrench';
+    const target = vehicle ? 63 : 65;
+    winnerFrames = [pose(0, 24), pose(1150, 36), pose(2750, 36), pose(3310, 39)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1150, target, faceLeft),
+      pose(2750, vehicle ? target : 70, vehicle ? faceLeft : {}),
+      pose(3190, vehicle ? target : 79, vehicle ? {face: -1, dim: .72} : {})];
+  }
   if (story === 'earplugs' || story === 'preacherLunaLightning') {
     winnerFrames = [pose(0, 24), pose(1150, 36), pose(2750, 36), pose(3300, 39)];
     loserFrames = [pose(0, 76, faceLeft), pose(1150, 64, faceLeft),

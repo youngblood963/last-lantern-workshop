@@ -5,7 +5,7 @@ import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.m
 import {receive} from './economy.mjs?v=teen-1';
 import {quantity} from './restoration.mjs?v=teen-1';
 import {items} from './data/items.mjs?v=teen-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-1';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-2';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,

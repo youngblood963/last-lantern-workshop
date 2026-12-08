@@ -1,12 +1,12 @@
 import {circuits,fountainActive} from './utilities.mjs?v=restoration-audit-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=restoration-audit-1';
-import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=repurpose-1';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=repurpose-2';
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {receive} from './economy.mjs?v=teen-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=teen-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=repurpose-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=repurpose-2';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-2';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -347,13 +347,13 @@ export function autoPlaceCommunityGoods(state){
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
- const allRooms=Object.keys(mall);
- const projectRooms=id==='planter'?['supermarket']:id==='entertainment'?['cinema','arcade']:furnishings[id][0]==='shelter'?['rink']:[];
- const pending=projectRooms.filter(roomId=>repairComplete(state,roomId)&&!locationCompleted(state,roomId)&&
-  !Object.entries(phase(state).rooms[roomId]?.installed||{}).some(([item,n])=>n>0&&(furnishings[id][0]==='shelter'?furnishings[item]?.[0]==='shelter':item===id)));
- const destinations=[...new Set([...pending,...allRooms])].filter(roomId=>cleaned(state,roomId));
  const bedding=furnishings[id][0]==='shelter';
+ const projectRooms=id==='planter'?['supermarket']:id==='entertainment'?['cinema','arcade']:bedding?['rink']:[];
+ const cleanedRooms=Object.keys(mall).filter(roomId=>cleaned(state,roomId));
  for(let n=0;n<count;n++){
+  const pending=projectRooms.filter(roomId=>cleanedRooms.includes(roomId)&&!locationCompleted(state,roomId)&&
+   !Object.keys(p.rooms[roomId]?.installed||{}).some(item=>bedding?furnishings[item]?.[0]==='shelter':item===id));
+  const destinations=[...new Set([...pending,...cleanedRooms])];
   const destination=destinations.find(roomId=>{
    const list=placements(state,roomId);
    if(!cleaned(state,roomId)||!(bedding?canPlaceBedding(state,roomId):canFurnish(state,roomId))||list.length>=9)return false;

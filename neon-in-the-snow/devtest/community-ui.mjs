@@ -5,9 +5,9 @@ import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {money} from './economy.mjs?v=teen-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=repurpose-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=repurpose-1';
-import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=repurpose-1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=repurpose-2';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=repurpose-2';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=repurpose-2';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
 export function survivorPortraitSource(name){

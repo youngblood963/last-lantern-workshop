@@ -172,3 +172,20 @@ test('a designated conversion consumes existing requirements and awards only maj
  assert.match(startWork(s,'department','facility:workshop'),/complete/);
  assert.equal(s.points,100);
 });
+
+test('purchased project furnishings reach cleaned venues before repairs finish',async()=>{
+ const {cleanKeys}=await import('../campaign.mjs');
+ const {receive}=await import('../economy.mjs');
+ const {autoPlacePurchasedFurnishings}=await import('../work.mjs');
+ const s=fresh();
+ for(const id of ['101','supermarket','rink','cinema','arcade']){
+  for(const key of cleanKeys)roomState(s,id).done[key]=true;
+ }
+ receive(s,'entertainment',2);
+ assert.deepEqual(autoPlacePurchasedFurnishings(s,'entertainment',2),['Sunnyside Cinema','Sunnyside Video Arcade']);
+ receive(s,'planter');
+ assert.deepEqual(autoPlacePurchasedFurnishings(s,'planter'),['Sunnyside Supermarket']);
+ receive(s,'double-bag');
+ assert.deepEqual(autoPlacePurchasedFurnishings(s,'double-bag'),['Sunnyside Roller Rink']);
+ assert.equal(s.phase.minute,rules.start);
+});

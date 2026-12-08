@@ -1,5 +1,5 @@
 import {openFloor} from './infrastructure.mjs?v=restoration-audit-1';
-import {phase,roomState} from './campaign.mjs?v=repurpose-1';
+import {phase,roomState} from './campaign.mjs?v=repurpose-2';
 
 export const spriteCells={
  'sleeping-bag':[0,0],'insulated-bag':[0,0],'double-bag':[0,0],'small-tent':[0,0],'family-tent':[0,0],

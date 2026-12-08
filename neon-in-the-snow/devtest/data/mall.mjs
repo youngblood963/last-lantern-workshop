@@ -60,7 +60,7 @@ Object.assign(mall['205'].eras.future,{
 });
 for(const [id,name,floor,parent] of [
  ['department','Sunnyside Department Store',1,'west1'],['supermarket','Sunnyside Supermarket',1,'east1'],
- ['rink','Sunnyside Roller Rink',2,'west2'],['cinema','Sunnyside Cinema',2,'east2'],['arcade','Sunnyside Video Arcade',2,'east2'],
+ ['rink','Sunnyside Roller Rink',2,'west2'],['cinema','Sunnyside Cinema',2,'east2'],['arcade','Sunnyside Video Arcade',2,'west2'],
  ['burger','Burger Junction',1,'food'],['citrus','Citrus Sunshine',1,'food'],['pizza',"Tony's Pizza Palace",1,'food'],
  ['taco','The Taco Counter',1,'food'],['kitchen','Golden Lantern Kitchen',1,'food'],['sandwich','The Sandwich Counter',1,'food']
 ])store(id,name,floor,parent);

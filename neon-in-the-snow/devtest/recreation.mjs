@@ -1,4 +1,4 @@
-import {powered} from './utilities.mjs?v=teen-1';
+import {powered} from './utilities.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 
 function missingRequirements(item,installed,power,occupied=false){

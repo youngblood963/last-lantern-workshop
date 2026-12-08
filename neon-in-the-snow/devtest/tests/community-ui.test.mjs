@@ -48,3 +48,19 @@ test('Community removes Housing assignments and residents show no assigned room'
  assert.ok(!root.children.some(child=>String(child.value).includes('101')));
  assert.ok(!root.children.some(child=>child.tag==='select'));
 });
+
+test('cleaning panels omit lighting and restroom repair details',()=>{
+ const state=fresh();
+ let entries;
+ const render=(parent,value)=>{parent.push(value);return {};};
+ const ui=panels({getState:()=>state,text:render,button:(value,action,parent)=>render(parent,value),openPanel:()=>entries=[]});
+ for(const id of ['atrium','restrooms1','101']){
+  ui.room(id);
+  assert.ok(entries.includes('0 RP'));
+  assert.ok(entries.some(value=>/debris/i.test(value)));
+  assert.ok(entries.every(value=>!/lighting|lights installed|plumbing|fixtures|Completion benefit/i.test(value)));
+ }
+ phase(state).rooms.atrium={done:{debris:true,garbage:true,graffiti:true,sanitize:true},bulbsInstalled:3};
+ ui.room('atrium');
+ assert.deepEqual(entries.filter(value=>/lights installed/.test(value)),['Lighting restoration · 3/8 lights installed']);
+});

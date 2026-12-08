@@ -240,6 +240,8 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-hail .capture-fx-hail {visibility:hidden}
 .combat-interaction-reverse .capture-fx-startle {visibility:hidden}
 .combat-interaction-boardBang :is(.capture-fx-board,.capture-fx-clang),
+.combat-interaction-lunaSidestep :is(.capture-fx-mug,.capture-fx-dust,.capture-fx-impact),
+.combat-interaction-outriderChase .capture-fx-dust {visibility:hidden}
 .combat-interaction-closing :is(.capture-fx-watch,.capture-fx-exit,.capture-fx-mug) {visibility:hidden}
 .combat-interaction-wrench :is(.capture-fx-wrench,.capture-fx-impact,.capture-fx-smoke) {visibility:hidden}
 .combat-interaction-earplugs :is(.capture-fx-earplugs,.capture-fx-mug) {visibility:hidden}

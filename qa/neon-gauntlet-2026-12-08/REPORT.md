@@ -2,7 +2,7 @@
 
 **Release verdict — ADDITIONAL CORRECTIVE WORK REQUIRED**
 
-One isolated, fresh completionist campaign reached the Day 30 assessment with **1,345 RP, 0 residents, and $0.04**. The community peaked at 17. The budget supported early exploration and four major projects. After construction and recruitment drew down cash, the campaign ran out of food and lost nine residents on Day 12 and eight on Day 13. The final five days had no productive actions under this campaign's priorities and budget.
+One isolated, fresh completionist campaign reached the Day 30 assessment with **1,345 RP, 0 residents, and $0.04**. The community peaked at 17. The budget supported early exploration and four major projects. After construction and recruitment drew down cash, the campaign ran out of food and lost nine residents on Day 12 and eight on Day 13. The final five days had no productive actions under this campaign's priorities and budget. **A separate recovery run from the same Day 10 save retained all 17 residents and reached $3,757.02 by Day 17** using ordinary survivor scavenging and pawn sales. The observed collapse was recoverable if the player used these systems in time.
 
 The recovery build was [`2b67b5d`](https://github.com/youngblood963/last-lantern-workshop/commit/2b67b5deb0d514ade8b84d4949a9a6e61e88927d). The corrective build is [`809b534`](https://github.com/youngblood963/last-lantern-workshop/commit/809b53485191db083f16964d9bde07e9d628efab) on [draft PR #336](https://github.com/youngblood963/last-lantern-workshop/pull/336). The changes repair interface defects and leave the benchmark's game calculations intact. The baseline passed 113 of 113 repository tests. The corrective build passed 114 of 114 locally. The live build was used for the Chromium introduction and Day 1 refresh. It recovered $1,000 from the ATM, entered 1986 and began Day 1 at 8:00 AM. Reload preserved that state.
 
@@ -84,11 +84,15 @@ Implemented one-time awards also cover painting, walls, ceiling, flooring, clear
 
 - The setup spent **$191.98**. Ordinary trading spent no in-game minutes. Pre-unlock travel and entry took five minutes each. The harness recorded 2,720 minutes of travel and entry, 210 minutes of manual searching and 4,685 minutes of active restoration. Early merchant trips consumed meaningful time. After free movement, hopping through multiple menus and both eras still took many interactions. The harness ended days with time remaining when it judged the next task unaffordable, low priority or beyond its action budget.
 - Cash was $1,376.02 after Day 5 and $390.02 after Day 6. Building the generator and Fountain in the same day concentrated $750 in recipe purchases at list price. Day 9 ended with $10.02. Day 11 opened with food stock in single digits and no cash to replace it. Water remained ample from the Fountain while powered and then from one restored restroom. At peak population bedding, warmth and security covered 17. Hygiene and happiness fell short when the one-day cleaning benefits and temporary stock ran out.
-- All seven ordinary salvage sites were explored during the early sweep. The campaign relied on pawn sales, bought at list price for most items and prioritized permanent capacity. It did not maintain a regular worker-scavenging income or budget for HVAC and the Greenhouse before recruitment. The outcome demonstrates a plausible cash trap. A controlled alternate playthrough is needed to measure recovery with focused worker assignments, free samples, bulk purchases and delayed capital projects.
+- All seven ordinary salvage sites were explored during the early sweep. The campaign relied on pawn sales, bought at list price for most items and prioritized permanent capacity. It did not maintain a regular worker-scavenging income or budget for HVAC and the Greenhouse before recruitment. The outcome demonstrates a plausible cash trap when players overlook work assignments. The controlled recovery below showed the same save could recover before the first departures.
 - The code and regression suite cover permanent Basic Tool Kit ownership, duplicate purchase prevention, repair and Workshop reuse, old saves, bulk and haggle behavior, automatic resource application, and separate one-time Loading Docks fuel salvage. In the controlled project checks all recipe items were in merchant stock, required quantities were consumed or reserved as specified, tools stayed owned, and the 13 projects persisted after a save/load.
 - The restored first-floor restroom produced 5 Water/day and provided 5 daily Hygiene. Hygiene is daily capacity plus consumables. Happiness includes temporary cleaning bonuses and the hygiene deduction. Confirmed Food shortfall triggered the protected two-consecutive-day loss behavior. Happiness and Hygiene alone do not trigger departures in the implemented rule.
 - Central power tested at 7/7 with fuel and 0/7 after the single shared fuel pool ran dry. Refueling restored 7/7 immediately. A controlled fixture with central power disabled, fuel available and a regional generator enabled provided 1/7 regional fallback. The shipping UI has no central on/off control; with a shared empty fuel pool neither central nor regional generators can operate.
-- Scavenging Operations was tested outside the benchmark. The supplied regression covers one random salvage item and one Fuel per full elapsed hour, carryover of partial hours, a 14-per-day cap, no setup/overnight generation, and delivery to the single Loading Docks Chest. No hallway shortcut is present. The bench Chest stayed empty because Arcade repurposing and worker scavenge were not used.
+- Scavenging Operations was tested outside the benchmark. The supplied regression covers one random salvage item and one Fuel per full elapsed hour, carryover of partial hours, a 14-per-day cap, no setup/overnight generation, and delivery to the single Loading Docks Chest. No hallway shortcut is present. The benchmark Chest stayed empty because Arcade repurposing and worker scavenge were not used. The controlled recovery confirmed multi-day worker deposits and existing Chest collection in ordinary gameplay.
+
+### Recovery from the same Day 10 save
+
+On a separate branch of the campaign save, the driver assigned the existing survivors to salvage and occasional fuel jobs, collected the next morning, sold through the pawnbroker and bought essentials. The first salvage jobs ran through Day 11, when food was still short. The first sales on Day 12 covered purchases before that night's assessment, preventing the departures seen in the benchmark. All 17 residents remained through Day 17. Cash rose from $4.02 to $3,757.02. The test used live random draws, kept the first outcomes and ran no restoration or balance changes. This is strong evidence that recovery depends on discovering worker assignments early enough. It also warrants measuring late-game purchase power when many residents can scavenge concurrently. The community still depended on shopping and on continuing to assign scavenging jobs.
 
 ## Major projects
 
@@ -129,7 +133,7 @@ The shipped game stops at Day 30. An isolated copy of the benchmark used the ori
 | High | Completed Grand Fountain could throw while rendering and remove every navigation button in the scene. Reproduced in isolated Chromium. | Fixed in PR #336. Powered and unpowered panels and the Central Atrium exit verified. |
 | High | The installed Generator sprite was inert, while the Atrium portable unit was labeled Central Generator. The infrastructure panel also referenced an unimported power helper. | Fixed in PR #336. The Loading Docks sprite opens the actual Central Generator panel. |
 | Medium | Resources text advertised +2 Water and +2 Hygiene per restored restroom. The mechanics grant +5 each. | Fixed in PR #336. |
-| High | The benchmark lost all residents and stalled after early project spending depleted its budget. | Observed outcome. Measure a more conservative campaign before changing economy or thresholds. |
+| High | The benchmark lost all residents and stalled after early project spending depleted its budget. | Observed outcome. The Day 10 recovery kept all 17 residents. Verify that first-time players can find and use work assignments before changing prices or thresholds. |
 | Important visual improvement | 29 numbered stores have no dedicated repaired interior. Shipped assets exercised here decoded. | Visual stage review and artwork prioritization remain. |
 | Design decision | Current accessibility regression and earlier Atrium prerequisite conflict. | Current rule preserved pending confirmation. |
 
@@ -146,7 +150,7 @@ These ratings describe the harness policy and Chromium spot checks. They need a 
 | Menu accessibility | 5/10 | Stage-specific panels help; shop paging and repeated travel are still cumbersome. |
 | Restoration satisfaction | 6/10 | Day 5 accessibility provides a tangible payoff. Most remaining work was surface cleaning. |
 | Visual progression | 6/10 | Early restoration and themed projects have distinct art. The cleaned-view fallback limits the reward at 29 stores. |
-| Economy balance | 4/10 | This spending policy could not recover once the salvage sweep and cash cushion were depleted. |
+| Economy balance | 4/10 | The benchmark overlooked a powerful way to earn income. The recovery branch retained all 17 using regular worker assignments. |
 | Survivor progression | 5/10 | Progress feels lively on Days 3–9; sufficient production lagged behind recruitment. |
 | Scoring satisfaction | 6/10 | 100 RP gives projects weight, but debris kept increasing score after functional progress stopped. |
 | Major project rewards | 8/10 | Free movement and power are noticeable. Central HVAC and food production are expensive follow-ons. |
@@ -159,7 +163,7 @@ These ratings describe the harness policy and Chromium spot checks. They need a 
 ## Release priorities and limits
 
 1. Review PR #336, then smoke-test the three panels on a deployed build.
-2. Run a conservative playthrough centered on one restored restroom, steady worker scavenging, a fuel reserve and food self-sufficiency before aggressive recruitment. Compare cash spent, loss rates and completion against the preserved benchmark before proposing balance changes.
+2. Use the successful Day 10 recovery to verify that work assignments and Chest collection are discoverable in a human playthrough. Then test progression to the food projects with a maintained 15–20 resident population before proposing balance changes.
 3. Resolve the accessibility prerequisite and agree on the supported roster size. Verify the fulfilled endgame with a nonzero population, then decide whether 50 residents is the release target.
 4. Prioritize repaired views for the 29 stores and inspect all major visual stages in the browser. Category organization and early project guidance can follow owner review.
 
@@ -175,4 +179,5 @@ Day 1 and six five-day checkpoints passed save/load round trips. The Day 1 live 
 - [Day 20 checkpoint](https://github.com/youngblood963/last-lantern-workshop/blob/qa/neon-gauntlet-2026-12-08/qa/neon-gauntlet-2026-12-08/day-20.json)
 - [Day 25 checkpoint](https://github.com/youngblood963/last-lantern-workshop/blob/qa/neon-gauntlet-2026-12-08/qa/neon-gauntlet-2026-12-08/day-25.json)
 - [Day 30 checkpoint](https://github.com/youngblood963/last-lantern-workshop/blob/qa/neon-gauntlet-2026-12-08/qa/neon-gauntlet-2026-12-08/day-30.json)
+- [Day 10 recovery experiment](https://github.com/youngblood963/last-lantern-workshop/blob/qa/neon-gauntlet-2026-12-08/qa/neon-gauntlet-2026-12-08/recovery.json)
 - [QA evidence and harness](https://github.com/youngblood963/last-lantern-workshop/tree/qa/neon-gauntlet-2026-12-08/qa/neon-gauntlet-2026-12-08)

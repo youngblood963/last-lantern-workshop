@@ -1,0 +1,2022 @@
+{
+  "method": "Unmodified Day 10 save copy. Assign ordinary survivor jobs, collect from Loading Docks, sell at pawn shop, buy essential supplies, and end the day. No resets and no injected funds, goods or outcomes.",
+  "days": [
+    {
+      "day": 11,
+      "population": 17,
+      "cash": 2,
+      "foodPurchased": 2,
+      "waterPurchased": 0,
+      "collected": {},
+      "fuel": 0,
+      "remaining": {
+        "food": 0,
+        "water": 74
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 10,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 10,
+          "water": 91,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 1
+            }
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 1
+            }
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 2
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 2
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 1
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "food": "Needs more food.",
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "food": 1,
+              "happiness": 2,
+              "hygiene": 2
+            }
+          }
+        ],
+        "stock": {
+          "food": 10,
+          "water": 91,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 10,
+          "Drinking water": 17
+        },
+        "recreation": 1,
+        "day": 11,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 400,
+          "produced": {
+            "fuel": 2,
+            "baseball-cards": 1,
+            "guitar": 2,
+            "wristwatch": 1,
+            "record": 2,
+            "bracelet": 2,
+            "pocket-watch": 1,
+            "coins": 2,
+            "salvaged-comic": 2,
+            "camera": 1,
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 74
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 12,
+      "population": 17,
+      "cash": 56202,
+      "foodPurchased": 34,
+      "waterPurchased": 0,
+      "collected": {
+        "fuel": 2,
+        "baseball-cards": 1,
+        "guitar": 2,
+        "wristwatch": 1,
+        "record": 2,
+        "bracelet": 2,
+        "pocket-watch": 1,
+        "coins": 2,
+        "salvaged-comic": 2,
+        "camera": 1
+      },
+      "fuel": 1,
+      "remaining": {
+        "food": 17,
+        "water": 87
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 104,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 3
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 3
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 2
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 3,
+              "hygiene": 3
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 104,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 12,
+        "departures": [],
+        "log": {
+          "earned": 63000,
+          "spent": 6800,
+          "produced": {
+            "bracelet": 3,
+            "salvaged-comic": 1,
+            "wristwatch": 2,
+            "camera": 2,
+            "pocket-watch": 2,
+            "coins": 1,
+            "baseball-cards": 4,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 87
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 13,
+      "population": 17,
+      "cash": 119302,
+      "foodPurchased": 17,
+      "waterPurchased": 0,
+      "collected": {
+        "bracelet": 3,
+        "salvaged-comic": 1,
+        "wristwatch": 2,
+        "camera": 2,
+        "pocket-watch": 2,
+        "coins": 1,
+        "baseball-cards": 4
+      },
+      "fuel": 0,
+      "remaining": {
+        "food": 17,
+        "water": 100
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 117,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 4
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 4
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 3
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 4,
+              "hygiene": 4
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 117,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 13,
+        "departures": [],
+        "log": {
+          "earned": 66500,
+          "spent": 3400,
+          "produced": {
+            "fuel": 2,
+            "camera": 3,
+            "wristwatch": 2,
+            "guitar": 2,
+            "salvaged-comic": 2,
+            "record": 2,
+            "pocket-watch": 2,
+            "coins": 1,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 100
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 14,
+      "population": 17,
+      "cash": 171902,
+      "foodPurchased": 17,
+      "waterPurchased": 0,
+      "collected": {
+        "fuel": 2,
+        "camera": 3,
+        "wristwatch": 2,
+        "guitar": 2,
+        "salvaged-comic": 2,
+        "record": 2,
+        "pocket-watch": 2,
+        "coins": 1
+      },
+      "fuel": 1,
+      "remaining": {
+        "food": 17,
+        "water": 113
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 130,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 5
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 5
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 4
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 5,
+              "hygiene": 5
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 130,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 14,
+        "departures": [],
+        "log": {
+          "earned": 56000,
+          "spent": 3400,
+          "produced": {
+            "salvaged-comic": 1,
+            "record": 2,
+            "coins": 3,
+            "bracelet": 1,
+            "baseball-cards": 3,
+            "camera": 1,
+            "guitar": 1,
+            "wedding-band": 2,
+            "pocket-watch": 1,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Collectible Record ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 113
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 15,
+      "population": 17,
+      "cash": 247502,
+      "foodPurchased": 17,
+      "waterPurchased": 0,
+      "collected": {
+        "salvaged-comic": 1,
+        "record": 2,
+        "coins": 3,
+        "bracelet": 1,
+        "baseball-cards": 3,
+        "camera": 1,
+        "guitar": 1,
+        "wedding-band": 2,
+        "pocket-watch": 1
+      },
+      "fuel": 0,
+      "remaining": {
+        "food": 17,
+        "water": 126
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 143,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 6
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 6
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 5
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 6,
+              "hygiene": 6
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 143,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 15,
+        "departures": [],
+        "log": {
+          "earned": 79000,
+          "spent": 3400,
+          "produced": {
+            "fuel": 2,
+            "bracelet": 3,
+            "baseball-cards": 3,
+            "wristwatch": 2,
+            "coins": 3,
+            "guitar": 1,
+            "pocket-watch": 1,
+            "salvaged-comic": 1,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 126
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 16,
+      "population": 17,
+      "cash": 309102,
+      "foodPurchased": 17,
+      "waterPurchased": 0,
+      "collected": {
+        "fuel": 2,
+        "bracelet": 3,
+        "baseball-cards": 3,
+        "wristwatch": 2,
+        "coins": 3,
+        "guitar": 1,
+        "pocket-watch": 1,
+        "salvaged-comic": 1
+      },
+      "fuel": 1,
+      "remaining": {
+        "food": 17,
+        "water": 139
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 156,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 7
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 7
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 6
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 7,
+              "hygiene": 7
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 156,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 16,
+        "departures": [],
+        "log": {
+          "earned": 65000,
+          "spent": 3400,
+          "produced": {
+            "wedding-band": 3,
+            "coins": 3,
+            "guitar": 2,
+            "pocket-watch": 2,
+            "bracelet": 2,
+            "salvaged-comic": 2,
+            "camera": 1,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Coin Collection ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 139
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 17,
+      "population": 17,
+      "cash": 375702,
+      "foodPurchased": 17,
+      "waterPurchased": 0,
+      "collected": {
+        "wedding-band": 3,
+        "coins": 3,
+        "guitar": 2,
+        "pocket-watch": 2,
+        "bracelet": 2,
+        "salvaged-comic": 2,
+        "camera": 1
+      },
+      "fuel": 0,
+      "remaining": {
+        "food": 17,
+        "water": 152
+      },
+      "results": {
+        "needed": 17,
+        "provided": {
+          "food": 17,
+          "water": 17,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 17,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "available": {
+          "food": 34,
+          "water": 169,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "people": [
+          {
+            "name": "Frank",
+            "group": "Frank",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Steve",
+            "group": "Steve",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Margaret",
+            "group": "Margaret",
+            "reasons": {},
+            "streaks": {}
+          },
+          {
+            "name": "Lucy",
+            "group": "Margaret",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 8
+            }
+          },
+          {
+            "name": "Rosa",
+            "group": "Rosa",
+            "reasons": {
+              "happiness": "Needs more happiness."
+            },
+            "streaks": {
+              "happiness": 8
+            }
+          },
+          {
+            "name": "Harold",
+            "group": "Harold",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Nora",
+            "group": "Nora",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Gus",
+            "group": "Gus",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Alma",
+            "group": "Alma",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Devin",
+            "group": "Devin",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "June",
+            "group": "June",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Mia",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Theo",
+            "group": "Mia",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Walt",
+            "group": "Walt",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 7
+            }
+          },
+          {
+            "name": "Elaine",
+            "group": "Elaine",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 8
+            }
+          },
+          {
+            "name": "Isaac",
+            "group": "Isaac",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 8
+            }
+          },
+          {
+            "name": "Diane",
+            "group": "Diane",
+            "reasons": {
+              "happiness": "Needs more happiness.",
+              "hygiene": "Needs more hygiene."
+            },
+            "streaks": {
+              "happiness": 8,
+              "hygiene": 8
+            }
+          }
+        ],
+        "stock": {
+          "food": 34,
+          "water": 169,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 43,
+          "happiness": 0,
+          "hygiene": 5
+        },
+        "consumed": {
+          "Food supplies": 17,
+          "Drinking water": 17,
+          "Fuel": 1
+        },
+        "recreation": 3,
+        "day": 17,
+        "departures": [],
+        "log": {
+          "earned": 70000,
+          "spent": 3400,
+          "produced": {
+            "fuel": 2,
+            "camera": 3,
+            "bracelet": 4,
+            "guitar": 1,
+            "salvaged-comic": 1,
+            "baseball-cards": 1,
+            "pocket-watch": 2,
+            "wristwatch": 1,
+            "wedding-band": 1,
+            "water": 30
+          },
+          "restored": [],
+          "assignments": [
+            "Frank · Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Steve · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Margaret · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Rosa · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Harold · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Nora · returned from scavenging with Vintage Camera ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Gus · returned from scavenging with Electric Guitar ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Alma · returned from scavenging with Collectible Comic ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Devin · returned from scavenging with Collectible Baseball Cards ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "June · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Mia · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Walt · returned from scavenging with Silver Bracelet ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Elaine · returned from scavenging with Old Wristwatch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Isaac · returned from scavenging with Pocket Watch ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)",
+            "Diane · returned from scavenging with Gold Wedding Band ×1. Deposited in the Community Chest at the Loading Docks. (11:30 AM)"
+          ],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 17,
+          "water": 152
+        },
+        "ongoing": []
+      }
+    }
+  ]
+}

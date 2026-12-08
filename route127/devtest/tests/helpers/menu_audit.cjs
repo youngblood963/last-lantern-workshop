@@ -3,14 +3,10 @@ const create=require('./wo33_dom.cjs');
 const walk=n=>[n,...(n.children||[]).flatMap(walk)];
 module.exports=function(){
  const game=create(),{run,ctx,ids}=game,E=ids.screen.constructor;
- const match=(node,selector)=>{
-  if(selector.includes(','))return selector.split(',').some(s=>match(node,s.trim()));
-  const attribute=selector.match(/^\[([^=]+)=['\"]?([^'\"]+)['\"]?\]$/);if(attribute)return node.getAttribute(attribute[1])===attribute[2];
-  if(selector.startsWith('.'))return selector.slice(1).split('.').every(s=>node.classList.contains(s));
-  if(selector.startsWith('#'))return node.id===selector.slice(1);
-  return node.tagName===selector.toUpperCase();
+ E.prototype.querySelectorAll=function(selector){
+  if(selector.startsWith(':scope > '))return this.children.filter(child=>child.matches(selector.slice(9)));
+  return walk(this).slice(1).filter(node=>node.matches(selector));
  };
- E.prototype.querySelectorAll=function(s){return walk(this).slice(1).filter(n=>match(n,s));};
  E.prototype.querySelector=function(s){return this.querySelectorAll(s)[0]||null;};
  Object.defineProperty(E.prototype,'options',{get(){return this.children;},configurable:true});
  ctx.window.removeEventListener=()=>{};ctx.fetch=()=>{throw Error('Public network disabled for isolated menu audit');};

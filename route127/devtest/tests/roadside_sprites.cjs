@@ -4,25 +4,11 @@ const {run,flush}=require('./helpers/wo33_dom.cjs')();
  await flush();
  run(`
  const elementPrototype=Object.getPrototypeOf(document.createElement('div'));
- function matches(node,selector){
-  const attr=selector.match(/\\[([^=\\]]+)(?:="([^"]*)")?\\]/);
-  const simple=selector.replace(/\\[[^\\]]+\\]/g,'');
-  const [tag,...classes]=simple.split('.');
-  if(tag&&node.tagName!==tag.toUpperCase())return false;
-  if(classes.some(c=>!node.classList.contains(c)))return false;
-  if(attr){
-   const key=attr[1].startsWith('data-')?attr[1].slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()):null;
-   const value=key?node.dataset[key]:node.getAttribute(attr[1]);
-   if(value==null||attr[2]!=null&&String(value)!==attr[2])return false;
-  }
-  return true;
- }
  elementPrototype.querySelectorAll=function(selector){
-  if(selector.includes(','))return [...new Set(selector.split(',').flatMap(part=>this.querySelectorAll(part)))];
-  return this.children.flatMap(child=>[...(matches(child,selector)?[child]:[]),...child.querySelectorAll(selector)]);
+  if(selector.startsWith(':scope > '))return this.children.filter(child=>child.matches(selector.slice(9)));
+  return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);
  };
  elementPrototype.querySelector=function(selector){return this.querySelectorAll(selector)[0]||null};
- Object.defineProperty(elementPrototype,'firstElementChild',{get(){return this.children[0]||null},configurable:true});
  resetPlayer();player.flags.mercyDiscovered=true;lanternMigrate();lanternState().nodeId='house';
  GraphicalUI.mount();GraphicalUI.preferred='graphics';player.level=9;stage='encounter';roadTurn=0;player.encounterDone={};busy=false;
  function fixture(title){
@@ -108,7 +94,11 @@ const {run,flush}=require('./helpers/wo33_dom.cjs')();
  run("combatState.reinforcementsArrived=true;combatState.enemies=[{name:'A',hp:10,maxHp:10},{name:'B',hp:10,maxHp:10}];GraphicalUI.sync();");
  assert.equal(run("GraphicalUI.element.figure.querySelectorAll('.r127-human-unit').length"),2);
  run(`
- fixture('BAT COLONY');makeFight('BAT COLONY',4);
+ function approachLayout(){
+  return JSON.stringify(GraphicalUI.element.figure.querySelectorAll('.r127-bat-unit')
+    .map(node=>[node.style.left,node.style.top,node.classList.contains('r127-layout-flipped')]));
+ }
+ fixture('BAT COLONY');const publishedApproach=approachLayout();makeFight('BAT COLONY',4);
  const layouts=Route127CombatLayouts,id=layouts.activeScene().id;
  const unit=layouts.unitKey('assets/enemies/bat_colony.png',2);
  layouts.importJSON(layouts.json({[layouts.sceneKey(id,'combat','desktop')]:{
@@ -121,6 +111,8 @@ const {run,flush}=require('./helpers/wo33_dom.cjs')();
  run("combatState.enemies[0].hp=0;GraphicalUI.sync()");
  assert.equal(run(`GraphicalUI.element.figure.querySelector('[data-bat-index="2"]').classList.contains('r127-layout-unit')`),true);
  run("fixture('BAT COLONY')");
- assert.equal(run("GraphicalUI.element.figure.querySelectorAll('.r127-layout-unit').length"),0);
+ // Detect a combat layout bleeding into the approved approach composition.
+ assert.equal(run('approachLayout()'),run('publishedApproach'));
+ assert.equal(run("GraphicalUI.element.figure.querySelectorAll('.r127-bat-unit').length"),4);
  console.log('PASS live renderer DOM: individual HP, exclusive owner, death removal, lookout wave, no premature ambush art');
 })().catch(error=>{console.error(error);process.exitCode=1});

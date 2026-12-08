@@ -16,7 +16,7 @@ const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'
  run('globalThis.savedRoadGames=globalThis.Route127RoadMinigames;delete globalThis.Route127RoadMinigames;CentralStressFixture.enter("east:11")');await flush();
  for(const command of ['watch the contest','compete','wager 10 bolts','wager custom amount','confirm 100 bolt wager']){
   run('menuAuditMessages=[];player.flags.r18ScrapDuelScene.phase="confirm";player.flags.r18ScrapDuelScene.stake=100');const before=run('player.bolts');
-  await run('resolveEncounter('+JSON.stringify(command)+')');await flush();assert.equal(run('player.bolts'),before);assert.equal(run('stage'),'encounter');assert(run('menuAuditMessages.some(t=>t.includes("No wager was taken"))'));assert.equal(run('player.flags.r18ScrapDuelScene.phase'),'idle');
+  await run('resolveEncounter('+JSON.stringify(command)+')');await flush();assert.equal(run('player.bolts'),before);assert.equal(run('stage'),'encounter');assert(run('menuAuditMessages.some(t=>t.includes("No Bolts were spent."))'));assert.equal(run('player.flags.r18ScrapDuelScene.phase'),'idle');assert.equal(run('player.flags.r18ScrapDuelScene.stake'),0);
  }
  await run('resolveEncounter("back away")');await flush();assert.equal(run('stage'),'lanternRoad');
  console.log('PASS '+(process.env.ROUTE127_RELEASE?'PLAYTEST':'DEVTEST')+': visible processing lock, single native command, menu re-enable including errors; Scrap Duel missing runtime feedback, zero charges, saved confirmations, exit');

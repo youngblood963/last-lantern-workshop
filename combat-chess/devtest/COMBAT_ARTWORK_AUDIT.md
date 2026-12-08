@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Forty-four of the 60 directed matchups contain qualifying primary artwork. Forty-two directions use thirty-seven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 16 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Forty-six of the 60 directed matchups contain qualifying primary artwork. Forty-four directions use thirty-nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 14 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -44,9 +44,11 @@ Forty-four of the 60 directed matchups contain qualifying primary artwork. Forty
 | [Loud Pipes](art/loud-pipes.gif) | The Outrider revs the motorcycle and Flora scrambles away. | 8 |
 | [Exhausted Sermon](art/exhausted-sermon.gif) | The Corvette revs and the Preacher shields himself from the exhaust. | 8 |
 | [Divine Service Warning](art/divine-service-warning.gif) | The Preacher summons a flash near the Corvette, which sputters and stalls. | 8 |
+| [Burnout](art/burnout.gif) | The Corvette revs, and User4387 recoils and glitches in the exhaust. | 8 |
+| [Check Engine](art/check-engine.gif) | User4387 gestures and sends interference into the Corvette, which flickers and stalls. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The thirty-seven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The thirty-nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -64,7 +66,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Luna | Ash Procession Preacher | Selective Hearing GIF. |
 | Luna | New Dominion Outrider | Coffee Before Chaos GIF. |
 | Luna | Feral Dog | New Luna and dog GIF. Luna sets down her mug and beckons. The dog approaches and sits. |
-| Murphy’s Blue Corvette | User4387 | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
+| Murphy’s Blue Corvette | User4387 | Burnout GIF. |
 | Murphy’s Blue Corvette | Autonomous Taxi | Approved nine-frame interaction, reused. |
 | Murphy’s Blue Corvette | Ash Procession Preacher | Exhausted Sermon GIF. |
 | Murphy’s Blue Corvette | New Dominion Outrider | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
@@ -95,7 +97,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | The Foreman | Jinx Calder on horseback | New Carrot Negotiations GIF. The Foreman offers a carrot and Jinx reacts as her horse steps closer. |
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
 | User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |
-| User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |
+| User4387 | Murphy’s Blue Corvette | Check Engine GIF. |
 | User4387 | Crazy Steve | New Too Many Shadows GIF. User4387 splits into echoes, and Steve spins and staggers. |
 | User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
 | User4387 | Flora the Ferret | New Signal Interference GIF. User4387 pushes out a digital ripple, and Flora darts away. |

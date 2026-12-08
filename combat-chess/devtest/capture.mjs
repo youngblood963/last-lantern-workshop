@@ -1,8 +1,8 @@
-import {playCombatArt, preloadCombatArt} from './combat-art.mjs?v=18';
+import {playCombatArt, preloadCombatArt} from './combat-art.mjs?v=19';
 import {cinematicClips, playClip} from './idle-clips.mjs?v=5';
 import {playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=4';
 import {characterScene} from './choreography.mjs?v=5';
-import {hybridEncounter} from './encounters.mjs?v=20';
+import {hybridEncounter} from './encounters.mjs?v=21';
 
 const factoryRoad = new URL('./art/arena-factory.webp', import.meta.url).href;
 const pose = (time, x, options = {}) => ({time, x, ...options});

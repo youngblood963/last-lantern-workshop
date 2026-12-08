@@ -20,7 +20,9 @@ const clips = {
   remote: {file: 'out-of-service.gif', start: 1170, length: 1600, width: 52, bottom: 20},
   hail: {file: 'hail-a-taxi.gif', start: 1100, length: 1600, width: 45, bottom: 20},
   dogGrowl: {file: 'big-dog.gif', start: 1190, length: 1600, width: 49, bottom: 20},
-  reverse: {file: 'reverse-please.gif', start: 1190, length: 1560, width: 60, bottom: 19}
+  reverse: {file: 'reverse-please.gif', start: 1190, length: 1560, width: 60, bottom: 19},
+  boardBang: {file: 'very-loud-sign.gif', start: 1170, length: 1600, width: 49, bottom: 20},
+  preacherJinxLightning: {file: 'thunder-on-the-trail.gif', start: 1140, length: 1600, width: 56, bottom: 19}
 };
 
 const sources = new Map();

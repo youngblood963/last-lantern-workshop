@@ -102,3 +102,25 @@ Locally verified all 85 new WebP files, dimensions and SHA-256 hashes. New sprit
 | 220 | Watches & Accessories | [220_repaired.webp](assets/mall/upper-floor/220_repaired.webp) |
 
 The dedicated release manifest lists the new GitHub source art and its R2 checksums. The existing Direct R2 compiler inventory excludes migrated assets from the Pages package.
+
+## Verification and checkpoints
+
+Chromium loaded the cleaned, repaired, and powered stage for each of the 29 new interiors. The lighting overlay appeared in the powered fixtures. All 85 source assets were fetched from the feature commit and matched their local bytes and manifest SHA-256.
+
+| Checkpoint | GitHub commit |
+|---|---|
+| Survivor art 1 | [0a0506b](https://github.com/youngblood963/last-lantern-workshop/commit/0a0506bb61bf4aa317c973c5f5159d726974bb57) |
+| Survivor art 2 | [a7dd64b](https://github.com/youngblood963/last-lantern-workshop/commit/a7dd64b6c4544db7d7ce2fcc758b557aa4649f07) |
+| Survivor art 3 | [6dede00](https://github.com/youngblood963/last-lantern-workshop/commit/6dede0046b3514a1aee7f037bdf59b6eef3bcb3f) |
+| Survivor art 4 | [74556bb](https://github.com/youngblood963/last-lantern-workshop/commit/74556bba2b754d32dcee094baf25f807a77b4eaa) |
+| Store art 1 | [8fea427](https://github.com/youngblood963/last-lantern-workshop/commit/8fea42719f6c03410d44e82fcb6e8786e3382844) |
+| Store art 2 | [d2b5804](https://github.com/youngblood963/last-lantern-workshop/commit/d2b580455cc3ae7f221c4ad9a0383d60ac2ecfda) |
+| Store art 3 | [7f44778](https://github.com/youngblood963/last-lantern-workshop/commit/7f447786699a1646e7971283d181755a70b3acba) |
+| Store art 4 | [51f769d](https://github.com/youngblood963/last-lantern-workshop/commit/51f769df9c74616679caf71edab11f23e859d2ef) |
+| Store art 5 | [0f11bd5](https://github.com/youngblood963/last-lantern-workshop/commit/0f11bd5e4aebbd2519b4866287c941f16afed77f) |
+| Store art 6 | [eb705f1](https://github.com/youngblood963/last-lantern-workshop/commit/eb705f153fe3f3d2bdaebeda0688aeeb3ac3d31a) |
+| Integration | [bb59557](https://github.com/youngblood963/last-lantern-workshop/commit/bb59557079abe344c25fa90fa2400189f6d67c76) |
+
+The release does not include a new gauntlet. The 50-resident goal remains a balance benchmark for the owner playthrough.
+
+GitHub Actions uploaded and verified all 85 new assets via the existing R2 workflow. [Artwork upload run #25](https://github.com/youngblood963/last-lantern-workshop/actions/runs/48168374757)

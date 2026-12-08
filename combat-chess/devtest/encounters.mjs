@@ -152,7 +152,7 @@ const recipes = {
   hack: ['stand', 'stall', [staticBurst, cue('light', 1660, 2310, 70, 29), exhaust]],
   rope: ['stand', 'stall', [cue('rope', 1070, 3010, 56, 26), brake]],
   lightningDodge: ['dodge', 'retreat', [strikes, cue('startle', 2070, 2610, 71, 54)]],
-  remote: ['stand', 'stall', [cue('remote', 1120, 2130, 40, 43), cue('outOfService', 2070, 3450, 70, 49)]],
+  remote: ['stand', 'stall', [cue('remote', 1120, 2130, 40, 43), cue('outOfService', 2760, 3450, 67, 49)]],
   unplug: ['stand', 'glitch', [cue('plug', 1180, 2220, 49, 42), staticBurst]],
   cage: ['stand', 'wait', [cue('cage', 2690, 3490, 65, 19)]],
   carrot: ['stand', 'close', [cue('carrot', 1120, 3330, 47, 34)]],
@@ -249,6 +249,16 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'preacherFloraLightning') {
     winnerFrames = [pose(0, 25), pose(1160, 36), pose(2680, 36), pose(3330, 39)];
     loserFrames = [pose(0, 75, faceLeft), pose(1160, 64), pose(2680, 69), pose(3190, 88)];
+  }
+  if (story === 'remote') {
+    winnerFrames = [pose(0, 24), pose(1170, 32), pose(2770, 32), pose(3370, 38)];
+    loserFrames = [pose(0, 82, faceLeft), pose(1170, 67, {face: -1, y: -7}),
+      pose(2770, 67, {face: -1, y: -7, dim: .76}), pose(3160, 67, {face: -1, y: -7, dim: .67})];
+  }
+  if (story === 'hail') {
+    winnerFrames = [pose(0, 25), pose(1100, 34), pose(2700, 34), pose(3370, 39)];
+    loserFrames = [pose(0, 119, faceLeft), pose(1100, 119, faceLeft),
+      pose(2700, 63, {face: -1, y: -6}), pose(3170, 63, {face: -1, y: -6, dim: .81})];
   }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];

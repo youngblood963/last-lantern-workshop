@@ -62,6 +62,11 @@ body.neon-teaser .neon-stage{position:relative;isolation:isolate;flex:1 1 auto;m
  .neon-quote{flex:1 1 45%;font-size:clamp(.78rem,2.1vw,1rem)}
  .neon-status,.neon-credit{flex:1 1 100%}
 }
+
+/* Desktop only: slightly larger flakes without changing density or drift. */
+@media (min-width:821px) and (hover:hover) and (pointer:fine){
+ .snowfall{background-image:radial-gradient(2.1px 2.1px at 20px 30px,#fff 99%,transparent),radial-gradient(1.4px 1.4px at 110px 90px,#fff 99%,transparent),radial-gradient(2.1px 2.1px at 170px 160px,#dcecf7 99%,transparent),radial-gradient(1.4px 1.4px at 250px 40px,#fff 99%,transparent),radial-gradient(1.4px 1.4px at 310px 125px,#eaf4fa 99%,transparent)}
+}
 @media(prefers-reduced-motion:reduce){
  .neon-glow{animation:none;opacity:1}
  .snowfall-far,.snowfall-near{animation:none;display:none}

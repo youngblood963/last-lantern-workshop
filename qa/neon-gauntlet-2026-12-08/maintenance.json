@@ -1,0 +1,425 @@
+{
+  "method": "Isolated Day 30 copy. Extended only the assessment horizon to allow normal end-of-day processing for seven more days. No interventions.",
+  "test": [
+    {
+      "day": 31,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 149,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 149,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 31,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 149
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 32,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 154,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 154,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 32,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 154
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 33,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 159,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 159,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 33,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 159
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 34,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 164,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 164,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 34,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 164
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 35,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 169,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 169,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 35,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 169
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 36,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 174,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 174,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 36,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": false,
+        "remaining": {
+          "food": 0,
+          "water": 174
+        },
+        "ongoing": []
+      }
+    },
+    {
+      "day": 37,
+      "population": 0,
+      "cash": 4,
+      "fuel": 0,
+      "chest": {},
+      "results": {
+        "needed": 0,
+        "provided": {
+          "food": 0,
+          "water": 0,
+          "shelter": 0,
+          "warmth": 0,
+          "security": 0,
+          "happiness": 0,
+          "hygiene": 0
+        },
+        "available": {
+          "food": 0,
+          "water": 179,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "people": [],
+        "stock": {
+          "food": 0,
+          "water": 179,
+          "shelter": 17,
+          "warmth": 17,
+          "security": 37,
+          "happiness": 1,
+          "hygiene": 5
+        },
+        "consumed": {},
+        "recreation": 1,
+        "day": 37,
+        "departures": [],
+        "log": {
+          "earned": 0,
+          "spent": 0,
+          "produced": {
+            "water": 5
+          },
+          "restored": [],
+          "assignments": [],
+          "recruited": [],
+          "arrivals": [],
+          "rp": 0
+        },
+        "final": true,
+        "remaining": {
+          "food": 0,
+          "water": 179
+        },
+        "ongoing": []
+      }
+    }
+  ]
+}

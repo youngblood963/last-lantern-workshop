@@ -1,0 +1,2338 @@
+[
+  {
+    "id": "101",
+    "name": "Marigold Fashions",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "102",
+    "name": "Walkaway Shoes",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "103",
+    "name": "Hats & Things",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "104",
+    "name": "Men's Fashion",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "105",
+    "name": "Pink Willow Boutique",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "106",
+    "name": "Sunnyside Hardware",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "107",
+    "name": "The Copper Nickel Pawn Shop",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "108",
+    "name": "Acre Gold & Silver",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "109",
+    "name": "Camera Corner",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired",
+      "dormitory",
+      "garden",
+      "kitchen",
+      "recreation",
+      "residential",
+      "security",
+      "storage",
+      "workshop"
+    ]
+  },
+  {
+    "id": "110",
+    "name": "Sunnyside Electrical Supply",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "repaired"
+    ]
+  },
+  {
+    "id": "111",
+    "name": "The Velvet Jewel",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "112",
+    "name": "Sunglasses & Accessories",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "113",
+    "name": "Needle & Groove Records",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "114",
+    "name": "Hobby Workshop",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "115",
+    "name": "Paper & Prose Books",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "116",
+    "name": "Health & Beauty",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "117",
+    "name": "Sunnyside Pharmacy",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "118",
+    "name": "The Greenhouse",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "119",
+    "name": "Home Furnishings",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "120",
+    "name": "Household Essentials",
+    "floor": 1,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "201",
+    "name": "Melody Junction",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "202",
+    "name": "Electronic Horizons",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "203",
+    "name": "Portrait Studio",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "204",
+    "name": "Stereo Central",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "205",
+    "name": "Trailhead Outfitters",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "206",
+    "name": "Collector's Cabinet",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "207",
+    "name": "Sporting Goods",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "208",
+    "name": "The Toy Chest",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "209",
+    "name": "Cosmic Comics",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "210",
+    "name": "Paperback Place",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "211",
+    "name": "Pixel Planet",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "walls",
+      "clear-room",
+      "paint",
+      "ceiling",
+      "flooring"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned",
+      "cleared"
+    ]
+  },
+  {
+    "id": "212",
+    "name": "Diamond Dugout",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "213",
+    "name": "Model Makers",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "214",
+    "name": "Arts & Crafts",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "215",
+    "name": "Little Sprouts",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "216",
+    "name": "Computer Connection",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "217",
+    "name": "The Waterbed Gallery",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "218",
+    "name": "Sugar & Swirl",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "219",
+    "name": "Gifts & Novelties",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "220",
+    "name": "Watches & Accessories",
+    "floor": 2,
+    "type": "Numbered storefront",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "entrance",
+    "name": "Main Entrance",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {
+      "insulated-bag": 3
+    },
+    "repurposed": true,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "atrium",
+    "name": "Central Atrium",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {
+      "sleeping-bag": 1,
+      "insulated-bag": 8
+    },
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "fountain",
+    "name": "Grand Fountain",
+    "floor": 1,
+    "type": "Navigation or special view",
+    "visited": false,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": true,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "balcony",
+    "name": "Upper Atrium Balcony",
+    "floor": 2,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "food",
+    "name": "Food Court",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": {
+      "id": "repurpose:food",
+      "prerequisites": [
+        {
+          "id": "restored:food",
+          "label": "Food Court repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "repurpose:supermarket",
+          "label": "Indoor Greenhouse completed",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "commercial-cooking-range",
+          "name": "Commercial Cooking Range",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "commercial-cookware-set",
+          "name": "Commercial Cookware Set",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "commercial-refrigerator",
+          "name": "Commercial Refrigerator",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "dining-set",
+          "name": "Dining Table & Chairs",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "service",
+    "name": "Employee Service Corridor",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {
+      "insulated-bag": 5
+    },
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "storage",
+    "name": "Hidden Room",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": []
+  },
+  {
+    "id": "maintenance",
+    "name": "Maintenance Center",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": false,
+    "cleaned": true,
+    "repaired": false,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "electrical"
+    ],
+    "pendingProject": {
+      "id": "central-hvac",
+      "prerequisites": [
+        {
+          "id": "restored:maintenance",
+          "label": "Maintenance Center repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "industrial-electrical-kit",
+          "name": "Industrial Electrical Repair Kit",
+          "count": 2,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "heavy-duty-wiring",
+          "name": "Heavy-Duty Wiring",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "industrial-breaker",
+          "name": "Industrial Circuit Breaker",
+          "count": 1,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "blower-motor",
+          "name": "Blower Motor",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "hvac-control-panel",
+          "name": "HVAC Control Panel",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "hvac-filter",
+          "name": "HVAC Filter",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "hardware",
+          "name": "Hardware Kit",
+          "count": 10,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "docks",
+    "name": "Loading Docks",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "restrooms1",
+    "name": "Public Restrooms",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": {
+      "id": "repurpose:restrooms1",
+      "prerequisites": [
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "shower-stall-kit",
+          "name": "Shower Stall Kit",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "water-heater",
+          "name": "Water Heater",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "plumbing-kit",
+          "name": "Plumbing Repair Kit",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "towel",
+          "name": "Towel",
+          "count": 10,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "cleaning",
+          "name": "Cleaning Supplies",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "restrooms2",
+    "name": "Public Restrooms",
+    "floor": 2,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "sanitize",
+      "electrical",
+      "bulb",
+      "plumbing",
+      "drinking-fountains",
+      "sinks",
+      "toilets"
+    ],
+    "pendingProject": {
+      "id": "repurpose:restrooms2",
+      "prerequisites": [
+        {
+          "id": "restored:restrooms2",
+          "label": "Second-floor restroom repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "washing-machine",
+          "name": "Washing Machine",
+          "count": 3,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "clothes-dryer",
+          "name": "Clothes Dryer",
+          "count": 3,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "utility-sink",
+          "name": "Utility Sink",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "plumbing-kit",
+          "name": "Plumbing Repair Kit",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "commercial-laundry-detergent",
+          "name": "Commercial Laundry Detergent",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "service2",
+    "name": "Employee Service Area",
+    "floor": 2,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "corridor2",
+    "name": "Employee Corridor",
+    "floor": 2,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "westescalator",
+    "name": "West Escalator",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west1",
+    "name": "West Concourse",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west1-0",
+    "name": "West Storefronts 1",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west1-1",
+    "name": "West Storefronts 2",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west2",
+    "name": "West Concourse",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west2-0",
+    "name": "West Storefronts 1",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "west2-1",
+    "name": "West Storefronts 2",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "eastescalator",
+    "name": "East Escalator",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": true,
+    "repaired": true,
+    "restored": true,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east1",
+    "name": "East Concourse",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east1-0",
+    "name": "East Storefronts 1",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east1-1",
+    "name": "East Storefronts 2",
+    "floor": 1,
+    "type": "Common/infrastructure",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "electrical",
+      "bulb",
+      "paint"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east2",
+    "name": "East Concourse",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east2-0",
+    "name": "East Storefronts 1",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "east2-1",
+    "name": "East Storefronts 2",
+    "floor": 2,
+    "type": "Navigation or special view",
+    "visited": true,
+    "cleaned": null,
+    "repaired": null,
+    "restored": null,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "department",
+    "name": "Sunnyside Department Store",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": {
+      "id": "repurpose:department",
+      "prerequisites": [
+        {
+          "id": "restored:department",
+          "label": "Department Store repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "workbench",
+          "name": "Workbench",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "bench-vise",
+          "name": "Bench Vise",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "lumber",
+          "name": "Lumber",
+          "count": 10,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "hardware",
+          "name": "Hardware Kit",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "supermarket",
+    "name": "Sunnyside Supermarket",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": {
+      "id": "repurpose:supermarket",
+      "prerequisites": [
+        {
+          "id": "restored:supermarket",
+          "label": "Supermarket repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "planter",
+          "name": "Growing Planter",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "seeds",
+          "name": "Vegetable Seeds",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "soil",
+          "name": "Potting Soil",
+          "count": 10,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "fertilizer",
+          "name": "Fertilizer",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "watering-can",
+          "name": "Watering Can",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "garden-tools",
+          "name": "Gardening Tool Kit",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "grow-light",
+          "name": "Grow Light",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "rink",
+    "name": "Sunnyside Roller Rink",
+    "floor": 2,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": {
+      "id": "repurpose:rink",
+      "prerequisites": [
+        {
+          "id": "restored:rink",
+          "label": "Roller Rink repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "small-tent",
+          "name": "Small Tent",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "sleeping-bag",
+          "name": "Basic Sleeping Bag",
+          "count": 5,
+          "have": 1,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "blanket",
+          "name": "Blanket",
+          "count": 10,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "cinema",
+    "name": "Sunnyside Cinema",
+    "floor": 2,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint"
+    ],
+    "pendingProject": {
+      "id": "repurpose:cinema",
+      "prerequisites": [
+        {
+          "id": "restored:cinema",
+          "label": "Cinema repairs and restoration complete",
+          "complete": false
+        },
+        {
+          "id": "central-generator",
+          "label": "Central Generator installed and fueled",
+          "complete": false
+        },
+        {
+          "id": "central-hvac",
+          "label": "Central HVAC operational",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "commercial-movie-projector",
+          "name": "Commercial Movie Projector",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "projection-screen",
+          "name": "Projection Screen",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "movie-film-reel",
+          "name": "Movie Film Reel",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "theater-seating-set",
+          "name": "Theater Seating Set",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "sound-system",
+          "name": "Cinema Sound System",
+          "count": 1,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "arcade",
+    "name": "Sunnyside Video Arcade",
+    "floor": 2,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": true,
+    "repaired": false,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "paint"
+    ],
+    "pendingProject": {
+      "id": "repurpose:arcade",
+      "prerequisites": [
+        {
+          "id": "restored:arcade",
+          "label": "Video Arcade repairs and restoration complete",
+          "complete": false
+        }
+      ],
+      "materials": [
+        {
+          "id": "backpack",
+          "name": "Expedition Backpack",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "flashlight",
+          "name": "Flashlight",
+          "count": 5,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "two-way-radio",
+          "name": "Two-Way Radio",
+          "count": 2,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "storage-shelving",
+          "name": "Storage Shelving",
+          "count": 3,
+          "have": 0,
+          "reserve": true,
+          "consumed": false
+        },
+        {
+          "id": "lumber",
+          "name": "Lumber",
+          "count": 10,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        },
+        {
+          "id": "hardware",
+          "name": "Hardware Kit",
+          "count": 5,
+          "have": 0,
+          "reserve": false,
+          "consumed": true
+        }
+      ]
+    },
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "burger",
+    "name": "Burger Junction",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "citrus",
+    "name": "Citrus Sunshine",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "pizza",
+    "name": "Tony's Pizza Palace",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "taco",
+    "name": "The Taco Counter",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "kitchen",
+    "name": "Golden Lantern Kitchen",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  },
+  {
+    "id": "sandwich",
+    "name": "The Sandwich Counter",
+    "floor": 1,
+    "type": "Other commercial venue",
+    "visited": true,
+    "cleaned": false,
+    "repaired": null,
+    "restored": false,
+    "installed": {},
+    "repurposed": false,
+    "unfinishedTasks": [
+      "garbage",
+      "graffiti",
+      "sanitize",
+      "bulb",
+      "electrical",
+      "lock",
+      "paint",
+      "plumbing"
+    ],
+    "pendingProject": null,
+    "artworkStages": [
+      "cleaned"
+    ]
+  }
+]

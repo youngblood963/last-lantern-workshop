@@ -1,0 +1,493 @@
+{
+  "full": {
+    "food": 50,
+    "water": 64,
+    "hygiene": 50,
+    "warmth": 26,
+    "power": {
+      "supplied": 7,
+      "total": 7
+    }
+  },
+  "roster": [
+    "Frank",
+    "Steve",
+    "Margaret",
+    "Lucy",
+    "Rosa",
+    "Harold",
+    "Nora",
+    "Gus",
+    "Alma",
+    "Devin",
+    "June",
+    "Mia",
+    "Theo",
+    "Walt",
+    "Elaine",
+    "Isaac",
+    "Diane",
+    "Leon",
+    "Ada",
+    "Omar",
+    "Nell",
+    "Ruth",
+    "Jesse",
+    "Pat",
+    "Tess",
+    "Sam",
+    "Eli",
+    "Jo",
+    "Irene",
+    "Mabel",
+    "Lee",
+    "Ivy"
+  ],
+  "projects": [
+    {
+      "id": "mall-accessibility",
+      "location": "atrium",
+      "pointReward": 100,
+      "materials": [],
+      "tools": [],
+      "recipeCash": 0,
+      "benefit": "Permanent free movement after both escalators are repaired."
+    },
+    {
+      "id": "central-generator",
+      "location": "docks",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "industrial-electrical-kit",
+          "count": 2,
+          "reserve": false
+        },
+        {
+          "id": "heavy-duty-wiring",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "industrial-breaker",
+          "count": 2,
+          "reserve": false
+        },
+        {
+          "id": "generator-battery",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "fuel-pump",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "hardware",
+          "count": 10,
+          "reserve": false
+        }
+      ],
+      "tools": [
+        "tools"
+      ],
+      "recipeCash": 42500,
+      "benefit": "Mall-wide power while fueled; consumes 1 Fuel per day."
+    },
+    {
+      "id": "central-hvac",
+      "location": "maintenance",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "industrial-electrical-kit",
+          "count": 2,
+          "reserve": false
+        },
+        {
+          "id": "heavy-duty-wiring",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "industrial-breaker",
+          "count": 1,
+          "reserve": false
+        },
+        {
+          "id": "blower-motor",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "hvac-control-panel",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "hvac-filter",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "hardware",
+          "count": 10,
+          "reserve": false
+        }
+      ],
+      "tools": [
+        "tools"
+      ],
+      "recipeCash": 51000,
+      "benefit": "+25 Warmth while central power is operational."
+    },
+    {
+      "id": "grand-fountain",
+      "location": "atrium",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "water-filtration-system",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "water-storage-tank",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "plumbing-kit",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "replacement-water-filter",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "water-pump",
+          "count": 1,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 32500,
+      "benefit": "+25 Water/day and the existing +2 Happiness while operational."
+    },
+    {
+      "id": "repurpose:entrance",
+      "location": "entrance",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "baseball-bat",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "lumber",
+          "count": 10,
+          "reserve": false
+        },
+        {
+          "id": "hardware",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "lockset",
+          "count": 2,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 14000,
+      "benefit": "+25 permanent Security; purchased baseball bats keep their existing Security."
+    },
+    {
+      "id": "repurpose:rink",
+      "location": "rink",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "small-tent",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "sleeping-bag",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "blanket",
+          "count": 10,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 38000,
+      "benefit": "+25 permanent Bedding; existing tent, sleeping bag and blanket benefits remain."
+    },
+    {
+      "id": "repurpose:supermarket",
+      "location": "supermarket",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "planter",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "seeds",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "soil",
+          "count": 10,
+          "reserve": false
+        },
+        {
+          "id": "fertilizer",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "watering-can",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "garden-tools",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "grow-light",
+          "count": 5,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 29300,
+      "benefit": "+25 Food/day while central power and heating are operational."
+    },
+    {
+      "id": "repurpose:department",
+      "location": "department",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "workbench",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "bench-vise",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "lumber",
+          "count": 10,
+          "reserve": false
+        },
+        {
+          "id": "hardware",
+          "count": 5,
+          "reserve": false
+        }
+      ],
+      "tools": [
+        "tools"
+      ],
+      "recipeCash": 31000,
+      "benefit": "Permanent 50% reduction to applicable mall repair and restoration times."
+    },
+    {
+      "id": "repurpose:food",
+      "location": "food",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "commercial-cooking-range",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "commercial-cookware-set",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "commercial-refrigerator",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "dining-set",
+          "count": 5,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 130000,
+      "benefit": "+25 Food/day and +15 Happiness; five dining sets retain +10 Happiness."
+    },
+    {
+      "id": "repurpose:cinema",
+      "location": "cinema",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "commercial-movie-projector",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "projection-screen",
+          "count": 1,
+          "reserve": true
+        },
+        {
+          "id": "movie-film-reel",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "theater-seating-set",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "sound-system",
+          "count": 1,
+          "reserve": true
+        }
+      ],
+      "tools": [],
+      "recipeCash": 81000,
+      "benefit": "+25 Happiness while central power and heating are operational."
+    },
+    {
+      "id": "repurpose:arcade",
+      "location": "arcade",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "backpack",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "flashlight",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "baseball-bat",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "two-way-radio",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "storage-shelving",
+          "count": 3,
+          "reserve": true
+        },
+        {
+          "id": "lumber",
+          "count": 10,
+          "reserve": false
+        },
+        {
+          "id": "hardware",
+          "count": 5,
+          "reserve": false
+        }
+      ],
+      "tools": [],
+      "recipeCash": 43000,
+      "benefit": "Automatically deposits 1 random salvage item and 1 Fuel per elapsed in-game hour."
+    },
+    {
+      "id": "repurpose:restrooms1",
+      "location": "restrooms1",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "shower-stall-kit",
+          "count": 5,
+          "reserve": true
+        },
+        {
+          "id": "water-heater",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "plumbing-kit",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "towel",
+          "count": 10,
+          "reserve": true
+        },
+        {
+          "id": "cleaning",
+          "count": 5,
+          "reserve": false
+        }
+      ],
+      "tools": [],
+      "recipeCash": 49000,
+      "benefit": "+15 Water/day and +20 Hygiene/day when powered and heated; standard +5/+5 remains."
+    },
+    {
+      "id": "repurpose:restrooms2",
+      "location": "restrooms2",
+      "pointReward": 100,
+      "materials": [
+        {
+          "id": "washing-machine",
+          "count": 3,
+          "reserve": true
+        },
+        {
+          "id": "clothes-dryer",
+          "count": 3,
+          "reserve": true
+        },
+        {
+          "id": "utility-sink",
+          "count": 2,
+          "reserve": true
+        },
+        {
+          "id": "plumbing-kit",
+          "count": 5,
+          "reserve": false
+        },
+        {
+          "id": "commercial-laundry-detergent",
+          "count": 5,
+          "reserve": false
+        }
+      ],
+      "tools": [],
+      "recipeCash": 119500,
+      "benefit": "+10 Water/day and +20 Hygiene/day when powered and heated; standard +5/+5 remains."
+    }
+  ]
+}

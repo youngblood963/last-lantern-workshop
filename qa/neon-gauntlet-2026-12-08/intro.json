@@ -1,0 +1,500 @@
+{
+  "intro": [
+    {
+      "action": "Keep Walking",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Head Toward the Building",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Approach the Entrance",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Enter the Mall",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Search for Shelter",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Start a Fire",
+      "result": null,
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Wander the Mall",
+      "cash": 0,
+      "minute": 480
+    },
+    {
+      "action": "Pry Open Abandoned ATM",
+      "result": "You pry open the abandoned ATM. The cash cassette still holds usable bills. You take $1,000.",
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Enter the Employee Service Area",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Follow the Employee Corridor",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Open the Concealed Door",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Peel Away the Wallpaper",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Step Through",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Leave the Hidden Room",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Return to the Upper Atrium Balcony",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Head to the Food Court",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Visit Tony’s Pizza Palace",
+      "result": null,
+      "cash": 100000,
+      "minute": 480
+    },
+    {
+      "action": "Take Tony’s Free Sample",
+      "result": "Pizza sample collected. +1 Food.",
+      "cash": 100000,
+      "minute": 480
+    }
+  ],
+  "setupPurchases": [
+    {
+      "kind": "navigation",
+      "location": "atrium",
+      "era": "past",
+      "label": "Central Atrium",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1",
+      "era": "past",
+      "label": "West Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "West Storefronts 2",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Enter Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "106",
+      "era": "past",
+      "label": "tools ×1 | Purchased Basic Tool Kit ×1 for $20.00.",
+      "minutes": 0,
+      "cashDelta": -2000,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Exit interior",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "Back to concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1",
+      "era": "past",
+      "label": "West Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "atrium",
+      "era": "past",
+      "label": "Central Atrium",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "east1",
+      "era": "past",
+      "label": "East Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "supermarket",
+      "era": "past",
+      "label": "Sunnyside Supermarket",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "supermarket",
+      "era": "past",
+      "label": "Enter Sunnyside Supermarket",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "supermarket",
+      "era": "past",
+      "label": "garbage-bag-pack ×2 | Purchased Garbage Bags — 10 Pack ×2 for $3.98.",
+      "minutes": 0,
+      "cashDelta": -398,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "supermarket",
+      "era": "past",
+      "label": "Exit interior",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "east1",
+      "era": "past",
+      "label": "Back to concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "atrium",
+      "era": "past",
+      "label": "Central Atrium",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1",
+      "era": "past",
+      "label": "West Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "West Storefronts 2",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Enter Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "106",
+      "era": "past",
+      "label": "remover ×5 | Purchased Graffiti Remover ×5 for $30.00.",
+      "minutes": 0,
+      "cashDelta": -3000,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "106",
+      "era": "past",
+      "label": "cleaning ×5 | Purchased Cleaning Supplies ×5 for $25.00.",
+      "minutes": 0,
+      "cashDelta": -2500,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Exit interior",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "Back to concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "110",
+      "era": "past",
+      "label": "Sunnyside Electrical Supply",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "110",
+      "era": "past",
+      "label": "Enter Sunnyside Electrical Supply",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "110",
+      "era": "past",
+      "label": "wire ×4 | Purchased Electrical Wire ×4 for $20.00.",
+      "minutes": 0,
+      "cashDelta": -2000,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "110",
+      "era": "past",
+      "label": "electrical-kit ×4 | Purchased Electrical Repair Kit ×4 for $48.00.",
+      "minutes": 0,
+      "cashDelta": -4800,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "110",
+      "era": "past",
+      "label": "Exit interior",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "Back to concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Enter Sunnyside Hardware",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "106",
+      "era": "past",
+      "label": "hardware ×5 | Purchased Hardware Kit ×5 for $20.00.",
+      "minutes": 0,
+      "cashDelta": -2000,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "106",
+      "era": "past",
+      "label": "Exit interior",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1-1",
+      "era": "past",
+      "label": "Back to concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "west1",
+      "era": "past",
+      "label": "West Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "atrium",
+      "era": "past",
+      "label": "Central Atrium",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "east1",
+      "era": "past",
+      "label": "East Concourse",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "supermarket",
+      "era": "past",
+      "label": "Sunnyside Supermarket",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "navigation",
+      "location": "supermarket",
+      "era": "past",
+      "label": "Enter Sunnyside Supermarket",
+      "minutes": 0,
+      "cashDelta": 0,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "supermarket",
+      "era": "past",
+      "label": "food ×10 | Purchased Food Supplies ×10 for $20.00. +10 Food.",
+      "minutes": 0,
+      "cashDelta": -2000,
+      "rp": 0
+    },
+    {
+      "kind": "purchase",
+      "location": "supermarket",
+      "era": "past",
+      "label": "water ×10 | Purchased Drinking Water ×10 for $5.00. +10 Water.",
+      "minutes": 0,
+      "cashDelta": -500,
+      "rp": 0
+    }
+  ]
+}

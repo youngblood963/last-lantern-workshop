@@ -13,7 +13,7 @@ import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,res
 import {panels,survivorPortraitSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration,projectById} from './major-projects.mjs?v=self-sufficiency-1';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
 import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
@@ -366,7 +366,10 @@ function render(){
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button(room.id==='atrium'?'Central Generator':'Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
- if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
+ if(!state.setupActive&&completed){
+  const title=room.id==='fountain'?projectById['grand-fountain'].title:locationProjects[room.id].title;
+  button(title,()=>community.locationFunction(room.id),actions);
+ }
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
   else if(restorationAvailable(state,room.id)){

@@ -155,7 +155,8 @@ export function panels({getState,text,button,openPanel,commit}){
   pageButtons(body,entries,page,n=>room(id,n));
  }
  function locationFunction(id){
-  const project=projectDefinitions.find(entry=>entry.location===id&&phase(state()).majorProjects?.[entry.id]?.completed);
+  const project=projectDefinitions.find(entry=>
+   (id==='fountain'?entry.id==='grand-fountain':entry.location===id)&&phase(state()).majorProjects?.[entry.id]?.completed);
   if(project){
    const body=openPanel(project.title);
    text(body,'Community function · '+project.title,'h3');

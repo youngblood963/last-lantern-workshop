@@ -80,6 +80,7 @@
 
 .nightmares-release {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: 1rem;
   padding: clamp(.75rem, 2vw, 1.4rem) 0 2rem;
@@ -156,4 +157,8 @@
 }
 .chess-release-logo > span:last-child {
   mask: url('/combat-chess/play/art/interface/stencil-wear.svg') 0 0 / 140px 42px repeat;
+}
+
+@media (max-width: 760px) {
+  .nightmares-release { min-height: 0 }
 }

@@ -1,10 +1,10 @@
 import {mall} from './data/mall.mjs?v=19';
-import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=3';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=8';
+import {powered,fountainActive,operatingGenerators} from './utilities.mjs?v=teen-1';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=teen-1';
 import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=7';
-import {receive} from './economy.mjs?v=12';
-import {quantity} from './restoration.mjs?v=7';
-import {items} from './data/items.mjs?v=15';
+import {receive} from './economy.mjs?v=teen-1';
+import {quantity} from './restoration.mjs?v=teen-1';
+import {items} from './data/items.mjs?v=teen-1';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 export const rules={
@@ -40,7 +40,7 @@ export function produce(state,id,count){
 const roster=[
  ['Frank','Electrician','A former mall electrician who knows commercial wiring.'],
  ['Steve','General laborer','A dependable stockroom worker who prefers quiet quarters.'],
- ['Margaret','Cook','A former cafeteria cook traveling with her infant daughter.','Lucy','infant'],
+ ['Margaret','Cook','A former cafeteria cook traveling with her daughter Lucy, 15, who is looking for a safe place to stay with her mother.','Lucy','teen',15],
  ['Rosa','Janitor','A school custodian who can make neglected rooms usable.'],
  ['Harold','Carpenter','A cabinetmaker who builds sturdy furniture.'],
  ['Nora','Farmer','A market gardener experienced with indoor starts.'],
@@ -123,9 +123,9 @@ export function arrivals(state){
   p.recruitment.cursor++;
   const entry=roster.find(([name])=>!p.recruitment.seen.includes(name));
   if(!entry){p.recruitment.cursor=earned;break;}
-  const [name,profession,description,child,childStage]=entry;
+  const [name,profession,description,child,childStage,childAge]=entry;
   p.recruitment.seen.push(name);
-  p.offers.push({name,profession,description,child,childStage,expires:state.day+rules.arrivalDays});
+  p.offers.push({name,profession,description,child,childStage,...(childAge===undefined?{}:{childAge}),expires:state.day+rules.arrivalDays});
   p.dayLog.arrivals.push(name+(child?' and '+child:''));
   notice(state,'arrival-'+name,name+' arrived and is available through Day '+(state.day+rules.arrivalDays-1)+'.');
   logEvent(state,name+' arrived at the mall.');
@@ -147,8 +147,6 @@ export function recruit(state,name,accept){
  return true;
 }
 export const memberNames=group=>group.child?[group.name,group.child]:[group.name];
-// Lucy is an infant in both legacy and newly created Margaret records.
-export const infantName=group=>(group?.childStage==='infant'||(group?.name==='Margaret'&&group.child==='Lucy'))?group.child:null;
 export const population=state=>Object.values(phase(state).workers).reduce((sum,w)=>sum+memberNames(w).length,0);
 export function roomState(state,id){return phase(state).rooms[id]??={done:{},installed:{}};}
 export const cleanKeys=['debris','garbage','graffiti','sanitize'];
@@ -166,14 +164,13 @@ export function capacity(state,id){
  const power=powered(state,id);
  const camp=id==='food';
  const legacy=state.starterLoot===undefined;
- const total={infantBedding:0,shelter:Number(camp&&legacy),warmth:Number(camp&&(legacy||state.intro>=6)),security:0,happiness:0};
+ const total={shelter:Number(camp&&legacy),warmth:Number(camp&&(legacy||state.intro>=6)),security:0,happiness:0};
  for(const [item,count] of Object.entries(room?.installed||{})){
   const [need,units]=furnishings[item]||[];
   if(need&&item!=='entertainment')total[need]+=units*count;
   if(item==='entertainment')total.happiness+=1;
   if(item!=='blanket')total.warmth+=(items[item]?.warmth||0)*count;
   total.happiness+=(items[item]?.happiness||0)*count;
-  total.infantBedding+=(items[item]?.infantBedding||0)*count;
   if(power)total.warmth+=(items[item]?.poweredWarmth||0)*count;
  }
  total.security+=roomRecreation(state,id).reduce((sum,entry)=>sum+(entry.missing.length?0:entry.item.security||0),0);
@@ -189,7 +186,7 @@ export function capacity(state,id){
  return total;
 }
 export function communityCapacity(state){
- const total={infantBedding:0,shelter:0,warmth:0,security:0,happiness:0};
+ const total={shelter:0,warmth:0,security:0,happiness:0};
  for(const id of Object.keys(phase(state).rooms)){
   const room=capacity(state,id);
   for(const key of Object.keys(total))total[key]+=room[key]||0;
@@ -211,7 +208,6 @@ export function communityCapacity(state){
   }else if(need)total[need]+=units*count;
   total.warmth+=(entry.id==='blanket'?0:item?.warmth||0)*count;
   total.happiness+=(item?.happiness||0)*count;
-  total.infantBedding+=(item?.infantBedding||0)*count;
  }
  return total;
 }
@@ -231,30 +227,25 @@ export function communityResources(state){
  return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
   water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth,security:communitySecurity(state),
   happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
-  hygiene:quantity(state,'hygiene'),infantBedding:installed.infantBedding};
+  hygiene:quantity(state,'hygiene')};
 }
 export function assessment(state,extra=null,{consume=false}={}){
  const groups=[...Object.values(phase(state).workers),...(extra?[extra]:[])];
  const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
  const hygieneCapacity=restroomHygiene(state);
- const {infantBedding,...available}=communityResources(state);
+ const available=communityResources(state);
  if(!consume)available.water+=waterRate(state);
  available.hygiene+=hygieneCapacity;
  const provided=Object.fromEntries(needs.map(need=>[need,0]));
  const recreation=available.happiness;
  let sharedRecreation=0;
- let infantBeds=infantBedding;
  const people=[];
  const stock={...available};
  for(const group of groups)for(const name of memberNames(group)){
   const reasons={};
   for(const need of needs){
-   const supply=available;
-   const infant=need==='shelter'&&name===infantName(group);
    const label=need==='shelter'?'bedding':need;
-   if(infant&&infantBeds>0){infantBeds--;provided[need]++;}
-   else if(infant)reasons[need]='Needs an infant crib in community storage.';
-   else if(supply[need]>0){supply[need]--;provided[need]++;}
+   if(available[need]>0){available[need]--;provided[need]++;}
    else if(need==='happiness'&&sharedRecreation>0){sharedRecreation--;provided.happiness++;}
    else reasons[need]='Needs more '+label+'.';
   }

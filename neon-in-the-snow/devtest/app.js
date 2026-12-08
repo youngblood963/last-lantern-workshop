@@ -1,22 +1,22 @@
 import {lightingArtwork} from './lighting-art.mjs?v=3';
-import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=3';
-import {availableSample,claimSample} from './samples.mjs?v=4';
-import {recreationRequirements} from './recreation.mjs?v=8';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=13';
-import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=7';
+import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=teen-1';
+import {availableSample,claimSample} from './samples.mjs?v=teen-1';
+import {recreationRequirements} from './recreation.mjs?v=teen-1';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=teen-1';
+import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=teen-1';
 import {restrooms,needsEntry} from './infrastructure.mjs?v=7';
-import {projects,projectList,quantity} from './restoration.mjs?v=7';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=15';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=12';
-import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=16';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=18';
-import {panels} from './community-ui.mjs?v=27';
+import {projects,projectList,quantity} from './restoration.mjs?v=teen-1';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=teen-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=teen-1';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=teen-1';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=teen-1';
+import {panels,survivorPortraitSource} from './community-ui.mjs?v=teen-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=21';
 import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=27';
-import {cloudSaves} from './cloud-save.mjs?v=4';
-import {cloudPanel} from './cloud-panel.mjs?v=4';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=teen-1';
+import {cloudSaves} from './cloud-save.mjs?v=teen-1';
+import {cloudPanel} from './cloud-panel.mjs?v=teen-1';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
@@ -185,6 +185,7 @@ function placeSprite(layer,item,x,y,action){
   sprite.classList.add('furnishing-marker');
   sprite.textContent=items[item].name;
  }
+ if(action?.image)sprite.style.backgroundImage='url("'+action.image+'")';
  sprite.style.zIndex=String(Math.round(y*100));
  if(spriteCells[item]){
   sprite.style.setProperty('--sprite-x',spriteCells[item][0]+'%');
@@ -220,6 +221,12 @@ function showRoomProps(id,enabled){
   const {x,y}=spots[i];
   placeSprite(layer,'resident',x,y,{label:worker.name,open:()=>community.community('Residents')});
  });
+ const familySpot=spots[residents.length];
+ if(familySpot&&residents.some(worker=>worker.child==='Lucy')){
+  placeSprite(layer,'resident',familySpot.x,familySpot.y,{
+   label:'Lucy',open:()=>community.community('Residents'),image:survivorPortraitSource('Lucy')
+  });
+ }
 }
 function notify(message,kind='info',queue=false){
  if(queue&&noticeTimer){
@@ -475,7 +482,7 @@ function showMerchantOwnership(body,item){
  const matches=[
   ['food','Food',id==='food'||item.meal?.food],
   ['water','Water',id==='water'||item.meal?.water],
-  ['shelter','Bedding',item.capacity||item.infantBedding],
+  ['shelter','Bedding',item.capacity],
   ['warmth','Warmth',item.warmth||item.poweredWarmth],
   ['security','Security',item.security],
   ['happiness','Happiness',item.happiness||item.temporaryHappiness||item.id==='entertainment'],
@@ -483,7 +490,7 @@ function showMerchantOwnership(body,item){
  ].filter(([, ,applies])=>applies);
 
  const totals=communityResources(state);
- const labels=matches.map(([key,name])=>name+': '+(totals[key]+(key==='shelter'?totals.infantBedding:0)));
+ const labels=matches.map(([key,name])=>name+': '+totals[key]);
  const holdings=labels.length&&!['bulb','colored-bulb'].includes(id)?labels.join(' · '):'You Own: '+quantity(state,id);
  text(body,holdings+' · Available funds '+money(state.cash));
 }
@@ -492,7 +499,7 @@ function describeMerchandise(body,item,price=item.price){
  if(item.purchaseClass)text(body,(item.purchaseClass==='consumable'?'Consumable':'Reusable')+' · '+purchaseClasses[item.purchaseClass]);
  if(price>0)text(body,'Unit price '+money(price)+(price<item.price?' · 25% daily special':''));
  const benefits=[
-  ['Bedding',item.capacity],['infant Bedding',item.infantBedding],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
+  ['Bedding',item.capacity],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
   ['Food on purchase',item.meal?.food],['Water on purchase',item.meal?.water],['Happiness today',item.temporaryHappiness],
   ['Hygiene on purchase',item.product==='hygiene'?item.size:0]
  ].filter(([,count])=>count>0);

@@ -1,11 +1,11 @@
-import {circuits,fountainActive} from './utilities.mjs?v=3';
+import {circuits,fountainActive} from './utilities.mjs?v=teen-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=7';
-import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=7';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=teen-1';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=15';
-import {receive} from './economy.mjs?v=12';
-import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=7';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=16';
+import {items} from './data/items.mjs?v=teen-1';
+import {receive} from './economy.mjs?v=teen-1';
+import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=teen-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=teen-1';
 import {completeMajorProjects} from './major-projects.mjs?v=1';
 
 const taskRows=[
@@ -341,7 +341,7 @@ export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
  const destinations=Object.keys(mall).filter(roomId=>cleaned(state,roomId));
- const bedding=furnishings[id][0]==='shelter'||items[id]?.infantBedding;
+ const bedding=furnishings[id][0]==='shelter';
  for(let n=0;n<count;n++){
   const destination=destinations.find(roomId=>{
    const list=placements(state,roomId);

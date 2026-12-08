@@ -1,14 +1,18 @@
-import {operatingGenerators,fountainActive} from './utilities.mjs?v=3';
-import {recreationCapacity} from './recreation.mjs?v=8';
+import {operatingGenerators,fountainActive} from './utilities.mjs?v=teen-1';
+import {recreationCapacity} from './recreation.mjs?v=teen-1';
 import {plumbing,restrooms,repairKeys,bulbTarget,cleaningOnly,downstairsConcourse,restroomFixtures,publicStructure} from './infrastructure.mjs?v=7';
 import {mall} from './data/mall.mjs?v=19';
-import {items} from './data/items.mjs?v=15';
-import {money} from './economy.mjs?v=12';
-import {projectList,quantity,colors} from './restoration.mjs?v=7';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,infantName,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=16';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=18';
+import {items} from './data/items.mjs?v=teen-1';
+import {money} from './economy.mjs?v=teen-1';
+import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=teen-1';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=teen-1';
 import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=1';
 import {artworkSource} from './art.js?v=r2-direct-1';
+
+export function survivorPortraitSource(name){
+ return artworkSource('./assets/survivors/'+String(name).toLowerCase()+'.webp'+(name==='Lucy'?'?v=teen-1':''));
+}
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit}){
@@ -164,7 +168,7 @@ export function panels({getState,text,button,openPanel,commit}){
    const card=document.createElement('div');
    card.className='survivor-portrait';
    const image=document.createElement('img');
-   image.src=artworkSource('./assets/survivors/'+String(name).toLowerCase()+'.webp');
+   image.src=survivorPortraitSource(name);
    image.alt=name;
    image.loading='lazy';
    const caption=document.createElement('span');
@@ -190,7 +194,7 @@ export function panels({getState,text,button,openPanel,commit}){
    const pageSize=3;
    const offerPage=Math.min(page,Math.max(0,Math.ceil(p.offers.length/pageSize)-1));
    for(const offer of p.offers.slice(offerPage*pageSize,(offerPage+1)*pageSize)){
-    text(body,offer.name+' · '+offer.profession+(offer.child?' / '+offer.child+' · '+(infantName(offer)?'Infant':'Child'):''),'h3');
+    text(body,offer.name+' · '+offer.profession+(offer.child?' / '+offer.child+' · '+(offer.childAge??'Child'):''),'h3');
     survivorPortraits(body,memberNames(offer));
     text(body,offer.description+' '+professionDescriptions[offer.profession]+'. Available through Day '+(offer.expires-1)+'.');
     const projected=assessment(s,offer);

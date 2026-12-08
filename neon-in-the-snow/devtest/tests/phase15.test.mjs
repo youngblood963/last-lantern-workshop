@@ -46,17 +46,17 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(quantity(s,'pipe'),0);assert.equal(quantity(s,'plumbing-kit'),0);
  assert.equal(s.points,25);
  roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
- assert.equal(restroomHygiene(s),2);assert.equal(waterRate(s),2);
+ assert.equal(restroomHygiene(s),5);assert.equal(waterRate(s),5);
  receive(s,'hygiene',5);end(s);s=save(s);
- assert.equal(s.phase.results.log.produced.water,2);
+ assert.equal(s.phase.results.log.produced.water,5);
  assert.equal(quantity(s,'hygiene'),5);
- assert.equal(assessment(s).stock.hygiene,7);
+ assert.equal(assessment(s).stock.hygiene,10);
  clean(s,'restrooms2');roomState(s,'restrooms2').done.plumbing=true;
  Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true});
- assert.equal(restroomHygiene(s),4);assert.equal(waterRate(s),4);
+ assert.equal(restroomHygiene(s),10);assert.equal(waterRate(s),10);
 });
 
-test('first-floor passages restore without residential functions and the chest moves independently of the one-time dock Fuel',()=>{
+test('first-floor passages restore without residential functions and the Community Chest is at the service corridor',async()=>{
  const s=fresh();
  for(const id of ['west1','east1','west1-0','east1-1']){
   s.location=id;
@@ -73,12 +73,15 @@ test('first-floor passages restore without residential functions and the chest m
  assert.match(startWork(s,'docks','electrical'),/cleaning only/);
  assert.equal(collectDockStorage(s),false);
  assert.match(startWork(s,'docks','debris'),/complete/);
- assert.equal(collectDockStorage(s),false);
- assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
  s.location='service';
  assert.equal(collectDockStorage(s),true);assert.equal(quantity(s,'wristwatch'),1);
- s.location='atrium';receive(s,'generator');assert.ok(items.generator);
- assert.match(manageGenerator(s,'atrium'),/installed/);
+ s.location='docks';
+ assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
+ s.location='docks';
+ const {infrastructureMaterials,completeInfrastructureProject}=await import('../major-projects.mjs');
+ for(const [id,count] of Object.entries(infrastructureMaterials['central-generator']))receive(s,id,count);
+ receive(s,'tools');
+ assert.match(completeInfrastructureProject(s,'central-generator'),/complete/);
  assert.equal(quantity(s,'fuel'),5);
 });
 

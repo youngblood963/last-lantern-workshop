@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Nine of the 60 directed matchups contain qualifying primary artwork. Seven directions use five new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 51 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Eleven of the 60 directed matchups contain qualifying primary artwork. Nine directions use seven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 49 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -12,9 +12,11 @@ Nine of the 60 directed matchups contain qualifying primary artwork. Seven direc
 | [Unwanted Passenger](art/unwanted-passenger.gif) | Flora climbs User4387's clothing. User4387 recoils. Flora comes back down. | 8 |
 | [Wasteland Jousting](art/wasteland-joust.gif) | Jinx and the Outrider lean into the charge, pass and pull up. Mirrored for the reverse direction. | 8 |
 | [Borrowed Scripture](art/borrowed-scripture.gif) | The horse steps forward as Jinx reaches across and takes the Preacher’s book. | 8 |
+| [Ramp Special](art/ramp-special.gif) | Steve props up the sandwich board and the Outrider rides up it, goes airborne and lands. | 8 |
+| [A Small Containment Issue](art/small-containment.gif) | Foreman lowers a cage over Flora and lets go. Flora peers out unharmed. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The five GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
+The seven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -40,7 +42,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Crazy Steve | User4387 | Needed. Steve grips and swings the board through the silhouette, which visibly changes posture and breaks up. |
 | Crazy Steve | Autonomous Taxi | Needed. Steve raises and turns his board. The taxi visibly brakes and shuts off. |
 | Crazy Steve | Ash Procession Preacher | Needed. The Preacher gestures, Steve removes his board, and both recoil. Animate the winner retrieving the board or resuming the sermon. |
-| Crazy Steve | New Dominion Outrider | Needed. Steve removes and props up the board. Motorcycle wheels roll onto it and lift into the air with rider reaction. |
+| Crazy Steve | New Dominion Outrider | New ramp GIF. Steve takes off his board, props it up, and the motorcycle goes airborne. |
 | Crazy Steve | Feral Dog | Needed. Steve lifts his sandwich board and bangs it. The dog pulls back and retreats. |
 | Jinx Calder on horseback | User4387 | Needed. Jinx rides through the silhouette as User4387 changes posture and breaks into glitches. |
 | Jinx Calder on horseback | Autonomous Taxi | Needed. Jinx leans forward and charges. The taxi visibly brakes and reverses. |
@@ -61,7 +63,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | The Foreman | Murphy’s Blue Corvette | Needed. Foreman lifts the hood and makes a visible wrenching motion. The car body reacts and stalls. |
 | The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
 | The Foreman | Jinx Calder on horseback | Needed. Foreman reaches out with a carrot. The horse lowers or turns its head and steps toward it as Jinx reacts. |
-| The Foreman | Flora the Ferret | Needed. Foreman lowers and releases the cage. Flora physically darts or recoils inside it. |
+| The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
 | User4387 | Luna | Needed. Luna sets her mug on the ground, both charge and recoil, and Luna retrieves the mug in her winning version. |
 | User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |
 | User4387 | Crazy Steve | Needed. User4387 gesturally makes doubles and Steve visibly twists, staggers and goes dizzy. |

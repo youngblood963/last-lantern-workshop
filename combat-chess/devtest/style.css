@@ -226,3 +226,5 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-active .capture-fx-dustball {visibility:hidden}
 .combat-interaction-pacify :is(.capture-fx-pat,.capture-fx-pant) {visibility:hidden}
 .combat-interaction-climbGlitch .capture-fx-glitch {opacity:.4}
+.combat-interaction-ramp .capture-fx-ramp,
+.combat-interaction-cage .capture-fx-cage {visibility:hidden}

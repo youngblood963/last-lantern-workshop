@@ -73,3 +73,12 @@ body header:has(.workshop-nav) .nav-wrap > .workshop-nav {
   background: #121118;
   border-radius: .3rem;
 }
+/* Keep the active project visible when the creations list is collapsed. */
+body.midnight-workshop .workshop-creations:has(a[aria-current="page"]) > summary {
+  color: #f3c18a;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+@media (max-width: 650px) {
+  body.midnight-workshop .nav-wrap:has(> .workshop-nav) .brand { margin: 0 }
+}

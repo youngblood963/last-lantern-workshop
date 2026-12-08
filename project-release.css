@@ -1,3 +1,8 @@
+@font-face {
+  font-family: 'Route 127 Stencil';
+  src: url('/combat-chess/play/art/interface/SairaStencilOne-Regular.woff') format('woff');
+  font-display: swap;
+}
 .release-stage { min-height: 66vh }
 .release-status {
   color: #edc298;
@@ -12,30 +17,143 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+.chess-release {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  width: min(100% - 2rem, 1250px);
+  margin: clamp(1.5rem, 4vw, 4rem) auto;
+  gap: clamp(1.4rem, 3.4vw, 3rem);
+}
+.chess-release-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 880 / 496;
+  border: 1px solid #987451;
+  background: #191a1c;
+  box-shadow: 0 12px 40px #0009;
+}
+.chess-release-scene img { display: block; position: absolute; height: auto }
+.chess-release-landscape { inset: 0; width: 100% }
+.chess-release-luna, .chess-release-foreman {
+  top: 10%;
+  width: 35%;
+  filter: drop-shadow(0 9px 9px #0009);
+}
+.chess-release-luna { left: 8% }
+.chess-release-foreman { right: 9% }
+.chess-release-corvette, .chess-release-taxi {
+  bottom: 4%;
+  width: 37%;
+  filter: drop-shadow(0 9px 7px #000b);
+}
+.chess-release-corvette { left: 1% }
+.chess-release-taxi { right: 1% }
+.chess-release-copy { display: grid; justify-items: start; gap: 1rem }
+.chess-release-copy p { margin: 0 }
+.chess-release-copy .chess-release-logo {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  gap: .12em;
+  margin: 0;
+  color: #e4d4ba;
+  font: 400 clamp(1.9rem, 4.5vw, 4rem)/1 'Route 127 Stencil', Impact, sans-serif;
+  text-shadow: 1px 2px #33251d, 0 0 10px #9b562f;
+}
+.chess-release-masthead {
+  position: relative;
+  width: clamp(112px, 18vw, 260px);
+  aspect-ratio: 405 / 135;
+  overflow: hidden;
+  clip-path: polygon(2% 24%, 5% 14%, 66% 14%, 71% 7%, 77% 15%, 83% 4%, 89% 11%, 94% 5%, 100% 20%, 98% 42%, 100% 74%, 97% 87%, 85% 98%, 80% 89%, 70% 84%, 6% 84%, 1% 74%);
+}
+.chess-release-masthead img { position: absolute; left: -4.94%; top: -11.11%; width: 206.42%; max-width: none; height: auto }
+.chess-release-tagline { font: 700 clamp(1.17rem, 2vw, 1.65rem)/1.25 Georgia, serif }
+.chess-route-promotion { margin-top: .45rem; padding-top: .9rem; border-top: 1px solid #765a40 }
+.chess-route-promotion a { display: inline-block; padding-top: .55rem }
+@media (max-width: 760px) {
+  .chess-release { grid-template-columns: 1fr }
+  .chess-release-copy { grid-row: 1; gap: .7rem }
+}
+
 .nightmares-release {
   display: grid;
   justify-items: center;
   gap: 1rem;
-  padding: clamp(.75rem, 3vw, 2rem) 0 2rem;
+  padding: clamp(.75rem, 2vw, 1.4rem) 0 2rem;
   background: radial-gradient(ellipse at center, #28213a, #0d0e13 75%);
 }
-.nightmares-release img { display: block; width: min(100%, 1200px); height: auto }
-.chess-release {
+.nightmares-poster {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  align-items: center;
-  width: min(100% - 2rem, 1080px);
-  margin: clamp(2rem, 6vw, 5rem) auto;
-  gap: clamp(1.5rem, 5vw, 4rem);
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1330px);
+  margin: 0;
+  overflow: hidden;
+  box-shadow: 0 16px 48px #0009;
 }
-.chess-board-art { width: 100%; height: auto; border: 3px solid #896341; box-shadow: 0 12px 40px #0009 }
-.chess-release-copy { display: grid; justify-items: start; gap: 1rem }
-.chess-release-copy h1 { font-size: clamp(2.3rem, 7vw, 5.2rem); line-height: 1 }
-.chess-release-copy p { margin: 0 }
-.chess-route-promotion { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #765a40 }
-.chess-route-promotion a { display: inline-block; padding-top: .65rem }
-@media (max-width: 700px) {
-  .chess-release { grid-template-columns: 1fr }
-  .chess-board-art { width: min(100%, 360px) }
-  .chess-release-copy { grid-row: 1 }
+.nightmares-reality { position: relative; transition: filter 620ms ease-out }
+.nightmares-poster img { display: block; width: 100%; height: auto }
+.nightmares-fog, .nightmares-title-glow, .nightmares-lights {
+  position: absolute;
+  pointer-events: none;
+}
+.nightmares-fog {
+  inset: 39% 45% 7% -12%;
+  background: radial-gradient(ellipse at 31% 55%, #d3c5e32c 0, transparent 61%);
+  animation: nightmares-drift 26s ease-in-out infinite alternate;
+}
+.nightmares-title-glow {
+  inset: 3% 28% 66% 22%;
+  background: radial-gradient(ellipse, #bb59ff1c, transparent 66%);
+  mix-blend-mode: screen;
+  animation: nightmares-breathe 9s ease-in-out infinite alternate;
+}
+.nightmares-lights { inset: 0; transition: filter 620ms ease-out }
+.nightmares-lights i {
+  position: absolute;
+  width: .65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #ffc16f;
+  background: radial-gradient(circle, currentColor, transparent 65%);
+  animation: nightmares-glimmer 7s ease-in-out infinite;
+}
+.nightmares-eye:nth-child(1) { left: 27.35%; top: 33%; animation-delay: -3s }
+.nightmares-eye:nth-child(2) { left: 71.25%; top: 32.35%; animation-delay: -5s }
+.nightmares-bulb:nth-child(3) { left: 88.2%; top: 21.6% }
+.nightmares-bulb:nth-child(4) { left: 91.05%; top: 18.6%; animation-delay: -4s }
+.nightmares-bulb:nth-child(5) { left: 95.25%; top: 17.65%; animation-delay: -1s }
+.nightmares-lights .nightmares-spark {
+  color: #edacff;
+  width: .42%;
+  animation: nightmares-rise 9s ease-in-out infinite;
+}
+.nightmares-spark:nth-child(6) { left: 91%; top: 72% }
+.nightmares-spark:nth-child(7) { left: 94%; top: 68%; animation-delay: -3s }
+.nightmares-spark:nth-child(8) { left: 87%; top: 74%; animation-delay: -6s }
+.nightmares-poster.is-monochrome .nightmares-reality,
+.nightmares-poster.is-monochrome:not(.keep-magic) .nightmares-lights { filter: grayscale(1) }
+.nightmares-poster.is-restoring .nightmares-reality { animation: nightmares-restore 950ms ease-out }
+@keyframes nightmares-drift { 0% { transform: translateX(-7%); opacity: .28 } 100% { transform: translateX(12%); opacity: .7 } }
+@keyframes nightmares-breathe { 0% { opacity: .17 } 100% { opacity: .7 } }
+@keyframes nightmares-glimmer { 0%, 77%, 100% { opacity: .08 } 85% { opacity: .55 } }
+@keyframes nightmares-rise {
+  0%, 100% { opacity: 0; transform: translateY(80%) }
+  35% { opacity: .7 }
+  78% { opacity: .05; transform: translateY(-760%) }
+}
+@keyframes nightmares-restore {
+  0% { filter: grayscale(1) }
+  65% { filter: grayscale(.03) brightness(1.07) saturate(1.12) }
+  100% { filter: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nightmares-fog, .nightmares-title-glow, .nightmares-lights { display: none }
+  .nightmares-poster .nightmares-reality { filter: none !important; transition: none; animation: none !important }
+}
+.chess-release-logo > span:last-child {
+  mask: url('/combat-chess/play/art/interface/stencil-wear.svg') 0 0 / 140px 42px repeat;
 }

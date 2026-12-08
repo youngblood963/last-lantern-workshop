@@ -1,7 +1,7 @@
-import {claimSample} from './samples.mjs?v=teen-1';
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=central-power-1";
-import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=teen-1';
-import { mall, opening } from './data/mall.mjs?v=restoration-audit-1';
+import {claimSample} from './samples.mjs?v=pixel-prototype-1';
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=pixel-prototype-1";
+import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=pixel-prototype-1';
+import { mall, opening } from './data/mall.mjs?v=pixel-prototype-1';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);
 const oldOpeningEnd=12;

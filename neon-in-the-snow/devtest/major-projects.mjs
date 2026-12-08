@@ -1,6 +1,6 @@
-import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {centralHeatingActive,fountainActive} from './utilities.mjs?v=central-power-1';
-import {repairKeys} from './infrastructure.mjs?v=central-power-1';
+import {mall} from './data/mall.mjs?v=pixel-prototype-1';
+import {centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
+import {repairKeys} from './infrastructure.mjs?v=pixel-prototype-1';
 
 export const locationProjects={
  entrance:{title:'Fortified Security Checkpoint',reward:'+5 community Security',security:5},

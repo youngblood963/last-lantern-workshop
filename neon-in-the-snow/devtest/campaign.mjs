@@ -1,15 +1,15 @@
-import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=central-power-1';
-import {recreationCapacity,roomRecreation} from './recreation.mjs?v=central-power-1';
-import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=central-power-1';
-import {receive} from './economy.mjs?v=teen-1';
-import {quantity} from './restoration.mjs?v=teen-1';
-import {items} from './data/items.mjs?v=teen-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=central-power-1';
+import {mall} from './data/mall.mjs?v=pixel-prototype-1';
+import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
+import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
+import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=pixel-prototype-1';
+import {receive} from './economy.mjs?v=pixel-prototype-1';
+import {quantity} from './restoration.mjs?v=pixel-prototype-1';
+import {items} from './data/items.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=pixel-prototype-1';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
- duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,'central-heating':180,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,'central-heating':180,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -29,6 +29,7 @@ export function take(state,id,count){
  if(!Number.isSafeInteger(count)||count<1||quantity(state,id)<count)return false;
  const index=state.inventory.findIndex(entry=>entry?.id===id);
  state.inventory[index].quantity-=count;
+ if(state.inventory[index].manualQuantity)state.inventory[index].manualQuantity=Math.min(state.inventory[index].manualQuantity,state.inventory[index].quantity);
  if(!state.inventory[index].quantity)state.inventory.splice(index,1);
  return true;
 }

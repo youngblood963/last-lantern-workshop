@@ -443,3 +443,24 @@ body[data-effects="off"] .project-effects::before{animation:none!important}
 @media(prefers-reduced-motion:reduce){
  .project-effects::before{animation:none!important}
 }
+
+/* Pixel Planet finishes stay aligned with the 16:9 cleared foundation. */
+#retail-finishes{position:absolute;inset:0;z-index:2;pointer-events:none}
+#art-viewport:not([data-ready]) #retail-finishes{display:none}
+#retail-finishes>div{position:absolute;inset:0}
+#art-viewport[data-pixel-cleared][data-lighting][data-ready]::before{z-index:3}
+#art-viewport[data-pixel-cleared] .room-props{z-index:4}
+#retail-finishes[data-paint] .retail-paint{
+ background:var(--pixel-paint);
+ opacity:.43;
+ clip-path:polygon(evenodd,11.55% 0,25.1% 0,32.7% 11%,76% 11%,83.7% 0,96.2% 0,96.2% 88.9%,75.6% 59.6%,61.4% 59.6%,57.3% 51.9%,40.7% 51.9%,36.4% 59.6%,32.7% 59.6%,11.55% 88.2%,11.55% 0,36.4% 27.7%,36.4% 27.7%,61.4% 27.7%,57.4% 32.5%,40.6% 32.5%,36.4% 27.7%,11.55% 0);
+}
+#retail-finishes[data-ceiling] .retail-ceiling{
+ background:center / cover no-repeat url('./assets/mall/pixel-planet/ceiling.webp');
+}
+#retail-finishes[data-floor="tile"] .retail-floor,
+#retail-finishes[data-floor="carpet"] .retail-floor{
+ background:center / cover no-repeat;
+}
+#retail-finishes[data-floor="tile"] .retail-floor{background-image:url('./assets/mall/pixel-planet/tile.webp')}
+#retail-finishes[data-floor="carpet"] .retail-floor{background-image:url('./assets/mall/pixel-planet/carpet.webp')}

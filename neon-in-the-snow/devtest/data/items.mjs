@@ -29,6 +29,7 @@ catalog('Cleaning Supplies','106',[
 catalog('Construction Supplies','106',[
  ...[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name+' Paint',8,'A can of '+name.toLowerCase()+' paint.',{color}]),
  ['brush','Paint Brushes',3,'Brushes for applying paint.'],
+ ['joint-compound','Joint Compound',5,'Patches structural wall damage before painting.'],
  ['lumber','Lumber',5,'Cut boards for patching and building.'],
  ['hardware','Hardware Kit',4,'Basic fasteners and fittings.'],
  ['lockset','Lockset',10,'Replacement door lock and associated mounting hardware.'],
@@ -127,10 +128,9 @@ const reusable={purchaseClass:'installable'};
 supply('106',[
  ['pipe','Plumbing Pipe',5,'Consumed with a Plumbing Repair Kit during plumbing repairs.'],
  ['plumbing-kit','Plumbing Repair Kit',12,'Consumed with Plumbing Pipe during plumbing repairs.'],
- future('ceiling-tile','Replacement Ceiling Tiles',12),future('flooring','Flooring Materials',25)
+ ['ceiling-tile','Replacement Ceiling Tiles',12,'Fits the existing ceiling grid in Pixel Planet.'],
+ ['flooring','Flooring Materials',25,'Use for either tile or carpet in Pixel Planet.']
 ]);
-items['ceiling-tile'].plannedHappiness=1;
-items.flooring.plannedHappiness=2;
 Object.assign(items.extension,{name:'Power Strip',description:'Reusable electrical equipment. Additional powered slots are reserved for room customization.',future:true});
 Object.assign(items['battery-pack'],{name:'Batteries',description:'Reusable power for compatible portable equipment. Place in the same room as the device.'});
 Object.assign(items.bulb,{security:1,description:'Install in a powered floor lamp for +1 Security.'});

@@ -1,17 +1,21 @@
-import {circuits,fountainActive} from './utilities.mjs?v=central-power-1';
-import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=central-power-1';
-import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=central-power-1';
-import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {items} from './data/items.mjs?v=teen-1';
-import {receive} from './economy.mjs?v=teen-1';
-import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=teen-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=central-power-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=central-power-1';
+import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
+import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
+import {mall} from './data/mall.mjs?v=pixel-prototype-1';
+import {items} from './data/items.mjs?v=pixel-prototype-1';
+import {receive} from './economy.mjs?v=pixel-prototype-1';
+import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=pixel-prototype-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=pixel-prototype-1';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
  ['graffiti','Remove graffiti','Janitor',{remover:1}],['sanitize','Sanitize interior','Janitor',{cleaning:1}],
  ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{'electrical-kit':1,wire:1}],
+ ['walls','Repair Walls','Carpenter',{'joint-compound':1},['tools']],
+ ['clear-room','Clear Room','General laborer',{}],
+ ['ceiling','Replace Ceiling Tiles','Carpenter',{'ceiling-tile':1},['tools']],
+ ['flooring','Install Flooring','Carpenter',{flooring:1},['tools']],
  ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
  ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],['fountain','Restore the fountain','Plumber',{hardware:1},['tools']],
  ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
@@ -70,6 +74,7 @@ export function task(state,id,key,color,count=1){
   return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' lights installed',count,remaining:target-installed,materials:lightingMaterials(id,installed,count)};
  }
  if(key==='cook')return {...base.cook,materials:{[quantity(state,'produce')?'produce':'ingredients']:1}};
+ if(key==='flooring')return {...base.flooring,color};
  if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1,brush:1},color};
  return base[key];
 }
@@ -77,6 +82,7 @@ export const usableStore=id=>restorable(id);
 export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]||(key==='paint'&&state.projects[id+'-paint']));
 export function restorationAvailable(state,id){
  if(locationCompleted(state,id))return false;
+ if(retailPrototype(id))return !retailRestored(state,id);
  const room=phase(state).rooms[id]||{done:{},facility:null};
  if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id]);
  if(id==='maintenance')return cleaned(state,'service')&&!repairComplete(state,id);
@@ -132,6 +138,17 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing restoration location.';
  if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
  const room=roomState(state,id);
+ if(['walls','clear-room','ceiling','flooring'].includes(spec.key)&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
+ if(retailPrototype(id)){
+  if(spec.facility||['bed','bunk'].includes(spec.key))return 'This room is reserved for the restoration and furnishings prototype.';
+  if(spec.key==='clear-room'&&!retailRepairs.every(key=>room.done[key]))return 'Complete the lighting, wiring, lock and wall repairs first.';
+  if(retailFinishes.includes(spec.key)&&!room.done['clear-room'])return 'Clear the room before restoring the finishes.';
+  if(spec.key==='flooring'&&!['tile','carpet'].includes(spec.color))return 'Choose tile or carpet.';
+  if(spec.item&&!retailRestored(state,id))return 'Complete all restoration before placing furnishings manually.';
+  if(spec.key==='paint'&&room.done.paint)return 'Completed';
+  if(spec.key==='paint'&&!items[spec.color]?.color)return 'Choose a paint color.';
+  if(spec.item&&placements(state,id).length>=9)return 'Remove a furnishing before placing another.';
+ }
  if(cleaningOnly(id)&&!cleanKeys.includes(spec.key))return 'This location supports cleaning only.';
  if(id==='docks'&&spec.key!=='debris')return 'Clear debris to open the Loading Docks storage area.';
  if(publicStructure(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This public structure supports cleaning and its listed repairs.';
@@ -236,6 +253,10 @@ function finish(state,id,spec,worker){
     p.dailyHappiness=(p.dailyHappiness||0)+reward;
     effects.push('+'+reward+' Happiness today for the community.');
    }
+  }
+  if(retailRestored(state,id)&&!p.accomplished[id+':restored']){
+   rp+=award(state,id+':restored',rewards.repaired);
+   effects.push('Room fully restored. Furnishings unlocked.');
   }
   if(id!=='maintenance'&&restorable(id)&&repairKeys(id).length&&repairComplete(state,id)&&!p.accomplished[id+':repaired']){
    rp+=award(state,id+':repaired',rewards.repaired);
@@ -353,9 +374,11 @@ export function autoPlaceCommunityGoods(state){
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
+ const entry=state.inventory.find(entry=>entry?.id===id);
+ count=Math.min(count,(entry?.quantity||0)-(entry?.manualQuantity||0));
  const bedding=furnishings[id][0]==='shelter';
  const projectRooms=id==='planter'?['supermarket']:id==='entertainment'?['cinema','arcade']:bedding?['rink']:[];
- const cleanedRooms=Object.keys(mall).filter(roomId=>cleaned(state,roomId));
+ const cleanedRooms=Object.keys(mall).filter(roomId=>cleaned(state,roomId)&&(!retailPrototype(roomId)||bedding||id==='heater'));
  for(let n=0;n<count;n++){
   const pending=projectRooms.filter(roomId=>cleanedRooms.includes(roomId)&&!locationCompleted(state,roomId)&&
    !Object.keys(p.rooms[roomId]?.installed||{}).some(item=>bedding?furnishings[item]?.[0]==='shelter':item===id));
@@ -387,7 +410,7 @@ export function autoPlacePurchasedFurnishings(state,id,count=1){
 }
 export function removeFurnishing(state,id,item,index){
  const room=roomState(state,id);
- if(phase(state).results||state.era!=='future'||state.location!==id||(!state.inside&&!openFloor(id))||!room.installed[item]||(item==='planter'&&room.crop))return false;
+ if((retailPrototype(id)&&!retailRestored(state,id))||phase(state).results||state.era!=='future'||state.location!==id||(!state.inside&&!openFloor(id))||!room.installed[item]||(item==='planter'&&room.crop))return false;
  const list=placements(state,id);
  const slot=index??list.findIndex(entry=>entry.item===item);
  if(list[slot]?.item!==item)return false;
@@ -399,6 +422,10 @@ export function removeFurnishing(state,id,item,index){
  }
  if(--room.installed[item]===0)delete room.installed[item];
  receive(state,item);
+ if(retailPrototype(id)){
+  const entry=state.inventory.find(entry=>entry?.id===item);
+  entry.manualQuantity=(entry.manualQuantity||0)+1;
+ }
  return true;
 }
 

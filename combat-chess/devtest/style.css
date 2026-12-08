@@ -231,3 +231,5 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 
 .combat-interaction-sermon :is(.capture-fx-board,.capture-fx-pow),
 .combat-interaction-crash :is(.capture-fx-pow,.capture-fx-impact) {visibility:hidden}
+.combat-interaction-carrot .capture-fx-carrot,
+.combat-interaction-stopSign .capture-fx-stop {visibility:hidden}

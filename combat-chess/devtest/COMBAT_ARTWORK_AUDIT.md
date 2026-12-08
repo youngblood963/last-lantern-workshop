@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Eighteen of the 60 directed matchups contain qualifying primary artwork. Sixteen directions use eleven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 42 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Twenty of the 60 directed matchups contain qualifying primary artwork. Eighteen directions use thirteen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 40 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -18,9 +18,11 @@ Eighteen of the 60 directed matchups contain qualifying primary artwork. Sixteen
 | [Coffee Break](art/coffee-break.gif) | Luna sets her mug down, both queens rush into the impact and recoil. Mirrored for User4387’s win. Luna’s pickup uses a supplemental mug overlay. | 8 |
 | [Interrupted Sermon](art/interrupted-sermon.gif) | Steve takes hold of his sandwich board and advances. The Preacher gestures and recoils. Mirrored in the reverse direction. The winner’s follow-through uses the existing actions. | 8 |
 | [Two Wheels Too Many](art/two-wheels-too-many.gif) | The Corvette and the Outrider meet fender to wheel and recoil. The rider leans back as the front fork compresses. Mirrored in the reverse direction. | 8 |
+| [Carrot Negotiations](art/carrot-negotiations.gif) | The Foreman lifts a carrot. Jinx reacts as her horse steps forward and lowers its head. | 8 |
+| [Stop Means Stop](art/stop-means-stop.gif) | Steve takes hold of his sandwich board and raises it as the taxi approaches and brakes. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The eleven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The thirteen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -44,7 +46,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Murphy’s Blue Corvette | New Dominion Outrider | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
 | Murphy’s Blue Corvette | Feral Dog | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
 | Crazy Steve | User4387 | Needed. Steve grips and swings the board through the silhouette, which visibly changes posture and breaks up. |
-| Crazy Steve | Autonomous Taxi | Needed. Steve raises and turns his board. The taxi visibly brakes and shuts off. |
+| Crazy Steve | Autonomous Taxi | New Stop Means Stop GIF. Steve raises the board, and the taxi comes to a stop. |
 | Crazy Steve | Ash Procession Preacher | New Interrupted Sermon GIF. Steve handles his board, the Preacher gestures, and both react. Winner follow-through uses existing animations. |
 | Crazy Steve | New Dominion Outrider | New ramp GIF. Steve takes off his board, props it up, and the motorcycle goes airborne. |
 | Crazy Steve | Feral Dog | Needed. Steve lifts his sandwich board and bangs it. The dog pulls back and retreats. |
@@ -66,7 +68,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | The Foreman | Luna | Needed. Foreman gestures to his wrist and the exit. Luna reacts, takes a sip, and walks away. |
 | The Foreman | Murphy’s Blue Corvette | Needed. Foreman lifts the hood and makes a visible wrenching motion. The car body reacts and stalls. |
 | The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
-| The Foreman | Jinx Calder on horseback | Needed. Foreman reaches out with a carrot. The horse lowers or turns its head and steps toward it as Jinx reacts. |
+| The Foreman | Jinx Calder on horseback | New Carrot Negotiations GIF. The Foreman offers a carrot and Jinx reacts as her horse steps closer. |
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
 | User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |
 | User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |

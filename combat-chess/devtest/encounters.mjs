@@ -154,7 +154,7 @@ const recipes = {
   lightningDodge: ['dodge', 'retreat', [strikes, cue('startle', 2070, 2610, 71, 54)]],
   remote: ['stand', 'stall', [cue('remote', 1120, 2130, 40, 43), cue('outOfService', 2070, 3450, 70, 49)]],
   unplug: ['stand', 'glitch', [cue('plug', 1180, 2220, 49, 42), staticBurst]],
-  cage: ['stand', 'wait', [cue('cage', 1340, 3750, 73, 19)]],
+  cage: ['stand', 'wait', [cue('cage', 2690, 3490, 65, 19)]],
   carrot: ['stand', 'close', [cue('carrot', 1120, 3330, 47, 34)]],
   exit: ['stand', 'retreat', [cue('exit', 1320, 2580, 52, 55)]],
   wrench: ['charge', 'stall', [cue('wrench', 1320, 2650, 61, 38, 66), sparks, exhaust]],
@@ -198,6 +198,16 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 18), pose(1310, 39), pose(2830, 39), pose(3300, 75)];
     loserFrames = [pose(0, 75, faceLeft), pose(1310, 68, faceLeft),
       pose(2830, 68, faceLeft), pose(3180, 64, {face: -1, tilt: -7})];
+  }
+  if (story === 'ramp') {
+    winnerFrames = [pose(0, 25), pose(1190, 31), pose(2790, 31), pose(3310, 36)];
+    loserFrames = [pose(0, 83, faceLeft), pose(1190, 63, faceLeft),
+      pose(2050, 53, {face: -1, y: -28, tilt: 24, layer: 7}),
+      pose(2530, 51, {face: -1, y: -12, tilt: -7}), pose(2790, 51, faceLeft), pose(3190, 55, faceLeft)];
+  }
+  if (story === 'cage') {
+    winnerFrames = [pose(0, 25), pose(1190, 37), pose(2790, 37), pose(3350, 40)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1190, 62, faceLeft), pose(3160, 65, faceLeft)];
   }
   if (story === 'crash') {
     const carWins = winner === 'corvette';

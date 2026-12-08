@@ -234,3 +234,5 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-carrot .capture-fx-carrot,
 .combat-interaction-stopSign .capture-fx-stop {visibility:hidden}
 .combat-interaction-underVehicle .capture-fx-impact {visibility:hidden}
+.combat-interaction-taxiJinxLights :is(.capture-fx-light,.capture-fx-startle),
+.combat-interaction-preacherFloraLightning :is(.capture-fx-lightning,.capture-fx-impact) {visibility:hidden}

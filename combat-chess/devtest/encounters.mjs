@@ -36,7 +36,7 @@ const encounters = {
   'outrider/flora': ['Loud Pipes', 'rev'],
   'jinx/dog': ['Easy, Now', 'rear'],
   'flora/preacher': ['Something Under the Robes', 'underRobes'],
-  'preacher/flora': ['A Small Sign from Above', 'lightning'],
+  'preacher/flora': ['A Small Sign from Above', 'preacherFloraLightning'],
   'dog/steve': ['That Is a Big Dog', 'growl'],
   'steve/dog': ['A Very Loud Sign', 'boardBang'],
   'flora/shadow': ['Unwanted Passenger', 'climbGlitch'],
@@ -49,7 +49,7 @@ const encounters = {
   'steve/outrider': ['Ramp Special', 'ramp'],
   'corvette/outrider': ['Two Wheels Too Many', 'crash'],
   'outrider/corvette': ['Two Wheels Too Many', 'crash'],
-  'taxi/jinx': ['High Beams on the Trail', 'headlights'],
+  'taxi/jinx': ['High Beams on the Trail', 'taxiJinxLights'],
   'jinx/taxi': ['Reverse, Please', 'reverse'],
   'jinx/shadow': ['Ride Through the Static', 'rideThrough'],
   'shadow/jinx': ['Bad Ground', 'shockwave'],
@@ -172,7 +172,8 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const [movement, response, effects] = recipes[story === 'synGrowl' ? 'growl' : story];
+  const baseStory = {synGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning'}[story] ?? story;
+  const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
     winnerFrames = [pose(0, 19), pose(1410, 34), pose(2930, 34), pose(3360, 39)];
@@ -240,6 +241,14 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 16), pose(1120, 30), pose(2600, 76), pose(3370, 72, faceLeft)];
     loserFrames = [pose(0, 73, faceLeft), pose(1120, 58, faceLeft),
       pose(2600, 58, {face: -1, dim: .83}), pose(3170, 58, {face: -1, dim: .69})];
+  }
+  if (story === 'taxiJinxLights') {
+    winnerFrames = [pose(0, 24), pose(1210, 36), pose(2810, 36), pose(3280, 40)];
+    loserFrames = [pose(0, 73), pose(1210, 66), pose(2810, 66), pose(3160, 86)];
+  }
+  if (story === 'preacherFloraLightning') {
+    winnerFrames = [pose(0, 25), pose(1160, 36), pose(2680, 36), pose(3330, 39)];
+    loserFrames = [pose(0, 75, faceLeft), pose(1160, 64), pose(2680, 69), pose(3190, 88)];
   }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];

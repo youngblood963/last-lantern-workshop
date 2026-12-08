@@ -1,8 +1,3 @@
-@font-face {
-  font-family: 'Route 127 Stencil';
-  src: url('/combat-chess/play/art/interface/SairaStencilOne-Regular.woff') format('woff');
-  font-display: swap;
-}
 .release-stage { min-height: 66vh }
 .release-status {
   color: #edc298;
@@ -19,64 +14,21 @@
 }
 .chess-release {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  align-items: center;
-  width: min(100% - 2rem, 1250px);
-  margin: clamp(1.5rem, 4vw, 4rem) auto;
-  gap: clamp(1.4rem, 3.4vw, 3rem);
+  width: min(100% - 2rem, 1140px);
+  margin: clamp(1rem, 2vw, 1.7rem) auto 2.5rem;
+  gap: 1.2rem;
 }
-.chess-release-scene {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  aspect-ratio: 880 / 496;
+.chess-release-art {
+  display: block;
+  width: 100%;
+  height: auto;
   border: 1px solid #987451;
-  background: #191a1c;
   box-shadow: 0 12px 40px #0009;
 }
-.chess-release-scene img { display: block; position: absolute; height: auto }
-.chess-release-landscape { inset: 0; width: 100% }
-.chess-release-luna, .chess-release-foreman {
-  top: 10%;
-  width: 35%;
-  filter: drop-shadow(0 9px 9px #0009);
-}
-.chess-release-luna { left: 8% }
-.chess-release-foreman { right: 9% }
-.chess-release-corvette, .chess-release-taxi {
-  bottom: 4%;
-  width: 37%;
-  filter: drop-shadow(0 9px 7px #000b);
-}
-.chess-release-corvette { left: 1% }
-.chess-release-taxi { right: 1% }
-.chess-release-copy { display: grid; justify-items: start; gap: 1rem }
+.chess-release-copy { display: grid; justify-items: center; gap: .65rem; text-align: center }
 .chess-release-copy p { margin: 0 }
-.chess-release-copy .chess-release-logo {
-  display: flex;
-  align-items: center;
-  max-width: 100%;
-  gap: .12em;
-  margin: 0;
-  color: #e4d4ba;
-  font: 400 clamp(1.9rem, 4.5vw, 4rem)/1 'Route 127 Stencil', Impact, sans-serif;
-  text-shadow: 1px 2px #33251d, 0 0 10px #9b562f;
-}
-.chess-release-masthead {
-  position: relative;
-  width: clamp(112px, 18vw, 260px);
-  aspect-ratio: 405 / 135;
-  overflow: hidden;
-  clip-path: polygon(2% 24%, 5% 14%, 66% 14%, 71% 7%, 77% 15%, 83% 4%, 89% 11%, 94% 5%, 100% 20%, 98% 42%, 100% 74%, 97% 87%, 85% 98%, 80% 89%, 70% 84%, 6% 84%, 1% 74%);
-}
-.chess-release-masthead img { position: absolute; left: -4.94%; top: -11.11%; width: 206.42%; max-width: none; height: auto }
-.chess-release-tagline { font: 700 clamp(1.17rem, 2vw, 1.65rem)/1.25 Georgia, serif }
 .chess-route-promotion { margin-top: .45rem; padding-top: .9rem; border-top: 1px solid #765a40 }
 .chess-route-promotion a { display: inline-block; padding-top: .55rem }
-@media (max-width: 760px) {
-  .chess-release { grid-template-columns: 1fr }
-  .chess-release-copy { grid-row: 1; gap: .7rem }
-}
 
 .nightmares-release {
   display: grid;
@@ -154,9 +106,6 @@
 @media (prefers-reduced-motion: reduce) {
   .nightmares-fog, .nightmares-title-glow, .nightmares-lights { display: none }
   .nightmares-poster .nightmares-reality { filter: none !important; transition: none; animation: none !important }
-}
-.chess-release-logo > span:last-child {
-  mask: url('/combat-chess/play/art/interface/stencil-wear.svg') 0 0 / 140px 42px repeat;
 }
 
 @media (max-width: 760px) {

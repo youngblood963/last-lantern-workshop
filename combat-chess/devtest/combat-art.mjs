@@ -6,7 +6,9 @@ const clips = {
   joust: {file: 'wasteland-joust.gif', start: 1250, length: 1440, width: 64, bottom: 19},
   book: {file: 'borrowed-scripture.gif', start: 1310, length: 1520, width: 53, bottom: 19},
   ramp: {file: 'ramp-special.gif', start: 1190, length: 1600, width: 57, bottom: 18},
-  cage: {file: 'small-containment.gif', start: 1190, length: 1600, width: 43, bottom: 20}
+  cage: {file: 'small-containment.gif', start: 1190, length: 1600, width: 43, bottom: 20},
+  unplug: {file: 'unplugged.gif', start: 1230, length: 1560, width: 43, bottom: 20},
+  coffeeDuel: {file: 'coffee-break.gif', start: 1100, length: 1680, width: 48, bottom: 20}
 };
 
 const sources = new Map();

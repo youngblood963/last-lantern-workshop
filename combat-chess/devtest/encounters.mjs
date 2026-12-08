@@ -174,6 +174,21 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
   const [movement, response, effects] = recipes[story];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
+  if (story === 'dust') {
+    winnerFrames = [pose(0, 19), pose(1410, 34), pose(2930, 34), pose(3360, 39)];
+    loserFrames = [pose(0, 77, faceLeft), pose(1410, 65, faceLeft),
+      pose(2930, 66, faceLeft), pose(3190, 72)];
+  }
+  if (story === 'pacify') {
+    winnerFrames = [pose(0, 24), pose(1100, 36), pose(2860, 37, {flat: .88, y: 4}), pose(3370, 38)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1100, 64, faceLeft),
+      pose(2860, 63, {face: -1, flat: .79}), pose(3160, 63, {face: -1, flat: .79})];
+  }
+  if (story === 'climbGlitch') {
+    winnerFrames = [pose(0, 19), pose(620, 46), pose(1320, 57), pose(2760, 58), pose(3370, 51)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1320, 47, faceLeft),
+      pose(2760, 47, {face: -1, glitch: 1}), pose(3090, 61, {face: -1, glitch: -1})];
+  }
   if (story === 'crash') {
     const carWins = winner === 'corvette';
     const winnerRecoil = carWins ? 42 : 33;
@@ -206,7 +221,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     return Math.min(clip.frames * clip.frameMs, 1470);
   };
   return {
-    title, story, explicit: Boolean(explicit), duration, celebration,
+    title, story, mirrorArt: story === 'dust' && winner === 'dog', explicit: Boolean(explicit), duration, celebration,
     background: vehicles.has(winner) || vehicles.has(loser) ? factory :
       winner === 'jinx' || loser === 'jinx' ? harbor : road,
     attacker: winnerFrames,

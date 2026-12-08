@@ -1,7 +1,8 @@
+import {playCombatArt, preloadCombatArt} from './combat-art.mjs?v=1';
 import {cinematicClips, playClip} from './idle-clips.mjs?v=5';
 import {playOutriderImpact, preloadOutriderImpact, playVehicleImpact, preloadVehicleImpact, vehicleApproach} from './vehicle-impact.mjs?v=3';
 import {characterScene} from './choreography.mjs?v=5';
-import {hybridEncounter} from './encounters.mjs?v=2';
+import {hybridEncounter} from './encounters.mjs?v=3';
 
 const factoryRoad = new URL('./art/arena-factory.webp', import.meta.url).href;
 const pose = (time, x, options = {}) => ({time, x, ...options});
@@ -132,6 +133,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
   const title = dialog.querySelector('#capture-title');
   const matchup = dialog.querySelector('#capture-matchup');
   const outcome = dialog.querySelector('#capture-outcome');
+  preloadCombatArt();
   const vehicleAtlas = preloadVehicleImpact();
   const outriderAtlas = preloadOutriderImpact();
   let playing = false;
@@ -167,6 +169,7 @@ export function createCaptureDirector(dialog, imageURL, resolveArtwork) {
       const hybrid = scene === fender && vehicleAtlas.complete && vehicleAtlas.naturalWidth === 1536 &&
         playVehicleImpact(stage, vehicleAtlas, actors, attacker.file, schedule, animate);
       if (hybrid) stage.classList.add('hybrid-vehicles');
+      playCombatArt(scene, stage, actors, schedule, run.signal);
       if (scene.story === 'crash') playOutriderImpact(stage, outriderAtlas, actors, attacker.file, schedule);
 
       for (const [side, element] of Object.entries(actors)) {

@@ -1,0 +1,87 @@
+# Combat Chess Phase 5.1 artwork audit
+
+**Workbench status**  
+Six of the 60 directed matchups contain qualifying primary artwork. Four directions use three new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 54 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+
+## Integrated assets
+
+| Asset | Primary action | Frames |
+| --- | --- | --- |
+| [Dust Bowl](art/dust-bowl.gif) | Flora and the feral dog crouch, lunge and tangle in dust. The clip is mirrored for the reverse direction. | 8 |
+| [Come Here, You](art/come-here.gif) | Luna lowers her mug and bends to beckon. The feral dog approaches and settles. | 8 |
+| [Unwanted Passenger](art/unwanted-passenger.gif) | Flora climbs User4387's clothing. User4387 recoils. Flora comes back down. | 8 |
+| [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
+
+The three GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
+
+For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
+
+### Tomorrow Project captures
+
+| Capturer | Defeated | Primary artwork status |
+| --- | --- | --- |
+| Syn | User4387 | Needed. Syn grasps and disconnects the plug. User4387 visibly recoils and loses coherence. |
+| Syn | Autonomous Taxi | Needed. Syn visibly raises and operates the remote, then the taxi stops and shows its service sign. |
+| Syn | Ash Procession Preacher | Needed. Syn steps aside in changing full-body poses. The Preacher recoils from his own nearby lightning. |
+| Syn | New Dominion Outrider | Needed. Syn holds up the rope. The rider reacts and brakes with visible suspension and skid movement. |
+| Syn | Feral Dog | Needed. Animate the capturer’s jaw, head and posture plus the opponent’s startled stumble. |
+| Luna | User4387 | Needed. Luna sets her mug on the ground, both charge and recoil, and Luna retrieves the mug in her winning version. |
+| Luna | Autonomous Taxi | Needed. Luna raises her arm to hail. The taxi visibly steers and pulls to a stop. |
+| Luna | Ash Procession Preacher | Needed. Luna puts in earplugs and sips while the Preacher gestures and gives up. |
+| Luna | New Dominion Outrider | Needed. Luna takes a physical sidestep with her mug as the rider and motorcycle spin out. |
+| Luna | Feral Dog | New Luna and dog GIF. Luna sets down her mug and beckons. The dog approaches and sits. |
+| Murphy’s Blue Corvette | User4387 | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
+| Murphy’s Blue Corvette | Autonomous Taxi | Approved nine-frame interaction, reused. |
+| Murphy’s Blue Corvette | Ash Procession Preacher | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
+| Murphy’s Blue Corvette | New Dominion Outrider | Needed. Replace the current transformed vehicle composite with true collision frames showing suspension compression, rider recoil and vehicle contact. |
+| Murphy’s Blue Corvette | Feral Dog | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
+| Crazy Steve | User4387 | Needed. Steve grips and swings the board through the silhouette, which visibly changes posture and breaks up. |
+| Crazy Steve | Autonomous Taxi | Needed. Steve raises and turns his board. The taxi visibly brakes and shuts off. |
+| Crazy Steve | Ash Procession Preacher | Needed. The Preacher gestures, Steve removes his board, and both recoil. Animate the winner retrieving the board or resuming the sermon. |
+| Crazy Steve | New Dominion Outrider | Needed. Steve removes and props up the board. Motorcycle wheels roll onto it and lift into the air with rider reaction. |
+| Crazy Steve | Feral Dog | Needed. Steve lifts his sandwich board and bangs it. The dog pulls back and retreats. |
+| Jinx Calder on horseback | User4387 | Needed. Jinx rides through the silhouette as User4387 changes posture and breaks into glitches. |
+| Jinx Calder on horseback | Autonomous Taxi | Needed. Jinx leans forward and charges. The taxi visibly brakes and reverses. |
+| Jinx Calder on horseback | Ash Procession Preacher | Needed. Jinx extends her arm and takes the book from the Preacher while riding past. He visibly loses his grip. |
+| Jinx Calder on horseback | New Dominion Outrider | Needed. Mounted riders visibly lean into the charge, pass and react to the impact. |
+| Jinx Calder on horseback | Feral Dog | Needed. Show the horse rear and recover, with the dog physically recoiling. |
+| Flora the Ferret | User4387 | New Flora and User4387 GIF. Flora climbs from the leg to the shoulder and comes back down. |
+| Flora the Ferret | Autonomous Taxi | Needed. Flora darts between the wheels and reacts as the vehicle sputters. |
+| Flora the Ferret | Ash Procession Preacher | Needed. Flora enters the robe hem as the Preacher panics and lifts or shakes the fabric. |
+| Flora the Ferret | New Dominion Outrider | Needed. Flora grips the rider and climbs. Rider and mount visibly react. |
+| Flora the Ferret | Feral Dog | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |
+
+### New Dominion captures
+
+| Capturer | Defeated | Primary artwork status |
+| --- | --- | --- |
+| The Foreman | Luna | Needed. Foreman gestures to his wrist and the exit. Luna reacts, takes a sip, and walks away. |
+| The Foreman | Murphy’s Blue Corvette | Needed. Foreman lifts the hood and makes a visible wrenching motion. The car body reacts and stalls. |
+| The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
+| The Foreman | Jinx Calder on horseback | Needed. Foreman reaches out with a carrot. The horse lowers or turns its head and steps toward it as Jinx reacts. |
+| The Foreman | Flora the Ferret | Needed. Foreman lowers and releases the cage. Flora physically darts or recoils inside it. |
+| User4387 | Luna | Needed. Luna sets her mug on the ground, both charge and recoil, and Luna retrieves the mug in her winning version. |
+| User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |
+| User4387 | Crazy Steve | Needed. User4387 gesturally makes doubles and Steve visibly twists, staggers and goes dizzy. |
+| User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
+| User4387 | Flora the Ferret | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
+| Autonomous Taxi | Luna | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |
+| Autonomous Taxi | Murphy’s Blue Corvette | Approved nine-frame interaction, reused. |
+| Autonomous Taxi | Crazy Steve | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |
+| Autonomous Taxi | Jinx Calder on horseback | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
+| Autonomous Taxi | Flora the Ferret | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
+| Ash Procession Preacher | Luna | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
+| Ash Procession Preacher | Murphy’s Blue Corvette | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
+| Ash Procession Preacher | Crazy Steve | Needed. The Preacher gestures, Steve removes his board, and both recoil. Animate the winner retrieving the board or resuming the sermon. |
+| Ash Procession Preacher | Jinx Calder on horseback | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
+| Ash Procession Preacher | Flora the Ferret | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
+| New Dominion Outrider | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
+| New Dominion Outrider | Murphy’s Blue Corvette | Needed. Replace the current transformed vehicle composite with true collision frames showing suspension compression, rider recoil and vehicle contact. |
+| New Dominion Outrider | Crazy Steve | Needed. Outrider leans into a stop as Steve drops and lies still. |
+| New Dominion Outrider | Jinx Calder on horseback | Needed. Mounted riders visibly lean into the charge, pass and react to the impact. |
+| New Dominion Outrider | Flora the Ferret | Needed. Show acceleration and a chassis reaction alongside a creature bracing and fleeing. |
+| Feral Dog | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
+| Feral Dog | Murphy’s Blue Corvette | Needed. Dog bites and shakes the bumper while the vehicle dips and stalls. |
+| Feral Dog | Crazy Steve | Needed. Animate the capturer’s jaw, head and posture plus the opponent’s startled stumble. |
+| Feral Dog | Jinx Calder on horseback | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
+| Feral Dog | Flora the Ferret | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |

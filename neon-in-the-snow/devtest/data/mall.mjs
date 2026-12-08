@@ -507,3 +507,34 @@ for(const [id,views] of Object.entries(cleanCommonViews)){
 }
 
 mall['211'].eras.future.art.restoration.cleared={interior:new URL('../assets/mall/pixel-planet/cleared.webp',import.meta.url).href};
+
+// Dedicated artwork for newly restored numbered stores.
+mall['111'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/velvet-jewel/111_repaired.webp',import.meta.url).href};
+mall['112'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/sunglasses-accessories/112_repaired.webp',import.meta.url).href};
+mall['113'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/needle-groove-records/113_repaired.webp',import.meta.url).href};
+mall['114'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/hobby-workshop/114_repaired.webp',import.meta.url).href};
+mall['115'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/paper-prose-books/115_repaired.webp',import.meta.url).href};
+mall['116'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/health-beauty/116_repaired.webp',import.meta.url).href};
+mall['117'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/sunnyside-pharmacy/117_repaired.webp',import.meta.url).href};
+mall['118'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/greenhouse/118_repaired.webp',import.meta.url).href};
+mall['119'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/home-furnishings/119_repaired.webp',import.meta.url).href};
+mall['120'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/household-essentials/120_repaired.webp',import.meta.url).href};
+mall['201'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/201_repaired.webp',import.meta.url).href};
+mall['202'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/202_repaired.webp',import.meta.url).href};
+mall['203'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/203_repaired.webp',import.meta.url).href};
+mall['204'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/204_repaired.webp',import.meta.url).href};
+mall['205'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/205_repaired.webp',import.meta.url).href};
+mall['206'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/206_repaired.webp',import.meta.url).href};
+mall['207'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/207_repaired.webp',import.meta.url).href};
+mall['208'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/208_repaired.webp',import.meta.url).href};
+mall['209'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/209_repaired.webp',import.meta.url).href};
+mall['210'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/210_repaired.webp',import.meta.url).href};
+mall['212'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/212_repaired.webp',import.meta.url).href};
+mall['213'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/213_repaired.webp',import.meta.url).href};
+mall['214'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/214_repaired.webp',import.meta.url).href};
+mall['215'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/215_repaired.webp',import.meta.url).href};
+mall['216'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/216_repaired.webp',import.meta.url).href};
+mall['217'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/217_repaired.webp',import.meta.url).href};
+mall['218'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/218_repaired.webp',import.meta.url).href};
+mall['219'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/219_repaired.webp',import.meta.url).href};
+mall['220'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/220_repaired.webp',import.meta.url).href};

@@ -11,12 +11,20 @@ import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,fr
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
+function survivorArtId(name){
+ return String(name).toLowerCase().replaceAll(' ','-');
+}
+export function survivorSpriteSource(name){
+ const id=survivorArtId(name);
+ return artworkSource('./assets/survivors/'+id+'.webp'+(name==='Lucy'?'?v=teen-1':''));
+}
 export function survivorPortraitSource(name){
- return artworkSource('./assets/survivors/'+String(name).toLowerCase()+'.webp'+(name==='Lucy'?'?v=teen-1':''));
+ if(!name.includes(' '))return survivorSpriteSource(name);
+ return artworkSource('./assets/survivors/portraits/'+survivorArtId(name)+'.webp');
 }
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
-export function panels({getState,text,button,openPanel,commit}){
+export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu}){
  const state=getState;
  const roomName=id=>mall[id]?.name||'Unassigned';
  function needList(body,summary){
@@ -276,13 +284,18 @@ export function panels({getState,text,button,openPanel,commit}){
    const pageSize=3;
    const offerPage=Math.min(page,Math.max(0,Math.ceil(p.offers.length/pageSize)-1));
    for(const offer of p.offers.slice(offerPage*pageSize,(offerPage+1)*pageSize)){
-    text(body,offer.name+' · '+offer.profession+(offer.child?' / '+offer.child+' · '+(offer.childAge??'Child'):''),'h3');
-    survivorPortraits(body,memberNames(offer));
-    text(body,offer.description+' '+professionDescriptions[offer.profession]+'. Available through Day '+(offer.expires-1)+'.');
+    const names=memberNames(offer),size=names.length;
+    text(body,size+' incoming '+(size===1?'survivor':'survivors')+' · '+names.join(', '),'h3');
+    survivorPortraits(body,names);
+    for(const member of offer.members||[offer]){
+     text(body,member.name+' · '+member.profession,'h4');
+     text(body,member.description+' '+(professionDescriptions[member.profession]||''));
+    }
+    text(body,'Available through Day '+(offer.expires-1)+'.');
     const projected=assessment(s,offer);
-    text(body,'Projected shortages · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
-    button('Accept '+offer.name,()=>commit(()=>recruit(s,offer.name,true)?memberNames(offer).join(' and ')+' joined.':'This offer has expired.',()=>community(section,offerPage)),body);
-    button('Reject '+offer.name,()=>commit(()=>recruit(s,offer.name,false)?memberNames(offer).join(' and ')+' departed.':'This offer has expired.',()=>community(section,offerPage)),body);
+    text(body,'Projected shortages with '+projected.needed+' residents · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
+    button(size===1?'Accept '+offer.name:'Accept all '+size,()=>commit(()=>recruit(s,offer.name,true)?names.join(', ')+' joined.':'This offer has expired.',()=>community(section,offerPage)),body);
+    button(size===1?'Decline '+offer.name:'Decline group',()=>commit(()=>recruit(s,offer.name,false)?names.join(', ')+' departed.':'This offer has expired.',()=>community(section,offerPage)),body);
    }
    if(offerPage>0)button('Previous',()=>community(section,offerPage-1),body);
    if((offerPage+1)*pageSize<p.offers.length)button('More',()=>community(section,offerPage+1),body);
@@ -403,8 +416,32 @@ export function panels({getState,text,button,openPanel,commit}){
   button('End day and review results',()=>commit('endDay'),body);
   button('Keep playing',community,body);
  }
+ function abandonmentResults(summary){
+  const body=openPanel('GAME OVER — COMMUNITY ABANDONED');
+  text(body,'Your last survivor has abandoned Sunnyside Acres Mall. Without a community to support your restoration efforts, your journey has come to an end.');
+  text(body,'Final Campaign Statistics','h3');
+  for(const [label,value] of [
+   ['Days survived',summary.days],['Total Restoration Points',summary.points],
+   ['Peak survivor population',summary.peakPopulation],['Locations restored',summary.restored],
+   ['Major projects completed',summary.majorProjects]
+  ])text(body,label+' · '+value);
+  text(body,'Why You Failed','h3');
+  text(body,'Residents left after '+rules.departure+' consecutive days with shortages of '+summary.causes.map(need=>needNames[need]).join(', ')+'.');
+  text(body,'Survival Tips','h3');
+  const tips=text(body,'','ul');
+  for(const tip of [
+   'Assign survivors to scavenging missions and sell recovered valuables for income.',
+   'Collect recovered supplies from the Community Chest in the Loading Docks.',
+   'Ensure sufficient resources before accepting additional survivors.',
+   'Prioritize projects that provide sustainable community resources.'
+  ])text(tips,tip,'li');
+  button('Start New Game',event=>newCampaign(event.currentTarget),body);
+  button('Return to Main Menu',mainMenu,body);
+ }
  function results(){
-  const s=state(),r=phase(s).results,body=openPanel(r.final?'Campaign assessment':'Daily results');
+  const s=state(),r=phase(s).results;
+  if(r.abandonment){abandonmentResults(r.abandonment);return;}
+  const body=openPanel(r.final?'Campaign assessment':'Daily results');
   text(body,'Day '+r.day+' / '+rules.days+' · Population '+r.needed);
   text(body,'Survival summary','h3');
   needList(body,r);

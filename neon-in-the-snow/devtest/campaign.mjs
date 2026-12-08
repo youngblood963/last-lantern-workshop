@@ -1,11 +1,12 @@
+import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,repairKeys,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
+import {completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
@@ -123,13 +124,19 @@ export function arrivals(state){
  while(p.recruitment.cursor<earned){
   p.recruitment.cursor++;
   const entry=roster.find(([name])=>!p.recruitment.seen.includes(name));
-  if(!entry){p.recruitment.cursor=earned;break;}
-  const [name,profession,description,child,childStage,childAge]=entry;
+  const group=entry?null:survivorExpansion.find(([leader])=>!p.recruitment.seen.includes(leader[0]));
+  if(!entry&&!group){p.recruitment.cursor=earned;break;}
+  const [name,profession,description,child,childStage,childAge]=entry||group[0];
+  const expires=state.day+rules.arrivalDays;
+  const offer=group
+   ?{name,profession,description,members:group.map(([name,profession,description])=>({name,profession,description})),expires}
+   :{name,profession,description,child,childStage,...(childAge===undefined?{}:{childAge}),expires};
+  const names=memberNames(offer).join(', ');
   p.recruitment.seen.push(name);
-  p.offers.push({name,profession,description,child,childStage,...(childAge===undefined?{}:{childAge}),expires:state.day+rules.arrivalDays});
-  p.dayLog.arrivals.push(name+(child?' and '+child:''));
-  notice(state,'arrival-'+name,name+' arrived and is available through Day '+(state.day+rules.arrivalDays-1)+'.');
-  logEvent(state,name+' arrived at the mall.');
+  p.offers.push(offer);
+  p.dayLog.arrivals.push(names);
+  notice(state,'arrival-'+name,names+' arrived. Offer available through Day '+(expires-1)+'.');
+  logEvent(state,names+' arrived at the mall.');
  }
 }
 export function notice(state,id,message){
@@ -141,13 +148,14 @@ export function recruit(state,name,accept){
  if(index<0||p.results)return false;
  const [offer]=p.offers.splice(index,1);
  if(accept){
-  p.workers[name]={...offer,shortages:{}};
+  for(const member of offer.members||[offer])p.workers[member.name]={...member,shortages:{}};
+  p.peakPopulation=Math.max(p.peakPopulation||0,population(state));
   p.dayLog.recruited.push(...memberNames(offer));
   logEvent(state,memberNames(offer).join(' and ')+' joined the community.');
- }else logEvent(state,offer.name+' declined and left the mall.');
+ }else logEvent(state,memberNames(offer).join(', ')+' declined and left the mall.');
  return true;
 }
-export const memberNames=group=>group.child?[group.name,group.child]:[group.name];
+export const memberNames=group=>group.members?.map(member=>member.name)||(group.child?[group.name,group.child]:[group.name]);
 export const population=state=>Object.values(phase(state).workers).reduce((sum,w)=>sum+memberNames(w).length,0);
 export function roomState(state,id){return phase(state).rooms[id]??={done:{},installed:{}};}
 export const cleanKeys=['debris','garbage','graffiti','sanitize'];
@@ -310,6 +318,14 @@ export function resolveDay(state){
   }
  }
  const departures=[];
+ const departureCauses=new Set();
+ for(const person of result.people){
+  if(!departed.has(person.group))continue;
+  for(const [need,streak] of Object.entries(person.streaks||{})){
+   if(!['happiness','hygiene'].includes(need)&&streak>=rules.departure)departureCauses.add(need);
+  }
+ }
+ p.peakPopulation=Math.max(p.peakPopulation||0,result.needed,...p.history.map(day=>day.needed||0));
  for(const name of departed){
   const worker=p.workers[name];
   departures.push(...memberNames(worker));
@@ -317,7 +333,15 @@ export function resolveDay(state){
   delete p.workers[name];
   logEvent(state,memberNames(worker).join(' and ')+' left the community.');
  }
- p.results={...result,day:state.day,departures,log:p.dayLog,final:state.day>=rules.days,
+ const abandoned=departures.length>0&&population(state)===0;
+ const abandonment=abandoned?{
+  days:state.day,points:state.points,peakPopulation:p.peakPopulation,
+  restored:Object.keys(mall).filter(id=>restorable(id)&&(retailPrototype(id)?retailRestored(state,id):locationRestored(state,id))).length,
+  majorProjects:Object.values(p.majorProjects||{}).filter(project=>project.completed).length,
+  causes:[...departureCauses]
+ }:null;
+ p.results={...result,day:state.day,departures,log:p.dayLog,final:abandoned||state.day>=rules.days,
+  ...(abandonment?{abandonment}:{}),
   remaining:{food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),water:quantity(state,'water')},
   ongoing:Object.values(p.workers).filter(w=>w.job).map(w=>w.name+' · '+w.job.spec.label+' · '+w.job.left+' min remaining')};
  p.history.push({day:state.day,needed:result.needed,provided:result.provided});

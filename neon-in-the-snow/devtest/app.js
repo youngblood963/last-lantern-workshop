@@ -8,9 +8,9 @@ import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastruct
 import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
 import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
-import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=pixel-prototype-1';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
-import {panels,survivorPortraitSource} from './community-ui.mjs?v=pixel-prototype-1';
+import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
 import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration,projectById} from './major-projects.mjs?v=self-sufficiency-1';
@@ -61,6 +61,8 @@ addEventListener('online',()=>cloud.resume());
 
 const community=panels({
  getState:()=>state,text,button,openPanel,
+ newCampaign:control=>{void startNewCampaign('abandonment',control);},
+ mainMenu:()=>location.assign('../'),
  commit(action,returnTo){
   panel.close();
   update(()=>{
@@ -212,24 +214,20 @@ function showRoomProps(id,enabled){
   if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y);
  });
  const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&(cleaned(state,roomId)||locationCompleted(state,roomId)));
- const workers=Object.values(phase(state).workers);
- const residents=residentRooms.length?workers.filter((worker,index)=>{
+ const names=Object.values(phase(state).workers).flatMap(memberNames);
+ const residents=residentRooms.length?names.filter((name,index)=>{
   let hash=state.day*31+index*17;
-  for(const char of worker.name)hash=(hash*33+char.charCodeAt(0))>>>0;
+  for(const char of name)hash=(hash*33+char.charCodeAt(0))>>>0;
   return residentRooms[hash%residentRooms.length]===id;
  }):[];
  const [left,right,top]=placementBounds(id);
  const spots=[left,right,(left+right)/2].map(x=>({x,y:top})).filter(point=>!positionOccupied(list,point));
- residents.slice(0,spots.length).forEach((worker,i)=>{
+ residents.slice(0,spots.length).forEach((name,i)=>{
   const {x,y}=spots[i];
-  placeSprite(layer,'resident',x,y,{label:worker.name,open:()=>community.community('Residents')});
- });
- const familySpot=spots[residents.length];
- if(familySpot&&residents.some(worker=>worker.child==='Lucy')){
-  placeSprite(layer,'resident',familySpot.x,familySpot.y,{
-   label:'Lucy',open:()=>community.community('Residents'),image:survivorPortraitSource('Lucy')
+  placeSprite(layer,'resident',x,y,{
+   label:name,open:()=>community.community('Residents'),image:survivorSpriteSource(name)
   });
- }
+ });
 }
 function notify(message,kind='info',queue=false){
  if(queue&&noticeTimer){

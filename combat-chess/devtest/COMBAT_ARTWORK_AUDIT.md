@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Twenty-four of the 60 directed matchups contain qualifying primary artwork. Twenty-two directions use seventeen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 36 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Twenty-six of the 60 directed matchups contain qualifying primary artwork. Twenty-four directions use nineteen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 34 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -24,9 +24,11 @@ Twenty-four of the 60 directed matchups contain qualifying primary artwork. Twen
 | [Under the Hood](art/under-the-hood.gif) | Flora scrambles beneath the taxi. A spark pops from the vehicle as she darts clear. | 8 |
 | [High Beams on the Trail](art/high-beams-trail.gif) | The taxi flashes its headlights and Jinx leans back as her horse rears. | 8 |
 | [A Small Sign from Above](art/small-sign.gif) | The Preacher raises his hand. Lightning flashes safely nearby and Flora scurries away. | 8 |
+| [Out of Service](art/out-of-service.gif) | Syn points and operates the remote. The taxi brakes and its lamps dim. The service sign is a supplemental overlay. | 8 |
+| [Taxi!](art/hail-a-taxi.gif) | Luna takes a sip, raises her free arm and lowers it after the taxi pulls up. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The seventeen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The nineteen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -35,12 +37,12 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Capturer | Defeated | Primary artwork status |
 | --- | --- | --- |
 | Syn | User4387 | New Unplugged GIF. Syn grasps and disconnects the plug. User4387 recoils and loses coherence. |
-| Syn | Autonomous Taxi | Needed. Syn visibly raises and operates the remote, then the taxi stops and shows its service sign. |
+| Syn | Autonomous Taxi | New Out of Service GIF. Syn operates the remote and the taxi stops. The service sign is an overlay. |
 | Syn | Ash Procession Preacher | Needed. Syn steps aside in changing full-body poses. The Preacher recoils from his own nearby lightning. |
 | Syn | New Dominion Outrider | Needed. Syn holds up the rope. The rider reacts and brakes with visible suspension and skid movement. |
 | Syn | Feral Dog | New Bigger Growl GIF. Syn leans forward and outgrowls the dog, which turns away. |
 | Luna | User4387 | New Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. Luna wins this direction and retrieves the mug with a supplemental overlay. |
-| Luna | Autonomous Taxi | Needed. Luna raises her arm to hail. The taxi visibly steers and pulls to a stop. |
+| Luna | Autonomous Taxi | New Taxi! GIF. Luna raises and lowers her arm while the taxi pulls up. |
 | Luna | Ash Procession Preacher | Needed. Luna puts in earplugs and sips while the Preacher gestures and gives up. |
 | Luna | New Dominion Outrider | Needed. Luna takes a physical sidestep with her mug as the rider and motorcycle spin out. |
 | Luna | Feral Dog | New Luna and dog GIF. Luna sets down her mug and beckons. The dog approaches and sits. |

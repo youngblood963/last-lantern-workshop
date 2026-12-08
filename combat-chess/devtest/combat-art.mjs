@@ -16,7 +16,9 @@ const clips = {
   synGrowl: {file: 'bigger-growl.gif', start: 1130, length: 1560, width: 46, bottom: 20},
   underVehicle: {file: 'under-the-hood.gif', start: 1120, length: 1480, width: 54, bottom: 19},
   taxiJinxLights: {file: 'high-beams-trail.gif', start: 1210, length: 1600, width: 59, bottom: 19},
-  preacherFloraLightning: {file: 'small-sign.gif', start: 1160, length: 1520, width: 43, bottom: 20}
+  preacherFloraLightning: {file: 'small-sign.gif', start: 1160, length: 1520, width: 43, bottom: 20},
+  remote: {file: 'out-of-service.gif', start: 1170, length: 1600, width: 52, bottom: 20},
+  hail: {file: 'hail-a-taxi.gif', start: 1100, length: 1600, width: 45, bottom: 20}
 };
 
 const sources = new Map();

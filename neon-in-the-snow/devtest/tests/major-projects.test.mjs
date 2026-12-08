@@ -202,3 +202,29 @@ test('completed projects support the approved 50-survivor daily resource benchma
  assert.equal(resources.warmth,26); // Central HVAC +25 and the existing fire +1.
  assert.equal(resources.shelter,1); // Existing introductory bedding remains accounted for.
 });
+
+test('installing a regional Atrium generator never completes the Central Generator recipe',async()=>{
+ const {manageGenerator}=await import('../work.mjs');
+ const {locationRestored}=await import('../major-projects.mjs');
+ const s={...fresh(),location:'atrium'};
+ restoreLocation(s,'atrium');
+ receive(s,'generator');
+ receive(s,'fuel',3);
+ assert.equal(locationRestored(s,'atrium'),false);
+ assert.equal(manageGenerator(s,'atrium'),'Regional generator installed.');
+ assert.deepEqual(powerCoverage(s),{supplied:1,total:7});
+ assert.equal(locationRestored(s,'atrium'),true);
+ assert.equal(phase(s).majorProjects?.['central-generator'],undefined);
+});
+
+test('reloading removes only the false legacy central installation and retains regional power and fuel',()=>{
+ const s=fresh();
+ phase(s).generators={atrium:{enabled:true},loadingDocks:{enabled:true}};
+ phase(s).majorProjects={'central-generator':{completed:true,migrated:true}};
+ receive(s,'fuel',2);
+ const repaired=copy(s);
+ assert.deepEqual(phase(repaired).generators,{atrium:{enabled:true}});
+ assert.deepEqual(powerCoverage(repaired),{supplied:1,total:7});
+ assert.equal(quantity(repaired,'fuel'),2);
+ assert.equal(phase(repaired).majorProjects['central-generator'],undefined);
+});

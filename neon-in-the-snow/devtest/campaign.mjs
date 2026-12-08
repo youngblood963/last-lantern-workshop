@@ -2,7 +2,7 @@ import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,repairKeys,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,repairKeys,cleaningOnly,concourse,publicStructure,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
@@ -232,7 +232,13 @@ export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,roo
 export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
 export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)));
-export const canPlaceBedding=(state,id)=>cleaned(state,id);
+export function canPlaceBedding(state,id){
+ if(!cleaned(state,id))return false;
+ if(id==='rink')return true;
+ if(locationCompleted(state,id)||cleaningOnly(id)||concourse(id)||publicStructure(id)||restrooms(id))return false;
+ const facility=phase(state).rooms[id]?.facility;
+ return Boolean(mall[id]?.store||id==='food'||facility==='residential'||facility==='dormitory');
+}
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);
 export const communitySecurity=state=>securityCapacity(state)+(phase(state).purchasedSecurity||0);
 export function communityResources(state,needed=population(state)){

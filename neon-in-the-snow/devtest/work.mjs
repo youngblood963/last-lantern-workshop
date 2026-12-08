@@ -98,7 +98,7 @@ export function restorationAvailable(state,id){
  const ownedFurnishing=Object.keys(furnishings).some(item=>quantity(state,item)>0);
  const installedFurnishing=Object.values(room.installed||{}).some(count=>count>0);
  const furnishingOpportunity=canFurnish(state,id)&&(ownedFurnishing||installedFurnishing);
- return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity||Boolean(majorProject&&locationRestored(state,id));
+ return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity||Boolean(majorProject&&(locationRestored(state,id)||id==='atrium'&&cleaned(state,id)&&repairComplete(state,id)));
 }
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
@@ -401,7 +401,7 @@ export function autoPlacePurchasedFurnishings(state,id,count=1){
   const destinations=[...new Set([...pending,...cleanedRooms])];
   const destination=destinations.find(roomId=>{
    const list=placements(state,roomId);
-   if(!cleaned(state,roomId)||!(bedding?canPlaceBedding(state,roomId):canFurnish(state,roomId))||list.length>=9)return false;
+   if(!cleaned(state,roomId)||!(bedding?canPlaceBedding(state,roomId):!locationCompleted(state,roomId)&&canFurnish(state,roomId))||list.length>=9)return false;
    const [left,right,top,bottom]=placementBounds(roomId);
    const points=[bottom,(top+bottom)/2,top].flatMap(y=>[left,(left+right)/2,right].map(x=>({x,y})));
    return points.some(point=>validPosition(roomId,point)&&!positionOccupied(list,point));
@@ -499,7 +499,7 @@ export function manageGenerator(state,id){
  if(generators[id]){
   generators[id].enabled=!generators[id].enabled;
   if(completeMajorProjects(state).length)arrivals(state);
-  return 'Generator switched '+(generators[id].enabled?'on.':'off.');
+  return 'Regional generator switched '+(generators[id].enabled?'on.':'off.');
  }
  if(!quantity(state,'generator'))return 'Bring a Portable Generator.';
  const blocked=actionAllowed(state,rules.duration.furniture);
@@ -507,7 +507,7 @@ export function manageGenerator(state,id){
  take(state,'generator',1);generators[id]={enabled:true};
  if(completeMajorProjects(state).length)arrivals(state);
  advanceClock(state,rules.duration.furniture);
- return 'Portable Generator installed.';
+ return 'Regional generator installed.';
 }
 
 export function useMerchandise(state,id){

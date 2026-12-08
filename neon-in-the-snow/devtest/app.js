@@ -7,7 +7,7 @@ import {placements,placementBounds,positionOccupied,spriteCells} from './placeme
 import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
@@ -274,6 +274,17 @@ function confirmBeginDay(){
  },body);
  button('Continue Preparing',()=>panel.close(),body).focus();
 }
+function passTime(){
+ const body=openPanel('Pass Time');
+ for(const [label,minutes] of [['Wait 30 minutes',30],['Wait 1 hour',60],['Wait 2 hours',120]]){
+  const wait=button(label,()=>{
+   panel.close();
+   update(()=>perform(minutes,()=>{}));
+  },body);
+  wait.disabled=phase(state).minute+minutes>rules.end;
+ }
+ button('Cancel',()=>panel.close(),body);
+}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
@@ -285,7 +296,8 @@ function render(){
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
  const upperLanding=state.history.at(-1)==='balcony'&&Boolean(room.eras[state.era].art.upper);
- const completed=!atOpening&&futureInterior&&(locationCompleted(state,room.id)||completedRepurposeArtwork(state,room.id));
+ const completedProject=room.id==='fountain'?projectById['grand-fountain']:locationProjects[room.id];
+ const completed=!atOpening&&futureInterior&&Boolean(completedProject)&&(locationCompleted(state,room.id)||completedRepurposeArtwork(state,room.id));
  const auditorium=completed&&room.id==='cinema';
  const lights=!auditorium&&!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb;
  const localDone=phase(state).rooms[room.id]?.done;
@@ -365,18 +377,18 @@ function render(){
    spend('Back','travel',()=>back(state));
   }else{
    if(state.era==='future'&&!state.setupActive&&restorationAvailable(state,room.id))button('Restore Bathroom',()=>community.room(room.id),actions);
-   add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
+   if(completed)button(completedProject.title,()=>community.locationFunction(room.id),actions);
+   else add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    spend('Exit Bathroom','entry',()=>{state.inside=false;});
   }
   finishActions();
   return;
  }
- if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
  if(!state.setupActive&&completed){
-  const title=room.id==='fountain'?projectById['grand-fountain'].title:locationProjects[room.id].title;
-  button(title,()=>community.locationFunction(room.id),actions);
+  button(completedProject.title,()=>community.locationFunction(room.id),actions);
  }
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
@@ -419,6 +431,8 @@ function render(){
   finishActions();
   return;
  }
+ const interactions=[...actions.children];
+ actions.replaceChildren();
  for(const id of room.links){
   if((id==='storage'&&!state.portal)||mall[id].eras[state.era].restricted)continue;
   const target=mall[id],label=restrooms(id)?'Approach Bathroom':target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
@@ -433,6 +447,9 @@ function render(){
   }
  }
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
+ actions.append(...interactions);
+ if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(!state.setupActive&&room.id==='atrium')button('Pass Time',passTime,actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -444,7 +461,7 @@ function render(){
   show(0);
  }
 }
-function commerce(mode,id,page=0,quote=null){
+function commerce(mode,id,page=0,transaction=''){
  if(crossing||phase(state).results)return;
  const selling=mode==='sell';
  const body=openPanel(selling?'Sell Valuables':'Browse Merchandise');
@@ -458,6 +475,7 @@ function commerce(mode,id,page=0,quote=null){
    const delta=state.cash-before;
    if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
   });
+  if(selling&&state.location==='107'&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
   if(!selling&&/^Purchased /.test(feedback)){
    commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page);
    const receipt=text(el('panel-content'),feedback);
@@ -465,6 +483,24 @@ function commerce(mode,id,page=0,quote=null){
    receipt.setAttribute('role','status');
   }
  };
+ if(selling&&state.location==='107'){
+  if(transaction){const receipt=text(body,transaction);receipt.setAttribute('role','status');}
+  const listings=state.inventory.filter(entry=>eligible(state,entry)||resaleFurnishings.has(entry?.id));
+  if(!listings.length)text(body,'You have nothing this shop can buy.');
+  const size=5;
+  const current=Math.min(page,Math.max(0,Math.ceil(listings.length/size)-1));
+  for(const entry of listings.slice(current*size,(current+1)*size)){
+   const valuable=eligible(state,entry);
+   const row=text(body,'','section');
+   text(row,itemName(entry)+' — '+money(valuable?offer(entry,state):buyback(entry)),'h3');
+   const transact=negotiated=>finish(()=>valuable?sell(state,entry.uid,negotiated):sellFurnishing(state,entry.id));
+   button('Sell',()=>transact(false),row);
+   if(valuable&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
+  }
+  if(current>0)button('Previous',()=>commerce(mode,undefined,current-1,transaction),body);
+  if((current+1)*size<listings.length)button('More',()=>commerce(mode,undefined,current+1,transaction),body);
+  return;
+ }
  if(id===undefined){
   const listings=selling?[
    ...state.inventory.filter(entry=>eligible(state,entry)).map(entry=>[itemName(entry)+' — '+money(offer(entry,state)),entry.uid]),
@@ -491,14 +527,9 @@ function commerce(mode,id,page=0,quote=null){
   const item=items[entry.id];
   text(body,item.name,'h3');
   text(body,item.id==='guitar'&&state.location==='107'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
-  const value=quote?.value??offer(entry,state);
+  const value=offer(entry,state);
   text(body,'Offer: '+money(value));
-  if(quote)text(body,quote.message);
-  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id,Boolean(quote))),body);
-  if(state.location==='107'&&entry.offer===undefined&&!quote)button('Haggle',()=>{
-   const preview=previewHaggle(state,id);
-   if(preview)commerce(mode,id,page,preview);
-  },body);
+  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id)),body);
  }else{
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}

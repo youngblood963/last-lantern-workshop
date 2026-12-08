@@ -112,10 +112,14 @@ export function sellFurnishing(state,id){
 export function sell(state,uid,negotiated=false){
  const index=state.inventory.findIndex(item=>item?.uid===uid),entry=state.inventory[index];
  if(!eligible(state,entry))return 'This item is no longer available to sell here.';
- const value=(negotiated?previewHaggle(state,uid)?.value:null)??offer(entry,state);
+ const standard=offer(entry,state);
+ const quote=negotiated?previewHaggle(state,uid):null;
+ const value=quote?.value??standard;
  if(!Number.isSafeInteger(state.cash+value))return 'That transaction is too large.';
  state.inventory.splice(index,1);state.cash+=value;
- return 'Sold '+itemName(entry)+' for '+money(value)+'.';
+ const result=itemName(entry)+' for '+money(value)+'.';
+ if(quote)return (value>=standard?'Successful negotiation':'Negotiation unsuccessful')+' — sold '+result;
+ return 'Sold '+result;
 }
 export function purchase(state,id,count){
  const item=items[id];

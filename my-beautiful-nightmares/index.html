@@ -15,10 +15,12 @@
 <meta name="twitter:image" content="https://lastlanternworkshop.com/my-beautiful-nightmares/poster.webp">
 <link rel="icon" href="/Favicon.png">
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="/project-release.css?v=1">
-<link rel="stylesheet" href="/workshop-nav.css?v=1">
+<link rel="stylesheet" href="/assets/workshop/homepage.css?v=nav-repair-20261123">
+<link rel="stylesheet" href="/project-release.css?v=2">
+<link rel="stylesheet" href="/workshop-nav.css?v=2">
 <script defer src="/workshop-nav.js?v=1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"My Beautiful Nightmares","description":"Everyone else called them monsters. She called them friends. A gothic adventure in development.","url":"https://lastlanternworkshop.com/my-beautiful-nightmares/","image":"https://lastlanternworkshop.com/my-beautiful-nightmares/poster.webp","publisher":{"@type":"Organization","name":"Last Lantern Workshop","url":"https://lastlanternworkshop.com/"},"gamePlatform":"Web browser","genre":"Adventure","creativeWorkStatus":"In development"}</script>
+<script defer src="./atmosphere.js?v=1"></script>
 </head>
 <body class="midnight-workshop project-landing">
 <header><div class="nav-wrap">
@@ -52,7 +54,19 @@
 </div></header>
 <main class="release-stage nightmares-release">
   <h1 class="release-sr-only">My Beautiful Nightmares</h1>
-  <img src="./poster.webp" width="1672" height="941" fetchpriority="high" alt="My Beautiful Nightmares. Everyone else called them monsters. She called them friends. A little girl stands between a grayscale town and the vibrant world of her monster friends.">
+  <figure class="nightmares-poster">
+    <div class="nightmares-reality">
+      <img src="./poster.webp" width="1672" height="941" fetchpriority="high" alt="A little girl stands between a grayscale town and the vibrant world of her monster friends.">
+      <div class="nightmares-fog" aria-hidden="true"></div>
+      <div class="nightmares-title-glow" aria-hidden="true"></div>
+    </div>
+    <div class="nightmares-lights" aria-hidden="true">
+      <i class="nightmares-eye"></i><i class="nightmares-eye"></i>
+      <i class="nightmares-bulb"></i><i class="nightmares-bulb"></i><i class="nightmares-bulb"></i>
+      <i class="nightmares-spark"></i><i class="nightmares-spark"></i><i class="nightmares-spark"></i>
+    </div>
+    <figcaption class="release-sr-only">Everyone else called them monsters. She called them friends.</figcaption>
+  </figure>
   <p class="release-status">IN DEVELOPMENT</p>
 </main>
 <footer>© 2026 Last Lantern Workshop™</footer>

@@ -29,7 +29,7 @@ export const repurposeMaterials={
  restrooms1:{'shower-stall-kit':5,'water-heater':2,'plumbing-kit':5,towel:10,cleaning:5},
  restrooms2:{'washing-machine':3,'clothes-dryer':3,'utility-sink':2,'plumbing-kit':5,'laundry-detergent':5}
 };
-export const reusableRepurposeTools={department:{tools:2}};
+export const reusableRepurposeTools={department:{tools:1}};
 export const infrastructureMaterials={
  'central-generator':{'industrial-electrical-kit':2,'heavy-wiring':5,'industrial-breaker':2,'generator-battery':1,'fuel-pump':1,hardware:10},
  'central-hvac':{'industrial-electrical-kit':2,'heavy-wiring':5,'industrial-breaker':1,'blower-motor':2,'hvac-control-panel':1,'hvac-filter':5,hardware:10},

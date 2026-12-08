@@ -23,7 +23,7 @@ test('finite storefront salvage, persistent unit offer, correct cash and quantit
  assert.match(purchase(saved,'paint-pink',2),/\$16\.00/);
  assert.equal(money(saved.cash),'$42.50');
  assert.equal(saved.inventory.find(x=>x.id==='paint-pink').quantity,2);
- assert.match(purchase(saved,'tools',3),/You need/);assert.equal(saved.cash,4250);
+ assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,4250);
  saved.era='future';saved.location='113';assert.match(scavenge(saved),/nothing left/);
 });
 test('one negotiation per unit and precious metal eligibility',()=>{
@@ -102,16 +102,18 @@ test('all five colors save independently and failed requirements do not consume 
  }
 });
 
-test('reusable Basic Tool Kits can be bought in project quantities and stay available through travel and reload',()=>{
+test('permanent tools cost one unit and stay available for repeat repairs through travel and reload',()=>{
  const state={...fresh(),cash:10000,location:'106',era:'past',inside:true,portal:true};
  assert.equal(items.tools.price,2000);
  assert.equal(stock(state).some(item=>item.id==='tools'),true);
- assert.match(purchase(state,'tools',2),/×2 for \$40\.00/);
- assert.equal(state.cash,6000);
+ assert.match(purchase(state,'tools',2),/quantity of one/);
+ assert.equal(state.cash,10000);
  assert.match(purchase(state,'tools',1),/×1 for \$20\.00/);
- assert.equal(state.cash,4000);
- assert.equal(quantity(state,'tools'),3);
- assert.equal(stock(state).some(item=>item.id==='tools'),true);
+ assert.equal(state.cash,8000);
+ assert.equal(quantity(state,'tools'),1);
+ assert.equal(stock(state).some(item=>item.id==='tools'),false);
+ assert.match(purchase(state,'tools',1),/already own/);
+ assert.equal(state.cash,8000);
  assert.equal(items.heater.purchaseClass,'installable');
  assert.equal(items['sleeping-bag'].purchaseClass,'installable');
  assert.equal(items.lumber.purchaseClass,'consumable');
@@ -122,7 +124,7 @@ test('reusable Basic Tool Kits can be bought in project quantities and stay avai
   state.location=project.location;
   for(const [material,count] of Object.entries(project.materials))receive(state,material,count);
   assert.match(restore(state,id),/complete/);
-  assert.equal(quantity(state,'tools'),3);
+  assert.equal(quantity(state,'tools'),1);
  }
  state.phase.workers.Frank={name:'Frank',profession:'Carpenter',room:null,shortages:{}};
  receive(state,'lumber',3);
@@ -135,8 +137,8 @@ test('reusable Basic Tool Kits can be bought in project quantities and stay avai
  Object.assign(saved,{location:'storage'});
  assert.equal(cross(saved),true);
  Object.assign(saved,{location:'106',inside:true});
- assert.equal(stock(saved).some(item=>item.id==='tools'),true);
- assert.equal(quantity(saved,'tools'),3);
+ assert.equal(stock(saved).some(item=>item.id==='tools'),false);
+ assert.equal(quantity(saved,'tools'),1);
 });
 
 test('legacy duplicate and stored toolkits retain ownership without modifying the save',()=>{
@@ -148,5 +150,9 @@ test('legacy duplicate and stored toolkits retain ownership without modifying th
  assert.deepEqual(saved.inventory,state.inventory);
  assert.deepEqual(saved.phase.rooms,state.phase.rooms);
  assert.equal(toolQuantity(saved,'tools'),3);
- assert.equal(stock(saved).some(item=>item.id==='tools'),true);
- assert.
+ assert.match(purchase(saved,'tools',1),/already own/);
+ assert.equal(saved.cash,4000);
+ saved.inventory=saved.inventory.filter(entry=>entry.id!=='tools');
+ assert.equal(stock(saved).some(item=>item.id==='tools'),false);
+ assert.equal(toolQuantity(saved,'tools'),1);
+});

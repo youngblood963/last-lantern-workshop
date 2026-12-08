@@ -56,7 +56,7 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(restroomHygiene(s),10);assert.equal(waterRate(s),10);
 });
 
-test('first-floor passages restore without residential functions and the Community Chest is at the service corridor',async()=>{
+test('first-floor passages restore without residential functions and the single Community Chest remains at the Loading Docks',()=>{
  const s=fresh();
  for(const id of ['west1','east1','west1-0','east1-1']){
   s.location=id;
@@ -74,15 +74,14 @@ test('first-floor passages restore without residential functions and the Communi
  assert.equal(collectDockStorage(s),false);
  assert.match(startWork(s,'docks','debris'),/complete/);
  s.location='service';
- assert.equal(collectDockStorage(s),true);assert.equal(quantity(s,'wristwatch'),1);
+ assert.equal(collectDockStorage(s),false);assert.equal(quantity(s,'wristwatch'),0);
  s.location='docks';
+ assert.equal(collectDockStorage(s),true);assert.equal(quantity(s,'wristwatch'),1);
  assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
  s.location='docks';
- const {infrastructureMaterials,completeInfrastructureProject}=await import('../major-projects.mjs');
- for(const [id,count] of Object.entries(infrastructureMaterials['central-generator']))receive(s,id,count);
- receive(s,'tools');
- assert.match(completeInfrastructureProject(s,'central-generator'),/complete/);
+ assert.equal(s.phase.dockStorage.wristwatch||0,0);
  assert.equal(quantity(s,'fuel'),5);
+ assert.ok(!s.phase.rooms.docks?.facility,'Loading Docks remain an infrastructure location, not a new facility.');
 });
 
 test('restaurant repairs stay available to workers and the atrium accepts bedding without designation',()=>{

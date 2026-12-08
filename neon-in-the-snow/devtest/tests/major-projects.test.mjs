@@ -1,281 +1,204 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,load,key,serialize} from '../state.mjs';
-import {phase,arrivals,rules,roomState} from '../campaign.mjs';
-import {startWork} from '../work.mjs';
-import {completeMajorProjects,majorProjectProgress,freeMovementUnlocked,movementDuration} from '../major-projects.mjs';
-import {panels} from '../community-ui.mjs';
+import {fresh,load,key,serialize,newCampaign} from '../state.mjs';
+import {phase,roomState,rules,assessment,communityResources,foodRate,waterRate,restroomHygiene,nextDay} from '../campaign.mjs';
+import {receive,purchase} from '../economy.mjs';
+import {quantity,toolQuantity} from '../restoration.mjs';
+import {projectDefinitions,projectById,completeMajorProjects,completeProject,majorProjectProgress,projectMaterialProgress,projectRequirementsComplete,freeMovementUnlocked,movementDuration,completedRepurposeArtwork} from '../major-projects.mjs';
+import {centralPowerActive,centralHeatingActive,operatingGenerators,powerCoverage,circuits,powered,fountainActive} from '../utilities.mjs';
+import {advanceClock,processHourlyScavenging} from '../work.mjs';
+import {circuits as powerCircuits} from '../utilities.mjs';
+import {items,additionalStock} from '../data/items.mjs';
 
-function restoreAtrium(state){
- for(const id of ['debris','garbage','graffiti','sanitize','electrical','bulb','plumbing','fountain'])roomState(state,'atrium').done[id]=true;
+const copy=s=>load({getItem:id=>id===key?serialize(s):null});
+const cleanAll=(s,id)=>Object.assign(roomState(s,id).done,{debris:true,garbage:true,graffiti:true,sanitize:true});
+function restoreLocation(s,id){
+ const cleanId=id==='maintenance'?'service':id;
+ cleanAll(s,cleanId);
+ for(const key of ['debris','garbage','graffiti','sanitize'])roomState(s,cleanId).done[key]=true;
+ if(id==='docks')roomState(s,id).done.debris=true;
+ for(const key of (awaitlessRepairKeys(id)))roomState(s,id).done[key]=true;
 }
-function completeEscalator(state,id){roomState(state,id).done['escalator-repair']=true;}
-const reload=state=>load({getItem:name=>name===key?serialize(state):null});
+function awaitlessRepairKeys(id){
+ const map={maintenance:['electrical'],docks:[],service:[],atrium:['electrical','bulb','plumbing'],entrance:['electrical','bulb','entrance-doors','entrance-windows'],westescalator:['electrical','bulb','escalator-repair'],eastescalator:['electrical','bulb','escalator-repair'],restrooms1:['electrical','bulb','plumbing','drinking-fountains','sinks','toilets'],restrooms2:['electrical','bulb','plumbing','drinking-fountains','sinks','toilets']};
+ return map[id]||['bulb','electrical','lock','paint',...(id==='supermarket'?['plumbing']:[])];
+}
+function supplyProject(s,id){
+ const project=projectById[id];
+ for(const row of project.materials)receive(s,row.id,row.count);
+ for(const item of project.tools||[])if(!toolQuantity(s,item))receive(s,item,1);
+}
+function completeWithMaterials(s,id){supplyProject(s,id);return completeProject(s,id);}
+function setupCentralPower(s){
+ phase(s).majorProjects??={};
+ phase(s).majorProjects['central-generator']={completed:true};
+ phase(s).generators={loadingDocks:{enabled:true}};
+ receive(s,'fuel',100);
+ for(const id of ['atrium','maintenance','cinema','restrooms1','restrooms2'])roomState(s,id).done.electrical=true;
+}
+function restoreAllRestrooms(s){for(const id of ['restrooms1','restrooms2']){cleanAll(s,id);for(const key of awaitlessRepairKeys(id))roomState(s,id).done[key]=true;}}
 
-test('Central Atrium project remains incomplete until all three requirements are met',()=>{
- const neither=fresh();restoreAtrium(neither);
- assert.deepEqual(majorProjectProgress(neither).map(item=>item.complete),[true,false,false]);
- assert.deepEqual(completeMajorProjects(neither),[]);
- const one=fresh();restoreAtrium(one);completeEscalator(one,'westescalator');
- assert.deepEqual(majorProjectProgress(one).map(item=>item.complete),[true,true,false]);
- assert.deepEqual(completeMajorProjects(one),[]);
- const incompleteAtrium=fresh();completeEscalator(incompleteAtrium,'westescalator');completeEscalator(incompleteAtrium,'eastescalator');
- assert.deepEqual(majorProjectProgress(incompleteAtrium).map(item=>item.complete),[false,true,true]);
- assert.deepEqual(completeMajorProjects(incompleteAtrium),[]);
- restoreAtrium(incompleteAtrium);
- assert.deepEqual(majorProjectProgress(incompleteAtrium).map(item=>item.complete),[true,true,true]);
+test('the catalog contains four infrastructure projects and exactly nine repurposing locations',()=>{
+ assert.equal(projectDefinitions.length,13);
+ assert.equal(projectDefinitions.filter(p=>p.id.startsWith('repurpose:')).length,9);
+ assert.equal(projectById['repurpose:arcade'].title,'Scavenging Operations Center');
+ assert.equal(projectById['repurpose:arcade'].title.includes('Gym'),false);
+ assert.equal(projectById['grand-fountain'].location,'atrium');
+ for(const project of projectDefinitions)for(const row of project.materials)assert.ok(items[row.id],`${project.id} references missing item ${row.id}`);
+ for(const project of projectDefinitions)for(const id of project.tools||[])assert.ok(items[id],`${project.id} references missing reusable tool ${id}`);
 });
 
-test('finishing the final repair awards 100 RP once and advances RP recruitment',()=>{
- const s=fresh();s.intro=12;s.setupActive=false;s.location='eastescalator';
- restoreAtrium(s);completeEscalator(s,'westescalator');
- roomState(s,'eastescalator').done.electrical=true;
- roomState(s,'eastescalator').done.bulb=true;
- phase(s).recruitment.cursor=0;phase(s).recruitment.seen=[];
- const result=startWork(s,'eastescalator','escalator-repair',{devtest:true});
- assert.match(result,/MAJOR PROJECT COMPLETED/);
- assert.equal(s.points,120); // 10 repair + 10 completed-room bonus + 100 project bonus
- assert.equal(phase(s).dayLog.rp,120);
- assert.equal(phase(s).majorProjects['central-atrium-restoration'].completed,true);
- assert.equal(freeMovementUnlocked(s),true);
- assert.ok(phase(s).offers.length>=2);
- assert.equal(phase(s).notices.filter(notice=>notice.id==='major-project:central-atrium-restoration').length,1);
- completeMajorProjects(s);
- assert.equal(s.points,120);
- assert.equal(phase(s).dayLog.rp,120);
-});
-
-test('qualifying legacy saves migrate and persist the project without duplicate RP',()=>{
- const legacy=fresh();restoreAtrium(legacy);completeEscalator(legacy,'westescalator');completeEscalator(legacy,'eastescalator');
- legacy.points=40;
- let s=reload(legacy);
- assert.equal(freeMovementUnlocked(s),true);
- assert.equal(s.points,140);
- assert.equal(phase(s).dayLog.rp,100);
- assert.equal(phase(s).majorProjects['central-atrium-restoration'].bonusAwarded,true);
- s=reload(s);
- assert.equal(s.points,140);
- assert.equal(phase(s).dayLog.rp,100);
- assert.equal(phase(s).notices.filter(notice=>notice.id==='major-project:central-atrium-restoration').length,1);
-});
-
-test('Free Movement removes travel and entry time only, including after generator changes',()=>{
+test('Mall Accessibility unlocks from both escalators alone and awards its established 100 RP once',()=>{
  const s=fresh();
- assert.equal(movementDuration(s,'travel',rules),5);
- assert.equal(movementDuration(s,'entry',rules),5);
- assert.equal(movementDuration(s,'salvage',rules),15);
- assert.equal(movementDuration(s,'portal',rules),0);
- assert.equal(movementDuration(s,'trade',rules),0);
- assert.equal(movementDuration({...s,setupActive:true},'travel',rules),0);
- s.phase.freeMovement=true;
+ roomState(s,'westescalator').done['escalator-repair']=true;
+ assert.deepEqual(completeMajorProjects(s),[]);
+ roomState(s,'eastescalator').done['escalator-repair']=true;
+ const completed=completeMajorProjects(s);
+ assert.equal(completed.length,1);
+ assert.equal(completed[0].id,'mall-accessibility');
+ assert.equal(s.points,100);
+ assert.equal(freeMovementUnlocked(s),true);
  assert.equal(movementDuration(s,'travel',rules),0);
- assert.equal(movementDuration(s,'entry',rules),0);
- assert.equal(movementDuration(s,'furniture',rules),15);
  assert.equal(movementDuration(s,'salvage',rules),15);
- assert.equal(freeMovementUnlocked(s),true);
-});
-
-test('Major Projects panel shows outstanding requirements and completed achievement',()=>{
- const s=fresh(),root={children:[]};
- const text=(parent,value,tag='p')=>{const node={value,tag,children:[]};parent.children.push(node);return node;};
- const ui=panels({getState:()=>s,text,openPanel:()=>root});
- ui.majorProjects();
- assert.ok(root.children.some(node=>node.value==='○ Central Atrium fully restored'));
- assert.ok(root.children.some(node=>node.value==='○ West Escalator mechanical repair'));
- assert.ok(root.children.some(node=>node.value==='+100 RP'));
- restoreAtrium(s);completeEscalator(s,'westescalator');completeEscalator(s,'eastescalator');completeMajorProjects(s);
- root.children=[];ui.majorProjects();
- assert.ok(root.children.some(node=>node.value==='Central Atrium Restoration · COMPLETED'));
- assert.ok(root.children.some(node=>node.value==='Completed achievement · reward already claimed.'));
-});
-
-test('the arcade connects to the west concourse in both eras without changing travel time',async()=>{
- const {move,back}=await import('../state.mjs');
- const {mall}=await import('../data/mall.mjs');
- for(const era of ['future','past']){
-  const s={...fresh(),era,location:'east2'};
-  assert.equal(move(s,'arcade'),false);
-  assert.equal(mall.east2.links.includes('cinema'),true);
-  s.location='west2';
-  assert.equal(movementDuration(s,'travel',rules),5);
-  assert.equal(move(s,'arcade'),true);
-  assert.equal(back(s),true);
-  assert.equal(s.location,'west2');
-  s.phase.freeMovement=true;
-  assert.equal(movementDuration(s,'travel',rules),0);
- }
-});
-
-test('all eight location projects complete once, retire restoration, and preserve unrelated progress',async()=>{
- const {locationCompleted,locationProjects}=await import('../major-projects.mjs');
- const {repairKeys}=await import('../infrastructure.mjs');
- const {assessment,cleanKeys,waterRate}=await import('../campaign.mjs');
- const {receive}=await import('../economy.mjs');
- const {minutesFor,task,restorationAvailable}=await import('../work.mjs');
- const s=fresh();
- for(const [id,project] of Object.entries(locationProjects)){
-  assert.equal(locationCompleted(s,id),false);
-  if(id==='fountain'||id==='maintenance')continue;
-  const local=roomState(s,id);
-  for(const key of [...cleanKeys,...repairKeys(id)])local.done[key]=true;
-  assert.equal(locationCompleted(s,id),false);
-  if(project.facility)local.facility=project.facility;
- }
- roomState(s,'rink').installed['family-tent']=1;
- for(const id of ['cinema','arcade'])roomState(s,id).installed.entertainment=1;
- s.projects['food-seating']=true;
- restoreAtrium(s);
- const waterBaseline=waterRate(s);
- const heatingBaseline=assessment(s).available.warmth;
- assert.equal(completeMajorProjects(s).length,7);
- assert.equal(locationCompleted(s,'fountain'),false);
- phase(s).generators={atrium:{enabled:true}};
- receive(s,'fuel',1);
- assert.equal(completeMajorProjects(s).length,2);
- assert.equal(waterRate(s),waterBaseline+5);
- assert.equal(assessment(s).available.warmth,heatingBaseline);
- assert.ok(assessment(s).available.security>=5);
- assert.equal(assessment(s).available.shelter,10); // Four tent slots, five Tent City slots, camp.
- assert.ok(assessment(s).available.happiness>=8);
- assert.equal(minutesFor(s,'101',task(s,'101','electrical')),30);
- assert.equal(minutesFor(s,'101',task(s,'101','debris')),30);
- assert.equal(freeMovementUnlocked(s),false);
- for(const id of Object.keys(locationProjects).filter(id=>id!=='maintenance')){
-  assert.equal(locationCompleted(s,id),true);
-  assert.equal(restorationAvailable(s,id),false);
-  assert.equal(phase(s).notices.filter(n=>n.id==='major-project:repurpose:'+id).length,1);
- }
- phase(s).generators.atrium.enabled=false;
- assert.equal(waterRate(s),waterBaseline);
- assert.equal(locationCompleted(s,'fountain'),true);
- assert.equal(s.points,900);
  assert.deepEqual(completeMajorProjects(s),[]);
- assert.equal(reload(s).points,900);
-});
-
-test('a designated conversion consumes existing requirements and awards only major completion RP',async()=>{
- const {locationCompleted}=await import('../major-projects.mjs');
- const {repairKeys}=await import('../infrastructure.mjs');
- const {cleanKeys}=await import('../campaign.mjs');
- const {receive}=await import('../economy.mjs');
- const s={...fresh(),location:'department',inside:true};
- const local=roomState(s,'department');
- Object.assign(phase(s).accomplished,{'department:cleaned':true,'department:repaired':true});
- for(const key of [...cleanKeys,...repairKeys('department')])local.done[key]=true;
- assert.match(startWork(s,'department','facility:storage'),/designated project/);
- assert.match(startWork(s,'department','facility:workshop'),/Missing/);
- receive(s,'lumber',2);receive(s,'hardware');receive(s,'tools');
- assert.match(startWork(s,'department','facility:workshop'),/MAJOR PROJECT COMPLETED/);
- assert.equal(phase(s).minute,rules.start+rules.duration.facility);
- assert.equal(locationCompleted(s,'department'),true);
- assert.equal(s.points,100);
- assert.match(startWork(s,'department','facility:workshop'),/complete/);
  assert.equal(s.points,100);
 });
 
-test('purchased project furnishings reach cleaned venues before repairs finish',async()=>{
- const {cleanKeys}=await import('../campaign.mjs');
- const {receive}=await import('../economy.mjs');
- const {autoPlacePurchasedFurnishings}=await import('../work.mjs');
- const s=fresh();
- for(const id of ['101','supermarket','rink','cinema','arcade']){
-  for(const key of cleanKeys)roomState(s,id).done[key]=true;
- }
- receive(s,'entertainment',2);
- assert.deepEqual(autoPlacePurchasedFurnishings(s,'entertainment',2),['Sunnyside Cinema','Sunnyside Video Arcade']);
- receive(s,'planter');
- assert.deepEqual(autoPlacePurchasedFurnishings(s,'planter'),['Sunnyside Supermarket']);
- receive(s,'double-bag');
- assert.deepEqual(autoPlacePurchasedFurnishings(s,'double-bag'),['Sunnyside Roller Rink']);
- assert.equal(s.phase.minute,rules.start);
-});
-
-test('central generation powers wired rooms mall-wide for one Fuel and never repeats its award',async()=>{
- const {centralPowerActive,powered,operatingGenerators,powerCoverage}=await import('../utilities.mjs');
- const {receive}=await import('../economy.mjs');
- const {advanceClock,manageGenerator}=await import('../work.mjs');
- const {nextDay}=await import('../campaign.mjs');
- const s={...fresh(),location:'atrium'};
- phase(s).generators={west1:{enabled:true}, east2:{enabled:true}};
- for(const id of ['101','120','arcade','storage','209'])roomState(s,id).done.electrical=true;
- receive(s,'generator');receive(s,'fuel');
- assert.match(manageGenerator(s,'atrium'),/Central Generator installed/);
- assert.equal(s.points,100);
+test('the Central Generator consumes the approved industrial recipe, retains its reusable kit, and covers current circuits',()=>{
+ const s=fresh();restoreLocation(s,'docks');receive(s,'fuel',1);
+ supplyProject(s,'central-generator');
+ assert.equal(projectRequirementsComplete(s,'central-generator'),true);
+ const result=completeProject(s,'central-generator');
+ assert.equal(result.ok,true);
+ assert.equal(quantity(s,'hardware'),0);
+ assert.equal(quantity(s,'industrial-electrical-kit'),0);
+ assert.equal(quantity(s,'tools'),1);
+ assert.equal(toolQuantity(s,'tools'),1);
  assert.equal(centralPowerActive(s),true);
- assert.deepEqual(powerCoverage(s),{supplied:7,total:7});
- assert.deepEqual(operatingGenerators(s),['atrium']);
- for(const id of ['101','120','arcade','storage','209'])assert.equal(powered(s,id),true);
- assert.equal(powered(s,'102'),false);
- assert.equal(roomState(s,'101').done.bulb,undefined);
- advanceClock(s,rules.end);
- assert.equal(phase(s).results.consumed.Fuel,1);
- assert.equal(centralPowerActive(s),false);
- assert.deepEqual(powerCoverage(s),{supplied:0,total:7});
- assert.equal(phase(s).majorProjects['central-generator'].completed,true);
- assert.equal(nextDay(s),true);
- receive(s,'fuel');
- assert.equal(powered(s,'209'),true);
- assert.deepEqual(completeMajorProjects(s),[]);
- assert.equal(reload(s).points,100);
+ assert.deepEqual(powerCoverage(s),{supplied:Object.keys(circuits).length,total:Object.keys(circuits).length});
+ for(const id of Object.keys(circuits))for(const room of circuits[id].rooms)roomState(s,room).done.electrical=true;
+ roomState(s,'101').done.electrical=true;
+ assert.ok(powered(s,'101'));
+ const old=powerCircuits.testCircuit;
+ try{
+  powerCircuits.testCircuit={rooms:['test-location']};
+  assert.deepEqual(powerCoverage(s),{supplied:Object.keys(powerCircuits).length,total:Object.keys(powerCircuits).length});
+ }finally{if(old)powerCircuits.testCircuit=old;else delete powerCircuits.testCircuit;}
 });
 
-test('completed Food Court and greenhouse produce once at resolution without mutating forecast stock',async()=>{
- const {foodRate,resolveDay,nextDay,assessment}=await import('../campaign.mjs');
- const {forecast}=await import('../work.mjs');
- const {quantity}=await import('../restoration.mjs');
- const s=fresh();
- const completed={completed:true};
- phase(s).majorProjects={'repurpose:food':completed,'repurpose:supermarket':completed};
- assert.equal(foodRate(s),10);
- assert.equal(forecast(s).production.food,10);
- assert.equal(assessment(s).available.food,10);
- assert.equal(quantity(s,'food'),0);
- phase(s).minute=rules.end;
- assert.equal(resolveDay(s),true);
- assert.equal(resolveDay(s),false);
- assert.equal(quantity(s,'food'),10);
- assert.equal(phase(s).results.log.produced.food,10);
- assert.equal(nextDay(s),true);
- phase(s).minute=rules.end;
- assert.equal(resolveDay(s),true);
- assert.equal(quantity(s,'food'),20);
+test('Central HVAC requires the live Central Generator and adds 25 Warmth only while central power is operational',()=>{
+ const s=fresh();restoreLocation(s,'docks');receive(s,'fuel',10);supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
+ restoreLocation(s,'maintenance');supplyProject(s,'central-hvac');
+ assert.equal(majorProjectProgress(s,'central-hvac').find(x=>x.id==='central-generator').complete,true);
+ const baselineWarmth=communityResources(s).warmth;
+ assert.equal(completeProject(s,'central-hvac').ok,true);
+ assert.equal(centralHeatingActive(s),true);
+ assert.equal(communityResources(s).warmth,baselineWarmth+25);
+ s.phase.generators.loadingDocks.enabled=false;
+ assert.equal(centralHeatingActive(s),false);
+ assert.equal(communityResources(s).warmth,baselineWarmth);
+ assert.equal(phase(s).majorProjects['central-hvac'].completed,true);
 });
 
-test('central heating replaces room repairs and meets the full Warmth demand only while powered',async()=>{
- const {mall}=await import('../data/mall.mjs');
- const {repairKeys}=await import('../infrastructure.mjs');
- const {locationCompleted}=await import('../major-projects.mjs');
- const {assessment,cleanKeys}=await import('../campaign.mjs');
- const {receive}=await import('../economy.mjs');
- const {restorationAvailable}=await import('../work.mjs');
- const s={...fresh(),location:'maintenance'};
- for(const venue of Object.values(mall).filter(room=>room.store||room.id==='food'))assert.ok(!repairKeys(venue.id).includes('heating'));
- assert.match(startWork(s,'101','central-heating'),/Maintenance Center/);
- assert.equal(restorationAvailable(s,'maintenance'),false);
- assert.match(startWork(s,'maintenance','electrical'),/Service Corridor/);
- for(const k of cleanKeys)roomState(s,'service').done[k]=true;
- assert.equal(restorationAvailable(s,'maintenance'),true);
- assert.match(startWork(s,'maintenance','central-heating'),/wiring first/);
- for(const [id,n] of [['electrical-kit',2],['wire',1],['hardware',2],['tools',1]])receive(s,id,n);
- assert.match(startWork(s,'maintenance','electrical'),/complete/);
- assert.match(startWork(s,'maintenance','central-heating'),/complete/);
- assert.equal(phase(s).minute,rules.start+240);
- assert.equal(restorationAvailable(s,'maintenance'),false);
- assert.equal(locationCompleted(s,'maintenance'),false);
- for(let i=0;i<11;i++)phase(s).workers['Resident '+i]={name:'Resident '+i,shortages:{}};
- assert.equal(assessment(s).provided.warmth,1);
- phase(s).generators={atrium:{enabled:true}};
- receive(s,'fuel');
- assert.equal(completeMajorProjects(s).length,2);
- assert.equal(locationCompleted(s,'maintenance'),true);
- assert.equal(assessment(s).provided.warmth,11);
- assert.equal(assessment(s,{name:'New resident'}).provided.warmth,12);
- const points=s.points;
- phase(s).generators.atrium.enabled=false;
- assert.equal(assessment(s).provided.warmth,1);
- phase(s).generators.atrium.enabled=true;
- assert.equal(assessment(s).provided.warmth,11);
- assert.equal(locationCompleted(s,'maintenance'),true);
- assert.deepEqual(completeMajorProjects(s),[]);
- assert.equal(reload(s).points,points);
+test('a failed project completion is atomic and committed equipment cannot be counted twice',()=>{
+ let s=fresh();restoreLocation(s,'entrance');
+ roomState(s,'westescalator').done['escalator-repair']=true;roomState(s,'eastescalator').done['escalator-repair']=true;completeMajorProjects(s);
+ receive(s,'baseball-bat',10);receive(s,'lumber',10);receive(s,'hardware',5);receive(s,'lockset',2);
+ const project=projectById['repurpose:entrance'];
+ assert.equal(projectRequirementsComplete(s,project),true);
+ receive(s,'hardware',1); // extra stock makes the post-check failure path observable
+ const before=s.inventory.map(row=>[row.id,row.quantity]);
+ // Fail on the final locksets after prevalidation by using a deliberately incomplete material set in a copy.
+ const short=copy(s);short.inventory=short.inventory.filter(row=>row.id!=='lockset');
+ const failed=completeProject(short,project.id);
+ assert.equal(failed.ok,false);
+ assert.deepEqual(short.inventory.filter(row=>['lumber','hardware','baseball-bat'].includes(row.id)).map(row=>[row.id,row.quantity]).sort(),before.filter(row=>['lumber','hardware','baseball-bat'].includes(row[0])).sort());
+ const result=completeProject(s,project.id);assert.equal(result.ok,true);
+ assert.equal(quantity(s,'baseball-bat'),10);
+ assert.equal(phase(s).projectCommitted['baseball-bat'],5);
+ assert.equal(projectMaterialProgress(s,'repurpose:arcade').find(row=>row.id==='baseball-bat').have,5);
+ assert.equal(s.points,200);
+ assert.equal(completeProject(s,project.id).ok,false);
+ assert.equal(s.points,200);
+});
+
+test('the Community Chest collects hourly arcade output through the existing Collect All interface',async()=>{
+ let s=fresh();restoreLocation(s,'entrance');
+ roomState(s,'westescalator').done['escalator-repair']=true;roomState(s,'eastescalator').done['escalator-repair']=true;completeMajorProjects(s);
+ supplyProject(s,'repurpose:entrance');assert.equal(completeProject(s,'repurpose:entrance').ok,true);
+ restoreLocation(s,'arcade');supplyProject(s,'repurpose:arcade');assert.equal(completeProject(s,'repurpose:arcade').ok,true);
+ assert.equal(processHourlyScavenging(s,480,510,()=>0),0);
+ s=copy(s);
+ assert.equal(processHourlyScavenging(s,510,540,()=>0),1);
+ assert.equal(s.phase.dockStorage.fuel,1);
+ const loot=Object.keys(s.phase.dockStorage).filter(id=>id!=='fuel');assert.equal(loot.length,1);
+ s.location='docks';roomState(s,'docks').done.debris=true;
+ const {collectDockStorage}=await import('../work.mjs');
+ assert.equal(collectDockStorage(s),true);
+ assert.equal(quantity(s,'fuel'),1);
+ assert.equal(quantity(s,loot[0]),1);
+ assert.deepEqual(s.phase.dockStorage,{});
+});
+
+test('hourly Scavenging Operations Center production keeps partial hours, caps at 14/day, pauses during setup, and never runs overnight',()=>{
+ const setup=newCampaign();setup.phase.majorProjects={'repurpose:arcade':{completed:true,startedDay:1,startedMinute:rules.start}};
+ assert.equal(advanceClock(setup,840),false);
+ assert.equal(setup.phase.dockStorage,undefined);
+ let s=fresh();phase(s).majorProjects={'repurpose:arcade':{completed:true,startedDay:1,startedMinute:480,projectVersion:2}};
+ assert.equal(advanceClock(s,30),true);
+ assert.equal(s.phase.scavengingProgressMinutes,30);
+ s=copy(s);assert.equal(advanceClock(s,30),true);
+ assert.equal(s.phase.dockStorage.fuel,1);
+ assert.equal(s.phase.scavengingProgressMinutes,0);
+ assert.equal(advanceClock(s,780),true);
+ assert.equal(s.phase.dockStorage.fuel,14);
+ assert.equal(s.phase.results.day,1);
+ const before=structuredClone(s.phase.dockStorage);
+ assert.equal(nextDay(s),true);
+ assert.deepEqual(s.phase.dockStorage,before);
+ assert.equal(advanceClock(s,840),true);
+ assert.equal(s.phase.dockStorage.fuel,28);
+});
+
+test('Grand Fountain waterworks replace old fountain output and retain its two Happiness while powered',()=>{
+ const s=fresh();restoreLocation(s,'atrium');restoreLocation(s,'docks');receive(s,'fuel',3);supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
+ receive(s,'plumbing-kit',5);receive(s,'water-filtration-system');receive(s,'water-storage-tank',2);receive(s,'replacement-water-filter',5);receive(s,'water-pump');
+ assert.equal(completeProject(s,'grand-fountain').ok,true);
+ assert.equal(fountainActive(s),true);
+ assert.equal(waterRate(s),25);
+ assert.equal(assessment(s).available.happiness,2);
+ assert.equal(completedRepurposeArtwork(s,'fountain'),true);
+});
+
+test('the Community Workshop reuses one permanent Basic Tool Kit and grants one nonstacking 50% restoration reduction',async()=>{
+ const s={...fresh(),era:'past',location:'205',inside:true,cash:10000};
+ assert.match(purchase(s,'tools',1),/Purchased/);
+ assert.equal(quantity(s,'tools'),1);
+ s.location='106';assert.match(purchase(s,'tools',1),/already own/i);
+ restoreLocation(s,'docks');receive(s,'fuel');supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
+ restoreLocation(s,'department');supplyProject(s,'repurpose:department');assert.equal(completeProject(s,'repurpose:department').ok,true);
+ assert.equal(quantity(s,'tools'),1);
+ const {minutesFor,task}=await import('../work.mjs');
+ assert.equal(minutesFor(s,'101',task(s,'101','electrical')),30);
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),30);
+ assert.equal(minutesFor(s,'101',task(s,'101','clear-room')),30);
+ assert.equal(minutesFor(s,'101',task(s,'101','guard')),0);
+});
+
+test('completed projects support the approved 50-survivor daily resource benchmark',()=>{
+ const s=fresh();setupCentralPower(s);phase(s).majorProjects['central-hvac']={completed:true};
+ for(const id of ['grand-fountain','repurpose:supermarket','repurpose:food','repurpose:cinema','repurpose:restrooms1','repurpose:restrooms2'])phase(s).majorProjects[id]={completed:true};
+ restoreAllRestrooms(s);
+ roomState(s,'food').installed['dining-set']=5;
+ for(let i=0;i<50;i++)phase(s).workers['Resident '+i]={name:'Resident '+i,shortages:{}};
+ assert.equal(foodRate(s),50);
+ assert.equal(waterRate(s),60);
+ assert.equal(restroomHygiene(s),50);
+ const resources=assessment(s).available;
+ assert.equal(resources.food,50);
+ assert.equal(resources.water,60);
+ assert.equal(resources.hygiene,50);
+ assert.equal(resources.happiness,52);
+ assert.equal(resources.warmth,26); // Central HVAC +25 and the existing fire +1.
+ assert.equal(resources.shelter,1); // Existing introductory bedding remains accounted for.
 });

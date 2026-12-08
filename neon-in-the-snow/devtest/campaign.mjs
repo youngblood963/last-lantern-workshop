@@ -5,11 +5,11 @@ import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.m
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
- duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,fountain:60,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,'central-heating':180,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -182,12 +182,11 @@ export function capacity(state,id){
   total.happiness+=room?.lampBulbs?.['colored-bulb']||0;
  }
  total.happiness+=done.paint||state.projects[id+'-paint']?1:0;
- if(id==='rink'&&locationCompleted(state,id))total.shelter+=5;
+ if(id==='rink'&&locationCompleted(state,id))total.shelter+=25;
  else if(room?.facility==='dormitory'&&total.shelter>0)total.shelter+=2;
- const majorEntertainment=id==='cinema'||id==='arcade';
- if(majorEntertainment&&locationCompleted(state,id)){
-  if(id==='arcade'||power)total.happiness+=5;
- }else if(room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
+ if(id==='food'&&locationCompleted(state,id))total.happiness+=15;
+ if(id==='cinema'&&locationCompleted(state,id)&&power&&centralHeatingActive(state))total.happiness+=25;
+ if(id==='arcade'&&room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
  return total;
 }
 export function communityCapacity(state){
@@ -217,12 +216,12 @@ export function communityCapacity(state){
  return total;
 }
 const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
-const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*2;
-export const foodRate=state=>['supermarket','food'].filter(id=>locationCompleted(state,id)).length*5;
+const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*5;
+export const foodRate=state=>Number(greenhouseActive(state))*25+Number(communalKitchenActive(state))*25;
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
  id!=='atrium'&&!restrooms(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
- restroomProduction(state)+(fountainActive(state)?5:0);
-export const restroomHygiene=restroomProduction;
+ restroomProduction(state)+(fountainActive(state)?25:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
+export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
 export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)));
 export const canPlaceBedding=(state,id)=>cleaned(state,id);
@@ -231,7 +230,7 @@ export const communitySecurity=state=>securityCapacity(state)+(phase(state).purc
 export function communityResources(state,needed=population(state)){
  const installed=communityCapacity(state);
  return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
-  water:quantity(state,'water'),shelter:installed.shelter,warmth:centralHeatingActive(state)?Math.max(needed,installed.warmth):installed.warmth,security:communitySecurity(state),
+  water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth+(centralHeatingActive(state)?25:0),security:communitySecurity(state),
   happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
   hygiene:quantity(state,'hygiene')};
 }
@@ -351,5 +350,5 @@ export function scouted(state,random=Math.random){
  const pool=Object.values(items).filter(item=>item.resale&&item.resale<=7500);
  const item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
  depositScavengedSupplies(state,item.id,1);
- return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest in the Employee Service Corridor.';
+ return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest at the Loading Docks.';
 }

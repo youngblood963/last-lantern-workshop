@@ -1,3 +1,4 @@
+import {majorEquipment,majorEquipmentStock} from './major-equipment.mjs';
 export const items=Object.create(null);
 export const purchaseClasses={
  consumable:'Consumable Supplies',
@@ -306,6 +307,17 @@ recreation('219',[
  ['decorative-figurine','Decorative Figurine',10,1],['snow-globe','Snow Globe',12,2],['novelty-lamp','Novelty Lamp',20,2,'power']
 ]);
 additionalStock['219']=['stuffed-animal'];
+
+Object.assign(items,majorEquipment);
+for(const [shop,rows] of Object.entries(majorEquipmentStock)){
+ additionalStock[shop]=[...new Set([...(additionalStock[shop]||[]),...rows.map(([id])=>id)])];
+}
+for(const id of ['soil','fertilizer','watering-can','garden-tools'])delete items[id].future;
+Object.assign(items.soil,{description:'Potting soil for the Sunnyside Acres indoor greenhouse.'});
+Object.assign(items.fertilizer,{description:'Plant nutrient mix for community greenhouse crops.'});
+Object.assign(items['watering-can'],{description:'Reusable watering can for greenhouse maintenance.'});
+Object.assign(items['garden-tools'],{description:'Reusable gardening tools for the indoor greenhouse.'});
+additionalStock['118']=[...new Set([...(additionalStock['118']||[]),'soil','fertilizer','watering-can','garden-tools'])];
 buyers['220']='Watch Buyer';
 
 for(const id of ['model-car','model-airplane','model-ship','miniature-building','craft-kit','knitting-kit','childrens-storybook','greeting-card','gift-basket']){

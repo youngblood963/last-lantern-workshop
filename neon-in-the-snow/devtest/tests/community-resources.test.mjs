@@ -87,12 +87,12 @@ test('restroom Hygiene capacity combines with purchased supplies and is not cons
  state.inventory=state.inventory.filter(entry=>entry.id!=='hygiene');
  receive(state,'hygiene',2);
  roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
- assert.equal(restroomHygiene(state),2);
- assert.equal(assessment(state).available.hygiene,4);
- assert.equal(assessment(state).provided.hygiene,4);
+ assert.equal(restroomHygiene(state),5);
+ assert.equal(assessment(state).available.hygiene,7);
+ assert.equal(assessment(state).provided.hygiene,6);
  phase(state).minute=rules.end;resolveDay(state);
- assert.equal(phase(state).results.consumed['Hygiene supplies'],2);
- assert.equal(quantity(state,'hygiene'),0);
+ assert.equal(phase(state).results.consumed['Hygiene supplies'],1);
+ assert.equal(quantity(state,'hygiene'),1);
 });
 
 test('baseball bats stack as persistent Security and remain saved without room placement',()=>{
@@ -144,11 +144,11 @@ test('persistent and temporary recreational happiness survive saves and expire o
 test('available Water includes repaired production in the forecast without charging the player',()=>{
  const state=fresh();
  roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
- assert.equal(waterRate(state),2);
+ assert.equal(waterRate(state),5);
  assert.equal(assessment(state).needed,0);
  assert.equal(assessment(state).provided.water,0);
  advanceClock(state,rules.end-phase(state).minute);
- assert.equal(quantity(state,'water'),2);
+ assert.equal(quantity(state,'water'),5);
 });
 
 test('restoration access retires by location, while unfinished repairs remain despite missing materials',()=>{

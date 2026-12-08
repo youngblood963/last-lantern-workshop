@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Twenty of the 60 directed matchups contain qualifying primary artwork. Eighteen directions use thirteen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 40 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Twenty-two of the 60 directed matchups contain qualifying primary artwork. Twenty directions use fifteen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 38 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -20,9 +20,11 @@ Twenty of the 60 directed matchups contain qualifying primary artwork. Eighteen 
 | [Two Wheels Too Many](art/two-wheels-too-many.gif) | The Corvette and the Outrider meet fender to wheel and recoil. The rider leans back as the front fork compresses. Mirrored in the reverse direction. | 8 |
 | [Carrot Negotiations](art/carrot-negotiations.gif) | The Foreman lifts a carrot. Jinx reacts as her horse steps forward and lowers its head. | 8 |
 | [Stop Means Stop](art/stop-means-stop.gif) | Steve takes hold of his sandwich board and raises it as the taxi approaches and brakes. | 8 |
+| [The Bigger Growl](art/bigger-growl.gif) | Syn leans in and outgrowls the Feral Dog, which turns away. | 8 |
+| [Under the Hood](art/under-the-hood.gif) | Flora scrambles beneath the taxi. A spark pops from the vehicle as she darts clear. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The thirteen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The fifteen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -34,7 +36,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Syn | Autonomous Taxi | Needed. Syn visibly raises and operates the remote, then the taxi stops and shows its service sign. |
 | Syn | Ash Procession Preacher | Needed. Syn steps aside in changing full-body poses. The Preacher recoils from his own nearby lightning. |
 | Syn | New Dominion Outrider | Needed. Syn holds up the rope. The rider reacts and brakes with visible suspension and skid movement. |
-| Syn | Feral Dog | Needed. Animate the capturer’s jaw, head and posture plus the opponent’s startled stumble. |
+| Syn | Feral Dog | New Bigger Growl GIF. Syn leans forward and outgrowls the dog, which turns away. |
 | Luna | User4387 | New Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. Luna wins this direction and retrieves the mug with a supplemental overlay. |
 | Luna | Autonomous Taxi | Needed. Luna raises her arm to hail. The taxi visibly steers and pulls to a stop. |
 | Luna | Ash Procession Preacher | Needed. Luna puts in earplugs and sips while the Preacher gestures and gives up. |
@@ -56,7 +58,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Jinx Calder on horseback | New Dominion Outrider | New mounted joust GIF. The riders lean into the charge, pass and pull up. |
 | Jinx Calder on horseback | Feral Dog | Needed. Show the horse rear and recover, with the dog physically recoiling. |
 | Flora the Ferret | User4387 | New Flora and User4387 GIF. Flora climbs from the leg to the shoulder and comes back down. |
-| Flora the Ferret | Autonomous Taxi | Needed. Flora darts between the wheels and reacts as the vehicle sputters. |
+| Flora the Ferret | Autonomous Taxi | New Under the Hood GIF. Flora darts under the taxi and gets clear as it sputters. |
 | Flora the Ferret | Ash Procession Preacher | Needed. Flora enters the robe hem as the Preacher panics and lifts or shakes the fabric. |
 | Flora the Ferret | New Dominion Outrider | Needed. Flora grips the rider and climbs. Rider and mount visibly react. |
 | Flora the Ferret | Feral Dog | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |

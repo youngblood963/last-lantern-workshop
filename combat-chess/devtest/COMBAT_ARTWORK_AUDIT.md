@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Twenty-six of the 60 directed matchups contain qualifying primary artwork. Twenty-four directions use nineteen new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 34 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Twenty-eight of the 60 directed matchups contain qualifying primary artwork. Twenty-six directions use twenty-one new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 32 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -26,9 +26,11 @@ Twenty-six of the 60 directed matchups contain qualifying primary artwork. Twent
 | [A Small Sign from Above](art/small-sign.gif) | The Preacher raises his hand. Lightning flashes safely nearby and Flora scurries away. | 8 |
 | [Out of Service](art/out-of-service.gif) | Syn points and operates the remote. The taxi brakes and its lamps dim. The service sign is a supplemental overlay. | 8 |
 | [Taxi!](art/hail-a-taxi.gif) | Luna takes a sip, raises her free arm and lowers it after the taxi pulls up. | 8 |
+| [That Is a Big Dog](art/big-dog.gif) | The Feral Dog crouches and growls as Steve grabs his board and stumbles backward. | 8 |
+| [Reverse, Please](art/reverse-please.gif) | Jinx charges on horseback and the taxi backs away. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The nineteen GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The twenty-one GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -57,7 +59,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Crazy Steve | New Dominion Outrider | New ramp GIF. Steve takes off his board, props it up, and the motorcycle goes airborne. |
 | Crazy Steve | Feral Dog | Needed. Steve lifts his sandwich board and bangs it. The dog pulls back and retreats. |
 | Jinx Calder on horseback | User4387 | Needed. Jinx rides through the silhouette as User4387 changes posture and breaks into glitches. |
-| Jinx Calder on horseback | Autonomous Taxi | Needed. Jinx leans forward and charges. The taxi visibly brakes and reverses. |
+| Jinx Calder on horseback | Autonomous Taxi | New Reverse, Please GIF. Jinx leans forward to charge and the taxi backs away. |
 | Jinx Calder on horseback | Ash Procession Preacher | New book handoff GIF. Jinx reaches across and takes the book as the horse steps past the Preacher. |
 | Jinx Calder on horseback | New Dominion Outrider | New mounted joust GIF. The riders lean into the charge, pass and pull up. |
 | Jinx Calder on horseback | Feral Dog | Needed. Show the horse rear and recover, with the dog physically recoiling. |
@@ -98,6 +100,6 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | New Dominion Outrider | Flora the Ferret | Needed. Show acceleration and a chassis reaction alongside a creature bracing and fleeing. |
 | Feral Dog | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
 | Feral Dog | Murphy’s Blue Corvette | Needed. Dog bites and shakes the bumper while the vehicle dips and stalls. |
-| Feral Dog | Crazy Steve | Needed. Animate the capturer’s jaw, head and posture plus the opponent’s startled stumble. |
+| Feral Dog | Crazy Steve | New That Is a Big Dog GIF. The dog growls and Steve stumbles backward. |
 | Feral Dog | Jinx Calder on horseback | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
 | Feral Dog | Flora the Ferret | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |

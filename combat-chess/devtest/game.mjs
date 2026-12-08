@@ -33,8 +33,6 @@ function refreshIdleAvailability() {
 }
 motion.addEventListener('change', refreshIdleAvailability);
 document.addEventListener('visibilitychange', refreshIdleAvailability);
-const placementKey = 'llw-combat-chess-devtest-placement-v1';
-const placement = (()=>{try{return JSON.parse(localStorage.getItem(placementKey)) || {}}catch{return {}}})();
 const artStatus = new Map();
 const captureStyles = new Map(), repetitions = new Map(), captureVariations = new Map();
 let mode='computer', difficulty=2, selection=null, legal=[], last=null, result='', notice='';
@@ -50,15 +48,15 @@ function imageURL(file) {
   return url;
 }
 function createPiece(piece,square) {
-  const key=piece.color+piece.type, spec=pieces[key], tune=placement[key] || {};
+  const key=piece.color+piece.type, spec=pieces[key];
   const file=spec.file;
-  const identity = [key, file, tune.scale, tune.x, tune.y].join(':');
+  const identity = key;
   if(graphics.get(square)?.identity===identity)return graphics.get(square).elements;
   const graphic=document.createElement('span');
   graphic.className='piece '+(piece.color==='b'?'black':'white');
-  graphic.style.setProperty('--scale',tune.scale??spec.scale);
-  graphic.style.setProperty('--x',(tune.x??0)+'%');
-  graphic.style.setProperty('--y',(tune.y??0)+'%');
+  graphic.style.setProperty('--scale',spec.scale);
+  graphic.style.setProperty('--x','0%');
+  graphic.style.setProperty('--y','0%');
   const fallback=document.createElement('span');
   fallback.className='glyph'; fallback.textContent=glyphs[piece.type];
   graphic.append(fallback);
@@ -273,17 +271,4 @@ for(const [role,name] of Object.entries(roles)){
   const row=$('roster-rows').insertRow();
   for(const text of [name,pieces['w'+role].name,pieces['b'+role].name])row.insertCell().textContent=text;
 }
-const pick=$('placement-piece');
-for(const [key,value] of Object.entries(pieces))pick.add(new Option((key[0]==='w'?'White ':'Black ')+roles[key[1]]+' · '+value.name,key));
-function storePlacement(){try{localStorage.setItem(placementKey,JSON.stringify(placement))}catch{}render();}
-function placementControls() {
-  const key=pick.value, tune=placement[key]||{};
-  $('placement-controls').replaceChildren(...[['scale','Scale',.55,1.6,.01,pieces[key].scale],['x','Horizontal',-25,25,1,0],['y','Vertical',-25,25,1,0]].map(([prop,name,min,max,step,base])=>{
-    const label=document.createElement('label'),input=document.createElement('input');
-    label.append(name);input.type='range';input.min=min;input.max=max;input.step=step;input.value=tune[prop]??base;
-    input.oninput=()=>{(placement[key]??={})[prop]=Number(input.value);storePlacement()};
-    label.append(input);return label;
-  }));
-}
-pick.onchange=placementControls;$('placement-reset').onclick=()=>{delete placement[pick.value];storePlacement();placementControls()};
-placementControls();reset();
+reset();

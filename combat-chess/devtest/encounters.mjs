@@ -209,6 +209,19 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 25), pose(1190, 37), pose(2790, 37), pose(3350, 40)];
     loserFrames = [pose(0, 76, faceLeft), pose(1190, 62, faceLeft), pose(3160, 65, faceLeft)];
   }
+  if (story === 'unplug') {
+    winnerFrames = [pose(0, 25), pose(1230, 40), pose(2790, 40), pose(3330, 43)];
+    loserFrames = [pose(0, 74, faceLeft), pose(1230, 66, faceLeft),
+      pose(2790, 66, {face: -1, flat: .83, glitch: 1}),
+      pose(3180, 70, {face: -1, flat: .83, glitch: -1})];
+  }
+  if (story === 'coffeeDuel') {
+    winnerFrames = [pose(0, 24), pose(1100, 37), pose(2780, 38)];
+    if (winner === 'luna') winnerFrames.push(
+      pose(3070, 33, faceLeft), pose(3360, 31, {face: -1, tilt: 12, flat: .9}), pose(3490, 36));
+    loserFrames = [pose(0, 76, faceLeft), pose(1100, 65, faceLeft), pose(2780, 65, faceLeft),
+      pose(3180, 70, {face: -1, tilt: -7})];
+  }
   if (story === 'crash') {
     const carWins = winner === 'corvette';
     const winnerRecoil = carWins ? 42 : 33;
@@ -230,7 +243,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const timedEffects = story === 'book'
     ? [cue('book', 2830, 3460, 47, 50, 77), cue('startle', 2500, 3150, 68, 57)]
     : [...effects];
-  if (story === 'coffeeDuel' && winner === 'luna') timedEffects.push(cue('mug', 3330, 4150, 28, 21, 71));
+  if (story === 'coffeeDuel' && winner === 'luna') timedEffects.push(cue('mug', 3070, 3510, 28, 21, 36));
   if ((story === 'sermon' && winner === 'steve') || story === 'boardBang') {
     timedEffects.push(cue('board', 3290, 4130, 47, 22, 54));
   }
@@ -243,7 +256,8 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     return Math.min(clip.frames * clip.frameMs, 1470);
   };
   return {
-    title, story, mirrorArt: story === 'dust' && winner === 'dog' || story === 'joust' && winner === 'outrider', explicit: Boolean(explicit), duration, celebration,
+    title, story, mirrorArt: story === 'dust' && winner === 'dog' || story === 'joust' && winner === 'outrider' ||
+      story === 'coffeeDuel' && winner === 'shadow', explicit: Boolean(explicit), duration, celebration,
     background: vehicles.has(winner) || vehicles.has(loser) ? factory :
       winner === 'jinx' || loser === 'jinx' ? harbor : road,
     attacker: winnerFrames,

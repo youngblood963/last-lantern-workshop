@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Eleven of the 60 directed matchups contain qualifying primary artwork. Nine directions use seven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 49 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Fourteen of the 60 directed matchups contain qualifying primary artwork. Twelve directions use nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 46 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -14,9 +14,11 @@ Eleven of the 60 directed matchups contain qualifying primary artwork. Nine dire
 | [Borrowed Scripture](art/borrowed-scripture.gif) | The horse steps forward as Jinx reaches across and takes the Preacher’s book. | 8 |
 | [Ramp Special](art/ramp-special.gif) | Steve props up the sandwich board and the Outrider rides up it, goes airborne and lands. | 8 |
 | [A Small Containment Issue](art/small-containment.gif) | Foreman lowers a cage over Flora and lets go. Flora peers out unharmed. | 8 |
+| [Unplugged](art/unplugged.gif) | Syn separates the plug and socket. User4387 recoils and glitches. | 8 |
+| [Coffee Break](art/coffee-break.gif) | Luna sets her mug down, both queens rush into the impact and recoil. Mirrored for User4387’s win. Luna’s pickup uses a supplemental mug overlay. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The seven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
+The nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -24,12 +26,12 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 
 | Capturer | Defeated | Primary artwork status |
 | --- | --- | --- |
-| Syn | User4387 | Needed. Syn grasps and disconnects the plug. User4387 visibly recoils and loses coherence. |
+| Syn | User4387 | New Unplugged GIF. Syn grasps and disconnects the plug. User4387 recoils and loses coherence. |
 | Syn | Autonomous Taxi | Needed. Syn visibly raises and operates the remote, then the taxi stops and shows its service sign. |
 | Syn | Ash Procession Preacher | Needed. Syn steps aside in changing full-body poses. The Preacher recoils from his own nearby lightning. |
 | Syn | New Dominion Outrider | Needed. Syn holds up the rope. The rider reacts and brakes with visible suspension and skid movement. |
 | Syn | Feral Dog | Needed. Animate the capturer’s jaw, head and posture plus the opponent’s startled stumble. |
-| Luna | User4387 | Needed. Luna sets her mug on the ground, both charge and recoil, and Luna retrieves the mug in her winning version. |
+| Luna | User4387 | New Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. Luna wins this direction and retrieves the mug with a supplemental overlay. |
 | Luna | Autonomous Taxi | Needed. Luna raises her arm to hail. The taxi visibly steers and pulls to a stop. |
 | Luna | Ash Procession Preacher | Needed. Luna puts in earplugs and sips while the Preacher gestures and gives up. |
 | Luna | New Dominion Outrider | Needed. Luna takes a physical sidestep with her mug as the rider and motorcycle spin out. |
@@ -64,7 +66,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | The Foreman | Crazy Steve | Needed. Foreman extends an arm and points. Steve reacts and walks away. |
 | The Foreman | Jinx Calder on horseback | Needed. Foreman reaches out with a carrot. The horse lowers or turns its head and steps toward it as Jinx reacts. |
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
-| User4387 | Luna | Needed. Luna sets her mug on the ground, both charge and recoil, and Luna retrieves the mug in her winning version. |
+| User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |
 | User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |
 | User4387 | Crazy Steve | Needed. User4387 gesturally makes doubles and Steve visibly twists, staggers and goes dizzy. |
 | User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |

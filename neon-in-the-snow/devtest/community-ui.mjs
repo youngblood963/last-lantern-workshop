@@ -99,7 +99,7 @@ export function panels({getState,text,button,openPanel,commit}){
   text(body,s.points+' RP');
   if(restrooms(id)&&ready&&!repaired)
    text(body,'Completion benefit · +2 Water/day · +2 Hygiene capacity/day');
-  if(id==='docks'&&ready)entries.push(['Community Storage',dockStorage]);
+  if(id==='service'&&ready)entries.push(['Community Chest',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
    if(!entries.length)text(body,'Visit a future storefront or public restroom to restore that room.');
@@ -282,11 +282,11 @@ export function panels({getState,text,button,openPanel,commit}){
   }
  }
  function dockStorage(){
-  const s=state(),body=openPanel('Community Storage');
+  const s=state(),body=openPanel('Community Chest');
   const entries=Object.entries(phase(s).dockStorage||{});
-  if(!entries.length)text(body,'No scavenged valuables are waiting.');
+  if(!entries.length)text(body,'No scavenged supplies are waiting.');
   for(const [item,count] of entries)text(body,items[item].name+' ×'+count);
-  if(entries.length)button('Collect All',()=>commit(()=>collectDockStorage(s)?'Collected scavenged valuables.':'Visit the cleaned Loading Dock in the future.',dockStorage),body);
+  if(entries.length)button('Collect All',()=>commit(()=>collectDockStorage(s)?'Collected scavenged supplies.':'Visit the cleaned Employee Service Corridor in the future.',dockStorage),body);
  }
  function resourceStatus(){
   const f=forecast(state());

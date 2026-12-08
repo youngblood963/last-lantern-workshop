@@ -118,7 +118,10 @@ test('study reserves a reusable book, preserves natural skills and shortens late
  assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Steve),45);
  assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Frank),30);
  assert.match(startWork(s,'food','scout-fuel',{name:'Nora'}),/assigned/);
- advanceClock(s,210);assert.equal(quantity(s,'fuel'),2);
+ advanceClock(s,210);
+ assert.equal(quantity(s,'fuel'),0);
+ assert.equal(s.phase.dockStorage.fuel,2);
+ assert.equal(s.phase.dayLog.produced.fuel,2);
 });
 
 test('restaurant purchases apply shared meals and temporary Happiness immediately; installed books move to inventory',()=>{

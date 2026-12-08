@@ -56,7 +56,7 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(restroomHygiene(s),4);assert.equal(waterRate(s),4);
 });
 
-test('first-floor passages restore without residential functions and docks retain chest and one-time Fuel',()=>{
+test('first-floor passages restore without residential functions and the chest moves independently of the one-time dock Fuel',()=>{
  const s=fresh();
  for(const id of ['west1','east1','west1-0','east1-1']){
   s.location=id;
@@ -73,8 +73,10 @@ test('first-floor passages restore without residential functions and docks retai
  assert.match(startWork(s,'docks','electrical'),/cleaning only/);
  assert.equal(collectDockStorage(s),false);
  assert.match(startWork(s,'docks','debris'),/complete/);
- assert.equal(collectDockStorage(s),true);assert.equal(quantity(s,'wristwatch'),1);
+ assert.equal(collectDockStorage(s),false);
  assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
+ s.location='service';
+ assert.equal(collectDockStorage(s),true);assert.equal(quantity(s,'wristwatch'),1);
  s.location='atrium';receive(s,'generator');assert.ok(items.generator);
  assert.match(manageGenerator(s,'atrium'),/installed/);
  assert.equal(quantity(s,'fuel'),5);

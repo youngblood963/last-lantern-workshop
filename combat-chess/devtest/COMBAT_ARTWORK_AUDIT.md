@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Fourteen of the 60 directed matchups contain qualifying primary artwork. Twelve directions use nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 46 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Eighteen of the 60 directed matchups contain qualifying primary artwork. Sixteen directions use eleven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 42 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -16,9 +16,11 @@ Fourteen of the 60 directed matchups contain qualifying primary artwork. Twelve 
 | [A Small Containment Issue](art/small-containment.gif) | Foreman lowers a cage over Flora and lets go. Flora peers out unharmed. | 8 |
 | [Unplugged](art/unplugged.gif) | Syn separates the plug and socket. User4387 recoils and glitches. | 8 |
 | [Coffee Break](art/coffee-break.gif) | Luna sets her mug down, both queens rush into the impact and recoil. Mirrored for User4387’s win. Luna’s pickup uses a supplemental mug overlay. | 8 |
+| [Interrupted Sermon](art/interrupted-sermon.gif) | Steve takes hold of his sandwich board and advances. The Preacher gestures and recoils. Mirrored in the reverse direction. The winner’s follow-through uses the existing actions. | 8 |
+| [Two Wheels Too Many](art/two-wheels-too-many.gif) | The Corvette and the Outrider meet fender to wheel and recoil. The rider leans back as the front fork compresses. Mirrored in the reverse direction. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The Corvette–Outrider atlas is a programmatically assembled composite and is counted among the outstanding matchups.
+The eleven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -39,11 +41,11 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Murphy’s Blue Corvette | User4387 | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
 | Murphy’s Blue Corvette | Autonomous Taxi | Approved nine-frame interaction, reused. |
 | Murphy’s Blue Corvette | Ash Procession Preacher | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
-| Murphy’s Blue Corvette | New Dominion Outrider | Needed. Replace the current transformed vehicle composite with true collision frames showing suspension compression, rider recoil and vehicle contact. |
+| Murphy’s Blue Corvette | New Dominion Outrider | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
 | Murphy’s Blue Corvette | Feral Dog | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
 | Crazy Steve | User4387 | Needed. Steve grips and swings the board through the silhouette, which visibly changes posture and breaks up. |
 | Crazy Steve | Autonomous Taxi | Needed. Steve raises and turns his board. The taxi visibly brakes and shuts off. |
-| Crazy Steve | Ash Procession Preacher | Needed. The Preacher gestures, Steve removes his board, and both recoil. Animate the winner retrieving the board or resuming the sermon. |
+| Crazy Steve | Ash Procession Preacher | New Interrupted Sermon GIF. Steve handles his board, the Preacher gestures, and both react. Winner follow-through uses existing animations. |
 | Crazy Steve | New Dominion Outrider | New ramp GIF. Steve takes off his board, props it up, and the motorcycle goes airborne. |
 | Crazy Steve | Feral Dog | Needed. Steve lifts his sandwich board and bangs it. The dog pulls back and retreats. |
 | Jinx Calder on horseback | User4387 | Needed. Jinx rides through the silhouette as User4387 changes posture and breaks into glitches. |
@@ -78,11 +80,11 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Autonomous Taxi | Flora the Ferret | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
 | Ash Procession Preacher | Luna | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
 | Ash Procession Preacher | Murphy’s Blue Corvette | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
-| Ash Procession Preacher | Crazy Steve | Needed. The Preacher gestures, Steve removes his board, and both recoil. Animate the winner retrieving the board or resuming the sermon. |
+| Ash Procession Preacher | Crazy Steve | New Interrupted Sermon GIF. Steve handles his board, the Preacher gestures, and both react. Winner follow-through uses existing animations. |
 | Ash Procession Preacher | Jinx Calder on horseback | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
 | Ash Procession Preacher | Flora the Ferret | Needed. Animate a raised-hand summon and the specific target’s full-body recoil from nearby lightning. |
 | New Dominion Outrider | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
-| New Dominion Outrider | Murphy’s Blue Corvette | Needed. Replace the current transformed vehicle composite with true collision frames showing suspension compression, rider recoil and vehicle contact. |
+| New Dominion Outrider | Murphy’s Blue Corvette | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
 | New Dominion Outrider | Crazy Steve | Needed. Outrider leans into a stop as Steve drops and lies still. |
 | New Dominion Outrider | Jinx Calder on horseback | New mounted joust GIF. The riders lean into the charge, pass and pull up. |
 | New Dominion Outrider | Flora the Ferret | Needed. Show acceleration and a chassis reaction alongside a creature bracing and fleeing. |

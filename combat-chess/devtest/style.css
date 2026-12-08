@@ -215,8 +215,6 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 #main-menu {text-align:center}
 #main-menu .links {justify-content:center}
 
-.outrider-impact {position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-.outrider-impact.impact-mirrored {transform:scaleX(-1)}
 
 .combat-interaction {
   position:absolute;left:50%;z-index:7;height:auto;transform:translateX(-50%);
@@ -230,3 +228,6 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-cage .capture-fx-cage {visibility:hidden}
 .combat-interaction-unplug .capture-fx-plug,
 .combat-interaction-coffeeDuel :is(.capture-fx-mug,.capture-fx-pow) {visibility:hidden}
+
+.combat-interaction-sermon :is(.capture-fx-board,.capture-fx-pow),
+.combat-interaction-crash :is(.capture-fx-pow,.capture-fx-impact) {visibility:hidden}

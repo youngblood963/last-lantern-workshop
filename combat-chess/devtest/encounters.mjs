@@ -222,14 +222,18 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     loserFrames = [pose(0, 76, faceLeft), pose(1100, 65, faceLeft), pose(2780, 65, faceLeft),
       pose(3180, 70, {face: -1, tilt: -7})];
   }
+  if (story === 'sermon') {
+    winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1170, 64, faceLeft), pose(2770, 64, faceLeft),
+      pose(3180, 70, {face: -1, tilt: -7})];
+  }
   if (story === 'crash') {
     const carWins = winner === 'corvette';
-    const winnerRecoil = carWins ? 42 : 33;
-    const loserRecoil = carWins ? 67 : 58;
-    winnerFrames = [pose(0, 16), pose(1040, 26), pose(1710, 38),
-      pose(2550, winnerRecoil), pose(3300, 49)];
-    loserFrames = [pose(0, 84, faceLeft), pose(1040, 74, faceLeft), pose(1710, 62, faceLeft),
-      pose(2550, loserRecoil, {face: -1, dim: .83}), pose(3110, loserRecoil, {face: -1, dim: .66})];
+    const startWinner = carWins ? 38 : 29;
+    const startLoser = carWins ? 71 : 62;
+    winnerFrames = [pose(0, 16), pose(1280, startWinner), pose(2720, startWinner), pose(3330, 48)];
+    loserFrames = [pose(0, 84, faceLeft), pose(1280, startLoser, faceLeft),
+      pose(2720, startLoser, {face: -1, dim: .83}), pose(3110, startLoser, {face: -1, dim: .66})];
   }
   if ((story === 'headlights' || story === 'lightning' || story === 'shockwave') && loser === 'jinx') {
     loserFrames = reaction.spooked;
@@ -257,7 +261,8 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   };
   return {
     title, story, mirrorArt: story === 'dust' && winner === 'dog' || story === 'joust' && winner === 'outrider' ||
-      story === 'coffeeDuel' && winner === 'shadow', explicit: Boolean(explicit), duration, celebration,
+      story === 'coffeeDuel' && winner === 'shadow' || story === 'sermon' && winner === 'preacher' ||
+      story === 'crash' && winner === 'outrider', explicit: Boolean(explicit), duration, celebration,
     background: vehicles.has(winner) || vehicles.has(loser) ? factory :
       winner === 'jinx' || loser === 'jinx' ? harbor : road,
     attacker: winnerFrames,

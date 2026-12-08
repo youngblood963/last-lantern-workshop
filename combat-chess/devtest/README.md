@@ -31,7 +31,7 @@ The game uses transparent static WebP derivatives where needed. Source artwork r
 
 The chess engine commits each capture once, then the director plays a short side-view scene. All 60 distinct opposing-piece directions have authored scenes, including both outcomes for matching non-king pieces. Identical Preacher artwork shares the applicable scenes. En passant uses the captured pawn, and promotion captures use the attacking pawn for the scene before returning to the promoted piece on the board.
 
-Encounters combine the roster's one-shot sprite clips, Flora's run GIF, timed movement, effects and props. Fender Bender retains its approved collision frames. Corvette versus Outrider uses a separate two-vehicle impact clip. Quiet checkmate remains distinct. **Skip** closes the current scene, and **Capture cinematics** controls future captures. Reduced motion defaults to suppressing capture scenes and suppresses board and faction animations.
+Encounters combine the roster's one-shot sprite clips, Flora's run GIF, timed movement, effects and props. Fender Bender retains its approved collision frames. Corvette versus Outrider uses an illustrated collision GIF in both directions. Quiet checkmate remains distinct. **Skip** closes the current scene, and **Capture cinematics** controls future captures. Reduced motion defaults to suppressing capture scenes and suppresses board and faction animations.
 
 ## Capture coverage
 

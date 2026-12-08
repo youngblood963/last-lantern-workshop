@@ -279,6 +279,16 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     loserFrames = [pose(0, 75, faceLeft), pose(1140, 63, faceLeft),
       pose(2740, 65, faceLeft), pose(3140, 81, {tilt: 8})];
   }
+  if (story === 'rideThrough') {
+    winnerFrames = [pose(0, 19), pose(1190, 40), pose(2710, 62), pose(3350, 71)];
+    loserFrames = [pose(0, 75, faceLeft), pose(1190, 68, faceLeft),
+      pose(2710, 33, {glitch: 1}), pose(3150, 31, {glitch: -1})];
+  }
+  if (story === 'boardGlitch') {
+    winnerFrames = [pose(0, 24), pose(1170, 38), pose(2690, 38), pose(3330, 45)];
+    loserFrames = [pose(0, 74, faceLeft), pose(1170, 65, faceLeft),
+      pose(2690, 66, {face: -1, glitch: 1}), pose(3160, 72, {face: -1, glitch: -1})];
+  }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 64, faceLeft), pose(2770, 64, faceLeft),

@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Thirty of the 60 directed matchups contain qualifying primary artwork. Twenty-eight directions use twenty-three new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 30 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Thirty-two of the 60 directed matchups contain qualifying primary artwork. Thirty directions use twenty-five new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 28 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -30,9 +30,11 @@ Thirty of the 60 directed matchups contain qualifying primary artwork. Twenty-ei
 | [Reverse, Please](art/reverse-please.gif) | Jinx charges on horseback and the taxi backs away. | 8 |
 | [A Very Loud Sign](art/very-loud-sign.gif) | Steve lifts and bangs his sandwich board, startling the dog. | 8 |
 | [Thunder on the Trail](art/thunder-on-the-trail.gif) | The Preacher raises his hand. The horse rears at a nearby flash and Jinx leans back in the saddle. | 8 |
+| [Ride Through the Static](art/ride-through-static.gif) | Jinx rides through User4387, who flickers and breaks into a distorted silhouette. | 8 |
+| [Sign Through Static](art/sign-through-static.gif) | Steve swings his sandwich board through the digital figure, which recoils and glitches. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The twenty-three GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The twenty-five GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -55,12 +57,12 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Murphy’s Blue Corvette | Ash Procession Preacher | Needed. Show a vehicle rev and the opponent visibly coughing, recoiling or glitching in the exhaust. |
 | Murphy’s Blue Corvette | New Dominion Outrider | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
 | Murphy’s Blue Corvette | Feral Dog | Needed. Animate the revving vehicle’s headlights and a full-body animal or horse startle and retreat. |
-| Crazy Steve | User4387 | Needed. Steve grips and swings the board through the silhouette, which visibly changes posture and breaks up. |
+| Crazy Steve | User4387 | New Sign Through Static GIF. Steve swings his board through the digital figure, which recoils and glitches. |
 | Crazy Steve | Autonomous Taxi | New Stop Means Stop GIF. Steve raises the board, and the taxi comes to a stop. |
 | Crazy Steve | Ash Procession Preacher | New Interrupted Sermon GIF. Steve handles his board, the Preacher gestures, and both react. Winner follow-through uses existing animations. |
 | Crazy Steve | New Dominion Outrider | New ramp GIF. Steve takes off his board, props it up, and the motorcycle goes airborne. |
 | Crazy Steve | Feral Dog | New A Very Loud Sign GIF. Steve lifts and bangs his board, and the startled dog steps away. |
-| Jinx Calder on horseback | User4387 | Needed. Jinx rides through the silhouette as User4387 changes posture and breaks into glitches. |
+| Jinx Calder on horseback | User4387 | New Ride Through the Static GIF. Jinx rides through User4387 as the silhouette splits and recoils. |
 | Jinx Calder on horseback | Autonomous Taxi | New Reverse, Please GIF. Jinx leans forward to charge and the taxi backs away. |
 | Jinx Calder on horseback | Ash Procession Preacher | New book handoff GIF. Jinx reaches across and takes the book as the horse steps past the Preacher. |
 | Jinx Calder on horseback | New Dominion Outrider | New mounted joust GIF. The riders lean into the charge, pass and pull up. |

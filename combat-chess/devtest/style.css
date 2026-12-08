@@ -240,6 +240,10 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-hail .capture-fx-hail {visibility:hidden}
 .combat-interaction-reverse .capture-fx-startle {visibility:hidden}
 .combat-interaction-boardBang :is(.capture-fx-board,.capture-fx-clang),
+.combat-interaction-underRobes :is(.capture-fx-startle,.capture-fx-dust),
+.combat-interaction-jinxShockwave :is(.capture-fx-shockwave,.capture-fx-glitch),
+.combat-interaction-playDead .capture-fx-dust,
+.combat-interaction-dogLunaChase .capture-fx-dust {visibility:hidden}
 .combat-interaction-lightningDodge :is(.capture-fx-lightning,.capture-fx-startle),
 .combat-interaction-rope :is(.capture-fx-rope,.capture-fx-dust),
 .combat-interaction-foremanExit .capture-fx-exit {visibility:hidden}

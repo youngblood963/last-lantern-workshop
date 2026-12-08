@@ -42,7 +42,7 @@ const encounters = {
   'flora/shadow': ['Unwanted Passenger', 'climbGlitch'],
   'shadow/flora': ['Signal Interference', 'floraShockwave'],
   'luna/dog': ['Come Here, You', 'pacify'],
-  'dog/luna': ['Coffee to Go', 'chase'],
+  'dog/luna': ['Coffee to Go', 'dogLunaChase'],
   'jinx/preacher': ['Borrowed Scripture', 'book'],
   'preacher/jinx': ['Thunder on the Trail', 'preacherJinxLightning'],
   'outrider/steve': ['Playing Dead', 'playDead'],
@@ -52,7 +52,7 @@ const encounters = {
   'taxi/jinx': ['High Beams on the Trail', 'taxiJinxLights'],
   'jinx/taxi': ['Reverse, Please', 'reverse'],
   'jinx/shadow': ['Ride Through the Static', 'rideThrough'],
-  'shadow/jinx': ['Bad Ground', 'shockwave'],
+  'shadow/jinx': ['Bad Ground', 'jinxShockwave'],
   'outrider/luna': ['Coffee to Go', 'outriderChase'],
   'luna/outrider': ['Coffee Before Chaos', 'lunaSidestep'],
   'steve/taxi': ['Stop Means Stop', 'stopSign'],
@@ -173,7 +173,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {foremanExit: 'exit', taxiFloraLights: 'headlights', taxiSteveHorn: 'honk', taxiLunaHorn: 'honk', corvetteDogLights: 'headlights', jinxRear: 'rear', dogChaseJinx: 'chase', burnout: 'smoke', exhaustSermon: 'smoke', preacherCarLightning: 'lightning', pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
+  const baseStory = {dogLunaChase: 'chase', jinxShockwave: 'shockwave', foremanExit: 'exit', taxiFloraLights: 'headlights', taxiSteveHorn: 'honk', taxiLunaHorn: 'honk', corvetteDogLights: 'headlights', jinxRear: 'rear', dogChaseJinx: 'chase', burnout: 'smoke', exhaustSermon: 'smoke', preacherCarLightning: 'lightning', pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -298,6 +298,13 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'floraShockwave') {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
+  }
+  if (['underRobes', 'jinxShockwave', 'playDead', 'dogLunaChase'].includes(story)) {
+    const staysPut = story === 'playDead';
+    winnerFrames = [pose(0, 22), pose(1150, 36), pose(2750, 38), pose(3330, 41)];
+    loserFrames = [pose(0, 77, faceLeft), pose(1150, 65, faceLeft),
+      pose(2750, staysPut ? 67 : 71, staysPut ? {face: -1, tilt: -78} : {}),
+      pose(3190, staysPut ? 67 : 81, staysPut ? {face: -1, tilt: -78} : {})];
   }
   if (['lightningDodge', 'rope', 'foremanExit'].includes(story)) {
     const rider = story === 'rope';

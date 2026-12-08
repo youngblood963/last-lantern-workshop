@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {fresh,load,serialize} from '../state.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
-import {items} from '../data/items.mjs?v=15';
+import {items} from '../data/items.mjs?v=teen-1';
 import {stock,purchase,receive,eligible,offer,previewHaggle,purchasePrice,dailySpecial} from '../economy.mjs';
 import {rules,cleanKeys,roomState,capacity,assessment,resolveDay,nextDay,arrivals,recruit,population} from '../campaign.mjs';
 import {changeRecreation,useMerchandise,startWork,removeFurnishing} from '../work.mjs';
@@ -23,7 +23,7 @@ test('shared stock, ice cream rotation and watch specialist prices',()=>{
   207:{baseball:300,'baseball-bat':1000,'baseball-set':2000,basketball:1200,football:1000},
   213:{'model-car':800,'model-airplane':1200,'model-train':6500,'model-ship':2000,'miniature-building':2500,glue:300,sandpaper:200,'craft-knife':500,'model-tools':1000},
   214:{'sewing-kit':600,fabric:500,yarn:300,'craft-kit':1500,easel:3000,glue:300,'craft-knife':500,'knitting-kit':1000},
-  215:{crib:4000,'baby-blanket':500,'stuffed-animal':500,'childrens-storybook':300},
+  215:{blanket:800,'stuffed-animal':500,'childrens-storybook':300},
   216:{'home-computer':35000,'computer-software':2500,'computer-desk':4500,'dot-matrix-printer':10000,'floppy-disks':1000},
   217:{waterbed:15000},
   219:{'greeting-card':100,'gift-basket':800,'stuffed-animal':500,'decorative-figurine':1000,'snow-globe':1200,'novelty-lamp':2000}
@@ -123,7 +123,7 @@ test('waterbed installs in the arcade, survives recovery, and never refunds Wate
  assert.equal(quantity(s,'water'),0);
 });
 
-test('family recruitment, community Bedding and crib capacity survive recovery without room assignments',()=>{
+test('family recruitment and standard community Bedding survive recovery without room assignments',()=>{
  let s={...fresh(),location:'101',inside:true,points:550};
  arrivals(s);
  assert.equal(recruit(s,'Theo',true),false);
@@ -133,11 +133,10 @@ test('family recruitment, community Bedding and crib capacity survive recovery w
  assert.equal(startWork(s,'101','scout',{name:'Lucy'}),'That worker is unavailable.');
  clean(s,'101');
  receive(s,'double-bag');
- receive(s,'crib');
  startWork(s,'101','install:double-bag');
- startWork(s,'101','install:crib');
  s=reload(s);
  assert.equal(s.phase.workers.Margaret.child,'Lucy');
+ assert.equal(s.phase.workers.Margaret.childAge,15);
  assert.equal(s.phase.workers.Margaret.room,undefined);
  assert.equal(assessment(s).provided.shelter,2);
  receive(s,'food',3);
@@ -175,4 +174,26 @@ test('power, media and room placement gate new ongoing recreation and powered be
  assert.equal(points('computer-software'),1);
  changeRecreation(s,'101','home-computer',false);
  assert.equal(points('computer-software'),0);
+});
+
+test('all 32 survivors are still recruitable and Lucy uses the seven shared resources',()=>{
+ const s={...fresh(),location:'101',inside:true,points:10000};
+ arrivals(s);
+ const names=s.phase.offers.flatMap(({name,child})=>child?[name,child]:[name]);
+ assert.equal(names.length,32);
+ assert.equal(new Set(names).size,32);
+ const offer=s.phase.offers.find(({name})=>name==='Margaret');
+ assert.deepEqual([offer.child,offer.childStage,offer.childAge],['Lucy','teen',15]);
+ assert.match(offer.description,/daughter Lucy, 15/);
+ assert.equal(recruit(s,'Margaret',true),true);
+ clean(s,'101');
+ receive(s,'double-bag');
+ assert.match(startWork(s,'101','install:double-bag'),/Install Double Sleeping Bag complete/);
+ const result=assessment(s);
+ assert.equal(result.provided.shelter,2);
+ assert.deepEqual(Object.keys(result.provided).sort(),['food','happiness','hygiene','security','shelter','warmth','water']);
+ assert.equal(result.people.find(person=>person.name==='Lucy').reasons.shelter,undefined);
+ assert.equal(Object.hasOwn(items,'crib'),false);
+ assert.equal(Object.hasOwn(items,'baby-blanket'),false);
+ assert.equal(stock(shop('215')).some(item=>item.id==='crib'||item.id==='baby-blanket'),false);
 });

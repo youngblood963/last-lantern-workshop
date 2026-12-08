@@ -1,6 +1,6 @@
-import {claimSample} from './samples.mjs?v=4';
-import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=16";
-import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=12';
+import {claimSample} from './samples.mjs?v=teen-1';
+import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=teen-1";
+import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=teen-1';
 import { mall, opening } from './data/mall.mjs?v=21';
 export const key='llw.neon-in-the-snow.devtest.v1';
 const sceneIndex=stage=>opening.findIndex(scene=>scene.stage===stage);

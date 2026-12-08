@@ -82,7 +82,7 @@ test('family recruitment, consecutive per-need shortages and departure survive r
  s.points=150;arrivals(s);
  assert.equal(recruit(s,'Margaret',true),true);
  assert.equal(assessment(s).needed,2);
- stock(s,{water:10,'family-tent':1,crib:1});
+ stock(s,{water:10,'family-tent':1});
  phase(s).purchasedSecurity=2;
  for(let day=1;day<=4;day++){
   if(day===2)stock(s,{food:2});
@@ -278,9 +278,8 @@ test('community Bedding and Warmth count equipment across rooms without survivor
  const p=phase(s);
  completeCleaning(s,'101');
  completeCleaning(s,'102');
- stock(s,{'family-tent':1,'double-bag':1,crib:1,heater:2});
+ stock(s,{'family-tent':1,'double-bag':1,heater:2});
  startWork(s,'101','install:family-tent');
- startWork(s,'101','install:crib');
  startWork(s,'101','install:heater');
  startWork(s,'101','install:heater');
  s.location='102';

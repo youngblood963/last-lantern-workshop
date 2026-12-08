@@ -266,7 +266,7 @@ const dailyRecreation=(id,temporaryHappiness)=>Object.assign(items[id],{
 });
 Object.assign(retailers,{
  '211':'Game Clerk','212':'Baseball Clerk','213':'Model Clerk','214':'Craft Clerk',
- '215':'Nursery Clerk','216':'Computer Clerk','217':'Bedding Clerk','218':'Ice Cream Clerk','219':'Gift Clerk'
+ '215':'Little Sprouts Clerk','216':'Computer Clerk','217':'Bedding Clerk','218':'Ice Cream Clerk','219':'Gift Clerk'
 });
 additionalStock['211']=['game-console','game-cartridge'];
 // Electronic Horizons is the directory’s television retailer and already carries the shared TV.
@@ -279,9 +279,7 @@ supply('214',[future('sewing-kit','Sewing Kit',6,true),future('fabric','Fabric',
 recreation('214',[['knitting-kit','Knitting Kit',10,2]]);
 additionalStock['214']=['craft-kit','easel','glue','craft-knife'];
 
-furniture('215',[['crib','Crib',40,0,0],['baby-blanket','Baby Blanket',5,0,0]]);
-Object.assign(items.crib,{infantBedding:1,description:'Place in any cleaned future location for one community infant Bedding space.'});
-Object.assign(items['baby-blanket'],{warmth:1});
+additionalStock['215']=['blanket'];
 recreation('215',[['stuffed-animal','Stuffed Animal',5,1],['childrens-storybook',"Children’s Storybook",3,1]]);
 
 recreation('216',[

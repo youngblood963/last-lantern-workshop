@@ -2,7 +2,9 @@
 const clips = {
   dust: {file: 'dust-bowl.gif', start: 1410, length: 1520, width: 53, bottom: 17},
   pacify: {file: 'come-here.gif', start: 1100, length: 1760, width: 43, bottom: 18},
-  climbGlitch: {file: 'unwanted-passenger.gif', start: 1320, length: 1440, width: 38, bottom: 18}
+  climbGlitch: {file: 'unwanted-passenger.gif', start: 1320, length: 1440, width: 38, bottom: 18},
+  joust: {file: 'wasteland-joust.gif', start: 1250, length: 1440, width: 64, bottom: 19},
+  book: {file: 'borrowed-scripture.gif', start: 1310, length: 1520, width: 53, bottom: 19}
 };
 
 const sources = new Map();

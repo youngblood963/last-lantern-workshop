@@ -239,3 +239,5 @@ dialog{background:#231a16;color:var(--text);border:1px solid #997656;border-radi
 .combat-interaction-remote .capture-fx-remote,
 .combat-interaction-hail .capture-fx-hail {visibility:hidden}
 .combat-interaction-reverse .capture-fx-startle {visibility:hidden}
+.combat-interaction-boardBang :is(.capture-fx-board,.capture-fx-clang),
+.combat-interaction-preacherJinxLightning :is(.capture-fx-lightning,.capture-fx-impact) {visibility:hidden}

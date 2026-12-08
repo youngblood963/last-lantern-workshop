@@ -44,7 +44,7 @@ const encounters = {
   'luna/dog': ['Come Here, You', 'pacify'],
   'dog/luna': ['Coffee to Go', 'chase'],
   'jinx/preacher': ['Borrowed Scripture', 'book'],
-  'preacher/jinx': ['Thunder on the Trail', 'lightning'],
+  'preacher/jinx': ['Thunder on the Trail', 'preacherJinxLightning'],
   'outrider/steve': ['Playing Dead', 'playDead'],
   'steve/outrider': ['Ramp Special', 'ramp'],
   'corvette/outrider': ['Two Wheels Too Many', 'crash'],
@@ -172,7 +172,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning'}[story] ?? story;
+  const baseStory = {synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -269,6 +269,15 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 17), pose(1190, 35), pose(2750, 37), pose(3360, 44)];
     loserFrames = [pose(0, 83, faceLeft), pose(1190, 65, faceLeft),
       pose(2750, 74, faceLeft), pose(3170, 87, faceLeft)];
+  }
+  if (story === 'boardBang') {
+    winnerFrames = [pose(0, 25), pose(1170, 37), pose(2770, 37), pose(3360, 41)];
+    loserFrames = [pose(0, 77, faceLeft), pose(1170, 64), pose(2770, 65), pose(3180, 85)];
+  }
+  if (story === 'preacherJinxLightning') {
+    winnerFrames = [pose(0, 23), pose(1140, 32), pose(2740, 32), pose(3350, 38)];
+    loserFrames = [pose(0, 75, faceLeft), pose(1140, 63, faceLeft),
+      pose(2740, 65, faceLeft), pose(3140, 81, {tilt: 8})];
   }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];

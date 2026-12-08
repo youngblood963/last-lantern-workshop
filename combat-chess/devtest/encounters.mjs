@@ -61,7 +61,7 @@ const encounters = {
   'corvette/preacher': ['Exhausted Sermon', 'smoke'],
   'steve/shadow': ['Sign Through Static', 'boardGlitch'],
   'shadow/steve': ['Too Many Shadows', 'duplicates'],
-  'preacher/luna': ['Storm in a Coffee Cup', 'lightning'],
+  'preacher/luna': ['Storm in a Coffee Cup', 'preacherLunaLightning'],
   'luna/preacher': ['Selective Hearing', 'earplugs'],
   'luna/taxi': ['Taxi!', 'hail'],
   'taxi/luna': ['No Coffee in the Cab', 'honk'],
@@ -172,7 +172,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave'}[story] ?? story;
+  const baseStory = {synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -298,6 +298,11 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
   }
+  if (story === 'earplugs' || story === 'preacherLunaLightning') {
+    winnerFrames = [pose(0, 24), pose(1150, 36), pose(2750, 36), pose(3300, 39)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1150, 64, faceLeft),
+      pose(2750, 65, faceLeft), pose(3190, 74)];
+  }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 64, faceLeft), pose(2770, 64, faceLeft),
@@ -327,7 +332,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if ((story === 'sermon' && winner === 'steve') || story === 'boardBang') {
     timedEffects.push(cue('board', 3290, 4130, 47, 22, 54));
   }
-  if (story === 'lightning' && loser === 'luna') timedEffects.push(cue('mug', 1890, 2870, 67, 43, 91));
+  if (story === 'preacherLunaLightning') timedEffects.push(cue('mug', 1890, 2870, 67, 43, 91));
   if (story === 'chase' && winner !== 'dog') timedEffects[0] = cue('impact', 1300, 1760, 49, 31);
   const usesFloraRun = winner === 'flora' || (story === 'dust' && loser === 'flora');
   const openingLength = (clip, side) => {

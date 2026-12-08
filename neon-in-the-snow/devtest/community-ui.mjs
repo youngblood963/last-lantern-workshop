@@ -1,4 +1,4 @@
-import {operatingGenerators,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
+import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
 import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
@@ -348,7 +348,7 @@ export function panels({getState,text,button,openPanel,commit}){
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
    for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
   }
-  text(body,'Fully restored restrooms provide +2 daily Hygiene capacity each and produce +2 Water each.');
+  text(body,'Fully restored restrooms each provide +5 daily Hygiene capacity and produce +5 Water daily.');
   const {supplied,total}=powerCoverage(state());
   text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
   if(phase(state()).majorProjects?.['central-hvac']?.completed)text(body,centralHeatingActive(state())?'Central HVAC · +25 Warmth':'Central HVAC · Waiting for central power');

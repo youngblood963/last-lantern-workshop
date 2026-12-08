@@ -507,7 +507,7 @@ export function manageGenerator(state,id){
  take(state,'generator',1);generators[id]={enabled:true};
  if(completeMajorProjects(state).length)arrivals(state);
  advanceClock(state,rules.duration.furniture);
- return id==='atrium'?'Central Generator installed.':'Generator installed.';
+ return 'Portable Generator installed.';
 }
 
 export function useMerchandise(state,id){

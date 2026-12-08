@@ -199,7 +199,7 @@ function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
  if(state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
-  placeSprite(layer,'generator',.71,.91,{label:'Central Generator'});
+  placeSprite(layer,'generator',.71,.91,{label:'Central Generator',open:()=>community.locationFunction('docks')});
  }else if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
   placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(id)});
  }
@@ -363,7 +363,7 @@ function render(){
   }
   return;
  }
- if(state.era==='future'&&!state.setupActive&&circuits[room.id])button(room.id==='atrium'?'Central Generator':'Regional Power',()=>generatorPanel(room.id),actions);
+ if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
  if(!state.setupActive&&completed){
@@ -575,11 +575,10 @@ function showInventory(body,chosen,page=0){
  button('Back',()=>showPanel('Inventory'),body);
 }
 function generatorPanel(id){
- const central=id==='atrium';
- const body=openPanel(central?'Central Generator':'Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
+ const body=openPanel('Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
  const {supplied,total}=powerCoverage(state);
  text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
- if(!central&&centralPowerActive(state)){
+ if(centralPowerActive(state)){
   text(body,'Powered by the Central Generator. Regional units use no Fuel while central power is online.');
   return;
  }

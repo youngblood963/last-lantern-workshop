@@ -67,7 +67,7 @@ const encounters = {
   'taxi/luna': ['No Coffee in the Cab', 'honk'],
   'shadow/corvette': ['Check Engine', 'hack'],
   'corvette/shadow': ['Burnout', 'smoke'],
-  'syn/dog': ['The Bigger Growl', 'growl'],
+  'syn/dog': ['The Bigger Growl', 'synGrowl'],
   'syn/outrider': ['End of the Road', 'rope'],
   'syn/preacher': ['A Step to the Side', 'lightningDodge'],
   'syn/taxi': ['Out of Service', 'remote'],
@@ -172,7 +172,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const [movement, response, effects] = recipes[story];
+  const [movement, response, effects] = recipes[story === 'synGrowl' ? 'growl' : story];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
     winnerFrames = [pose(0, 19), pose(1410, 34), pose(2930, 34), pose(3360, 39)];
@@ -231,6 +231,15 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     winnerFrames = [pose(0, 25), pose(1150, 35), pose(2750, 35), pose(3370, 39)];
     loserFrames = [pose(0, 88, faceLeft), pose(1150, 80, faceLeft),
       pose(2750, 62, {face: -1, dim: .83}), pose(3170, 62, {face: -1, dim: .73})];
+  }
+  if (story === 'synGrowl') {
+    winnerFrames = [pose(0, 25), pose(1130, 37), pose(2690, 37), pose(3330, 41)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1130, 61, faceLeft), pose(2690, 65), pose(3210, 85)];
+  }
+  if (story === 'underVehicle') {
+    winnerFrames = [pose(0, 16), pose(1120, 30), pose(2600, 76), pose(3370, 72, faceLeft)];
+    loserFrames = [pose(0, 73, faceLeft), pose(1120, 58, faceLeft),
+      pose(2600, 58, {face: -1, dim: .83}), pose(3170, 58, {face: -1, dim: .69})];
   }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];

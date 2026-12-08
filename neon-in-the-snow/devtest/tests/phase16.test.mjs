@@ -44,7 +44,7 @@ test('Comic buyer pays a fixed premium on finite salvage and refuses retail comi
  const quote=previewHaggle(state,collectible.uid);
  assert.equal(JSON.stringify(state),before);
  assert.deepEqual(previewHaggle(reload(state),collectible.uid),quote);
- assert.match(sell(state,collectible.uid,true),/^Sold/);
+ assert.match(sell(state,collectible.uid,true),/negotiation.*sold/i);
  assert.equal(state.cash,700+quote.value);
 });
 

@@ -175,11 +175,11 @@ test('purchased furnishings auto-place in any cleaned compatible room without mo
  assert.equal(phase(state).minute,before);
 });
 
-test('bedding installs in a cleaned nonresidential mall location and joins the global total',()=>{
- const state=fresh();
+test('automatic bedding skips the Loading Docks without losing inventory or capacity',()=>{
+ const state={...fresh(),intro:6};
  roomState(state,'docks').done.debris=true;
  receive(state,'sleeping-bag',1);
- assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),['Loading Docks']);
- assert.equal(roomState(state,'docks').installed['sleeping-bag'],1);
+ assert.deepEqual(autoPlacePurchasedFurnishings(state,'sleeping-bag',1),[]);
+ assert.equal(roomState(state,'docks').installed['sleeping-bag'],undefined);
  assert.equal(assessment(state).available.shelter,2);
 });

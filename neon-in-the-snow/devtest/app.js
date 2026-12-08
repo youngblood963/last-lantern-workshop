@@ -203,7 +203,7 @@ function showRoomProps(id,enabled){
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
- if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Storage',open:community.dockStorage});
+ if(id==='service'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Chest',open:community.dockStorage});
  const list=room?placements(state,id):[];
  list.forEach(({item,x,y})=>{
   const sprite=item==='planter'&&room?.crop?'crop':item;
@@ -363,7 +363,7 @@ function render(){
  }
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button(room.id==='atrium'?'Central Generator':'Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
- if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
+ if(room.id==='service'&&state.era==='future'&&cleaned(state,'service'))button('Community Chest',community.dockStorage,actions);
  if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);

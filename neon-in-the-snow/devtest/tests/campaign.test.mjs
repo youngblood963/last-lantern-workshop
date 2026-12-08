@@ -293,7 +293,7 @@ test('community Bedding and Warmth count equipment across rooms without survivor
  assert.deepEqual(assessment(s).provided,before);
 });
 
-test('survivors return in 210 minutes in 1986 and pending dock loot survives reload',()=>{
+test('survivors return in 210 minutes in 1986 and pending Community Chest loot survives reload',()=>{
  let s=ready('food');
  phase(s).workers.Frank={name:'Frank',profession:'Electrician',room:null,shortages:{}};
  assert.match(startWork(s,'food','scout',{name:'Frank'}),/assigned/);
@@ -304,7 +304,7 @@ test('survivors return in 210 minutes in 1986 and pending dock loot survives rel
  const random=Math.random;
  try{Math.random=()=>0;advanceClock(s,6);}finally{Math.random=random;}
  assert.deepEqual(phase(s).dockStorage,{wristwatch:1});
- assert.match(phase(s).notices[0].message,/Loading Dock.*11:30 AM/);
+ assert.match(phase(s).notices[0].message,/Community Chest.*Employee Service Corridor.*11:30 AM/);
  assert.equal(quantity(s,'wristwatch'),0);
  s=reload(s);
  advanceClock(s,10);
@@ -312,7 +312,9 @@ test('survivors return in 210 minutes in 1986 and pending dock loot survives rel
  assert.equal(collectDockStorage(s),false);
  s.era='future';s.location='docks';s.inside=false;
  assert.equal(collectDockStorage(s),false);
- startWork(s,'docks','debris');
+ s.location='service';
+ assert.equal(collectDockStorage(s),false);
+ completeCleaning(s,'service');
  const minute=phase(s).minute;
  assert.ok(collectDockStorage(s));
  assert.equal(quantity(s,'wristwatch'),1);

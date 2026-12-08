@@ -342,11 +342,14 @@ export function nextDay(state){
  }
  return true;
 }
+export function depositScavengedSupplies(state,id,count){
+ const p=phase(state),storage=p.dockStorage??={};
+ storage[id]=(storage[id]||0)+count;
+ p.dayLog.produced[id]=(p.dayLog.produced[id]||0)+count;
+}
 export function scouted(state,random=Math.random){
  const pool=Object.values(items).filter(item=>item.resale&&item.resale<=7500);
  const item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
- const p=phase(state), storage=p.dockStorage??={};
- storage[item.id]=(storage[item.id]||0)+1;
- p.dayLog.produced[item.id]=(p.dayLog.produced[item.id]||0)+1;
- return 'returned from scavenging with '+item.name+' ×1. '+(cleaned(state,'docks')?'Deposited in Community Storage.':'Clean the Loading Dock to unlock Community Storage and collect the loot.');
+ depositScavengedSupplies(state,item.id,1);
+ return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest in the Employee Service Corridor.';
 }

@@ -5,7 +5,7 @@ import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=pixel-prototype-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,depositScavengedSupplies,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
 import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=pixel-prototype-1';
 
 const taskRows=[
@@ -225,7 +225,7 @@ function finish(state,id,spec,worker){
   produce(state,'produce',rules.harvestYield*(worker?.profession==='Farmer'?rules.farmMultiplier:1));
  }else if(key==='cook')produce(state,'food',worker?.profession==='Cook'?rules.cookYield:rules.foodYield);
  else if(key==='scout')return scouted(state);
- else if(key==='scout-fuel'){produce(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland.';}
+ else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest in the Employee Service Corridor.';}
  else if(key==='bulb'){
   room.bulbsInstalled=(room.bulbsInstalled||0)+(spec.count||1);
   if(room.bulbsInstalled<bulbTarget(id)){
@@ -446,7 +446,7 @@ export function transferSupply(state,id,item,toStorage){
 }
 
 export function collectDockStorage(state){
- if(phase(state).results||state.era!=='future'||state.location!=='docks'||!cleaned(state,'docks'))return false;
+ if(phase(state).results||state.era!=='future'||state.location!=='service'||!cleaned(state,'service'))return false;
  const p=phase(state);
  for(const [item,count] of Object.entries(p.dockStorage||{}))receive(state,item,count);
  p.dockStorage={};

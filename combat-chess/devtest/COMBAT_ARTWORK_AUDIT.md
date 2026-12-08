@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Thirty-two of the 60 directed matchups contain qualifying primary artwork. Thirty directions use twenty-five new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 28 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+Thirty-four of the 60 directed matchups contain qualifying primary artwork. Thirty-two directions use twenty-seven new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 26 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -32,9 +32,11 @@ Thirty-two of the 60 directed matchups contain qualifying primary artwork. Thirt
 | [Thunder on the Trail](art/thunder-on-the-trail.gif) | The Preacher raises his hand. The horse rears at a nearby flash and Jinx leans back in the saddle. | 8 |
 | [Ride Through the Static](art/ride-through-static.gif) | Jinx rides through User4387, who flickers and breaks into a distorted silhouette. | 8 |
 | [Sign Through Static](art/sign-through-static.gif) | Steve swings his sandwich board through the digital figure, which recoils and glitches. | 8 |
+| [Too Many Shadows](art/too-many-shadows.gif) | User4387 splits into purple echoes. Steve spins to follow them and staggers. | 8 |
+| [Signal Interference](art/signal-interference.gif) | User4387 pushes out a digital ripple. Flora arches and scurries away. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The twenty-five GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The twenty-seven GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -84,9 +86,9 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | The Foreman | Flora the Ferret | New containment GIF. Foreman lowers and releases the cage over Flora, who peers out unharmed. |
 | User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |
 | User4387 | Murphy’s Blue Corvette | Needed. User4387 performs the hack gesture as the car’s lights flicker and its engine stalls. |
-| User4387 | Crazy Steve | Needed. User4387 gesturally makes doubles and Steve visibly twists, staggers and goes dizzy. |
+| User4387 | Crazy Steve | New Too Many Shadows GIF. User4387 splits into echoes, and Steve spins and staggers. |
 | User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
-| User4387 | Flora the Ferret | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
+| User4387 | Flora the Ferret | New Signal Interference GIF. User4387 pushes out a digital ripple, and Flora darts away. |
 | Autonomous Taxi | Luna | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |
 | Autonomous Taxi | Murphy’s Blue Corvette | Approved nine-frame interaction, reused. |
 | Autonomous Taxi | Crazy Steve | Needed. Show repeated lamp or horn reactions and the opponent physically covering ears or retreating with the mug. |

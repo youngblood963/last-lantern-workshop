@@ -265,6 +265,15 @@ function showNotices(){
  if(current.notices.length!==count)save();
 }
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
+function confirmBeginDay(){
+ const body=openPanel('Ready to Begin Day 1?');
+ text(body,'Starting Day 1 activates the game clock and daily community requirements. Make sure you have finished your preparations.');
+ button('Begin Day 1',()=>{
+  panel.close();
+  update(()=>{feedback=beginDay(state);});
+ },body);
+ button('Continue Preparing',()=>panel.close(),body).focus();
+}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
@@ -347,9 +356,9 @@ function render(){
   });
   return;
  }
- if(state.setupActive){
-  add('Begin Day 1',()=>{feedback=beginDay(state);});
- }
+ const finishActions=()=>{
+  if(state.setupActive)button('Begin Day 1',confirmBeginDay,actions);
+ };
  if(restrooms(room.id)){
   if(!state.inside){
    spend('Enter Bathroom','entry',()=>{state.inside=true;});
@@ -359,6 +368,7 @@ function render(){
    add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    spend('Exit Bathroom','entry',()=>{state.inside=false;});
   }
+  finishActions();
   return;
  }
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
@@ -376,7 +386,12 @@ function render(){
   }
  }
  if(room.store){
-  if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
+  if(!state.inside){
+   spend('Enter Store','entry',()=>{state.inside=true;});
+   spend('Back','travel',()=>back(state));
+   finishActions();
+   return;
+  }
   if(state.era==='past'&&buyers[room.id]){
    const introductions={
     '107':'Bring me something old with a little character.',
@@ -401,6 +416,7 @@ function render(){
   }
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   spend('Exit Store','entry',()=>{state.inside=false;});
+  finishActions();
   return;
  }
  for(const id of room.links){
@@ -417,6 +433,7 @@ function render(){
   }
  }
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
+ finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
   const show=page=>{

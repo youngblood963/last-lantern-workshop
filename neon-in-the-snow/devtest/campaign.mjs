@@ -5,7 +5,7 @@ import {plumbing,repairKeys,restrooms,restroomFixtures} from './infrastructure.m
 import {receive} from './economy.mjs?v=teen-1';
 import {quantity} from './restoration.mjs?v=teen-1';
 import {items} from './data/items.mjs?v=teen-1';
-import {completeMajorProjects} from './major-projects.mjs?v=restoration-audit-1';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-2';
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
@@ -174,6 +174,7 @@ export function capacity(state,id){
   if(power)total.warmth+=(items[item]?.poweredWarmth||0)*count;
  }
  total.security+=roomRecreation(state,id).reduce((sum,entry)=>sum+(entry.missing.length?0:entry.item.security||0),0);
+ if(id==='entrance'&&locationCompleted(state,id))total.security+=locationProjects.entrance.security;
  total.security+=Number(power&&Boolean(done.bulb))+Number(Boolean(done.lock));
  if(power){
   total.security+=room?.lampBulbs?.bulb||0;
@@ -281,6 +282,7 @@ export function assessment(state,extra=null,{consume=false}={}){
 export function resolveDay(state){
  const p=phase(state);
  if(state.setupActive||p.results||p.minute<rules.end)return false;
+ if(completeMajorProjects(state).length)arrivals(state);
  const running=operatingGenerators(state);
  const water=waterRate(state);
  if(water)produce(state,'water',water);

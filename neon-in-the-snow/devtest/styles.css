@@ -398,3 +398,48 @@ body[data-intro=true] #actions {gap:.3rem;margin-top:.35rem}
  font-size:min(1em, .875rem);
  line-height:1.05;
 }
+
+/* Effects share the completed artwork's frame and sit below the survivor sprites. */
+.project-effects {
+ position:absolute;
+ inset:0;
+ z-index:2;
+ pointer-events:none;
+}
+#art-viewport:not([data-ready]) .project-effects{display:none}
+#art-viewport[data-transformation="fountain"][data-project-power="true"] .project-effects {
+ clip-path:ellipse(29% 5.4% at 50.4% 51.1%);
+}
+#art-viewport[data-transformation="fountain"][data-project-power="true"] .project-effects::before {
+ content:"";
+ position:absolute;
+ inset:48.5% 30% 44% 30%;
+ background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 12%,#bcefff73 15%,transparent 19%);
+ animation:fountain-ripples 3.6s linear infinite;
+}
+@keyframes fountain-ripples {
+ 0%{transform:scale(.25);opacity:0}
+ 25%{opacity:.56}
+ 100%{transform:scale(1.65);opacity:0}
+}
+#art-viewport[data-transformation="cinema"] .project-effects {
+ clip-path:inset(29.9% 32.4% 45.8% 32.5%);
+}
+#art-viewport[data-transformation="cinema"] .project-effects::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ background:#151820;
+}
+#art-viewport[data-transformation="cinema"][data-project-power="true"] .project-effects::before {
+ background: center / cover no-repeat url('./assets/mall/repurposed/cinema.webp');
+ animation:projected-film 12s ease-in-out infinite alternate;
+}
+@keyframes projected-film {
+ from{transform:scale(1.04);filter:brightness(.96)}
+ to{transform:scale(1.19) translateX(-.4%);filter:brightness(1.06)}
+}
+body[data-effects="off"] .project-effects::before{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ .project-effects::before{animation:none!important}
+}

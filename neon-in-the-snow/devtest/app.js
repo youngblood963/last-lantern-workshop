@@ -1,22 +1,23 @@
 import {lightingArtwork} from './lighting-art.mjs?v=3';
-import {circuits,circuitFor,operatingGenerators,powered} from './utilities.mjs?v=restoration-audit-1';
+import {circuits,circuitFor,operatingGenerators,powered,fountainActive} from './utilities.mjs?v=restoration-audit-1';
 import {availableSample,claimSample} from './samples.mjs?v=teen-1';
 import {recreationRequirements} from './recreation.mjs?v=restoration-audit-1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=restoration-audit-1';
-import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=restoration-audit-1';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=repurpose-2';
+import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=repurpose-2';
 import {restrooms,needsEntry} from './infrastructure.mjs?v=restoration-audit-1';
 import {projects,projectList,quantity} from './restoration.mjs?v=teen-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=teen-1';
 import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=teen-1';
-import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=restoration-audit-1';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=restoration-audit-1';
-import {panels,survivorPortraitSource} from './community-ui.mjs?v=restoration-audit-1';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=repurpose-2';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=repurpose-2';
+import {panels,survivorPortraitSource} from './community-ui.mjs?v=repurpose-2';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=restoration-audit-1';
-import {freeMovementUnlocked,movementDuration} from './major-projects.mjs?v=restoration-audit-1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=restoration-audit-1';
-import {cloudSaves} from './cloud-save.mjs?v=restoration-audit-1';
-import {cloudPanel} from './cloud-panel.mjs?v=restoration-audit-1';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=repurpose-2';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=repurpose-2';
+import {cloudSaves} from './cloud-save.mjs?v=repurpose-2';
+import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
+import {cloudPanel} from './cloud-panel.mjs?v=repurpose-2';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
@@ -112,6 +113,7 @@ function update(action){
  feedback='';
  const result=action();
  autoPlaceCommunityGoods(state);
+ if(completeMajorProjects(state).length)arrivals(state);
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
@@ -202,13 +204,12 @@ function showRoomProps(id,enabled){
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
  if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Storage',open:community.dockStorage});
- if(!room)return;
- const list=placements(state,id);
+ const list=room?placements(state,id):[];
  list.forEach(({item,x,y})=>{
-  const sprite=item==='planter'&&room.crop?'crop':item;
+  const sprite=item==='planter'&&room?.crop?'crop':item;
   if(spriteCells[sprite]||items[sprite]?.furnishing||sprite==='blanket')placeSprite(layer,sprite,x,y);
  });
- const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&cleaned(state,roomId));
+ const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&(cleaned(state,roomId)||locationCompleted(state,roomId)));
  const workers=Object.values(phase(state).workers);
  const residents=residentRooms.length?workers.filter((worker,index)=>{
   let hash=state.day*31+index*17;
@@ -275,7 +276,10 @@ function render(){
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
  const upperLanding=state.history.at(-1)==='balcony'&&Boolean(room.eras[state.era].art.upper);
- lightingArtwork(viewport,!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb?room.id:null,upperLanding);
+ const completed=!atOpening&&futureInterior&&locationCompleted(state,room.id);
+ const auditorium=completed&&room.id==='cinema';
+ const lights=!auditorium&&!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb;
+ lightingArtwork(viewport,lights?room.id:null,upperLanding);
  const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
  if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');
@@ -290,8 +294,12 @@ function render(){
   el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered');
  }
  el('message').hidden=true;
+ const transformed=completed&&(room.id!=='fountain'||fountainActive(state))?completedArtwork[room.id]:null;
+ if(transformed)viewport.dataset.transformation=room.id;
+ else delete viewport.dataset.transformation;
+ viewport.dataset.projectPower=String(Boolean(transformed&&(room.id==='fountain'?fountainActive(state):powered(state,room.id))));
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
- showArt(scene?.art||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
+ showArt(scene?.art||transformed||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&!state.setupActive){
@@ -340,6 +348,7 @@ function render(){
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
+ if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
  if(!state.setupActive&&state.era==='future'&&futureInterior&&restorationAvailable(state,room.id))button('Restore Location',()=>community.room(room.id),actions);
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}

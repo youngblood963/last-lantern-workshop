@@ -1,12 +1,12 @@
 import {circuits,fountainActive} from './utilities.mjs?v=restoration-audit-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry} from './infrastructure.mjs?v=restoration-audit-1';
-import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=restoration-audit-1';
+import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=repurpose-2';
 import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {receive} from './economy.mjs?v=teen-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=teen-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=restoration-audit-1';
-import {completeMajorProjects} from './major-projects.mjs?v=restoration-audit-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,assessment,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=repurpose-2';
+import {completeMajorProjects,locationCompleted,locationProjects} from './major-projects.mjs?v=repurpose-2';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -75,6 +75,7 @@ export function task(state,id,key,color,count=1){
 export const usableStore=id=>restorable(id);
 export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]||(key==='paint'&&state.projects[id+'-paint']));
 export function restorationAvailable(state,id){
+ if(locationCompleted(state,id))return false;
  const room=phase(state).rooms[id]||{done:{},facility:null};
  if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id]);
  const unfinishedCleaning=cleaningKeys(id).some(key=>{
@@ -99,7 +100,10 @@ export function minutesFor(state,id,spec,worker){
  if(worker&&worker.profession===spec.profession&&!['Cook','Farmer','General laborer','Security guard'].includes(worker.profession))duration*=rules.shorten;
  const trainedSkill=spec.profession==='Carpenter'?'Handyman':spec.profession;
  if(worker?.profession!==spec.profession&&worker?.skills?.includes(trainedSkill))duration*=.75;
- if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter'].includes(spec.profession)&&Object.values(phase(state).rooms).some(r=>r.facility==='workshop'))duration*=.8;
+ if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter'].includes(spec.profession)){
+  if(locationCompleted(state,'department'))duration*=.5;
+  else if(Object.values(phase(state).rooms).some(r=>r.facility==='workshop'))duration*=.8;
+ }
  if(spec.key==='cook'&&roomState(state,id).facility==='kitchen')duration*=.75;
  return Math.ceil(duration)*(spec.count||1);
 }
@@ -131,6 +135,9 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='fountain'&&(id!=='atrium'||!room.done.plumbing))return 'Complete the atrium plumbing repair first.';
  if(spec.bulb&&fittedLamps(room)+pendingLamps(state,id)>=(room.installed.lamp||0))return 'Install an empty floor lamp first.';
  if(restrooms(id)&&(spec.item||spec.facility||(!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))))return 'Restrooms support cleaning and infrastructure repairs only.';
+ if(spec.facility&&locationProjects[id]&&spec.facility!==locationProjects[id].facility)return 'This location has a designated project.';
+ if(spec.facility&&locationCompleted(state,id))return 'This major project is complete.';
+ if(!devtest&&locationCompleted(state,id)&&(spec.project||repairKeys(id).includes(spec.key)||cleanKeys.includes(spec.key)))return 'This major project is complete.';
  if(spec.facility&&!devtest&&!repairComplete(state,id))return 'Complete the required repairs before repurposing this room.';
  if(!devtest&&!spec.project&&id!=='food'&&!cleanKeys.includes(spec.key)&&!cleaned(state,id))return 'Finish cleaning this room first.';
  if(spec.project&&(state.projects[spec.key]||(spec.key===id+'-graffiti'&&room.done.graffiti)||(spec.key===id+'-paint'&&room.done.paint))||(!repeatable.has(spec.key)&&!spec.item&&!spec.facility&&room.done[spec.key])||(spec.key==='graffiti'&&state.projects[id+'-graffiti']))return 'Completed';
@@ -188,7 +195,7 @@ function finish(state,id,spec,worker){
   rp+=award(state,'furnish:'+installed,rewards[installed]||rewards.furnishing);
  }else if(facility){
   room.facility=facility;
-  rp+=award(state,id+':facility',rewards.facility);
+  if(!locationProjects[id])rp+=award(state,id+':facility',rewards.facility);
  }else if(key==='plant')room.crop={ready:state.day+rules.cropDays};
  else if(key==='harvest'){
   delete room.crop;
@@ -340,9 +347,13 @@ export function autoPlaceCommunityGoods(state){
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  const p=phase(state),placed=[];
- const destinations=Object.keys(mall).filter(roomId=>cleaned(state,roomId));
  const bedding=furnishings[id][0]==='shelter';
+ const projectRooms=id==='planter'?['supermarket']:id==='entertainment'?['cinema','arcade']:bedding?['rink']:[];
+ const cleanedRooms=Object.keys(mall).filter(roomId=>cleaned(state,roomId));
  for(let n=0;n<count;n++){
+  const pending=projectRooms.filter(roomId=>cleanedRooms.includes(roomId)&&!locationCompleted(state,roomId)&&
+   !Object.keys(p.rooms[roomId]?.installed||{}).some(item=>bedding?furnishings[item]?.[0]==='shelter':item===id));
+  const destinations=[...new Set([...pending,...cleanedRooms])];
   const destination=destinations.find(roomId=>{
    const list=placements(state,roomId);
    if(!cleaned(state,roomId)||!(bedding?canPlaceBedding(state,roomId):canFurnish(state,roomId))||list.length>=9)return false;
@@ -438,12 +449,14 @@ export function manageGenerator(state,id){
  const generators=phase(state).generators??={};
  if(generators[id]){
   generators[id].enabled=!generators[id].enabled;
+  if(completeMajorProjects(state).length)arrivals(state);
   return 'Generator switched '+(generators[id].enabled?'on.':'off.');
  }
  if(!quantity(state,'generator'))return 'Bring a Portable Generator.';
  const blocked=actionAllowed(state,rules.duration.furniture);
  if(blocked)return blocked;
  take(state,'generator',1);generators[id]={enabled:true};
+ if(completeMajorProjects(state).length)arrivals(state);
  advanceClock(state,rules.duration.furniture);
  return 'Generator installed.';
 }

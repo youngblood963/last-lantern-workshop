@@ -5,9 +5,9 @@ import {mall} from './data/mall.mjs?v=restoration-audit-1';
 import {items} from './data/items.mjs?v=teen-1';
 import {money} from './economy.mjs?v=teen-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=restoration-audit-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=restoration-audit-1';
-import {majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=restoration-audit-1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=repurpose-2';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=repurpose-2';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=repurpose-2';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
 export function survivorPortraitSource(name){
@@ -68,7 +68,9 @@ export function panels({getState,text,button,openPanel,commit}){
   if((page+1)*pageSize<entries.length)button('More',()=>show(page+1),body);
  }
  function room(id,page=0){
-  const s=state(),local=phase(s).rooms[id],ready=cleaned(s,id),repaired=repairComplete(s,id);
+  const s=state();
+  if(locationCompleted(s,id))return locationFunction(id);
+  const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id),repaired=repairComplete(s,id);
   const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
@@ -96,15 +98,30 @@ export function panels({getState,text,button,openPanel,commit}){
    }
   }
   else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +2 Water/day and +2 Happiness.':'Fountain restored · waiting for electricity.');
-  else if(!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
+  else if(designated?.facility){
+   const type=designated.facility;
+   entries.push([designated.title,()=>taskDetail(id,'facility:'+type,()=>room(id,page))]);
+   if(!facilities[type][3](s,id))text(body,'Requires '+facilities[type][2]+'.');
+  }
+  else if(!designated&&!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
    if(local?.facility)entries.push(['Manage '+facilities[local.facility][0],()=>manage(id)]);
    entries.push(['Choose facility',()=>chooseFacility(id)]);
   }
-  if(ready&&(local?.done.paint||s.projects[id+'-paint']))entries.push(['Repaint walls',()=>details('paint')]);
+  if(!designated&&ready&&(local?.done.paint||s.projects[id+'-paint']))entries.push(['Repaint walls',()=>details('paint')]);
   if(canFurnish(s,id)||canPlaceBedding(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
   if(id==='food')entries.push(['Prepare food',()=>details('cook')]);
   if(ready)for(const project of projectList(id).filter(project=>!s.projects[project.id]&&!['graffiti','paint'].some(key=>project.id===id+'-'+key)&&!['food-debris','food-tables'].includes(project.id)))entries.push([project.name,()=>details(project.id)]);
   pageButtons(body,entries,page,n=>room(id,n));
+ }
+ function locationFunction(id){
+  if(['rink','supermarket','department','cinema','arcade'].includes(id))return manage(id);
+  const body=openPanel(locationProjects[id].title);
+  text(body,locationProjects[id].reward);
+  if(id==='food'){
+   button('Prepare food',()=>taskDetail(id,'cook',()=>locationFunction(id)),body);
+   button('Furnishings',()=>furnishingMenu(id),body);
+  }
+  if(id==='fountain')text(body,fountainActive(state())?'Fountain running':'Fountain unpowered');
  }
  function chooseFacility(id){
   const s=state(),body=openPanel(roomName(id)+' · Facility conversion');
@@ -115,7 +132,7 @@ export function panels({getState,text,button,openPanel,commit}){
   button('Back',()=>room(id),body);
  }
  function manage(id){
-  const s=state(),local=phase(s).rooms[id],body=openPanel(facilities[local.facility][0]);
+  const s=state(),local=phase(s).rooms[id],body=openPanel(locationProjects[id]?.title||facilities[local.facility][0]);
   const cap=communityCapacity(s),back=()=>manage(id);
   text(body,'Community Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Security '+communitySecurity(s)+' · Happiness '+(cap.happiness+recreationCapacity(s)));
   if(local.facility==='garden'){
@@ -135,7 +152,7 @@ export function panels({getState,text,button,openPanel,commit}){
    }
   }
   button('Furnishings',()=>furnishingMenu(id),body);
-  button('Back',()=>room(id),body);
+  if(!locationCompleted(s,id))button('Back',()=>room(id),body);
  }
  function furnishingMenu(id){
   const body=openPanel(roomName(id)+' · Furnishings');
@@ -146,7 +163,7 @@ export function panels({getState,text,button,openPanel,commit}){
   }
   button('Build a bed · +1 Bedding',()=>taskDetail(id,'bed',()=>furnishingMenu(id)),body);
   button('Build bunks · +2 Bedding',()=>taskDetail(id,'bunk',()=>furnishingMenu(id)),body);
-  button('Back',()=>room(id),body);
+  button('Back',()=>locationCompleted(state(),id)?locationFunction(id):room(id),body);
  }
  function survivorPortraits(body,names){
   if(typeof document==='undefined')return;
@@ -272,12 +289,14 @@ export function panels({getState,text,button,openPanel,commit}){
   const s=state(),body=openPanel('Major Restoration Projects');
   text(body,'Significant mall restorations grant permanent rewards and remain recorded as completed achievements.','p');
   if(freeMovementUnlocked(s))text(body,'Free Movement · Unlocked throughout the mall.');
+  const finished=Object.keys(locationProjects).filter(id=>locationCompleted(s,id)).length;
+  text(body,finished+'/'+Object.keys(locationProjects).length+' major locations fully completed');
   for(const project of majorProjects){
    const done=Boolean(phase(s).majorProjects?.[project.id]?.completed);
    text(body,project.title+(done?' · COMPLETED':' · IN PROGRESS'),'h3');
    for(const requirement of majorProjectProgress(s,project)){
-    const row=text(body,(requirement.complete?'✓ ':'○ ')+requirement.label);
-    row.className=requirement.complete?'project-complete':'project-pending';
+    const row=text(body,(done||requirement.complete?'✓ ':'○ ')+requirement.label);
+    row.className=done||requirement.complete?'project-complete':'project-pending';
    }
    text(body,'Completion Rewards','h3');
    text(body,'+'+project.rewardRp+' RP');
@@ -346,5 +365,5 @@ export function panels({getState,text,button,openPanel,commit}){
    text(body,'Recorded days '+days.length+' · Days with all needs met '+days.filter(d=>needs.every(n=>d.provided[n]===d.needed)).length+' · Restoration points '+s.points);
   }else button('Start next day',()=>commit(()=>nextDay(s)),body);
  }
- return {dockStorage,room,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
+ return {dockStorage,room,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
 }

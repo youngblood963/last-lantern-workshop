@@ -154,8 +154,44 @@ const lgPrepare=r10PrepareEncounter;r10PrepareEncounter=function(){const g=lante
 const lgEncounter=currentEncounter;currentEncounter=function(){const g=lanternState();return g?.pending&&Number.isInteger(g.encounterIndex)?r10Pool(g.encounterRegion||lanternEdge().region)[g.encounterIndex]:lgEncounter();};
 const lgRefresh=storyRefreshTravelerEncounter;storyRefreshTravelerEncounter=function(){const g=lanternState(),e=currentEncounter();if(g?.pending&&e?.title==='THE TRAVELER'&&!storyValeRoadAvailable()){g.encounterIndex=r10Pool(r10Region()).findIndex(x=>x.title==='OLD BILLBOARD');roadEncounterOrder[currentRoadEncounterIndex()]=g.encounterIndex;return currentEncounter();}return lgRefresh();};
 const lgProgress=updateNewQuestRoadProgress;updateNewQuestRoadProgress=function(){if(lanternState()&&(!lanternQuestEdge()||!['house','factory'].includes(lanternQuestEdge().plot)))return;return lgProgress();};
-const lgMarkers=questRoadMarkers;questRoadMarkers=function(){if(lanternState()&&(!lanternQuestEdge()||!['house','factory'].includes(lanternQuestEdge().plot)))return [];return lgMarkers();};
-const lgComplete=completeRoadTurn;completeRoadTurn=function(){const g=lanternState();if(!g)return lgComplete();if(!g.pending)return g.currentEdgeId?lanternRoadMenu():lanternNodeMenu();updateNewQuestRoadProgress();g.pending=false;resumeSavedEncounter=false;const e=lanternEdge();if(g.stepIndex===0||g.stepIndex===e.distanceTurns)return lanternArrive(g.stepIndex===0?e.a:e.b);add('──────── TURN COMPLETE ────────','system');lanternRoadMenu();lanternSave();};
+// A Station Nine radio encounter owns the current movement turn. A quest
+// marker passed over on that turn gets priority the next time it is eligible.
+function lanternRoadQuestClaim(kind){
+ const g=lanternState();
+ return !!g?.sceneId&&g.questRoadClaim?.scene===g.sceneId&&g.questRoadClaim.kind===kind;
+}
+function lanternClaimMarker(cmd){
+ const g=lanternState();
+ if(g?.sceneId){
+  if(g.deferredQuestMarker?.toLowerCase()===cmd)delete g.deferredQuestMarker;
+  g.questRoadClaim={scene:g.sceneId,kind:'marker'};
+ }
+}
+function lanternRawQuestMarkers(){
+ const e=lanternQuestEdge();
+ return e&&['house','factory'].includes(e.plot)?lgMarkers():[];
+}
+function lanternRadioEncounter(){
+ const g=lanternState();
+ return g?.pending&&Number.isInteger(g.encounterIndex)&&r10CanonicalTitle(currentEncounter()?.title)==='BROKEN RADIO';
+}
+function lanternRadioHasDeferredMarker(){
+ const g=lanternState();
+ return !!g?.pending&&lanternRawQuestMarkers().some(([,action])=>g.deferredQuestMarker===action);
+}
+function lanternFinishRadioTurn(g){
+ if(!lanternRadioEncounter())return;
+ g.questRoadClaim={scene:g.sceneId,kind:'radio'};
+ const marker=lanternRawQuestMarkers()[0];
+ if(marker)g.deferredQuestMarker=marker[1];
+}
+const lgMarkers=questRoadMarkers;
+questRoadMarkers=function(){
+ if(!lanternState())return lgMarkers().slice(0,1);
+ if(lanternRadioEncounter()||lanternRoadQuestClaim('radio')||lanternRoadQuestClaim('marker'))return [];
+ return lanternRawQuestMarkers().slice(0,1);
+};
+const lgComplete=completeRoadTurn;completeRoadTurn=function(){const g=lanternState();if(!g)return lgComplete();if(!g.pending)return g.currentEdgeId?lanternRoadMenu():lanternNodeMenu();updateNewQuestRoadProgress();lanternFinishRadioTurn(g);g.pending=false;resumeSavedEncounter=false;const e=lanternEdge();if(g.stepIndex===0||g.stepIndex===e.distanceTurns)return lanternArrive(g.stepIndex===0?e.a:e.b);add('──────── TURN COMPLETE ────────','system');lanternRoadMenu();lanternSave();};
 const lgRoadMenu=r6RoadMenu;r6RoadMenu=function(){if(lanternState())return lanternEdge()?lanternRoadMenu():lanternNodeMenu();return lgRoadMenu();};
 const lgRoadQuests=r11RoadQuestOptions;r11RoadQuestOptions=function(){
  if(!lanternState())return lgRoadQuests();

@@ -329,7 +329,8 @@ const eastEncounters = [
   {exclusive:true, title:"THE SUNKEN CHAPEL", text:"Only a chapel steeple rises above a muddy reservoir. A rope leads down inside.", choices:"DESCEND ROPE   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("rope") && !cmd.includes("descend")) return false; environmentalHurt('severe');gainBolts(19);gainXp(26);add("A dry alcove contains a sealed metal strongbox.");return true;}},
   {exclusive:true, title:"THE LIME FOG", text:"White industrial dust rolls across the road, hiding a steep drop.", choices:"FEEL FOR EDGE   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("edge") && !cmd.includes("feel")) return false; environmentalHurt('moderate');gainBolts(8);addPack("Wire","material");gainXp(25);add("You navigate by touch and find a lost surveyor kit.");return true;}},
   {exclusive:true, title:"THE FIGHTING RING", text:"A circle of wrecked cars surrounds a bare-knuckle contest.", choices:"ENTER CONTEST   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("contest") && !cmd.includes("enter")) return false; roadHurt(19);gainBolts(24);gainXp(35);add("You survive three brutal rounds and collect the purse.");return true;}},
-  {exclusive:true, title:"THE GATELESS WALL", text:"A huge defensive wall runs across the plain, but its gate was removed years ago.", choices:"CLIMB BREACH   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("breach") && !cmd.includes("climb")) return false; environmentalHurt('moderate');gainBolts(13);addPack("Scrap Metal","material");gainXp(24);add("You find abandoned sentry supplies atop the rubble.");return true;}},
+  {exclusive:true,title:"THE GATELESS WALL",text:"The crumbling wall is deserted.",choices:"BACK AWAY",
+   resolve(cmd){if(cmd!=='back away')return false;add('You leave the abandoned wall behind.');return true;}},
   {exclusive:true, title:"THE TAR POOL", text:"A black pool bubbles beside the road. Metal objects protrude from its surface.", choices:"FISH FOR METAL   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("metal") && !cmd.includes("fish")) return false; environmentalHurt('severe');gainBolts(10);addPack("Scrap Metal","material");gainXp(25);add("You snag a heavy toolbox but burn your hand on the tar.");return true;}},
   {exclusive:true, title:"THE RUST PARADE", text:"Scavengers push elaborate metal floats through the dust, celebrating a victory nobody remembers.", choices:"JOIN PARADE   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("parade") && !cmd.includes("join")) return false; gainBolts(17);gainXp(23);add("You help push a float and receive a few Bolts for the effort.");return true;}},
   {exclusive:true, title:"THE KNIFE WIND", text:"A narrow canyon funnels sand sharp enough to strip paint.", choices:"COVER FACE   BACK AWAY", resolve(cmd){ if(cmd.includes("back")||cmd.includes("away")){add("You leave the scene undisturbed.");return true;} if(!cmd.includes("face") && !cmd.includes("cover")) return false; environmentalHurt('minor');gainBolts(12);addPack("Cloth","material");gainXp(25);add("You emerge scratched but recover a lost pack wedged in the rock.");return true;}},
@@ -623,14 +624,6 @@ const R5_ROAD_REWORK={
   if(n===0){add('The hunter displays human bones as trophies, but warns you that larger animals nest beyond the road.','danger');return true;}
   if(n>=1&&n<=3){const names=n===1?['Small Animal Bones']:n===2?['Animal Bones','Large Animal Bones']:['Raw Rat Meat','Raw Wolf Meat','Raw Bird Meat','Raw Boar Meat','Raw Chicken Meat','Raw Snake Meat','Raw Rabbit Meat','Raw Venison'];const item=player.pack.find(i=>names.includes(i.name)&&(i.type==='material'||n===3&&i.type==='consumable')&&i.qty>0&&!i.protected&&!i.unique);if(!item){add('You don’t have any eligible '+names.join(' or ')+' to trade. Protected or unique items cannot be sold.','system');return false;}if(item.stolen&&r18SaleDetected(item,'Bone Collector'))return true;item.qty--;if(item.qty===0)player.pack=player.pack.filter(i=>i!==item);const price=n===1?2:n===2?4:3;gainBolts(price);updateHud();add('The collector pays '+price+' Bolts for '+item.name+'.','reward');return true;}
   const level=Math.max(1,Math.min(50,(Number(player.level)||1)+1));startCombat({name:'THE BONE COLLECTOR',level,hp:Math.max(28,Math.floor(baseHpForLevel(level)*.35)),min:4,max:8,xp:Math.max(28,level*8)+10,bolts:15,end:'The hunter falls among the trophies.'},'encounter');return true;
- }},
- 'THE GATELESS WALL':{options:['ASK THE GUARDS','PAY TEN BOLTS','SNEAK AND SABOTAGE THE GUN','FIND A BREACH','FIGHT THE GUARDS','BACK AWAY'],run(n){
-  if(n===0){add('The guards say the wall is their toll post, not a route to any town.','system');return true;}
-  if(n===1){if(player.bolts<10){add('The toll is ten Bolts. You do not have enough.','system');return false;}player.bolts-=10;updateHud();add('You pay ten Bolts and the guards let you pass.');return true;}
-  if(n===3){add('You find a safe breach and continue along the same road.','bright');gainXp(Math.max(5,player.level));return true;}
-  const level=Math.max(1,Math.min(50,Number(player.level)||1)),hp=Math.max(15,Math.floor(baseHpForLevel(level)*.18)),sabotaged=n===2&&Math.random()<.6;
-  if(n===2)add(sabotaged?'You disable the machine gun before the guards spot you.':'The gunner spots you before you can disable the weapon.','danger');
-  const enemies=[{name:'MARKSMAN',hp,bolts:3},{name:'GUNNER',hp,bolts:3,r18WallGunner:true},...(!sabotaged?[{name:'MACHINE GUN',hp,bolts:0,r18WallGun:true}]:[])];startCombat({name:'WALL GUARDS',level,hp:enemies.reduce((sum,e)=>sum+e.hp,0),min:3,max:6,xp:Math.max(24,level*7),bolts:6,r18WallFight:true,enemies,end:'The surviving guards retreat from the wall.'},'encounter');return true;
  }},
  'THE ROAD EATER':{options:['SHUT DOWN THE CONTROLS','LURE IT INTO THE TUNNEL','FIGHT THE MACHINE','BACK AWAY'],run(n){
   if(n===0&&Math.random()<.5){add('You reach the emergency controls and shut down the tunneling machine.','bright');r18RoadEaterSalvage();gainXp(Math.max(8,player.level*2));return true;}
@@ -1251,8 +1244,6 @@ if(r18WaxIndex>=0&&!R10_POOLS.east.exploration.includes(r18WaxIndex))R10_POOLS.e
 for(const [title,kind] of [['THE SALT MINERS','combat'],['THE GRINDER CREW','salvage']]){const i=eastEncounters.findIndex(e=>e.title===title);if(i>=0&&!R10_POOLS.east[kind].includes(i))R10_POOLS.east[kind].push(i);}
 const r18RoadEaterIndex=eastEncounters.findIndex(e=>e.title==='THE ROAD EATER');
 if(r18RoadEaterIndex>=0&&!R10_POOLS.east.combat.includes(r18RoadEaterIndex))R10_POOLS.east.combat.push(r18RoadEaterIndex);
-const r18WallIndex=eastEncounters.findIndex(e=>e.title==='THE GATELESS WALL');
-if(r18WallIndex>=0&&!R10_POOLS.east.combat.includes(r18WallIndex))R10_POOLS.east.combat.push(r18WallIndex);
 const r18ArmoryIndex=eastEncounters.findIndex(e=>e.title==='THE EMPTY ARMORY');
 if(r18ArmoryIndex>=0&&!R10_POOLS.east.exploration.includes(r18ArmoryIndex))R10_POOLS.east.exploration.push(r18ArmoryIndex);
 const r18BoneCollectorIndex=eastEncounters.findIndex(e=>e.title==='THE BONE COLLECTOR');
@@ -1301,7 +1292,7 @@ for(const [title,kind] of [['MILES THE COURIER','exploration'],['THE LAST MAIL',
  if(!R10_POOLS.east[kind].includes(j))R10_POOLS.east[kind].push(j);
 }
 
-return {R10_EARLY_TITLES, R10_POOLS, r18ShoesEarly, r18ShoulderEarly, r18WheelEarly, r18HoneyEarly, r18Ridge, r18ScrapClaim, r18RoachEarly, r18CinderIndex, r18PantryEarly, r18OrchardIndex, r18WellIndex, r18FreezerIndex, r18GreenhouseIndex, r18CraneNestIndex, r18SiloIndex, r18GardenIndex, r18TarPoolIndex, r18ReapersIndex, r18HuntersIndex, r18ChainGangIndex, r18HarvestIndex, r18EnforcerIndex, r18ChoirIndex, r18BoneHuntersIndex, r18FurnaceIndex, r18ParadeIndex, r18WardenIndex, r18PeteIndex, r18GnomesIndex, r18WaxIndex, r18RoadEaterIndex, r18WallIndex, r18ArmoryIndex, r18BoneCollectorIndex, r18BlackSnowIndex, r18EnidIndex, r18LibraryIndex, r18ChapelIndex, r18BomberIndex, r18PicnicIndex, r18PaperStormIndex, r18MarthaIndex, r18OilIndex, r18TunnelIndex, r18MaskMarketIndex, r18ScrapDuelIndex, r18MazeIndex, r18ClaraIndex, r18AshIndex, r18HoundIndex};
+return {R10_EARLY_TITLES, R10_POOLS, r18ShoesEarly, r18ShoulderEarly, r18WheelEarly, r18HoneyEarly, r18Ridge, r18ScrapClaim, r18RoachEarly, r18CinderIndex, r18PantryEarly, r18OrchardIndex, r18WellIndex, r18FreezerIndex, r18GreenhouseIndex, r18CraneNestIndex, r18SiloIndex, r18GardenIndex, r18TarPoolIndex, r18ReapersIndex, r18HuntersIndex, r18ChainGangIndex, r18HarvestIndex, r18EnforcerIndex, r18ChoirIndex, r18BoneHuntersIndex, r18FurnaceIndex, r18ParadeIndex, r18WardenIndex, r18PeteIndex, r18GnomesIndex, r18WaxIndex, r18RoadEaterIndex, r18ArmoryIndex, r18BoneCollectorIndex, r18BlackSnowIndex, r18EnidIndex, r18LibraryIndex, r18ChapelIndex, r18BomberIndex, r18PicnicIndex, r18PaperStormIndex, r18MarthaIndex, r18OilIndex, r18TunnelIndex, r18MaskMarketIndex, r18ScrapDuelIndex, r18MazeIndex, r18ClaraIndex, r18AshIndex, r18HoundIndex};
 
 },
 // END pools
@@ -2139,10 +2130,8 @@ RoadScenarioRegistry.regionalSpec = {
    "number": 33,
    "id": "east:30",
    "legacyName": "THE GATELESS WALL",
-   "classification": "REGIONAL",
-   "regions": [
-    "CENTRAL"
-   ],
+   "classification": "INACTIVE",
+   "regions": [],
    "authority": "Work Order 6 explicit classification"
   },
   {
@@ -3208,13 +3197,12 @@ RoadScenarioRegistry.regionalSpec = {
  ],
  "expectedCounts": {
   "GLOBAL": 41,
-  "REGIONAL": 86,
+  "REGIONAL": 85,
   "FIXED": 2,
-  "INACTIVE": 5
+  "INACTIVE": 6
  },
  "nameOverrides": {
   "early:45": "THE ROAD ENFORCER",
-  "east:30": "THE SENTRY",
   "early:46": "THE FORGOTTEN GARDEN",
   "east:33": "THE ROAD REAPERS",
   "east:10": "THE BONE HUNTERS",
@@ -3303,6 +3291,35 @@ RoadScenarioRegistry.installRegions=function(){
    }
    this.coastPatrolRandomInstalled=true;
   }
+  // Append after existing entries so all saved road indices keep their meaning.
+  const id='road:sentry', regions=['CENTRAL'];
+  const sentry={
+   title:'THE SENTRY',exclusive:true,
+   text:'A lone sentry steps into the road and raises a weapon.',
+   choices:'FIGHT THE SENTRY   BACK AWAY',
+   get combat(){
+    const level=Math.max(1,Math.min(50,Number(player.level)||1));
+    return {action:'FIGHT THE SENTRY',name:this.title,level,hp:Math.max(30,Math.floor(baseHpForLevel(level)*.36)),
+     min:3,max:6,xp:Math.max(24,level*7),bolts:6,end:'The sentry falls and the road is clear.'};
+   },
+   resolve(cmd){
+    if(cmd!=='back away')return false;
+    add('You retreat before the sentry closes in.');
+    return true;
+   }
+  };
+  const earlyIndex=encounters.push(sentry)-1,eastIndex=eastEncounters.push(sentry)-1;
+  R10_POOLS.early.combat.push(earlyIndex);
+  R10_POOLS.east.combat.push(eastIndex);
+  const row={number:null,id,legacyName:sentry.title,name:sentry.title,classification:'REGIONAL',
+   regions,authority:'Independent Sentry encounter',encounter:sentry};
+  this.regionalCatalog.push(row);
+  this.regionalById.set(id,row);
+  this.regionalByTitle.set(sentry.title,row);
+  const entry={id,canonicalId:id,name:sentry.title,classification:'REGIONAL',region:'CENTRAL',regions,
+   encounter:sentry,references:[{road:'early',category:'combat',index:earlyIndex},{road:'east',category:'combat',index:eastIndex}]};
+  this.entries.push(entry);
+  this.byId[id]=entry;
   this.wo6InstallFixedSites();this.wo6Installed=true;return this.regionalValidation;
 };
 // Legacy pool keys early/east/coast remain untouched; these are geographical codes.

@@ -75,8 +75,8 @@ const {run,flush}=require('./helpers/wo33_dom.cjs')();
  assert.match(run('encounterChoices(currentEncounter())'),/INSPECT OFFICE 204/);
  run("fixture('THE SENTRY')");
  assert.match(run("GraphicalUI.element.figure.querySelector('.r127-road-art').querySelector('img').src"),/\/sentry\.png/);
- run("resolveEncounter('fight the guards');GraphicalUI.sync()");
- assert.equal(run('combatState.name'),'WALL GUARDS');
+ run("resolveEncounter('fight the sentry');GraphicalUI.sync()");
+ assert.equal(run('combatState.name'),'THE SENTRY');
  assert.equal(run('GraphicalUI.element.caption.textContent'),'THE SENTRY');
  assert.match(run("GraphicalUI.element.figure.querySelector('.r127-road-art').querySelector('img').src"),/\/sentry\.png/);
  const roachFiles=[

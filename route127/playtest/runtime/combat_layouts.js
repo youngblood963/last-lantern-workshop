@@ -70,7 +70,7 @@
   'HIGHWAY ROBBERS':['Tire Iron Robber.png','Spear Robber.png'],
   'THE MILK CRATES':['highway_hunter_rifleman.png','highway_hunter_enforcer.png','highway_hunter_tracker.png'],
   'ROADBLOCK':['Spear Robber.png','Pipe Robber.png'],
-  'THE GATELESS WALL':['sentry.png'],
+  'THE SENTRY':['sentry.png'],
   'THE WARDEN':['warden.png'],
   'THE STRAY':['The Stray.png'],
   'THE CRAWLER':['The Crawler.png'],
@@ -774,7 +774,7 @@
   if(!c&&(stage==='wandererRoad'&&currentRoadWanderer==='Gideon Briggs'||
    stage==='port55Recruit'&&player.flags.portHireOffer?.name==='Gideon Briggs'&&
    player.flags.portHireOffer.origin==='wandererRoad'))return {id:gideon,phase:'approach'};
-  if(!c&&stage==='r18Station'&&globalThis.Route127StationNinePresentation?.viewingEvelyn())
+  if(!c&&stage==='r18StationEvelyn')
    return {id:'scripted:r18stationevelyn',phase:'approach'};
   if(!c&&stage==='r11Caleb'&&player.flags.r18CalebRescued)return {id:'seaport:caleb-docks',phase:'approach'};
   if(c?.r18Harlan)return {id:'early:12',phase:'combat'};

@@ -113,24 +113,6 @@
  const northernSkyScenes=new Map([
   ['east:5','the_collapsed_dam.png'],['east:72','the_lost_convoy.png'],['east:15','the_chain_bridge.gif']
  ]);
- let evelynPortrait=false;
- const stationCommand=r18StationCommand;
- r18StationCommand=function(cmd){
-  if(stage==='r18Station'&&evelynPortrait&&cmd==='back to station'){
-   evelynPortrait=false;
-   return r18StationMenu();
-  }
-  evelynPortrait=stage==='r18Station'&&cmd==='talk to evelyn'&&!!player.flags.r18Station;
-  const result=stationCommand.apply(this,arguments);
-  if(evelynPortrait&&stage==='r18Station')lanternAppendChoices(['BACK TO STATION']);
-  return result;
- };
- const stationReturn=r18StationReturn;
- r18StationReturn=function(){
-  evelynPortrait=false;
-  return stationReturn.apply(this,arguments);
- };
- globalThis.Route127StationNinePresentation=Object.freeze({viewingEvelyn:()=>evelynPortrait});
  function northArtwork(target){
   const scene=globalThis.Route127CombatLayouts?.activeScene();
   if(!scene&&!target?.cemetery)return null;

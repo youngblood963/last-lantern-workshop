@@ -687,24 +687,21 @@ const ROAD_LIFECYCLE={
   },
   "east:30": {
     "name": "THE GATELESS WALL",
-    "lifecycle": "Repeatable",
-    "regions": [
-      "CENTRAL"
-    ],
+    "lifecycle": "Inactive",
+    "regions": [],
     "workOrderId": null,
     "service": false,
-    "groups": [
-      [
-        "FIGHT THE GUARDS"
-      ],
-      [
-        "FIND A BREACH"
-      ],
-      [
-        "SNEAK AND SABOTAGE THE GUN"
-      ]
-    ],
-    "completion": "New road occurrence permits ordinary rewards; duplicate rewarded action/victory blocked within current occurrence. Existing unique sub-reward flags remain permanent."
+    "groups": [],
+    "completion": "Retired. Existing road indices may still point to the abandoned wall exit."
+  },
+  "road:sentry": {
+    "name": "THE SENTRY",
+    "lifecycle": "Repeatable",
+    "regions": ["CENTRAL"],
+    "workOrderId": null,
+    "service": false,
+    "groups": [["FIGHT THE SENTRY"]],
+    "completion": "The Sentry may appear again on a later road turn."
   },
   "east:26": {
     "name": "THE BONE COLLECTOR",

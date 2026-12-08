@@ -222,6 +222,16 @@ export function hybridEncounter(attacker, defender, variation = 0) {
     loserFrames = [pose(0, 76, faceLeft), pose(1100, 65, faceLeft), pose(2780, 65, faceLeft),
       pose(3180, 70, {face: -1, tilt: -7})];
   }
+  if (story === 'carrot') {
+    winnerFrames = [pose(0, 25), pose(1160, 36), pose(2760, 35), pose(3360, 38)];
+    loserFrames = [pose(0, 76, faceLeft), pose(1160, 63, faceLeft),
+      pose(2760, 60, {face: -1, tilt: -4}), pose(3170, 60, {face: -1, tilt: -4})];
+  }
+  if (story === 'stopSign') {
+    winnerFrames = [pose(0, 25), pose(1150, 35), pose(2750, 35), pose(3370, 39)];
+    loserFrames = [pose(0, 88, faceLeft), pose(1150, 80, faceLeft),
+      pose(2750, 62, {face: -1, dim: .83}), pose(3170, 62, {face: -1, dim: .73})];
+  }
   if (story === 'sermon') {
     winnerFrames = [pose(0, 24), pose(1170, 37), pose(2770, 37), pose(3250, 40)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 64, faceLeft), pose(2770, 64, faceLeft),

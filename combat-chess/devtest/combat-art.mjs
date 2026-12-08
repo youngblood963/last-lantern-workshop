@@ -10,7 +10,9 @@ const clips = {
   unplug: {file: 'unplugged.gif', start: 1230, length: 1560, width: 43, bottom: 20},
   coffeeDuel: {file: 'coffee-break.gif', start: 1100, length: 1680, width: 48, bottom: 20},
   sermon: {file: 'interrupted-sermon.gif', start: 1170, length: 1600, width: 45, bottom: 20},
-  crash: {file: 'two-wheels-too-many.gif', start: 1280, length: 1440, width: 62, bottom: 20}
+  crash: {file: 'two-wheels-too-many.gif', start: 1280, length: 1440, width: 62, bottom: 20},
+  carrot: {file: 'carrot-negotiations.gif', start: 1160, length: 1600, width: 48, bottom: 20},
+  stopSign: {file: 'stop-means-stop.gif', start: 1150, length: 1600, width: 49, bottom: 20}
 };
 
 const sources = new Map();

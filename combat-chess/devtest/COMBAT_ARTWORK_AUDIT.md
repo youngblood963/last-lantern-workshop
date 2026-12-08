@@ -1,7 +1,7 @@
 # Combat Chess Phase 5.1 artwork audit
 
 **Workbench status**  
-Fifty-six of the 60 directed matchups contain qualifying primary artwork. Fifty-four directions use forty-nine new GIFs. Two directions reuse the approved Fender Bender collision. The remaining 4 still use their Phase 5 choreography and await actual interaction frames. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
+All 60 directed matchups contain frame-by-frame primary interaction artwork. Fifty-eight directions use fifty-three new GIFs. Two directions reuse the approved Fender Bender collision. King-versus-king is outside the capture matrix. The two Preacher positions share the same artwork requirements.
 
 ## Integrated assets
 
@@ -56,9 +56,13 @@ Fifty-six of the 60 directed matchups contain qualifying primary artwork. Fifty-
 | [A Step to the Side](art/a-step-to-the-side.gif) | Syn sidesteps the lightning and the Preacher recoils from his own flash. | 8 |
 | [End of the Road](art/end-of-the-road.gif) | Syn raises a rope and the Outrider brakes to a stop. | 8 |
 | [The Exit Is That Way](art/the-exit-is-that-way.gif) | The Foreman points to the exit and Steve walks away with his sandwich board. | 8 |
+| [Something Under the Robes](art/something-under-the-robes.gif) | Flora dives under the Preacher’s robes and he lifts the hem in alarm. | 8 |
+| [Bad Ground](art/bad-ground.gif) | User4387 sends a digital wave near Jinx’s horse, which startles and retreats. | 8 |
+| [Playing Dead](art/playing-dead.gif) | The Outrider brakes as Crazy Steve flops down and plays dead. | 8 |
+| [Coffee to Go (Feral Dog)](art/coffee-to-go-dog.gif) | The dog lunges and Luna retreats with her coffee. | 8 |
 | [Fender Bender](art/fender-impact.webp) | Approved Corvette and Autonomous Taxi collision, played from its existing frame atlas. | 9 |
 
-The forty-nine GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
+The fifty-three GIFs were encoded from generated sheets with separately illustrated poses using the standing game sprites as character references. The director reuses the established idle library for introductions and victory, and uses positioning, impact overlays, fades and transitions outside the GIFs. The illustrated Two Wheels Too Many GIF replaces the programmatically assembled Corvette–Outrider atlas.
 
 For new art, use a fixed side-view camera, transparent background, consistent actor scale and floor placement, and full-body visibility where practical. Neutral first and last poses help the handoff to the existing sprites. One film can serve both directions when the primary action has the same staging.
 
@@ -93,7 +97,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Jinx Calder on horseback | Feral Dog | Easy, Now GIF. |
 | Flora the Ferret | User4387 | New Flora and User4387 GIF. Flora climbs from the leg to the shoulder and comes back down. |
 | Flora the Ferret | Autonomous Taxi | New Under the Hood GIF. Flora darts under the taxi and gets clear as it sputters. |
-| Flora the Ferret | Ash Procession Preacher | Needed. Flora enters the robe hem as the Preacher panics and lifts or shakes the fabric. |
+| Flora the Ferret | Ash Procession Preacher | Something Under the Robes GIF. |
 | Flora the Ferret | New Dominion Outrider | Unwanted Pillion GIF. |
 | Flora the Ferret | Feral Dog | New Dust Bowl GIF. Crouch, lunge, dodge and scramble apart. |
 
@@ -109,7 +113,7 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | User4387 | Luna | Mirrored Coffee Break GIF. Luna sets her mug down. Both queens charge, meet and recoil. User4387 wins this direction. |
 | User4387 | Murphy’s Blue Corvette | Check Engine GIF. |
 | User4387 | Crazy Steve | New Too Many Shadows GIF. User4387 splits into echoes, and Steve spins and staggers. |
-| User4387 | Jinx Calder on horseback | Needed. User4387 throws a digital wave with a distinct gesture. The creature or horse recoils. |
+| User4387 | Jinx Calder on horseback | Bad Ground GIF. |
 | User4387 | Flora the Ferret | New Signal Interference GIF. User4387 pushes out a digital ripple, and Flora darts away. |
 | Autonomous Taxi | Luna | No Coffee in the Cab GIF. |
 | Autonomous Taxi | Murphy’s Blue Corvette | Approved nine-frame interaction, reused. |
@@ -123,10 +127,10 @@ For new art, use a fixed side-view camera, transparent background, consistent ac
 | Ash Procession Preacher | Flora the Ferret | New A Small Sign from Above GIF. The Preacher raises his hand and Flora flees the nearby flash. |
 | New Dominion Outrider | Luna | Coffee to Go GIF. |
 | New Dominion Outrider | Murphy’s Blue Corvette | New Two Wheels Too Many GIF. The illustrated contact and recoil replace the old composite. |
-| New Dominion Outrider | Crazy Steve | Needed. Outrider leans into a stop as Steve drops and lies still. |
+| New Dominion Outrider | Crazy Steve | Playing Dead GIF. |
 | New Dominion Outrider | Jinx Calder on horseback | New mounted joust GIF. The riders lean into the charge, pass and pull up. |
 | New Dominion Outrider | Flora the Ferret | Loud Pipes GIF. |
-| Feral Dog | Luna | Needed. Animate a running or lunging capturer and the opponent physically turning and retreating. |
+| Feral Dog | Luna | Coffee to Go (Feral Dog) GIF. |
 | Feral Dog | Murphy’s Blue Corvette | Hold That Bumper GIF. |
 | Feral Dog | Crazy Steve | New That Is a Big Dog GIF. The dog growls and Steve stumbles backward. |
 | Feral Dog | Jinx Calder on horseback | Heel! GIF. |

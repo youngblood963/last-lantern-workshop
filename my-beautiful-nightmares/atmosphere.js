@@ -13,9 +13,11 @@
     reset();
     if (reduceMotion.matches || document.hidden) return;
     timer = setTimeout(() => {
+      if (reduceMotion.matches || document.hidden) return reset();
       poster.classList.toggle('keep-magic', Math.random() < 0.35);
       poster.classList.add('is-monochrome');
       timer = setTimeout(() => {
+        if (reduceMotion.matches || document.hidden) return reset();
         poster.classList.remove('is-monochrome', 'keep-magic');
         poster.classList.add('is-restoring');
         timer = setTimeout(start, 950);

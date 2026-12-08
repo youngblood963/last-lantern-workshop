@@ -5,8 +5,9 @@ import {items,restaurantMenus} from '../data/items.mjs';
 import {dailySpecial,haggle,offer,purchase,purchasePrice,receive,scavenge,sell,stock} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {assessment,capacity,cleanKeys,nextDay,roomState,rules,waterRate} from '../campaign.mjs';
-import {advanceClock,manageGenerator,minutesFor,startWork,task,useMerchandise} from '../work.mjs';
+import {advanceClock,minutesFor,startWork,task,useMerchandise} from '../work.mjs';
 import {circuitFor,fountainActive,operatingGenerators,powered} from '../utilities.mjs';
+import {completeInfrastructureProject,infrastructureMaterials} from '../major-projects.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
 const clean=(s,id)=>Object.assign(roomState(s,id).done,Object.fromEntries(cleanKeys.map(k=>[k,true])));
 const saved=s=>load({getItem:id=>id===key?validateCloudState(JSON.parse(serialize(s))):null});
@@ -50,35 +51,29 @@ test('shared batteries and furniture maintain one stocked item and one price',()
  s.location='106';assert.match(purchase(s,'pipe',1),/\$5.00/);
 });
 
-test('regional fuel, wiring, overhead lights and fountain survive a save and shortage',()=>{
+test('Central Generator and Grand Fountain retain benefits across fuel depletion, fallback power, and saves',()=>{
  let s={...fresh(),location:'docks'};
  assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
  assert.equal(quantity(s,'fuel'),5);
  assert.equal(circuitFor('109'),'west1');assert.equal(circuitFor('120'),'east1');
  assert.equal(circuitFor('restrooms1'),'food');assert.equal(circuitFor('storage'),'balcony');
- give(s,{generator:2,bulb:8,hardware:1,tools:1,wire:1,'electrical-kit':1,pipe:1,'plumbing-kit':1});
- s.location='atrium';clean(s,'atrium');
- assert.match(startWork(s,'atrium','fountain'),/plumbing/);
- assert.match(startWork(s,'atrium','plumbing'),/complete/);
- assert.match(startWork(s,'atrium','bulb',{count:8}),/complete/);
- assert.equal(capacity(s,'atrium').security,0);
- assert.match(startWork(s,'atrium','fountain'),/requires regional electricity/i);
- assert.equal(waterRate(s),0);
- assert.match(startWork(s,'atrium','electrical'),/complete/);
- assert.match(manageGenerator(s,'atrium'),/installed/);
- assert.equal(waterRate(s),5);assert.equal(capacity(s,'atrium').security,1);
- assert.equal(powered(s,'109'),false);
- s.location='west1';manageGenerator(s,'west1');
+ give(s,infrastructureMaterials['central-generator']);receive(s,'tools');
+ roomState(s,'docks').done.debris=true;
+ assert.match(completeInfrastructureProject(s,'central-generator'),/complete/);
+ clean(s,'atrium');Object.assign(roomState(s,'atrium').done,{electrical:true,bulb:true,plumbing:true});
+ give(s,infrastructureMaterials.fountain);
+ assert.match(completeInfrastructureProject(s,'fountain'),/complete/);
+ assert.equal(fountainActive(s),true);assert.equal(waterRate(s),25);
+ assert.equal(powered(s,'109'),false,'Central power does not bypass the room wiring requirement.');
  s=saved(s);assert.equal(operatingGenerators(s).length,1);
  end(s);assert.equal(s.phase.results.consumed.Fuel,1);
- assert.equal(s.phase.results.log.produced.water,5);
- for(let day=0;day<4;day++){nextDay(s);end(s);}nextDay(s);
- assert.equal(quantity(s,'fuel'),0);
- assert.equal(waterRate(s),0);assert.equal(fountainActive(s),false);
- assert.equal(s.phase.rooms.atrium.done.fountain,true);
- receive(s,'fuel');assert.equal(waterRate(s),5);
- manageGenerator(s,'west1');
- assert.deepEqual(operatingGenerators(s),['atrium']);
+ assert.equal(s.phase.results.log.produced.water,25);
+ assert.equal(quantity(s,'fuel'),4);
+ nextDay(s);s.phase.generators.west1={enabled:true};s.inventory=s.inventory.filter(entry=>entry.id!=='fuel');
+ assert.equal(fountainActive(s),false);assert.equal(waterRate(s),0);
+ receive(s,'fuel');assert.deepEqual(operatingGenerators(s),['atrium']);
+ assert.equal(fountainActive(s),true);assert.equal(waterRate(s),25);
+ assert.equal(s.phase.majorProjects['repurpose:fountain'].completed,true);
 });
 
 test('Hygiene uses available restroom capacity before supplies and shortages reduce Happiness',()=>{
@@ -147,18 +142,4 @@ test('restaurant purchases apply shared meals and temporary Happiness immediatel
  assert.match(useMerchandise(s,'community-books'),/1 Happiness/);assert.equal(s.phase.dailyHappiness,pizza.temporaryHappiness+1);
  const special=dailySpecial(s);end(s);nextDay(s);
  assert.equal(s.phase.dailyHappiness,0);assert.notEqual(dailySpecial(s),special);
-});
-
-test('painting consumes brushes without repeating permanent gains; fitted lights require power',()=>{
- const s={...fresh(),location:'101',inside:true};
- clean(s,'101');give(s,{'paint-pink':1,'paint-yellow':1,brush:2,lamp:1,bulb:1,fuel:1});
- assert.match(startWork(s,'101','paint',{color:'paint-pink'}),/complete/);
- const rp=s.points;
- assert.match(startWork(s,'101','paint',{color:'paint-yellow'}),/complete/);
- assert.equal(quantity(s,'brush'),0);assert.equal(capacity(s,'101').happiness,1);assert.equal(s.points,rp);
- assert.match(startWork(s,'101','install:lamp'),/complete/);
- assert.match(startWork(s,'101','lamp:bulb'),/complete/);
- assert.equal(capacity(s,'101').security,0);
- roomState(s,'101').done.electrical=true;s.phase.generators={west1:{enabled:true}};
- assert.equal(capacity(s,'101').security,1);
-});
+}

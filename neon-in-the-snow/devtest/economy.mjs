@@ -123,29 +123,11 @@ export function purchase(state,id,count){
  if(alreadyOwned(state,item))return 'You already own '+items[item.product||id].name+'.';
  if(item.purchaseClass==='permanent'&&count!==1)return 'Enter a valid purchase quantity of one for permanent equipment.';
  const price=purchasePrice(state,item);
- if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
+ if(!Number.isSafeInteger(count)||count<1||count>1_000_000||!Number.isSafeInteger(price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
  const total=price*count;
  if(total>state.cash)return 'You need '+money(total)+' for this purchase.';
  state.cash-=total;
  const units=count*(item.size||1),effects=[];
  if(item.meal){
   for(const [resource,amount] of Object.entries(item.meal))if(amount){receive(state,resource,amount*units);effects.push('+'+(amount*units)+' '+(resource==='food'?'Food':'Water'));}
-  if(item.temporaryHappiness){
-   state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;
-   effects.push('+'+(item.temporaryHappiness*count)+' Happiness today');
-  }
- }else if(item.product){
-  receive(state,item.product,units);
-  if(['food','water','hygiene'].includes(item.product))effects.push('+'+units+' '+(item.product==='hygiene'?'Hygiene':item.product[0].toUpperCase()+item.product.slice(1)));
- }else if(id==='food'||id==='water'){
-  receive(state,id,units);effects.push('+'+units+' '+(id==='food'?'Food':'Water'));
- }else if(id==='baseball-bat'){
-  const p=state.phase;
-  p.purchasedSecurity=(p.purchasedSecurity||0)+count;
-  effects.push('+'+count+' Security');
- }else if(item.temporaryHappiness){
-  state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;
-  effects.push('+'+(item.temporaryHappiness*count)+' Happiness today');
- }else receive(state,item.product||id,units);
- return 'Purchased '+item.name+' ×'+count+' for '+money(total)+(effects.length?'. '+effects.join(' · ')+'.':'.');
-}
+  if(item.tempo

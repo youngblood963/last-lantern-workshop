@@ -1,23 +1,23 @@
-import {lightingArtwork} from './lighting-art.mjs?v=3';
-import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=central-power-1';
-import {availableSample,claimSample} from './samples.mjs?v=teen-1';
-import {recreationRequirements} from './recreation.mjs?v=central-power-1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=central-power-1';
-import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=central-power-1';
-import {restrooms,needsEntry} from './infrastructure.mjs?v=central-power-1';
-import {projects,projectList,quantity} from './restoration.mjs?v=teen-1';
-import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=teen-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=teen-1';
-import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=central-power-1';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=central-power-1';
-import {panels,survivorPortraitSource} from './community-ui.mjs?v=central-power-1';
+import {lightingArtwork} from './lighting-art.mjs?v=pixel-prototype-1';
+import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
+import {availableSample,claimSample} from './samples.mjs?v=pixel-prototype-1';
+import {recreationRequirements} from './recreation.mjs?v=pixel-prototype-1';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=pixel-prototype-1';
+import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=pixel-prototype-1';
+import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
+import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=pixel-prototype-1';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
+import {panels,survivorPortraitSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
-import {mall,opening} from './data/mall.mjs?v=restoration-audit-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=central-power-1';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=central-power-1';
-import {cloudSaves} from './cloud-save.mjs?v=central-power-1';
+import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=pixel-prototype-1';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
+import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
-import {cloudPanel} from './cloud-panel.mjs?v=central-power-1';
+import {cloudPanel} from './cloud-panel.mjs?v=pixel-prototype-1';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
@@ -279,9 +279,20 @@ function render(){
  const completed=!atOpening&&futureInterior&&locationCompleted(state,room.id);
  const auditorium=completed&&room.id==='cinema';
  const lights=!auditorium&&!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb;
- lightingArtwork(viewport,lights?room.id:null,upperLanding);
- const paint=items[phase(state).rooms[room.id]?.done.paint||state.projects[room.id+'-paint']?.color];
- if(!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
+ const localDone=phase(state).rooms[room.id]?.done;
+ const pixel=!atOpening&&futureInterior&&retailPrototype(room.id);
+ const cleared=pixel&&localDone?.['clear-room'];
+ lightingArtwork(viewport,lights?room.id:null,upperLanding,cleared);
+ viewport.toggleAttribute('data-pixel-cleared',Boolean(cleared));
+ const treatment=el('retail-finishes');
+ treatment.hidden=!cleared;
+ treatment.dataset.floor=cleared&&localDone.flooring||'';
+ treatment.toggleAttribute('data-ceiling',Boolean(cleared&&localDone.ceiling));
+ const paint=items[localDone?.paint||state.projects[room.id+'-paint']?.color];
+ treatment.toggleAttribute('data-paint',Boolean(cleared&&paint?.color));
+ if(cleared&&paint?.color)treatment.style.setProperty('--pixel-paint',paint.color);
+ else treatment.style.removeProperty('--pixel-paint');
+ if(!pixel&&!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=(atOpening?(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':'DEVTEST'):(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
@@ -300,7 +311,7 @@ function render(){
  else delete viewport.dataset.transformation;
  viewport.dataset.projectPower=String(Boolean(transformed&&(room.id==='fountain'?fountainActive(state):powered(state,room.id))));
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
- showArt(scene?.art||transformed||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
+ showArt(scene?.art||transformed||(cleared?room.eras.future.art.restoration.cleared.interior:null)||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&state.era==='future'&&room.id==='maintenance'){
@@ -318,7 +329,7 @@ function render(){
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const restorationShortcut=el('restoration-shortcut');
- restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location);
+ restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location)||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>{
@@ -354,7 +365,13 @@ function render(){
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
  if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
- if(!state.setupActive&&state.era==='future'&&futureInterior&&restorationAvailable(state,room.id))button('Restore Location',()=>community.room(room.id),actions);
+ if(!state.setupActive&&state.era==='future'&&futureInterior){
+  if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
+  else if(restorationAvailable(state,room.id)){
+   const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
+   button(label,()=>community.room(room.id),actions);
+  }
+ }
  if(room.store){
   if(!state.inside){spend('Enter Store','entry',()=>{state.inside=true;});spend('Back','travel',()=>back(state));return;}
   if(state.era==='past'&&buyers[room.id]){

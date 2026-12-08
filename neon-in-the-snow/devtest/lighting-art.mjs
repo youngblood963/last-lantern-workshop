@@ -13,10 +13,11 @@ function fixtureLight(fixtures){
  }
  return [...cores,...spill,...reflections].join(',');
 }
-export function lightingArtwork(viewport,id,upperLanding=false){
+export function lightingArtwork(viewport,id,upperLanding=false,cleared=false){
  const profile=lighting[id];
  const upper=upperLanding&&profile?.upperFixtures;
- const artId=upper?id+'-upper':id;
+ const pixel=cleared&&id==='211';
+ const artId=pixel?id+'-cleared':upper?id+'-upper':id;
  if(viewport.dataset.lighting===artId)return;
  if(!profile){
   delete viewport.dataset.lighting;
@@ -24,5 +25,5 @@ export function lightingArtwork(viewport,id,upperLanding=false){
   return;
  }
  viewport.dataset.lighting=artId;
- viewport.style.setProperty('--fixture-light',fixtureLight(upper||profile.fixtures));
+ viewport.style.setProperty('--fixture-light',fixtureLight(pixel?[[43,6,7],[63,6,7],[45,29,4],[53,29,4]]:upper||profile.fixtures));
 }

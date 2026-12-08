@@ -1,13 +1,14 @@
-import {operatingGenerators,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=central-power-1';
-import {recreationCapacity} from './recreation.mjs?v=central-power-1';
-import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure} from './infrastructure.mjs?v=central-power-1';
-import {mall} from './data/mall.mjs?v=restoration-audit-1';
-import {items} from './data/items.mjs?v=teen-1';
-import {money} from './economy.mjs?v=teen-1';
-import {projectList,quantity,colors} from './restoration.mjs?v=teen-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=central-power-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage} from './work.mjs?v=central-power-1';
-import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=central-power-1';
+import {operatingGenerators,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
+import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
+import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {mall} from './data/mall.mjs?v=pixel-prototype-1';
+import {items} from './data/items.mjs?v=pixel-prototype-1';
+import {money} from './economy.mjs?v=pixel-prototype-1';
+import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing} from './work.mjs?v=pixel-prototype-1';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked} from './major-projects.mjs?v=pixel-prototype-1';
+import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
 export function survivorPortraitSource(name){
@@ -39,6 +40,12 @@ export function panels({getState,text,button,openPanel,commit}){
    for(const item of colors)color.add(new Option(item.name,item.id));
    body.append(color);
   }
+  if(key==='flooring'){
+   color=document.createElement('select');
+   color.setAttribute('aria-label','Flooring type');
+   for(const [value,label] of [['tile','Tile'],['carpet','Carpet']])color.add(new Option(label,value));
+   body.append(color);
+  }
   const workers=Object.values(phase(s).workers).filter(w=>!w.job&&!w.guard);
   if(workers.length){
    selection=document.createElement('select');
@@ -67,7 +74,21 @@ export function panels({getState,text,button,openPanel,commit}){
   if(page>0)button('Previous',()=>show(page-1),body);
   if((page+1)*pageSize<entries.length)button('More',()=>show(page+1),body);
  }
+ function retailRoom(id){
+  const s=state(),done=phase(s).rooms[id]?.done||{};
+  if(retailRestored(s,id))return furnishingMenu(id);
+  const stage=!cleaned(s,id)?'Clean':!done['clear-room']?'Repair':'Restore';
+  const body=openPanel(roomName(id)+' · '+stage);
+  text(body,s.points+' RP');
+  const keys=stage==='Clean'?cleaningKeys(id):stage==='Restore'?retailFinishes:
+   retailRepairs.every(key=>done[key])?['clear-room']:retailRepairs;
+  for(const key of keys.filter(key=>!done[key])){
+   const label=key==='paint'?'Paint Walls':task(s,id,key).label;
+   button(label,()=>taskDetail(id,key,()=>retailRoom(id)),body);
+  }
+ }
  function room(id,page=0){
+  if(retailPrototype(id))return retailRoom(id);
   const s=state();
   if(locationCompleted(s,id))return locationFunction(id);
   const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id==='maintenance'?'service':id),repaired=repairComplete(s,id);
@@ -159,7 +180,26 @@ export function panels({getState,text,button,openPanel,commit}){
  }
  function furnishingMenu(id){
   const body=openPanel(roomName(id)+' · Furnishings');
-  const local=phase(state()).rooms[id];
+  const s=state(),local=phase(s).rooms[id];
+  if(retailPrototype(id)){
+   if(!retailRestored(s,id))return retailRoom(id);
+   for(const entry of s.inventory.filter(entry=>furnishings[entry?.id])){
+    button('Place '+items[entry.id].name+' · '+entry.quantity,
+     ()=>taskDetail(id,'install:'+entry.id,()=>furnishingMenu(id)),body);
+   }
+   const list=placements(s,id);
+   for(const item of new Set(list.map(entry=>entry.item))){
+    if(!furnishings[item]||!local?.installed[item])continue;
+    button('Remove '+items[item].name+' · '+local.installed[item],
+     ()=>commit(()=>removeFurnishing(s,id,item)?items[item].name+' returned to inventory.':false,()=>furnishingMenu(id)),body);
+   }
+   if(!list.length&&!s.inventory.some(entry=>furnishings[entry?.id]))text(body,'No furnishings to place or remove.');
+   if(local?.installed.lamp){
+    for(const [key,label] of [['bulb','Fit incandescent bulb'],['colored-bulb','Fit colored bulb']])
+     button(label,()=>taskDetail(id,'lamp:'+key,()=>furnishingMenu(id)),body);
+   }
+   return;
+  }
   if(local?.installed.lamp){
    button('Fit incandescent bulb',()=>taskDetail(id,'lamp:bulb',()=>furnishingMenu(id)),body);
    button('Fit colored bulb',()=>taskDetail(id,'lamp:colored-bulb',()=>furnishingMenu(id)),body);
@@ -371,5 +411,5 @@ export function panels({getState,text,button,openPanel,commit}){
    text(body,'Recorded days '+days.length+' · Days with all needs met '+days.filter(d=>needs.every(n=>d.provided[n]===d.needed)).length+' · Restoration points '+s.points);
   }else button('Start next day',()=>commit(()=>nextDay(s)),body);
  }
- return {dockStorage,room,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
+ return {dockStorage,room,furnishingMenu,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
 }

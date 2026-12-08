@@ -1,5 +1,5 @@
-import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=teen-1';
-import {toolQuantity} from './restoration.mjs?v=teen-1';
+import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=pixel-prototype-1';
+import {toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 export const money=cents=>dollars.format(cents/100);
 export const fieldState=()=>({cash:0,salvaged:{},nextItem:1,points:0,projects:{},economyRevision:1});
@@ -105,6 +105,7 @@ export function sellFurnishing(state,id){
  const value=buyback(entry);
  if(!atStore(state,'past')||state.location!=='107'||!entry||!resaleFurnishings.has(id)||!Number.isSafeInteger(state.cash+value))return 'That furnishing is unavailable.';
  if(--entry.quantity===0)state.inventory.splice(index,1);
+ else if(entry.manualQuantity)entry.manualQuantity=Math.min(entry.manualQuantity,entry.quantity);
  state.cash+=value;
  return 'Sold '+itemName(entry)+' for '+money(value)+'.';
 }

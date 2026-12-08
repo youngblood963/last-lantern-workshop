@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mall,opening} from '../data/mall.mjs';
 import {lighting} from '../data/lighting.mjs?v=2';
-import {restorable,repairKeys,lightingMaterials,bulbTarget} from '../infrastructure.mjs?v=7';
+import {restorable,repairKeys,lightingMaterials,bulbTarget} from '../infrastructure.mjs?v=pixel-prototype-1';
 import {newCampaign,load,serialize} from '../state.mjs';
-import {task,startWork} from '../work.mjs?v=18';
+import {task,startWork} from '../work.mjs?v=pixel-prototype-1';
 
 test('every existing lighting repair has explicit fixture art and a material recipe',()=>{
  const rooms=Object.keys(mall).filter(id=>restorable(id)&&repairKeys(id).includes('bulb'));

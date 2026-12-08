@@ -1,0 +1,5 @@
+path,project,environment,bytes,sha256,content_type
+neon-in-the-snow/devtest/assets/mall/pixel-planet/cleared.webp,Neon in the Snow,devtest,106930,8a452edb41a748d28305b89b8489b1947919f7fced3f6522b9916120d6babef5,image/webp
+neon-in-the-snow/devtest/assets/mall/pixel-planet/ceiling.webp,Neon in the Snow,devtest,16464,72b42b25d2e71fa97db244b187cee70ec9f1e7d637ecc4ffbc0eaa07ad97df90,image/webp
+neon-in-the-snow/devtest/assets/mall/pixel-planet/tile.webp,Neon in the Snow,devtest,30698,417dd966312c1bbe4e6254bef36935427998e362d6f27a2861370145e0a0994a,image/webp
+neon-in-the-snow/devtest/assets/mall/pixel-planet/carpet.webp,Neon in the Snow,devtest,60278,95860304120b4d10f6c9e1d4a781215c187f7bc300ee57eab5d33f277cb19306,image/webp

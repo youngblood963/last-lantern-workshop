@@ -1,5 +1,5 @@
-import {powered} from './utilities.mjs?v=central-power-1';
-import {items} from './data/items.mjs?v=teen-1';
+import {powered} from './utilities.mjs?v=pixel-prototype-1';
+import {items} from './data/items.mjs?v=pixel-prototype-1';
 
 function missingRequirements(item,installed,power,occupied=false){
  const has=id=>installed[id]>0;

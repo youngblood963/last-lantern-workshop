@@ -505,3 +505,5 @@ const cleanCommonViews={
 for(const [id,views] of Object.entries(cleanCommonViews)){
  (mall[id].eras.future.art.restoration??={}).cleaned=views;
 }
+
+mall['211'].eras.future.art.restoration.cleared={interior:new URL('../assets/mall/pixel-planet/cleared.webp',import.meta.url).href};

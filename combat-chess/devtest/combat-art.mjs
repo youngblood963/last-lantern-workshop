@@ -26,6 +26,8 @@ const clips = {
   rideThrough: {file: 'ride-through-static.gif', start: 1190, length: 1520, width: 56, bottom: 19},
   boardGlitch: {file: 'sign-through-static.gif', start: 1170, length: 1520, width: 49, bottom: 20},
   duplicates: {file: 'too-many-shadows.gif', start: 1150, length: 1600, width: 49, bottom: 20},
+  exhaustSermon: {file: 'exhausted-sermon.gif', start: 1150, length: 1600, width: 55, bottom: 20},
+  preacherCarLightning: {file: 'divine-service-warning.gif', start: 1150, length: 1600, width: 55, bottom: 20},
   pillion: {file: 'unwanted-pillion.gif', start: 1150, length: 1600, width: 54, bottom: 20},
   loudPipes: {file: 'loud-pipes.gif', start: 1150, length: 1600, width: 54, bottom: 20},
   lunaSidestep: {file: 'coffee-before-chaos.gif', start: 1150, length: 1600, width: 55, bottom: 20},

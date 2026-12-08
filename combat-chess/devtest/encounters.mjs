@@ -57,8 +57,8 @@ const encounters = {
   'luna/outrider': ['Coffee Before Chaos', 'lunaSidestep'],
   'steve/taxi': ['Stop Means Stop', 'stopSign'],
   'taxi/steve': ['Horn Section', 'honk'],
-  'preacher/corvette': ['Divine Service Warning', 'lightning'],
-  'corvette/preacher': ['Exhausted Sermon', 'smoke'],
+  'preacher/corvette': ['Divine Service Warning', 'preacherCarLightning'],
+  'corvette/preacher': ['Exhausted Sermon', 'exhaustSermon'],
   'steve/shadow': ['Sign Through Static', 'boardGlitch'],
   'shadow/steve': ['Too Many Shadows', 'duplicates'],
   'preacher/luna': ['Storm in a Coffee Cup', 'preacherLunaLightning'],
@@ -173,7 +173,7 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   const explicit = encounters[winner + '/' + loser];
   const [title, story] = explicit ?? [attacker.captureStyle === 'preacherPardon'
     ? 'A Peaceful Resolution' : names[winner] + ' Takes the Square', fallback[winner]];
-  const baseStory = {pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
+  const baseStory = {exhaustSermon: 'smoke', preacherCarLightning: 'lightning', pillion: 'climb', loudPipes: 'rev', lunaSidestep: 'sidestep', synGrowl: 'growl', dogGrowl: 'growl', taxiJinxLights: 'headlights', preacherFloraLightning: 'lightning', preacherJinxLightning: 'lightning', floraShockwave: 'shockwave', preacherLunaLightning: 'lightning'}[story] ?? story;
   const [movement, response, effects] = recipes[baseStory];
   let winnerFrames = approach[movement], loserFrames = reaction[response];
   if (story === 'dust') {
@@ -298,6 +298,14 @@ export function hybridEncounter(attacker, defender, variation = 0) {
   if (story === 'floraShockwave') {
     winnerFrames = [pose(0, 25), pose(1170, 36), pose(2690, 38), pose(3330, 41)];
     loserFrames = [pose(0, 76, faceLeft), pose(1170, 63), pose(2690, 70), pose(3180, 90)];
+  }
+  if (story === 'exhaustSermon' || story === 'preacherCarLightning') {
+    const carWins = story === 'exhaustSermon';
+    winnerFrames = [pose(0, 23), pose(1150, 36, carWins ? faceLeft : {}),
+      pose(2750, 36, carWins ? faceLeft : {}), pose(3330, carWins ? 32 : 39, carWins ? faceLeft : {})];
+    loserFrames = [pose(0, 78, faceLeft), pose(1150, 65, carWins ? faceLeft : {}),
+      pose(2750, carWins ? 71 : 65, carWins ? {} : {dim: .82}),
+      pose(3190, carWins ? 82 : 65, carWins ? {} : {dim: .65})];
   }
   if (story === 'pillion' || story === 'loudPipes') {
     const floraWins = story === 'pillion';

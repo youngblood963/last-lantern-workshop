@@ -2,7 +2,7 @@ import {projectDefinitions,projectById} from './data/major-projects.mjs?v=self-s
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {repairKeys} from './infrastructure.mjs?v=pixel-prototype-1';
 import {quantity,toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
-import {centralPowerActive,centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
+import {powered,centralPowerActive,centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
 export {projectDefinitions,projectById};
 
 const labels={'west-escalator':'West Escalator mechanical repairs','east-escalator':'East Escalator mechanical repairs','central-generator':'Central Generator installed and fueled','central-hvac':'Central HVAC operational','mall-accessibility':'Mall Accessibility completed','grand-fountain':'Grand Fountain Waterworks completed','repurpose:supermarket':'Indoor Greenhouse completed','repurpose:entrance':'Security Checkpoint completed','repurpose:department':'Community Workshop completed','repurpose:food':'Communal Kitchen completed','repurpose:cinema':'Operational Movie Theater completed','repurpose:arcade':'Scavenging Operations Center completed','repurpose:rink':'Residential Tent City completed','repurpose:restrooms1':'Community Showers completed','repurpose:restrooms2':'Community Laundry completed','restored:atrium':'Central Atrium repairs and restoration complete','restored:maintenance':'Maintenance Center repairs and restoration complete','restored:docks':'Loading Docks repairs and restoration complete','restored:entrance':'Main Entrance repairs and restoration complete','restored:rink':'Roller Rink repairs and restoration complete','restored:supermarket':'Supermarket repairs and restoration complete','restored:department':'Department Store repairs and restoration complete','restored:food':'Food Court repairs and restoration complete','restored:cinema':'Cinema repairs and restoration complete','restored:arcade':'Video Arcade repairs and restoration complete','restored:restrooms1':'First-floor restroom repairs and restoration complete','restored:restrooms2':'Second-floor restroom repairs and restoration complete'};
@@ -14,7 +14,7 @@ const cleanOrder=['debris','garbage','graffiti','sanitize'];
 export function locationRestored(state,id){
  const cleanId=id==='maintenance'?'service':id;
  const cleaned=id==='docks'?roomDone(state,id,'debris'):cleanOrder.every(k=>roomDone(state,cleanId,k));
- return cleaned&&repairKeys(id).every(k=>roomDone(state,id,k));
+ return cleaned&&repairKeys(id).every(k=>roomDone(state,id,k))&&(id!=='atrium'||powered(state,id));
 }
 export const locationCompleted=(state,id)=>Boolean(phase(state).majorProjects?.['repurpose:'+id]?.completed);
 export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorProjects?.[id==='fountain'?'grand-fountain':'repurpose:'+id]?.completed);
@@ -67,8 +67,12 @@ export function migrateMajorProjects(state){
  const p=phase(state),projects=p.majorProjects||{};p.accomplished??={};
  const oldAccess=projects['central-atrium-restoration']?.completed;
  if(oldAccess||p.freeMovement){p.freeMovement=true;p.majorProjects??={};p.majorProjects['mall-accessibility']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:mall-accessibility:rp']=true;}
- const oldGenerator=projects['central-generator']?.completed;
- if(oldGenerator||p.generators?.atrium?.enabled){p.generators??={};p.generators.loadingDocks={enabled:true};p.majorProjects??={};p.majorProjects['central-generator']??={completed:true,completedDay:state.day,migrated:true};}
+ // The old migration mirrored regional Atrium installs into the Docks and
+ // marked them complete without consuming the project recipe.
+ if(projects['central-generator']?.migrated){
+  delete projects['central-generator'];
+  if(p.generators)delete p.generators.loadingDocks;
+ }
  const oldHeat=projects['repurpose:maintenance']?.completed||p.rooms?.maintenance?.done?.['central-heating'];
  if(oldHeat){p.majorProjects??={};p.majorProjects['central-hvac']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:central-hvac:rp']=true;}
  const oldFountain=projects['repurpose:fountain']?.completed||p.rooms?.atrium?.done?.fountain||state.projects?.fountain;

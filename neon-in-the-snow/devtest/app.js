@@ -1,23 +1,23 @@
 import {lightingArtwork} from './lighting-art.mjs?v=3';
-import {circuits,circuitFor,operatingGenerators,powered,fountainActive} from './utilities.mjs?v=restoration-audit-1';
+import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=central-power-1';
 import {availableSample,claimSample} from './samples.mjs?v=teen-1';
-import {recreationRequirements} from './recreation.mjs?v=restoration-audit-1';
-import {directory,inventoryCategory} from './directory-ui.mjs?v=repurpose-2';
-import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=repurpose-2';
-import {restrooms,needsEntry} from './infrastructure.mjs?v=restoration-audit-1';
+import {recreationRequirements} from './recreation.mjs?v=central-power-1';
+import {directory,inventoryCategory} from './directory-ui.mjs?v=central-power-1';
+import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=central-power-1';
+import {restrooms,needsEntry} from './infrastructure.mjs?v=central-power-1';
 import {projects,projectList,quantity} from './restoration.mjs?v=teen-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=teen-1';
 import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,previewHaggle,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=teen-1';
-import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=repurpose-2';
-import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=repurpose-2';
-import {panels,survivorPortraitSource} from './community-ui.mjs?v=repurpose-2';
+import {rules,phase,formatTime,take,arrivals,cleaned,communityResources} from './campaign.mjs?v=central-power-1';
+import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=central-power-1';
+import {panels,survivorPortraitSource} from './community-ui.mjs?v=central-power-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=restoration-audit-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=repurpose-2';
-import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=repurpose-2';
-import {cloudSaves} from './cloud-save.mjs?v=repurpose-2';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=central-power-1';
+import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=central-power-1';
+import {cloudSaves} from './cloud-save.mjs?v=central-power-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
-import {cloudPanel} from './cloud-panel.mjs?v=repurpose-2';
+import {cloudPanel} from './cloud-panel.mjs?v=central-power-1';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
@@ -199,7 +199,7 @@ function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
  if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
-  placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(id)});
+  placeSprite(layer,'generator',.71,.91,{label:id==='atrium'?'Central Generator':'Regional generator',open:()=>generatorPanel(id)});
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
@@ -290,8 +290,9 @@ function render(){
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
  if(!atOpening&&state.era==='future'&&circuit){
-  const operating=operatingGenerators(state).includes(circuit);
-  el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered');
+  const operating=circuitPowered(state,circuit);
+  const {supplied,total}=powerCoverage(state);
+  el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered')+' · Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT');
  }
  el('message').hidden=true;
  const transformed=completed&&(room.id!=='fountain'||fountainActive(state))?completedArtwork[room.id]:null;
@@ -302,11 +303,15 @@ function render(){
  showArt(scene?.art||transformed||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
+ if(!atOpening&&state.era==='future'&&room.id==='maintenance'){
+  el('description').textContent+=' · Heating: '+(centralHeatingActive(state)?'Operational · Warmth met':phase(state).rooms.maintenance?.done['central-heating']?'Repaired · Waiting for power':'Awaiting repair');
+ }
  if(!atOpening&&!state.setupActive){
+  const {supplied,total}=powerCoverage(state);
   const {shortage,gaps,style}=community.resourceStatus();
   resource.textContent=shortage?'Resources · Short '+shortage:'Resources · Met';
   resource.dataset.kind=style;
-  resource.title=shortage?'Projected shortfalls · '+gaps.map(([need,count])=>need+': '+count).join(', '):'All projected community needs are met.';
+  resource.title=(shortage?'Projected shortfalls · '+gaps.map(([need,count])=>need+': '+count).join(', '):'All projected community needs are met.')+' Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT')+'.';
  }else if(!atOpening){
   resource.textContent='Setup · Needs paused';
   resource.dataset.kind='info';
@@ -345,7 +350,7 @@ function render(){
   }
   return;
  }
- if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(state.era==='future'&&!state.setupActive&&circuits[room.id])button(room.id==='atrium'?'Central Generator':'Regional Power',()=>generatorPanel(room.id),actions);
  if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Storage',community.dockStorage,actions);
  if(!state.setupActive&&completed)button(locationProjects[room.id].title,()=>community.locationFunction(room.id),actions);
@@ -548,9 +553,16 @@ function showInventory(body,chosen,page=0){
  button('Back',()=>showPanel('Inventory'),body);
 }
 function generatorPanel(id){
- const body=openPanel('Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
+ const central=id==='atrium';
+ const body=openPanel(central?'Central Generator':'Regional Power'),gen=phase(state).generators?.[id],active=operatingGenerators(state).includes(id);
+ const {supplied,total}=powerCoverage(state);
+ text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
+ if(!central&&centralPowerActive(state)){
+  text(body,'Powered by the Central Generator. Regional units use no Fuel while central power is online.');
+  return;
+ }
  text(body,circuits[id].label+' · '+(active?'Powered':gen?.enabled?'Unpowered · Waiting for Fuel':gen?'Switched off':'No generator installed'));
- text(body,'A generator uses 1 Fuel per operating day. Rooms need repaired wiring before they can use it.');
+ text(body,'One operating generator uses 1 Fuel per day. Central power covers the entire mall. Rooms still need repaired wiring and installed lights.');
  button(gen?(gen.enabled?'Switch off':'Switch on'):'Install Portable Generator · 15 min',()=>{
   panel.close();update(()=>{feedback=manageGenerator(state,id);});
  },body);
@@ -638,7 +650,7 @@ function devtools(body,section){
    const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
    if(toolName==='Complete Test Cleaning')tool(toolName,()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,location.value,key,{devtest:true});});
    if(toolName==='Complete Community Test Task'){
-    const task=select('Community test task',['electrical','plumbing','heating','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
+    const task=select('Community test task',['electrical','plumbing','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
     tool(toolName,()=>{feedback=startWork(state,location.value,task.value,{color:'paint-white',devtest:true});});
    }
    if(toolName==='Set Test Crop Ready')tool(toolName,()=>{const crop=phase(state).rooms[location.value]?.crop;if(crop)crop.ready=state.day;});

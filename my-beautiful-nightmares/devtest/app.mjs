@@ -1,4 +1,5 @@
-import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=shelf-touch';
+import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=chapter-saves-20261209';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-saves-20261209';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=directional-arrows';
@@ -7,7 +8,6 @@ const $ = id => document.getElementById(id);
 const stage = $('stage');
 const panel = $('panel');
 const art = name => `./art/${name}.webp`;
-const manualKey = `${localKey}-manual`;
 let state = newGame();
 let mode = 'hand';
 let selection = null;
@@ -15,22 +15,23 @@ let feedback = '';
 let collectionPage = 0;
 let storageBlocked = false;
 
-function readSave(key) {
-  try { return localStorage.getItem(key); } catch { return null; }
-}
-function saved(key) {
-  return readProgress(readSave(key));
-}
-function save(key) {
-  try {
-    localStorage.setItem(key,JSON.stringify(state));
-    storageBlocked = false;
-    return true;
-  } catch {
-    storageBlocked = true;
-    return false;
+let savedSnapshot = null;
+let persistedSnapshot = null;
+
+function autosave() {
+  const snapshot = JSON.stringify(state);
+  if (snapshot === savedSnapshot) return;
+  storageBlocked = !putSave('auto','Autosave',state);
+  if (!storageBlocked) {
+    savedSnapshot = snapshot;
+    persistedSnapshot = snapshot;
   }
 }
+
+function hasUnsavedProgress() {
+  return JSON.stringify(state) !== persistedSnapshot;
+}
+
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -266,17 +267,19 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function render() {
-  save(localKey);
+  autosave();
+  $('chapter-title').textContent = chapterLabel(state);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
-  $('room').textContent = state.finished ? 'Chapter One Complete' : rooms[state.room][0];
+  $('room').textContent = rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   const chapter = $('chapter-action');
   chapter.replaceChildren();
-  if (state.finished) chapter.append(button('Chapter One Complete',complete));
-  else if (state.story.endingReady && !state.dialogue) chapter.append(button('Finish Chapter One',finishPrompt));
+  const chapterName = `Chapter ${chapters[state.chapter].number}`;
+  if (state.finished) chapter.append(button(`${chapterName} Complete`,complete));
+  else if (state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished);
     control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
@@ -325,8 +328,12 @@ function finishPrompt() {
     button('Keep exploring',() => panel.close()),
     button('Complete Chapter One',() => { state.finished = true; selection = null; render(); complete(); }));
 }
-function launch(progress) {
+function launch(progress, source) {
   state = progress;
+  persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
+  savedSnapshot = source === 'auto' ? persistedSnapshot : null;
+  storageBlocked = false;
+  collectionPage = 0;
   selection = null;
   feedback = '';
   mode = 'hand';
@@ -337,47 +344,148 @@ function launch(progress) {
   if (!state.dialogue) $('room').focus({preventScroll:true});
 }
 function continueGame() {
-  const progress = saved(localKey) ?? saved(manualKey);
-  if (progress) launch(progress);
+  const autosave = getSave('auto');
+  if (autosave) launch(autosave.progress,'auto');
 }
+
+function updateTitleActions() {
+  const autosave = getSave('auto');
+  const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index + 1)).some(Boolean);
+  $('start').hidden = Boolean(hasSaves);
+  $('continue').hidden = $('title-load').hidden = $('new-game').hidden = !hasSaves;
+  $('continue').disabled = !autosave;
+}
+
 function titleScreen() {
   if (panel.open) panel.close();
   $('game').hidden = true;
   $('title-screen').hidden = false;
-  $('continue').hidden = !(saved(localKey) || saved(manualKey));
-  $('start').focus({preventScroll:true});
+  updateTitleActions();
+  $('title-screen').querySelector('button:not([hidden]):not(:disabled)').focus({preventScroll:true});
 }
+
+function confirmAction(title, message, label, action, cancel) {
+  openPanel(title,el('p',null,message),button(label,action),button('Cancel',cancel));
+}
+
 function startNewGame() {
-  if (!saved(localKey) && !saved(manualKey)) {
+  if (!getSave('auto')) {
     launch(newGame());
     return;
   }
-  openPanel('Start a new game?',el('p',null,'This replaces your autosaved progress. Any manual save is kept.'),
-    button('Start over',() => launch(newGame())),button('Cancel',() => panel.close()));
+  confirmAction('Start a new game?','Starting over replaces your autosaved progress. Your manual saves are kept.',
+    'Start over',() => launch(newGame()),() => panel.close());
 }
-function options(message = '') {
-  const saveFeedback = el('p',null,message);
-  saveFeedback.setAttribute('role','status');
-  const saveGame = () => options(save(manualKey) ? 'Game saved in this browser.' : 'Save unavailable.');
+
+function saveName(slot, record) {
+  const form = el('form','save-name');
+  const label = el('label',null,'Save name');
+  const input = el('input');
+  input.id = 'save-name';
+  input.maxLength = 64;
+  input.required = true;
+  input.value = record?.name ?? `Save ${slot}`;
+  label.htmlFor = input.id;
+  const submit = el('button',null,record ? 'Overwrite Save' : 'Save Game');
+  submit.type = 'submit';
+  const status = el('p');
+  status.setAttribute('role','status');
+  form.append(label,input,submit,status);
+  form.addEventListener('submit',event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    if (!name) {
+      status.textContent = 'Enter a save name.';
+      input.focus();
+      return;
+    }
+    const save = () => {
+      if (!putSave(slot,name,state)) {
+        saveSlots('save','Could not write this save to browser storage.');
+        return;
+      }
+      persistedSnapshot = JSON.stringify(state);
+      saveSlots('save',`Saved as “${name}”.`);
+    };
+    if (getSave(slot)) {
+      confirmAction('Overwrite manual save?',`Replace the saved progress in slot ${slot}?`,
+        'Overwrite Save',save,() => saveSlots('save'));
+    } else save();
+  });
+  openPanel(`Save to Slot ${slot}`,form,button('Back to slots',() => saveSlots('save')));
+  input.select();
+}
+
+function saveSlots(kind, message = '') {
+  const saving = kind === 'save';
+  const list = el('ol','save-slots');
+  const slots = Array.from({length:manualSlots},(_,index) => index + 1);
+  if (!saving) slots.unshift('auto');
+  for (const slot of slots) {
+    const record = getSave(slot);
+    const row = el('li');
+    const details = el('div');
+    const title = slot === 'auto' ? 'Autosave' : `Slot ${slot}`;
+    details.append(el('strong',null,slot === 'auto' && record ? title : `${title} · ${record?.name ?? 'Empty'}`));
+    if (record) {
+      details.append(el('small',null,`${chapterLabel(record.progress)} · ${rooms[record.progress.room][0]}`));
+      const timestamp = record.timestamp ? new Date(record.timestamp).toLocaleString() : 'Original timestamp unavailable';
+      details.append(el('small',null,timestamp));
+    }
+    row.append(details);
+    const actions = el('div','slot-actions');
+    if (saving) actions.append(button(record ? `Overwrite Slot ${slot}` : `Save to Slot ${slot}`,() => saveName(slot,record)));
+    else if (record) {
+      actions.append(button(`Load ${title}`,() => {
+        const load = () => {
+          const current = getSave(slot);
+          if (current) launch(current.progress,slot);
+          else saveSlots(kind,'That save is no longer available.');
+        };
+        if (!$('game').hidden && hasUnsavedProgress()) {
+          confirmAction('Load another game?','Your unsaved progress will be lost.',
+            'Load Save',load,() => saveSlots(kind));
+        } else load();
+      }));
+    }
+    if (record && slot !== 'auto') {
+      actions.append(button(`Delete Slot ${slot}`,() => confirmAction(
+        'Delete manual save?',`Permanently delete “${record.name}” from slot ${slot}?`,
+        'Delete Save',() => {
+          const removed = deleteSave(slot);
+          if ($('game').hidden) updateTitleActions();
+          saveSlots(kind,removed ? 'Save deleted.' : 'Could not delete this save.');
+        },() => saveSlots(kind))));
+    }
+    row.append(actions);
+    list.append(row);
+  }
+  const status = el('p',null,message);
+  status.setAttribute('role','status');
+  openPanel(saving ? 'Save Game' : 'Load Game',status,list,
+    button($('game').hidden ? 'Back to Title' : 'Back to Options',() => {
+      if ($('game').hidden) titleScreen();
+      else options();
+    }));
+}
+
+function options() {
   openPanel('Options',
-    button('Save Game',() => {
-      if (!saved(manualKey)) { saveGame(); return; }
-      openPanel('Replace manual save?',el('p',null,'Your current progress will replace the previous manual save.'),
-        button('Replace Save',saveGame),button('Cancel',() => options()));
-    }),
-    button('Load Game',() => {
-      const progress = saved(manualKey);
-      if (!progress) { saveFeedback.textContent = 'No manual save yet.'; return; }
-      openPanel('Load manual save?',el('p',null,'Loading this chapter will replace your current autosaved progress.'),
-        button('Load Save',() => launch(progress)),button('Cancel',() => options()));
-    }),
+    button('Save Game',() => saveSlots('save')),
+    button('Load Game',() => saveSlots('load')),
     button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
       state.reduceMotion = !state.reduceMotion; render(); options();
     }),
-    button('Title Screen',titleScreen),saveFeedback);
+    button('Return to Title',() => {
+      if (hasUnsavedProgress()) {
+        confirmAction('Return to title?','Your unsaved progress will be lost.',
+          'Return to Title',titleScreen,options);
+      } else titleScreen();
+    }));
 }
-$('start').addEventListener('click',() => $('continue').hidden ? startNewGame() : continueGame());
+$('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);
+$('title-load').addEventListener('click',() => saveSlots('load'));
 $('new-game').addEventListener('click',startNewGame);
 $('cursors').addEventListener('click',event => {
   const control = event.target.closest('button[data-mode]');

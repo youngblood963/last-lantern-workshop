@@ -78,7 +78,7 @@ button:disabled { opacity: .62; cursor: default; }
 .title-art img { width: 100%; height: auto; display: block; }
 .title-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; }
 .title-actions button { min-width: 7rem; }
-.title-actions .start {
+.title-actions .start:not([hidden]) {
   min-width: 9rem;
   color: #f8e9ff;
   background: linear-gradient(150deg,#503559,#2e193b 55%,#362141);
@@ -99,15 +99,18 @@ button:disabled { opacity: .62; cursor: default; }
   height: 100dvh;
   padding: .45rem clamp(.55rem,1vw,1.12rem) .7rem;
 }
-.game-header, .game-controls, dialog header, dialog nav {
+dialog header, dialog nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .48rem;
 }
 .game-header {
-  justify-content: space-between;
-  gap: .55rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  column-gap: .55rem;
   margin-bottom: .85rem;
   padding: .15rem .2rem .62rem;
   border-bottom: 1px solid #a58a794f;
@@ -128,17 +131,43 @@ button:disabled { opacity: .62; cursor: default; }
   font-variant: small-caps;
 }
 #room:focus { outline: none; }
-.guide { width: clamp(2.85rem,7vw,4.25rem); padding: .12rem; border-radius: 46%; }
-.guide img { display: block; width: 100%; }
+#chapter-title {
+  align-self: center;
+  color: var(--lavender);
+  font-size: clamp(.9rem,2vw,1.7rem);
+  font-variant: small-caps;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 .55rem #b375ca;
+}
+.guide {
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  min-width: 44px;
+  padding: .1rem .22rem;
+  border-color: #b997c5;
+  border-radius: 35% 35% 8px 8px;
+  box-shadow: 0 0 .6rem #b375ca66;
+  font-size: .8rem;
+  line-height: 1;
+}
+.guide img { display: block; height: clamp(3.25rem,5vw,4.7rem); width: auto; }
 .play-status {
+  position: absolute;
+  inset: auto auto .3rem 50%;
+  transform: translateX(-50%);
   display: flex;
-  min-width: 0;
-  flex: 1 1 14rem;
+  width: max-content;
+  max-width: 62%;
   justify-content: center;
   align-items: center;
   gap: .4rem;
   color: var(--muted);
   font-size: .9rem;
+}
+.game-header:has(.play-status output:not(:empty),#cancel:not([hidden]),#chapter-action:not(:empty)) #chapter-title {
+  transform: translateY(-.85rem);
 }
 .play-status output { line-height: 1.22; max-width: 25rem; }
 .play-status button { min-height: 2rem; padding: .33rem .55rem; }
@@ -158,7 +187,12 @@ button:disabled { opacity: .62; cursor: default; }
   grid-template-columns: var(--rail-size) minmax(0,1fr) var(--rail-size);
   align-items: center;
   gap: var(--rail-gap);
-  width: min(100cqw,calc((100cqh - max(.7rem, 2 * var(--art-frame))) * var(--ratio) + 2 * (var(--rail-size) + var(--rail-gap))));
+  /* Hold the scene tracks at their original size and grow the controls outward. */
+  --layout-width: min(100cqw,calc((100cqh - max(.7rem, 2 * var(--art-frame))) * var(--ratio) + 2 * (var(--rail-size) + var(--rail-gap))));
+  --button-width: min(calc(var(--rail-size) * 1.5),calc(var(--rail-size) + (100cqw - var(--layout-width)) / 2));
+  --button-height: min(calc(var(--rail-size) * 1.5),calc((100cqh - 3 * var(--button-gap)) / 4));
+  --button-gap: .42rem;
+  width: var(--layout-width);
 }
 #stage {
   position: relative;
@@ -167,33 +201,48 @@ button:disabled { opacity: .62; cursor: default; }
   background: #0b080f;
 }
 .rail {
+  width: var(--button-width);
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  gap: .42rem;
+  gap: var(--button-gap);
   position: relative;
   z-index: 10;
 }
+#cursors { justify-self: end; }
+.rail-right { justify-self: start; }
 .rail button {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1 / 1;
+  grid-template-rows: minmax(0,1fr) auto;
   min-height: 0;
-  width: 100%;
+  width: var(--button-width);
+  height: var(--button-height);
   padding: .18rem;
   gap: .02rem;
   background-image: radial-gradient(ellipse at center,#44314a,#211823 70%);
   font-family: var(--heading);
-  font-size: clamp(.68rem,1vw,.87rem);
+  font-size: clamp(.7rem,1.2vw,1rem);
   line-height: 1;
 }
-.rail button img {
+.rail button span { max-width: 100%; text-align: center; overflow-wrap: anywhere; }
+.rail button :is(img,svg) {
   display: block;
-  width: 82%;
-  height: auto;
-  max-height: min(4rem,calc(var(--rail-size) * .65));
+  width: auto;
+  height: 100%;
+  max-width: 82%;
+  max-height: min(4.6rem,calc(var(--button-height) * .72));
   object-fit: contain;
   filter: drop-shadow(0 .15rem .28rem #0009);
+}
+.rail button svg {
+  aspect-ratio: 1;
+  color: #d4b8a9;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .rail button[aria-pressed=true] {
   background-image: radial-gradient(ellipse at center,#694b76,#302037 75%);
@@ -218,7 +267,7 @@ button:disabled { opacity: .62; cursor: default; }
 .rail-right button::after { left: auto; right: calc(100% + .35rem); }
 .rail button:focus-visible::after { opacity: 1; }
 @media (hover:hover) { .rail button:hover::after { opacity: 1; } }
-.scene { width: 100%; height: 100%; display: block; object-fit: fill; border-radius: inherit; }
+.scene { width: 100%; height: 100%; display: block; object-fit: contain; border-radius: inherit; }
 .sprite,.hotspot,.glow,.bubble,.prop,.concealed-shadow,.scene-tooltip { position: absolute; }
 .sprite,.glow,.prop,.concealed-shadow { pointer-events: none; }
 .sprite { object-fit: contain; object-position: center bottom; }
@@ -402,6 +451,28 @@ dialog::backdrop { background: #080509e8; }
 dialog header { justify-content: space-between; margin-bottom: .7rem; padding-bottom: .5rem; border-bottom: 1px solid #a6917b69; }
 dialog p { margin: .55rem 0; }
 dialog > button { margin: .2rem .3rem .2rem 0; }
+.save-slots { padding: 0; list-style: none; }
+.save-slots li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .65rem 0;
+  border-bottom: 1px solid #a6917b69;
+}
+.save-slots li > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.save-slots small { display: block; color: var(--muted); }
+.slot-actions, .save-name { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.save-name input {
+  color: var(--ivory);
+  background: var(--black);
+  border: 1px solid var(--line);
+  border-radius: .25rem;
+  font: inherit;
+  padding: .6rem;
+  max-width: 100%;
+}
 .demo-signoff {
   margin: .65rem 0 1rem;
   padding: .3rem 0 .75rem;
@@ -427,15 +498,13 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
 @media(max-width: 760px) {
   .game-header { gap: .35rem; margin-bottom: .35rem; padding-bottom: .4rem; }
   .wordmark { width: clamp(8rem,26vw,13rem); }
-  .game-controls { gap: .28rem; }
-  .game-controls button:not(.guide) { font-size: .84rem; padding-inline: .42rem; min-height: 2.3rem; }
-  .guide { width: 2.4rem; padding: .1rem; }
-  .play-status { order: 3; flex-basis: 100%; min-height: 2.1rem; font-size: .8rem; }
+  .game-header { row-gap: .35rem; }
+  .guide img { height: 2.75rem; }
+  .play-status { position: static; transform: none; grid-column: 1 / -1; min-height: 2.1rem; width: 100%; max-width: none; font-size: .8rem; }
+  .game-header:has(.play-status output:not(:empty),#cancel:not([hidden]),#chapter-action:not(:empty)) #chapter-title { transform: none; }
   .play-status button { font-size: .78rem; }
   .scene-layout { --rail-size: clamp(3.5rem,14.5vw,4rem); --rail-gap: .38rem; }
-  .rail { gap: .31rem; }
-  .rail button { font-size: .66rem; }
-  .rail button span { max-width: 100%; font-size: .62rem; line-height: 1.05; overflow-wrap: anywhere; text-align: center; }
+  .scene-layout { --button-gap: .31rem; }
   .exit-arrow { width: 3rem; height: 3rem; }
   .exit-arrow-glyph { font-size: 1.2rem; }
   .bubble { top: min(var(--top),24%); left: clamp(44%,var(--left),56%); width: 84%; font-size: .88rem; }
@@ -446,22 +515,22 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
 }
 @media(max-width: 760px) and (orientation:portrait) {
   .scene-layout {
-    display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-    grid-template-rows: minmax(0,1fr) auto;
+    --button-width: max(var(--rail-size),min(4.75rem,calc((100cqw - 3 * var(--button-gap)) / 4)));
+    --button-height: var(--button-width);
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto auto;
     width: 100%;
     height: 100%;
     gap: .45rem;
   }
-  #stage { grid-column: 1 / -1; grid-row: 1; width: 100%; align-self: center; }
-  #cursors { grid-column: 1; grid-row: 2; display: flex; justify-content: flex-end; }
-  .rail-right { grid-column: 2; grid-row: 2; display: flex; justify-content: flex-start; }
-  .rail { gap: .3rem; }
-  .rail button { flex: 0 0 var(--rail-size); width: var(--rail-size); }
+  #stage { grid-row: 1; width: 100%; align-self: center; }
+  #cursors, .rail-right { display: flex; width: max-content; justify-self: center; }
 }
 @media(max-height: 540px) and (min-width: 540px) {
   .wordmark { width: clamp(8rem,17vw,12rem); }
   .game-header { margin-bottom: .3rem; padding-bottom: .3rem; }
+  .guide { font-size: .72rem; }
+  .guide img { height: clamp(2.75rem,5.96vw,3.15rem); }
 }
 @media(max-height: 540px) and (min-width: 540px) and (pointer:coarse) {
   .scene-layout { --rail-size: clamp(3.75rem,15dvh,4.25rem); }

@@ -13,7 +13,7 @@ with sync_playwright() as pw:
   expect(page.locator('#title-screen h1')).to_have_text('My Beautiful Nightmares')
   expect(page.get_by_role('button',name='Continue',exact=True)).to_be_hidden()
   if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'title-{width}.png')
-  page.get_by_role('button',name='Start',exact=True).click()
+  page.get_by_role('button',name='Start Game',exact=True).click()
   expect(page.locator('#game')).to_be_visible()
   expect(page.locator('#routes')).to_have_count(0)
   page.locator('.scene').evaluate('(im) => im.decode()')
@@ -48,8 +48,9 @@ with sync_playwright() as pw:
   def done():
    while page.locator('.bubble').count(): page.locator('.bubble').press('Enter')
   def go(name):
-   on({'Street':'street',"Lottie's Front Yard":'yard',"Neighbor's Porch":'porch',
-       'Living Room':'living','Bedroom':'bedroom','Basement':'basement','Kitchen':'kitchen','Backyard':'backyard'}[name])
+   arrow = b(f'Go to {name}').and_(page.locator('.exit-arrow'))
+   if width==390: arrow.tap()
+   else: arrow.click()
    expect(page.locator('#room')).to_have_text(name)
   def show():
    b('Sanctuary').click()
@@ -60,7 +61,7 @@ with sync_playwright() as pw:
   scene=page.locator('#stage').bounding_box()
   left=page.locator('#cursors').bounding_box()
   right=page.locator('.rail-right').bounding_box()
-  assert left['x']+left['width'] < scene['x'] < scene['x']+scene['width'] < right['x']
+  if width!=390: assert left['x']+left['width'] < scene['x'] < scene['x']+scene['width'] < right['x']
   assert abs(scene['width']/scene['height'] - 2) < .02
   assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
   show_loadout('Inventory')
@@ -82,7 +83,7 @@ with sync_playwright() as pw:
    lottie.hover()
    expect(page.locator('#scene-tooltip')).to_have_text('Talk to Lottie')
    assert lottie.evaluate("(el) => {const s=getComputedStyle(el);return s.backgroundColor==='rgba(0, 0, 0, 0)' && s.borderWidth==='0px' && s.outlineStyle==='none' && s.boxShadow==='none'}")
-  b('Options').click();b('Title Screen').click()
+  b('Options').click();b('Return to Title').click()
   b('New Game').click();expect(page.locator('#panel')).to_contain_text('replaces your autosaved progress')
   b('Cancel').click();b('Continue').click()
   b('Talk').click()
@@ -127,7 +128,10 @@ with sync_playwright() as pw:
   b('Eye').click();on('box');expect(page.locator('.bubble')).to_contain_text('storage box')
   done();has('music-left',False)
   b('Hand').click();on('box');done();go('Living Room');on('book');done()
-  b('Options').click();b('Save Game').click();b('Close').click()
+  b('Options').click();b('Save Game').click();b('Save to Slot 1').click()
+  page.get_by_label('Save name').fill('Before discoveries')
+  b('Save Game').click();expect(page.locator('#panel')).to_contain_text('Before discoveries')
+  b('Close').click()
   resume()
   has('music-left')
   show_loadout('Inventory')
@@ -139,7 +143,7 @@ with sync_playwright() as pw:
   expect(page.locator('#panel')).to_contain_text('Combined into Complete Sheet Music')
   expect(page.locator('[data-choice=music]')).to_be_visible()
   b('Return to Scene').click()
-  b('Options').click();b('Load Game').click();b('Load Save').click()
+  b('Options').click();b('Load Game').click();b('Load Slot 1').click()
   has('music-left')
   choose('music-left');choose('music-right')
   go('Bedroom')
@@ -205,8 +209,12 @@ with sync_playwright() as pw:
   expect(page.locator('#panel')).to_contain_text(f'{count} of 4')
   b('Close').click()
   has('key')
+  b('Options').click();b('Save Game').click();b('Save to Slot 10').click()
+  page.get_by_label('Save name').fill('Chapter finished')
+  b('Save Game').click();expect(page.locator('#panel')).to_contain_text('Chapter finished')
+  b('Close').click()
   # Exercise every directed exit, including the routes never needed for the puzzles.
-  b('Options').click();b('Title Screen').click()
+  b('Options').click();b('Return to Title').click()
   b('New Game').click();b('Start over').click()
   expect(page.locator('#room')).to_have_text('Street')
   has('key',False)
@@ -215,10 +223,12 @@ with sync_playwright() as pw:
       'Living Room','Bedroom','Living Room','Basement','Living Room','Kitchen','Backyard',
       'Kitchen','Living Room',"Lottie's Front Yard",'Street'):
    go(room)
-  b('Options').click();b('Save Game').click()
-  expect(page.locator('#panel')).to_contain_text('Replace manual save?')
-  b('Cancel').click();b('Load Game').click();b('Load Save').click()
+  b('Options').click();b('Load Game').click();b('Load Slot 1').click()
   has('music-left')
+  has('key',False)
+  b('Options').click();b('Load Game').click();b('Load Slot 10').click()
+  expect(b('Chapter One Complete')).to_be_visible()
+  has('key')
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')

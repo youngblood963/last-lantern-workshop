@@ -6,7 +6,7 @@
 <meta name="description" content="Play the free Chapter One demo of My Beautiful Nightmares, a gothic point-and-click adventure from Last Lantern Workshop™.">
 <link rel="canonical" href="https://lastlanternworkshop.com/my-beautiful-nightmares/devtest/">
 <title>My Beautiful Nightmares · Chapter One Demo</title>
-<link rel="stylesheet" href="./style.css?v=interface-corrections-20261209c">
+<link rel="stylesheet" href="./style.css?v=chapter-saves-20261209">
 </head>
 <body>
 <main id="title-screen" class="title-screen">
@@ -15,9 +15,10 @@
     <img src="./art/title-screen.webp" width="1672" height="941" alt="Lottie and her stitched rabbit between a moonlit town and the enchanted world of her monster friends." fetchpriority="high">
   </figure>
   <nav class="title-actions" aria-label="Chapter One">
-    <button id="start" class="start">Start</button>
-    <button id="continue" hidden>Continue</button>
-    <button id="new-game">New Game</button>
+    <button id="start" class="start">Start Game</button>
+    <button id="continue" class="start" hidden>Continue</button>
+    <button id="title-load" hidden>Load Game</button>
+    <button id="new-game" hidden>New Game</button>
   </nav>
 </main>
 <main id="game" class="frame" hidden>
@@ -26,16 +27,13 @@
       <h1><img class="wordmark" src="./art/wordmark.webp" alt="My Beautiful Nightmares" width="764" height="243"></h1>
       <p id="room" tabindex="-1"></p>
     </div>
+    <h2 id="chapter-title"></h2>
+    <button id="guide" class="guide" aria-label="Ask Lottie for a hint" title="Ask Lottie for a hint"><img src="./art/guide.webp" alt="" draggable="false"><span>Hint</span></button>
     <div class="play-status">
       <output id="status" role="status"></output>
       <button id="cancel" type="button" hidden>Clear selection</button>
       <div id="chapter-action"></div>
     </div>
-    <nav class="game-controls" aria-label="Game controls">
-      <button id="sanctuary">Sanctuary</button>
-      <button id="options">Options</button>
-      <button id="guide" class="guide" aria-label="Ask Lottie for a hint" title="Ask Lottie for a hint"><img src="./art/guide.webp" alt="" draggable="false"></button>
-    </nav>
   </header>
   <div class="playfield">
     <div id="scene-layout" class="scene-layout">
@@ -45,14 +43,28 @@
         <button type="button" data-mode="talk" aria-label="Talk" aria-pressed="false" data-tooltip="Speak"><img src="./art/tool-talk.webp" alt=""><span>Talk</span></button>
       </div>
       <div id="stage" class="ornamented" aria-label="Scene"></div>
-      <div class="rail rail-right" role="group" aria-label="Inventory and abilities">
+      <div class="rail rail-right" role="group" aria-label="Game menu">
         <button id="inventory-button" aria-label="Inventory" type="button" aria-haspopup="dialog" data-tooltip="Open Inventory"><img src="./art/tool-inventory.webp" alt=""><span>Inventory</span></button>
         <button id="abilities-button" aria-label="Abilities" type="button" aria-haspopup="dialog" data-tooltip="Open Abilities"><img src="./art/tool-abilities.webp" alt=""><span>Abilities</span></button>
+        <button id="sanctuary" aria-label="Sanctuary" type="button" aria-haspopup="dialog" data-tooltip="Open Sanctuary">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M7 42h34M11 42V22c0-7 7-13 13-18 6 5 13 11 13 18v20M16 42V24c0-6 4-10 8-14 4 4 8 8 8 14v18"/>
+            <path d="M24 36c-3-3-7-5-7-9a4 4 0 0 1 7-3 4 4 0 0 1 7 3c0 4-4 6-7 9Z" fill="currentColor"/>
+          </svg>
+          <span>Sanctuary</span>
+        </button>
+        <button id="options" aria-label="Options" type="button" aria-haspopup="dialog" data-tooltip="Open Options">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 5l4 6 7-1 1 7 6 4-3 6 3 6-7 2-3 7-8-2-8 2-3-7-7-2 3-6-3-6 6-4 1-7 7 1Z"/>
+            <circle cx="24" cy="25" r="10"/><path d="m24 19 5 6-5 6-5-6Z" fill="currentColor"/>
+          </svg>
+          <span>Options</span>
+        </button>
       </div>
     </div>
   </div>
 </main>
 <dialog id="panel" class="ornamented"></dialog>
-<script type="module" src="./app.mjs?v=interface-corrections-20261209c"></script>
+<script type="module" src="./app.mjs?v=chapter-saves-20261209"></script>
 </body>
 </html>

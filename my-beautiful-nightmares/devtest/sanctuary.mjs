@@ -67,7 +67,7 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
     const marker = known ? button('Mumbles',() => discover('mumbles'),'collectible') : el('span','collectible locked','???');
     if (!known) marker.setAttribute('aria-label','Undiscovered creature');
     marker.style.left = '61%';
-    marker.style.top = '91%';
+    marker.style.top = '82%';
     if (known && state.tutorial) marker.classList.add('tutorial-focus');
     display.append(portrait,marker);
   }

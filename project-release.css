@@ -38,6 +38,40 @@
   padding: clamp(.75rem, 2vw, 1.4rem) 0 2rem;
   background: radial-gradient(ellipse at center, #28213a, #0d0e13 75%);
 }
+.nightmares-demo-actions {
+  display: grid;
+  justify-items: center;
+  gap: .75rem;
+  max-width: 100%;
+  padding: .3rem .75rem;
+  text-align: center;
+}
+.nightmares-demo-actions .release-status { margin: 0 }
+.nightmares-demo-actions .nightmares-demo-link {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: .6rem clamp(1rem, 4vw, 2rem);
+  border: 1px solid #ca9cdb;
+  border-radius: 10px 3px;
+  background: linear-gradient(145deg, #624278, #321d43 68%, #412653);
+  box-shadow: inset 0 0 0 3px #22162c, 0 0 1rem #b96cda55;
+  color: #f8eaff;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-decoration: none;
+  animation: nightmares-demo-glow 3s ease-in-out infinite alternate;
+}
+.nightmares-demo-actions .nightmares-demo-link:hover { color: #fff; border-color: #f4ceff }
+.nightmares-demo-actions .nightmares-demo-link:focus-visible { outline: 2px solid #f4ceff; outline-offset: 4px }
+@keyframes nightmares-demo-glow {
+  from { box-shadow: inset 0 0 0 3px #22162c, 0 0 .65rem #b96cda50 }
+  to { box-shadow: inset 0 0 0 3px #22162c, 0 0 1.3rem #b96cda8c }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nightmares-demo-actions .nightmares-demo-link { animation: none }
+}
 .nightmares-poster {
   display: grid;
   position: relative;

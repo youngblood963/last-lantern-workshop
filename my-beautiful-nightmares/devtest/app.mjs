@@ -1,10 +1,13 @@
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sanctuary-reward';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=illustrated-abilities';
-import { showCollection } from './sanctuary.mjs?v=sanctuary-reward';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=sanctuary-reward';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-two';
+import { speak } from './progress.mjs';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-two';
+import { showCollection } from './sanctuary.mjs?v=chapter-two';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-two';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=lottie-study-dialogue';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=chapter-two';
+import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
+  chapterTwoExitAllowed, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=chapter-two';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -23,6 +26,10 @@ let adventure = null;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
+  'doll-porch': {bounds:[38,57,24,30],duration:3600},
+  'cemetery-dig': {bounds:[47,54,23,28],duration:3800},
+  'razor-claws': {bounds:[57,24,32,58],duration:3200},
+  'wolf-startle': {bounds:[44,28,26,55],duration:3200},
   'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
 };
@@ -64,7 +71,8 @@ function playAbilityAnimation(effect) {
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
-  gif.src = `./art/${effect}.gif?v=phase-one`;
+  const asset = {'doll-porch':'doll-crawl','cemetery-dig':'bed-dig'}[effect] ?? effect;
+  gif.src = `./art/${asset}.gif?v=phase-one`;
 }
 
 reducedMotion.addEventListener('change',() => {
@@ -116,11 +124,15 @@ function pos(node,[x,y,w,h]) {
   return node;
 }
 function activate(target) {
-  if (!actionFor(target)) return;
+  if (selection?.parts || !actionFor(target)) return;
   feedback = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
-  playAbilityAnimation(state.dialogue?.sceneEffect);
+  const effect = state.dialogue?.sceneEffect;
+  playAbilityAnimation(effect);
+  if (effect === 'last-memory') {
+    openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
+  }
   if (selection && !feedback) selection = null;
-  if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
+  if (state.chapter === 1 && state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
     finishPrompt();
   }
@@ -137,7 +149,9 @@ function select(id,type) {
   if (state.dialogue || state.finished) return;
   let focusId = id;
   if (type === 'item' && selection?.type === 'item' && selection.id !== id) {
-    const result = combine(state,selection.id,id);
+    const parts = [...(selection.parts ?? [selection.id]),id];
+    const plan = combinationPlan(state,parts);
+    const result = combine(state,...parts);
     if (result) {
       selection = null;
       feedback = `Combined into ${items[result]}.`;
@@ -146,7 +160,16 @@ function select(id,type) {
         bellCombined(state);
         if (state.dialogue) panel.close();
       }
-    } else feedback = 'Those items don’t combine. Clear the selection to choose a different item.';
+    } else if (plan && parts.length < plan.parts.length && (!plan.recipe || cemetery(state).recipe)) {
+      selection = {...selection,id,parts};
+      if (plan.recipe && !state.inventory.includes('tonic')) {
+        speak(state,[['Lottie','Ewww! We need something to put that gooey stuff in!']]);
+        selection = null;
+        feedback = '';
+        panel.close();
+      } else feedback = 'Select the last ingredient to combine them.';
+    } else feedback = plan?.recipe && !cemetery(state).recipe
+      ? 'Check the book in the cottage first.' : 'Those items don’t combine. Clear the selection to choose a different item.';
   } else {
     selection = selection?.id === id ? null : { id,type };
     feedback = selection ? 'Choose a target or clear the selection.' : '';
@@ -204,8 +227,11 @@ function eyes(points) {
   }
 }
 function finishDialogue() {
+  const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
   advance(state);
-  if (state.story.endingReady && !state.story.endingOffered) {
+  if (finishedHedge && !state.dialogue) complete();
+
+  if (state.chapter === 1 && state.story.endingReady && !state.story.endingOffered) {
     state.story.endingOffered = true;
     finishPrompt();
   }
@@ -240,13 +266,55 @@ function renderStudy(dialogue) {
   if (state.tutorial === lessons.leave && !dialogue) navigationArrow('study-exit',studyExit);
 }
 
+const studyChapterTwo = room => Object.hasOwn(chapterTwoRooms,room);
+function chapterTwoBackground(room,q) {
+  if (room === 'cemetery-entrance' && q.gate) return 'cemetery-entrance-open';
+  if (room === 'casket' && state.found.includes('skeleton')) return 'casket-empty';
+  if (room === 'meadow' && q.hedge && !abilityPlayback) return 'meadow-cleared';
+  if (room === 'mausoleum' && (q.coffin || q.zombieActive)) return 'mausoleum-lidless';
+  return room === 'meadow' ? 'wolf-meadow' : room;
+}
+function renderCemetery(room,dialogue) {
+  const q = cemetery(state);
+  const props = {
+    'cemetery-entrance':{toy:[71,73,4,5],toe:[13,78,3,4]},
+    'cottage-rear':{rib:[26,67,4,5],crowbar:[50,61,4,13]},
+    'cottage-interior':{tonic:[36,40,5,8]},
+    mausoleum:{nightshade:[11,69,5,9],...(q.keyLit && !q.door ? {'cottage-key':[77,77,3,4]} : {})},
+    meadow:{jaw:[16,80,5,5]},casket:{ointment:[23,69,5,6]},
+  };
+  for (const [id,bounds] of Object.entries(props[room] ?? {})) {
+    if (!state.acquired.includes(id)) prop(id,bounds);
+  }
+  if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
+  if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
+  if (room === 'cottage-front' && q.shovelLit && !state.acquired.includes('shovel')) prop('shovel',[47,70,17,8]);
+  if (room === 'cottage-front' && dialogue?.sceneEffect === 'mumbles-porch') mumblesRetrieval([52,67,12,20],'shovel','mumbles-couch');
+  if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
+  if (room === 'cottage-interior') sprite(state.found.includes('undertaker') ? 'undertaker-true' : 'undertaker-human',[57,31,19,57],dialogue?.sceneEffect === 'undertaker-reveal' ? 'reveal' : '');
+  if (room === 'casket' && state.found.includes('skeleton')) sprite('skeleton',[24,17,38,68],dialogue?.sceneEffect === 'skeleton-reveal' ? 'skeleton-rise' : '');
+  if (room === 'mausoleum' && q.coffin) {
+    sprite('sarcophagus-lid',[28,58,32,15],'lid-displaced');
+    sprite('zombie',[43,29,18,34],'reveal');
+  } else if (room === 'mausoleum' && q.zombieActive) {
+    sprite('sarcophagus-lid',[36,44,36,16],dialogue?.sceneEffect === 'sarcophagus-rattle' ? `coffin-rattle cue-${q.zombieActive}` : '');
+  }
+  if (room === 'meadow' && q.wolf && !abilityPlayback) sprite(q.cured ? 'werewolf-well' : 'werewolf-itchy',q.cured ? [43,26,23,59] : [45,30,23,54]);
+  if (room === 'meadow' && !q.wolf) {
+    sprite('werewolf-itchy',[46,35,20,43],'silhouette');
+    eyes([[54,46],[56,46]]);
+  }
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
   const pending = state.pending;
-  const background = room === 'porch' && porchOpen(state) ? 'door' : room;
+  const chapterTwo = studyChapterTwo(room);
+  const background = chapterTwo ? chapterTwoBackground(room,cemetery(state))
+    : room === 'porch' && porchOpen(state) ? 'door' : room;
   const tooltip = el('div','scene-tooltip');
   tooltip.id = 'scene-tooltip';
   tooltip.hidden = true;
@@ -265,6 +333,7 @@ function renderStage() {
   stage.classList.toggle('tutorial-study',Boolean(state.tutorial));
   $('scene-layout').style.setProperty('--ratio',state.tutorial ? study.ratio : rooms[room][1]);
   if (state.tutorial) renderStudy(dialogue);
+  if (chapterTwo) renderCemetery(room,dialogue);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
     sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',dollShelf.sprite,'shelf-dolls');
@@ -288,7 +357,7 @@ function renderStage() {
   if (room === 'backyard' && dialogue?.after === 'ending' && !abilityPlayback) sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
-  } else if (!state.tutorial && visibleTarget(state,'shadow')) {
+  } else if (!state.tutorial && !chapterTwo && visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
   if (room === 'porch' && porchOpen(state)) {
@@ -297,17 +366,26 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!state.tutorial && !dialogue && !state.finished) {
-    for (const [destination,exit] of Object.entries(exits[room])) navigationArrow(destination,exit);
+    const links = chapterTwo ? chapterTwoExits[room] : exits[room];
+    for (const [destination,exit] of Object.entries(links)) {
+      if (chapterTwoExitAllowed(state,destination)) navigationArrow(destination,exit);
+    }
+    if (room === 'street' && canEnterChapterTwo(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
-  for (const [target,bounds] of Object.entries(state.tutorial ? studyTargets : {...actions,shadow:shadows[room]})) {
+  const targets = chapterTwo ? Object.fromEntries(Object.entries(chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
+    : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
+  if (room === 'mausoleum') targets['dark-floor'] = [69,69,20,16];
+  for (const [target,bounds] of Object.entries(targets)) {
     const action = actionFor(target);
-    if (action) hotspot(action.label,bounds,() => activate(target),target,mode);
+    const doorExit = !selection &&
+      ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
+    if (action && !doorExit) hotspot(action.label,bounds,() => activate(target),target,mode);
   }
   if (abilityPlayback) {
     stage.append(abilityPlayback.node);
     return;
   }
-  const canPinch = !state.tutorial && visibleTarget(state,'elbow');
+  const canPinch = !state.tutorial && !chapterTwo && visibleTarget(state,'elbow');
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
@@ -343,7 +421,7 @@ function openLoadout(type, focusId) {
     card.dataset.choice = entry.id;
     if (cards?.includes(entry.id)) card.classList.add('tutorial-focus');
     card.disabled = Boolean(state.dialogue || state.finished);
-    card.setAttribute('aria-pressed',String(selection?.id === entry.id));
+    card.setAttribute('aria-pressed',String(selection?.id === entry.id || Boolean(selection?.parts?.includes(entry.id))));
     card.setAttribute('aria-describedby',details.id);
     card.addEventListener('pointerenter',() => describe(entry));
     card.addEventListener('focus',() => describe(entry));
@@ -379,8 +457,8 @@ function render() {
   if (state.tutorial === lessons.complete && !state.dialogue) {
     chapter.append(button('Tutorial Complete',tutorialComplete));
     if (!panel.open) tutorialComplete();
-  } else if (!state.tutorial && state.finished) chapter.append(button(`${chapterName} Complete`,complete));
-  else if (state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
+  } else if (!state.tutorial && (state.finished || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
+  else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished);
     control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
@@ -426,31 +504,33 @@ function sanctuary(page = collectionPage) {
     }
   }});
 }
+function beginChapterTwo() {
+  state.story.chapterOneComplete = true;
+  state.finished = false;
+  state.chapter = 2;
+  state.room = 'cemetery-entrance';
+  enterChapterTwoRoom(state,state.room);
+  selection = null;
+  if (panel.open) panel.close();
+  render();
+}
 function complete() {
-  const list = el('ul');
-  const chapterMonsters = state.found.filter(id => Object.values(mainIds).includes(id));
-  for (const id of chapterMonsters) list.append(el('li',null,bios[id]?.[0]));
-  const signoff = el('div','demo-signoff');
-  const line = (text, emphasis) => {
-    const paragraph = el('p',null,emphasis ? null : text);
-    if (emphasis) paragraph.append(el(emphasis,null,text));
-    return paragraph;
-  };
-  signoff.append(
-    line('This concludes the My Beautiful Nightmares demo.','em'),
-    line("Lottie's story has only just begun...",'em'),
-    line('More nightmares await.','strong'),
-    line('Thank you for playing!'),
-    line('Last Lantern Workshop™','strong'),
-  );
-  openPanel('CHAPTER ONE COMPLETE',signoff,
-    el('p',null,`Monsters discovered · ${chapterMonsters.length} of 4`),list,
-    el('p',null,'The cemetery key is safe in your inventory.'),button('Open Sanctuary',() => sanctuary(0)));
+  const first = state.chapter === 1;
+  const chapterMonsters = first ? Object.values(mainIds) : chapterTwoMonsters;
+  const count = state.found.filter(id => chapterMonsters.includes(id)).length;
+  const content = [
+    el('p',null,`Monsters discovered · ${count} of 4`),
+    button('Continue Exploring',() => { state.finished = false; panel.close(); render(); }),
+    button('Open Sanctuary',() => sanctuary(0)),
+    button('Return to Title',titleScreen),
+  ];
+  if (first) content.push(button('Next Chapter',beginChapterTwo));
+  openPanel(first ? 'CHAPTER ONE COMPLETE' : 'CHAPTER TWO COMPLETE',...content);
 }
 function finishPrompt() {
   openPanel('The Cemetery Key',el('p',null,'You can keep exploring, or finish Chapter One and visit your friends in the Sanctuary.'),
     button('Keep exploring',() => panel.close()),
-    button('Complete Chapter One',() => { state.finished = true; selection = null; render(); complete(); }));
+    button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; render(); complete(); }));
 }
 function launch(progress, source) {
   stopAbilityAnimation();

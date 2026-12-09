@@ -1,0 +1,224 @@
+import { speak, give, consume } from './progress.mjs';
+
+export const chapterTwoMonsters = ['undertaker','werewolf','skeleton','zombie'];
+export const cemetery = s => s.story.cemetery ??= {};
+export const chapterTwoRooms = {
+  'cemetery-entrance':['Cemetery Entrance',1672/941,['street','graveyard'],'Ivy clings to the iron gate. Someone has gone to a lot of trouble to keep the dead in.'],
+  graveyard:['Ravenwood Graveyard',1672/941,['cemetery-entrance','cottage-front','mausoleum','meadow'],'The headstones lean every which way, like a crowd trying to hear a secret.'],
+  'cottage-front':['Undertaker’s Cottage',1670/941,['graveyard','cottage-rear','cottage-interior'],'The porch boards creak all by themselves. How considerate.'],
+  'cottage-rear':['Behind the Cottage',1670/942,['cottage-front'],'Someone has stacked the firewood rather neatly for a place this gloomy.'],
+  'cottage-interior':['Inside the Cottage',1670/941,['cottage-front'],'The fire smells of old wood and the room smells of coffee. Somebody’s been up a while.'],
+  mausoleum:['Mausoleum',1672/941,['graveyard'],'Stone angels watch the room. None of them seem in any hurry to look away.'],
+  meadow:['Werewolf’s Meadow',1672/941,['graveyard'],'The hedges rustle even when the wind stops.'],
+  casket:['Open Casket',1536/1024,['graveyard'],'There’s an awful lot of room in here for someone who’s already lying down.'],
+};
+export const chapterTwoExits = {
+  'cemetery-entrance':{street:['down',[35,86,30,14]],graveyard:['up',[32,15,37,59]]},
+  graveyard:{'cemetery-entrance':['down',[35,87,30,13]],'cottage-front':['right',[82,31,18,33]],mausoleum:['up',[49,28,22,25]],meadow:['left',[0,41,17,28]]},
+  'cottage-front':{graveyard:['down',[34,90,34,10]],'cottage-rear':['right',[84,47,16,32]],'cottage-interior':['up',[43,42,18,25]]},
+  'cottage-rear':{'cottage-front':['left',[0,64,18,24]]},
+  'cottage-interior':{'cottage-front':['down',[42,87,29,13]]},
+  mausoleum:{graveyard:['down',[38,86,26,14]]},
+  meadow:{graveyard:['down',[35,88,30,12]]},
+  casket:{graveyard:['down',[35,86,30,14]]},
+};
+
+const items = {
+  toy:['Squeaky Toy','A battered little toy that squeaks when pressed.'],
+  'cottage-key':['Cottage Key','A small iron key with a worn bow.'],
+  shovel:['Undertaker’s Shovel','A heavy shovel with a well-worn handle.'],
+  ointment:['Ointment Tin','The tin from the Undertaker’s memory.'],
+  nightshade:['Nightshade','A sprig from the mausoleum window.'],
+  tonic:['Empty Tonic Container','An empty glass bottle with a cork.'],
+  treatment:['Flea Treatment','A bottle of the cottage book’s strange tonic.'],
+  toe:['Toe Bone','A little bone from a very little toe.'],
+  rib:['Rib','A curved, weathered bone.'],
+  jaw:['Jawbone','It still has most of its teeth.'],
+  bones:['Pile of Bones','Three bones that look as though they belong together.'],
+  crowbar:['Crowbar','A sturdy iron bar with a hooked end.'],
+};
+export const chapterTwoItems = items;
+export const chapterTwoRecipes = [
+  {parts:['jaw','rib','toe'],result:'bones'},
+  {parts:['nightshade','ointment','tonic'],result:'treatment',recipe:true},
+];
+export const chapterTwoBios = {
+  undertaker:['Undertaker','undertaker-true','Last Memory','Reveals a memory held by an object.','He knows the dead better than most people know the living.','Quiet and a hot cup','Misplaced tools','Undertaker’s Cottage','Oh, alright.'],
+  werewolf:['Werewolf','werewolf-well','Razor Claws','Slashes through thick brambles.','He sounds much scarier when he’s itchy.','Squeaky toys','Fleas','Werewolf’s Meadow','That feels better.'],
+  skeleton:['Skeleton','skeleton','Helping Hand','Detaches an arm to reach distant or barred places.','He was missing a few bits. He still managed to make an entrance.','A good audience','Losing his jaw','Ravenwood Graveyard','Need a hand?'],
+  zombie:['Zombie','zombie','Rot','Decays organic obstacles such as wood and vines.','He waited a long time for someone to open the lid.','Fresh air','Tight lids','Mausoleum','Air. Finally.'],
+};
+
+export function canEnterChapterTwo(s) {
+  return s.story.chapterOneComplete || s.story.endingReady || (s.finished && s.inventory.includes('key'));
+}
+export function chapterTwoExitAllowed(s, room) {
+  if (room === 'cemetery-entrance' && s.room === 'street') return canEnterChapterTwo(s);
+  if (room === 'graveyard' && s.room === 'cemetery-entrance') return Boolean(cemetery(s).gate);
+  if (room === 'cottage-interior') return Boolean(cemetery(s).door);
+  if (room === 'casket') return Boolean(cemetery(s).excavated);
+  return true;
+}
+
+function line(s, speaker, ...lines) { speak(s, lines.map(text => [speaker,text])); }
+function lottie(s,...lines) { line(s,'Lottie',...lines); }
+function recruit(s,id) { if (!s.found.includes(id)) s.found.push(id); }
+
+export function enterChapterTwoRoom(s, room) {
+  const q = cemetery(s);
+  if (room === 'graveyard' && !q.introduced) {
+    q.introduced = true;
+    lottie(s,"I've got a friend out here. He's hairy and he sounds angry even when he's happy.",
+      'Try the meadow. If you hear growling, that’s probably him.');
+  }
+  if (room !== 'mausoleum') { q.zombieActive = 0; return; }
+  q.zombieActive = 0;
+  if (q.hedge || q.coffin) return;
+  const stage = q.cured && (q.zombieStage ?? 0) < 3 ? 3 :
+    s.acquired.includes('nightshade') && q.zombieStage < 2 ? 2 : !q.zombieStage ? 1 : 0;
+  if (stage) {
+    q.zombieActive = q.zombieStage = stage;
+    lottie(s,["Something's moving in there!","There it goes again.","It's getting awfully quiet..."][stage-1]);
+    s.dialogue.sceneEffect = 'sarcophagus-rattle';
+  }
+}
+
+const objects = {
+  'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,77,6,7]]},
+  graveyard:{grave:['Grave',[49,55,24,31]]},
+  'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[41,71,27,12]]},
+  'cottage-rear':{rib:['Rib',[25,65,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
+  'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]]},
+  mausoleum:{'cottage-key':['Cottage Key',[75,75,7,8]],nightshade:['Nightshade',[9,67,9,12]],coffin:['Sarcophagus',[37,43,37,33]]},
+  meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
+  casket:{ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
+};
+export const chapterTwoTargets = room => objects[room] ?? {};
+const pickup = new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment']);
+const available = (s,id) => {
+  const q = cemetery(s);
+  if (pickup.has(id) && s.acquired.includes(id)) return false;
+  if (id === 'cottage-key') return q.keyLit && !q.door;
+  if (id === 'ointment') return q.excavated;
+  return true;
+};
+export function chapterTwoInteraction(s,target,mode,selection) {
+  if (s.dialogue) return null;
+  if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterTwoRooms[s.room][0]}`} : null;
+  const object = chapterTwoTargets(s.room)[target];
+  if (target === 'dark-floor' && s.room === 'mausoleum' && selection?.id === 'light') return {label:'Shine Flashlight on the Floor'};
+  if (!object || !available(s,target)) return null;
+  const name = target === 'wolf' && cemetery(s).wolf ? 'Werewolf' : object[0];
+  if (selection && mode === 'hand') return {label:`Use on ${name}`};
+  if (mode === 'eye') return {label:`Examine ${name}`};
+  if (mode === 'talk' && ['wolf','undertaker','remains'].includes(target)) return {label:`Talk to ${name}`};
+  if (mode === 'hand' && (pickup.has(target) || ['grave','coffin'].includes(target))) return {label:pickup.has(target) ? `Pick up ${name}` : `Inspect ${name}`};
+  return null;
+}
+
+export function inspectChapterTwo(s,target,mode,selection) {
+  if (!chapterTwoInteraction(s,target,mode,selection)) return '';
+  if (target === 'environment') {
+    line(s,'You',chapterTwoRooms[s.room][3]);
+    return '';
+  }
+  const q = cemetery(s);
+  const use = (id,type='item') => mode === 'hand' && selection?.id === id && selection.type === type &&
+    (type === 'item' ? s.inventory : s.found).includes(id);
+  const effect = name => { s.dialogue.sceneEffect = name; };
+  const reveal = () => {
+    const toy = use('toy');
+    if (toy) consume(s,'toy');
+    q.wolf = true;
+    line(s,'Werewolf',toy ? 'Squeak that again. Wait, is that for me?' : 'Agh! Put that light down before I eat it!',
+      'I can’t stop scratching. How am I supposed to scare anybody like this?');
+    if (!toy) effect('wolf-startle');
+    s.dialogue.lines.push(['Lottie',"Hehehe... He's got little friends living on him!"]);
+  };
+  if (target === 'recipe' && mode === 'eye' && !selection) {
+    q.recipe = true; line(s,'You','A page called Flea Treatment shows a nightshade sprig and an ointment tin beside an empty tonic bottle.');
+  } else if (target === 'gate' && !q.gate && use('key')) {
+    consume(s,'key'); q.gate = true; lottie(s,'It fits! Come on. They’ve had all night to get ready for us.');
+  } else if (target === 'cottage-door' && !q.door && (use('cottage-key') || use('shadow-creature','ability'))) {
+    q.door = true; consume(s,'cottage-key');
+    lottie(s,use('shadow-creature','ability') ? 'Right through the keyhole. I wish I could do that.' : 'Click! That was easier than knocking.');
+    if (use('shadow-creature','ability')) effect('shadow-keyhole');
+  } else if (target === 'dark-floor' && use('light') && !q.door) {
+    q.keyLit = true; line(s,'You','Something metal catches the beam on the floor.');
+  } else if (target === 'porch' && use('light')) {
+    q.shovelLit = true; line(s,'You','The beam picks out a shovel tucked under the porch.');
+  } else if (target === 'porch' && q.shovelLit && (use('living-doll','ability') || use('mumbles','ability')) && give(s,'shovel')) {
+    line(s,selection.id === 'mumbles' ? 'Mumbles' : 'Living Doll','Here’s the shovel. It’s bigger than it looked.');
+    effect(selection.id === 'mumbles' ? 'mumbles-porch' : 'doll-porch');
+  } else if (target === 'undertaker' && use('shovel') && !q.memory) {
+    q.memory = true; q.borrowed = true;
+    speak(s,[['Undertaker','My shovel! Hang on. Things remember more than folks think.'],['You','Can I borrow it?'],
+      ['Undertaker','For crying out loud! You just found it for me! Oh, alright...']]);
+    effect('last-memory');
+  } else if (target === 'undertaker' && use('shovel') && q.memory) {
+    if (!s.acquired.includes('ointment')) line(s,'Undertaker','Keep it till you’ve found the tin. I’m not lending it twice.');
+    else {
+      consume(s,'shovel'); q.borrowed = false; recruit(s,'undertaker');
+      line(s,'Undertaker','A deal’s a deal. If another thing has a memory to tell, you know where to find me.');
+      effect('undertaker-reveal');
+    }
+  } else if (target === 'grave' && use('undertaker','ability') && q.memory) {
+    lottie(s,'There it is again! Watch what falls.'); effect('last-memory');
+  } else if (target === 'grave' && q.memory && !q.excavated && (use('shovel') || use('monster-under-the-bed','ability'))) {
+    q.excavated = true; lottie(s,'Ooh! There’s a casket. Let’s see who’s home.');
+    if (selection.type === 'ability') effect('cemetery-dig');
+    s.dialogue.after = 'open-casket';
+  } else if (target === 'grave' && q.excavated && mode === 'hand' && !selection) {
+    s.room = 'casket';
+  } else if (target === 'remains' && use('bones') && !s.found.includes('skeleton')) {
+    consume(s,'bones'); recruit(s,'skeleton'); line(s,'Skeleton','There you are! I was starting to fall to pieces.');
+    effect('skeleton-reveal');
+  } else if (target === 'coffin' && use('crowbar') && q.zombieActive && !q.coffin && !q.hedge) {
+    q.coffin = true; q.zombieActive = 0; recruit(s,'zombie'); line(s,'Zombie','Air. Finally.');
+  } else if (target === 'wolf' && !q.wolf && (use('light') || use('toy'))) reveal();
+  else if (target === 'wolf' && q.wolf && use('toy')) {
+    consume(s,'toy'); line(s,'Werewolf','I’m keeping that. Tell anyone and I’ll deny it.');
+  } else if (target === 'wolf' && q.wolf && !q.cured && use('treatment')) {
+    consume(s,'treatment'); q.cured = true; recruit(s,'werewolf'); line(s,'Werewolf','They’re gone! I can stand still again. Need me to tear anything up?');
+  } else if (target === 'hedge' && !q.hedge && use('werewolf','ability')) {
+    if (!s.found.includes('undertaker') || q.borrowed) lottie(s,'We still owe the Undertaker his shovel. Come on, we can’t just keep it!');
+    else {
+      q.hedge = true; q.zombieActive = 0; q.zombieExpired = !q.coffin;
+      lottie(s,'Look at that! A path. I wonder who’s waiting on the other side.');
+      effect('razor-claws');
+    }
+  } else if (!selection && mode === 'hand' && pickup.has(target)) {
+    give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
+  } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');
+  else if (!selection && target === 'undertaker' && mode === 'talk') line(s,'Undertaker',s.found.includes('undertaker') ? 'You can tell a lot by what someone leaves behind.' : q.memory ? 'Any luck at the grave?' : 'I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?');
+  else if (!selection && target === 'coffin') line(s,'You',q.coffin ? 'The lid is open.' : q.zombieActive ? 'The stone lid is loose, but it’s much too heavy for my fingers.' : 'The lid sits still.');
+  else if (!selection && mode === 'eye') {
+    const descriptions = {gate:q.gate ? 'The gate stands open.' : 'The iron lock has a familiar symbol.',porch:'There’s a dark gap underneath the boards.',grave:q.excavated ? 'The casket is open below.' : 'The soil here is freshly turned.','cottage-door':q.door ? 'The door is unlocked.' : 'An old iron lock holds it shut.',wolf:q.wolf ? 'That fur looks like it could hide a hundred fleas.' : 'Two eyes stare back from the bushes.',hedge:q.hedge ? 'A passage leads onward.' : 'Thick brambles choke the arch.',remains:'A few pieces seem to be missing.'};
+    line(s,'You',descriptions[target] ?? `I take a closer look at the ${objects[s.room][target][0].toLowerCase()}.`);
+  } else return 'That doesn’t seem to work here.';
+  return '';
+}
+
+export function hintChapterTwo(s) {
+  if (s.dialogue) return;
+  const q = cemetery(s);
+  const hints = [
+    [!q.gate,'Try the key you dug up in the backyard.'],
+    [!q.wolf,'Something’s growling in the meadow. Try a light, or something that squeaks.'],
+    [!q.door,'The cottage is locked. Look around the mausoleum with the flashlight. A friend who fits through locks might have another idea.'],
+    [!q.shovelLit,'It’s dark under the cottage porch. Have you got a light?'],
+    [!s.acquired.includes('shovel'),'The shovel is too far underneath. Try a little friend who can reach it.'],
+    [!q.memory,'Let the Undertaker see what you found.'],
+    [!q.excavated,'The tin fell into a grave. You could dig with the shovel or ask a good digger.'],
+    [!s.acquired.includes('ointment'),'Look in the open casket for the tin.'],
+    [!s.found.includes('undertaker'),'Don’t forget to give the Undertaker his shovel back.'],
+    [!q.recipe,'Look at the book in the cottage. It might have a way to stop all that itching.'],
+    [!s.acquired.includes('nightshade'),'Look for a sprig growing by a barred window.'],
+    [!s.acquired.includes('tonic'),'We need a bottle for that goo. Look inside the cottage.'],
+    [!s.acquired.includes('treatment'),'Select the ointment, nightshade and empty bottle in Inventory.'],
+    [!q.cured,'Give the flea treatment to my hairy friend.'],
+    [!q.hedge,'Those claws look sharp. Try them on the brambles in the meadow.'],
+  ];
+  lottie(s,hints.find(([needed]) => needed)?.[1] ?? 'There’s still plenty to look at. The dead aren’t going anywhere.');
+  s.dialogue.hint = true;
+}

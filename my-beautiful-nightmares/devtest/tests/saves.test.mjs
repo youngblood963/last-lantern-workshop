@@ -27,7 +27,7 @@ test('legacy saves migrate independently and chapter snapshots remain isolated',
   const later = {
     ...newGame(), room:'backyard', inventory:['light','key'], acquired:['music-left','music-right','music','flashlight','battery','light','key'],
     found:['living-doll','monster-under-the-bed','shadow-creature'], hints:{ door:2 },
-    story:{ endingReady:true, endingOffered:true, bedSeen:true }, finished:true,
+    story:{ chapterOneComplete:true, endingReady:true, endingOffered:true, bedSeen:true }, finished:true,
   };
   assert.ok(putSave(10,'Chapter complete',later));
   assert.ok(putSave('auto','Autosave',newGame()));

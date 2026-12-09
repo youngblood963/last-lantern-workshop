@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=sanctuary-reward';
+import { localKey, readProgress } from './world.mjs?v=chapter-two';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

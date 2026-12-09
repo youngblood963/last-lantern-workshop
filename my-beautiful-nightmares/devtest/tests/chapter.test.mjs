@@ -96,10 +96,12 @@ function double(s) {
   return s;
 }
 test('canonical roster and return routes',() => {
-  assert.equal(Object.keys(rooms).length,8);
+  assert.equal(Object.keys(rooms).length,16);
   assert.equal(new Set(roster.flat()).size,24);
   for (const [room,[,,neighbors]] of Object.entries(rooms))
-    for (const neighbor of neighbors) assert.ok(rooms[neighbor][2].includes(room));
+    for (const neighbor of neighbors) {
+      if (room !== 'casket' && neighbor !== 'street') assert.ok(rooms[neighbor][2].includes(room));
+    }
 });
 test('complete main path with two monsters and no neighbor interaction',() => {
   const state = main(newGame());

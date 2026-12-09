@@ -580,7 +580,7 @@ dialog.options-panel {
 }
 @keyframes show-carried-key { 0% { opacity: 0; } 60% { opacity: 1; } }
 
-.tutorial-study { -webkit-tap-highlight-color: transparent; }
+#stage { -webkit-tap-highlight-color: transparent; }
 
 .mumbles-shrink.mumbles-couch { animation-name: mumbles-couch; }
 @keyframes mumbles-couch {
@@ -612,4 +612,28 @@ dialog.options-panel {
   0%, 33% { transform: translate(0,0); opacity: 1; }
   83% { transform: translate(-85%,-18%); opacity: 1; }
   96%, 100% { transform: translate(-110%,-26%); opacity: 0; }
+}
+
+.memory-art { display: block; width: min(75vw,65vh); max-width: 100%; margin: auto; animation: reveal .6s both; }
+.coffin-rattle { animation: coffin-rattle .24s 5; transform-origin: center; }
+.coffin-rattle.cue-2 { animation-iteration-count: 3; }
+.coffin-rattle.cue-3 { animation-duration: .19s; animation-iteration-count: 6; }
+@keyframes coffin-rattle {
+  25% { transform: translate(-1%,2%) rotate(-2deg); }
+  75% { transform: translate(1%,-2%) rotate(2deg); }
+}
+.lid-displaced { transform: rotate(-13deg); }
+.keyhole-mist { animation: keyhole-mist 1.7s ease-in both; filter: blur(4px) drop-shadow(0 0 8px #bf82ef); }
+@keyframes keyhole-mist {
+  to { transform: translate(8%,-12%) scale(.09); opacity: 0; }
+}
+.coffin-rattle.cue-2 { animation-name: coffin-rattle-soft; }
+@keyframes coffin-rattle-soft {
+  25% { transform: translate(-.5%,1%) rotate(-.75deg); }
+  75% { transform: translate(.5%,-1%) rotate(.75deg); }
+}
+.skeleton-rise { animation: skeleton-rise .9s ease-out both; }
+@keyframes skeleton-rise {
+  from { opacity: 0; clip-path: inset(100% 0 0); }
+  to { opacity: 1; clip-path: inset(0); }
 }

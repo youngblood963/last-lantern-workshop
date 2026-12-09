@@ -1,6 +1,8 @@
-import { items, bios } from './world.mjs?v=sanctuary-reward';
+import { chapterTwoItems } from './chapter-two.mjs?v=chapter-two';
+import { items, bios } from './world.mjs?v=chapter-two';
 
 export const itemDescriptions = {
+  ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[,description]]) => [id,description])),
   'chest-key': 'An antique key with a bow shaped like the lock on the study chest.',
   'broken-bell': 'Mumbles’ brass bell. It has nothing inside to make it ring.',
   clapper: 'The little brass tongue that makes a bell ring.',

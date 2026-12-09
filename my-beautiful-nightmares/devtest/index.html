@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>My Beautiful Nightmares · Chapter One</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main class="frame">
+<header><div><h1>My Beautiful Nightmares</h1><p id="room"></p></div><nav aria-label="Game controls">
+<button id="sanctuary">Sanctuary</button><button id="options">Options</button>
+</nav></header>
+<div id="stage" aria-label="Scene"></div>
+<nav id="routes" aria-label="Nearby locations"></nav>
+<section class="satchel" aria-label="Inventory and abilities">
+<div><h2>Inventory</h2><div id="inventory" class="slots"></div></div>
+<div><h2>Abilities</h2><div id="abilities" class="slots"></div></div>
+</section>
+<footer><output id="status" role="status"></output><button id="cancel" hidden>Clear selection</button></footer>
+</main>
+<dialog id="panel"></dialog>
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

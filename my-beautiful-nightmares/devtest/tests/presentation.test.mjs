@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
-import { localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
+import { hint, localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
 
 test('Every story route has a scene hotspot and its reverse route', () => {
   for (const [room,[,,destinations]] of Object.entries(rooms)) {
@@ -34,6 +34,16 @@ test('Title screen distinguishes a legacy save from missing or invalid data', ()
   assert.deepEqual(restore(null),newGame());
   const save = {...newGame(),room:'porch',knocks:4,door:true};
   assert.deepEqual(readProgress(JSON.stringify(save)),save);
+});
+
+test('Lottie hints default to Talk without changing puzzle progress or possessions', () => {
+  const state = {...newGame(),intro:true,inventory:['music-left'],acquired:['music-left']};
+  hint(state);
+  assert.equal(state.dialogue.lines[0][0],'Lottie');
+  assert.equal(state.dialogue.hint,true);
+  assert.deepEqual(state.inventory,['music-left']);
+  assert.deepEqual(state.acquired,['music-left']);
+  assert.equal(state.room,'street');
 });
 
 test('The doll sprites and the puzzle target share the lower bedroom shelf', () => {

@@ -1,0 +1,110 @@
+"""Render and exercise the interface at desktop, portrait, and landscape sizes."""
+import os
+from playwright.sync_api import sync_playwright
+
+URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
+VIEWPORTS = (
+    ('desktop', 1440, 1000, 64),
+    ('portrait', 390, 844, 56),
+    ('landscape', 844, 390, 60),
+)
+
+
+def finish_dialogue(page):
+    while page.locator('.bubble').count():
+        page.locator('.bubble').click()
+
+
+def go(page, name):
+    page.get_by_role('button', name=f'Go to {name}', exact=True).first.click()
+    assert page.locator('#room').inner_text() == name
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(args=['--no-sandbox'])
+    for label, width, height, minimum_control in VIEWPORTS:
+        mobile = label != 'desktop'
+        page = browser.new_page(
+            viewport={'width': width, 'height': height},
+            device_scale_factor=1,
+            has_touch=mobile,
+            is_mobile=mobile,
+            reduced_motion='reduce',
+        )
+        errors = []
+        page.on('pageerror', lambda error, current=errors: current.append(str(error)))
+        page.goto(URL, wait_until='networkidle')
+        page.get_by_role('button', name='Start', exact=True).click()
+
+        controls = page.locator('#cursors button, .rail-right button')
+        measurements = controls.evaluate_all("""nodes => nodes.map(node => {
+          const rect = node.getBoundingClientRect();
+          const label = node.querySelector('span').getBoundingClientRect();
+          const icon = node.querySelector('img').getBoundingClientRect();
+          return {width:rect.width,height:rect.height,labelFits:node.querySelector('span').scrollWidth <= node.querySelector('span').clientWidth + 1,
+            iconCentered:Math.abs(icon.left + icon.width/2 - (rect.left + rect.width/2)) < 2,
+            labelCentered:Math.abs(label.left + label.width/2 - (rect.left + rect.width/2)) < 2};
+        })""")
+        assert len(measurements) == 5, measurements
+        assert len({(round(item['width']),round(item['height'])) for item in measurements}) == 1, measurements
+        assert min(item['width'] for item in measurements) >= minimum_control, (label, measurements)
+        assert all(item['labelFits'] and item['iconCentered'] and item['labelCentered'] for item in measurements), (label, measurements)
+
+        stage = page.locator('#stage').bounding_box()
+        configured_ratio = page.locator('#scene-layout').evaluate(
+            "node => Number.parseFloat(getComputedStyle(node).getPropertyValue('--ratio'))")
+        assert abs(stage['width'] / stage['height'] - configured_ratio) < .03, (label, stage, configured_ratio)
+        if label == 'portrait':
+            assert stage['width'] >= width - 40, ('portrait art should use the full scene width', stage)
+        if label == 'landscape':
+            assert stage['width'] >= width * .55, ('landscape art should not lose width to the larger rails', stage)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
+
+        arrows = page.locator('.exit-arrow')
+        assert arrows.count() == 2
+        arrow_check = arrows.evaluate_all("""nodes => nodes.map(node => {
+          const rect = node.getBoundingClientRect();
+          const glyph = node.querySelector('.exit-arrow-glyph').getBoundingClientRect();
+          const style = getComputedStyle(node);
+          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,bg:style.backgroundColor,border:style.borderWidth,label:node.getAttribute('aria-label')};
+        })""")
+        assert all(a['width'] >= 44 and a['height'] >= 44 and a['glyphWidth'] <= 25
+                   and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' for a in arrow_check), (label, arrow_check)
+
+        # The portrait is always active, leaves the cursor mode alone, and keeps
+        # a held item selected while delivering the existing contextual hint.
+        hand = page.get_by_role('button', name='Hand', exact=True)
+        assert hand.get_attribute('aria-pressed') == 'true'
+        guide = page.get_by_role('button', name='Ask Lottie for a hint')
+        assert guide.is_enabled()
+        guide.click()
+        assert page.locator('.bubble').inner_text().lower().find('looking for my friends') >= 0
+        assert hand.get_attribute('aria-pressed') == 'true'
+        finish_dialogue(page)
+        page.get_by_role('button', name='Talk', exact=True).click()
+        page.locator('[data-target="lottie"]').click()
+        finish_dialogue(page)
+
+        page.get_by_role('button', name='Eye', exact=True).click()
+        go(page, "Lottie's Front Yard")
+        assert page.get_by_role('button', name='Eye', exact=True).get_attribute('aria-pressed') == 'true'
+        go(page, 'Living Room')
+        go(page, 'Basement')
+        page.get_by_role('button', name='Hand', exact=True).click()
+        page.locator('[data-target="box"]').click()
+        finish_dialogue(page)
+        page.get_by_role('button', name='Inventory', exact=True).click()
+        page.locator('[data-choice="music-left"]').click()
+        page.get_by_role('button', name='Return to Scene', exact=True).click()
+        assert page.get_by_role('button', name='Clear selection', exact=True).is_visible()
+        page.get_by_role('button', name='Ask Lottie for a hint').click()
+        assert page.locator('.bubble').is_visible()
+        assert page.get_by_role('button', name='Clear selection', exact=True).is_visible()
+        assert hand.get_attribute('aria-pressed') == 'true'
+        finish_dialogue(page)
+
+        assert not errors, (label, errors)
+        print(f'{label} {width}×{height}: controls, arrows, scene sizing, and direct hints verified.')
+        page.close()
+    browser.close()

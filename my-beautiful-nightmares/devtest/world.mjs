@@ -270,7 +270,7 @@ function askNeighbor(s) {
   s.story.ask = null;
 }
 
-export function hint(s,cursor) {
+export function hint(s,cursor = 'talk') {
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
   const has = id => s.acquired.includes(id);
   const stages = [

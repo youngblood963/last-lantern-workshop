@@ -270,8 +270,8 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.finished ? 'Chapter One Complete' : rooms[state.room][0];
   $('room').tabIndex = -1;
-  $('guide').disabled = mode !== 'talk' || Boolean(state.dialogue || state.finished);
-  $('guide').title = mode === 'talk' ? 'Ask Lottie for a hint' : 'Select Talk to ask Lottie for a hint';
+  $('guide').disabled = Boolean(state.dialogue || state.finished);
+  $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   const chapter = $('chapter-action');
   chapter.replaceChildren();
@@ -387,7 +387,7 @@ $('cursors').addEventListener('click',event => {
   feedback = '';
   render();
 });
-$('guide').addEventListener('click',() => { hint(state,mode); render(); });
+$('guide').addEventListener('click',() => { hint(state); render(); });
 $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));

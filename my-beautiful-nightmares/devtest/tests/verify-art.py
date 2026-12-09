@@ -10,7 +10,7 @@ opaque = {
     "street", "study", "yard", "title-screen", "forest", "meadow", "picnic", "tea",
 }
 transparent = {
-    "study-chest-open", "study-opening", "mumbles", "bed-monster", "doll", "double", "guide", "lottie", "neighbor", "shadow",
+    "study-chest-open", "study-door-opening", "mumbles", "bed-monster", "doll", "double", "guide", "lottie", "neighbor", "shadow",
     "shelf", "shelf-empty", "filigree", "wordmark", "item-music-left", "item-music-right", "item-music",
     "item-flashlight", "item-battery", "item-light", "item-cookie", "item-key",
 }

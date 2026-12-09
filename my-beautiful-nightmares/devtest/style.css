@@ -556,15 +556,19 @@ dialog.options-panel {
 }
 .mumbles-shrink { transform-origin: center bottom; animation: mumbles-shrink 1.4s ease-in-out both; }
 @keyframes mumbles-shrink {
-  0%, 100% { transform: none; }
-  35%, 65% { transform: translate(226%,-38%) scale(.22); filter: drop-shadow(0 0 10px #ca82ff); }
+  0%, 100% { transform: none; opacity: 1; }
+  32%, 68% { transform: translate(280%,-54%) scale(.22); opacity: 1; filter: drop-shadow(0 0 10px #ca82ff); }
+  39%, 61% { transform: translate(280%,-54%) scale(.22); opacity: 0; }
 }
-.tutorial-collection .collectible {
-  top: 73%;
-  left: 52%;
-  width: 27%;
+.collection .sanctuary-mumbles {
+  position: absolute;
+  left: 57%;
+  bottom: 2.4%;
+  width: 8%;
+  pointer-events: none;
+  border-radius: 0;
 }
-.tutorial-collection .collectible img { max-height: 19svh; object-fit: contain; }
+.sanctuary-mumbles.unrecruited { filter: brightness(0); }
 .prop.tutorial-item { filter: none; }
 .mumbles-body { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .carried-key {
@@ -577,3 +581,11 @@ dialog.options-panel {
 @keyframes show-carried-key { 0% { opacity: 0; } 60% { opacity: 1; } }
 
 .tutorial-study { -webkit-tap-highlight-color: transparent; }
+
+.mumbles-shrink.mumbles-couch { animation-name: mumbles-couch; }
+@keyframes mumbles-couch {
+  0%, 100% { transform: none; opacity: 1; }
+  29% { transform: translate(-143%,-30%) scale(.22); opacity: 1; }
+  36%, 59% { transform: translate(-158%,-30%) scale(.22); opacity: 0; }
+  66% { transform: translate(-143%,-30%) scale(.22); opacity: 1; }
+}

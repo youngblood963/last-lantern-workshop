@@ -239,6 +239,17 @@ export function interaction(s,target,cursor,selection) {
   return null;
 }
 
+// Each puzzle owns one reward; individual abilities supply their own dialogue and scene effect.
+const abilityPuzzles = {
+  couch: {
+    reward:'battery',
+    solutions:{
+      [mainIds.doll]: { speaker:'Living Doll', line:"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting." },
+      mumbles: { speaker:'Mumbles', line:'I found your battery! It was hiding with the dust bunnies.', sceneEffect:'mumbles-couch' },
+    },
+  },
+};
+
 export function inspect(s,target,cursor,selection) {
   const action = interaction(s,target,cursor,selection);
   if (!action) return '';
@@ -260,6 +271,14 @@ export function inspect(s,target,cursor,selection) {
   }
   if (selection) {
     const { id, type } = selection;
+    const puzzle = type === 'ability' && Object.hasOwn(abilityPuzzles,target) ? abilityPuzzles[target] : null;
+    const solution = puzzle && Object.hasOwn(puzzle.solutions,id) ? puzzle.solutions[id] : null;
+    if (solution) {
+      if (!give(s,puzzle.reward)) return 'That doesn’t seem to work here.';
+      speak(s,talk(solution.speaker,solution.line));
+      if (solution.sceneEffect) s.dialogue.sceneEffect = solution.sceneEffect;
+      return '';
+    }
 
     if (target === 'shelf' && type === 'item' && id === 'music' && !discovered(s,'doll')) {
       consumeQuestItem(s,'music');
@@ -267,8 +286,6 @@ export function inspect(s,target,cursor,selection) {
       speak(s,[['You','♪ …'], ...exchange('Living Doll','You missed a note.','You can talk?!',
         "And apparently you can't sing.",'Lottie sent me.','Oh, that dreadful child. I adore her.'),
         ['Living Doll','If you need something from a small space, you only have to ask.']],mainIds.doll);
-    } else if (target === 'couch' && type === 'ability' && id === mainIds.doll && give(s,'battery')) {
-      speak(s,talk('Living Doll',"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."));
     } else if (target === 'bed' && type === 'item' && id === 'light' && !discovered(s,'bed')) {
       s.story.bedSeen = true;
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');
@@ -323,14 +340,21 @@ function askNeighbor(s) {
 export function hint(s,cursor = 'talk') {
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
   const has = id => s.acquired.includes(id);
+  const mumbles = s.found.includes('mumbles');
+  const needsDoll = !mumbles && !has('battery');
+  const batteryHint = mumbles
+    ? discovered(s,'doll')
+      ? 'Use Mumbles’ Shrink or the Living Doll’s Small Spaces ability on the living-room couch.'
+      : 'Use Mumbles’ Shrink ability on the living-room couch.'
+    : 'Use the Living Doll’s Small Spaces ability on the living-room couch.';
   const stages = [
     [!s.intro,'street','I’m looking for my friends.','You can talk to me on the street.'],
-    [!has('music-left'),'box','Forgotten things tend to end up downstairs.','Check the storage box in the basement.'],
-    [!has('music-right'),'book','There’s another piece of that song somewhere in the living room.','Look inside the old book in the living room.'],
-    [!has('music'),'music','A torn song is still a song.','Select either torn half, then select the other half.'],
-    [!discovered(s,'doll'),'shelf','Someone misses her favorite tune.','Use the complete sheet music on the bedroom doll shelf.'],
+    [needsDoll && !has('music-left'),'box','Forgotten things tend to end up downstairs.','Check the storage box in the basement.'],
+    [needsDoll && !has('music-right'),'book','There’s another piece of that song somewhere in the living room.','Look inside the old book in the living room.'],
+    [needsDoll && !has('music'),'music','A torn song is still a song.','Select either torn half, then select the other half.'],
+    [needsDoll && !discovered(s,'doll'),'shelf','Someone misses her favorite tune.','Use the complete sheet music on the bedroom doll shelf.'],
     [!has('flashlight'),'flashlight','Even monsters have trouble seeing in the dark.','Take the flashlight in the bedroom.'],
-    [!has('battery'),'couch','Something rolled under the couch. I’m not reaching under there.','Use the Living Doll’s Small Spaces ability on the living-room couch.'],
+    [!has('battery'),'couch','Something rolled under the couch. I’m not reaching under there.',batteryHint],
     [!has('light'),'light','Every flashlight needs a little spark.','Combine the battery with the unpowered flashlight.'],
     [!s.story.bedSeen,'bed','The dust under the bed isn’t alone.','Shine the working flashlight under the bedroom bed.'],
     [!discovered(s,'bed'),'cookie','He likes cookies. Just don’t let him eat the plate again.','Take a cookie from the kitchen jar and offer it under the bed.'],

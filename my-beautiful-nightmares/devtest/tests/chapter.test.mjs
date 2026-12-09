@@ -310,3 +310,37 @@ test('legacy music is removed only once its puzzle has succeeded', () => {
   assert.equal(itemDefinitions.light.classification,itemClass.reusableTool);
   assert.equal(itemDefinitions.music.classification,itemClass.consumableQuest);
 });
+
+test('the couch battery is a single reward shared by Small Spaces and Shrink', () => {
+  for (const first of [mainIds.doll,'mumbles']) {
+    const second = first === 'mumbles' ? mainIds.doll : 'mumbles';
+    let state = {...newGame(),room:'living',intro:true,found:[mainIds.doll,'mumbles'],
+      inventory:['flashlight'],acquired:['flashlight'],hints:{couch:true}};
+    hint(state);
+    assert.match(state.dialogue.lines[0][1],/Shrink or the Living Doll’s Small Spaces/);
+    settle(state);
+    inspect(state,'couch','hand',ability(first));
+    assert.equal(state.dialogue.lines[0][0], first === 'mumbles' ? 'Mumbles' : 'Living Doll');
+    assert.equal(state.dialogue.sceneEffect, first === 'mumbles' ? 'mumbles-couch' : undefined);
+    state = save(state);
+    settle(state);
+    assert.deepEqual(state.inventory,['flashlight','battery']);
+    assert.equal(combine(state,'flashlight','battery'),'light');
+    assert.ok(use(state,'couch',ability(second)));
+    assert.deepEqual(state.inventory,['light']);
+    assert.equal(state.acquired.filter(id => id === 'battery').length,1);
+  }
+});
+
+test('Mumbles can retrieve the battery before the Living Doll is recruited', () => {
+  const state = {...newGame(),room:'living',intro:true,found:['mumbles'],
+    inventory:['flashlight','music'],acquired:['flashlight','music'],hints:{couch:true}};
+  hint(state);
+  assert.match(state.dialogue.lines[0][1],/Use Mumbles’ Shrink ability/);
+  settle(state);
+  use(state,'couch',ability('mumbles'));
+  visit(state,'bedroom');
+  use(state,'shelf',item('music'));
+  assert.deepEqual(state.found,['mumbles',mainIds.doll]);
+  assert.deepEqual(state.inventory,['flashlight','battery']);
+});

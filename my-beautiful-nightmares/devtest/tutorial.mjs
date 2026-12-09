@@ -1,4 +1,4 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=little-nightmare';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=sanctuary-reward';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };
@@ -34,9 +34,9 @@ function next(state, lesson, ...lines) {
 }
 
 export const studyTargets = {
-  'study-lottie':[8,36,18,46], 'chest-key':[39,41,7,9], mumbles:[45,63,15,24],
+  'study-lottie':[18,43,18,46], 'chest-key':[39,41,7,9], mumbles:[45,63,15,24],
   'study-chest':[62,44,20,26], 'broken-bell':[64,45,7,11], clapper:[73,45,7,10],
-  'study-opening':[81,61,7,12], 'study-door':[89,14,11,59],
+  'study-opening':[91.5,67,6,8], 'study-door':[89,14,11,51],
 };
 export const studyExit = ['right',[89,15,11,60]];
 

@@ -589,3 +589,22 @@ dialog.options-panel {
   36%, 59% { transform: translate(-158%,-30%) scale(.22); opacity: 0; }
   66% { transform: translate(-143%,-30%) scale(.22); opacity: 1; }
 }
+
+.ability-animation {
+  visibility: hidden;
+  z-index: 3;
+}
+.ability-animation.playing { visibility: visible; }
+.ability-animation img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.doll-crawl.playing { animation: crawl-beneath-couch var(--ability-duration) linear both; }
+@keyframes crawl-beneath-couch {
+  0%, 29% { transform: translateX(0); opacity: 1; }
+  87% { transform: translateX(-89%); opacity: 1; }
+  97%, 100% { transform: translateX(-103%); opacity: 0; }
+}

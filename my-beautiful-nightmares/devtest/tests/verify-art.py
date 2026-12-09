@@ -59,3 +59,18 @@ with Image.open(art.parent.parent / "poster.webp") as poster:
 with Image.open(art / "title-screen.webp") as title:
     assert title.size == (1672, 941)
 print("Verified the title artwork and three transparent cursor icons.")
+
+for name, expected_duration in (("doll-crawl",3600), ("bed-dig",3800)):
+    with Image.open(art / f"{name}.gif") as effect:
+        assert effect.format == "GIF" and effect.n_frames == 13 and "loop" not in effect.info, name
+        duration = 0
+        seen = set()
+        for index in range(effect.n_frames):
+            effect.seek(index)
+            duration += effect.info["duration"]
+            frame = effect.convert("RGBA")
+            assert frame.getpixel((0,0))[3] == 0, (name,index)
+            assert bool(frame.getbbox()) == (index < effect.n_frames-1), (name,index)
+            seen.add(frame.tobytes())
+        assert duration == expected_duration and len(seen) == effect.n_frames, name
+print("Verified both one-shot ability GIFs and each illustrated frame.")

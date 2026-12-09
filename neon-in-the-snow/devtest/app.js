@@ -1,3 +1,4 @@
+import {merchandiseCategories} from './merchandise.mjs';
 import {lightingArtwork} from './lighting-art.mjs?v=pixel-prototype-1';
 import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {availableSample,claimSample} from './samples.mjs?v=pixel-prototype-1';
@@ -7,7 +8,7 @@ import {placements,placementBounds,positionOccupied,spriteCells} from './placeme
 import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
@@ -283,7 +284,7 @@ function passTime(){
   },body);
   wait.disabled=phase(state).minute+minutes>rules.end;
  }
- button('Cancel',()=>panel.close(),body);
+ button('Cancel',()=>showPanel('Options'),body);
 }
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
@@ -449,7 +450,6 @@ function render(){
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
  actions.append(...interactions);
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
- if(!state.setupActive&&room.id==='atrium')button('Pass Time',passTime,actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -461,31 +461,40 @@ function render(){
   show(0);
  }
 }
-function commerce(mode,id,page=0,transaction=''){
+function commerce(mode,id,page=0,transaction='',categories=new Set()){
  if(crossing||phase(state).results)return;
  const selling=mode==='sell';
  const body=openPanel(selling?'Sell Valuables':'Browse Merchandise');
- const change=()=>commerce(mode,undefined,page);
+ const change=()=>commerce(mode,undefined,page,'',categories);
  let committed=false;
  const finish=message=>{
   if(committed||!panel.open)return;
   committed=true;panel.close();update(()=>{
    const before=state.cash;
-   feedback=message();
+   const result=message();
+   if(selling)transaction=result;
+   else feedback=result;
    const delta=state.cash-before;
    if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
   });
-  if(selling&&state.location==='107'&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
+  if(selling&&!phase(state).results){commerce(mode,undefined,page,transaction);return;}
   if(!selling&&/^Purchased /.test(feedback)){
-   commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page);
+   commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page,'',categories);
    const receipt=text(el('panel-content'),feedback);
    receipt.className='panel-feedback';
    receipt.setAttribute('role','status');
   }
  };
- if(selling&&state.location==='107'){
+ if(selling){
   if(transaction){const receipt=text(body,transaction);receipt.setAttribute('role','status');}
-  const listings=state.inventory.filter(entry=>eligible(state,entry)||resaleFurnishings.has(entry?.id));
+  const listings=state.inventory.filter(entry=>eligible(state,entry)||state.location==='107'&&resaleFurnishings.has(entry?.id));
+  const quote=bulkSaleQuote(state);
+  if(quote.units.length)button('Bulk Sell',()=>{
+   openPanel('Bulk Sell');
+   text(body,'Sell '+quote.units.length+' '+(quote.units.length===1?'valuable':'valuables')+' for '+money(quote.total)+'?');
+   button('Confirm Sale',()=>finish(()=>sellBulk(state,quote)),body);
+   button('Cancel',()=>commerce(mode,undefined,page,transaction),body).focus();
+  },body);
   if(!listings.length)text(body,'You have nothing this shop can buy.');
   const size=5;
   const current=Math.min(page,Math.max(0,Math.ceil(listings.length/size)-1));
@@ -495,42 +504,32 @@ function commerce(mode,id,page=0,transaction=''){
    text(row,itemName(entry)+' — '+money(valuable?offer(entry,state):buyback(entry)),'h3');
    const transact=negotiated=>finish(()=>valuable?sell(state,entry.uid,negotiated):sellFurnishing(state,entry.id));
    button('Sell',()=>transact(false),row);
-   if(valuable&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
+   if(valuable&&state.location==='107'&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
   }
   if(current>0)button('Previous',()=>commerce(mode,undefined,current-1,transaction),body);
   if((current+1)*size<listings.length)button('More',()=>commerce(mode,undefined,current+1,transaction),body);
   return;
  }
- if(id===undefined){
-  const listings=selling?[
-   ...state.inventory.filter(entry=>eligible(state,entry)).map(entry=>[itemName(entry)+' — '+money(offer(entry,state)),entry.uid]),
-   ...(state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)).map(entry=>[itemName(entry)+' — '+money(buyback(entry)),entry.id]):[])
-  ]:stock(state).map(item=>[
-   item.name+' — '+money(purchasePrice(state,item))+
-   (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),item.id
-  ]);
-  if(!listings.length)text(body,selling?'You have nothing this shop can buy.':'Nothing is in stock today.');
-  const size=listings.length<=9?9:7;
-  for(const [label,id] of listings.slice(page*size,(page+1)*size))button(label,()=>commerce(mode,id,page),body);
-  if(page>0)button('Previous',()=>commerce(mode,undefined,page-1),body);
-  if((page+1)*size<listings.length)button('More',()=>commerce(mode,undefined,page+1),body);
-  return;
+ if(!selling){
+  button('Major Projects',()=>community.majorProjects(()=>commerce(mode,id,page,'',categories)),body);
+  if(id===undefined){
+   const available=stock(state);
+   const select=(parent,item)=>button(item.name+' — '+money(purchasePrice(state,item))+
+    (item.size?' · '+item.size+' units':'')+
+    (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),
+    ()=>commerce(mode,item.id,0,'',categories),parent);
+   if(!available.length)text(body,'Nothing is in stock today.');
+   if(available.length<=7){for(const item of available)select(body,item);return;}
+   for(const [name,entries] of merchandiseCategories(available)){
+    const disclosure=text(body,'','details');
+    disclosure.open=categories.has(name);
+    text(disclosure,name+' · '+entries.length,'summary');
+    for(const item of entries)select(disclosure,item);
+    disclosure.addEventListener('toggle',()=>disclosure.open?categories.add(name):categories.delete(name));
+   }
+   return;
+  }
  }
- if(selling&&typeof id==='string'){
-  const entry=state.inventory.find(item=>item?.id===id);
-  if(!entry||!resaleFurnishings.has(id)||state.location!=='107'){change();return;}
-  text(body,itemName(entry),'h3');
-  button('Accept Offer — '+money(buyback(entry)),()=>finish(()=>sellFurnishing(state,id)),body);
- }else if(selling){
-  const entry=state.inventory.find(item=>item?.uid===id);
-  if(!eligible(state,entry)){change();return;}
-  const item=items[entry.id];
-  text(body,item.name,'h3');
-  text(body,item.id==='guitar'&&state.location==='107'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
-  const value=offer(entry,state);
-  text(body,'Offer: '+money(value));
-  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id)),body);
- }else{
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}
   const price=purchasePrice(state,item);
@@ -555,7 +554,6 @@ function commerce(mode,id,page=0,transaction=''){
    buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
- }
  button('Back',change,body);
 }
 
@@ -797,6 +795,7 @@ function showPanel(name){
   const endDay=button('End Day Early',community.confirmEnd,actions);
   endDay.disabled=state.setupActive;
   if(state.setupActive)endDay.title='Begin Day 1 before ending the day.';
+  if(!state.setupActive&&state.intro>=opening.length)button('Pass Time',passTime,actions);
   button('DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
  }
  if(name==='DEVTOOLS')devtools(body);

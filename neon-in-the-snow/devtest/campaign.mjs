@@ -12,7 +12,7 @@ export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
  duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:15,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
- shorten:.5,foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
+ foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
 export const needs=['food','water','shelter','warmth','security','happiness','hygiene'];
 export const ledger=()=>({earned:0,spent:0,produced:{},restored:[],assignments:[],recruited:[],arrivals:[],rp:0});
@@ -54,11 +54,6 @@ const roster=[
   ?[name,'General laborer','A neighbor traveling with her school-age son.','Theo','child']
   :[name,'General laborer','A neighbor seeking a safe place and willing to help.'])
 ];
-export const professionDescriptions={
- Electrician:'Electrical work takes half as long',Plumber:'Plumbing takes half as long',Carpenter:'Construction takes half as long',
- Painter:'Painting takes half as long',Janitor:'Cleaning takes half as long',Mechanic:'Mechanical repairs take half as long',
- Farmer:'Double harvest','Cook':'Four food units per recipe','Security guard':'Can stand watch at a security station','General laborer':'Standard duration'
-};
 export function logEvent(state,message){
  const events=phase(state).events;
  if(!events.some(event=>event.day===state.day&&event.message===message))events.push({day:state.day,message});
@@ -73,7 +68,18 @@ export function migrateCampaign(state){
  // Work orders keep their own `job.room`; removing this legacy field is safe.
  delete p.playerRoom;
  p.notices=p.notices.filter(n=>!n.id.startsWith('housing-reassignment-'));
- for(const worker of Object.values(p.workers))delete worker.room;
+ const workers=Object.values(p.workers);
+ for(const worker of workers){
+  delete worker.room;
+  // The old standing-watch flag had no resource contribution or timed job.
+  delete worker.guard;
+ }
+ if(!p.workforce&&workers.some(worker=>['scout','scout-fuel'].includes(worker.job?.key))){
+  p.workforce={
+   scout:workers.filter(worker=>worker.job?.key==='scout').length,
+   'scout-fuel':workers.filter(worker=>worker.job?.key==='scout-fuel').length
+  };
+ }
  for(const room of Object.values(p.rooms)){
   for(const id of Object.keys(room.recreation||{}).filter(id=>items[id]?.temporaryHappiness&&!items[id].meal)){
    const copies=room.recreation?.[id];

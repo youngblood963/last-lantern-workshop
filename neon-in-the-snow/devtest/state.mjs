@@ -8,7 +8,7 @@ const oldOpeningEnd=12;
 
 const blankState=()=>({version:1,name:'',location:'entrance',era:'future',day:1,inventory:[],cash:0,portal:false,introRevision:2,portalLayout:1,intro:0,openingBeat:0,inside:false,history:[],discovered:[],objectives:[],restoration:{},survivors:[],setupVersion:1,setupActive:false,startingCashEligible:false,atmCashAwarded:false,phase:campaign(),settings:{},...fieldState()});
 export const fresh=()=>blankState();
-export const newCampaign=()=>({...blankState(),setupActive:true,startingCashEligible:true,starterLoot:starterLoot()});
+export const newCampaign=()=>({...blankState(),setupActive:true,startingCashEligible:true,progressiveMerchandise:true,starterLoot:starterLoot()});
 // Retain the existing DEVTEST cloud protocol while storing the expanded opening and new corridor.
 export function serialize(state){
  const {intro,location,...rest}=state;

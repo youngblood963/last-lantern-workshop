@@ -94,7 +94,7 @@ test('family recruitment, consecutive per-need shortages and departure survive r
   if(day<4)assert.equal(nextDay(s),true);
  }
 });
-test('concurrent work reserves materials, uses profession durations and carries across days',()=>{
+test('concurrent legacy work reserves materials and carries across days at standard durations',()=>{
  let s=ready();
  completeCleaning(s);
  completeCleaning(s,'102');
@@ -104,14 +104,14 @@ test('concurrent work reserves materials, uses profession durations and carries 
  stock(s,{'electrical-kit':1,wire:1,cleaning:1,food:9,water:9});
  phase(s).minute=1310;
  assert.match(startWork(s,'101','electrical',{name:'Frank'}),/assigned/);
- assert.equal(phase(s).workers.Frank.job.left,30);
+ assert.equal(phase(s).workers.Frank.job.left,60);
  assert.equal(quantity(s,'wire'),0);
  assert.match(startWork(s,'103','debris',{name:'Rosa'}),/assigned/);
- assert.equal(phase(s).workers.Rosa.job.left,15);
+ assert.equal(phase(s).workers.Rosa.job.left,30);
  advanceClock(s,10);
- assert.equal(phase(s).workers.Frank.job.left,20);
- assert.equal(phase(s).workers.Rosa.job.left,5);
- s=reload(s);nextDay(s);advanceClock(s,20);
+ assert.equal(phase(s).workers.Frank.job.left,50);
+ assert.equal(phase(s).workers.Rosa.job.left,20);
+ s=reload(s);nextDay(s);advanceClock(s,50);
  assert.equal(phase(s).rooms['101'].done.electrical,true);
  assert.equal(phase(s).rooms['103'].done.debris,true);
  assert.equal(phase(s).dayLog.assignments.length,2);

@@ -1,3 +1,4 @@
+import {merchandiseUnlocked} from './merchandise.mjs';
 import {items,salvage,buyers,retailers,additionalStock,bookstoreSections,specialRestaurants} from './data/items.mjs?v=pixel-prototype-1';
 import {toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
 const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
@@ -63,7 +64,7 @@ export function eligible(state,entry){
   (state.location==='107'||specialties[state.location]?.includes(item.id)));
 }
 function offeredHere(state,item){
- if(!atStore(state,'past'))return false;
+ if(!atStore(state,'past')||!merchandiseUnlocked(state,item))return false;
  const bookSection=bookstoreSections.findIndex(section=>section.includes(item?.id));
  if(bookSection>=0&&['115','210'].includes(state.location))return state.location===(state.day%2===1?['115','210']:['210','115'])[bookSection];
  return Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
@@ -120,6 +121,23 @@ export function sell(state,uid,negotiated=false){
  const result=itemName(entry)+' for '+money(value)+'.';
  if(quote)return (value>=standard?'Successful negotiation':'Negotiation unsuccessful')+' — sold '+result;
  return 'Sold '+result;
+}
+export function bulkSaleQuote(state){
+ const valuables=state.inventory.filter(entry=>eligible(state,entry)&&Number.isSafeInteger(entry.uid)&&items[entry.id]?.category==='Valuables');
+ const units=valuables.map(entry=>entry.uid);
+ const total=valuables.reduce((sum,entry)=>sum+offer({...entry,offer:undefined},state),0);
+ return {merchant:state.location,units,total};
+}
+export function sellBulk(state,quote){
+ const current=bulkSaleQuote(state);
+ if(!quote||current.merchant!==quote.merchant||!current.units.length||current.total!==quote.total||
+    current.units.length!==quote.units.length||current.units.some((uid,index)=>uid!==quote.units[index])||
+    new Set(current.units).size!==current.units.length||!Number.isSafeInteger(state.cash+current.total))
+  return 'This sale changed. Review the current offer.';
+ const sold=new Set(current.units);
+ state.inventory=state.inventory.filter(entry=>!sold.has(entry?.uid));
+ state.cash+=current.total;
+ return 'Sold '+sold.size+' '+(sold.size===1?'valuable':'valuables')+' for '+money(current.total)+'.';
 }
 export function purchase(state,id,count){
  const item=items[id];

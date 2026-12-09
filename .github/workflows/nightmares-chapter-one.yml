@@ -1,0 +1,32 @@
+name: Nightmares Chapter One development checks
+on:
+  push:
+    branches: [dev/my-beautiful-nightmares-chapter-one]
+
+permissions:
+  contents: read
+
+jobs:
+  chapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: my-beautiful-nightmares/devtest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: my-beautiful-nightmares/devtest
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow
+      - run: |
+          for script in *.mjs tests/*.mjs; do node --check "$script"; done
+          node --test tests/chapter.test.mjs
+          python tests/verify-art.py

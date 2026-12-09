@@ -134,13 +134,16 @@ function renderStage() {
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
     sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',[83,14,12,10]);
+    if (dialogue?.lines[line]?.[0] === 'Lottie' && !dialogue.hint) sprite('lottie',[68,31,15,61]);
     if (!state.acquired.includes('flashlight')) prop('flashlight',[50,46,4,4]);
     if (pending === mainIds.doll) sprite('doll',[69,44,14,50],line === 0 ? 'silhouette' : line === 1 ? 'reveal' : '');
     if (state.story.bedSeen && !state.found.includes(mainIds.bed)) {
       if (pending === mainIds.bed && line > 0) sprite('bed-monster',[14,55,36,35],line === 1 ? 'reveal' : '');
       else {
         sprite('bed-monster',[14,60,25,13],'silhouette under-bed');
-        eyes([[24.4,62.9],[27.4,62.9]]);
+        const skirt = image(art('bedroom'),'skirt');
+        stage.append(skirt);
+        eyes([[24.4,65.3],[27.4,65.3]]);
       }
     }
   }
@@ -157,13 +160,13 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!dialogue && !state.finished) {
+    for (const [destination,bounds] of Object.entries(pathSpots[room] ?? {})) {
+      hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination);
+    }
     for (const [target,[label,...bounds]] of Object.entries(actionSpots)) {
       if (visibleTarget(state,target)) hotspot(label,bounds,() => activate(target),target,target === 'elbow');
     }
     if (visibleTarget(state,'shadow')) hotspot('Unusual shadow',shadowSpots[room],() => activate('shadow'),'shadow');
-    for (const [destination,bounds] of Object.entries(pathSpots[room] ?? {})) {
-      hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination);
-    }
     if (state.story.ask && room === 'porch' && state.door) {
       stage.append(button(state.story.ask === 1 ? 'Ask for cookies' : 'Ask for flashlight',() => {
         askNeighbor(state);
@@ -171,12 +174,6 @@ function renderStage() {
       },'ask'));
     }
   }
-  const guide = button('',() => { hint(state); render(); },'guide');
-  guide.setAttribute('aria-label','Ask Lottie for a hint');
-  guide.title = 'Ask Lottie for a hint';
-  guide.disabled = Boolean(dialogue || state.finished);
-  stage.append(guide);
-  guide.append(image(art('guide')));
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,'bubble');
@@ -205,6 +202,7 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.finished ? 'Chapter One Complete' : rooms[state.room][0];
   $('room').tabIndex = -1;
+  $('guide').disabled = Boolean(state.dialogue || state.finished);
   renderStage();
   const routes = rooms[state.room][2].map(room => {
     const b = button(rooms[room][0],() => go(room));
@@ -267,6 +265,7 @@ function options() {
       button('Start over',() => { state = newGame(); selection = null; feedback = ''; panel.close(); render(); }),
       button('Back',options))),saveFeedback);
 }
+$('guide').addEventListener('click',() => { hint(state); render(); });
 $('options').addEventListener('click',options);
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 function clear() { selection = null; feedback = ''; render(); }

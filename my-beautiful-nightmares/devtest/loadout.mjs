@@ -1,6 +1,11 @@
-import { items, bios } from './world.mjs';
+import { items, bios } from './world.mjs?v=little-nightmare';
 
 export const itemDescriptions = {
+  'chest-key': 'An antique key with a bow shaped like the lock on the study chest.',
+  'broken-bell': 'Mumbles’ brass bell. It has nothing inside to make it ring.',
+  clapper: 'The little brass tongue that makes a bell ring.',
+  'repaired-bell': 'The repaired bell gives a clear, comforting ring.',
+  'study-key': 'A long iron key that fits the study door.', 
   'music-left': 'The left half of an old lullaby, torn down the middle.',
   'music-right': 'The right half of an old lullaby, torn down the middle.',
   music: 'The two halves fit together to reveal the complete lullaby.',

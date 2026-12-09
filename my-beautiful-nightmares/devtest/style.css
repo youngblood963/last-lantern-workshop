@@ -539,3 +539,41 @@ dialog.options-panel {
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; }
 }
+
+.tutorial-focus {
+  outline: 2px solid #d59cf4;
+  outline-offset: -2px;
+  animation: tutorial-pulse 1.6s ease-in-out infinite;
+}
+.hotspot.tutorial-focus,.hotspot.tutorial-focus:hover,.hotspot.tutorial-focus:focus-visible {
+  outline: 2px solid #d59cf4;
+  outline-offset: -2px;
+}
+.hotspot[data-target=environment].tutorial-focus { outline-offset: -4px; }
+@keyframes tutorial-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px #a665d8); outline-color: #b779d1; }
+  50% { filter: drop-shadow(0 0 7px #c88df0); outline-color: #f2d6ff; }
+}
+.mumbles-shrink { transform-origin: center bottom; animation: mumbles-shrink 1.4s ease-in-out both; }
+@keyframes mumbles-shrink {
+  0%, 100% { transform: none; }
+  35%, 65% { transform: translate(226%,-38%) scale(.22); filter: drop-shadow(0 0 10px #ca82ff); }
+}
+.tutorial-collection .collectible {
+  top: 73%;
+  left: 52%;
+  width: 27%;
+}
+.tutorial-collection .collectible img { max-height: 19svh; object-fit: contain; }
+.prop.tutorial-item { filter: none; }
+.mumbles-body { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.carried-key {
+  position: absolute;
+  width: 25%;
+  right: 22%;
+  bottom: 7%;
+  animation: show-carried-key 1.4s step-end both;
+}
+@keyframes show-carried-key { 0% { opacity: 0; } 60% { opacity: 1; } }
+
+.tutorial-study { -webkit-tap-highlight-color: transparent; }

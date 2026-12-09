@@ -7,20 +7,20 @@ from PIL import Image, ImageChops
 art = Path(__file__).resolve().parents[1] / "art"
 opaque = {
     "basement", "backyard", "bedroom", "door", "kitchen", "living", "porch",
-    "street", "yard", "title-screen", "forest", "meadow", "picnic", "tea",
+    "street", "study", "yard", "title-screen", "forest", "meadow", "picnic", "tea",
 }
 transparent = {
-    "bed-monster", "doll", "double", "guide", "lottie", "neighbor", "shadow",
+    "study-chest-open", "study-opening", "mumbles", "bed-monster", "doll", "double", "guide", "lottie", "neighbor", "shadow",
     "shelf", "shelf-empty", "filigree", "wordmark", "item-music-left", "item-music-right", "item-music",
     "item-flashlight", "item-battery", "item-light", "item-cookie", "item-key",
 }
 illustrated = {
-    *(f"item-{name}" for name in ("music-left","music-right","music","flashlight","battery","light","cookie","key")),
-    *(f"tool-{name}" for name in ("eye","hand","talk","inventory","abilities")),
-    *(f"ability-{name}" for name in ("living-doll","monster-under-the-bed","shadow-creature","doppelganger")),
+    *(f"item-{name}" for name in ("music-left","music-right","music","flashlight","battery","light","cookie","key","chest-key","broken-bell","clapper","repaired-bell","study-key")),
+    *(f"tool-{name}" for name in ("eye","hand","talk","inventory","abilities","sanctuary","options")),
+    *(f"ability-{name}" for name in ("living-doll","monster-under-the-bed","shadow-creature","doppelganger","mumbles")),
 }
 transparent |= illustrated
-grayscale = (opaque - {"forest", "meadow", "picnic", "tea", "title-screen"}) | {
+grayscale = (opaque - {"forest", "meadow", "picnic", "tea", "title-screen", "study"}) | {
     "neighbor", "shelf", "shelf-empty",
 }
 assert {p.stem for p in art.glob("*.webp")} == opaque | transparent
@@ -38,6 +38,10 @@ for name in sorted(opaque | transparent):
                 assert 0 < x1 < x2 < 256 and 0 < y1 < y2 < 256, name
         else:
             assert im.mode == "RGB", name
+        if name == "study":
+            assert im.size == (1672, 941)
+            red, _, blue = im.split()
+            assert ImageChops.difference(red,blue).getextrema()[1] <= 8
         if name in grayscale:
             red, green, blue = im.convert("RGB").split()
             assert ImageChops.difference(red, green).getextrema()[1] <= 1, name

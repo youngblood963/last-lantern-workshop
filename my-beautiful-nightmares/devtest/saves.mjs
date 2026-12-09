@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=quest-consumption';
+import { localKey, readProgress } from './world.mjs?v=little-nightmare';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';
@@ -39,6 +39,7 @@ export function getSave(slot) {
 }
 
 export function putSave(slot, name, progress) {
+  if (progress.tutorial) return false;
   return write(slot,{ version:1, name, timestamp:new Date().toISOString(), progress });
 }
 

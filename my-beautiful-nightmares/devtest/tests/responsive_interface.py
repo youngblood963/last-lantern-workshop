@@ -143,7 +143,7 @@ with sync_playwright() as pw:
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth
                                   && node.scrollHeight === node.clientHeight"""), label
         game_actions = options.get_by_role('navigation', name='Game options')
-        assert game_actions.get_by_role('button').count() == 4
+        assert game_actions.get_by_role('button').count() == 5
         assert options.get_by_role('button', name='Close').is_visible()
         game_actions.get_by_role('button', name='Save Game').click()
         assert page.locator('#panel-title').inner_text() == 'Save Game'

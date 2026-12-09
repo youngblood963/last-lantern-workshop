@@ -24,6 +24,11 @@ export const itemClass = {
 };
 
 export const itemDefinitions = {
+  'chest-key': { name:'Antique Chest Key', classification:itemClass.consumableQuest },
+  'broken-bell': { name:'Broken Brass Bell', classification:itemClass.consumableQuest },
+  clapper: { name:'Bell Clapper', classification:itemClass.consumableQuest },
+  'repaired-bell': { name:'Repaired Bell', classification:itemClass.consumableQuest },
+  'study-key': { name:'Door Key', classification:itemClass.consumableQuest },
   'music-left': { name:'Torn Music · Left', classification:itemClass.consumableQuest },
   'music-right': { name:'Torn Music · Right', classification:itemClass.consumableQuest },
   music: { name:'Complete Sheet Music', classification:itemClass.consumableQuest },
@@ -45,6 +50,7 @@ export const roster = [
 ];
 export const mainIds = { doll:'living-doll', bed:'monster-under-the-bed', shadow:'shadow-creature', double:'doppelganger' };
 export const bios = {
+  mumbles: ['Mumbles','mumbles','Shrink','Becomes small enough to retrieve objects through tiny openings.','A shy little monster who always feels braver when his favorite bell rings.','Soft bells','Sudden noises','The Study','I can be even littler than this.'],
   [mainIds.doll]: ['Living Doll','doll','Small Spaces','Crawls into narrow spaces to retrieve objects.','She waited on a shelf for someone to remember her lullaby.','Lullabies','Off-key singing','Bedroom shelf','You missed a note.'],
   [mainIds.bed]: ['Monster Under the Bed','bed-monster','Burrow','Digs through soil to uncover buried objects and hidden passages.','He keeps to the dark under the bed, but good manners can coax him out.','Chocolate-chip cookies','Lights in his eyes','Under the bedroom bed','Finally. Someone with manners.'],
   [mainIds.shadow]: ['Shadow Creature','shadow','Shadow Form','Turns to mist to slip through suitable barriers and undo locks from the other side.','A quiet wanderer who got tired of being followed by a flashlight.','Darkness','Flashlights','Backyard','How would YOU like someone shining a light in your face?!'],
@@ -83,7 +89,7 @@ const ending = [
 export function readProgress(raw) {
   try {
     const state = JSON.parse(raw);
-    if (state?.version === 1 && Object.hasOwn(rooms,state.room)
+    if (state?.version === 1 && !state.tutorial && Object.hasOwn(rooms,state.room)
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
       && state.story && state.hints) {
       state.chapter ??= 1;
@@ -104,7 +110,7 @@ export function readProgress(raw) {
 
 export const restore = raw => readProgress(raw) ?? newGame();
 
-function give(state, id) {
+export function give(state, id) {
   if (state.acquired.includes(id)) return false;
   state.acquired.push(id);
   state.inventory.push(id);
@@ -115,13 +121,15 @@ function consume(state, ...ids) {
   state.inventory = state.inventory.filter(id => !ids.includes(id));
 }
 
-function consumeQuestItem(state, id) {
+export function consumeQuestItem(state, id) {
   if (itemDefinitions[id]?.classification === itemClass.consumableQuest) consume(state,id);
 }
 
 export function combine(state, first, second) {
   if (first === second || ![first,second].every(id => state.inventory.includes(id))) return null;
-  const recipe = { 'music-left+music-right':'music', 'battery+flashlight':'light' };
+  const recipe = state.tutorial
+    ? { 'broken-bell+clapper':'repaired-bell' }
+    : { 'music-left+music-right':'music', 'battery+flashlight':'light' };
   const result = recipe[[first,second].sort().join('+')];
   if (!result || state.acquired.includes(result)) return null;
   consume(state,first,second);

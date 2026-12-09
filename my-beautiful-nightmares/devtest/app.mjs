@@ -1,8 +1,10 @@
-import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=quest-consumption';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=quest-consumption';
-import { showCollection } from './sanctuary.mjs';
-import { itemArt, loadoutEntries } from './loadout.mjs';
+import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=little-nightmare';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-nightmare';
+import { showCollection } from './sanctuary.mjs?v=little-nightmare';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=little-nightmare';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
+import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-nightmare';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -17,8 +19,13 @@ let storageBlocked = false;
 
 let savedSnapshot = null;
 let persistedSnapshot = null;
+let adventure = null;
+
+const actionFor = target => state.tutorial
+  ? tutorialInteraction(state,target,mode,selection) : interaction(state,target,mode,selection);
 
 function autosave() {
+  if (state.tutorial) return;
   const snapshot = JSON.stringify(state);
   if (snapshot === savedSnapshot) return;
   storageBlocked = !putSave('auto','Autosave',state);
@@ -56,8 +63,8 @@ function pos(node,[x,y,w,h]) {
   return node;
 }
 function activate(target) {
-  if (!interaction(state,target,mode,selection)) return;
-  feedback = inspect(state,target,mode,selection);
+  if (!actionFor(target)) return;
+  feedback = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
   if (selection && !feedback) selection = null;
   if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
@@ -66,7 +73,7 @@ function activate(target) {
   render();
 }
 function go(room) {
-  if (!travel(state,room)) return;
+  if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   feedback = '';
   render();
   $('room').focus();
@@ -80,6 +87,10 @@ function select(id,type) {
       selection = null;
       feedback = `Combined into ${items[result]}.`;
       focusId = result;
+      if (state.tutorial) {
+        bellCombined(state);
+        if (state.dialogue) panel.close();
+      }
     } else feedback = 'Those items don’t combine. Clear the selection to choose a different item.';
   } else {
     selection = selection?.id === id ? null : { id,type };
@@ -87,7 +98,7 @@ function select(id,type) {
   }
   if (selection) mode = 'hand';
   render();
-  openLoadout(type,focusId);
+  if (!state.dialogue) openLoadout(type,focusId);
 }
 function hotspot(label, bounds, onClick, target, cursor) {
   const node = pos(button('',onClick,'hotspot'),bounds);
@@ -118,7 +129,7 @@ function navigationArrow(destination, [direction,bounds]) {
   const node = pos(button('',() => go(destination),'exit-arrow'),bounds);
   node.dataset.direction = direction;
   node.dataset.target = destination;
-  node.setAttribute('aria-label',`Go to ${rooms[destination][0]}`);
+  node.setAttribute('aria-label',state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`);
   const arrow = el('span','exit-arrow-glyph',glyph);
   arrow.setAttribute('aria-hidden','true');
   node.append(arrow);
@@ -128,7 +139,7 @@ function sprite(name,bounds,style = '') {
   stage.append(pos(image(art(name),`sprite ${style}`),bounds));
 }
 function prop(name,bounds) {
-  stage.append(pos(image(itemArt(name),'prop'),bounds));
+  stage.append(pos(image(itemArt(name),state.tutorial ? 'prop tutorial-item' : 'prop'),bounds));
 }
 function eyes(points) {
   for (const [x,y] of points) {
@@ -146,6 +157,30 @@ function finishDialogue() {
   render();
   if (!state.dialogue && !panel.open) $('room').focus();
 }
+function renderStudy(dialogue) {
+  sprite('lottie',studyTargets['study-lottie']);
+  if (state.tutorial === lessons.hand) prop('chest-key',[40,42,4,5]);
+  if (state.tutorial >= lessons.talk) {
+    const shrinking = dialogue?.lines[dialogue.index]?.[0] === 'Mumbles' && state.tutorial === lessons.hint;
+    if (shrinking) {
+      const journey = pos(el('div','sprite mumbles-shrink'),studyTargets.mumbles);
+      journey.append(image(art('mumbles'),'mumbles-body'),image(itemArt('study-key'),'carried-key'));
+      stage.append(journey);
+    } else {
+      sprite('mumbles',studyTargets.mumbles);
+      if (state.found.includes('mumbles')) prop('repaired-bell',[52.3,75,2,3]);
+    }
+  }
+  if (state.tutorial >= lessons.gather) sprite('study-chest-open',[61.5,30,20.7,42.5],'study-overlay');
+  if (state.tutorial === lessons.gather) {
+    if (!state.acquired.includes('broken-bell')) prop('broken-bell',[64.5,47,5,7]);
+    if (!state.acquired.includes('clapper')) prop('clapper',[74,48,4,5]);
+  }
+  if (state.tutorial >= lessons.shrink) sprite('study-opening',[81,61,7,12],'study-overlay');
+  if (state.tutorial === lessons.shrink) prop('study-key',[83.6,69.4,1.8,3]);
+  if (state.tutorial === lessons.leave && !dialogue) navigationArrow('study-exit',studyExit);
+}
+
 function renderStage() {
   const room = state.room;
   const dialogue = state.dialogue;
@@ -156,8 +191,8 @@ function renderStage() {
   tooltip.id = 'scene-tooltip';
   tooltip.hidden = true;
   tooltip.setAttribute('aria-hidden','true');
-  stage.replaceChildren(image(art(background),'scene',rooms[room][0]),tooltip);
-  const environment = interaction(state,'environment',mode,selection);
+  stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]),tooltip);
+  const environment = actionFor('environment');
   if (environment) {
     // Append before the object and exit buttons so they take pointer priority.
     const scenery = pos(button('',() => activate('environment'),'hotspot'),[0,0,100,100]);
@@ -167,7 +202,9 @@ function renderStage() {
     stage.append(scenery);
   }
   stage.dataset.cursor = mode;
-  $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
+  stage.classList.toggle('tutorial-study',Boolean(state.tutorial));
+  $('scene-layout').style.setProperty('--ratio',state.tutorial ? study.ratio : rooms[room][1]);
+  if (state.tutorial) renderStudy(dialogue);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
     sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',dollShelf.sprite,'shelf-dolls');
@@ -188,7 +225,7 @@ function renderStage() {
   if (room === 'backyard' && dialogue?.after === 'ending') sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
-  } else if (visibleTarget(state,'shadow')) {
+  } else if (!state.tutorial && visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
   if (room === 'porch' && porchOpen(state)) {
@@ -196,14 +233,14 @@ function renderStage() {
     sprite(double ? 'double' : 'neighbor',[42,29,21,55],
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
-  if (!dialogue && !state.finished) {
+  if (!state.tutorial && !dialogue && !state.finished) {
     for (const [destination,exit] of Object.entries(exits[room])) navigationArrow(destination,exit);
   }
-  for (const [target,bounds] of Object.entries({...actions,shadow:shadows[room]})) {
-    const action = interaction(state,target,mode,selection);
+  for (const [target,bounds] of Object.entries(state.tutorial ? studyTargets : {...actions,shadow:shadows[room]})) {
+    const action = actionFor(target);
     if (action) hotspot(action.label,bounds,() => activate(target),target,mode);
   }
-  const canPinch = visibleTarget(state,'elbow');
+  const canPinch = !state.tutorial && visibleTarget(state,'elbow');
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
@@ -222,6 +259,7 @@ function renderStage() {
 function openLoadout(type, focusId) {
   const title = type === 'item' ? 'Inventory' : 'Abilities';
   const entries = loadoutEntries(state,type);
+  const cards = state.tutorial ? tutorialHighlight(state,mode,selection).cards : null;
   const grid = el('div','loadout-grid');
   const details = el('p','loadout-details');
   details.id = 'loadout-details';
@@ -236,6 +274,7 @@ function openLoadout(type, focusId) {
     const card = button(entry.name,() => select(entry.id,type),'loadout-slot');
     card.prepend(image(entry.src));
     card.dataset.choice = entry.id;
+    if (cards?.includes(entry.id)) card.classList.add('tutorial-focus');
     card.disabled = Boolean(state.dialogue || state.finished);
     card.setAttribute('aria-pressed',String(selection?.id === entry.id));
     card.setAttribute('aria-describedby',details.id);
@@ -258,9 +297,9 @@ function openLoadout(type, focusId) {
 }
 function render() {
   autosave();
-  $('chapter-title').textContent = chapterLabel(state);
+  $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
-  $('room').textContent = rooms[state.room][0];
+  $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished);
   $('guide').title = 'Ask Lottie for a hint';
@@ -268,7 +307,10 @@ function render() {
   const chapter = $('chapter-action');
   chapter.replaceChildren();
   const chapterName = `Chapter ${chapters[state.chapter].number}`;
-  if (state.finished) chapter.append(button(`${chapterName} Complete`,complete));
+  if (state.tutorial === lessons.complete && !state.dialogue) {
+    chapter.append(button('Tutorial Complete',tutorialComplete));
+    if (!panel.open) tutorialComplete();
+  } else if (!state.tutorial && state.finished) chapter.append(button(`${chapterName} Complete`,complete));
   else if (state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished);
@@ -277,6 +319,14 @@ function render() {
   const selectedName = selection?.type === 'item' ? items[selection.id] : bios[selection?.id]?.[2];
   $('status').textContent = storageBlocked ? 'Browser storage is unavailable.' : [selectedName && `Selected · ${selectedName}`,feedback].filter(Boolean).join(' — ');
   $('cancel').hidden = !selection;
+  for (const node of $('game').querySelectorAll('.tutorial-focus')) node.classList.remove('tutorial-focus');
+  if (state.tutorial) {
+    const focus = tutorialHighlight(state,mode,selection);
+    if (focus.control) document.querySelector(focus.control)?.classList.add('tutorial-focus');
+    for (const id of focus.targets ?? [focus.target]) {
+      if (id) stage.querySelector(`[data-target="${id}"]`)?.classList.add('tutorial-focus');
+    }
+  }
 }
 function openPanel(title,...children) {
   panel.classList.remove('loadout','options-panel');
@@ -297,7 +347,12 @@ function openPanel(title,...children) {
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;
-  showCollection({state,page,el,button,image,art,openPanel,sanctuary});
+  showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover:id => {
+    if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
+      visitedMumbles(state);
+      render();
+    }
+  }});
 }
 function complete() {
   const list = el('ul');
@@ -339,6 +394,40 @@ function launch(progress, source) {
   render();
   if (!state.dialogue) $('room').focus({preventScroll:true});
 }
+function startTutorial() {
+  if (!state.tutorial && !$('game').hidden) {
+    adventure = { state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked };
+  }
+  const reduceMotion = $('game').hidden ? getSave('auto')?.progress.reduceMotion ?? false : state.reduceMotion;
+  launch(newTutorial(reduceMotion));
+}
+
+function leaveTutorial() {
+  if (!adventure) {
+    state = newGame();
+    titleScreen();
+    return;
+  }
+  ({ state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked } = adventure);
+  adventure = null;
+  if (panel.open) panel.close();
+  render();
+  $('room').focus({preventScroll:true});
+}
+
+function tutorialComplete() {
+  if (adventure) {
+    openPanel(tutorialTitle,button('Return to Adventure',leaveTutorial));
+    return;
+  }
+  const autosave = getSave('auto');
+  const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index+1)).some(Boolean);
+  const actions = [button('Return to Title',leaveTutorial)];
+  if (!hasSaves) actions.unshift(button('Begin Adventure',() => launch(newGame())));
+  else if (autosave) actions.unshift(button('Continue Adventure',continueGame));
+  openPanel(tutorialTitle,...actions);
+}
+
 function continueGame() {
   const autosave = getSave('auto');
   if (autosave) launch(autosave.progress,'auto');
@@ -468,20 +557,25 @@ function saveSlots(kind, message = '') {
 function options() {
   const actions = el('nav','options-actions');
   actions.setAttribute('aria-label','Game options');
-  actions.append(
-    button('Save Game',() => saveSlots('save')),
-    button('Load Game',() => saveSlots('load')),
-    button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
-      state.reduceMotion = !state.reduceMotion; render(); options();
-    }),
-    button('Return to Title',() => {
+  if (!state.tutorial) {
+    actions.append(button('Save Game',() => saveSlots('save')),button('Load Game',() => saveSlots('load')));
+  }
+  actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
+    state.reduceMotion = !state.reduceMotion; render(); options();
+  }));
+  if (state.tutorial) {
+    actions.append(button('Replay Tutorial',startTutorial),button('Skip Tutorial',leaveTutorial));
+  } else {
+    actions.append(button('Replay Tutorial',startTutorial),button('Return to Title',() => {
       if (hasUnsavedProgress()) {
         confirmAction('Return to title?','Your unsaved progress will be lost.',
           'Return to Title',titleScreen,options);
       } else titleScreen();
     }));
+  }
   openPanel('Options',actions);
 }
+$('tutorial').addEventListener('click',startTutorial);
 $('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);
 $('title-load').addEventListener('click',() => saveSlots('load'));
@@ -494,7 +588,7 @@ $('cursors').addEventListener('click',event => {
   feedback = '';
   render();
 });
-$('guide').addEventListener('click',() => { hint(state); render(); });
+$('guide').addEventListener('click',() => { if (state.tutorial) tutorialHint(state); else hint(state); render(); });
 $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));

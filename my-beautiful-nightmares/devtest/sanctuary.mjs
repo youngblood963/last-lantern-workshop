@@ -1,4 +1,4 @@
-import { bios } from './world.mjs';
+import { bios } from './world.mjs?v=little-nightmare';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [
@@ -36,7 +36,20 @@ const scenes = [
   ]],
 ];
 
-export function showCollection({state,page,el,button,image,art,openPanel,sanctuary}) {
+export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover = () => {}}) {
+  if (state.tutorial) {
+    const display = el('div','collection tutorial-collection');
+    display.append(image(art('study'),null,'The Study'));
+    if (state.found.includes('mumbles')) {
+      const mumbles = button('Mumbles',() => { onDiscover('mumbles'); biography('mumbles'); },'collectible');
+      mumbles.classList.add('tutorial-focus');
+      const portrait = image(art('mumbles'),null,'');
+      mumbles.prepend(portrait);
+      display.append(mumbles);
+    }
+    openPanel('Sanctuary',display);
+    return;
+  }
   const [artId,title,figures] = scenes[page];
   const display = el('div','collection');
   display.append(image(art(artId),null,title));

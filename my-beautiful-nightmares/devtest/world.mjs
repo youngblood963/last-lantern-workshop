@@ -170,7 +170,6 @@ export function visibleTarget(s,target) {
 }
 
 const examinations = {
-  lottie:['Lottie','Lottie is holding a stitched rabbit.'],
   neighbor:['Neighbor','The neighbor looks like he was just woken up.'],
   book:['Old Book','An old book rests on the coffee table.'],
   couch:['Couch',s => s.acquired.includes('battery') ? 'Nothing else within reach.' : 'A battery rolled under the couch. You can see it, but you can’t reach it.'],
@@ -191,6 +190,7 @@ const handLabels = {
 
 export function interaction(s,target,cursor,selection) {
   if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return null;
+  if (target === 'lottie') return {kind:'talk',label:'Talk to Lottie'};
   if (target === 'environment') {
     return cursor === 'eye' && !selection ? {kind:'examine',label:`Examine ${rooms[s.room][0]}`} : null;
   }
@@ -199,14 +199,14 @@ export function interaction(s,target,cursor,selection) {
     const ownsSelection = type === 'item' ? s.inventory.includes(id)
       : type === 'ability' && Object.hasOwn(bios,id) && s.found.includes(id);
     const object = examinations[target]?.[0];
-    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor'].includes(target))
+    if (cursor === 'hand' && ownsSelection && object && target !== 'neighbor')
       return {kind:'target',label:`Use on ${object}`};
     return null;
   }
   const touchesUnrecruitedShelf = cursor === 'hand' && target === 'shelf' && !discovered(s,'doll');
   if ((cursor === 'eye' || touchesUnrecruitedShelf) && examinations[target])
     return {kind:'examine',label:`Examine ${examinations[target][0]}`};
-  if (cursor === 'talk' && (target === 'lottie' || (target === 'neighbor' && [1,2].includes(s.story.ask))))
+  if (cursor === 'talk' && target === 'neighbor' && [1,2].includes(s.story.ask))
     return {kind:'talk',label:`Talk to ${examinations[target][0]}`};
   if (cursor === 'hand' && handLabels[target]) return {kind:'hand',label:handLabels[target]};
   return null;

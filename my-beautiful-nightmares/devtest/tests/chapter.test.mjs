@@ -158,13 +158,15 @@ test('the crossed-arm hotspot works during the fourth knock and after reloading'
 
 test('cursor rules protect pickups, examination, and story dialogue in the engine', () => {
   const state = newGame();
-  for (const cursor of ['eye','hand']) {
-    use(state,'lottie',undefined,cursor);
-    assert.equal(state.intro,false);
+  for (const cursor of ['eye','hand','talk']) {
+    const opening = newGame();
+    assert.equal(interaction(opening,'lottie',cursor).label,'Talk to Lottie');
+    inspect(opening,'lottie',cursor);
+    assert.deepEqual(opening.dialogue.lines[0],['Lottie','Oh! You can see me.']);
+    settle(opening);
+    assert.equal(opening.intro,true);
+    assert.equal(interaction(opening,'lottie',cursor),null);
   }
-  assert.equal(interaction(state,'lottie','talk').label,'Talk to Lottie');
-  use(state,'lottie');
-  assert.equal(state.intro,true);
   for (const [room,target] of [['basement','box'],['living','book'],['bedroom','flashlight'],['kitchen','jar']]) {
     state.room = room;
     inspect(state,target,'eye');

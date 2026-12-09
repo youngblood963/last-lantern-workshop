@@ -1,5 +1,5 @@
 import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=chapter-saves-20261209';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=environment-examination';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=lottie-intro';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';

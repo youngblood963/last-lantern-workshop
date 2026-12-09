@@ -401,8 +401,9 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   for(const line of f.scheduled)text(body,line);
   if(!f.scheduled.length)text(body,'None scheduled.');
  }
- function majorProjectsPanel(){
+ function majorProjectsPanel(back){
   const s=state(),body=openPanel('Major Restoration Projects');
+  if(back)button('Back to Shopping',back,body);
   text(body,'Significant mall restorations grant permanent rewards and remain recorded as completed achievements.','p');
   if(freeMovementUnlocked(s))text(body,'Free Movement · Unlocked throughout the mall.');
   const finished=Object.keys(locationProjects).filter(id=>locationCompleted(s,id)).length;

@@ -1,3 +1,4 @@
+import {merchandiseCategories} from './merchandise.mjs';
 import {lightingArtwork} from './lighting-art.mjs?v=pixel-prototype-1';
 import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {availableSample,claimSample} from './samples.mjs?v=pixel-prototype-1';
@@ -461,11 +462,11 @@ function render(){
   show(0);
  }
 }
-function commerce(mode,id,page=0,transaction=''){
+function commerce(mode,id,page=0,transaction='',categories=new Set()){
  if(crossing||phase(state).results)return;
  const selling=mode==='sell';
  const body=openPanel(selling?'Sell Valuables':'Browse Merchandise');
- const change=()=>commerce(mode,undefined,page);
+ const change=()=>commerce(mode,undefined,page,'',categories);
  let committed=false;
  const finish=message=>{
   if(committed||!panel.open)return;
@@ -477,7 +478,7 @@ function commerce(mode,id,page=0,transaction=''){
   });
   if(selling&&state.location==='107'&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
   if(!selling&&/^Purchased /.test(feedback)){
-   commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page);
+   commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page,'',categories);
    const receipt=text(el('panel-content'),feedback);
    receipt.className='panel-feedback';
    receipt.setAttribute('role','status');
@@ -500,6 +501,26 @@ function commerce(mode,id,page=0,transaction=''){
   if(current>0)button('Previous',()=>commerce(mode,undefined,current-1,transaction),body);
   if((current+1)*size<listings.length)button('More',()=>commerce(mode,undefined,current+1,transaction),body);
   return;
+ }
+ if(!selling){
+  button('Major Projects',()=>community.majorProjects(()=>commerce(mode,id,page,'',categories)),body);
+  if(id===undefined){
+   const available=stock(state);
+   const select=(parent,item)=>button(item.name+' — '+money(purchasePrice(state,item))+
+    (item.size?' · '+item.size+' units':'')+
+    (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),
+    ()=>commerce(mode,item.id,0,'',categories),parent);
+   if(!available.length)text(body,'Nothing is in stock today.');
+   if(available.length<=7){for(const item of available)select(body,item);return;}
+   for(const [name,entries] of merchandiseCategories(available)){
+    const disclosure=text(body,'','details');
+    disclosure.open=categories.has(name);
+    text(disclosure,name+' · '+entries.length,'summary');
+    for(const item of entries)select(disclosure,item);
+    disclosure.addEventListener('toggle',()=>disclosure.open?categories.add(name):categories.delete(name));
+   }
+   return;
+  }
  }
  if(id===undefined){
   const listings=selling?[

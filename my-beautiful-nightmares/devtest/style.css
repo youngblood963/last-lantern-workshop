@@ -439,6 +439,19 @@ dialog::backdrop { background: #080509e8; }
 dialog header { justify-content: space-between; margin-bottom: .7rem; padding-bottom: .5rem; border-bottom: 1px solid #a6917b69; }
 dialog p { margin: .55rem 0; }
 dialog > button { margin: .2rem .3rem .2rem 0; }
+dialog.options-panel {
+  width: max-content;
+  max-width: min(67rem,94vw);
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+}
+.options-content {
+  max-height: calc(91dvh - 2px);
+  padding: clamp(.85rem,3vw,1.4rem);
+  overflow: auto;
+}
+.options-actions button { max-width: 100%; overflow-wrap: anywhere; }
 .save-slots { padding: 0; list-style: none; }
 .save-slots li {
   display: flex;

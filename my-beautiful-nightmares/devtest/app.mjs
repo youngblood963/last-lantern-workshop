@@ -270,13 +270,19 @@ function render() {
   $('cancel').hidden = !selection;
 }
 function openPanel(title,...children) {
-  panel.classList.remove('loadout');
+  panel.classList.remove('loadout','options-panel');
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
   header.append(heading,button('Close',() => panel.close()));
   panel.setAttribute('aria-labelledby',heading.id);
-  panel.replaceChildren(header,...children);
+  const [actions] = children;
+  if (actions?.classList.contains('options-actions')) {
+    const content = el('div','options-content');
+    content.append(header,actions);
+    panel.classList.add('options-panel');
+    panel.replaceChildren(content);
+  } else panel.replaceChildren(header,...children);
   if (!panel.open) panel.showModal();
   header.querySelector('button').focus();
 }
@@ -451,7 +457,9 @@ function saveSlots(kind, message = '') {
 }
 
 function options() {
-  openPanel('Options',
+  const actions = el('nav','options-actions');
+  actions.setAttribute('aria-label','Game options');
+  actions.append(
     button('Save Game',() => saveSlots('save')),
     button('Load Game',() => saveSlots('load')),
     button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
@@ -463,6 +471,7 @@ function options() {
           'Return to Title',titleScreen,options);
       } else titleScreen();
     }));
+  openPanel('Options',actions);
 }
 $('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);

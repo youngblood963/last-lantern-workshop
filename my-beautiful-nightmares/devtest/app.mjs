@@ -4,7 +4,7 @@ import { showCollection } from './sanctuary.mjs?v=little-nightmare';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=little-nightmare';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-nightmare';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=study-lottie-floor';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');

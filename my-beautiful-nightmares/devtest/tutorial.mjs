@@ -34,7 +34,7 @@ function next(state, lesson, ...lines) {
 }
 
 export const studyTargets = {
-  'study-lottie':[8,36,18,46], 'chest-key':[39,41,7,9], mumbles:[45,63,15,24],
+  'study-lottie':[18,43,18,46], 'chest-key':[39,41,7,9], mumbles:[45,63,15,24],
   'study-chest':[62,44,20,26], 'broken-bell':[64,45,7,11], clapper:[73,45,7,10],
   'study-opening':[81,61,7,12], 'study-door':[89,14,11,59],
 };

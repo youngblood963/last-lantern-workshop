@@ -122,6 +122,19 @@ with sync_playwright() as pw:
         assert hand.get_attribute('aria-pressed') == 'true'
         finish_dialogue(page)
 
+        page.get_by_role('button', name='Options', exact=True).click()
+        options = page.locator('.options-content')
+        assert options.evaluate("""node => node.scrollWidth === node.clientWidth
+                                  && node.scrollHeight === node.clientHeight"""), label
+        game_actions = options.get_by_role('navigation', name='Game options')
+        assert game_actions.get_by_role('button').count() == 4
+        assert options.get_by_role('button', name='Close').is_visible()
+        game_actions.get_by_role('button', name='Save Game').click()
+        assert page.locator('#panel-title').inner_text() == 'Save Game'
+        page.get_by_role('button', name='Back to Options').click()
+        assert options.is_visible()
+        options.get_by_role('button', name='Close').click()
+
         assert not errors, (label, errors)
         print(f'{label} {width}×{height}: controls, arrows, scene sizing, and direct hints verified.')
         page.close()

@@ -161,6 +161,7 @@ button:disabled { opacity: .62; cursor: default; }
   width: min(100cqw,calc((100cqh - max(.7rem, 2 * var(--art-frame))) * var(--ratio) + 2 * (var(--rail-size) + var(--rail-gap))));
 }
 #stage {
+  position: relative;
   aspect-ratio: var(--ratio);
   min-width: 0;
   background: #0b080f;
@@ -248,6 +249,49 @@ button:disabled { opacity: .62; cursor: default; }
   background: none;
   box-shadow: none;
 }
+.exit-arrow {
+  position: absolute;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: clamp(2.8rem,6.2cqw,3.65rem);
+  height: clamp(2.8rem,6.2cqw,3.65rem);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #d4b5e5;
+  border-radius: 50% 50% 42% 42%;
+  color: #f4e6ff;
+  background: radial-gradient(circle at 50% 40%,#51355fdf,#1b1020ec 72%);
+  box-shadow: inset 0 0 0 2px #1b1020, inset 0 0 0 3px #c8a2dc70, 0 0 .9rem #ae6bc177;
+  text-shadow: 0 0 .55rem #e4b6ff;
+}
+.exit-arrow:hover,.exit-arrow:focus-visible {
+  color: #fff;
+  border-color: #f2d9ff;
+  background: radial-gradient(circle at 50% 40%,#754b87f2,#281730f5 72%);
+  box-shadow: inset 0 0 0 2px #211226, inset 0 0 1rem #d39aef9c, 0 0 1rem #c577e7bd;
+}
+.exit-arrow-glyph { font: 2rem/1 Georgia,serif; }
+.exit-arrow::after {
+  content: attr(title);
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,calc(-100% - 1.75rem));
+  max-width: 10rem;
+  padding: .28rem .48rem;
+  border: 1px solid #ad8f9e;
+  border-radius: 6px 2px;
+  color: var(--ivory);
+  background: #17101cf5;
+  font: .8rem Georgia,serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.exit-arrow:focus-visible::after { opacity: 1; }
+@media (hover:hover) { .exit-arrow:hover::after { opacity: 1; } }
 #stage[data-cursor=hand],.hotspot[data-cursor=hand] { cursor: url('./art/cursor-hand.png') 16 10, pointer; }
 #stage[data-cursor=eye],.hotspot[data-cursor=eye] { cursor: url('./art/cursor-eye.png') 16 16, crosshair; }
 #stage[data-cursor=talk],.hotspot[data-cursor=talk] { cursor: url('./art/cursor-talk.png') 16 16, pointer; }
@@ -382,10 +426,12 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
   .guide { width: 2.4rem; padding: .1rem; }
   .play-status { order: 3; flex-basis: 100%; min-height: 2.1rem; font-size: .8rem; }
   .play-status button { font-size: .78rem; }
-  .scene-layout { --rail-size: clamp(2.22rem,8vw,3.3rem); --rail-gap: .38rem; }
+  .scene-layout { --rail-size: clamp(3rem,9vw,3.8rem); --rail-gap: .38rem; }
   .rail { gap: .31rem; }
-  .rail button { font-size: .61rem; }
-  .rail button span { font-size: .55rem; }
+  .rail button { font-size: .66rem; }
+  .rail button span { max-width: 100%; font-size: .6rem; line-height: 1.05; overflow-wrap: anywhere; text-align: center; }
+  .exit-arrow { width: clamp(2.8rem,10vw,3.3rem); height: clamp(2.8rem,10vw,3.3rem); }
+  .exit-arrow-glyph { font-size: 2.1rem; }
   .bubble { top: min(var(--top),24%); left: clamp(44%,var(--left),56%); width: 84%; font-size: .88rem; }
   .bubble.neighbor-warning { top: 57%; }
   .loadout-grid { grid-template-columns: repeat(auto-fill,minmax(min(6.2rem,100%),1fr)); gap: .38rem; }
@@ -396,6 +442,9 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
   .wordmark { width: clamp(8rem,17vw,12rem); }
   .game-header { margin-bottom: .3rem; padding-bottom: .3rem; }
   .scene-layout { --rail-size: clamp(2.6rem,8dvh,4rem); }
+}
+@media(max-height: 540px) and (min-width: 540px) and (max-width: 760px) {
+  .scene-layout { --rail-size: clamp(3rem,9dvh,4.25rem); }
 }
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; }

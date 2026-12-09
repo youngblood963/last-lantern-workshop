@@ -275,7 +275,21 @@ function sanctuary(page = collectionPage) {
 function complete() {
   const list = el('ul');
   for (const id of state.found) list.append(el('li',null,bios[id]?.[0]));
-  openPanel('Chapter One Complete',el('p',null,`Monsters discovered · ${state.found.length} of 4`),list,
+  const signoff = el('div','demo-signoff');
+  const line = (text, emphasis) => {
+    const paragraph = el('p',null,emphasis ? null : text);
+    if (emphasis) paragraph.append(el(emphasis,null,text));
+    return paragraph;
+  };
+  signoff.append(
+    line('This concludes the My Beautiful Nightmares demo.','em'),
+    line("Lottie's story has only just begun...",'em'),
+    line('More nightmares await.','strong'),
+    line('Thank you for playing!'),
+    line('Last Lantern Workshop™','strong'),
+  );
+  openPanel('CHAPTER ONE COMPLETE',signoff,
+    el('p',null,`Monsters discovered · ${state.found.length} of 4`),list,
     el('p',null,'The cemetery key is safe in your inventory.'),button('Open Sanctuary',() => sanctuary(0)));
 }
 function finishPrompt() {

@@ -525,6 +525,7 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
   }
   #stage { grid-row: 1; width: 100%; align-self: center; }
   #cursors, .rail-right { display: flex; width: max-content; justify-self: center; }
+  .rail button::after { display: none; }
 }
 @media(max-height: 540px) and (min-width: 540px) {
   .wordmark { width: clamp(8rem,17vw,12rem); }

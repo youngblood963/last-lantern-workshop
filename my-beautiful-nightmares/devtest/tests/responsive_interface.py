@@ -51,7 +51,9 @@ with sync_playwright() as pw:
         assert all(item['labelFits'] and item['iconCentered'] and item['labelCentered'] for item in measurements), (label, measurements)
 
         stage = page.locator('#stage').bounding_box()
-        assert abs(stage['width'] / stage['height'] - 1500/844) < .03, (label, stage)
+        configured_ratio = page.locator('#scene-layout').evaluate(
+            "node => Number.parseFloat(getComputedStyle(node).getPropertyValue('--ratio'))")
+        assert abs(stage['width'] / stage['height'] - configured_ratio) < .03, (label, stage, configured_ratio)
         if label == 'portrait':
             assert stage['width'] >= width - 40, ('portrait art should use the full scene width', stage)
         if label == 'landscape':

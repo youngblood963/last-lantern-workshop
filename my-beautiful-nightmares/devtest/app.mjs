@@ -23,7 +23,7 @@ let adventure = null;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
-  'doll-crawl': {bounds:[32,58,19,30],duration:3600},
+  'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
 };
 let abilityPlayback = null;
@@ -38,11 +38,15 @@ function stopAbilityAnimation() {
 function playAbilityAnimation(effect) {
   const animation = abilityAnimations[effect];
   if (!animation || state.reduceMotion || reducedMotion.matches) return;
-  const node = pos(el('div',`sprite ability-animation ${effect}`),animation.bounds);
+  const node = pos(el('div',`sprite ability-animation ${effect}`),animation.occlude ? [0,0,100,100] : animation.bounds);
   const gif = el('img');
   gif.alt = '';
   gif.draggable = false;
-  node.append(gif);
+  if (animation.occlude) {
+    const track = pos(el('div','doll-crawl-track'),animation.bounds);
+    track.append(gif);
+    node.append(track);
+  } else node.append(gif);
   const playback = {node,dialogue:state.dialogue,timer:null};
   abilityPlayback = playback;
   const finish = () => {

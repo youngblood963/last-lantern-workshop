@@ -602,9 +602,14 @@ dialog.options-panel {
   object-fit: contain;
   object-position: center bottom;
 }
-.doll-crawl.playing { animation: crawl-beneath-couch var(--ability-duration) linear both; }
+/* The painted couch hides the Doll as she passes its right and lower edges. */
+.doll-crawl {
+  clip-path: polygon(38.6% 0,100% 0,100% 100%,0 100%,0 91%,23.4% 90.3%,38.3% 71.8%,38.6% 52%);
+}
+.doll-crawl-track { position: absolute; }
+.doll-crawl.playing .doll-crawl-track { animation: crawl-beneath-couch var(--ability-duration) linear both; }
 @keyframes crawl-beneath-couch {
-  0%, 29% { transform: translateX(0); opacity: 1; }
-  87% { transform: translateX(-89%); opacity: 1; }
-  97%, 100% { transform: translateX(-103%); opacity: 0; }
+  0%, 33% { transform: translate(0,0); opacity: 1; }
+  83% { transform: translate(-85%,-18%); opacity: 1; }
+  96%, 100% { transform: translate(-110%,-26%); opacity: 0; }
 }

@@ -4,8 +4,9 @@ from playwright.sync_api import sync_playwright, expect
 url=os.getenv('MBN_TEST_URL','http://127.0.0.1:8865/my-beautiful-nightmares/devtest/')
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
- for width,height,optional in [(1440,1000,'none'),(390,844,'both'),(1000,800,'shadow'),(1024,768,'double')]:
+ for width,height,optional in [(1440,1000,'none'),(390,844,'both'),(1000,800,'shadow'),(1024,768,'double'),(844,390,'none')]:
   page=browser.new_page(viewport={'width':width,'height':height},device_scale_factor=1,has_touch=width == 390)
+  page.set_default_timeout(6500)
   errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url,wait_until='networkidle')
@@ -15,7 +16,8 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Start',exact=True).click()
   expect(page.locator('#game')).to_be_visible()
   expect(page.locator('#routes')).to_have_count(0)
-  if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'game-{width}.png')
+  page.locator('.scene').evaluate('(im) => im.decode()')
+  if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'artwork-game-{width}.png')
   def on(name):
    target=page.locator(f'[data-target="{name}"]')
    if width==390: target.tap()
@@ -25,7 +27,24 @@ with sync_playwright() as pw:
    expect(b('Continue')).to_be_visible()
    b('Continue').click()
   def b(name): return page.get_by_role('button',name=name,exact=True)
-  def choose(id): page.locator(f'[data-choice="{id}"]').click()
+  ability_ids = {'living-doll','monster-under-the-bed','shadow-creature','doppelganger'}
+  def show_loadout(kind):
+   b(kind).click()
+   expect(page.locator('#panel-title')).to_have_text(kind)
+  def choose(id):
+   show_loadout('Abilities' if id in ability_ids else 'Inventory')
+   card=page.locator(f'[data-choice="{id}"]')
+   expect(card).to_be_visible()
+   card.click()
+   b('Return to Scene').click()
+  def has(id, owned=True):
+   show_loadout('Abilities' if id in ability_ids else 'Inventory')
+   card=page.locator(f'[data-choice="{id}"]')
+   if owned:
+    expect(card).to_be_visible()
+    card.locator('img').evaluate('(im) => im.decode()')
+   else: expect(card).to_have_count(0)
+   b('Return to Scene').click()
   def done():
    while page.locator('.bubble').count(): page.locator('.bubble').press('Enter')
   def go(name):
@@ -38,6 +57,23 @@ with sync_playwright() as pw:
    for tab in ['Forest Picnic','Garden Picnic','Enchanted Meadow','Tea Party']:
     b(tab).click();expect(page.locator('#panel svg polygon')).to_have_count(6)
    b('Close').click()
+  scene=page.locator('#stage').bounding_box()
+  left=page.locator('#cursors').bounding_box()
+  right=page.locator('.rail-right').bounding_box()
+  assert left['x']+left['width'] < scene['x'] < scene['x']+scene['width'] < right['x']
+  assert abs(scene['width']/scene['height'] - 2) < .02
+  assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
+  show_loadout('Inventory')
+  expect(page.locator('#panel')).to_contain_text('Your inventory is empty')
+  assert scene == page.locator('#stage').bounding_box()
+  page.keyboard.press('Escape')
+  expect(page.locator('#panel')).not_to_be_visible()
+  show_loadout('Abilities')
+  expect(page.locator('#panel')).to_contain_text('No abilities discovered')
+  expect(page.locator('#panel [data-choice]')).to_have_count(0)
+  assert scene == page.locator('#stage').bounding_box()
+  b('Return to Scene').click()
+  assert scene == page.locator('#stage').bounding_box()
   show()
   lottie=page.get_by_role('button',name='Talk to Lottie')
   if width!=390:
@@ -60,25 +96,50 @@ with sync_playwright() as pw:
    on('knock');done()
    resume();on('knock');done()
    resume();on('elbow');done()
-   expect(page.locator('[data-choice=doppelganger]')).to_be_visible()
+   has('doppelganger')
    go('Street')
   b('Talk').click();on('lottie');done();b('Hand').click()
   go("Lottie's Front Yard");go('Living Room');go('Basement')
   b('Eye').click();on('box');expect(page.locator('.bubble')).to_contain_text('storage box')
-  done();expect(page.locator('[data-choice=music-left]')).to_have_count(0)
+  done();has('music-left',False)
   b('Hand').click();on('box');done();go('Living Room');on('book');done()
   b('Options').click();b('Save Game').click();b('Close').click()
   resume()
-  expect(page.locator('[data-choice=music-left]')).to_be_visible()
-  choose('music-right');choose('music-left')
+  has('music-left')
+  show_loadout('Inventory')
+  first=page.locator('[data-choice=music-right]')
+  first.click()
+  expect(first).to_have_attribute('aria-pressed','true')
+  expect(page.locator('#loadout-details')).to_contain_text('right half')
+  page.locator('[data-choice=music-left]').click()
+  expect(page.locator('#panel')).to_contain_text('Combined into Complete Sheet Music')
+  expect(page.locator('[data-choice=music]')).to_be_visible()
+  b('Return to Scene').click()
   b('Options').click();b('Load Game').click();b('Load Save').click()
-  expect(page.locator('[data-choice=music-left]')).to_be_visible()
+  has('music-left')
   choose('music-left');choose('music-right')
   go('Bedroom')
+  shelf=page.locator('.shelf-dolls')
+  shelf.evaluate('(im) => im.decode()')
+  bounds=shelf.bounding_box()
+  stage=page.locator('#stage').bounding_box()
+  assert abs((bounds['x']-stage['x'])/stage['width'] - .831) < .003
+  assert abs((bounds['y']+bounds['height']-stage['y'])/stage['height'] - .2419) < .004
+  if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'bedroom-shelf-{width}.png')
   on('flashlight');done()
   choose('music');on('shelf');done()
-  expect(page.locator('.sprite[src$="shelf-empty.webp"]')).to_be_visible()
-  go('Living Room');choose('living-doll');on('couch');done()
+  expect(shelf).to_have_attribute('src','./art/shelf-empty.webp')
+  assert shelf.bounding_box()==bounds
+  go('Living Room')
+  show_loadout('Abilities')
+  expect(page.locator('#panel [data-choice=monster-under-the-bed]')).to_have_count(0)
+  small=page.locator('[data-choice=living-doll]')
+  small.click()
+  expect(page.locator('#loadout-details')).to_contain_text('narrow spaces')
+  expect(small.locator('img')).to_have_attribute('src','./art/ability-living-doll.webp')
+  if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'abilities-overlay-{width}.png')
+  page.keyboard.press('Escape')
+  on('couch');done()
   choose('flashlight');choose('battery')
   if optional in ['both','shadow']:
    go("Lottie's Front Yard");go('Street')
@@ -90,7 +151,7 @@ with sync_playwright() as pw:
    expect(page.locator('.sprite[src$="/shadow.webp"]')).to_be_visible()
    expect(page.locator('.concealed-shadow')).to_have_count(0)
    done()
-   expect(page.locator('[data-choice=shadow-creature]')).to_be_visible()
+   has('shadow-creature')
    go('Kitchen')
   else: go('Kitchen')
   on('jar');done()
@@ -100,7 +161,7 @@ with sync_playwright() as pw:
   choose('light');on('bed');done()
   expect(page.locator('.glow')).to_have_count(2)
   choose('cookie');on('bed');done()
-  expect(page.locator('[data-choice=cookie]')).to_have_count(0)
+  has('cookie',False)
   go('Living Room');go('Kitchen');go('Backyard')
   choose('monster-under-the-bed');on('soil');done()
   b('Keep exploring').click()
@@ -113,13 +174,13 @@ with sync_playwright() as pw:
   b('Close').click()
   b('Finish Chapter One').click();b('Complete Chapter One').click()
   expect(page.locator('#panel')).to_contain_text(f'{count} of 4')
-  expect(page.locator('[data-choice=key]')).to_be_visible()
-  # Exercise every directed exit, including the routes never needed for the puzzles.
   b('Close').click()
+  has('key')
+  # Exercise every directed exit, including the routes never needed for the puzzles.
   b('Options').click();b('Title Screen').click()
   b('New Game').click();b('Start over').click()
   expect(page.locator('#room')).to_have_text('Street')
-  assert not page.locator('[data-choice=key]').count()
+  has('key',False)
   for room in (
       "Neighbor's Porch",'Street',"Lottie's Front Yard",'Backyard',"Lottie's Front Yard",
       'Living Room','Bedroom','Living Room','Basement','Living Room','Kitchen','Backyard',
@@ -128,9 +189,10 @@ with sync_playwright() as pw:
   b('Options').click();b('Save Game').click()
   expect(page.locator('#panel')).to_contain_text('Replace manual save?')
   b('Cancel').click();b('Load Game').click();b('Load Save').click()
-  expect(page.locator('[data-choice=music-left]')).to_be_visible()
+  has('music-left')
   assert not errors,errors
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+  assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
   print(f'{width}×{height}: played to completion with {count} monsters ({optional})')
   page.close()
  browser.close()

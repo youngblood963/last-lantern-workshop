@@ -14,6 +14,12 @@ transparent = {
     "shelf", "shelf-empty", "filigree", "wordmark", "item-music-left", "item-music-right", "item-music",
     "item-flashlight", "item-battery", "item-light", "item-cookie", "item-key",
 }
+illustrated = {
+    *(f"item-{name}" for name in ("music-left","music-right","music","flashlight","battery","light","cookie","key")),
+    *(f"tool-{name}" for name in ("eye","hand","talk","inventory","abilities")),
+    *(f"ability-{name}" for name in ("living-doll","monster-under-the-bed","shadow-creature","doppelganger")),
+}
+transparent |= illustrated
 grayscale = (opaque - {"forest", "meadow", "picnic", "tea"}) | {
     "neighbor", "shelf", "shelf-empty",
 }
@@ -26,6 +32,10 @@ for name in sorted(opaque | transparent):
             assert im.mode == "RGBA", name
             low, high = im.getchannel("A").getextrema()
             assert low == 0 and high >= 250, name
+            if name in illustrated:
+                assert im.size == (256, 256), name
+                x1,y1,x2,y2 = im.getchannel("A").getbbox()
+                assert 0 < x1 < x2 < 256 and 0 < y1 < y2 < 256, name
         else:
             assert im.mode == "RGB", name
         if name in grayscale:

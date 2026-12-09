@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>My Beautiful Nightmares · Chapter One</title>
-<link rel="stylesheet" href="./style.css?v=gothic">
+<link rel="stylesheet" href="./style.css?v=artwork">
 </head>
 <body>
 <main id="title-screen" class="title-screen">
@@ -25,28 +25,33 @@
       <h1><img class="wordmark" src="./art/wordmark.webp" alt="My Beautiful Nightmares" width="764" height="243"></h1>
       <p id="room" tabindex="-1"></p>
     </div>
+    <div class="play-status">
+      <output id="status" role="status"></output>
+      <button id="cancel" type="button" hidden>Clear selection</button>
+      <div id="chapter-action"></div>
+    </div>
     <nav class="game-controls" aria-label="Game controls">
       <button id="sanctuary">Sanctuary</button>
       <button id="options">Options</button>
       <button id="guide" class="guide" aria-label="Ask Lottie for a hint" title="Ask Lottie for a hint"><img src="./art/guide.webp" alt="" draggable="false"></button>
     </nav>
   </header>
-  <div id="stage" class="ornamented" aria-label="Scene"></div>
-  <div class="scene-controls">
-    <div id="cursors" class="cursor-controls" role="group" aria-label="Interaction cursor">
-      <button type="button" data-mode="eye" aria-pressed="false"><img src="./art/cursor-eye.png" alt="">Eye</button>
-      <button type="button" data-mode="hand" aria-pressed="true"><img src="./art/cursor-hand.png" alt="">Hand</button>
-      <button type="button" data-mode="talk" aria-pressed="false"><img src="./art/cursor-talk.png" alt="">Talk</button>
+  <div class="playfield">
+    <div id="scene-layout" class="scene-layout">
+      <div id="cursors" class="rail" role="group" aria-label="Interaction cursor">
+        <button type="button" data-mode="eye" aria-label="Eye" aria-pressed="false" data-tooltip="Examine"><img src="./art/tool-eye.webp" alt=""><span>Eye</span></button>
+        <button type="button" data-mode="hand" aria-label="Hand" aria-pressed="true" data-tooltip="Interact"><img src="./art/tool-hand.webp" alt=""><span>Hand</span></button>
+        <button type="button" data-mode="talk" aria-label="Talk" aria-pressed="false" data-tooltip="Speak"><img src="./art/tool-talk.webp" alt=""><span>Talk</span></button>
+      </div>
+      <div id="stage" class="ornamented" aria-label="Scene"></div>
+      <div class="rail rail-right" role="group" aria-label="Inventory and abilities">
+        <button id="inventory-button" aria-label="Inventory" type="button" aria-haspopup="dialog" data-tooltip="Open Inventory"><img src="./art/tool-inventory.webp" alt=""><span>Inventory</span></button>
+        <button id="abilities-button" aria-label="Abilities" type="button" aria-haspopup="dialog" data-tooltip="Open Abilities"><img src="./art/tool-abilities.webp" alt=""><span>Abilities</span></button>
+      </div>
     </div>
-    <div id="chapter-action"></div>
   </div>
-  <section class="satchel ornamented" aria-label="Inventory and abilities">
-    <div><h2>Inventory</h2><div id="inventory" class="slots"></div></div>
-    <div><h2>Abilities</h2><div id="abilities" class="slots"></div></div>
-  </section>
-  <footer><output id="status" role="status"></output><button id="cancel" hidden>Clear selection</button></footer>
 </main>
 <dialog id="panel" class="ornamented"></dialog>
-<script type="module" src="./app.mjs?v=gothic"></script>
+<script type="module" src="./app.mjs?v=artwork"></script>
 </body>
 </html>

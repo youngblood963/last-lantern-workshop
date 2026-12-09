@@ -1,12 +1,12 @@
 import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, visibleTarget, askNeighbor, hint, speak } from './world.mjs';
 import { showCollection } from './sanctuary.mjs';
-import { actions, exits, shadows } from './scene-layout.mjs';
+import { itemArt, loadoutEntries } from './loadout.mjs';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const panel = $('panel');
 const art = name => `./art/${name}.webp`;
-const icon = name => `./art/item-${name}.webp`;
 const manualKey = `${localKey}-manual`;
 let state = newGame();
 let mode = 'hand';
@@ -80,18 +80,20 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished) return;
+  let focusId = id;
   if (type === 'item' && selection?.type === 'item' && selection.id !== id) {
     const result = combine(state,selection.id,id);
     if (result) {
       selection = null;
       feedback = `Combined into ${items[result]}.`;
+      focusId = result;
     } else feedback = 'Those items don’t combine. Clear the selection to choose a different item.';
   } else {
     selection = selection?.id === id ? null : { id,type };
     feedback = selection ? 'Choose a target or clear the selection.' : '';
   }
   render();
-  document.querySelector(`[data-choice="${selection?.id ?? id}"]`)?.focus();
+  openLoadout(type,focusId);
 }
 function hotspot(label, bounds, onClick, target, cursor, secret = false) {
   const node = pos(button('',onClick,'hotspot'),bounds);
@@ -123,7 +125,7 @@ function sprite(name,bounds,style = '') {
   stage.append(pos(image(art(name),`sprite ${style}`),bounds));
 }
 function prop(name,bounds) {
-  stage.append(pos(image(icon(name),'prop'),bounds));
+  stage.append(pos(image(itemArt(name),'prop'),bounds));
 }
 function eyes(points) {
   for (const [x,y] of points) {
@@ -153,10 +155,10 @@ function renderStage() {
   tooltip.setAttribute('aria-hidden','true');
   stage.replaceChildren(image(art(background),'scene',rooms[room][0]),tooltip);
   stage.dataset.cursor = selection ? 'hand' : mode;
-  stage.style.setProperty('--ratio',rooms[room][1]);
+  $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
-    sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',[83,14,12,10]);
+    sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',dollShelf.sprite,'shelf-dolls');
     if (dialogue?.lines[line]?.[0] === 'Lottie' && !dialogue.hint) sprite('lottie',[68,31,15,61]);
     if (!state.acquired.includes('flashlight')) prop('flashlight',[51,46,5,5]);
     if (pending === mainIds.doll) sprite('doll',[69,44,14,50],line === 0 ? 'silhouette' : line === 1 ? 'reveal' : '');
@@ -220,13 +222,42 @@ function renderStage() {
   }
 }
 
-function slot(label,src,id,type) {
-  const b = button(label,() => select(id,type));
-  b.prepend(image(src));
-  b.dataset.choice = id;
-  b.disabled = Boolean(state.dialogue || state.finished);
-  b.setAttribute('aria-pressed',String(selection?.id === id));
-  return b;
+function openLoadout(type, focusId) {
+  const title = type === 'item' ? 'Inventory' : 'Abilities';
+  const entries = loadoutEntries(state,type);
+  const grid = el('div','loadout-grid');
+  const details = el('p','loadout-details');
+  details.id = 'loadout-details';
+  const describe = entry => {
+    details.replaceChildren(el('strong',null,entry.name),document.createTextNode(entry.description));
+  };
+  const selected = entries.find(entry => entry.id === selection?.id);
+  if (selected) describe(selected);
+  else details.textContent = type === 'item' ? 'Examine an item here, or select it to use in the scene.' : 'Select an ability to use it in the scene.';
+
+  for (const entry of entries) {
+    const card = button(entry.name,() => select(entry.id,type),'loadout-slot');
+    card.prepend(image(entry.src));
+    card.dataset.choice = entry.id;
+    card.disabled = Boolean(state.dialogue || state.finished);
+    card.setAttribute('aria-pressed',String(selection?.id === entry.id));
+    card.setAttribute('aria-describedby',details.id);
+    card.addEventListener('pointerenter',() => describe(entry));
+    card.addEventListener('focus',() => describe(entry));
+    grid.append(card);
+  }
+  if (!entries.length) {
+    grid.append(el('p','loadout-empty',type === 'item' ? 'Your inventory is empty.' : 'No abilities discovered.'));
+    details.hidden = true;
+  }
+  const message = el('p','loadout-message',feedback);
+  message.setAttribute('role','status');
+  const foot = el('div','loadout-actions');
+  if (selection) foot.append(button('Clear selection',() => { clear(); openLoadout(type); }));
+  foot.append(button('Return to Scene',() => panel.close()));
+  openPanel(title,grid,details,message,foot);
+  panel.classList.add('loadout');
+  if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function render() {
   save(localKey);
@@ -243,15 +274,12 @@ function render() {
     control.disabled = Boolean(state.dialogue || state.finished);
     control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
   }
-  const bag = state.inventory.map(id => slot(items[id],icon(id),id,'item'));
-  const abilities = state.found.filter(id => Object.hasOwn(bios,id)).map(id => slot(bios[id][2],art(bios[id][1]),id,'ability'));
-  $('inventory').replaceChildren(...(bag.length ? bag : [el('p',null,'Empty')]));
-  $('abilities').replaceChildren(...(abilities.length ? abilities : [el('p',null,'None discovered')]));
   const selectedName = selection?.type === 'item' ? items[selection.id] : bios[selection?.id]?.[2];
   $('status').textContent = storageBlocked ? 'Browser storage is unavailable.' : [selectedName && `Selected · ${selectedName}`,feedback].filter(Boolean).join(' — ');
   $('cancel').hidden = !selection;
 }
 function openPanel(title,...children) {
+  panel.classList.remove('loadout');
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
@@ -341,6 +369,8 @@ $('cursors').addEventListener('click',event => {
 $('guide').addEventListener('click',() => { hint(state); render(); });
 $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
+$('inventory-button').addEventListener('click',() => openLoadout('item'));
+$('abilities-button').addEventListener('click',() => openLoadout('ability'));
 function clear() { selection = null; feedback = ''; render(); }
 $('cancel').addEventListener('click',clear);
 document.addEventListener('keydown',event => {

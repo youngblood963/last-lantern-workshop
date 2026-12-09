@@ -1,10 +1,14 @@
 // Coordinates are percentages of the complete, uncropped scene image.
+export const dollShelf = {
+  sprite: [83.1,17.9,10.4,6.29],
+  hotspot: [82.3,12.6,12.2,12.4],
+};
 export const actions = {
   lottie: ['Talk to Lottie','talk',[38,29,18,61],'Lottie is holding a stitched rabbit.'],
   book: ['Examine the old book','hand',[43,61,9,10],'An old book rests on the coffee table.','Examine old book'],
   couch: ['Look beneath the couch','eye',[9,73,25,15],'Something catches the light beneath the couch.'],
   box: ['Examine the storage box','hand',[32,56,12,15],'An old storage box sits beside the shelves.','Examine storage box'],
-  shelf: ['Examine the doll shelf','eye',[81,13,15,14],'The dolls sit in a row on the shelf.'],
+  shelf: ['Examine the doll shelf','eye',dollShelf.hotspot,'The dolls sit in a row on the shelf.'],
   flashlight: ['Pick Up Flashlight','hand',[47,44,16,15],'A flashlight lies on the chest.','Examine flashlight'],
   bed: ['Look under the bed','eye',[10,60,32,13],'The shadows beneath the bed are too deep to see into.'],
   jar: ['Open the cookie jar','hand',[67,50,10,17],'A cookie jar sits on the kitchen table.','Examine cookie jar'],

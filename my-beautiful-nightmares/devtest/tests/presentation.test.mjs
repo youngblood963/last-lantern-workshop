@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { actions, exits, shadows } from '../scene-layout.mjs';
+import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
 import { localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
 
 test('Every story route has a scene hotspot and its reverse route', () => {
@@ -34,4 +34,11 @@ test('Title screen distinguishes a legacy save from missing or invalid data', ()
   assert.deepEqual(restore(null),newGame());
   const save = {...newGame(),room:'porch',knocks:4,door:true};
   assert.deepEqual(readProgress(JSON.stringify(save)),save);
+});
+
+test('The doll sprites and the puzzle target share the lower bedroom shelf', () => {
+  const [x,y,w,h] = dollShelf.sprite;
+  const [left,top,width,height] = actions.shelf[2];
+  assert.equal(actions.shelf[2],dollShelf.hotspot);
+  assert.ok(x >= left && x+w <= left+width && y >= top && y+h <= top+height);
 });

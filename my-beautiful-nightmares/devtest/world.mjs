@@ -132,7 +132,7 @@ export function travel(state, room) {
 }
 
 export const targets = {
-  street: ['lottie','shadow'],
+  street: ['lottie','shadow','street-surface'],
   yard: ['shadow'],
   living: ['book','couch'],
   bedroom: ['shelf','flashlight','bed'],
@@ -160,6 +160,7 @@ export function visibleTarget(s,target) {
 }
 
 const examinations = {
+  'street-surface':['Street','The night is unusually still. Moonlight glistens upon the empty street, and the houses stand silent. Something about the darkness feels strangely inviting.'],
   lottie:['Lottie','Lottie is holding a stitched rabbit.'],
   neighbor:['Neighbor','The neighbor looks like he was just woken up.'],
   book:['Old Book','An old book rests on the coffee table.'],
@@ -186,7 +187,7 @@ export function interaction(s,target,cursor,selection) {
     const ownsSelection = type === 'item' ? s.inventory.includes(id)
       : type === 'ability' && Object.hasOwn(bios,id) && s.found.includes(id);
     const object = examinations[target]?.[0];
-    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor'].includes(target))
+    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor','street-surface'].includes(target))
       return {kind:'target',label:`Use on ${object}`};
     return null;
   }

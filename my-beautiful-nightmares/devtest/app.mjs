@@ -1,8 +1,8 @@
 import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=chapter-saves-20261209';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-saves-20261209';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=street-examination';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-examination';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');

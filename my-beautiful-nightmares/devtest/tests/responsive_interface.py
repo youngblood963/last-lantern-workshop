@@ -105,6 +105,13 @@ with sync_playwright() as pw:
         finish_dialogue(page)
 
         page.get_by_role('button', name='Eye', exact=True).click()
+        page.get_by_role('button', name='Examine Street', exact=True).click()
+        assert ('The night is unusually still. Moonlight glistens upon the empty street, and the houses stand silent. '
+                'Something about the darkness feels strangely inviting.') in page.locator('.bubble').inner_text()
+        finish_dialogue(page)
+        hand.click()
+        assert page.get_by_role('button', name='Examine Street', exact=True).count() == 0
+        page.get_by_role('button', name='Eye', exact=True).click()
         go(page, "Lottie's Front Yard")
         assert page.get_by_role('button', name='Eye', exact=True).get_attribute('aria-pressed') == 'true'
         go(page, 'Living Room')

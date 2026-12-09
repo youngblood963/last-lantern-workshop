@@ -4,6 +4,7 @@ export const dollShelf = {
   hotspot: [82.3,12.6,12.2,12.4],
 };
 export const actions = {
+  'street-surface': [57,79,36,21],
   lottie: [38,29,18,61],
   book: [43,61,9,10],
   couch: [9,73,25,15],

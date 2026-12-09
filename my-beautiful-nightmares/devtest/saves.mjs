@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=chapter-saves-20261209';
+import { localKey, readProgress } from './world.mjs?v=quest-consumption';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

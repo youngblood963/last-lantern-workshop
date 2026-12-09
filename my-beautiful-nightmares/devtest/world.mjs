@@ -18,11 +18,22 @@ export const rooms = {
     'A porch lamp pools its light over the wooden steps. Between the hanging ferns and the rocking chair, somebody has gone to a great deal of trouble to look welcoming.'],
 };
 
-export const items = {
-  'music-left': 'Torn Music · Left', 'music-right': 'Torn Music · Right',
-  music: 'Complete Sheet Music', flashlight: 'Unpowered Flashlight', battery: 'Battery',
-  light: 'Working Flashlight', cookie: 'Chocolate Chip Cookie', key: 'Antique Cemetery Key',
+export const itemClass = {
+  consumableQuest: 'consumable-quest',
+  reusableTool: 'reusable-tool',
 };
+
+export const itemDefinitions = {
+  'music-left': { name:'Torn Music · Left', classification:itemClass.consumableQuest },
+  'music-right': { name:'Torn Music · Right', classification:itemClass.consumableQuest },
+  music: { name:'Complete Sheet Music', classification:itemClass.consumableQuest },
+  flashlight: { name:'Unpowered Flashlight', classification:itemClass.reusableTool },
+  battery: { name:'Battery', classification:itemClass.consumableQuest },
+  light: { name:'Working Flashlight', classification:itemClass.reusableTool },
+  cookie: { name:'Chocolate Chip Cookie', classification:itemClass.consumableQuest },
+  key: { name:'Antique Cemetery Key', classification:itemClass.consumableQuest },
+};
+export const items = Object.fromEntries(Object.entries(itemDefinitions).map(([id,{name}]) => [id,name]));
 
 export const roster = [
   ['Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger'],
@@ -81,6 +92,10 @@ export function readProgress(raw) {
         state.story.doubleDeparted = true;
         state.door = false;
       }
+      // Older saves kept the music even after the doll accepted it.
+      if (state.found.includes(mainIds.doll) || state.dialogue?.after === mainIds.doll) {
+        consumeQuestItem(state,'music');
+      }
       return state;
     }
   } catch {}
@@ -100,11 +115,15 @@ function consume(state, ...ids) {
   state.inventory = state.inventory.filter(id => !ids.includes(id));
 }
 
+function consumeQuestItem(state, id) {
+  if (itemDefinitions[id]?.classification === itemClass.consumableQuest) consume(state,id);
+}
+
 export function combine(state, first, second) {
   if (first === second || ![first,second].every(id => state.inventory.includes(id))) return null;
   const recipe = { 'music-left+music-right':'music', 'battery+flashlight':'light' };
   const result = recipe[[first,second].sort().join('+')];
-  if (!result) return null;
+  if (!result || state.acquired.includes(result)) return null;
   consume(state,first,second);
   give(state,result);
   return result;
@@ -235,6 +254,7 @@ export function inspect(s,target,cursor,selection) {
     const { id, type } = selection;
 
     if (target === 'shelf' && type === 'item' && id === 'music' && !discovered(s,'doll')) {
+      consumeQuestItem(s,'music');
       s.pending = mainIds.doll;
       speak(s,[['You','♪ …'], ...exchange('Living Doll','You missed a note.','You can talk?!',
         "And apparently you can't sing.",'Lottie sent me.','Oh, that dreadful child. I adore her.'),
@@ -245,7 +265,7 @@ export function inspect(s,target,cursor,selection) {
       s.story.bedSeen = true;
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');
     } else if (target === 'bed' && type === 'item' && id === 'cookie' && s.story.bedSeen && !discovered(s,'bed')) {
-      consume(s,'cookie');
+      consumeQuestItem(s,'cookie');
       s.pending = mainIds.bed;
       speak(s,exchange('Monster Under the Bed','Is that chocolate chip?','Yes.',
         'Finally. Someone with manners.','Can we be friends?','Deal. Let me know if you need anything dug up.'),mainIds.bed);

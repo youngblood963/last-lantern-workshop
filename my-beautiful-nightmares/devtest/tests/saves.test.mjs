@@ -25,7 +25,7 @@ test('legacy saves migrate independently and chapter snapshots remain isolated',
   assert.equal(getSave('auto').timestamp,null);
 
   const later = {
-    ...newGame(), room:'backyard', inventory:['music','key'], acquired:['music-left','music-right','key'],
+    ...newGame(), room:'backyard', inventory:['light','key'], acquired:['music-left','music-right','music','flashlight','battery','light','key'],
     found:['living-doll','monster-under-the-bed','shadow-creature'], hints:{ door:2 },
     story:{ endingReady:true, endingOffered:true, bedSeen:true }, finished:true,
   };

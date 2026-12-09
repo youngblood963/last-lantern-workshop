@@ -52,7 +52,6 @@ const actionSpots = {
   jar: ['Cookie jar',65,33,15,21],
   soil: ['Disturbed soil',67,72,21,17],
   knock: ['Knock on the door',40,34,19,47],
-  elbow: ['Neighbor',50,51,4.5,9],
 };
 const pathSpots = {
   street: { yard:[7,30,18,24], porch:[76,28,18,27] },
@@ -64,7 +63,7 @@ const pathSpots = {
 const shadowSpots = { street:[72,39,15,29], yard:[25,42,14,27], backyard:[46,45,15,29] };
 
 function activate(target) {
-  const used = selection;
+  const used = target === 'elbow' ? null : selection;
   feedback = inspect(state,target,used);
   if (used && !feedback) selection = null;
   if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
@@ -164,7 +163,7 @@ function renderStage() {
       hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination);
     }
     for (const [target,[label,...bounds]] of Object.entries(actionSpots)) {
-      if (visibleTarget(state,target)) hotspot(label,bounds,() => activate(target),target,target === 'elbow');
+      if (visibleTarget(state,target)) hotspot(label,bounds,() => activate(target),target);
     }
     if (visibleTarget(state,'shadow')) hotspot('Unusual shadow',shadowSpots[room],() => activate('shadow'),'shadow');
     if (state.story.ask && room === 'porch' && state.door) {
@@ -174,9 +173,14 @@ function renderStage() {
       },'ask'));
     }
   }
+  const canPinch = !state.finished && visibleTarget(state,'elbow');
+  if (canPinch) hotspot('Neighbor', [47.7,42.8,9.7,9.2], () => {
+    selection = null;
+    activate('elbow');
+  }, 'elbow', true);
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
-    const bubble = button('',finishDialogue,'bubble');
+    const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
       'Neighbor':[51,6], 'Doppelgänger':[51,6] };

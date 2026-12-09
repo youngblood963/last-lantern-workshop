@@ -132,13 +132,14 @@ export function visibleTarget(s,target) {
   if (!targets[s.room].includes(target)) return false;
   if (target === 'shadow') return s.inventory.includes('light') && shadowRooms[s.shadow] === s.room;
   if (target === 'lottie') return !s.intro;
-  if (target === 'elbow') return s.door && s.knocks === 4 && !discovered(s,'double');
+  if (target === 'elbow') return s.door && s.knocks === 4 && !s.pending
+    && (!s.dialogue || s.dialogue.lines[0]?.[0] === 'Neighbor') && !discovered(s,'double');
   if (target === 'knock') return !s.door && s.knocks < 4;
   return true;
 }
 
 export function inspect(s,target,selection) {
-  if (s.finished || s.dialogue || !visibleTarget(s,target)) return '';
+  if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return '';
   const tell = text => speak(s,talk('You',text));
   if (selection) {
     const { id, type } = selection;

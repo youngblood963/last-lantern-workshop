@@ -134,3 +134,24 @@ test('invalid saves, wrong variants and forged ability state are handled',() => 
   assert.equal(state.inventory.length,0);
   assert.equal(combine(state,'flashlight','battery'),null);
 });
+
+test('the crossed-arm hotspot works during the fourth knock and after reloading',() => {
+  const fresh = newGame();
+  visit(fresh,'porch');
+  for (let i = 0; i < 2; i++) {
+    use(fresh,'knock');
+    assert.equal(visibleTarget(fresh,'elbow'),false);
+    askNeighbor(fresh);
+    settle(fresh);
+  }
+  use(fresh,'knock');
+  inspect(fresh,'knock');
+  const restored = save(fresh);
+  assert.ok(restored.dialogue);
+  assert.equal(visibleTarget(restored,'elbow'),true);
+  inspect(restored,'elbow');
+  assert.equal(restored.pending,mainIds.double);
+  assert.equal(visibleTarget(restored,'elbow'),false);
+  settle(restored);
+  assert.deepEqual(restored.found,[mainIds.double]);
+});

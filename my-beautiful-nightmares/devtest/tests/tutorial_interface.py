@@ -95,7 +95,7 @@ with sync_playwright() as pw:
         expect(page.locator('#panel')).to_contain_text('Shrink')
         click(b('Close'))
         done()
-        page.locator('#stage img[src$="study-opening.webp"]').evaluate('img => img.decode()')
+        page.locator('#stage img[src$="study-door-opening.webp"]').evaluate('img => img.decode()')
         page.locator('#stage img[src$="mumbles.webp"]').evaluate('img => img.decode()')
         click(b('Abilities'))
         page.locator('[data-choice=mumbles] img').evaluate('img => img.decode()')

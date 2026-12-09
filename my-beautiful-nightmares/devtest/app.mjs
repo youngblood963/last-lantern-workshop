@@ -181,8 +181,8 @@ function renderStudy(dialogue) {
     if (!state.acquired.includes('broken-bell')) prop('broken-bell',[64.5,47,5,7]);
     if (!state.acquired.includes('clapper')) prop('clapper',[74,48,4,5]);
   }
-  if (state.tutorial >= lessons.shrink) sprite('study-opening',[81,61,7,12],'study-overlay');
-  if (state.tutorial === lessons.shrink) prop('study-key',[83.6,69.4,1.8,3]);
+  if (state.tutorial >= lessons.shrink) sprite('study-door-opening',studyTargets['study-opening'],'study-overlay');
+  if (state.tutorial === lessons.shrink) prop('study-key',[93.6,71,1.7,3]);
   if (state.tutorial === lessons.leave && !dialogue) navigationArrow('study-exit',studyExit);
 }
 

@@ -1,0 +1,43 @@
+name: My Beautiful Nightmares responsive interface checks
+on:
+  pull_request:
+    paths:
+      - 'my-beautiful-nightmares/devtest/**'
+      - '.github/workflows/mbn-responsive-checks.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  responsive-interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            my-beautiful-nightmares/devtest
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Chapter One logic and presentation tests
+        run: node --test my-beautiful-nightmares/devtest/tests/*.test.mjs
+      - name: Install Chromium for real viewport checks
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Render and exercise all three layouts
+        run: |
+          python3 -m http.server 8878 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/mbn-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
+            sleep 1
+          done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ \
+            python my-beautiful-nightmares/devtest/tests/responsive_interface.py

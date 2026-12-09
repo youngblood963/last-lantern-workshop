@@ -53,15 +53,17 @@ const ending = [
   ['You','Should I be worried?'], ['Lottie','Only if you’re planning on staying buried.'],
 ];
 
-export function restore(raw) {
+export function readProgress(raw) {
   try {
     const state = JSON.parse(raw);
     if (state?.version === 1 && Object.hasOwn(rooms,state.room)
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
       && state.story && state.hints) return state;
   } catch {}
-  return newGame();
+  return null;
 }
+
+export const restore = raw => readProgress(raw) ?? newGame();
 
 function give(state, id) {
   if (state.acquired.includes(id)) return false;

@@ -5,23 +5,48 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <title>My Beautiful Nightmares · Chapter One</title>
-<link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./style.css?v=gothic">
 </head>
 <body>
-<main class="frame">
-<header><div><h1>My Beautiful Nightmares</h1><p id="room"></p></div><nav aria-label="Game controls">
-<button id="sanctuary">Sanctuary</button><button id="options">Options</button>
-<button id="guide" class="guide" aria-label="Ask Lottie for a hint" title="Ask Lottie for a hint"><img src="./art/guide.webp" alt="" draggable="false"></button>
-</nav></header>
-<div id="stage" aria-label="Scene"></div>
-<nav id="routes" aria-label="Nearby locations"></nav>
-<section class="satchel" aria-label="Inventory and abilities">
-<div><h2>Inventory</h2><div id="inventory" class="slots"></div></div>
-<div><h2>Abilities</h2><div id="abilities" class="slots"></div></div>
-</section>
-<footer><output id="status" role="status"></output><button id="cancel" hidden>Clear selection</button></footer>
+<main id="title-screen" class="title-screen">
+  <h1 class="sr-only">My Beautiful Nightmares</h1>
+  <figure class="title-art ornamented">
+    <img src="../poster.webp" width="1672" height="941" alt="Lottie and her stitched rabbit between a moonlit town and the enchanted world of her monster friends." fetchpriority="high">
+  </figure>
+  <nav class="title-actions" aria-label="Chapter One">
+    <button id="start" class="start">Start</button>
+    <button id="continue" hidden>Continue</button>
+    <button id="new-game">New Game</button>
+  </nav>
 </main>
-<dialog id="panel"></dialog>
-<script type="module" src="./app.mjs"></script>
+<main id="game" class="frame" hidden>
+  <header class="game-header">
+    <div class="branding">
+      <h1><img class="wordmark" src="./art/wordmark.webp" alt="My Beautiful Nightmares" width="764" height="243"></h1>
+      <p id="room" tabindex="-1"></p>
+    </div>
+    <nav class="game-controls" aria-label="Game controls">
+      <button id="sanctuary">Sanctuary</button>
+      <button id="options">Options</button>
+      <button id="guide" class="guide" aria-label="Ask Lottie for a hint" title="Ask Lottie for a hint"><img src="./art/guide.webp" alt="" draggable="false"></button>
+    </nav>
+  </header>
+  <div id="stage" class="ornamented" aria-label="Scene"></div>
+  <div class="scene-controls">
+    <div id="cursors" class="cursor-controls" role="group" aria-label="Interaction cursor">
+      <button type="button" data-mode="eye" aria-pressed="false"><img src="./art/cursor-eye.png" alt="">Eye</button>
+      <button type="button" data-mode="hand" aria-pressed="true"><img src="./art/cursor-hand.png" alt="">Hand</button>
+      <button type="button" data-mode="talk" aria-pressed="false"><img src="./art/cursor-talk.png" alt="">Talk</button>
+    </div>
+    <div id="chapter-action"></div>
+  </div>
+  <section class="satchel ornamented" aria-label="Inventory and abilities">
+    <div><h2>Inventory</h2><div id="inventory" class="slots"></div></div>
+    <div><h2>Abilities</h2><div id="abilities" class="slots"></div></div>
+  </section>
+  <footer><output id="status" role="status"></output><button id="cancel" hidden>Clear selection</button></footer>
+</main>
+<dialog id="panel" class="ornamented"></dialog>
+<script type="module" src="./app.mjs?v=gothic"></script>
 </body>
 </html>

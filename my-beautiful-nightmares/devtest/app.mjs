@@ -1,12 +1,15 @@
-import { rooms, items, bios, mainIds, localKey, restore, newGame, combine, advance, travel, inspect, visibleTarget, askNeighbor, hint } from './world.mjs';
+import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, visibleTarget, askNeighbor, hint, speak } from './world.mjs';
 import { showCollection } from './sanctuary.mjs';
+import { actions, exits, shadows } from './scene-layout.mjs';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const panel = $('panel');
 const art = name => `./art/${name}.webp`;
 const icon = name => `./art/item-${name}.webp`;
-let state = restore(readSave(localKey));
+const manualKey = `${localKey}-manual`;
+let state = newGame();
+let mode = 'hand';
 let selection = null;
 let feedback = '';
 let collectionPage = 0;
@@ -15,8 +18,18 @@ let storageBlocked = false;
 function readSave(key) {
   try { return localStorage.getItem(key); } catch { return null; }
 }
+function saved(key) {
+  return readProgress(readSave(key));
+}
 function save(key) {
-  try { localStorage.setItem(key,JSON.stringify(state)); } catch { storageBlocked = true; }
+  try {
+    localStorage.setItem(key,JSON.stringify(state));
+    storageBlocked = false;
+    return true;
+  } catch {
+    storageBlocked = true;
+    return false;
+  }
 }
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -41,30 +54,17 @@ function pos(node,[x,y,w,h]) {
   Object.assign(node.style,{left:`${x}%`,top:`${y}%`,width:`${w}%`,height:`${h}%`});
   return node;
 }
-const actionSpots = {
-  lottie: ['Talk to Lottie',35,28,24,65],
-  book: ['Old book',75,24,9,23],
-  couch: ['Beneath the couch',4,56,32,18],
-  box: ['Storage box',20,51,14,26],
-  shelf: ['Doll shelf',82,11,14,17],
-  flashlight: ['Flashlight',46,43,12,12],
-  bed: ['Under the bed',10,59,29,15],
-  jar: ['Cookie jar',65,33,15,21],
-  soil: ['Disturbed soil',67,72,21,17],
-  knock: ['Knock on the door',40,34,19,47],
-};
-const pathSpots = {
-  street: { yard:[7,30,18,24], porch:[76,28,18,27] },
-  yard: { living:[43,40,13,35], backyard:[5,51,18,38] },
-  living: { bedroom:[32,12,13,32], basement:[13,16,13,30], kitchen:[90,12,9,35] },
-  backyard: { kitchen:[24,25,13,35], yard:[51,44,13,17] },
-  kitchen: { backyard:[45,14,10,24] },
-};
-const shadowSpots = { street:[72,39,15,29], yard:[25,42,14,27], backyard:[46,45,15,29] };
-
 function activate(target) {
   const used = target === 'elbow' ? null : selection;
-  feedback = inspect(state,target,used);
+  const action = actions[target];
+  if (!used && mode === 'eye' && action?.[1] === 'hand') {
+    speak(state,[['You',action[3]]]);
+    feedback = '';
+  } else if (!used && mode === 'talk' && action && action[1] !== 'talk' && target !== 'knock') {
+    feedback = 'There’s no one to talk to here.';
+  } else {
+    feedback = inspect(state,target,used);
+  }
   if (used && !feedback) selection = null;
   if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
@@ -93,11 +93,30 @@ function select(id,type) {
   render();
   document.querySelector(`[data-choice="${selection?.id ?? id}"]`)?.focus();
 }
-function hotspot(label, bounds, onClick, target, secret = false) {
-  const node = pos(button('',onClick,`hotspot${secret ? ' secret' : ''}`),bounds);
+function hotspot(label, bounds, onClick, target, cursor, secret = false) {
+  const node = pos(button('',onClick,'hotspot'),bounds);
   node.setAttribute('aria-label',label);
-  if (!secret) node.append(el('span',null,label));
   node.dataset.target = target;
+  node.dataset.cursor = selection ? 'hand' : mode === 'hand' ? cursor : mode;
+  const show = () => {
+    const [x,y,w,h] = bounds;
+    const tip = $('scene-tooltip');
+    tip.textContent = label;
+    tip.hidden = false;
+    const stageWidth = stage.clientWidth;
+    const preferred = (x + w / 2) * stageWidth / 100;
+    const half = tip.offsetWidth / 2 + 6;
+    tip.style.left = `${Math.max(half,Math.min(stageWidth-half,preferred))}px`;
+    tip.style.top = y < 20 ? `${y+h+2}%` : `${y}%`;
+    tip.classList.toggle('below',y < 20);
+  };
+  const hide = () => { $('scene-tooltip').hidden = true; };
+  node.addEventListener('focus',() => { if (node.matches(':focus-visible')) show(); });
+  node.addEventListener('blur',hide);
+  if (!secret) {
+    node.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') show(); });
+    node.addEventListener('pointerleave',hide);
+  }
   stage.append(node);
 }
 function sprite(name,bounds,style = '') {
@@ -106,9 +125,9 @@ function sprite(name,bounds,style = '') {
 function prop(name,bounds) {
   stage.append(pos(image(icon(name),'prop'),bounds));
 }
-function eyes(points, violet = false) {
+function eyes(points) {
   for (const [x,y] of points) {
-    const dot = el('div',`glow ${violet ? 'violet' : ''}`);
+    const dot = el('div','glow');
     Object.assign(dot.style,{left:`${x}%`,top:`${y}%`});
     stage.append(dot);
   }
@@ -128,13 +147,18 @@ function renderStage() {
   const line = dialogue?.index ?? 0;
   const pending = state.pending;
   const background = room === 'porch' && state.door ? 'door' : room;
-  stage.replaceChildren(image(art(background),'scene',rooms[room][0]));
+  const tooltip = el('div','scene-tooltip');
+  tooltip.id = 'scene-tooltip';
+  tooltip.hidden = true;
+  tooltip.setAttribute('aria-hidden','true');
+  stage.replaceChildren(image(art(background),'scene',rooms[room][0]),tooltip);
+  stage.dataset.cursor = selection ? 'hand' : mode;
   stage.style.setProperty('--ratio',rooms[room][1]);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
     sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',[83,14,12,10]);
     if (dialogue?.lines[line]?.[0] === 'Lottie' && !dialogue.hint) sprite('lottie',[68,31,15,61]);
-    if (!state.acquired.includes('flashlight')) prop('flashlight',[50,46,4,4]);
+    if (!state.acquired.includes('flashlight')) prop('flashlight',[51,46,5,5]);
     if (pending === mainIds.doll) sprite('doll',[69,44,14,50],line === 0 ? 'silhouette' : line === 1 ? 'reveal' : '');
     if (state.story.bedSeen && !state.found.includes(mainIds.bed)) {
       if (pending === mainIds.bed && line > 0) sprite('bed-monster',[14,55,36,35],line === 1 ? 'reveal' : '');
@@ -146,12 +170,12 @@ function renderStage() {
       }
     }
   }
-  if (room === 'living' && !state.acquired.includes('battery')) prop('battery',[12,61,2.2,3]);
+  if (room === 'living' && !state.acquired.includes('battery')) prop('battery',[16,77,2.5,3]);
   if (room === 'backyard' && dialogue?.after === 'ending') sprite('lottie',[59,25,22,69]);
-  if (visibleTarget(state,'shadow') || (room === 'backyard' && pending === mainIds.shadow)) {
-    const box = shadowSpots[room];
-    sprite('shadow',box,pending && line > 0 ? line === 1 ? 'reveal' : '' : 'silhouette');
-    if (!pending || !line) eyes([[box[0]+box[2]*.70,box[1]+box[3]*.18]],true);
+  if (room === 'backyard' && pending === mainIds.shadow) {
+    sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
+  } else if (visibleTarget(state,'shadow')) {
+    stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
   if (room === 'porch' && state.door) {
     const double = state.found.includes(mainIds.double) || (pending === mainIds.double && line > 0);
@@ -159,13 +183,16 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!dialogue && !state.finished) {
-    for (const [destination,bounds] of Object.entries(pathSpots[room] ?? {})) {
-      hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination);
+    for (const [destination,bounds] of Object.entries(exits[room])) {
+      hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination,'hand');
     }
-    for (const [target,[label,...bounds]] of Object.entries(actionSpots)) {
-      if (visibleTarget(state,target)) hotspot(label,bounds,() => activate(target),target);
+    for (const [target,[label,cursor,bounds,,lookLabel]] of Object.entries(actions)) {
+      if (visibleTarget(state,target) && !(target === 'flashlight' && state.acquired.includes(target))) {
+        const description = !selection && mode === 'eye' && cursor === 'hand' ? lookLabel : label;
+        hotspot(description,bounds,() => activate(target),target,cursor);
+      }
     }
-    if (visibleTarget(state,'shadow')) hotspot('Unusual shadow',shadowSpots[room],() => activate('shadow'),'shadow');
+    if (visibleTarget(state,'shadow')) hotspot('Examine Shadow',shadows[room],() => activate('shadow'),'shadow','eye');
     if (state.story.ask && room === 'porch' && state.door) {
       stage.append(button(state.story.ask === 1 ? 'Ask for cookies' : 'Ask for flashlight',() => {
         askNeighbor(state);
@@ -177,7 +204,7 @@ function renderStage() {
   if (canPinch) hotspot('Neighbor', [47.7,42.8,9.7,9.2], () => {
     selection = null;
     activate('elbow');
-  }, 'elbow', true);
+  }, 'elbow', 'hand', true);
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
@@ -208,14 +235,14 @@ function render() {
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished);
   renderStage();
-  const routes = rooms[state.room][2].map(room => {
-    const b = button(rooms[room][0],() => go(room));
-    b.disabled = Boolean(state.dialogue || state.finished);
-    return b;
-  });
-  if (state.story.endingReady && !state.finished && !state.dialogue) routes.push(button('Finish Chapter One',finishPrompt,'finish'));
-  if (state.finished) routes.push(button('Chapter One Complete',complete));
-  $('routes').replaceChildren(...routes);
+  const chapter = $('chapter-action');
+  chapter.replaceChildren();
+  if (state.finished) chapter.append(button('Chapter One Complete',complete));
+  else if (state.story.endingReady && !state.dialogue) chapter.append(button('Finish Chapter One',finishPrompt));
+  for (const control of $('cursors').querySelectorAll('button')) {
+    control.disabled = Boolean(state.dialogue || state.finished);
+    control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
+  }
   const bag = state.inventory.map(id => slot(items[id],icon(id),id,'item'));
   const abilities = state.found.filter(id => Object.hasOwn(bios,id)).map(id => slot(bios[id][2],art(bios[id][1]),id,'ability'));
   $('inventory').replaceChildren(...(bag.length ? bag : [el('p',null,'Empty')]));
@@ -249,28 +276,70 @@ function finishPrompt() {
     button('Keep exploring',() => panel.close()),
     button('Complete Chapter One',() => { state.finished = true; selection = null; render(); complete(); }));
 }
-function options() {
-  const saveFeedback = el('p');
+function launch(progress) {
+  state = progress;
+  selection = null;
+  feedback = '';
+  mode = 'hand';
+  $('title-screen').hidden = true;
+  $('game').hidden = false;
+  if (panel.open) panel.close();
+  render();
+  if (!state.dialogue) $('room').focus({preventScroll:true});
+}
+function continueGame() {
+  const progress = saved(localKey) ?? saved(manualKey);
+  if (progress) launch(progress);
+}
+function titleScreen() {
+  if (panel.open) panel.close();
+  $('game').hidden = true;
+  $('title-screen').hidden = false;
+  $('continue').hidden = !(saved(localKey) || saved(manualKey));
+  $('start').focus({preventScroll:true});
+}
+function startNewGame() {
+  if (!saved(localKey) && !saved(manualKey)) {
+    launch(newGame());
+    return;
+  }
+  openPanel('Start a new game?',el('p',null,'This replaces your autosaved progress. Any manual save is kept.'),
+    button('Start over',() => launch(newGame())),button('Cancel',() => panel.close()));
+}
+function options(message = '') {
+  const saveFeedback = el('p',null,message);
   saveFeedback.setAttribute('role','status');
+  const saveGame = () => options(save(manualKey) ? 'Game saved in this browser.' : 'Save unavailable.');
   openPanel('Options',
-    button('Save game',() => {
-      save(`${localKey}-manual`);
-      saveFeedback.textContent = storageBlocked ? 'Save unavailable.' : 'Saved.';
+    button('Save Game',() => {
+      if (!saved(manualKey)) { saveGame(); return; }
+      openPanel('Replace manual save?',el('p',null,'Your current progress will replace the previous manual save.'),
+        button('Replace Save',saveGame),button('Cancel',() => options()));
     }),
-    button('Load game',() => {
-      const raw = readSave(`${localKey}-manual`);
-      if (!raw) { saveFeedback.textContent = 'No manual save yet.'; return; }
-      state = restore(raw); selection = null; feedback = ''; panel.close(); render();
+    button('Load Game',() => {
+      const progress = saved(manualKey);
+      if (!progress) { saveFeedback.textContent = 'No manual save yet.'; return; }
+      openPanel('Load manual save?',el('p',null,'Loading this chapter will replace your current autosaved progress.'),
+        button('Load Save',() => launch(progress)),button('Cancel',() => options()));
     }),
     button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
       state.reduceMotion = !state.reduceMotion; render(); options();
     }),
-    button('New game',() => openPanel('Start a new game?',el('p',null,'Your manual save is kept.'),
-      button('Start over',() => { state = newGame(); selection = null; feedback = ''; panel.close(); render(); }),
-      button('Back',options))),saveFeedback);
+    button('Title Screen',titleScreen),saveFeedback);
 }
+$('start').addEventListener('click',() => $('continue').hidden ? startNewGame() : continueGame());
+$('continue').addEventListener('click',continueGame);
+$('new-game').addEventListener('click',startNewGame);
+$('cursors').addEventListener('click',event => {
+  const control = event.target.closest('button[data-mode]');
+  if (!control || control.disabled) return;
+  mode = control.dataset.mode;
+  selection = null;
+  feedback = '';
+  render();
+});
 $('guide').addEventListener('click',() => { hint(state); render(); });
-$('options').addEventListener('click',options);
+$('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 function clear() { selection = null; feedback = ''; render(); }
 $('cancel').addEventListener('click',clear);
@@ -278,4 +347,4 @@ document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !panel.open && selection) clear();
 });
 panel.addEventListener('close',() => stage.querySelector('.bubble')?.focus({preventScroll:true}));
-render();
+titleScreen();

@@ -156,7 +156,7 @@ const examinations = {
   book:['Old Book','An old book rests on the coffee table.'],
   couch:['Couch',s => s.acquired.includes('battery') ? 'Nothing else within reach.' : 'A battery rolled under the couch. You can see it, but you can’t reach it.'],
   box:['Storage Box','An old storage box sits beside the shelves.'],
-  shelf:['Doll Shelf',s => discovered(s,'doll') ? 'The other dolls sit very still.' : 'One of the dolls seems to watch you. It looks like nobody sings her little song anymore.'],
+  shelf:['Doll Shelf',s => discovered(s,'doll') ? 'The other dolls sit very still.' : 'One of the dolls seems to watch you.'],
   flashlight:['Flashlight','A flashlight lies on the chest.'],
   bed:['Under the Bed',s => discovered(s,'bed') ? 'Your new friend is out of hiding.' : 'It’s too dark to see much under the bed.'],
   jar:['Cookie Jar','A cookie jar sits on the kitchen table.'],
@@ -195,7 +195,12 @@ export function inspect(s,target,cursor,selection) {
   const tell = text => speak(s,talk('You',text));
   if (action.kind === 'examine') {
     const description = examinations[target][1];
-    tell(typeof description === 'function' ? description(s) : description);
+    const line = typeof description === 'function' ? description(s) : description;
+    if (target === 'shelf' && !discovered(s,'doll')) {
+      speak(s,[['You',line],['Lottie','Nobody sings her little song anymore.']]);
+    } else {
+      tell(line);
+    }
     return '';
   }
   if (action.kind === 'talk') {

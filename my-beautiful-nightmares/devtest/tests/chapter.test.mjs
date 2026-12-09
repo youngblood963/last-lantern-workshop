@@ -178,7 +178,10 @@ test('cursor rules protect pickups, examination, and story dialogue in the engin
   state.room = 'bedroom';
   assert.equal(interaction(state,'shelf','hand'),null);
   inspect(state,'shelf','eye');
-  assert.equal(state.dialogue.lines.length,1);
+  assert.deepEqual(state.dialogue.lines,[
+    ['You','One of the dolls seems to watch you.'],
+    ['Lottie','Nobody sings her little song anymore.'],
+  ]);
   settle(state);
   use(state,'flashlight');
   assert.deepEqual(state.inventory,['flashlight']);

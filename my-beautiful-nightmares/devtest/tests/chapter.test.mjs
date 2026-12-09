@@ -261,3 +261,23 @@ test('Doppelgänger departs only after recruitment and exit, including legacy sa
   visit(legacy,'porch');
   assert.equal(porchOpen(legacy),false);
 });
+
+test('All rooms offer unique, repeatable Eye scenery examinations', () => {
+  const descriptions = new Set();
+  for (const [room,[label,,,description]] of Object.entries(rooms)) {
+    const state = {...newGame(),room};
+    const original = structuredClone(state);
+    assert.ok(description && !descriptions.has(description));
+    descriptions.add(description);
+    assert.equal(interaction(state,'environment','hand'),null);
+    assert.equal(interaction(state,'environment','talk'),null);
+    assert.deepEqual(interaction(state,'environment','eye'),{kind:'examine',label:`Examine ${label}`});
+    for (let attempt = 0; attempt < 2; attempt++) {
+      inspect(state,'environment','eye');
+      assert.deepEqual(state.dialogue.lines,[['You',description]]);
+      assert.equal(interaction(state,'environment','eye'),null);
+      settle(state);
+      assert.deepEqual(state,original);
+    }
+  }
+});

@@ -1,8 +1,8 @@
 import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=chapter-saves-20261209';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=street-examination';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=environment-examination';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-examination';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -157,6 +157,14 @@ function renderStage() {
   tooltip.hidden = true;
   tooltip.setAttribute('aria-hidden','true');
   stage.replaceChildren(image(art(background),'scene',rooms[room][0]),tooltip);
+  const environment = interaction(state,'environment',mode,selection);
+  if (environment) {
+    // Append before the object and exit buttons so they take pointer priority.
+    const scenery = pos(button('',() => activate('environment'),'hotspot'),[0,0,100,100]);
+    scenery.dataset.target = 'environment';
+    scenery.setAttribute('aria-label',environment.label);
+    stage.append(scenery);
+  }
   stage.dataset.cursor = mode;
   $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);

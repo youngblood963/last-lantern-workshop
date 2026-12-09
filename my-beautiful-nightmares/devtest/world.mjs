@@ -1,12 +1,21 @@
+// Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 export const rooms = {
-  street: ['Street', 2, ['yard','porch']],
-  yard: ["Lottie's Front Yard", 1500/844, ['street','living','backyard']],
-  living: ['Living Room', 1500/844, ['yard','bedroom','basement','kitchen']],
-  bedroom: ['Bedroom', 1500/844, ['living']],
-  basement: ['Basement', 1500/844, ['living']],
-  kitchen: ['Kitchen', 1500/844, ['living','backyard']],
-  backyard: ['Backyard', 1500/844, ['yard','kitchen']],
-  porch: ["Neighbor's Porch", 1.5, ['street']],
+  street: ['Street', 2, ['yard','porch'],
+    'The night is unusually still. Moonlight glistens upon the empty street, and the houses stand silent. Something about the darkness feels strangely inviting.'],
+  yard: ["Lottie's Front Yard", 1500/844, ['street','living','backyard'],
+    'Moonlight picks out the porch steps and the tire swing beneath the old tree. The house looks as though it has been expecting company.'],
+  living: ['Living Room', 1500/844, ['yard','bedroom','basement','kitchen'],
+    'Firelight flickers across the rug and the crowded mantel. The armchairs look as if they might insist you stay a little longer.'],
+  bedroom: ['Bedroom', 1500/844, ['living'],
+    'Paper stars crowd the walls, almost outnumbering the real ones beyond the window. The patchwork quilt looks warm enough to sleep through a thunderstorm.'],
+  basement: ['Basement', 1500/844, ['living'],
+    'A bare bulb casts a little island of light over the worn rug. On the shelves, jars and boxes sit in the sort of order only their owner could explain.'],
+  kitchen: ['Kitchen', 1500/844, ['living','backyard'],
+    'The refrigerator hums beside the curtained window. A chair sits crooked at the table, as though supper ended in a hurry.'],
+  backyard: ['Backyard', 1500/844, ['yard','kitchen'],
+    'The swing hangs still above the grass. Beyond it, the shed leans into the moonlight like an old man listening over a fence.'],
+  porch: ["Neighbor's Porch", 1.5, ['street'],
+    'A porch lamp pools its light over the wooden steps. Between the hanging ferns and the rocking chair, somebody has gone to a great deal of trouble to look welcoming.'],
 };
 
 export const items = {
@@ -132,7 +141,7 @@ export function travel(state, room) {
 }
 
 export const targets = {
-  street: ['lottie','shadow','street-surface'],
+  street: ['lottie','shadow'],
   yard: ['shadow'],
   living: ['book','couch'],
   bedroom: ['shelf','flashlight','bed'],
@@ -148,6 +157,7 @@ const pickups = { book:['music-right','You find a torn half of some sheet music 
 const discovered = (s,id) => s.found.includes(mainIds[id]);
 export const porchOpen = state => state.door && !state.story.doubleDeparted;
 export function visibleTarget(s,target) {
+  if (target === 'environment') return Boolean(rooms[s.room][3]);
   if (!targets[s.room].includes(target)) return false;
   if (target === 'shadow') return s.inventory.includes('light') && shadowRooms[s.shadow] === s.room;
   if (target === 'lottie') return !s.intro;
@@ -160,7 +170,6 @@ export function visibleTarget(s,target) {
 }
 
 const examinations = {
-  'street-surface':['Street','The night is unusually still. Moonlight glistens upon the empty street, and the houses stand silent. Something about the darkness feels strangely inviting.'],
   lottie:['Lottie','Lottie is holding a stitched rabbit.'],
   neighbor:['Neighbor','The neighbor looks like he was just woken up.'],
   book:['Old Book','An old book rests on the coffee table.'],
@@ -182,12 +191,15 @@ const handLabels = {
 
 export function interaction(s,target,cursor,selection) {
   if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return null;
+  if (target === 'environment') {
+    return cursor === 'eye' && !selection ? {kind:'examine',label:`Examine ${rooms[s.room][0]}`} : null;
+  }
   if (selection) {
     const {id,type} = selection;
     const ownsSelection = type === 'item' ? s.inventory.includes(id)
       : type === 'ability' && Object.hasOwn(bios,id) && s.found.includes(id);
     const object = examinations[target]?.[0];
-    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor','street-surface'].includes(target))
+    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor'].includes(target))
       return {kind:'target',label:`Use on ${object}`};
     return null;
   }
@@ -205,7 +217,7 @@ export function inspect(s,target,cursor,selection) {
   if (!action) return '';
   const tell = text => speak(s,talk('You',text));
   if (action.kind === 'examine') {
-    const description = examinations[target][1];
+    const description = target === 'environment' ? rooms[s.room][3] : examinations[target][1];
     const line = typeof description === 'function' ? description(s) : description;
     if (target === 'shelf' && !discovered(s,'doll')) {
       speak(s,[['You',line],['Lottie','Nobody sings her little song anymore.']]);

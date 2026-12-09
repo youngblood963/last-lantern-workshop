@@ -16,7 +16,9 @@ def finish_dialogue(page):
 
 
 def go(page, name):
-    page.get_by_role('button', name=f'Go to {name}', exact=True).first.click()
+    link = page.get_by_role('button', name=f'Go to {name}', exact=True)
+    assert link.count() == 1
+    link.click()
     assert page.locator('#room').inner_text() == name
 
 
@@ -74,10 +76,19 @@ with sync_playwright() as pw:
           const rect = node.getBoundingClientRect();
           const glyph = node.querySelector('.exit-arrow-glyph').getBoundingClientRect();
           const style = getComputedStyle(node);
-          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,bg:style.backgroundColor,border:style.borderWidth,label:node.getAttribute('aria-label')};
+          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,opacity:Number(getComputedStyle(node.querySelector('span')).opacity),
+            bg:style.backgroundColor,border:style.borderWidth,title:node.getAttribute('title'),label:node.getAttribute('aria-label')};
         })""")
         assert all(a['width'] >= 44 and a['height'] >= 44 and a['glyphWidth'] <= 25
-                   and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' for a in arrow_check), (label, arrow_check)
+                   and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' and a['title'] is None for a in arrow_check), (label, arrow_check)
+
+        assert all(a['opacity'] > 0 if mobile else a['opacity'] == 0 for a in arrow_check)
+        if not mobile:
+            arrow = arrows.first
+            arrow.hover()
+            assert arrow.locator('span').evaluate("el => Number(getComputedStyle(el).opacity)") > 0
+            page.mouse.move(0,0)
+        assert page.locator('.hotspot[aria-label^="Go to "]').count() == 0
 
         # The portrait is always active, leaves the cursor mode alone, and keeps
         # a held item selected while delivering the existing contextual hint.

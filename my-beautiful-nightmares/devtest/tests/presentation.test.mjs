@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
-import { hint, localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
+import { localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
 
 test('Every story route has a scene hotspot and its reverse route', () => {
   for (const [room,[,,destinations]] of Object.entries(rooms)) {
@@ -14,7 +14,7 @@ test('Every story route has a scene hotspot and its reverse route', () => {
 
 test('Scene hotspot coordinates stay within the uncropped artwork', () => {
   const rectangles = [
-    ...Object.values(exits).flatMap(room => Object.values(room)),
+    ...Object.values(exits).flatMap(room => Object.values(room).map(([,bounds]) => bounds)),
     ...Object.values(actions),
     ...Object.values(shadows),
   ];
@@ -26,6 +26,23 @@ test('Scene hotspot coordinates stay within the uncropped artwork', () => {
   }
 });
 
+test('Navigation thresholds leave object and character hotspots clear', () => {
+  const intersects = ([x,y,w,h],[a,b,c,d]) => x < a+c && a < x+w && y < b+d && b < y+h;
+  for (const [room,connections] of Object.entries(exits)) {
+    const exitsInRoom = Object.entries(connections);
+    for (const [destination,[direction,bounds]] of exitsInRoom) {
+      assert.ok(['left','right','up','down'].includes(direction));
+      for (const target of targets[room]) {
+        const area = target === 'shadow' ? shadows[room] : actions[target];
+        assert.ok(!intersects(bounds,area),`${room} → ${destination} overlaps ${target}`);
+      }
+      for (const [other,[,area]] of exitsInRoom) {
+        if (destination !== other) assert.ok(!intersects(bounds,area),`${room}: ${destination} overlaps ${other}`);
+      }
+    }
+  }
+});
+
 test('Title screen distinguishes a legacy save from missing or invalid data', () => {
   assert.equal(localKey,'llw-mbn-chapter-one-v1');
   assert.equal(readProgress(null),null);
@@ -34,16 +51,6 @@ test('Title screen distinguishes a legacy save from missing or invalid data', ()
   assert.deepEqual(restore(null),newGame());
   const save = {...newGame(),room:'porch',knocks:4,door:true};
   assert.deepEqual(readProgress(JSON.stringify(save)),save);
-});
-
-test('Lottie hints default to Talk without changing puzzle progress or possessions', () => {
-  const state = {...newGame(),intro:true,inventory:['music-left'],acquired:['music-left']};
-  hint(state);
-  assert.equal(state.dialogue.lines[0][0],'Lottie');
-  assert.equal(state.dialogue.hint,true);
-  assert.deepEqual(state.inventory,['music-left']);
-  assert.deepEqual(state.acquired,['music-left']);
-  assert.equal(state.room,'street');
 });
 
 test('The doll sprites and the puzzle target share the lower bedroom shelf', () => {

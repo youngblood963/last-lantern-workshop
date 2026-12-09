@@ -300,11 +300,8 @@ dialog header, dialog nav {
 }
 .exit-arrow {
   position: absolute;
-  z-index: 8;
   display: grid;
   place-items: center;
-  width: 3rem;
-  height: 3rem;
   min-height: 0;
   padding: 0;
   border: 0;
@@ -312,41 +309,32 @@ dialog header, dialog nav {
   color: #ead7fb;
   background: transparent;
   box-shadow: none;
+  cursor: pointer;
 }
 .exit-arrow:hover,.exit-arrow:focus-visible {
-  color: #fff;
   background: transparent;
   box-shadow: none;
 }
+.exit-arrow:focus-visible {
+  outline-offset: -3px;
+}
 .exit-arrow-glyph {
-  font: 1.2rem/1 Georgia,serif;
-  text-shadow: 0 0 .28rem #d5a1f1, 0 0 .55rem #935bb7;
-  transition: transform .16s ease, text-shadow .16s ease;
-}
-.exit-arrow:hover .exit-arrow-glyph,.exit-arrow:focus-visible .exit-arrow-glyph {
-  transform: scale(1.12);
-  text-shadow: 0 0 .35rem #eed6ff, 0 0 .75rem #b676da;
-}
-.exit-arrow::after {
-  content: attr(title);
-  position: absolute;
-  z-index: 10;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%,calc(-100% - 1.75rem));
-  max-width: 10rem;
-  padding: .28rem .48rem;
-  border: 1px solid #ad8f9e;
-  border-radius: 6px 2px;
-  color: var(--ivory);
-  background: #17101cf5;
-  font: .8rem Georgia,serif;
-  white-space: nowrap;
-  pointer-events: none;
+  font: 1.25rem/1 Georgia,serif;
   opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 0 .28rem #d5a1f1, 0 0 .55rem #935bb7;
+  transition: opacity .16s ease, transform .16s ease;
 }
-.exit-arrow:focus-visible::after { opacity: 1; }
-@media (hover:hover) { .exit-arrow:hover::after { opacity: 1; } }
+.exit-arrow:focus-visible .exit-arrow-glyph {
+  opacity: 1;
+  transform: scale(1.12);
+}
+@media (hover:hover) {
+  .exit-arrow:hover .exit-arrow-glyph { opacity: 1; transform: scale(1.12); }
+}
+@media (hover:none), (any-pointer:coarse) {
+  .exit-arrow-glyph { opacity: .75; }
+}
 #stage[data-cursor=hand],.hotspot[data-cursor=hand] { cursor: url('./art/cursor-hand.png') 16 10, pointer; }
 #stage[data-cursor=eye],.hotspot[data-cursor=eye] { cursor: url('./art/cursor-eye.png') 16 16, crosshair; }
 #stage[data-cursor=talk],.hotspot[data-cursor=talk] { cursor: url('./art/cursor-talk.png') 16 16, pointer; }
@@ -505,7 +493,6 @@ dialog > button { margin: .2rem .3rem .2rem 0; }
   .play-status button { font-size: .78rem; }
   .scene-layout { --rail-size: clamp(3.5rem,14.5vw,4rem); --rail-gap: .38rem; }
   .scene-layout { --button-gap: .31rem; }
-  .exit-arrow { width: 3rem; height: 3rem; }
   .exit-arrow-glyph { font-size: 1.2rem; }
   .bubble { top: min(var(--top),24%); left: clamp(44%,var(--left),56%); width: 84%; font-size: .88rem; }
   .bubble.neighbor-warning { top: 57%; }

@@ -17,17 +17,34 @@ export const actions = {
   neighbor: [42,29,21,55],
   elbow: [47.7,42.8,9.7,9.2],
 };
-// Use visible thresholds, stairs and paths where present. Off-screen rooms
-// are reached at the corresponding open edge of the foreground.
+// Each exit pairs its travel direction with the visible threshold or open path.
 export const exits = {
-  street: { yard:[0,19,23,39], porch:[81,23,19,30] },
-  yard: { street:[41,83,25,17], living:[44,45,12,34], backyard:[0,53,19,33] },
-  living: { yard:[36,87,29,13], bedroom:[34,14,12,24], basement:[26,35,14,16], kitchen:[87,82,13,18] },
-  bedroom: { living:[93,29,7,68] },
-  basement: { living:[0,8,19,86] },
-  kitchen: { living:[0,85,28,15], backyard:[39,16,16,31] },
-  backyard: { yard:[31,61,13,27], kitchen:[23,21,13,43] },
-  porch: { street:[33,82,36,18] },
+  street: {
+    yard: ['left',[0,15,27,59]],
+    porch: ['right',[79,18,21,39]],
+  },
+  yard: {
+    street: ['down',[36,81,33,19]],
+    living: ['up',[39,43,24,37]],
+    backyard: ['left',[0,49,24,39]],
+  },
+  living: {
+    yard: ['down',[35,83,33,17]],
+    bedroom: ['up',[25,9,20,26]],
+    basement: ['down',[27,35,17,24]],
+    kitchen: ['right',[82,79,18,21]],
+  },
+  bedroom: { living: ['right',[87,27,13,70]] },
+  basement: { living: ['up',[0,0,26,94]] },
+  kitchen: {
+    living: ['left',[0,76,38,24]],
+    backyard: ['up',[35,11,24,42]],
+  },
+  backyard: {
+    yard: ['down',[22,65,22,35]],
+    kitchen: ['left',[20,14,18,49]],
+  },
+  porch: { street: ['down',[25,84,50,16]] },
 };
 
 export const shadows = { street:[72,59,11,19], yard:[25,64,11,19], backyard:[44,43,12,24] };

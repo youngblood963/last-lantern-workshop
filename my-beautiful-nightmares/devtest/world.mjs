@@ -33,8 +33,15 @@ export const bios = {
 
 export const shadowRooms = ['street','yard','backyard'];
 export const localKey = 'llw-mbn-chapter-one-v1';
+export const chapters = {
+  1: { number: 'One', title: 'Things That Go Bump' },
+};
+export const chapterLabel = ({ chapter }) => {
+  const { number, title } = chapters[chapter];
+  return `Chapter ${number} — ${title}`;
+};
 export const newGame = () => ({
-  version:1, room:'street', inventory:[], acquired:[], found:[], story:{}, hints:{},
+  version:1, chapter:1, room:'street', inventory:[], acquired:[], found:[], story:{}, hints:{},
   shadow:0, knocks:0, door:false, intro:false, finished:false, dialogue:null, pending:null,
   reduceMotion:false,
 });
@@ -59,6 +66,8 @@ export function readProgress(raw) {
     if (state?.version === 1 && Object.hasOwn(rooms,state.room)
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
       && state.story && state.hints) {
+      state.chapter ??= 1;
+      if (!Object.hasOwn(chapters,state.chapter)) return null;
       if (state.room !== 'porch' && state.found.includes(mainIds.double)) {
         state.story.doubleDeparted = true;
         state.door = false;

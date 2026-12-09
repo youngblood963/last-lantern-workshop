@@ -16,12 +16,14 @@ def finish_dialogue(page):
 
 
 def go(page, name):
-    page.get_by_role('button', name=f'Go to {name}', exact=True).first.click()
+    link = page.get_by_role('button', name=f'Go to {name}', exact=True)
+    assert link.count() == 1
+    link.click()
     assert page.locator('#room').inner_text() == name
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(args=['--no-sandbox'])
+    browser = pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None, args=['--no-sandbox'])
     for label, width, height, minimum_control in VIEWPORTS:
         mobile = label != 'desktop'
         page = browser.new_page(
@@ -34,22 +36,25 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda error, current=errors: current.append(str(error)))
         page.goto(URL, wait_until='networkidle')
-        page.get_by_role('button', name='Start', exact=True).click()
+        page.get_by_role('button', name='Start Game', exact=True).click()
 
         controls = page.locator('#cursors button, .rail-right button')
         measurements = controls.evaluate_all("""nodes => nodes.map(node => {
           const rect = node.getBoundingClientRect();
           const label = node.querySelector('span').getBoundingClientRect();
-          const icon = node.querySelector('img').getBoundingClientRect();
+          const icon = node.querySelector('img,svg').getBoundingClientRect();
           return {width:rect.width,height:rect.height,labelFits:node.querySelector('span').scrollWidth <= node.querySelector('span').clientWidth + 1,
             iconCentered:Math.abs(icon.left + icon.width/2 - (rect.left + rect.width/2)) < 2,
             labelCentered:Math.abs(label.left + label.width/2 - (rect.left + rect.width/2)) < 2};
         })""")
-        assert len(measurements) == 5, measurements
+        assert len(measurements) == 7, measurements
         assert len({(round(item['width']),round(item['height'])) for item in measurements}) == 1, measurements
         assert min(item['width'] for item in measurements) >= minimum_control, (label, measurements)
         assert all(item['labelFits'] and item['iconCentered'] and item['labelCentered'] for item in measurements), (label, measurements)
 
+        assert page.locator('#chapter-title').inner_text() == 'Chapter One — Things That Go Bump'
+        assert page.locator('.rail-right button span').all_text_contents() == ['Inventory', 'Abilities', 'Sanctuary', 'Options']
+        assert page.locator('#guide').inner_text() == 'Hint'
         stage = page.locator('#stage').bounding_box()
         configured_ratio = page.locator('#scene-layout').evaluate(
             "node => Number.parseFloat(getComputedStyle(node).getPropertyValue('--ratio'))")
@@ -58,6 +63,10 @@ with sync_playwright() as pw:
             assert stage['width'] >= width - 40, ('portrait art should use the full scene width', stage)
         if label == 'landscape':
             assert stage['width'] >= width * .55, ('landscape art should not lose width to the larger rails', stage)
+        for control in controls.all():
+            box = control.bounding_box()
+            assert (box['x'] + box['width'] <= stage['x'] + .5 or box['x'] >= stage['x'] + stage['width'] - .5
+                    or box['y'] >= stage['y'] + stage['height'] - .5), (label, box, stage)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
 
@@ -67,10 +76,19 @@ with sync_playwright() as pw:
           const rect = node.getBoundingClientRect();
           const glyph = node.querySelector('.exit-arrow-glyph').getBoundingClientRect();
           const style = getComputedStyle(node);
-          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,bg:style.backgroundColor,border:style.borderWidth,label:node.getAttribute('aria-label')};
+          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,opacity:Number(getComputedStyle(node.querySelector('span')).opacity),
+            bg:style.backgroundColor,border:style.borderWidth,title:node.getAttribute('title'),label:node.getAttribute('aria-label')};
         })""")
         assert all(a['width'] >= 44 and a['height'] >= 44 and a['glyphWidth'] <= 25
-                   and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' for a in arrow_check), (label, arrow_check)
+                   and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' and a['title'] is None for a in arrow_check), (label, arrow_check)
+
+        assert all(a['opacity'] > 0 if mobile else a['opacity'] == 0 for a in arrow_check)
+        if not mobile:
+            arrow = arrows.first
+            arrow.hover()
+            assert arrow.locator('span').evaluate("el => Number(getComputedStyle(el).opacity)") > 0
+            page.mouse.move(0,0)
+        assert page.locator('.hotspot[aria-label^="Go to "]').count() == 0
 
         # The portrait is always active, leaves the cursor mode alone, and keeps
         # a held item selected while delivering the existing contextual hint.

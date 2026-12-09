@@ -1,7 +1,7 @@
 import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=shelf-touch';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=cursor';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=directional-arrows';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -112,6 +112,32 @@ function hotspot(label, bounds, onClick, target, cursor) {
   node.addEventListener('pointerleave',hide);
   stage.append(node);
 }
+function navigationArrow(destination, bounds, index, count) {
+  const [x,y,w,h] = bounds;
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const distances = [
+    ['left',cx], ['right',100-cx], ['up',cy], ['down',100-cy],
+  ].sort((a,b) => a[1] - b[1]);
+  const direction = distances[0][0];
+  const glyph = { left:'←', right:'→', up:'↑', down:'↓' }[direction];
+  const node = button('',() => go(destination),'exit-arrow');
+  node.dataset.direction = direction;
+  node.setAttribute('aria-label',`Go to ${rooms[destination][0]}`);
+  node.title = rooms[destination][0];
+  node.append(el('span','exit-arrow-glyph',glyph));
+  const along = direction === 'left' || direction === 'right' ? cy : cx;
+  const spread = (index - (count - 1) / 2) * 12;
+  const position = Math.max(17,Math.min(83,along + spread));
+  if (direction === 'left' || direction === 'right') {
+    node.style.top = `${position}%`;
+    node.style[direction] = '1.2%';
+  } else {
+    node.style.left = `${position}%`;
+    node.style[direction === 'up' ? 'top' : 'bottom'] = '1.2%';
+  }
+  stage.append(node);
+}
 function sprite(name,bounds,style = '') {
   stage.append(pos(image(art(name),`sprite ${style}`),bounds));
 }
@@ -176,9 +202,11 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!dialogue && !state.finished) {
-    for (const [destination,bounds] of Object.entries(exits[room])) {
+    const availableExits = Object.entries(exits[room]);
+    availableExits.forEach(([destination,bounds],index) => {
+      navigationArrow(destination,bounds,index,availableExits.length);
       hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination,'hand');
-    }
+    });
   }
   for (const [target,bounds] of Object.entries({...actions,shadow:shadows[room]})) {
     const action = interaction(state,target,mode,selection);

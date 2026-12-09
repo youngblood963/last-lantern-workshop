@@ -122,6 +122,23 @@ export function sell(state,uid,negotiated=false){
  if(quote)return (value>=standard?'Successful negotiation':'Negotiation unsuccessful')+' — sold '+result;
  return 'Sold '+result;
 }
+export function bulkSaleQuote(state){
+ const valuables=state.inventory.filter(entry=>eligible(state,entry)&&Number.isSafeInteger(entry.uid)&&items[entry.id]?.category==='Valuables');
+ const units=valuables.map(entry=>entry.uid);
+ const total=valuables.reduce((sum,entry)=>sum+offer({...entry,offer:undefined},state),0);
+ return {merchant:state.location,units,total};
+}
+export function sellBulk(state,quote){
+ const current=bulkSaleQuote(state);
+ if(!quote||current.merchant!==quote.merchant||!current.units.length||current.total!==quote.total||
+    current.units.length!==quote.units.length||current.units.some((uid,index)=>uid!==quote.units[index])||
+    new Set(current.units).size!==current.units.length||!Number.isSafeInteger(state.cash+current.total))
+  return 'This sale changed. Review the current offer.';
+ const sold=new Set(current.units);
+ state.inventory=state.inventory.filter(entry=>!sold.has(entry?.uid));
+ state.cash+=current.total;
+ return 'Sold '+sold.size+' '+(sold.size===1?'valuable':'valuables')+' for '+money(current.total)+'.';
+}
 export function purchase(state,id,count){
  const item=items[id];
  if(!offeredHere(state,item))return 'This item is unavailable here.';

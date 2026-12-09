@@ -8,7 +8,7 @@ import {placements,placementBounds,positionOccupied,spriteCells} from './placeme
 import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
@@ -476,7 +476,7 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    const delta=state.cash-before;
    if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
   });
-  if(selling&&state.location==='107'&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
+  if(selling&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
   if(!selling&&/^Purchased /.test(feedback)){
    commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page,'',categories);
    const receipt=text(el('panel-content'),feedback);
@@ -484,9 +484,16 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    receipt.setAttribute('role','status');
   }
  };
- if(selling&&state.location==='107'){
+ if(selling){
   if(transaction){const receipt=text(body,transaction);receipt.setAttribute('role','status');}
-  const listings=state.inventory.filter(entry=>eligible(state,entry)||resaleFurnishings.has(entry?.id));
+  const listings=state.inventory.filter(entry=>eligible(state,entry)||state.location==='107'&&resaleFurnishings.has(entry?.id));
+  const quote=bulkSaleQuote(state);
+  if(quote.units.length)button('Bulk Sell',()=>{
+   openPanel('Bulk Sell');
+   text(body,'Sell '+quote.units.length+' '+(quote.units.length===1?'valuable':'valuables')+' for '+money(quote.total)+'?');
+   button('Confirm Sale',()=>finish(()=>sellBulk(state,quote)),body);
+   button('Cancel',()=>commerce(mode,undefined,page,transaction),body).focus();
+  },body);
   if(!listings.length)text(body,'You have nothing this shop can buy.');
   const size=5;
   const current=Math.min(page,Math.max(0,Math.ceil(listings.length/size)-1));
@@ -496,7 +503,7 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    text(row,itemName(entry)+' — '+money(valuable?offer(entry,state):buyback(entry)),'h3');
    const transact=negotiated=>finish(()=>valuable?sell(state,entry.uid,negotiated):sellFurnishing(state,entry.id));
    button('Sell',()=>transact(false),row);
-   if(valuable&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
+   if(valuable&&state.location==='107'&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
   }
   if(current>0)button('Previous',()=>commerce(mode,undefined,current-1,transaction),body);
   if((current+1)*size<listings.length)button('More',()=>commerce(mode,undefined,current+1,transaction),body);
@@ -522,36 +529,6 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    return;
   }
  }
- if(id===undefined){
-  const listings=selling?[
-   ...state.inventory.filter(entry=>eligible(state,entry)).map(entry=>[itemName(entry)+' — '+money(offer(entry,state)),entry.uid]),
-   ...(state.location==='107'?state.inventory.filter(entry=>resaleFurnishings.has(entry?.id)).map(entry=>[itemName(entry)+' — '+money(buyback(entry)),entry.id]):[])
-  ]:stock(state).map(item=>[
-   item.name+' — '+money(purchasePrice(state,item))+
-   (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),item.id
-  ]);
-  if(!listings.length)text(body,selling?'You have nothing this shop can buy.':'Nothing is in stock today.');
-  const size=listings.length<=9?9:7;
-  for(const [label,id] of listings.slice(page*size,(page+1)*size))button(label,()=>commerce(mode,id,page),body);
-  if(page>0)button('Previous',()=>commerce(mode,undefined,page-1),body);
-  if((page+1)*size<listings.length)button('More',()=>commerce(mode,undefined,page+1),body);
-  return;
- }
- if(selling&&typeof id==='string'){
-  const entry=state.inventory.find(item=>item?.id===id);
-  if(!entry||!resaleFurnishings.has(id)||state.location!=='107'){change();return;}
-  text(body,itemName(entry),'h3');
-  button('Accept Offer — '+money(buyback(entry)),()=>finish(()=>sellFurnishing(state,id)),body);
- }else if(selling){
-  const entry=state.inventory.find(item=>item?.uid===id);
-  if(!eligible(state,entry)){change();return;}
-  const item=items[entry.id];
-  text(body,item.name,'h3');
-  text(body,item.id==='guitar'&&state.location==='107'?'The pawnbroker runs a hand along the guitar’s neck. “She’s seen better days, but I can do something with it.”':item.description);
-  const value=offer(entry,state);
-  text(body,'Offer: '+money(value));
-  button('Accept Offer — '+money(value),()=>finish(()=>sell(state,id)),body);
- }else{
   const item=stock(state).find(value=>value.id===id);
   if(!item){change();return;}
   const price=purchasePrice(state,item);
@@ -576,7 +553,6 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
- }
  button('Back',change,body);
 }
 

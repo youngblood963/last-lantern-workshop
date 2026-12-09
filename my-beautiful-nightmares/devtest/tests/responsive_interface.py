@@ -105,7 +105,10 @@ with sync_playwright() as pw:
         finish_dialogue(page)
 
         page.get_by_role('button', name='Eye', exact=True).click()
-        page.get_by_role('button', name='Examine Street', exact=True).click()
+        scenery = page.get_by_role('button', name='Examine Street', exact=True)
+        cursor = scenery.evaluate('node => getComputedStyle(node).cursor')
+        assert 'cursor-eye.png' in cursor, (label, cursor)
+        scenery.click()
         assert ('The night is unusually still. Moonlight glistens upon the empty street, and the houses stand silent. '
                 'Something about the darkness feels strangely inviting.') in page.locator('.bubble').inner_text()
         finish_dialogue(page)

@@ -181,7 +181,8 @@ export function interaction(s,target,cursor,selection) {
       return {kind:'target',label:`Use on ${object}`};
     return null;
   }
-  if (cursor === 'eye' && examinations[target])
+  const touchesUnrecruitedShelf = cursor === 'hand' && target === 'shelf' && !discovered(s,'doll');
+  if ((cursor === 'eye' || touchesUnrecruitedShelf) && examinations[target])
     return {kind:'examine',label:`Examine ${examinations[target][0]}`};
   if (cursor === 'talk' && (target === 'lottie' || (target === 'neighbor' && [1,2].includes(s.story.ask))))
     return {kind:'talk',label:`Talk to ${examinations[target][0]}`};

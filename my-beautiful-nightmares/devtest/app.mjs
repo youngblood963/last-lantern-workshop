@@ -1,4 +1,4 @@
-import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=bedroom-opening';
+import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=shelf-touch';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=cursor';

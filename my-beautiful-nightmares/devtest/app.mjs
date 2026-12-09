@@ -4,7 +4,7 @@ import { showCollection } from './sanctuary.mjs?v=sanctuary-reward';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=sanctuary-reward';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=sanctuary-reward';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=lottie-study-dialogue';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -181,7 +181,7 @@ function renderStudy(dialogue) {
     if (!state.acquired.includes('broken-bell')) prop('broken-bell',[64.5,47,5,7]);
     if (!state.acquired.includes('clapper')) prop('clapper',[74,48,4,5]);
   }
-  if (state.tutorial >= lessons.shrink) sprite('study-door-opening',studyTargets['study-opening'],'study-overlay');
+  sprite('study-door-opening',studyTargets['study-opening'],'study-overlay');
   if (state.tutorial === lessons.shrink) prop('study-key',[93.6,71,1.7,3]);
   if (state.tutorial === lessons.leave && !dialogue) navigationArrow('study-exit',studyExit);
 }

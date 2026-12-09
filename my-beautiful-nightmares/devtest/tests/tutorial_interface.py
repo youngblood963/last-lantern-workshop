@@ -44,6 +44,9 @@ with sync_playwright() as pw:
         assert page.evaluate('localStorage.length') == 0
         scene = page.locator('#stage .scene')
         assert scene.evaluate('async img => {await img.decode(); return img.naturalWidth === 1672 && img.naturalHeight === 941;}')
+        page.locator('#stage img[src$="study-door-opening.webp"]').evaluate('img => img.decode()')
+        assert page.locator('[data-target=study-opening]').count() == 0
+        assert page.locator('#stage img[src*="item-study-key"]').count() == 0
         original = page.locator('#stage').bounding_box()
         assert abs(original['width']/original['height'] - 1672/941) < .003
         assert scene.evaluate('img => getComputedStyle(img).objectFit') == 'contain'
@@ -53,7 +56,7 @@ with sync_playwright() as pw:
         assert page.locator('.sanctuary-mumbles.unrecruited').count() == 1
         click(b('Close'))
         target('study-lottie')
-        expect(page.locator('.bubble')).to_contain_text('Is this your first nightmare, darling?')
+        expect(page.locator('.bubble')).to_contain_text("You've never been inside a nightmare before? Hehehe... I'll show you around.")
         done()
         click(b('Eye'))
         backdrop = page.locator('[data-target=environment]')
@@ -63,7 +66,7 @@ with sync_playwright() as pw:
         expect(page.locator('.bubble')).to_contain_text('Moonlight spills')
         done()
         target('chest-key')
-        expect(page.locator('.bubble')).to_contain_text('Choose Hand')
+        expect(page.locator('.bubble')).to_contain_text('Pick Hand')
         done()
         click(b('Hand'))
         target('chest-key')
@@ -106,11 +109,11 @@ with sync_playwright() as pw:
         done()
         inventory('study-key')
         click(b('Ask Lottie for a hint'))
-        expect(page.locator('.bubble')).to_contain_text('key should fit')
+        expect(page.locator('.bubble')).to_contain_text('little key fits the door')
         done()
         select('study-key')
         target('study-door')
-        expect(page.locator('.bubble')).to_contain_text('visible arrow')
+        expect(page.locator('.bubble')).to_contain_text('just tap the arrow')
         done()
         inventory()
         assert page.locator('#stage').bounding_box() == original
@@ -119,7 +122,7 @@ with sync_playwright() as pw:
             exit_button.hover()
             assert exit_button.locator('span').evaluate('node => Number(getComputedStyle(node).opacity)') > 0
         click(exit_button)
-        expect(page.locator('.bubble')).to_contain_text("You're quite good at nightmares")
+        expect(page.locator('.bubble')).to_contain_text("That was fun! Ready for a REAL nightmare?")
         done()
         assert page.evaluate('Object.keys(localStorage)') == ['llw-mbn-mumbles-unlocked']
         click(b('Begin Adventure'))

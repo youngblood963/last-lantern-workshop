@@ -10,18 +10,18 @@ export const lessons = Object.freeze({
 const lessonNames = Object.keys(lessons);
 
 const text = {
-  eye: 'Choose Eye, then examine the study.',
-  hand: 'Choose Hand and pick up the antique key on the writing desk.',
-  talk: 'Choose Talk, then click Mumbles. Gently, darling.',
-  chest: 'Open Inventory, select the antique key, then use it on the chest.',
-  gather: 'Use Hand to take the bell and its clapper from the chest.',
-  combine: 'Open Inventory. Select one bell piece, then the other, to combine them.',
-  give: 'Select the repaired bell in Inventory and give it to Mumbles.',
-  sanctuary: 'Open Sanctuary and select Mumbles to learn about your new friend.',
-  shrink: 'Open Abilities, select Shrink, then use it on the small opening by the door.',
-  hint: 'Click my Hint portrait in the upper right whenever you need a little help.',
-  unlock: 'Select the door key in Inventory and use it on the study door.',
-  leave: 'Hover over the exit to reveal its arrow on desktop, or tap the visible arrow on mobile.',
+  eye: 'Pick Eye and look around the study. Go on. The room won’t bite.',
+  hand: 'See the old key on the desk? Pick Hand, then take it.',
+  talk: 'Pick Talk, then click Mumbles. He scares easier than you do. Probably.',
+  chest: 'Open Inventory and pick the old key. Now click the chest. Let’s see what it’s hiding.',
+  gather: 'Pick Hand and take both bell pieces from the chest. That little bit is called a clapper.',
+  combine: 'Open Inventory. Click one bell piece, then the other. They fit together!',
+  give: 'Pick the fixed bell in Inventory, then click Mumbles to give it to him. I bet he’ll squeak.',
+  sanctuary: 'Open Sanctuary and click Mumbles. Go see where he ended up!',
+  shrink: 'Open Abilities and pick Shrink. Then click the little hole at the bottom of the door. Let’s see how tiny he can get.',
+  hint: 'See my face in the top right? Click Hint. I know a thing or two.',
+  unlock: 'Pick the door key in Inventory, then click the door. Go on. I want to see what’s out there.',
+  leave: 'On a computer, move your mouse over the door, then click the arrow. On a phone, just tap the arrow. Coming?',
 };
 
 export function newTutorial(reduceMotion) {
@@ -60,8 +60,8 @@ export function tutorialInteraction(state,target,mode,selection) {
 
 export function tutorialHint(state) {
   if (state.dialogue || state.finished) return;
-  if (state.tutorial === lessons.hint) next(state,'unlock',['Lottie','That little key should fit the study door, darling.']);
-  else speak(state,[['Lottie',text[lessonNames[state.tutorial-1]] ?? 'Come and say hello, darling.']]);
+  if (state.tutorial === lessons.hint) next(state,'unlock',['Lottie','Ooh! I bet that little key fits the door.']);
+  else speak(state,[['Lottie',text[lessonNames[state.tutorial-1]] ?? 'Come say hi. I don’t bite.']]);
 }
 
 export function examineTutorial(state,target,mode,selection) {
@@ -70,7 +70,7 @@ export function examineTutorial(state,target,mode,selection) {
   const uses = (id,type = 'item') => mode === 'hand' && selection?.id === id && selection.type === type &&
     (type === 'ability' ? state.found : state.inventory).includes(id);
   if (target === 'study-lottie' && step === lessons.meet) {
-    next(state,'eye',['Lottie',"Is this your first nightmare, darling? Don't worry. I'll show you how things work around here."]);
+    next(state,'eye',['Lottie',"You've never been inside a nightmare before? Hehehe... I'll show you around."]);
   } else if (target === 'environment') {
     const flavor = ['You','Moonlight spills across the writing desk. The books look as though they have agreed to keep each other’s secrets.'];
     if (step === lessons.eye) next(state,'hand',flavor);
@@ -95,7 +95,7 @@ export function examineTutorial(state,target,mode,selection) {
   } else {
     // Corrective dialogue uses the same guidance as the portrait without advancing the Hint lesson.
     const line = step === lessons.hint ? text.hint : text[lessonNames[step-1]];
-    speak(state,[['Lottie',line ?? 'Come and say hello, darling.']]);
+    speak(state,[['Lottie',line ?? 'Come say hi. I don’t bite.']]);
     return 'Try the highlighted action.';
   }
   return '';
@@ -107,14 +107,14 @@ export function bellCombined(state) {
 
 export function visitedMumbles(state) {
   if (state.tutorial === lessons.sanctuary) {
-    next(state,'shrink',['Lottie','Befriended monsters live in the Sanctuary. Each one lends you a special ability.']);
+    next(state,'shrink',['Lottie','My friends hang out in the Sanctuary. They all know a trick, and they’ll let you use it too.']);
   }
 }
 
 export function exitStudy(state) {
   if (state.tutorial !== lessons.leave || state.dialogue) return false;
   state.tutorial = lessons.complete;
-  speak(state,[['Lottie',"Wonderful, darling! You're quite good at nightmares. Now, shall we try a real one?"]]);
+  speak(state,[['Lottie',"That was fun! Ready for a REAL nightmare?"]]);
   return true;
 }
 

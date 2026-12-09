@@ -100,7 +100,7 @@ test('Hygiene uses available restroom capacity before supplies and shortages red
  }
 });
 
-test('study reserves a reusable book, preserves natural skills and shortens later work',()=>{
+test('legacy study completes and preserves learned skills without changing work duration',()=>{
  let s={...fresh(),location:'food'};
  give(s,{'electrical-guide':1,food:6,water:6,hygiene:6});
  for(const [name,profession] of [['Steve','General laborer'],['Frank','Electrician'],['Nora','Farmer']]){
@@ -112,8 +112,8 @@ test('study reserves a reusable book, preserves natural skills and shortens late
  s=saved(s);advanceClock(s,90);
  assert.deepEqual(s.phase.workers.Steve.skills,['Electrician']);
  assert.equal(quantity(s,'electrical-guide'),1);
- assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Steve),45);
- assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Frank),30);
+ assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Steve),60);
+ assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Frank),60);
  assert.match(startWork(s,'food','scout-fuel',{name:'Nora'}),/assigned/);
  advanceClock(s,210);
  assert.equal(quantity(s,'fuel'),0);

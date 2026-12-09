@@ -5,8 +5,8 @@ import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
-import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,professionDescriptions,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing} from './work.mjs?v=pixel-prototype-1';
+import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
+import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
 import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
@@ -35,7 +35,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const original=task(s,id,key);
   if(!original){button('Back',back,body);return;}
   text(body,original.label,'h3');
-  let color, selection, bulbs;
+  let color, bulbs;
   if(key==='bulb'&&original.remaining>0){
    const label=text(body,'Lights to install','label');
    bulbs=document.createElement('select');
@@ -54,26 +54,18 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    for(const [value,label] of [['tile','Tile'],['carpet','Carpet']])color.add(new Option(label,value));
    body.append(color);
   }
-  const workers=Object.values(phase(s).workers).filter(w=>!w.job&&!w.guard);
-  if(workers.length){
-   selection=document.createElement('select');
-   selection.setAttribute('aria-label','Worker');
-   selection.add(new Option('Do it yourself',''));
-   for(const worker of workers)selection.add(new Option(worker.name+' · '+worker.profession,worker.name));
-   body.append(selection);
-  }
   const information=text(body,'');
-  const action=button('Start task',()=>commit(()=>startWork(s,id,key,{name:selection?.value||undefined,color:color?.value,count:Number(bulbs?.value||1)}),back),body);
+  const action=button('Start task',()=>commit(()=>startWork(s,id,key,{color:color?.value,count:Number(bulbs?.value||1)}),back),body);
   function refresh(){
-   const spec=task(s,id,key,color?.value,Number(bulbs?.value||1)),name=selection?.value||undefined;
-   const minutes=minutesFor(s,id,spec,phase(s).workers[name]);
-   const issue=problem(s,id,spec,name);
+   const spec=task(s,id,key,color?.value,Number(bulbs?.value||1));
+   const minutes=minutesFor(s,id,spec);
+   const issue=problem(s,id,spec);
    const requirements=[...Object.entries(spec.materials).map(([item,count])=>items[item].name+' '+quantity(s,item)+'/'+count),...spec.tools.map(item=>items[item]?.name+' (reusable)')];
    information.textContent=[minutes?minutes+' min': 'Ongoing duty',...requirements,issue].filter(Boolean).join(' · ');
-   action.textContent=name?'Assign '+name+' · '+(minutes?minutes+' min':'Watch'):'Start task · '+minutes+' min';
+   action.textContent='Start task · '+minutes+' min';
    action.disabled=Boolean(issue);
   }
-  bulbs?.addEventListener('change',refresh);color?.addEventListener('change',refresh);selection?.addEventListener('change',refresh);refresh();
+  bulbs?.addEventListener('change',refresh);color?.addEventListener('change',refresh);refresh();
   button('Back',back,body);
  }
  function pageButtons(body,entries,page,show,reserved=0){
@@ -197,7 +189,6 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    button(task(s,id,key).label,()=>taskDetail(id,key,back),body);
   }
   if(local.facility==='kitchen')button('Prepare food',()=>taskDetail(id,'cook',back),body);
-  if(local.facility==='security')button('Stand security watch',()=>taskDetail(id,'guard',back),body);
   if(local.facility==='storage'){
    const section=text(body,'','details');text(section,'Stored supplies','summary');
    for(const entry of s.inventory.filter(entry=>entry?.id&&!items[entry.id]?.resale&&!['food','water','hygiene'].includes(entry.id))){
@@ -284,30 +275,29 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
     survivorPortraits(body,names);
     for(const member of offer.members||[offer]){
      text(body,member.name+' · '+member.profession,'h4');
-     text(body,member.description+' '+(professionDescriptions[member.profession]||''));
+     text(body,member.description);
     }
     text(body,'Available through Day '+(offer.expires-1)+'.');
     const projected=assessment(s,offer);
     text(body,'Projected shortages with '+projected.needed+' residents · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
-    button(size===1?'Accept '+offer.name:'Accept all '+size,()=>commit(()=>recruit(s,offer.name,true)?names.join(', ')+' joined.':'This offer has expired.',()=>community(section,offerPage)),body);
+    button(size===1?'Accept '+offer.name:'Accept all '+size,()=>commit(()=>{
+     if(!recruit(s,offer.name,true))return 'This offer has expired.';
+     scheduleWorkforce(s);
+     return names.join(', ')+' joined.';
+    },()=>community(section,offerPage)),body);
     button(size===1?'Decline '+offer.name:'Decline group',()=>commit(()=>recruit(s,offer.name,false)?names.join(', ')+' departed.':'This offer has expired.',()=>community(section,offerPage)),body);
    }
    if(offerPage>0)button('Previous',()=>community(section,offerPage-1),body);
    if((offerPage+1)*pageSize<p.offers.length)button('More',()=>community(section,offerPage+1),body);
   }
-  if(section==='Work assignments')button('Bulk Scavenging Assignments',bulkScavenging,body);
+  if(section==='Work assignments')return workforce(s,body);
   for(const worker of Object.values(p.workers)){
    if(section==='Residents'){
     text(body,memberNames(worker).join(' and ')+' · '+worker.profession,'h3');
     survivorPortraits(body,memberNames(worker));
-    text(body,professionDescriptions[worker.profession]+'.'+(worker.skills?.length?' Learned: '+worker.skills.join(', '):''));
+    text(body,worker.description||'');
    }
-   if(section==='Work assignments'){
-    text(body,worker.name+' · '+worker.profession,'h3');
-    if(worker.job)text(body,worker.job.spec.label+' · '+worker.job.left+' min remaining'+(p.minute+worker.job.left<=rules.end?' · '+formatTime(p.minute+worker.job.left):' · Continues tomorrow'));
-    else if(worker.guard)button('End watch at '+roomName(worker.guard),()=>commit(()=>{delete worker.guard;return 'Watch ended.';},()=>community(section)),body);
-    else button('Assign '+worker.name,()=>workerAssignment(worker.name),body);
-   }
+
   }
   if(section==='Concerns'){
    let count=0;
@@ -333,50 +323,36 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const low=!shortage&&f.needed>0&&['food','water'].some(n=>f.available[n]<2*f.needed);
   return {f,shortage,gaps,style:shortage?'warning':low?'low':'success'};
  }
- function bulkScavenging(){
-  const s=state(),body=openPanel('Bulk Scavenging Assignments');
-  const available=()=>Object.values(phase(s).workers).filter(worker=>!worker.job&&!worker.guard);
-  const count=available().length;
-  text(body,'Available workers: '+count);
-  const fields=['Scavenge for valuables','Scavenge for fuel'].map(label=>{
+ function workforce(s,body){
+  const p=phase(s),workers=Object.values(p.workers),count=workers.length;
+  const config=p.workforce||{};
+  text(body,'Available Workforce: '+count);
+  text(body,'Allocations repeat daily. Missions already underway will finish.');
+  const fields=[['Scavenge for Valuables','scout'],['Find Fuel','scout-fuel']].map(([label,key])=>{
    const wrapper=text(body,label+' ','label'),input=document.createElement('input');
-   input.type='number';input.min='0';input.max=String(count);input.step='1';input.value='0';
+   input.type='number';input.min='0';input.max=String(count);input.step='1';input.value=String(config[key]||0);
    wrapper.append(input);
    return input;
   });
   const left=text(body,'');
-  function selection(){
-   const amounts=fields.map(field=>field.valueAsNumber);
-   const total=amounts.reduce((sum,value)=>sum+value,0);
-   return {amounts,total,valid:amounts.every(n=>Number.isInteger(n)&&n>=0)&&total<=available().length};
-  }
+  const values=()=>fields.map(field=>field.valueAsNumber);
   const apply=button('Apply Assignments',()=>commit(()=>{
-   const {amounts,total,valid}=selection(),workers=available();
-   if(!valid||!total||phase(s).results||s.setupActive)return 'Choose a valid number of available workers.';
-   const jobs=workers.slice(0,total).map((worker,index)=>[worker.name,index<amounts[0]?'scout':'scout-fuel']);
-   if(jobs.some(([name,key])=>problem(s,'food',task(s,'food',key),name)))return 'A selected worker is unavailable.';
-   for(const [name,key] of jobs)startWork(s,'food',key,{name});
-   return 'Assigned '+total+' workers to scavenging.';
+   return setWorkforce(s,...values())?'Workforce allocations saved.':'Choose a valid number of workers.';
   },()=>community('Work assignments')),body);
   function refresh(){
-   const {total,valid}=selection();
-   left.textContent=valid?'Unassigned: '+(available().length-total):'Choose quantities within the available workforce.';
-   apply.disabled=!valid||!total||s.setupActive;
+   const counts=values(),total=counts[0]+counts[1];
+   const valid=counts.every(n=>Number.isInteger(n)&&n>=0)&&total<=count;
+   left.textContent=valid?'Unassigned: '+(count-total):'Choose quantities within the available workforce.';
+   apply.disabled=!valid||s.setupActive;
   }
   for(const field of fields)field.addEventListener('input',refresh);
   refresh();
-  button('Back',()=>community('Work assignments'),body);
- }
- function workerAssignment(name,page=0){
-  const s=state(),body=openPanel(name+' · Work assignment'),back=()=>community('Work assignments');
-  const choices=['scout','scout-fuel',...Object.values(items).filter(i=>i.skill&&quantity(s,i.id)).map(i=>'study:'+i.id)];
-  const entries=choices.map(key=>{
-   const spec=task(s,'food',key),issue=problem(s,'food',spec,name);
-   return [spec.label+' · '+(issue||minutesFor(s,'food',spec,phase(s).workers[name])+' min'),
-    ()=>commit(()=>startWork(s,'food',key,{name}),back)];
-  });
-  pageButtons(body,entries,page,n=>workerAssignment(name,n),1);
-  button('Back',back,body);
+  for(const [key,label] of [['scout','Scavenging for valuables'],['scout-fuel','Finding fuel']]){
+   const active=workers.filter(worker=>worker.job?.key===key).length;
+   text(body,label+' · '+active+' in progress');
+  }
+  const legacy=workers.filter(worker=>worker.job&&!['scout','scout-fuel'].includes(worker.job.key)).length;
+  if(legacy)text(body,legacy+' completing previous work');
  }
  function resources(){
   const {f}=resourceStatus(),body=openPanel('Community Resources');
@@ -505,7 +481,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(r.final){
    const days=phase(s).history;
    text(body,'Recorded days '+days.length+' · Days with all needs met '+days.filter(d=>needs.every(n=>d.provided[n]===d.needed)).length+' · Restoration points '+s.points);
-  }else button('Start next day',()=>commit(()=>nextDay(s)),body);
+  }else button('Start next day',()=>commit(()=>{if(nextDay(s))scheduleWorkforce(s);}),body);
  }
  return {dockStorage,room,furnishingMenu,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
 }

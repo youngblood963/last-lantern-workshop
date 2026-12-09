@@ -103,11 +103,8 @@ export function restorationAvailable(state,id){
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
 const repeatable=new Set(['plant','harvest','cook','scout','scout-fuel','guard','bed','bunk','paint']);
-export function minutesFor(state,id,spec,worker){
+export function minutesFor(state,id,spec){
  let duration=rules.duration[spec.duration];
- if(worker&&worker.profession===spec.profession&&!['Cook','Farmer','General laborer','Security guard'].includes(worker.profession))duration*=rules.shorten;
- const trainedSkill=spec.profession==='Carpenter'?'Handyman':spec.profession;
- if(worker?.profession!==spec.profession&&worker?.skills?.includes(trainedSkill))duration*=.75;
  if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter','Painter'].includes(spec.profession)){
   if(locationCompleted(state,'department'))duration*=.5;
   else if(Object.values(phase(state).rooms).some(room=>room.facility==='workshop'))duration*=.8;
@@ -292,12 +289,47 @@ export function forecast(state){
  const available={...summary.available};
  return {...summary,available,production,scheduled};
 }
+const workforceMissions=['scout','scout-fuel'];
+export function setWorkforce(state,valuables,fuel){
+ const p=phase(state);
+ if(state.setupActive||p.results||![valuables,fuel].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    valuables+fuel>Object.keys(p.workers).length)return false;
+ p.workforce={scout:valuables,'scout-fuel':fuel};
+ scheduleWorkforce(state);
+ return true;
+}
+
+export function scheduleWorkforce(state){
+ const p=phase(state);
+ if(!p.workforce||p.results||state.setupActive||p.minute>=rules.end)return;
+ const workers=Object.values(p.workers);
+ if(p.workforceShift?.day!==state.day){
+  const active=workers.filter(worker=>workforceMissions.includes(worker.job?.key));
+  p.workforceShift={day:state.day,assigned:Object.fromEntries(active.map(worker=>[worker.name,worker.job.key]))};
+ }
+ const assigned=p.workforceShift.assigned;
+ let remaining=p.workforce.scout+p.workforce['scout-fuel']-Object.keys(assigned).length;
+ const ready=workers.filter(worker=>!worker.job&&!worker.guard&&!Object.hasOwn(assigned,worker.name));
+ for(const key of workforceMissions){
+  const already=Object.values(assigned).filter(mission=>mission===key).length;
+  const count=Math.min(p.workforce[key]-already,remaining,ready.length);
+  for(let i=0;i<count;i++){
+   const worker=ready.shift();
+   const spec=task(state,'food',key);
+   if(problem(state,'food',spec,worker.name))continue;
+   startWork(state,'food',key,{name:worker.name});
+   assigned[worker.name]=key;
+   remaining--;
+  }
+ }
+}
 export function advanceClock(state,minutes){
  const p=phase(state);
  if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
  const startMinute=p.minute;
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
+ if(elapsed>0)scheduleWorkforce(state);
  const active=Object.values(p.workers).filter(worker=>worker.job);
  const completed=active.filter(worker=>worker.job.left<=elapsed).sort((a,b)=>a.job.left-b.job.left);
  for(const worker of completed){
@@ -350,7 +382,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   spec.position=position;
  }
  const worker=phase(state).workers[name];
- const duration=minutesFor(state,id,spec,worker);
+ const duration=minutesFor(state,id,spec);
  if(!worker&&!devtest){
   const blockedTime=actionAllowed(state,duration);
   if(blockedTime)return blockedTime;

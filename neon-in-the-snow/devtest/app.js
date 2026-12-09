@@ -284,7 +284,7 @@ function passTime(){
   },body);
   wait.disabled=phase(state).minute+minutes>rules.end;
  }
- button('Cancel',()=>panel.close(),body);
+ button('Cancel',()=>showPanel('Options'),body);
 }
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
@@ -450,7 +450,6 @@ function render(){
  if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
  actions.append(...interactions);
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
- if(!state.setupActive&&room.id==='atrium')button('Pass Time',passTime,actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -472,11 +471,13 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
   if(committed||!panel.open)return;
   committed=true;panel.close();update(()=>{
    const before=state.cash;
-   feedback=message();
+   const result=message();
+   if(selling)transaction=result;
+   else feedback=result;
    const delta=state.cash-before;
    if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
   });
-  if(selling&&!phase(state).results){commerce(mode,undefined,page,feedback);return;}
+  if(selling&&!phase(state).results){commerce(mode,undefined,page,transaction);return;}
   if(!selling&&/^Purchased /.test(feedback)){
    commerce(mode,stock(state).some(item=>item.id===id)?id:undefined,page,'',categories);
    const receipt=text(el('panel-content'),feedback);
@@ -794,6 +795,7 @@ function showPanel(name){
   const endDay=button('End Day Early',community.confirmEnd,actions);
   endDay.disabled=state.setupActive;
   if(state.setupActive)endDay.title='Begin Day 1 before ending the day.';
+  if(!state.setupActive&&state.intro>=opening.length)button('Pass Time',passTime,actions);
   button('DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
  }
  if(name==='DEVTOOLS')devtools(body);

@@ -31,6 +31,35 @@ def check_frame(page, selector):
     assert not difference.crop((1,1,framed.width-1,framed.height-1)).getbbox(), selector
 
 
+def check_start_glow(page):
+    page.emulate_media(reduced_motion='no-preference')
+    start = page.locator('#start')
+    timing = start.evaluate("""button => {
+        const animation = button.getAnimations()[0];
+        const {duration,iterations} = animation.effect.getTiming();
+        return [duration,iterations === Infinity];
+    }""")
+    assert timing == [2500,True], timing
+    sampled = start.evaluate("""button => {
+        const animation = button.getAnimations()[0];
+        animation.pause();
+        return [0,625,1250,1875,2500].map(time => {
+            animation.currentTime = time;
+            const {x,y,width,height} = button.getBoundingClientRect();
+            const {boxShadow} = getComputedStyle(button);
+            return {boxShadow, x, y, width, height};
+        });
+    }""")
+    assert sampled[0] == sampled[-1]
+    assert sampled[0]['boxShadow'] != sampled[2]['boxShadow']
+    assert sampled[1]['boxShadow'] == sampled[3]['boxShadow']
+    assert len({(p['x'],p['y'],p['width'],p['height']) for p in sampled}) == 1
+    for selector in ('#continue','#new-game'):
+        assert page.locator(selector).evaluate("el => getComputedStyle(el).animationName") == 'none'
+    page.emulate_media(reduced_motion='reduce')
+    assert start.evaluate("el => getComputedStyle(el).animationName") == 'none'
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
     for width,height in ((1920,1080),(390,844),(844,390)):
@@ -38,6 +67,7 @@ with sync_playwright() as pw:
                                 reduced_motion='reduce',has_touch=width == 390)
         page.goto(url)
         check_frame(page,'.title-art')
+        check_start_glow(page)
         page.get_by_role('button',name='Start',exact=True).click()
         check_frame(page,'#stage')
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
@@ -50,5 +80,5 @@ with sync_playwright() as pw:
         # The pickup must still hit the position on the uncropped bedroom scene.
         page.locator('[data-target=flashlight]').click()
         assert page.locator('.bubble').is_visible()
-        print(f'{width}×{height}: title and scene frames leave the art pixels untouched.')
+        print(f'{width}×{height}: external frames and accessible 2.5-second START glow verified.')
         page.close()

@@ -1,5 +1,5 @@
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sanctuary-reward';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sanctuary-reward';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=illustrated-abilities';
 import { showCollection } from './sanctuary.mjs?v=sanctuary-reward';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=sanctuary-reward';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
@@ -20,6 +20,55 @@ let storageBlocked = false;
 let savedSnapshot = null;
 let persistedSnapshot = null;
 let adventure = null;
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const abilityAnimations = {
+  'doll-crawl': {bounds:[32,58,19,30],duration:3600},
+  'bed-dig': {bounds:[69,53,24,26],duration:3800},
+};
+let abilityPlayback = null;
+
+function stopAbilityAnimation() {
+  if (!abilityPlayback) return;
+  clearTimeout(abilityPlayback.timer);
+  abilityPlayback.node.remove();
+  abilityPlayback = null;
+}
+
+function playAbilityAnimation(effect) {
+  const animation = abilityAnimations[effect];
+  if (!animation || state.reduceMotion || reducedMotion.matches) return;
+  const node = pos(el('div',`sprite ability-animation ${effect}`),animation.bounds);
+  const gif = el('img');
+  gif.alt = '';
+  gif.draggable = false;
+  node.append(gif);
+  const playback = {node,dialogue:state.dialogue,timer:null};
+  abilityPlayback = playback;
+  const finish = () => {
+    if (abilityPlayback !== playback) return;
+    stopAbilityAnimation();
+    render();
+  };
+  // Fall back to dialogue if art is unavailable or cannot be loaded in time.
+  playback.timer = setTimeout(finish,7000);
+  gif.addEventListener('load',() => {
+    if (abilityPlayback !== playback) return;
+    clearTimeout(playback.timer);
+    node.style.setProperty('--ability-duration',`${animation.duration}ms`);
+    node.classList.add('playing');
+    playback.timer = setTimeout(finish,animation.duration);
+  },{once:true});
+  gif.addEventListener('error',finish,{once:true});
+  gif.src = `./art/${effect}.gif?v=phase-one`;
+}
+
+reducedMotion.addEventListener('change',() => {
+  if (reducedMotion.matches && abilityPlayback) {
+    stopAbilityAnimation();
+    render();
+  }
+});
 
 const actionFor = target => state.tutorial
   ? tutorialInteraction(state,target,mode,selection) : interaction(state,target,mode,selection);
@@ -65,6 +114,7 @@ function pos(node,[x,y,w,h]) {
 function activate(target) {
   if (!actionFor(target)) return;
   feedback = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
+  playAbilityAnimation(state.dialogue?.sceneEffect);
   if (selection && !feedback) selection = null;
   if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
@@ -187,6 +237,7 @@ function renderStudy(dialogue) {
 }
 
 function renderStage() {
+  if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
@@ -230,7 +281,7 @@ function renderStage() {
     if (!state.acquired.includes('battery')) prop('battery',[16,77,2.5,3]);
     if (dialogue?.sceneEffect === 'mumbles-couch') mumblesRetrieval([34,64,13,24],'battery','mumbles-couch');
   }
-  if (room === 'backyard' && dialogue?.after === 'ending') sprite('lottie',[59,25,22,69]);
+  if (room === 'backyard' && dialogue?.after === 'ending' && !abilityPlayback) sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
   } else if (!state.tutorial && visibleTarget(state,'shadow')) {
@@ -247,6 +298,10 @@ function renderStage() {
   for (const [target,bounds] of Object.entries(state.tutorial ? studyTargets : {...actions,shadow:shadows[room]})) {
     const action = actionFor(target);
     if (action) hotspot(action.label,bounds,() => activate(target),target,mode);
+  }
+  if (abilityPlayback) {
+    stage.append(abilityPlayback.node);
+    return;
   }
   const canPinch = !state.tutorial && visibleTarget(state,'elbow');
   if (dialogue) {
@@ -304,12 +359,14 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function render() {
+  if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished);
+  $('inventory-button').disabled = Boolean(abilityPlayback);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   const chapter = $('chapter-action');
@@ -392,6 +449,7 @@ function finishPrompt() {
     button('Complete Chapter One',() => { state.finished = true; selection = null; render(); complete(); }));
 }
 function launch(progress, source) {
+  stopAbilityAnimation();
   state = progress;
   persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
   savedSnapshot = source === 'auto' ? persistedSnapshot : null;
@@ -457,6 +515,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  stopAbilityAnimation();
   if (panel.open) panel.close();
   $('game').hidden = true;
   $('title-screen').hidden = false;

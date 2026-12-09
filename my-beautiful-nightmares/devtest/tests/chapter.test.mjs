@@ -321,7 +321,7 @@ test('the couch battery is a single reward shared by Small Spaces and Shrink', (
     settle(state);
     inspect(state,'couch','hand',ability(first));
     assert.equal(state.dialogue.lines[0][0], first === 'mumbles' ? 'Mumbles' : 'Living Doll');
-    assert.equal(state.dialogue.sceneEffect, first === 'mumbles' ? 'mumbles-couch' : undefined);
+    assert.equal(state.dialogue.sceneEffect, first === 'mumbles' ? 'mumbles-couch' : 'doll-crawl');
     state = save(state);
     settle(state);
     assert.deepEqual(state.inventory,['flashlight','battery']);

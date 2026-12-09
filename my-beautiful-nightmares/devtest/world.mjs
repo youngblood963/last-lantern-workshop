@@ -244,7 +244,7 @@ const abilityPuzzles = {
   couch: {
     reward:'battery',
     solutions:{
-      [mainIds.doll]: { speaker:'Living Doll', line:"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting." },
+      [mainIds.doll]: { speaker:'Living Doll', sceneEffect:'doll-crawl', line:"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting." },
       mumbles: { speaker:'Mumbles', line:'I found your battery! It was hiding with the dust bunnies.', sceneEffect:'mumbles-couch' },
     },
   },
@@ -296,6 +296,7 @@ export function inspect(s,target,cursor,selection) {
         'Finally. Someone with manners.','Can we be friends?','Deal. Let me know if you need anything dug up.'),mainIds.bed);
     } else if (target === 'soil' && type === 'ability' && id === mainIds.bed && give(s,'key')) {
       speak(s,ending,'ending');
+      s.dialogue.sceneEffect = 'bed-dig';
     } else if (target === 'shadow' && type === 'item' && id === 'light') {
       s.shadow += 1;
       if (s.shadow === 3) {

@@ -7,7 +7,7 @@ from PIL import Image, ImageChops
 art = Path(__file__).resolve().parents[1] / "art"
 opaque = {
     "basement", "backyard", "bedroom", "door", "kitchen", "living", "porch",
-    "street", "yard", "forest", "meadow", "picnic", "tea",
+    "street", "yard", "title-screen", "forest", "meadow", "picnic", "tea",
 }
 transparent = {
     "bed-monster", "doll", "double", "guide", "lottie", "neighbor", "shadow",
@@ -20,7 +20,7 @@ illustrated = {
     *(f"ability-{name}" for name in ("living-doll","monster-under-the-bed","shadow-creature","doppelganger")),
 }
 transparent |= illustrated
-grayscale = (opaque - {"forest", "meadow", "picnic", "tea"}) | {
+grayscale = (opaque - {"forest", "meadow", "picnic", "tea", "title-screen"}) | {
     "neighbor", "shelf", "shelf-empty",
 }
 assert {p.stem for p in art.glob("*.webp")} == opaque | transparent
@@ -52,4 +52,6 @@ for name in ("eye", "hand", "talk"):
 with Image.open(art.parent.parent / "poster.webp") as poster:
     poster.load()
     assert poster.size == (1672, 941)
+with Image.open(art / "title-screen.webp") as title:
+    assert title.size == (1672, 941)
 print("Verified the title artwork and three transparent cursor icons.")

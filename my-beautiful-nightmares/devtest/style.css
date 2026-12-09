@@ -68,8 +68,14 @@ button:disabled { opacity: .62; cursor: default; }
   margin: auto;
   padding: 1.1rem 0;
 }
-.title-art { --corner-size: clamp(2.6rem, 8vw, 6.6rem); }
-.title-art img { width: 100%; height: auto; display: block; border-radius: inherit; }
+/* The inner edge of the border coincides with the image edge. */
+.title-art, #stage { border-radius: 0; }
+.title-art { --art-frame: clamp(7px, .7vw, 11px); }
+.title-art::after, #stage::after {
+  inset: calc(-1 * var(--art-frame));
+  border-width: var(--art-frame);
+}
+.title-art img { width: 100%; height: auto; display: block; }
 .title-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .65rem; }
 .title-actions button { min-width: 7rem; }
 .title-actions .start {
@@ -147,14 +153,14 @@ button:disabled { opacity: .62; cursor: default; }
 .scene-layout {
   --rail-size: clamp(3.25rem,4.5vw,4.5rem);
   --rail-gap: clamp(.5rem,.72vw,.75rem);
+  --art-frame: min(9px, calc(var(--rail-gap) - 1px));
   display: grid;
   grid-template-columns: var(--rail-size) minmax(0,1fr) var(--rail-size);
   align-items: center;
   gap: var(--rail-gap);
-  width: min(100cqw,calc((100cqh - .7rem) * var(--ratio) + 2 * (var(--rail-size) + var(--rail-gap))));
+  width: min(100cqw,calc((100cqh - max(.7rem, 2 * var(--art-frame))) * var(--ratio) + 2 * (var(--rail-size) + var(--rail-gap))));
 }
 #stage {
-  --corner-size: clamp(1.85rem,5vw,4.8rem);
   aspect-ratio: var(--ratio);
   min-width: 0;
   background: #0b080f;

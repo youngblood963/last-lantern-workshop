@@ -76,7 +76,7 @@ with sync_playwright() as pw:
   b('Return to Scene').click()
   assert scene == page.locator('#stage').bounding_box()
   show()
-  expect(page.locator('[data-target=lottie]')).to_have_count(0)
+  expect(page.locator('[data-target=lottie]')).to_have_count(1)
   b('Talk').click()
   lottie=page.get_by_role('button',name='Talk to Lottie')
   if width!=390:

@@ -100,9 +100,15 @@ with sync_playwright() as pw:
         assert page.locator('.bubble').inner_text().lower().find('looking for my friends') >= 0
         assert hand.get_attribute('aria-pressed') == 'true'
         finish_dialogue(page)
-        page.get_by_role('button', name='Talk', exact=True).click()
-        page.locator('[data-target="lottie"]').click()
+        mode = {'desktop':'Hand', 'portrait':'Talk', 'landscape':'Eye'}[label]
+        control = page.get_by_role('button', name=mode, exact=True)
+        control.click()
+        lottie = page.locator('[data-target="lottie"]')
+        lottie.tap() if mobile else lottie.click()
+        assert 'Oh! You can see me.' in page.locator('.bubble').inner_text()
         finish_dialogue(page)
+        assert control.get_attribute('aria-pressed') == 'true'
+        assert lottie.count() == 0
 
         page.get_by_role('button', name='Eye', exact=True).click()
         scenery = page.get_by_role('button', name='Examine Street', exact=True)

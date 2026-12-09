@@ -169,7 +169,7 @@ with sync_playwright() as pw:
   expect(small.locator('img')).to_have_attribute('src','./art/ability-living-doll.webp')
   if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'abilities-overlay-{width}.png')
   page.keyboard.press('Escape')
-  on('couch');done()
+  on('couch');expect(page.locator('.bubble')).to_be_visible(timeout=9000);done()
   choose('flashlight');choose('battery')
   if optional in ['both','shadow']:
    go("Lottie's Front Yard");go('Street')
@@ -194,7 +194,7 @@ with sync_playwright() as pw:
   choose('cookie');on('bed');has('cookie',False);resume();done()
   has('cookie',False)
   go('Living Room');go('Kitchen');go('Backyard')
-  choose('monster-under-the-bed');on('soil');done()
+  choose('monster-under-the-bed');on('soil');expect(page.locator('.bubble')).to_be_visible(timeout=9000);done()
   b('Keep exploring').click()
   b('Sanctuary').click()
   count={'none':2,'both':4,'shadow':3,'double':3}[optional]

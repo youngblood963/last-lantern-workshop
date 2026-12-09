@@ -1,3 +1,4 @@
+import { chapterTwoExits } from '../chapter-two.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
@@ -5,9 +6,10 @@ import { localKey, newGame, readProgress, restore, rooms, targets } from '../wor
 
 test('Every story route has a scene hotspot and its reverse route', () => {
   for (const [room,[,,destinations]] of Object.entries(rooms)) {
-    assert.deepEqual(Object.keys(exits[room]).sort(), [...destinations].sort());
+    assert.deepEqual(Object.keys(exits[room] ?? chapterTwoExits[room]).sort(), [...destinations].sort());
     for (const destination of destinations) {
-      assert.ok(exits[destination][room], `${destination} → ${room}`);
+      if (room === 'casket' || (room === 'cemetery-entrance' && destination === 'street')) continue;
+      assert.ok((exits[destination] ?? chapterTwoExits[destination])[room], `${destination} → ${room}`);
     }
   }
 });

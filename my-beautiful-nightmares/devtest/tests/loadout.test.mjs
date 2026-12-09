@@ -6,8 +6,8 @@ import { itemDescriptions, loadoutEntries } from '../loadout.mjs';
 test('All inventory items have individual artwork and descriptions', () => {
   assert.deepEqual(Object.keys(itemDescriptions).sort(),Object.keys(items).sort());
   const entries = loadoutEntries({...newGame(),inventory:Object.keys(items)},'item');
-  assert.equal(entries.length,13);
-  assert.equal(new Set(entries.map(entry => entry.src)).size,13);
+  assert.equal(entries.length,25);
+  assert.equal(new Set(entries.map(entry => entry.src)).size,25);
   assert.ok(entries.every(entry => entry.description && entry.name === items[entry.id]));
 });
 
@@ -18,5 +18,5 @@ test('Ability overlays only show discovered creatures with their dedicated artwo
     id:'living-doll', name:'Small Spaces', description:bios['living-doll'][3], src:'./art/ability-living-doll.webp',
   }]);
   const all = loadoutEntries({...newGame(),found:Object.keys(bios)},'ability');
-  assert.equal(new Set(all.map(entry => entry.src)).size,5);
+  assert.equal(new Set(all.map(entry => entry.src)).size,9);
 });

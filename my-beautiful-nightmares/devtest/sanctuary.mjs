@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=little-nightmare';
+import { bios } from './world.mjs?v=sanctuary-reward';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [
@@ -37,19 +37,6 @@ const scenes = [
 ];
 
 export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover = () => {}}) {
-  if (state.tutorial) {
-    const display = el('div','collection tutorial-collection');
-    display.append(image(art('study'),null,'The Study'));
-    if (state.found.includes('mumbles')) {
-      const mumbles = button('Mumbles',() => { onDiscover('mumbles'); biography('mumbles'); },'collectible');
-      mumbles.classList.add('tutorial-focus');
-      const portrait = image(art('mumbles'),null,'');
-      mumbles.prepend(portrait);
-      display.append(mumbles);
-    }
-    openPanel('Sanctuary',display);
-    return;
-  }
   const [artId,title,figures] = scenes[page];
   const display = el('div','collection');
   display.append(image(art(artId),null,title));
@@ -67,11 +54,22 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
       mask.dataset.mask = id;
       svg.append(mask);
     }
-    const marker = known ? button(bios[id][0],() => biography(id),'collectible') : el('span','collectible locked','???');
+    const marker = known ? button(bios[id][0],() => discover(id),'collectible') : el('span','collectible locked','???');
     if (!known) marker.setAttribute('aria-label','Undiscovered creature');
     marker.style.left = `${x/9}%`;
     marker.style.top = `${y/5.06}%`;
     display.append(marker);
+  }
+  if (page === 0) {
+    const known = state.found.includes('mumbles');
+    const portrait = image(art('mumbles'),`sanctuary-mumbles${known ? '' : ' unrecruited'}`,'');
+    portrait.setAttribute('aria-hidden','true');
+    const marker = known ? button('Mumbles',() => discover('mumbles'),'collectible') : el('span','collectible locked','???');
+    if (!known) marker.setAttribute('aria-label','Undiscovered creature');
+    marker.style.left = '61%';
+    marker.style.top = '91%';
+    if (known && state.tutorial) marker.classList.add('tutorial-focus');
+    display.append(portrait,marker);
   }
   display.prepend(svg);
   const tabs = el('nav');
@@ -83,7 +81,8 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
     tabs.append(tab);
   }
   openPanel('Sanctuary',tabs,display);
-  function biography(id) {
+  function discover(id) {
+    onDiscover(id);
     const [name,artId,ability,description,story,likes,dislikes,location,quote] = bios[id];
     const bio = el('div','bio');
     const details = el('div');

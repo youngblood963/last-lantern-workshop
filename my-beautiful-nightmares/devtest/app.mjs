@@ -1,10 +1,10 @@
-import { manualSlots, getSave, putSave, deleteSave } from './saves.mjs?v=little-nightmare';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-nightmare';
-import { showCollection } from './sanctuary.mjs?v=little-nightmare';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=little-nightmare';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sanctuary-reward';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sanctuary-reward';
+import { showCollection } from './sanctuary.mjs?v=sanctuary-reward';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=sanctuary-reward';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=study-lottie-floor';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=sanctuary-reward';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -74,6 +74,7 @@ function activate(target) {
 }
 function go(room) {
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
+  if (state.tutorial === lessons.complete) unlockMumbles();
   feedback = '';
   render();
   $('room').focus();
@@ -157,15 +158,19 @@ function finishDialogue() {
   render();
   if (!state.dialogue && !panel.open) $('room').focus();
 }
+function mumblesRetrieval(bounds,item,animation) {
+  const journey = pos(el('div',`sprite mumbles-shrink ${animation}`),bounds);
+  journey.append(image(art('mumbles'),'mumbles-body'),image(itemArt(item),'carried-key'));
+  stage.append(journey);
+}
+
 function renderStudy(dialogue) {
   sprite('lottie',studyTargets['study-lottie']);
   if (state.tutorial === lessons.hand) prop('chest-key',[40,42,4,5]);
   if (state.tutorial >= lessons.talk) {
     const shrinking = dialogue?.lines[dialogue.index]?.[0] === 'Mumbles' && state.tutorial === lessons.hint;
     if (shrinking) {
-      const journey = pos(el('div','sprite mumbles-shrink'),studyTargets.mumbles);
-      journey.append(image(art('mumbles'),'mumbles-body'),image(itemArt('study-key'),'carried-key'));
-      stage.append(journey);
+      mumblesRetrieval(studyTargets.mumbles,'study-key','');
     } else {
       sprite('mumbles',studyTargets.mumbles);
       if (state.found.includes('mumbles')) prop('repaired-bell',[52.3,75,2,3]);
@@ -221,7 +226,10 @@ function renderStage() {
       }
     }
   }
-  if (room === 'living' && !state.acquired.includes('battery')) prop('battery',[16,77,2.5,3]);
+  if (room === 'living') {
+    if (!state.acquired.includes('battery')) prop('battery',[16,77,2.5,3]);
+    if (dialogue?.sceneEffect === 'mumbles-couch') mumblesRetrieval([34,64,13,24],'battery','mumbles-couch');
+  }
   if (room === 'backyard' && dialogue?.after === 'ending') sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
@@ -347,7 +355,10 @@ function openPanel(title,...children) {
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;
-  showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover:id => {
+  const collection = state.tutorial
+    ? {...state,found:[...new Set([...(adventure?.state.found ?? getSave('auto')?.progress.found ?? []),...state.found])]}
+    : state;
+  showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
       render();
@@ -356,7 +367,8 @@ function sanctuary(page = collectionPage) {
 }
 function complete() {
   const list = el('ul');
-  for (const id of state.found) list.append(el('li',null,bios[id]?.[0]));
+  const chapterMonsters = state.found.filter(id => Object.values(mainIds).includes(id));
+  for (const id of chapterMonsters) list.append(el('li',null,bios[id]?.[0]));
   const signoff = el('div','demo-signoff');
   const line = (text, emphasis) => {
     const paragraph = el('p',null,emphasis ? null : text);
@@ -371,7 +383,7 @@ function complete() {
     line('Last Lantern Workshop™','strong'),
   );
   openPanel('CHAPTER ONE COMPLETE',signoff,
-    el('p',null,`Monsters discovered · ${state.found.length} of 4`),list,
+    el('p',null,`Monsters discovered · ${chapterMonsters.length} of 4`),list,
     el('p',null,'The cemetery key is safe in your inventory.'),button('Open Sanctuary',() => sanctuary(0)));
 }
 function finishPrompt() {
@@ -383,6 +395,7 @@ function launch(progress, source) {
   state = progress;
   persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
   savedSnapshot = source === 'auto' ? persistedSnapshot : null;
+  applyTutorialReward(state);
   storageBlocked = false;
   collectionPage = 0;
   selection = null;
@@ -410,14 +423,16 @@ function leaveTutorial() {
   }
   ({ state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked } = adventure);
   adventure = null;
+  applyTutorialReward(state);
   if (panel.open) panel.close();
   render();
   $('room').focus({preventScroll:true});
 }
 
 function tutorialComplete() {
+  const reward = el('p',null,'Mumbles and Shrink are unlocked in your adventure.');
   if (adventure) {
-    openPanel(tutorialTitle,button('Return to Adventure',leaveTutorial));
+    openPanel(tutorialTitle,reward,button('Return to Adventure',leaveTutorial));
     return;
   }
   const autosave = getSave('auto');
@@ -425,7 +440,7 @@ function tutorialComplete() {
   const actions = [button('Return to Title',leaveTutorial)];
   if (!hasSaves) actions.unshift(button('Begin Adventure',() => launch(newGame())));
   else if (autosave) actions.unshift(button('Continue Adventure',continueGame));
-  openPanel(tutorialTitle,...actions);
+  openPanel(tutorialTitle,reward,...actions);
 }
 
 function continueGame() {

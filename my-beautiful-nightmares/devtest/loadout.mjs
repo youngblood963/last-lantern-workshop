@@ -1,4 +1,4 @@
-import { items, bios } from './world.mjs?v=little-nightmare';
+import { items, bios } from './world.mjs?v=sanctuary-reward';
 
 export const itemDescriptions = {
   'chest-key': 'An antique key with a bow shaped like the lock on the study chest.',

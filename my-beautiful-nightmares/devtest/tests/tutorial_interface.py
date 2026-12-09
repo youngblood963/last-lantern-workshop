@@ -47,6 +47,11 @@ with sync_playwright() as pw:
         original = page.locator('#stage').bounding_box()
         assert abs(original['width']/original['height'] - 1672/941) < .003
         assert scene.evaluate('img => getComputedStyle(img).objectFit') == 'contain'
+        click(b('Sanctuary'))
+        expect(page.locator('.collection > img').first).to_have_attribute('src','./art/tea.webp')
+        assert page.locator('.collection .mask polygon').count() == 6
+        assert page.locator('.sanctuary-mumbles.unrecruited').count() == 1
+        click(b('Close'))
         target('study-lottie')
         expect(page.locator('.bubble')).to_contain_text('Is this your first nightmare, darling?')
         done()
@@ -116,12 +121,17 @@ with sync_playwright() as pw:
         click(exit_button)
         expect(page.locator('.bubble')).to_contain_text("You're quite good at nightmares")
         done()
-        assert page.evaluate('localStorage.length') == 0
+        assert page.evaluate('Object.keys(localStorage)') == ['llw-mbn-mumbles-unlocked']
         click(b('Begin Adventure'))
         expect(page.locator('#room')).to_have_text('Street')
         inventory()
         click(b('Abilities'))
-        assert page.locator('[data-choice=mumbles]').count() == 0
+        expect(page.locator('[data-choice=mumbles]')).to_have_text('Shrink')
+        click(b('Close'))
+        click(b('Sanctuary'))
+        assert page.locator('.collection .mask polygon').count() == 6
+        expect(b('Mumbles')).to_be_visible()
+        assert page.locator('.sanctuary-mumbles.unrecruited').count() == 0
         click(b('Close'))
         click(b('Options'))
         click(b('Save Game'))
@@ -151,6 +161,23 @@ with sync_playwright() as pw:
         click(b('Skip Tutorial'))
         expect(b('Continue')).to_be_visible()
         assert page.evaluate('JSON.stringify(localStorage)') == snapshot
+        page.reload(wait_until='domcontentloaded')
+        click(b('Continue'))
+        click(b('Abilities'))
+        assert page.locator('[data-choice=mumbles]').count() == 1
+        click(b('Close'))
+        click(b("Go to Lottie's Front Yard"))
+        click(b('Go to Living Room'))
+        select('mumbles','Abilities')
+        target('couch')
+        expect(page.locator('.bubble')).to_contain_text('I found your battery!')
+        page.locator('.mumbles-couch img[src*="item-battery"]').evaluate('img => img.decode()')
+        done()
+        inventory('battery')
+        select('mumbles','Abilities')
+        target('couch')
+        expect(page.locator('#status')).to_contain_text('doesn’t seem to work')
+        inventory('battery')
         page.close()
         print(f'{size[0]}×{size[1]}: completed all lessons, verified portrait hints, replay, skipping, and save isolation.')
     browser.close()

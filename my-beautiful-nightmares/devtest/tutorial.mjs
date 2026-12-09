@@ -1,4 +1,4 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=little-nightmare';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=sanctuary-reward';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };

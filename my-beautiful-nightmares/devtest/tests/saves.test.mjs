@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { localKey, newGame } from '../world.mjs';
-import { manualSlots, getSave, putSave, deleteSave } from '../saves.mjs';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from '../saves.mjs';
 
 test('legacy saves migrate independently and chapter snapshots remain isolated', t => {
   const data = new Map();
@@ -42,4 +42,19 @@ test('legacy saves migrate independently and chapter snapshots remain isolated',
   assert.ok(data.has(`${localKey}-manual`));
   assert.equal(deleteSave('auto'),false);
   assert.ok(getSave('auto'));
+
+  const existing = getSave(10).progress;
+  applyTutorialReward(existing);
+  assert.deepEqual(existing,later);
+  unlockMumbles();
+  unlockMumbles();
+  applyTutorialReward(existing);
+  applyTutorialReward(existing);
+  assert.deepEqual(existing,{...later,found:[...later.found,'mumbles']});
+  assert.deepEqual(getSave(10).progress,later);
+  const tutorial = {...newGame(),tutorial:9,inventory:['repaired-bell']};
+  applyTutorialReward(tutorial);
+  assert.deepEqual(tutorial.found,[]);
+  assert.equal(putSave(10,'Tutorial',tutorial),false);
+  assert.deepEqual(getSave(10).progress,later);
 });

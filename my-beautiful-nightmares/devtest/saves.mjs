@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=little-nightmare';
+import { localKey, readProgress } from './world.mjs?v=sanctuary-reward';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';
@@ -47,4 +47,19 @@ export function deleteSave(slot) {
   if (!Number.isInteger(slot) || slot < 1 || slot > manualSlots) return false;
   // Keep an empty record so a migrated legacy save cannot reappear after deletion.
   return write(slot,null);
+}
+
+const mumblesRewardKey = 'llw-mbn-mumbles-unlocked';
+let unlockedThisSession = false;
+
+export function unlockMumbles() {
+  unlockedThisSession = true;
+  try { localStorage.setItem(mumblesRewardKey,'1'); } catch {}
+}
+
+export function applyTutorialReward(progress) {
+  if (progress.tutorial || progress.found.includes('mumbles')) return;
+  let unlocked = unlockedThisSession;
+  try { unlocked ||= localStorage.getItem(mumblesRewardKey) === '1'; } catch {}
+  if (unlocked) progress.found.push('mumbles');
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rooms, roster, mainIds, newGame, restore, inspect, combine, travel, visibleTarget, advance, interaction, porchOpen, hint } from '../world.mjs';
+import { itemClass, itemDefinitions, rooms, roster, mainIds, newGame, restore, inspect, combine, travel, visibleTarget, advance, interaction, porchOpen, hint } from '../world.mjs';
 
 const item = id => ({ id,type:'item' });
 const ability = id => ({ id,type:'ability' });
@@ -25,34 +25,43 @@ function main(s,reverse = false) {
   assert.equal(s.found.length,0);
   inspect(s,'shelf','hand',item('music'));
   assert.equal(s.found.length,0);
-  s = save(s); settle(s);
+  assert.deepEqual(s.inventory,['flashlight']);
+  s = save(s);
+  assert.deepEqual(s.inventory,['flashlight']);
+  settle(s);
   assert.deepEqual(s.found,[mainIds.doll]);
   visit(s,'living');
   assert.ok(use(s,'couch',item('flashlight')));
   use(s,'couch',ability(mainIds.doll));
   assert.equal(combine(s,...(reverse ? ['flashlight','battery'] : ['battery','flashlight'])),'light');
-  assert.deepEqual(s.inventory,['music','light']);
+  assert.deepEqual(s.inventory,['light']);
   visit(s,'kitchen');
   use(s,'jar');
   visit(s,'living','bedroom');
   assert.ok(use(s,'bed',item('cookie')));
   assert.equal(s.found.length,1);
+  assert.deepEqual(s.inventory,['light','cookie']);
   use(s,'bed',item('light'));
-  use(s,'bed',item('cookie'));
+  inspect(s,'bed','hand',item('cookie'));
+  assert.deepEqual(s.inventory,['light']);
+  s = save(s);
+  assert.deepEqual(s.inventory,['light']);
+  settle(s);
   use(s,'bed',item('cookie'));
   assert.deepEqual(s.found,[mainIds.doll,mainIds.bed]);
-  assert.deepEqual(s.inventory,['music','light']);
+  assert.deepEqual(s.inventory,['light']);
   visit(s,'living','kitchen','backyard');
   assert.ok(use(s,'soil',ability(mainIds.doll)));
   use(s,'soil',ability(mainIds.bed));
   use(s,'soil',ability(mainIds.bed));
   assert.equal(s.story.endingReady,true);
-  assert.deepEqual(s.inventory,['music','light','key']);
+  assert.deepEqual(s.inventory,['light','key']);
   return s;
 }
 function shadow(s) {
   s.room = 'street';
-  assert.ok(use(s,'shadow',item('music')));
+  assert.ok(use(s,'shadow',item('key')));
+  assert.ok(s.inventory.includes('key'));
   assert.equal(s.shadow,0);
   use(s,'shadow',item('light'));
   assert.equal(visibleTarget(s,'shadow'),false);
@@ -282,4 +291,22 @@ test('All rooms offer unique, repeatable Eye scenery examinations', () => {
       assert.deepEqual(state,original);
     }
   }
+});
+
+test('legacy music is removed only once its puzzle has succeeded', () => {
+  const state = {...newGame(),room:'bedroom',inventory:['music','light'],acquired:['music','light']};
+  assert.deepEqual(save(state).inventory,['music','light']);
+  assert.equal(combine(state,'music','light'),null);
+  assert.deepEqual(state.inventory,['music','light']);
+  inspect(state,'shelf','hand',item('music'));
+  // Simulate a save made by the old release during the recruitment dialogue.
+  state.inventory.unshift('music');
+  assert.deepEqual(save(state).inventory,['light']);
+  settle(state);
+  const completed = save(state);
+  assert.deepEqual(completed.inventory,['light']);
+  assert.deepEqual(completed.found,[mainIds.doll]);
+  assert.deepEqual(completed.acquired,['music','light']);
+  assert.equal(itemDefinitions.light.classification,itemClass.reusableTool);
+  assert.equal(itemDefinitions.music.classification,itemClass.consumableQuest);
 });

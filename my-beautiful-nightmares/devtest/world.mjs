@@ -58,7 +58,13 @@ export function readProgress(raw) {
     const state = JSON.parse(raw);
     if (state?.version === 1 && Object.hasOwn(rooms,state.room)
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
-      && state.story && state.hints) return state;
+      && state.story && state.hints) {
+      if (state.room !== 'porch' && state.found.includes(mainIds.double)) {
+        state.story.doubleDeparted = true;
+        state.door = false;
+      }
+      return state;
+    }
   } catch {}
   return null;
 }
@@ -108,7 +114,8 @@ export function advance(state) {
 export function travel(state, room) {
   if (state.dialogue || state.finished || !rooms[state.room][2].includes(room)) return false;
   if (state.room === 'porch') {
-    if (state.knocks < 4) state.door = false;
+    if (state.found.includes(mainIds.double)) state.story.doubleDeparted = true;
+    if (state.knocks < 4 || state.story.doubleDeparted) state.door = false;
     state.story.ask = null;
   }
   state.room = room;
@@ -123,47 +130,100 @@ export const targets = {
   basement: ['box'],
   kitchen: ['jar'],
   backyard: ['soil','shadow'],
-  porch: ['knock','elbow'],
+  porch: ['knock','neighbor','elbow'],
 };
 const pickups = { book:['music-right','You find a torn half of some sheet music in the old book.'],
   box:['music-left','A torn half of some sheet music lies inside the storage box.'],
   flashlight:['flashlight','The flashlight is missing its battery.'],
   jar:['cookie','There’s a chocolate-chip cookie in the jar.'] };
 const discovered = (s,id) => s.found.includes(mainIds[id]);
+export const porchOpen = state => state.door && !state.story.doubleDeparted;
 export function visibleTarget(s,target) {
   if (!targets[s.room].includes(target)) return false;
   if (target === 'shadow') return s.inventory.includes('light') && shadowRooms[s.shadow] === s.room;
   if (target === 'lottie') return !s.intro;
-  if (target === 'elbow') return s.door && s.knocks === 4 && !s.pending
-    && (!s.dialogue || s.dialogue.lines[0]?.[0] === 'Neighbor') && !discovered(s,'double');
-  if (target === 'knock') return !s.door && s.knocks < 4;
+  if (target === 'flashlight') return !s.acquired.includes('flashlight');
+  if (target === 'neighbor') return porchOpen(s) && !discovered(s,'double') && !s.pending;
+  if (target === 'elbow') return visibleTarget(s,'neighbor') && s.knocks === 4
+    && (!s.dialogue || s.dialogue.lines[0]?.[0] === 'Neighbor');
+  if (target === 'knock') return !porchOpen(s) && s.knocks < 4 && !s.story.doubleDeparted;
   return true;
 }
 
-export function inspect(s,target,selection) {
-  if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return '';
+const examinations = {
+  lottie:['Lottie','Lottie is holding a stitched rabbit.'],
+  neighbor:['Neighbor','The neighbor looks like he was just woken up.'],
+  book:['Old Book','An old book rests on the coffee table.'],
+  couch:['Couch',s => s.acquired.includes('battery') ? 'Nothing else within reach.' : 'A battery rolled under the couch. You can see it, but you can’t reach it.'],
+  box:['Storage Box','An old storage box sits beside the shelves.'],
+  shelf:['Doll Shelf',s => discovered(s,'doll') ? 'The other dolls sit very still.' : 'One of the dolls seems to watch you. It looks like nobody sings her little song anymore.'],
+  flashlight:['Flashlight','A flashlight lies on the chest.'],
+  bed:['Under the Bed',s => discovered(s,'bed') ? 'Your new friend is out of hiding.' : 'It’s too dark to see much under the bed.'],
+  jar:['Cookie Jar','A cookie jar sits on the kitchen table.'],
+  soil:['Disturbed Soil',s => s.acquired.includes('key') ? 'The hole where you found the cemetery key.' : 'The soil between the roots has been disturbed.'],
+  shadow:['Shadow','A patch of darkness seems deeper than the shadows around it.'],
+  knock:['Door','The neighbor’s front door is closed.'],
+};
+
+const handLabels = {
+  book:'Open Old Book', box:'Open Storage Box', flashlight:'Pick Up Flashlight',
+  jar:'Open Cookie Jar', knock:'Knock on Door', elbow:'Interact with Neighbor',
+};
+
+export function interaction(s,target,cursor,selection) {
+  if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return null;
+  if (selection) {
+    const {id,type} = selection;
+    const ownsSelection = type === 'item' ? s.inventory.includes(id)
+      : type === 'ability' && Object.hasOwn(bios,id) && s.found.includes(id);
+    const object = examinations[target]?.[0];
+    if (cursor === 'hand' && ownsSelection && object && !['lottie','neighbor'].includes(target))
+      return {kind:'target',label:`Use on ${object}`};
+    return null;
+  }
+  if (cursor === 'eye' && examinations[target])
+    return {kind:'examine',label:`Examine ${examinations[target][0]}`};
+  if (cursor === 'talk' && (target === 'lottie' || (target === 'neighbor' && [1,2].includes(s.story.ask))))
+    return {kind:'talk',label:`Talk to ${examinations[target][0]}`};
+  if (cursor === 'hand' && handLabels[target]) return {kind:'hand',label:handLabels[target]};
+  return null;
+}
+
+export function inspect(s,target,cursor,selection) {
+  const action = interaction(s,target,cursor,selection);
+  if (!action) return '';
   const tell = text => speak(s,talk('You',text));
+  if (action.kind === 'examine') {
+    const description = examinations[target][1];
+    tell(typeof description === 'function' ? description(s) : description);
+    return '';
+  }
+  if (action.kind === 'talk') {
+    if (target === 'lottie') speak(s,opening,'intro');
+    else askNeighbor(s);
+    return '';
+  }
   if (selection) {
     const { id, type } = selection;
-    if (!(type === 'item' ? s.inventory : s.found).includes(id)) return '';
-    if (target === 'shelf' && id === 'music' && !discovered(s,'doll')) {
+
+    if (target === 'shelf' && type === 'item' && id === 'music' && !discovered(s,'doll')) {
       s.pending = mainIds.doll;
       speak(s,[['You','♪ …'], ...exchange('Living Doll','You missed a note.','You can talk?!',
         "And apparently you can't sing.",'Lottie sent me.','Oh, that dreadful child. I adore her.'),
         ['Living Doll','If you need something from a small space, you only have to ask.']],mainIds.doll);
-    } else if (target === 'couch' && id === mainIds.doll && give(s,'battery')) {
+    } else if (target === 'couch' && type === 'ability' && id === mainIds.doll && give(s,'battery')) {
       speak(s,talk('Living Doll',"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."));
-    } else if (target === 'bed' && id === 'light' && !discovered(s,'bed')) {
+    } else if (target === 'bed' && type === 'item' && id === 'light' && !discovered(s,'bed')) {
       s.story.bedSeen = true;
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');
-    } else if (target === 'bed' && id === 'cookie' && s.story.bedSeen && !discovered(s,'bed')) {
+    } else if (target === 'bed' && type === 'item' && id === 'cookie' && s.story.bedSeen && !discovered(s,'bed')) {
       consume(s,'cookie');
       s.pending = mainIds.bed;
       speak(s,exchange('Monster Under the Bed','Is that chocolate chip?','Yes.',
         'Finally. Someone with manners.','Can we be friends?','Deal. Let me know if you need anything dug up.'),mainIds.bed);
-    } else if (target === 'soil' && id === mainIds.bed && give(s,'key')) {
+    } else if (target === 'soil' && type === 'ability' && id === mainIds.bed && give(s,'key')) {
       speak(s,ending,'ending');
-    } else if (target === 'shadow' && id === 'light') {
+    } else if (target === 'shadow' && type === 'item' && id === 'light') {
       s.shadow += 1;
       if (s.shadow === 3) {
         s.pending = mainIds.shadow;
@@ -174,17 +234,10 @@ export function inspect(s,target,selection) {
     } else return 'That doesn’t seem to work here.';
     return '';
   }
-  if (target === 'lottie') speak(s,opening,'intro');
-  else if (pickups[target]) {
+  if (pickups[target]) {
     const [id,line] = pickups[target];
     tell(give(s,id) ? line : 'You already checked here.');
-  } else if (target === 'shelf') {
-    if (discovered(s,'doll')) tell('The other dolls sit very still.');
-    else speak(s,[['You','One of the dolls seems to watch you.'],['Lottie','Nobody sings her little song anymore.']]);
-  } else if (target === 'couch') tell(s.acquired.includes('battery') ? 'Nothing else within reach.' : 'A battery rolled under the couch. You can see it, but you can’t reach it.');
-  else if (target === 'bed') tell(discovered(s,'bed') ? 'Your new friend is out of hiding.' : 'It’s too dark to see much under the bed.');
-  else if (target === 'soil') tell(s.acquired.includes('key') ? 'The hole where you found the cemetery key.' : 'The soil between the roots has been disturbed.');
-  else if (target === 'shadow') tell('Two eyes glimmer in the dark.');
+  }
   else if (target === 'knock') {
     s.knocks++;
     if (s.knocks === 3) tell('No answer.');
@@ -201,15 +254,18 @@ export function inspect(s,target,selection) {
   return '';
 }
 
-export function askNeighbor(s) {
-  if (!s.story.ask || !s.door || s.room !== 'porch' || s.dialogue) return;
-  speak(s,talk('Neighbor',s.story.ask === 1
-    ? "Are you insane?! It's the middle of the night! SCRAM!"
-    : 'What the damn hell?! I told you to get out of here!'),'close');
+function askNeighbor(s) {
+  const first = s.story.ask === 1;
+  speak(s,[
+    ['You',first ? 'Do you have any cookies?' : 'Do you have a flashlight I could borrow?'],
+    ['Neighbor',first ? "Are you insane?! It's the middle of the night! SCRAM!"
+      : 'What the damn hell?! I told you to get out of here!'],
+  ],'close');
   s.story.ask = null;
 }
 
-export function hint(s) {
+export function hint(s,cursor) {
+  if (cursor !== 'talk' || s.dialogue || s.finished) return;
   const has = id => s.acquired.includes(id);
   const stages = [
     [!s.intro,'street','I’m looking for my friends.','You can talk to me on the street.'],

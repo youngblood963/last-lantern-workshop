@@ -1,7 +1,7 @@
-import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, visibleTarget, askNeighbor, hint, speak } from './world.mjs';
+import { rooms, items, bios, mainIds, localKey, readProgress, newGame, combine, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=cursor';
 import { showCollection } from './sanctuary.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=cursor';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -55,17 +55,9 @@ function pos(node,[x,y,w,h]) {
   return node;
 }
 function activate(target) {
-  const used = target === 'elbow' ? null : selection;
-  const action = actions[target];
-  if (!used && mode === 'eye' && action?.[1] === 'hand') {
-    speak(state,[['You',action[3]]]);
-    feedback = '';
-  } else if (!used && mode === 'talk' && action && action[1] !== 'talk' && target !== 'knock') {
-    feedback = 'There’s no one to talk to here.';
-  } else {
-    feedback = inspect(state,target,used);
-  }
-  if (used && !feedback) selection = null;
+  if (!interaction(state,target,mode,selection)) return;
+  feedback = inspect(state,target,mode,selection);
+  if (selection && !feedback) selection = null;
   if (state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
     finishPrompt();
@@ -92,14 +84,15 @@ function select(id,type) {
     selection = selection?.id === id ? null : { id,type };
     feedback = selection ? 'Choose a target or clear the selection.' : '';
   }
+  if (selection) mode = 'hand';
   render();
   openLoadout(type,focusId);
 }
-function hotspot(label, bounds, onClick, target, cursor, secret = false) {
+function hotspot(label, bounds, onClick, target, cursor) {
   const node = pos(button('',onClick,'hotspot'),bounds);
   node.setAttribute('aria-label',label);
   node.dataset.target = target;
-  node.dataset.cursor = selection ? 'hand' : mode === 'hand' ? cursor : mode;
+  node.dataset.cursor = cursor;
   const show = () => {
     const [x,y,w,h] = bounds;
     const tip = $('scene-tooltip');
@@ -115,10 +108,8 @@ function hotspot(label, bounds, onClick, target, cursor, secret = false) {
   const hide = () => { $('scene-tooltip').hidden = true; };
   node.addEventListener('focus',() => { if (node.matches(':focus-visible')) show(); });
   node.addEventListener('blur',hide);
-  if (!secret) {
-    node.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') show(); });
-    node.addEventListener('pointerleave',hide);
-  }
+  node.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') show(); });
+  node.addEventListener('pointerleave',hide);
   stage.append(node);
 }
 function sprite(name,bounds,style = '') {
@@ -148,13 +139,13 @@ function renderStage() {
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
   const pending = state.pending;
-  const background = room === 'porch' && state.door ? 'door' : room;
+  const background = room === 'porch' && porchOpen(state) ? 'door' : room;
   const tooltip = el('div','scene-tooltip');
   tooltip.id = 'scene-tooltip';
   tooltip.hidden = true;
   tooltip.setAttribute('aria-hidden','true');
   stage.replaceChildren(image(art(background),'scene',rooms[room][0]),tooltip);
-  stage.dataset.cursor = selection ? 'hand' : mode;
+  stage.dataset.cursor = mode;
   $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
@@ -179,7 +170,7 @@ function renderStage() {
   } else if (visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
-  if (room === 'porch' && state.door) {
+  if (room === 'porch' && porchOpen(state)) {
     const double = state.found.includes(mainIds.double) || (pending === mainIds.double && line > 0);
     sprite(double ? 'double' : 'neighbor',[42,29,21,55],
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
@@ -188,25 +179,12 @@ function renderStage() {
     for (const [destination,bounds] of Object.entries(exits[room])) {
       hotspot(`Go to ${rooms[destination][0]}`,bounds,() => go(destination),destination,'hand');
     }
-    for (const [target,[label,cursor,bounds,,lookLabel]] of Object.entries(actions)) {
-      if (visibleTarget(state,target) && !(target === 'flashlight' && state.acquired.includes(target))) {
-        const description = !selection && mode === 'eye' && cursor === 'hand' ? lookLabel : label;
-        hotspot(description,bounds,() => activate(target),target,cursor);
-      }
-    }
-    if (visibleTarget(state,'shadow')) hotspot('Examine Shadow',shadows[room],() => activate('shadow'),'shadow','eye');
-    if (state.story.ask && room === 'porch' && state.door) {
-      stage.append(button(state.story.ask === 1 ? 'Ask for cookies' : 'Ask for flashlight',() => {
-        askNeighbor(state);
-        render();
-      },'ask'));
-    }
   }
-  const canPinch = !state.finished && visibleTarget(state,'elbow');
-  if (canPinch) hotspot('Neighbor', [47.7,42.8,9.7,9.2], () => {
-    selection = null;
-    activate('elbow');
-  }, 'elbow', 'hand', true);
+  for (const [target,bounds] of Object.entries({...actions,shadow:shadows[room]})) {
+    const action = interaction(state,target,mode,selection);
+    if (action) hotspot(action.label,bounds,() => activate(target),target,mode);
+  }
+  const canPinch = visibleTarget(state,'elbow');
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
@@ -264,7 +242,8 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.finished ? 'Chapter One Complete' : rooms[state.room][0];
   $('room').tabIndex = -1;
-  $('guide').disabled = Boolean(state.dialogue || state.finished);
+  $('guide').disabled = mode !== 'talk' || Boolean(state.dialogue || state.finished);
+  $('guide').title = mode === 'talk' ? 'Ask Lottie for a hint' : 'Select Talk to ask Lottie for a hint';
   renderStage();
   const chapter = $('chapter-action');
   chapter.replaceChildren();
@@ -366,7 +345,7 @@ $('cursors').addEventListener('click',event => {
   feedback = '';
   render();
 });
-$('guide').addEventListener('click',() => { hint(state); render(); });
+$('guide').addEventListener('click',() => { hint(state,mode); render(); });
 $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));

@@ -15,7 +15,7 @@ test('Every story route has a scene hotspot and its reverse route', () => {
 test('Scene hotspot coordinates stay within the uncropped artwork', () => {
   const rectangles = [
     ...Object.values(exits).flatMap(room => Object.values(room)),
-    ...Object.values(actions).map(action => action[2]),
+    ...Object.values(actions),
     ...Object.values(shadows),
   ];
   for (const [x,y,w,h] of rectangles) {
@@ -38,7 +38,7 @@ test('Title screen distinguishes a legacy save from missing or invalid data', ()
 
 test('The doll sprites and the puzzle target share the lower bedroom shelf', () => {
   const [x,y,w,h] = dollShelf.sprite;
-  const [left,top,width,height] = actions.shelf[2];
-  assert.equal(actions.shelf[2],dollShelf.hotspot);
+  const [left,top,width,height] = actions.shelf;
+  assert.equal(actions.shelf,dollShelf.hotspot);
   assert.ok(x >= left && x+w <= left+width && y >= top && y+h <= top+height);
 });

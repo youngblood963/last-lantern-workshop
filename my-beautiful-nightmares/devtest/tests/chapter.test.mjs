@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rooms, roster, mainIds, newGame, restore, inspect, combine, travel, visibleTarget, advance, askNeighbor, hint } from '../world.mjs';
+import { rooms, roster, mainIds, newGame, restore, inspect, combine, travel, visibleTarget, advance, interaction, porchOpen, hint } from '../world.mjs';
 
 const item = id => ({ id,type:'item' });
 const ability = id => ({ id,type:'ability' });
 const settle = state => { while (state.dialogue) advance(state); };
-const use = (state,target,selected) => { const feedback = inspect(state,target,selected); settle(state); return feedback; };
+const use = (state,target,selected,cursor = target === 'lottie' || target === 'neighbor' ? 'talk' : 'hand') => { const feedback = inspect(state,target,cursor,selected); settle(state); return feedback; };
 const save = state => restore(JSON.stringify(state));
 function visit(s,...route) { for (const room of route) assert.equal(travel(s,room),true,room); }
 
@@ -23,7 +23,7 @@ function main(s,reverse = false) {
   use(s,'flashlight');
   assert.ok(use(s,'shelf',item('flashlight')));
   assert.equal(s.found.length,0);
-  inspect(s,'shelf',item('music'));
+  inspect(s,'shelf','hand',item('music'));
   assert.equal(s.found.length,0);
   s = save(s); settle(s);
   assert.deepEqual(s.found,[mainIds.doll]);
@@ -70,10 +70,10 @@ function double(s) {
   s.room = 'street';
   visit(s,'porch');
   use(s,'knock'); assert.equal(s.story.ask,1);
-  askNeighbor(s); settle(s);
+  use(s,'neighbor');
   assert.equal(s.door,false);
   use(s,'knock'); assert.equal(s.story.ask,2);
-  askNeighbor(s); settle(s);
+  use(s,'neighbor');
   s = save(s);
   use(s,'knock'); assert.equal(s.door,false);
   s = save(s);
@@ -115,14 +115,14 @@ test('both optional discoveries and all four abilities persist',() => {
 test('hints move from cryptic to direct without revealing optional encounters',() => {
   const state = newGame();
   use(state,'lottie');
-  hint(state);
+  hint(state,'talk');
   const cryptic = state.dialogue.lines[0][1];
   settle(state);
-  hint(state);
+  hint(state,'talk');
   assert.notEqual(state.dialogue.lines[0][1],cryptic);
   assert.match(state.dialogue.lines[0][1],/storage box/);
   const complete = main(newGame());
-  hint(complete); settle(complete); hint(complete);
+  hint(complete,'talk'); settle(complete); hint(complete,'talk');
   assert.match(complete.dialogue.lines[0][1],/finish Chapter One/);
 });
 test('invalid saves, wrong variants and forged ability state are handled',() => {
@@ -130,7 +130,7 @@ test('invalid saves, wrong variants and forged ability state are handled',() => 
   const state = newGame();
   state.room = 'backyard';
   assert.equal(visibleTarget(state,'shadow'),false);
-  assert.equal(inspect(state,'soil',ability(mainIds.bed)),'');
+  assert.equal(inspect(state,'soil','hand',ability(mainIds.bed)),'');
   assert.equal(state.inventory.length,0);
   assert.equal(combine(state,'flashlight','battery'),null);
 });
@@ -141,17 +141,118 @@ test('the crossed-arm hotspot works during the fourth knock and after reloading'
   for (let i = 0; i < 2; i++) {
     use(fresh,'knock');
     assert.equal(visibleTarget(fresh,'elbow'),false);
-    askNeighbor(fresh);
-    settle(fresh);
+    use(fresh,'neighbor');
   }
   use(fresh,'knock');
-  inspect(fresh,'knock');
+  inspect(fresh,'knock','hand');
   const restored = save(fresh);
   assert.ok(restored.dialogue);
   assert.equal(visibleTarget(restored,'elbow'),true);
-  inspect(restored,'elbow');
+  inspect(restored,'elbow','hand');
   assert.equal(restored.pending,mainIds.double);
   assert.equal(visibleTarget(restored,'elbow'),false);
   settle(restored);
   assert.deepEqual(restored.found,[mainIds.double]);
+});
+
+
+test('cursor rules protect pickups, examination, and story dialogue in the engine', () => {
+  const state = newGame();
+  for (const cursor of ['eye','hand']) {
+    use(state,'lottie',undefined,cursor);
+    assert.equal(state.intro,false);
+  }
+  assert.equal(interaction(state,'lottie','talk').label,'Talk to Lottie');
+  use(state,'lottie');
+  assert.equal(state.intro,true);
+  for (const [room,target] of [['basement','box'],['living','book'],['bedroom','flashlight'],['kitchen','jar']]) {
+    state.room = room;
+    inspect(state,target,'eye');
+    assert.equal(state.dialogue.lines[0][0],'You');
+    settle(state);
+    assert.equal(interaction(state,target,'talk'),null);
+    inspect(state,target,'talk');
+    assert.equal(state.dialogue,null);
+    assert.deepEqual(state.inventory,[]);
+  }
+  state.room = 'bedroom';
+  assert.equal(interaction(state,'shelf','hand'),null);
+  inspect(state,'shelf','eye');
+  assert.equal(state.dialogue.lines.length,1);
+  settle(state);
+  use(state,'flashlight');
+  assert.deepEqual(state.inventory,['flashlight']);
+});
+
+test('Neighbor requests are neutral until Talk begins the appropriate dialogue', () => {
+  const state = {...newGame(),room:'porch'};
+  inspect(state,'knock','talk');
+  assert.equal(state.knocks,0);
+  for (const [request,answer] of [[/cookies/,/SCRAM/],[/flashlight/,/get out of here/]]) {
+    use(state,'knock');
+    assert.equal(interaction(state,'neighbor','talk').label,'Talk to Neighbor');
+    use(state,'neighbor',undefined,'eye');
+    inspect(state,'neighbor','hand');
+    assert.equal(state.dialogue,null);
+    assert.equal(porchOpen(state),true);
+    inspect(state,'neighbor','talk');
+    assert.match(state.dialogue.lines[0][1],request);
+    assert.match(state.dialogue.lines[1][1],answer);
+    settle(state);
+    assert.equal(porchOpen(state),false);
+  }
+  assert.deepEqual(state.inventory,[]);
+});
+
+test('Pinch rejects Eye, Talk and an active item, even during the fourth-knock bark', () => {
+  const state = {...newGame(),room:'porch',knocks:3,inventory:['cookie']};
+  inspect(state,'knock','hand');
+  for (const cursor of ['eye','talk','hand']) {
+    const selected = cursor === 'hand' ? item('cookie') : undefined;
+    inspect(state,'elbow',cursor,selected);
+    assert.equal(interaction(state,'elbow',cursor,selected),null);
+    assert.equal(state.pending,null);
+    assert.equal(state.dialogue.lines[0][0],'Neighbor');
+  }
+  inspect(state,'elbow','hand');
+  assert.equal(state.pending,mainIds.double);
+});
+
+test('A held item or ability requires Hand and must actually be owned', () => {
+  const state = {...newGame(),room:'bedroom',inventory:['light']};
+  for (const cursor of ['eye','talk']) inspect(state,'bed',cursor,item('light'));
+  inspect(state,'bed','hand',ability('light'));
+  assert.equal(state.story.bedSeen,undefined);
+  use(state,'bed',item('light'));
+  assert.equal(state.story.bedSeen,true);
+  state.room = 'living';
+  inspect(state,'couch','hand',ability(mainIds.doll));
+  assert.deepEqual(state.inventory,['light']);
+  state.found.push(mainIds.doll);
+  use(state,'couch',ability(mainIds.doll));
+  assert.deepEqual(state.inventory,['light','battery']);
+});
+
+test('Doppelgänger departs only after recruitment and exit, including legacy saves', () => {
+  const state = {...newGame(),room:'porch',knocks:4,door:true};
+  visit(state,'street','porch');
+  assert.equal(porchOpen(state),true);
+  inspect(state,'elbow','hand');
+  const recruitInProgress = save(state);
+  assert.equal(travel(recruitInProgress,'street'),false);
+  assert.equal(recruitInProgress.story.doubleDeparted,undefined);
+  assert.deepEqual(recruitInProgress.found,[]);
+  settle(recruitInProgress);
+  const recruited = save(recruitInProgress);
+  assert.equal(porchOpen(recruited),true);
+  assert.deepEqual(recruited.found,[mainIds.double]);
+  visit(recruited,'street','porch');
+  const returned = save(recruited);
+  assert.equal(returned.story.doubleDeparted,true);
+  assert.equal(porchOpen(returned),false);
+  for (const target of ['elbow','neighbor','knock']) assert.equal(visibleTarget(returned,target),false);
+  assert.deepEqual(returned.found,[mainIds.double]);
+  const legacy = save({...recruited,room:'street',door:true,story:{}});
+  visit(legacy,'porch');
+  assert.equal(porchOpen(legacy),false);
 });

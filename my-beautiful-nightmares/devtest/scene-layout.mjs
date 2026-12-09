@@ -4,18 +4,19 @@ export const dollShelf = {
   hotspot: [82.3,12.6,12.2,12.4],
 };
 export const actions = {
-  lottie: ['Talk to Lottie','talk',[38,29,18,61],'Lottie is holding a stitched rabbit.'],
-  book: ['Examine the old book','hand',[43,61,9,10],'An old book rests on the coffee table.','Examine old book'],
-  couch: ['Look beneath the couch','eye',[9,73,25,15],'Something catches the light beneath the couch.'],
-  box: ['Examine the storage box','hand',[32,56,12,15],'An old storage box sits beside the shelves.','Examine storage box'],
-  shelf: ['Examine the doll shelf','eye',dollShelf.hotspot,'The dolls sit in a row on the shelf.'],
-  flashlight: ['Pick Up Flashlight','hand',[47,44,16,15],'A flashlight lies on the chest.','Examine flashlight'],
-  bed: ['Look under the bed','eye',[10,60,32,13],'The shadows beneath the bed are too deep to see into.'],
-  jar: ['Open the cookie jar','hand',[67,50,10,17],'A cookie jar sits on the kitchen table.','Examine cookie jar'],
-  soil: ['Examine the disturbed soil','eye',[73,60,16,17],'The soil between the tree roots looks loose.'],
-  knock: ['Knock on the door','hand',[42,34,18,43],'The neighbor’s front door is closed.','Examine door'],
+  lottie: [38,29,18,61],
+  book: [43,61,9,10],
+  couch: [9,73,25,15],
+  box: [32,56,12,15],
+  shelf: dollShelf.hotspot,
+  flashlight: [47,44,16,15],
+  bed: [10,60,32,13],
+  jar: [67,50,10,17],
+  soil: [73,60,16,17],
+  knock: [42,34,18,43],
+  neighbor: [42,29,21,55],
+  elbow: [47.7,42.8,9.7,9.2],
 };
-
 // Use visible thresholds, stairs and paths where present. Off-screen rooms
 // are reached at the corresponding open edge of the foreground.
 export const exits = {

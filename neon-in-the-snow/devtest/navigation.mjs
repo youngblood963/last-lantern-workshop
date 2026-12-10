@@ -19,7 +19,13 @@ export function sceneNavigation({layer,fallback,source,classic,actions,button}){
  fallback.hidden=true;
  fallback.open=false;
  const view=source&&hotspots.get(artworkPath(source));
- return (id,title,action,{label=title,detail}={})=>{
+ return (id,title,action,{label=title,detail,sign}={})=>{
+  if(sign){
+   const signButton=button('',action,layer);
+   signButton.className='restroom-sign';
+   signButton.setAttribute('aria-label',detail?label+' sign · '+detail:label+' sign');
+   signButton.style.setProperty('--sign-image','url('+JSON.stringify(sign)+')');
+  }
   if(classic)return button(title,action,actions);
   const position=view?.[id];
   const backup=button(title,action,exits);

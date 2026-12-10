@@ -500,6 +500,17 @@ body[data-effects="off"] .project-effects::before{animation:none!important}
  padding:0;min-height:0;border:0;background:transparent;
  pointer-events:auto;touch-action:manipulation;
 }
+#scene-navigation .restroom-sign{
+ position:absolute;left:85.5%;top:13.4%;
+ width:26%;height:7.2%;min-height:24px;
+ transform:translate(-50%,-50%);
+ padding:0;border:0;border-radius:0;
+ background:transparent var(--sign-image) center / contain no-repeat;
+ pointer-events:auto;touch-action:manipulation;
+}
+#scene-navigation .restroom-sign:focus-visible{
+ outline:2px solid var(--cyan);outline-offset:2px;
+}
 .hotspot-marker{
  position:absolute;top:50%;left:50%;
  transform:translate(-50%,-50%);

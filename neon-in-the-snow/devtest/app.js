@@ -24,6 +24,11 @@ import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
 import {sceneNavigation, navigationPreference, storeNavigationPreference} from './navigation.mjs';
 import {cloudPanel} from './cloud-panel.mjs?v=pixel-prototype-1';
 
+const restroomSigns={
+ past:new URL('./assets/mall/food-court/restroom-sign-1986.webp',import.meta.url).href,
+ future:new URL('./assets/mall/food-court/restroom-sign-abandoned.webp',import.meta.url).href
+};
+
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
 const panel=el('panel');
@@ -377,7 +382,9 @@ function render(){
  const travel=(id,label,cost,action,{destination=label,classicAction=action}={})=>{
   const duration=movementDuration(state,cost,rules);
   const detail=duration===0?'Free':duration+'m';
-  return navigate(id,label+' · '+detail,()=>update(()=>perform(duration,navigationMode==='classic'?classicAction:action)),{label:destination,detail});
+  return navigate(id,label+' · '+detail,()=>update(()=>perform(duration,navigationMode==='classic'?classicAction:action)),{
+   label:destination,detail,sign:!atOpening&&room.id==='food'&&id==='restrooms1'?artworkSource(restroomSigns[state.era]):undefined
+  });
  };
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>{

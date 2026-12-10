@@ -8,7 +8,7 @@ import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
 import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
-import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
+import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
@@ -105,7 +105,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(locationCompleted(s,id))return locationFunction(id);
   const designated=locationProjects[id],local=phase(s).rooms[id],ready=cleaned(s,id==='maintenance'?'service':id),repaired=repairComplete(s,id);
   const repurpose=projectDefinitions.find(project=>project.location===id&&project.id!=='mall-accessibility');
-  if(repurpose&&ready&&repaired&&!phase(s).majorProjects?.[repurpose.id]?.completed){
+  if(id!=='atrium'&&repurpose&&ready&&repaired&&!phase(s).majorProjects?.[repurpose.id]?.completed){
    const body=openPanel(repurpose.title);
    majorProjectDetails(body,repurpose,()=>room(id));
    return;
@@ -118,6 +118,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   text(body,s.points+' RP');
   if(restrooms(id)&&ready&&!repaired)
    text(body,'Restoring both restroom wings yields 10 Water/day and 10 Hygiene/day.');
+  if(id==='atrium'&&s.era==='future'&&!s.setupActive)entries.push(['Grand Fountain Waterworks',()=>waterworks(()=>room(id,page))]);
   if(id==='docks'&&ready)entries.push(['Community Chest',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
@@ -159,16 +160,23 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(ready)for(const project of projectList(id).filter(project=>!s.projects[project.id]&&!['graffiti','paint'].some(key=>project.id===id+'-'+key)&&!['food-debris','food-tables'].includes(project.id)))entries.push([project.name,()=>details(project.id)]);
   pageButtons(body,entries,page,n=>room(id,n));
  }
+ function waterworks(back){
+  const project=projectById['grand-fountain'];
+  const body=openPanel(project.title);
+  majorProjectDetails(body,project,()=>waterworks(back));
+  if(phase(state()).majorProjects?.[project.id]?.completed)
+   text(body,fountainActive(state())?'Waterworks · +25 Water/day · +2 Happiness':'Waterworks · Waiting for central power');
+  if(back)button('Back to Restoration',back,body);
+ }
  function locationFunction(id){
   const project=projectDefinitions.find(entry=>
-   (id==='fountain'?entry.id==='grand-fountain':entry.location===id)&&phase(state()).majorProjects?.[entry.id]?.completed);
+   entry.location===id&&phase(state()).majorProjects?.[entry.id]?.completed);
   if(project){
    const body=openPanel(project.title);
    text(body,'Community function · '+project.title,'h3');
    text(body,'Operational benefit · '+project.benefit);
    if(project.id==='central-generator')text(body,centralPowerActive(state())?'Mall-wide power · Operational':'Mall-wide power · Fuel required');
    if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +25 Warmth':'Central heating · Waiting for central power');
-   if(project.id==='grand-fountain')text(body,fountainActive(state())?'Waterworks · +25 Water/day · +2 Happiness':'Waterworks · Waiting for central power');
    return;
   }
   if(['rink','supermarket','department','cinema','arcade'].includes(id))return manage(id);
@@ -393,6 +401,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   for(const project of majorProjects){
    const done=Boolean(phase(s).majorProjects?.[project.id]?.completed);
    text(body,project.title+(done?' · COMPLETED':' · IN PROGRESS'),'h3');
+   if(project.id==='grand-fountain')text(body,'Central Atrium');
    for(const requirement of majorProjectProgress(s,project)){
     const row=text(body,(done||requirement.complete?'✓ ':'○ ')+requirement.label);
     row.className=done||requirement.complete?'project-complete':'project-pending';
@@ -489,5 +498,5 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    text(body,'Recorded days '+days.length+' · Days with all needs met '+days.filter(d=>needs.every(n=>d.provided[n]===d.needed)).length+' · Restoration points '+s.points);
   }else button('Start next day',()=>commit(()=>{if(nextDay(s))scheduleWorkforce(s);}),body);
  }
- return {dockStorage,room,furnishingMenu,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
+ return {dockStorage,room,waterworks,furnishingMenu,locationFunction,community,results,confirmEnd,resources,resourceStatus,communityLog,majorProjects:majorProjectsPanel};
 }

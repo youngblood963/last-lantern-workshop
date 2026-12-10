@@ -17,7 +17,7 @@ export function locationRestored(state,id){
  return cleaned&&repairKeys(id).every(k=>roomDone(state,id,k))&&(id!=='atrium'||powered(state,id));
 }
 export const locationCompleted=(state,id)=>Boolean(phase(state).majorProjects?.['repurpose:'+id]?.completed);
-export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorProjects?.[id==='fountain'?'grand-fountain':'repurpose:'+id]?.completed);
+export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorProjects?.['repurpose:'+id]?.completed);
 const done=(state,id)=>Boolean(phase(state).majorProjects?.[id]?.completed);
 function requirementComplete(state,id){
  if(id.startsWith('restored:'))return locationRestored(state,id.slice(9));

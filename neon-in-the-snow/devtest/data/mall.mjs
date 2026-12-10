@@ -9,12 +9,11 @@ function room(id,name,floor,future,past,{store=false,privateRoom=false}={}){
 function connect(...ids){for(let i=1;i<ids.length;i++){mall[ids[0]].links.push(ids[i]);mall[ids[i]].links.push(ids[0]);}}
 room('entrance','Main Entrance',1,'Snow presses against the glass doors.','Warm air escapes each time the glass doors swing open.');
 room('atrium','Central Atrium',1,'Muted light falls through a frosted skylight.','Shop windows glow around the open atrium.');
-room('fountain','Grand Fountain',1,'Ice holds the last coins in the fountain.','Water splashes over a scatter of pennies.');
 room('balcony','Upper Atrium Balcony',2,'Frost coats the railing above the silent fountain.','You can hear the fountain from the balcony.');
 room('food','Food Court',1,'Your campfire casts a small patch of warmth over the frozen tiles.','Families crowd the tables and paper trays rattle.');
 room('service','Employee Service Corridor',1,'A staff-only passage leads from the Central Atrium to the Loading Docks and Maintenance Center.','A marked staff corridor branches off the Central Atrium, with doors to the Loading Docks and Maintenance Center.',{privateRoom:true});
 room('storage','Hidden Room',2,'Pale blue light spills from the opening behind the wallpaper.','A pale blue opening lights the back of the secluded room.',{privateRoom:true});
-connect('entrance','atrium');connect('atrium','fountain','food','service');
+connect('entrance','atrium');connect('atrium','food','service');
 for(const [id,name,floor,parent] of [
  ['maintenance','Maintenance Center',1,'service'],['docks','Loading Docks',1,'service'],
  ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,'balcony'],
@@ -96,8 +95,6 @@ mall.entrance.eras.future.art.exterior=new URL('../assets/mall/entrance/entrance
 mall.atrium.eras.past.art.exterior=new URL('../assets/mall/atrium/atrium_1986_exterior.webp',import.meta.url).href;
 mall.atrium.eras.future.art.exterior=opening[4].art;
 
-mall.fountain.eras.past.art.exterior=new URL('../assets/mall/fountain/fountain_1986_exterior.webp',import.meta.url).href;
-mall.fountain.eras.future.art.exterior=new URL('../assets/mall/fountain/fountain_future_exterior.webp',import.meta.url).href;
 
 mall.food.eras.past.art.exterior=new URL('../assets/mall/food-court/food-court_1986_exterior.webp',import.meta.url).href;
 mall.food.eras.future.art.exterior=new URL('../assets/mall/food-court/food-court_future_exterior.webp',import.meta.url).href;
@@ -483,7 +480,6 @@ mall['west2-0'].eras.past.art.exterior=new URL('../assets/mall/upper-floor/west2
 const cleanCommonViews={
  'entrance':{exterior:new URL('../assets/mall/cleaned-common/entrance.webp',import.meta.url).href},
  'atrium':{exterior:new URL('../assets/mall/cleaned-common/atrium.webp',import.meta.url).href},
- 'fountain':{exterior:new URL('../assets/mall/cleaned-common/fountain.webp',import.meta.url).href},
  'west1':{exterior:new URL('../assets/mall/cleaned-common/west1.webp',import.meta.url).href},
  'east1':{exterior:new URL('../assets/mall/cleaned-common/east1.webp',import.meta.url).href},
  'west1-0':{exterior:new URL('../assets/mall/cleaned-common/west1-0.webp',import.meta.url).href},

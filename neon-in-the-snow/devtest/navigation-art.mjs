@@ -27,7 +27,7 @@ function both(id,perspective,anchors){
 for(const era of ['future','past']){
  view('atrium',era,'exterior',{
   'west1-0':[11,66,18,21,'←'],'east1-0':[93,68,13,22,'→'],
-  [era==='past'?'entrance':'fountain']:era==='past'?[49,55,19,14,'↑']:[50,70,27,14,'↑'],
+  entrance:[49,55,19,14,'↑'],
   service:[25,57,10,14,'↖'],food:[50,90,20,16,'↓'],
   eastescalator:[77,53,16,36,'↗']
  });
@@ -94,12 +94,8 @@ both('corridor2','exterior',{storage:[49,50,24,39,'↑'],service2:[47,88,29,20,'
 view('storage','future','exterior',{portal:[67,46,35,50,'↗'],corridor2:[48,89,27,16,'↓']});
 view('storage','past','exterior',{portal:[66,43,30,47,'↗'],corridor2:[48,89,27,16,'↓']});
 
-view('entrance','future','exterior',{fountain:[50,85,48,24,'↓']});
-view('entrance','past','exterior',{atrium:[50,85,48,24,'↓']});
-both('fountain','exterior',{atrium:[49,86,40,20,'↓'],entrance:[85,40,23,24,'↑']});
-for(const id of ['entrance','fountain']){
- place(completedArtwork[id],hotspots.get(artworkPath(mall[id].eras.future.art.exterior)));
-}
+both('entrance','exterior',{atrium:[50,85,48,24,'↓']});
+place(completedArtwork.entrance,hotspots.get(artworkPath(mall.entrance.eras.future.art.exterior)));
 
 both('restrooms1','exterior',{enter:[62,54,45,51,'↑'],back:[19,87,23,15,'↓']});
 both('restrooms2','exterior',{enter:[49,54,63,51,'↑'],back:[9,69,15,23,'←']});

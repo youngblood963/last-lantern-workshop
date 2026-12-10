@@ -16,7 +16,7 @@ export async function digest(text){
 export function validateCloudState(state){
  const p=state?.phase;
  if(!record(state)||state.version!==1||state.introRevision!==2||state.economyRevision!==1||
-    !Object.hasOwn(mall,state.location)||!['past','future'].includes(state.era)||
+    (!Object.hasOwn(mall,state.location)&&state.location!=='fountain')||!['past','future'].includes(state.era)||
     !whole(state.intro)||state.intro>opening.length||!whole(state.day)||state.day===0||
     !whole(state.cash)||!whole(state.points)||!whole(state.nextItem)||
     typeof state.name!=='string'||typeof state.inside!=='boolean'||typeof state.portal!=='boolean'||

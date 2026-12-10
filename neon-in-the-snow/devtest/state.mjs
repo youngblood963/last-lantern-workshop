@@ -23,7 +23,8 @@ export function load(storage){
   const parsed=JSON.parse(raw);
   if(parsed?.version!==1||!['future','past'].includes(parsed.era))return newCampaign();
   const legacy=parsed.portalLayout!==1||parsed.introRevision!==2;
-  const location=legacy?parsed.location:parsed.portalLocation??parsed.location;
+  const savedLocation=legacy?parsed.location:parsed.portalLocation??parsed.location;
+  const location=savedLocation==='fountain'?'atrium':savedLocation;
   let intro=legacy?parsed.intro:parsed.portalIntro??parsed.intro;
   if(!Object.hasOwn(mall,location)||!Number.isInteger(intro)||intro<0||intro>(legacy?oldOpeningEnd:opening.length))return newCampaign();
   if(legacy&&parsed.introRevision!==2)intro=[0,1,2,4,5,6,7,8,9,10,11,11,12][intro];
@@ -52,13 +53,8 @@ export function load(storage){
   });
   if(state.intro>=opening.length){
    if(state.location==='restrooms2')state.history=['food'];
-   state.location=activeLocation(state.location,state.era);
-   state.history=state.history.map(id=>activeLocation(id,state.era))
-    .flatMap((id,index,route)=>{
-     const next=route[index+1]??state.location;
-     if(state.era==='future'&&((id==='atrium'&&next==='entrance')||(id==='entrance'&&next==='atrium')))return [id,'fountain'];
-     return [id];
-    })
+   state.location=activeLocation(state.location);
+   state.history=state.history.map(activeLocation)
     .filter((id,index,route)=>id!==(route[index+1]??state.location));
   }
   return state;

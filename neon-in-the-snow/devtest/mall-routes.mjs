@@ -6,11 +6,11 @@ export const concourseFacilities={
 
 const retired={
  west1:'west1-0',east1:'east1-0',west2:'west2-0',east2:'east2-0',
- westescalator:'eastescalator',restrooms2:'restrooms1'
+ westescalator:'eastescalator',restrooms2:'restrooms1',fountain:'atrium'
 };
 
 export const powerControlLocation=id=>/^(?:east|west)[12]-[01]$/.test(id)?id.slice(0,-2):id;
-export const activeLocation=(id,era)=>id==='fountain'&&era==='past'?'atrium':retired[id]??id;
+export const activeLocation=id=>retired[id]??id;
 export const destinationName=id=>({
  eastescalator:'Escalators',restrooms1:'Food Court Restrooms',
  westescalator:'Second Escalator',restrooms2:'Laundry Wing',
@@ -19,9 +19,8 @@ export const destinationName=id=>({
 
 export function adjacentLocations(id,era){
  switch(id){
-  case 'atrium':return [era==='past'?'entrance':'fountain','food','service','eastescalator','west1-0','east1-0'];
-  case 'fountain':return era==='future'?['atrium','entrance']:[];
-  case 'entrance':return [era==='past'?'atrium':'fountain'];
+  case 'atrium':return ['entrance','food','service','eastescalator','west1-0','east1-0'];
+  case 'entrance':return ['atrium'];
   case 'balcony':return ['eastescalator','west2-0','east2-0','service2'];
   case 'eastescalator':return ['atrium','balcony'];
  }

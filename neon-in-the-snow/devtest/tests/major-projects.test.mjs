@@ -4,7 +4,7 @@ import {fresh,load,key,serialize,newCampaign} from '../state.mjs';
 import {phase,roomState,rules,assessment,communityResources,foodRate,waterRate,restroomHygiene,nextDay} from '../campaign.mjs';
 import {receive,purchase} from '../economy.mjs';
 import {quantity,toolQuantity} from '../restoration.mjs';
-import {projectDefinitions,projectById,completeMajorProjects,completeProject,majorProjectProgress,projectMaterialProgress,projectRequirementsComplete,freeMovementUnlocked,movementDuration,completedRepurposeArtwork} from '../major-projects.mjs';
+import {projectDefinitions,projectById,completeMajorProjects,completeProject,majorProjectProgress,projectMaterialProgress,projectRequirementsComplete,freeMovementUnlocked,movementDuration} from '../major-projects.mjs';
 import {centralPowerActive,centralHeatingActive,operatingGenerators,powerCoverage,circuits,powered,fountainActive} from '../utilities.mjs';
 import {advanceClock,processHourlyScavenging} from '../work.mjs';
 import {circuits as powerCircuits} from '../utilities.mjs';
@@ -170,7 +170,6 @@ test('Grand Fountain waterworks replace old fountain output and retain its two H
  assert.equal(fountainActive(s),true);
  assert.equal(waterRate(s),25);
  assert.equal(assessment(s).available.happiness,2);
- assert.equal(completedRepurposeArtwork(s,'fountain'),true);
 });
 
 test('the Community Workshop reuses one permanent Basic Tool Kit and grants one nonstacking 50% restoration reduction',async()=>{

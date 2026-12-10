@@ -1,3 +1,4 @@
+import {janitorialPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
@@ -112,6 +113,8 @@ const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>su
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
 const repeatable=new Set(['plant','harvest','cook','scout','scout-fuel','guard','bed','bunk','paint']);
 export function minutesFor(state,id,spec){
+ const janitorial=janitorialPlan(state,id,spec);
+ if(janitorial)return janitorial.minutes;
  let duration=rules.duration[spec.duration];
  if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter','Painter'].includes(spec.profession)){
   if(locationCompleted(state,'department'))duration*=.5;
@@ -173,7 +176,9 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.facility&&room.crop&&spec.facility!=='garden')return 'Harvest the existing crop before changing the room purpose.';
  if(spec.facility&&room.facility==='storage'&&Object.keys(room.stock||{}).length)return 'Empty stored supplies before changing the room purpose.';
  if(spec.facility&&(room.facility===spec.facility||!facilities[spec.facility][3](state,id)))return room.facility===spec.facility?'Already designated.':'Requires '+facilities[spec.facility][2]+'.';
- if(Object.values(p.workers).some(w=>w.job?.room===id&&(w.job.key===spec.key||(spec.facility&&w.job.key.startsWith('facility:'))||(['graffiti','paint'].some(root=>[spec.key,w.job.key].every(k=>k===root||k===id+'-'+root))))))return 'Already assigned.';
+ const cleaningKey=cleanKeys.includes(spec.duration)?spec.duration:null;
+ if(Object.values(p.workers).some(w=>w.job?.room===id&&(
+   (cleaningKey&&(w.job.spec?.duration===cleaningKey||w.job.key===cleaningKey))||w.job.key===spec.key||(spec.facility&&w.job.key.startsWith('facility:'))||(['graffiti','paint'].some(root=>[spec.key,w.job.key].every(k=>k===root||k===id+'-'+root))))))return 'Already assigned.';
  if(spec.sections?.length){
   if(spec.pending)return 'An escalator repair is already assigned.';
   if(!devtest&&spec.sections.some(section=>!cleaned(state,section)))return 'Finish cleaning both sides of the Escalators first.';
@@ -314,7 +319,7 @@ export function setWorkforce(state,valuables,fuel){
  return true;
 }
 
-export function scheduleWorkforce(state){
+export function scheduleWorkforce(state,helpers=[]){
  const p=phase(state);
  if(!p.workforce||p.results||state.setupActive||p.minute>=rules.end)return;
  const workers=Object.values(p.workers);
@@ -324,7 +329,7 @@ export function scheduleWorkforce(state){
  }
  const assigned=p.workforceShift.assigned;
  let remaining=p.workforce.scout+p.workforce['scout-fuel']-Object.keys(assigned).length;
- const ready=workers.filter(worker=>!worker.job&&!worker.guard&&!Object.hasOwn(assigned,worker.name));
+ const ready=workers.filter(worker=>!worker.job&&!worker.guard&&!helpers.includes(worker)&&!Object.hasOwn(assigned,worker.name));
  for(const key of workforceMissions){
   const already=Object.values(assigned).filter(mission=>mission===key).length;
   const count=Math.min(p.workforce[key]-already,remaining,ready.length);
@@ -338,14 +343,16 @@ export function scheduleWorkforce(state){
   }
  }
 }
-export function advanceClock(state,minutes){
+export function advanceClock(state,minutes,helpers=[]){
  const p=phase(state);
  if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
  const startMinute=p.minute;
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
- if(elapsed>0)scheduleWorkforce(state);
+ if(elapsed>0)scheduleWorkforce(state,helpers);
  const active=Object.values(p.workers).filter(worker=>worker.job);
+ for(const worker of helpers)recordLabor(worker,elapsed);
+ for(const worker of active)recordLabor(worker,Math.min(worker.job.left,elapsed));
  const completed=active.filter(worker=>worker.job.left<=elapsed).sort((a,b)=>a.job.left-b.job.left);
  for(const worker of completed){
   const job=worker.job;
@@ -397,7 +404,8 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   spec.position=position;
  }
  const worker=phase(state).workers[name];
- const duration=minutesFor(state,id,spec);
+ const janitorial=janitorialPlan(state,id,spec,{solo:Boolean(worker)});
+ const duration=janitorial?.minutes??minutesFor(state,id,spec);
  if(!worker&&!devtest){
   const blockedTime=actionAllowed(state,duration);
   if(blockedTime)return blockedTime;
@@ -411,7 +419,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   return worker.name+' assigned.';
  }
  const message=finish(state,id,spec,null);
- if(!devtest)advanceClock(state,duration);
+ if(!devtest)advanceClock(state,duration,janitorial?.helpers);
  return message;
 }
 

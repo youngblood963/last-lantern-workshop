@@ -363,6 +363,7 @@ export function nextDay(state){
  const p=phase(state);
  if(!p.results||p.results.final)return false;
  state.day++;
+ for(const worker of Object.values(p.workers))delete worker.laborMinutes;
  p.dailyHappiness=0;
  p.offers=p.offers.filter(offer=>{
   if(state.day<offer.expires)return true;

@@ -189,7 +189,7 @@ test('the Community Workshop reuses one permanent Basic Tool Kit and grants one 
  assert.equal(quantity(s,'tools'),1);
  const {minutesFor,task}=await import('../work.mjs');
  assert.equal(minutesFor(s,'101',task(s,'101','electrical')),60);
- assert.equal(minutesFor(s,'101',task(s,'101','paint')),30);
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),240);
  assert.equal(minutesFor(s,'101',task(s,'101','clear-room')),30);
  assert.equal(minutesFor(s,'101',task(s,'101','guard')),0);
 });

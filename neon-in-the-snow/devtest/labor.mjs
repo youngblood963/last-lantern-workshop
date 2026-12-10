@@ -41,13 +41,18 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
   minutes=Object.entries(spec.materials).reduce((total,[id,count])=>total+Math.ceil(overheadMinutes[id]*tradeRate)*count,0);
   standardCrew=size==='large'?2:1;
  }else return null;
- const workers=Object.values(state.phase.workers);
- const dependents=new Set(workers.map(worker=>worker.child).filter(Boolean));
- const helpers=solo||standardCrew===1?[]:workers.filter(worker=>!worker.job&&!worker.guard&&!worker.dependent&&
-  !dependents.has(worker.name)&&!(worker.age<18)).slice(0,standardCrew-1);
+ const helpers=solo?[]:availableHelpers(state,standardCrew-1);
  const crew=1+helpers.length;
  const blocked=mandatory&&crew<standardCrew;
  return {size,standardCrew,helpers,mandatory,blocked,minutes:blocked?null:Math.ceil(minutes*standardCrew/crew)};
+}
+
+export function availableHelpers(state,count){
+ if(count<1)return [];
+ const workers=Object.values(state.phase.workers);
+ const dependents=new Set(workers.map(worker=>worker.child).filter(Boolean));
+ return workers.filter(worker=>!worker.job&&!worker.guard&&!worker.dependent&&
+  !dependents.has(worker.name)&&!(worker.age<18)).slice(0,count);
 }
 
 export function recordLabor(worker,minutes){

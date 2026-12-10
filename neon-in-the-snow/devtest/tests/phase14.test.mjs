@@ -154,6 +154,8 @@ test('restaurant purchases apply shared meals and temporary Happiness immediatel
 
 test('painting consumes brushes without repeating permanent gains; fitted lights require power',()=>{
  const s={...fresh(),location:'101',inside:true};
+ s.phase.majorProjects={'repurpose:department':{completed:true}};
+ s.phase.workers.Frank={name:'Frank',profession:'Painter',shortages:{}};
  clean(s,'101');give(s,{'paint-pink':1,'paint-yellow':1,brush:2,lamp:1,bulb:1,fuel:1});
  assert.match(startWork(s,'101','paint',{color:'paint-pink'}),/complete/);
  const rp=s.points;

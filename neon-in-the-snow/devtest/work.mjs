@@ -1,9 +1,11 @@
+import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
+import {furnishingLabor} from './furnishing-labor.mjs';
 import {utilityEquipment,gardenReady,kitchenReady,workshopReady,storageReady,securityReady} from './room-equipment.mjs';
 import {locationScale} from './data/location-scale.mjs';
-import {restorationCrewPlan,recordLabor} from './labor.mjs';
+import {availableHelpers,restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
-import {restrooms,washroomFixtures,restorable,escalatorRepair,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restrooms,washroomFixtures,restorable,escalatorRepair,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
@@ -70,27 +72,27 @@ export function task(state,id,key,color,count=1){
  return base[key];
 }
 export const usableStore=id=>restorable(id);
-export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]||(key==='paint'&&state.projects[id+'-paint']));
+export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]);
 export function restorationAvailable(state,id){
  if(locationCompleted(state,id))return false;
- if(retailPrototype(id))return !retailRestored(state,id);
+ if(retailPrototype(id))return !retailRestored(state,id)||cosmeticKeys(id).length>0;
  const room=phase(state).rooms[id]||{done:{},facility:null};
  const majorProject=projectDefinitions.find(project=>project.location===id&&project.id!=='mall-accessibility'&&!phase(state).majorProjects?.[project.id]?.completed);
  if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id])||Boolean(majorProject&&locationRestored(state,id));
- if(id==='maintenance')return cleaned(state,'service')&&!repairComplete(state,id)||Boolean(majorProject&&locationRestored(state,id));
+ if(id==='maintenance')return cleaned(state,'service')&&(cosmeticKeys(id).length>0||!repairComplete(state,id)||Boolean(majorProject&&locationRestored(state,id)));
  const unfinishedCleaning=cleaningKeys(id).some(key=>{
   const legacy=id==='food'&&key==='debris'?'food-debris':id==='food'&&key==='sanitize'?'food-tables':id+'-graffiti';
   const legacyTask=(key==='graffiti'||id==='food'&&['debris','sanitize'].includes(key))&&projects[legacy];
   return !room.done[key]&&!(legacyTask&&state.projects[legacy]);
  });
- const unfinishedRepair=repairKeys(id).some(key=>!room.done[key]&&!(key==='paint'&&state.projects[id+'-paint']));
+ const unfinishedRepair=repairKeys(id).some(key=>!room.done[key]);
  const unfinishedProject=projectList(id).some(project=>!state.projects[project.id]);
  const ongoingFacility=Boolean(room.facility);
- const repeatablePaint=Boolean(room.done.paint||state.projects[id+'-paint']);
+ const cosmeticAccess=cosmeticKeys(id).length>0;
  const ownedFurnishing=Object.keys(furnishings).some(item=>quantity(state,item)>0);
  const installedFurnishing=Object.values(room.installed||{}).some(count=>count>0);
  const furnishingOpportunity=canFurnish(state,id)&&(ownedFurnishing||installedFurnishing);
- return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||repeatablePaint||furnishingOpportunity||Boolean(majorProject&&(locationRestored(state,id)||id==='atrium'&&cleaned(state,id)&&repairComplete(state,id)));
+ return unfinishedCleaning||unfinishedRepair||unfinishedProject||ongoingFacility||cosmeticAccess||furnishingOpportunity||Boolean(majorProject&&(locationRestored(state,id)||id==='atrium'&&cleaned(state,id)&&repairComplete(state,id)));
 }
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
@@ -106,15 +108,42 @@ export function workCrewPlan(state,id,spec,{solo=false}={}){
 }
 
 export function minutesFor(state,id,spec){
+ const cosmetic=cosmeticWorkPlan(state,id,spec);
+ if(cosmetic)return cosmetic.minutes;
  const crew=workCrewPlan(state,id,spec);
  if(crew)return crew.minutes;
+ if(spec.item&&furnishingLabor[spec.item])return furnishingLabor[spec.item][0];
  let duration=rules.duration[spec.duration]*tradeTimeRate(state,spec);
  if(spec.key==='cook'&&(roomState(state,id).facility==='kitchen'||roomState(state,id).installed?.['commercial-cookware-set']))duration*=.75;
  return duration===0?0:Math.max(1,Math.ceil(duration))*(spec.count||1);
 }
+export function cosmeticWorkPlan(state,id,spec){
+ const key=spec?.duration,standard=cosmeticStandards[key]?.[locationScale[id]];
+ if(!standard||!cosmeticKeys(id).includes(key))return null;
+ const [base,standardCrew]=standard,helpers=availableHelpers(state,standardCrew-1);
+ const stored=phase(state).cosmeticWork?.[id]?.[key];
+ const remaining=stored?.remaining??Math.ceil(base*tradeTimeRate(state,spec))*standardCrew;
+ return {key,standardCrew,helpers,remaining,stored,minutes:Math.ceil(remaining/(helpers.length+1))};
+}
+
+function cosmeticProblem(state,id,spec,plan){
+ if(!plan)return 'This improvement is not available at this location.';
+ if(!cleaned(state,id==='maintenance'?'service':id))return 'Finish cleaning this room first.';
+ if(retailPrototype(id)&&!retailRestored(state,id))return 'Clear the room before restoring the finishes.';
+ if(Object.values(phase(state).workers).some(worker=>worker.job?.room===id&&worker.job.spec?.duration===plan.key))
+  return 'An older work order is still in progress.';
+ if(plan.stored)return '';
+ if(plan.key==='paint'&&!items[spec.color]?.color)return 'Choose a paint color.';
+ if(plan.key==='flooring'&&!['tile','carpet'].includes(spec.color))return 'Choose tile or carpet.';
+ if((plan.key!=='paint'||retailPrototype(id))&&phase(state).rooms[id]?.done?.[plan.key])return 'Completed';
+ const missing=Object.entries(spec.materials).filter(([item,n])=>quantity(state,item)<n).map(([item])=>items[item].name);
+ for(const tool of spec.tools)if(!toolQuantity(state,tool))missing.push(items[tool].name);
+ return missing.length?'Missing supplies: '+missing.join(', ')+'.':'';
+}
+
 export function problem(state,id,spec,name,{devtest=false}={}){
  if(!spec)return 'Unknown task.';
- if(id==='maintenance'&&!repairKeys(id).includes(spec.key))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
+ if(id==='maintenance'&&!repairKeys(id).includes(spec.key)&&!cosmeticKeys(id).includes(spec.duration))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
  if(id==='maintenance'&&!cleaned(state,'service'))return 'Clean the Employee Service Corridor first.';
  const p=phase(state),worker=p.workers[name];
  if(p.results)return 'Review daily results first.';
@@ -130,17 +159,19 @@ export function problem(state,id,spec,name,{devtest=false}={}){
   return quantity(state,spec.book)>inUse?'':'Bring an available copy of the book.';
  }
  if(spec.key==='plumbing'&&!plumbing(id))return 'This location has no plumbing. Restore a restroom or a plumbed shop for running water.';
+ if(Object.hasOwn(cosmeticStandards,spec.duration)&&!devtest){
+  if(name)return 'Lead this optional project at the site.';
+  return cosmeticProblem(state,id,spec,cosmeticWorkPlan(state,id,spec));
+ }
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing restoration location.';
  if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
  const room=roomState(state,id);
- if(['clear-room','ceiling','flooring'].includes(spec.key)&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
+ if(spec.key==='clear-room'&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
  if(retailPrototype(id)){
   if(['bed','bunk'].includes(spec.key))return 'This room is reserved for the restoration and furnishings prototype.';
   if(spec.key==='clear-room'&&!retailRepairs.every(key=>room.done[key]))return 'Complete the lighting, wiring, lock and wall repairs first.';
-  if(retailFinishes.includes(spec.key)&&!room.done['clear-room'])return 'Clear the room before restoring the finishes.';
   if(spec.key==='flooring'&&!['tile','carpet'].includes(spec.color))return 'Choose tile or carpet.';
-  if(spec.item&&!retailRestored(state,id))return 'Complete all restoration before placing furnishings manually.';
-  if(spec.key==='paint'&&room.done.paint)return 'Completed';
+  if(spec.item&&!retailRestored(state,id))return 'Complete functional restoration before placing furnishings manually.';
   if(spec.key==='paint'&&!items[spec.color]?.color)return 'Choose a paint color.';
   if(spec.item&&placements(state,id).length>=9)return 'Remove a furnishing before placing another.';
  }
@@ -174,6 +205,8 @@ export function problem(state,id,spec,name,{devtest=false}={}){
   if(spec.key==='escalator-repair')return 'Escalator rehabilitation requires two eligible survivors to assist you.';
   return 'Large '+labels[spec.key]+' repair requires two eligible survivors to assist you.';
  }
+ if(!devtest&&spec.item&&(furnishingLabor[spec.item]?.[1]||1)>1&&!availableHelpers(state,1).length)
+  return 'This placement requires one available survivor to assist you.';
  if(!devtest){
   const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
   for(const tool of spec.tools)missing.push([tool,1-toolQuantity(state,tool)]);
@@ -235,7 +268,8 @@ function finish(state,id,spec,worker){
  }
  else{
   room.done[key]=spec.color||true;
-  rp+=award(state,id+':'+key,(restroomFixtures[key]?.rp||rewards[key]));
+  const awardKey=id==='food'&&key==='paint'?'food-paint':id+':'+key;
+  rp+=award(state,awardKey,(restroomFixtures[key]?.rp||rewards[key]));
  }
  const restoration=project||item||rewards[key]||restroomFixtures[key];
  const effects=[];
@@ -325,7 +359,7 @@ export function scheduleWorkforce(state,helpers=[]){
   }
  }
 }
-export function advanceClock(state,minutes,helpers=[],projectId){
+export function advanceClock(state,minutes,helpers=[],projectId,applyWork){
  const p=phase(state);
  if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
  const startMinute=p.minute;
@@ -346,6 +380,7 @@ export function advanceClock(state,minutes,helpers=[],projectId){
  }
  for(const worker of active)if(worker.job)worker.job.left-=elapsed;
  p.minute=target;
+ if(applyWork)applyWork(elapsed);
  if(projectId&&recordProjectShift(state,projectId,elapsed))arrivals(state);
  processHourlyScavenging(state,startMinute,target);
  if(p.minute===rules.end)resolveDay(state);
@@ -386,6 +421,27 @@ export function timed(state,duration,action){
  advanceClock(state,duration);
  return typeof result==='string'?result:'';
 }
+function workCosmeticShift(state,id,spec,plan){
+ const p=phase(state);
+ const available=rules.end-p.minute;
+ if(available<=0)return 'Continue during the next working day.';
+ const jobs=(p.cosmeticWork??={})[id]??={};
+ const job=plan.stored;
+ if(!job){
+  for(const [item,count] of Object.entries(spec.materials))take(state,item,count);
+  jobs[plan.key]={spec,remaining:plan.remaining};
+ }
+ const work=jobs[plan.key];
+ advanceClock(state,Math.min(available,plan.minutes),plan.helpers,undefined,elapsed=>{
+  work.remaining=Math.max(0,work.remaining-elapsed*(1+plan.helpers.length));
+  if(!work.remaining){
+   delete jobs[plan.key];
+   finish(state,id,work.spec,null);
+  }
+ });
+ return work.remaining?'Work paused · '+work.remaining+' crew-min remaining.':'Improvement complete.';
+}
+
 export function startWork(state,id,key,{name,color,count,position,devtest=false}={}){
  if(state.setupActive&&!devtest)return 'Begin Day 1 before starting restoration or repairs.';
  const spec=task(state,id,key,color,count);
@@ -395,9 +451,12 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   if(!spec.item||!validPosition(id,position)||positionOccupied(placements(state,id),position)||Object.values(phase(state).workers).some(w=>w.job?.room===id&&w.job.spec.position&&positionOccupied([w.job.spec.position],position)))return 'Choose a free, marked floor position.';
   spec.position=position;
  }
+ const cosmetic=cosmeticWorkPlan(state,id,spec);
+ if(cosmetic&&!devtest)return workCosmeticShift(state,id,spec,cosmetic);
  const worker=phase(state).workers[name];
  const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
  const duration=crew?crew.minutes:minutesFor(state,id,spec);
+ const furnishingCrew=availableHelpers(state,(furnishingLabor[spec.item]?.[1]||1)-1);
  if(!worker&&!devtest){
   const blockedTime=actionAllowed(state,duration);
   if(blockedTime)return blockedTime;
@@ -411,7 +470,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   return worker.name+' assigned.';
  }
  const message=finish(state,id,spec,null);
- if(!devtest)advanceClock(state,duration,crew?.helpers);
+ if(!devtest)advanceClock(state,duration,crew?.helpers??furnishingCrew);
  return message;
 }
 

@@ -62,7 +62,7 @@ test('first-floor passages restore without residential functions and the single 
   s.location=id;
   assert.match(startWork(s,id,'electrical'),/Finish cleaning/);
   clean(s,id);
-  assert.deepEqual(repairKeys(id),['electrical','bulb','paint']);
+  assert.deepEqual(repairKeys(id),['electrical','bulb']);
   assert.match(startWork(s,id,'electrical',{devtest:true}),/complete/);
   assert.match(startWork(s,id,'facility:dormitory',{devtest:true}),/Unknown task/);
  }
@@ -90,7 +90,7 @@ test('restaurant repair lists omit plumbing and the atrium accepts bedding witho
   s.location=id;s.inside=true;
   assert.match(startWork(s,id,'plumbing'),/no plumbing/i);
   clean(s,id);
-  assert.deepEqual(repairKeys(id),['bulb','electrical','lock','paint','walls']);
+  assert.deepEqual(repairKeys(id),['bulb','electrical','lock','walls']);
   if(id!=='kitchen')assert.match(startWork(s,id,'install:single-bed',{devtest:true}),/complete/);
  }
  s.location='atrium';s.inside=false;

@@ -1,14 +1,16 @@
+import {furnishingLabor} from './furnishing-labor.mjs';
+import {cosmeticKeys} from './cosmetic-labor.mjs';
 import {utilityEquipment,gardenReady,kitchenReady,storageReady} from './room-equipment.mjs';
 import {destinationName} from './mall-routes.mjs';
 import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
-import {needsEntry,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {needsEntry,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
-import {workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
+import {cosmeticWorkPlan,workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
 import {projectLabor,locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
@@ -37,6 +39,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const original=task(s,id,key);
   if(!original){button('Back',back,body);return;}
   text(body,original.label,'h3');
+  const existingCosmetic=cosmeticWorkPlan(s,id,original)?.stored;
   let color, bulbs;
   if(key==='bulb'&&original.remaining>0){
    const label=text(body,'Lights to install','label');
@@ -44,13 +47,13 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    for(let count=1;count<=original.remaining;count++)bulbs.add(new Option(String(count),String(count)));
    label.append(bulbs);
   }
-  if(key==='paint'||original.project?.paint){
+  if(!existingCosmetic&&(key==='paint'||original.project?.paint)){
    color=document.createElement('select');
    color.setAttribute('aria-label','Paint color');
    for(const item of colors)color.add(new Option(item.name,item.id));
    body.append(color);
   }
-  if(key==='flooring'){
+  if(!existingCosmetic&&key==='flooring'){
    color=document.createElement('select');
    color.setAttribute('aria-label','Flooring type');
    for(const [value,label] of [['tile','Tile'],['carpet','Carpet']])color.add(new Option(label,value));
@@ -61,15 +64,28 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const action=button('Start task',()=>commit(()=>startWork(s,id,key,{color:color?.value,count:Number(bulbs?.value||1)}),back),body);
   function refresh(){
    const spec=task(s,id,key,color?.value,Number(bulbs?.value||1));
+   const cosmetic=cosmeticWorkPlan(s,id,spec);
+   if(cosmetic){
+    const shift=Math.min(cosmetic.minutes,Math.max(0,rules.end-phase(s).minute));
+    const issue=problem(s,id,spec);
+    const names=['You',...cosmetic.helpers.map(worker=>worker.name)];
+    const supplies=cosmetic.stored?'Materials committed':Object.entries(spec.materials).map(([item,count])=>items[item].name+' '+quantity(s,item)+'/'+count).concat(spec.tools.map(tool=>items[tool].name+' (reusable)')).join(' · ');
+    information.textContent=[cosmetic.remaining+' crew-min remaining','Crew '+names.length+'/'+cosmetic.standardCrew,names.join(', '),supplies,issue].filter(Boolean).join(' · ');
+    action.textContent=(cosmetic.stored?'Resume':'Start')+' · '+shift+' min';
+    action.disabled=Boolean(issue)||!shift||s.setupActive;
+    return;
+   }
    const plan=workCrewPlan(s,id,spec);
    const minutes=plan?plan.minutes:minutesFor(s,id,spec);
-   const issue=problem(s,id,spec)||(plan&&!plan.blocked?actionAllowed(s,minutes):'');
+   const furnishing=Boolean(furnishingLabor[spec.item]);
+   const issue=problem(s,id,spec)||((plan&&!plan.blocked||furnishing)?actionAllowed(s,minutes):'');
    if(crew&&plan){
     const helpers=plan.helpers.map(worker=>worker.name);
     crew.textContent=plan.size[0].toUpperCase()+plan.size.slice(1)+' location · Crew '+(helpers.length+1)+'/'+plan.standardCrew+(plan.mandatory?' required':'')+' · '+(helpers.length?'You and '+helpers.join(', '):'You');
    }
    const requirements=[...Object.entries(spec.materials).map(([item,count])=>items[item].name+' '+quantity(s,item)+'/'+count),...spec.tools.map(item=>items[item]?.name+' (reusable)')];
-   information.textContent=[plan?.blocked?'':minutes?minutes+' min':'Ongoing duty',...requirements,issue].filter(Boolean).join(' · ');
+   const furnishingCrew=furnishingLabor[spec.item]?.[1];
+   information.textContent=[plan?.blocked?'':minutes?minutes+' min':furnishing?'Instant':'Ongoing duty',furnishingCrew>1?'Crew '+furnishingCrew+' required':'',...requirements,issue].filter(Boolean).join(' · ');
    action.textContent=plan?.blocked?'Crew required':'Start task · '+minutes+' min';
    action.disabled=Boolean(issue);
   }
@@ -106,13 +122,24 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   }else for(const row of majorProjectProgress(state(),project))text(body,(row.complete?'✓ ':'○ ')+row.label);
 
  }
+ function cosmeticMenu(id,back){
+  const s=state(),body=openPanel(roomName(id)+' · Optional improvements');
+  for(const key of cosmeticKeys(id)){
+   const saved=phase(s).cosmeticWork?.[id]?.[key];
+   if(!saved&&(key!=='paint'||retailPrototype(id))&&phase(s).rooms[id]?.done?.[key])continue;
+   const scripted=key==='paint'&&!s.projects[id+'-paint']&&!phase(s).rooms[id]?.done?.paint&&projectList(id).find(project=>project.id===id+'-paint');
+   const taskKey=saved?.spec.key||scripted?.id||key;
+   button((saved?'Resume ':'')+task(s,id,taskKey).label,()=>taskDetail(id,taskKey,()=>cosmeticMenu(id,back)),body);
+  }
+  button('Back',back,body);
+ }
  function retailRoom(id){
   const s=state(),done=phase(s).rooms[id]?.done||{};
   if(retailRestored(s,id))return furnishingMenu(id);
-  const stage=!cleaned(s,id)?'Clean':!done['clear-room']?'Repair':'Restore';
+  const stage=!cleaned(s,id)?'Clean':'Repair';
   const body=openPanel(roomName(id)+' · '+stage);
   text(body,s.points+' RP');
-  const keys=stage==='Clean'?cleaningKeys(id):stage==='Restore'?retailFinishes:
+  const keys=stage==='Clean'?cleaningKeys(id):
    retailRepairs.every(key=>done[key])?['clear-room']:retailRepairs;
   for(const key of keys.filter(key=>!done[key])){
    const label=key==='paint'?'Paint Walls':task(s,id,key).label;
@@ -128,6 +155,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(id!=='atrium'&&repurpose&&ready&&repaired&&!phase(s).majorProjects?.[repurpose.id]?.completed){
    const body=openPanel(repurpose.title);
    majorProjectDetails(body,repurpose,()=>room(id));
+   if(cosmeticKeys(id).length)button('Optional improvements',()=>cosmeticMenu(id,()=>room(id)),body);
    return;
   }
   const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
@@ -163,7 +191,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   else if(!repurpose&&!designated&&!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
    entries.push(['Room equipment',()=>manage(id)]);
   }
-  if(!designated&&ready&&(local?.done.paint||s.projects[id+'-paint']))entries.push(['Repaint walls',()=>details('paint')]);
+  if(ready&&cosmeticKeys(id).length)entries.push(['Optional improvements',()=>cosmeticMenu(id,()=>room(id,page))]);
   if(canFurnish(s,id)||canPlaceBedding(s,id))entries.push(['Furnishings',()=>furnishingMenu(id)]);
   if(id==='food')entries.push(['Prepare food',()=>details('cook')]);
   if(ready)for(const project of projectList(id).filter(project=>!s.projects[project.id]&&!['graffiti','paint'].some(key=>project.id===id+'-'+key)&&!['food-debris','food-tables'].includes(project.id)))entries.push([project.name,()=>details(project.id)]);
@@ -187,6 +215,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    if(project.id==='central-generator')text(body,centralPowerActive(state())?'Mall-wide power · Operational':'Mall-wide power · Fuel required');
    if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +25 Warmth':'Central heating · Waiting for central power');
    const local=phase(state()).rooms[id];
+   if(cosmeticKeys(id).length)button('Optional improvements',()=>cosmeticMenu(id,()=>locationFunction(id)),body);
    if(storageReady(local)||gardenReady(local)||local?.facility==='kitchen')button('Room equipment',()=>manage(id,()=>locationFunction(id)),body);
    return;
   }
@@ -237,6 +266,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
      ()=>commit(()=>removeFurnishing(s,id,item)?items[item].name+' returned to inventory.':false,()=>furnishingMenu(id)),body);
    }
    button('Room equipment',()=>manage(id),body);
+   button('Optional improvements',()=>cosmeticMenu(id,()=>furnishingMenu(id)),body);
    if(!list.length&&!s.inventory.some(entry=>furnishings[entry?.id]))text(body,'No furnishings to place or remove.');
    if(local?.installed.lamp){
     for(const [key,label] of [['bulb','Fit incandescent bulb'],['colored-bulb','Fit colored bulb']])

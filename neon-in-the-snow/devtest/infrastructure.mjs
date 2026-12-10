@@ -42,7 +42,7 @@ export const retailRepairs=['bulb','electrical','lock','walls'];
 export const retailFinishes=['paint','ceiling','flooring'];
 export function retailRestored(state,id){
  const done=state.phase.rooms[id]?.done;
- return retailPrototype(id)&&Boolean(done?.['clear-room'])&&retailFinishes.every(key=>done[key]);
+ return retailPrototype(id)&&Boolean(done?.['clear-room'])&&retailRepairs.every(key=>done[key]);
 }
 // Enclosed storefronts and rooms with patchable walls. Open decks, escalators,
 // storefront banks, shared concourses and the exterior dock apron have no wall job.
@@ -59,11 +59,11 @@ function baseRepairKeys(id){
  if(retailPrototype(id))return [...retailRepairs,'clear-room'];
  if(id==='maintenance')return ['electrical'];
  if(cleaningOnly(id))return [];
- if(downstairsConcourse(id))return ['electrical','bulb','paint'];
+ if(downstairsConcourse(id))return ['electrical','bulb'];
  if(id==='atrium')return ['electrical','bulb','plumbing'];
  if(id==='entrance')return ['electrical','bulb','entrance-doors','entrance-windows'];
  if(escalator(id))return ['electrical','bulb','escalator-repair'];
  if(washroomFixtures(id))return ['electrical','bulb','plumbing',...Object.keys(restroomFixtures)];
- return ['bulb','electrical','lock','paint',...(plumbing(id)?['plumbing']:[])];
+ return ['bulb','electrical','lock',...(plumbing(id)?['plumbing']:[])];
 }
 export const rewards={walls:5,'clear-room':5,ceiling:5,flooring:5,'entrance-doors':10,'entrance-windows':10,'escalator-repair':10,debris:5,garbage:5,graffiti:5,sanitize:5,bulb:5,electrical:10,lock:5,paint:5,plumbing:10,fountain:10,bed:5,bunk:5,furnishing:5,cleaned:10,repaired:10,facility:15};

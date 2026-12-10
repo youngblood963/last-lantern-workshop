@@ -45,7 +45,7 @@ test('Pixel Planet repair gates and costs preserve power-independent lighting an
  assert.equal(repairComplete(s,id),false);
  assert.match(startWork(s,id,'clear-room'),/complete/);
  assert.equal(repairComplete(s,id),true);
- assert.equal(retailRestored(s,id),false);
+ assert.equal(retailRestored(s,id),true);
  assert.equal(minutesFor(s,id,task(s,id,'clear-room')),30);
  assert.equal(restorationAvailable(s,id),true);
  s.phase.majorProjects={'repurpose:department':{completed:true}};
@@ -60,15 +60,17 @@ test('each floor and paint choice restores independently and persists, with opti
  for(const {id:paint} of colors)for(const flooring of ['tile','carpet']){
   let s=setup();
   repair(s);
+  s.phase.majorProjects={'repurpose:department':{completed:true}};
+  s.phase.workers.Frank={name:'Frank',profession:'Carpenter',shortages:{}};
   supplies(s,{flooring:2,'ceiling-tile':1,[paint]:2,brush:2,tools:1,lamp:1});
-  assert.match(startWork(s,id,'install:lamp'),/complete all restoration/i);
+  assert.match(startWork(s,id,'install:lamp'),/complete functional restoration/i);
   startWork(s,id,'clear-room');
   assert.match(startWork(s,id,'flooring',{color:flooring}),/complete/i);
   assert.match(startWork(s,id,'flooring',{color:flooring==='tile'?'carpet':'tile'}),/Completed/);
   assert.match(startWork(s,id,'paint',{color:paint}),/complete/i);
-  assert.equal(retailRestored(s,id),false);
-  assert.match(startWork(s,id,'ceiling'),/Furnishings unlocked/);
-  assert.equal(restorationAvailable(s,id),false);
+  assert.equal(retailRestored(s,id),true);
+  assert.match(startWork(s,id,'ceiling'),/complete/i);
+  assert.equal(restorationAvailable(s,id),true);
   assert.equal(retailRestored(s,id),true);
   assert.equal(roomState(s,id).done.flooring,flooring);
   assert.equal(roomState(s,id).done.paint,paint);
@@ -93,7 +95,7 @@ test('each floor and paint choice restores independently and persists, with opti
 
 test('the prototype tasks stay local and the former room heating action is unavailable',()=>{
  const s={...fresh(),location:'101',inside:true};
- assert.match(startWork(s,'101','ceiling'),/only at Pixel Planet/);
+ assert.match(startWork(s,'101','clear-room'),/only at Pixel Planet/);
  assert.match(startWork(s,'101','heating'),/Unknown task/);
  assert.match(startWork(s,id,'heating'),/Unknown task/);
 });

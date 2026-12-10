@@ -388,6 +388,8 @@ for(const id of upperScenes){
   if(upperAttractions.includes(id))art.interior=upperArt(id,era+'-interior');
  }
 }
+mall.rink.eras.past.art.exterior=upperArt('rink','past-exterior-arcade');
+mall.rink.eras.future.art.exterior=upperArt('rink','future-exterior-arcade');
 for(const id of ['westescalator','eastescalator']){
  for(const era of ['past','future'])mall[id].eras[era].art.upper=upperArt(id,era+'-upper');
 }

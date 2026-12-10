@@ -110,7 +110,8 @@ const entranceCenters={'105':44,'108':55,'111':48,'115':44,'116':45,'118':44,
  '201':54,'202':54,'203':55,'206':40,'211':49,'arcade':64};
 for(const room of Object.values(mall).filter(room=>room.store)){
  const anchors={enter:[entranceCenters[room.id]??50,51,42,44,'↑'],back:[50,89,30,18,'↓']};
- if(room.id==='rink'||room.id==='arcade')anchors[room.id==='rink'?'arcade':'rink']=[room.id==='rink'?88:12,76,19,19,room.id==='rink'?'→':'←'];
+ if(room.id==='rink')anchors.arcade=[8,39,16,52,'←'];
+ if(room.id==='arcade')anchors.rink=[90,89,18,18,'→'];
  both(room.id,'exterior',anchors);
 }
 

@@ -83,3 +83,14 @@ test('the shared opening portal artwork keeps both interactive exits after the o
  assert.deepEqual(anchors.portal,[67,46,35,50,'↗']);
  assert.deepEqual(anchors.corridor2,[48,89,27,16,'↓']);
 });
+
+test('the Roller Rink and Arcade link left and right in both timelines',()=>{
+ for(const era of ['past','future']){
+  const rinkSource=mall.rink.eras[era].art.exterior;
+  assert.match(rinkSource,/rink-.*-exterior-arcade\.webp$/);
+  const arcade=hotspots.get(artworkPath(rinkSource)).arcade;
+  assert.ok(arcade[0]<20 && arcade[4]==='←');
+  const rink=hotspots.get(artworkPath(mall.arcade.eras[era].art.exterior)).rink;
+  assert.ok(rink[0]>80 && rink[4]==='→');
+ }
+});

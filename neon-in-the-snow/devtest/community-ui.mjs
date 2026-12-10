@@ -186,6 +186,8 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    text(body,'Operational benefit · '+project.benefit);
    if(project.id==='central-generator')text(body,centralPowerActive(state())?'Mall-wide power · Operational':'Mall-wide power · Fuel required');
    if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +25 Warmth':'Central heating · Waiting for central power');
+   const local=phase(state()).rooms[id];
+   if(storageReady(local)||gardenReady(local)||local?.facility==='kitchen')button('Room equipment',()=>manage(id,()=>locationFunction(id)),body);
    return;
   }
   if(['rink','supermarket','department','cinema','arcade'].includes(id))return manage(id);
@@ -194,9 +196,9 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   text(body,locationProjects[id].reward);
 
  }
- function manage(id){
+ function manage(id,returnTo=()=>room(id)){
   const s=state(),local=phase(s).rooms[id]||{},body=openPanel(locationProjects[id]?.title||'Room equipment');
-  const cap=communityCapacity(s),back=()=>manage(id);
+  const cap=communityCapacity(s),back=()=>manage(id,returnTo);
   text(body,'Community Bedding '+cap.shelter+' · Warmth '+cap.warmth+' · Security '+communitySecurity(s)+' · Happiness '+(cap.happiness+recreationCapacity(s)));
   if(cleaned(s,id))for(const item of utilityEquipment.filter(item=>quantity(s,item)&&!local.installed?.[item])){
    button('Set up '+items[item].name,()=>commit(()=>installUtilityEquipment(s,id,item)?'Equipment ready.':false,back),body);
@@ -217,7 +219,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    }
   }
   button('Furnishings',()=>furnishingMenu(id),body);
-  if(!locationCompleted(s,id))button('Back',()=>room(id),body);
+  button('Back',returnTo,body);
  }
  function furnishingMenu(id){
   const body=openPanel(roomName(id)+' · Furnishings');

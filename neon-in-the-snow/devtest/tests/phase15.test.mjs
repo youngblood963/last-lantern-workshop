@@ -51,8 +51,8 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(s.phase.results.log.produced.water,5);
  assert.equal(quantity(s,'hygiene'),5);
  assert.equal(assessment(s).stock.hygiene,10);
- clean(s,'restrooms2');roomState(s,'restrooms2').done.plumbing=true;
- Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true,walls:true});
+ clean(s,'service');roomState(s,'service').done.plumbing=true;
+ Object.assign(roomState(s,'service').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true,walls:true});
  assert.equal(restroomHygiene(s),10);assert.equal(waterRate(s),10);
 });
 
@@ -64,11 +64,11 @@ test('first-floor passages restore without residential functions and the single 
   clean(s,id);
   assert.deepEqual(repairKeys(id),['electrical','bulb','paint']);
   assert.match(startWork(s,id,'electrical',{devtest:true}),/complete/);
-  assert.match(startWork(s,id,'facility:dormitory',{devtest:true}),/concourse/);
+  assert.match(startWork(s,id,'facility:dormitory',{devtest:true}),/Unknown task/);
  }
- s.location='service';assert.deepEqual(repairKeys(s.location),['walls']);
+ s.location='service';assert.deepEqual(repairKeys(s.location),['electrical','bulb','plumbing','drinking-fountains','sinks','toilets','walls']);
  for(const k of cleanKeys){receive(s,'garbage-bag');receive(s,'remover');receive(s,'cleaning');assert.match(startWork(s,'service',k),/complete/);}
- assert.match(startWork(s,'service','electrical'),/cleaning only/);
+ assert.match(startWork(s,'service','electrical'),/Missing.*electrical kit/i);
  s.location='docks';s.phase.dockStorage={wristwatch:1};
  assert.match(startWork(s,'docks','electrical'),/cleaning only/);
  assert.equal(collectDockStorage(s),false);

@@ -5,7 +5,7 @@ import {fresh,load,key,serialize,newCampaign} from '../state.mjs';
 import {phase,roomState,rules,assessment,communityResources,foodRate,waterRate,restroomHygiene,nextDay} from '../campaign.mjs';
 import {receive,purchase} from '../economy.mjs';
 import {quantity,toolQuantity} from '../restoration.mjs';
-import {projectDefinitions,projectById,completeMajorProjects,completeProject,majorProjectProgress,projectMaterialProgress,projectRequirementsComplete,freeMovementUnlocked,movementDuration} from '../major-projects.mjs';
+import {projectDefinitions,projectById,completeMajorProjects,prepareProjectShift,recordProjectShift,majorProjectProgress,projectMaterialProgress,projectRequirementsComplete,freeMovementUnlocked,movementDuration} from '../major-projects.mjs';
 import {centralPowerActive,centralHeatingActive,operatingGenerators,powerCoverage,circuits,powered,fountainActive} from '../utilities.mjs';
 import {advanceClock,processHourlyScavenging} from '../work.mjs';
 import {circuits as powerCircuits} from '../utilities.mjs';
@@ -25,15 +25,25 @@ function supplyProject(s,id){
  for(const row of project.materials)receive(s,row.id,row.count);
  for(const item of project.tools||[])if(!toolQuantity(s,item))receive(s,item,1);
 }
+// Unit-test completion through the project engine; the gameplay suite exercises the day clock.
+function completeProject(s,id){
+ const project=projectById[id];
+ s.location=project.location;s.era='future';s.inside=true;
+ for(let i=1;i<project.crew;i++)s.phase.workers['Crew '+i]??={name:'Crew '+i,shortages:{}};
+ const shift=prepareProjectShift(s,id);
+ if(!shift.ok)return shift;
+ recordProjectShift(s,id,shift.job.remaining);
+ return {ok:true};
+}
 function completeWithMaterials(s,id){supplyProject(s,id);return completeProject(s,id);}
 function setupCentralPower(s){
  phase(s).majorProjects??={};
  phase(s).majorProjects['central-generator']={completed:true};
  phase(s).generators={loadingDocks:{enabled:true}};
  receive(s,'fuel',100);
- for(const id of ['atrium','maintenance','cinema','restrooms1','restrooms2'])roomState(s,id).done.electrical=true;
+ for(const id of ['atrium','maintenance','cinema','restrooms1','service'])roomState(s,id).done.electrical=true;
 }
-function restoreAllRestrooms(s){for(const id of ['restrooms1','restrooms2']){cleanAll(s,id);for(const key of repairKeys(id))roomState(s,id).done[key]=true;}}
+function restoreAllRestrooms(s){for(const id of ['restrooms1','service']){cleanAll(s,id);for(const key of repairKeys(id))roomState(s,id).done[key]=true;}}
 
 test('the catalog contains four infrastructure projects and exactly nine repurposing locations',()=>{
  assert.equal(projectDefinitions.length,13);
@@ -165,6 +175,7 @@ test('Grand Fountain waterworks replace old fountain output and retain its two H
  assert.equal(completeProject(s,'grand-fountain').ok,true);
  assert.equal(fountainActive(s),true);
  assert.equal(waterRate(s),25);
+ s.phase.workers={};
  assert.equal(assessment(s).available.happiness,2);
 });
 
@@ -188,6 +199,7 @@ test('completed projects support the approved 50-survivor daily resource benchma
  for(const id of ['grand-fountain','repurpose:supermarket','repurpose:food','repurpose:cinema','repurpose:restrooms1','repurpose:restrooms2'])phase(s).majorProjects[id]={completed:true};
  restoreAllRestrooms(s);
  roomState(s,'food').installed['dining-set']=5;
+ phase(s).workers={};
  for(let i=0;i<50;i++)phase(s).workers['Resident '+i]={name:'Resident '+i,shortages:{}};
  assert.equal(foodRate(s),50);
  assert.equal(waterRate(s),60);

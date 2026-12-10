@@ -7,5 +7,5 @@ export const completedArtwork={
  cinema:new URL('./assets/mall/repurposed/cinema.webp',import.meta.url).href,
  arcade:new URL('./assets/mall/repurposed/arcade.webp',import.meta.url).href,
  restrooms1:new URL('./assets/mall/repurposed/restrooms1-showers.webp',import.meta.url).href,
- restrooms2:new URL('./assets/mall/repurposed/restrooms2-laundry.webp',import.meta.url).href,
+ // service is reserved for dedicated corridor laundry art; the corridor is the fallback.
 };

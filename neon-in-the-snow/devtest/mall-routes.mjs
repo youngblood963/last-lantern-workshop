@@ -6,14 +6,14 @@ export const concourseFacilities={
 
 const retired={
  west1:'west1-0',east1:'east1-0',west2:'west2-0',east2:'east2-0',
- westescalator:'eastescalator',restrooms2:'restrooms1',fountain:'atrium'
+ westescalator:'eastescalator',restrooms2:'service',fountain:'atrium'
 };
 
 export const powerControlLocation=id=>/^(?:east|west)[12]-[01]$/.test(id)?id.slice(0,-2):id;
 export const activeLocation=id=>retired[id]??id;
 export const destinationName=id=>({
  eastescalator:'Escalators',restrooms1:'Food Court Restrooms',
- restrooms2:'Laundry Wing',
+
  west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'
 })[id]??mall[id]?.name;
 
@@ -51,7 +51,6 @@ export function returnLocation(state){
 // Existing requirements remain attached to their original records so credit from
 // old saves, assigned workers, partial lighting and earned rewards stay intact.
 export function relatedRestoration(id){
- if(id==='restrooms1')return ['restrooms2'];
  if(/^(east|west)1-[01]$/.test(id))return [id.slice(0,-2)];
  return [];
 }

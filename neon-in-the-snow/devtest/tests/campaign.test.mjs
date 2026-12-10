@@ -58,21 +58,18 @@ test('cleaned locations accept bedding and installed capacity counts community-w
  assert.equal(s.points,30);
  assert.equal(quantity(s,'garbage-bag'),0);
  assert.equal(phase(s).offers.length,0);
- assert.match(startWork(s,'101','facility:dormitory'),/required repairs/);
+ assert.match(startWork(s,'101','facility:dormitory'),/Unknown task/);
  s.points=50;arrivals(s);
  assert.equal(recruit(s,'Frank',true),true);
  receive(s,'double-bag',2);
  startWork(s,'101','install:double-bag');
  assert.equal(capacity(s,'101').shelter,2);
  assert.equal(assessment(s).available.shelter,5);
- startWork(s,'101','facility:dormitory',{devtest:true});
- assert.equal(capacity(s,'101').shelter,4);
- assert.equal(assessment(s).available.shelter,7);
  removeFurnishing(s,'101','double-bag');
  assert.equal(capacity(s,'101').shelter,0);
  assert.equal(assessment(s).available.shelter,5);
  startWork(s,'101','install:double-bag');
- assert.equal(s.points,70);
+ assert.equal(s.points,55);
  assert.equal(phase(s).offers.length,0);
 });
 test('family recruitment, consecutive per-need shortages and departure survive reloads',()=>{
@@ -122,7 +119,7 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  s.points=300;arrivals(s);
  recruit(s,'Nora',true);recruit(s,'Margaret',true);recruit(s,'Frank',true);
  stock(s,{planter:1,lumber:2,hardware:2,tools:1,seeds:1,ingredients:1,food:20,water:20});
- startWork(s,'101','install:planter');startWork(s,'101','facility:garden',{devtest:true});startWork(s,'101','plant');
+ startWork(s,'101','install:planter');startWork(s,'101','plant');
  assert.match(startWork(s,'101','harvest'),/Ready on day 4/);
  assert.match(startWork(s,'101','plumbing'),/no plumbing/);
  completeCleaning(s,'restrooms1');

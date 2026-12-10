@@ -9,7 +9,7 @@ export const circuits={
  food:{label:'Food Court',rooms:['food','burger','citrus','pizza','taco','kitchen','sandwich','restrooms1']},
  west2:{label:'Second-floor West',rooms:['rink']},
  east2:{label:'Second-floor East',rooms:['cinema','arcade']},
- balcony:{label:'Upper Atrium & Services',rooms:['balcony','restrooms2','service2','corridor2','storage']}
+ balcony:{label:'Upper Atrium & Services',rooms:['balcony','service2','corridor2','storage']}
 };
 export function circuitFor(id){
  if(!id)return undefined;

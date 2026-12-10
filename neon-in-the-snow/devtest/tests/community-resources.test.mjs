@@ -154,13 +154,13 @@ test('available Water includes repaired production in the forecast without charg
 test('restoration access retires by location, while unfinished repairs remain despite missing materials',()=>{
  const state=fresh();
  roomState(state,'service').done={debris:true,garbage:true,graffiti:true,sanitize:true,walls:true};
- assert.equal(restorationAvailable(state,'service'),false);
+ assert.equal(restorationAvailable(state,'service'),true);
  roomState(state,'101').done={debris:true,garbage:true,graffiti:true,sanitize:true};
  assert.equal(restorationAvailable(state,'101'),true,'unfinished repairs remain even when materials and tools are absent');
  const rooms=phase(state).rooms;
  rooms['101'].done={...rooms['101'].done,bulb:true,electrical:true,lock:true,paint:true};
  assert.equal(restorationAvailable(state,'101'),true,'repeatable repainting remains available');
- assert.equal(restorationAvailable(state,'service'),false,'an unrelated exhausted location stays retired');
+ assert.equal(restorationAvailable(state,'service'),true,'the corridor still has Laundry site repairs');
 });
 
 test('purchased furnishings auto-place in any cleaned compatible room without moving the clock',()=>{

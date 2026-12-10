@@ -16,10 +16,10 @@ room('storage','Hidden Room',2,'Pale blue light spills from the opening behind t
 connect('entrance','atrium');connect('atrium','food','service');
 for(const [id,name,floor,parent] of [
  ['maintenance','Maintenance Center',1,'service'],['docks','Loading Docks',1,'service'],
- ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,'balcony'],
+ ['restrooms1','Public Restrooms',1,'food'],['restrooms2','Public Restrooms',2,null],
  ['service2','Employee Service Area',2,'balcony']
 ]){
- room(id,name,floor,'The fixtures are cold and still.','The fixtures are clean and in use.',{privateRoom:id.startsWith('service')});connect(parent,id);
+ room(id,name,floor,'The fixtures are cold and still.','The fixtures are clean and in use.',{privateRoom:id.startsWith('service')});if(parent)connect(parent,id);
 }
 room('corridor2','Employee Corridor',2,'At the far end of the service corridor, a narrow seam traces a door in the wall.','Fluorescent tubes hum over the utility pipes. The unmarked door is still here.',{privateRoom:true});
 connect('service2','corridor2');connect('corridor2','storage');
@@ -43,7 +43,7 @@ for(const wing of ['west','east']){
  }
 }
 function store(id,name,floor,parent){
- room(id,name,floor,'The storefront stands dark.','The storefront is open for business.',{store:true});connect(parent,id);
+ room(id,name,floor,'The storefront stands dark.','The storefront is open for business.',{store:true});if(parent)connect(parent,id);
  mall[id].parent=parent;
  mall[id].eras.future.interior='Cold air hangs over the empty shop floor.';
  mall[id].eras.past.interior='Warm light falls across the shop floor.';

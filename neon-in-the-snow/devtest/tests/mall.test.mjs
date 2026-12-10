@@ -205,12 +205,14 @@ test('cleaned escalators keep their approach perspective and 1986 artwork',()=>{
  }
 });
 
-test('retired travel scenes migrate without moving restoration records or changing the return bank',()=>{
+test('retired travel scenes migrate to the active site without changing the storefront return bank',()=>{
  const old={...fresh(),intro:opening.length,location:'restrooms2',inside:true,history:['atrium','westescalator','balcony']};
  old.phase.rooms.restrooms2={done:{plumbing:true},installed:{},bulbsInstalled:3};
  const migrated=load({getItem:()=>serialize(old)});
- assert.equal(migrated.location,'restrooms1');
- assert.deepEqual(migrated.phase.rooms.restrooms2,old.phase.rooms.restrooms2);
+ assert.equal(migrated.location,'service');
+ assert.equal(migrated.phase.rooms.restrooms2,undefined);
+ assert.equal(migrated.phase.rooms.service.bulbsInstalled,3);
+ assert.equal(migrated.phase.rooms.service.done.plumbing,true);
  assert.equal(activeLocation('west1','future'),'west1-0');
  const route={...fresh(),location:'west2-1'};
  assert.ok(move(route,'rink'));

@@ -2,7 +2,7 @@ import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,escalatorRepair,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,escalatorRepair,restorable,washroomFixtures,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity,retiredRestorationJobs} from './restoration.mjs?v=pixel-prototype-1';
 import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
@@ -105,11 +105,51 @@ function consolidateEscalator(state){
  }
 }
 
+function consolidateLaundry(state){
+ const p=phase(state),old=p.rooms.restrooms2;
+ if(old){
+  const corridor=roomState(state,'service');
+  for(const [key,done] of Object.entries(old.done||{}))if(done)corridor.done[key]||=done;
+  corridor.bulbsInstalled=Math.max(corridor.bulbsInstalled||0,old.bulbsInstalled||0);
+  for(const field of ['installed','stock','lampBulbs','recreation']){
+   if(!old[field])continue;
+   const target=corridor[field]??={};
+   for(const [id,count] of Object.entries(old[field]))target[id]=(target[id]||0)+count;
+  }
+  if(old.placements)corridor.placements=[...(corridor.placements||[]),...old.placements];
+  corridor.crop??=old.crop;
+  corridor.facility??=old.facility;
+  for(const [id,credit] of Object.entries(p.accomplished||{})){
+   if(credit&&id.startsWith('restrooms2:'))p.accomplished['service:'+id.slice('restrooms2:'.length)]??=credit;
+  }
+  if(p.majorProjects?.['repurpose:restrooms2']?.completed){
+   for(const key of [...cleaningKeys('service'),...repairKeys('service')])corridor.done[key]=true;
+  }
+  delete p.rooms.restrooms2;
+ }
+ const corridor=p.rooms.service;
+ const workers=Object.values(p.workers);
+ const currentKeys=new Set(workers.filter(w=>w.job?.room==='service').map(w=>w.job.key));
+ for(const worker of workers){
+  const job=worker.job;
+  if(job?.room!=='restrooms2')continue;
+  if(corridor?.done[job.key]||currentKeys.has(job.key)){
+   for(const [id,count] of job.materials||[])receive(state,id,count);
+   delete worker.job;
+  }else{
+   job.room='service';
+   currentKeys.add(job.key);
+  }
+ }
+}
+
 export function migrateCampaign(state){
  const p=phase(state);
  p.dailyHappiness??=0;
  p.purchasedSecurity??=0;
  consolidateEscalator(state);
+ consolidateLaundry(state);
+ for(const job of Object.values(p.installations||{}))if(job.status==='in-progress')job.status='paused';
  p.events??=[];
  p.notices??=[];
  // Survivor room assignments were only used for housing and per-room needs.
@@ -179,7 +219,7 @@ export function migrateCampaign(state){
  // Existing clean rooms are already past their first-clean reward. Never back-award it on migration.
  for(const id of Object.keys(p.rooms))if(cleaned(state,id))p.accomplished[id+':cleaned-happiness']=true;
  for(const worker of Object.values(p.workers)){
-  if(worker.job&&retiredRestorationJobs.has(worker.job.key)){
+  if(worker.job&&(retiredRestorationJobs.has(worker.job.key)||worker.job.key.startsWith('facility:'))){
    for(const [id,count] of worker.job.materials||[])receive(state,id,count);
    const obsolete=worker.name+' · '+worker.job.spec?.label+' · ';
    if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(obsolete));
@@ -271,7 +311,7 @@ export function capacity(state,id){
  else if(room?.facility==='dormitory'&&total.shelter>0)total.shelter+=2;
  if(id==='food'&&locationCompleted(state,id))total.happiness+=15;
  if(id==='cinema'&&locationCompleted(state,id)&&power&&centralHeatingActive(state))total.happiness+=25;
- if(id==='arcade'&&room?.facility==='recreation'&&room.installed.entertainment)total.happiness+=3;
+ if(id==='arcade'&&room?.installed?.entertainment)total.happiness+=3;
  return total;
 }
 export function communityCapacity(state){
@@ -300,21 +340,21 @@ export function communityCapacity(state){
  }
  return total;
 }
-const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
-const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*5;
+const restroomFullyRestored=(state,id)=>washroomFixtures(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
+const restroomProduction=state=>['restrooms1','service'].filter(id=>restroomFullyRestored(state,id)).length*5;
 export const foodRate=state=>Number(greenhouseActive(state))*25+Number(communalKitchenActive(state))*25;
 // Vendors keep their daily output after ordinary restoration or legacy plumbing completion.
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
- id!=='atrium'&&!restrooms(id)&&(plumbing(id)?room.done.plumbing:
+ id!=='atrium'&&!washroomFixtures(id)&&(plumbing(id)?room.done.plumbing:
   foodCourtVendor(id)&&(room.done.plumbing||locationRestored(state,id)))).length*rules.waterYield+
  restroomProduction(state)+(fountainActive(state)?25:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
 export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
-export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!restrooms(id)));
+export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!washroomFixtures(id)));
 export function canPlaceBedding(state,id){
  if(!cleaned(state,id))return false;
  if(id==='rink')return true;
- if(locationCompleted(state,id)||cleaningOnly(id)||concourse(id)||publicStructure(id)||restrooms(id))return false;
+ if(locationCompleted(state,id)||cleaningOnly(id)||concourse(id)||publicStructure(id)||washroomFixtures(id))return false;
  const facility=phase(state).rooms[id]?.facility;
  return Boolean(mall[id]?.store||id==='food'||facility==='residential'||facility==='dormitory');
 }

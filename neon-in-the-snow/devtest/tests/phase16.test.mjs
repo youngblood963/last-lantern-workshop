@@ -91,17 +91,17 @@ test('legacy puzzles and cinema purchases survive recovery and grant only daily 
 
 test('restroom repairs add benefits after cleaning and plumbing, independent of mains',()=>{
  const state=fresh();
- const fixtures=roomState(state,'restrooms2').done;
+ const fixtures=roomState(state,'service').done;
  Object.assign(fixtures,{'drinking-fountains':true,sinks:true,toilets:true,bulb:true});
  assert.equal(restroomHygiene(state),0);
- clean(state,'restrooms2');
+ clean(state,'service');
  assert.equal(waterRate(state),0);
  fixtures.plumbing=true;
  assert.equal(waterRate(reload(state)),0);
  fixtures.electrical=true;fixtures.walls=true;
  assert.equal(waterRate(reload(state)),5);
  assert.equal(restroomHygiene(state),5);
- assert.equal(capacity(state,'restrooms2').security,0);
+ assert.equal(capacity(state,'service').security,0);
 });
 
 test('public structures require entrance crews while enclosed service areas gain wall repairs',()=>{

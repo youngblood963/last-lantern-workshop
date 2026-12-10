@@ -1,9 +1,10 @@
+import {kitchenReady} from '../room-equipment.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,load,serialize} from '../state.mjs';
 import {cleaningKeys,rules,waterRate,restroomHygiene} from '../campaign.mjs';
 import {plumbing,kitchenSite,repairKeys} from '../infrastructure.mjs';
-import {startWork,task,workCrewPlan} from '../work.mjs';
+import {installUtilityEquipment,startWork,task,workCrewPlan} from '../work.mjs';
 import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {requiresOvernightRest} from '../labor.mjs';
@@ -21,7 +22,7 @@ const giveKitchen=s=>{receive(s,'hardware',2);receive(s,'tools');};
 test('standard plumbing scope and durations use the shared utility crew rules',()=>{
  const s=room('atrium');
  for(const id of vendors)assert.equal(plumbing(id),false,id);
- for(const [id,solo,standard,discount] of [['118',120,120,60],['restrooms1',480,240,120],['restrooms2',480,240,120],['atrium',null,360,180],['supermarket',null,360,180]]){
+ for(const [id,solo,standard,discount] of [['118',120,120,60],['restrooms1',480,240,120],['service',480,240,120],['atrium',null,360,180],['supermarket',null,360,180]]){
   s.phase.workers={};
   delete s.phase.majorProjects;
   assert.equal(plumbing(id),true,id);
@@ -74,24 +75,22 @@ test('Atrium plumbing blocks safely and feeds the existing major-project prerequ
  assert.equal(s.phase.rooms.atrium.done.plumbing,true);
 });
 
-test('all vendor kitchens remain convertible and preserve daily water on old and new saves',()=>{
+test('vendor kitchens use equipment, and keep ordinary restoration water',()=>{
  for(const id of vendors){
-  const s=room(id);clean(s,id);giveKitchen(s);
+  const s=room(id);clean(s,id);receive(s,'commercial-cookware-set');
   assert.equal(kitchenSite(id),true);
   assert.ok(!repairKeys(id).includes('plumbing'));
-  assert.match(startWork(s,id,'facility:kitchen'),/required repairs/i);
+  assert.match(startWork(s,id,'facility:kitchen'),/Unknown task/i);
+  assert.equal(installUtilityEquipment(s,id,'commercial-cookware-set'),true);
+  assert.equal(kitchenReady(s.phase.rooms[id],id),true);
   for(const key of repairKeys(id))s.phase.rooms[id].done[key]=true;
-  assert.match(startWork(s,id,'facility:kitchen'),/complete/i);
   assert.equal(waterRate(s),rules.waterYield);
-  s.phase.rooms[id].done.electrical=false;
-  s.phase.rooms[id].done.plumbing=true;
-  assert.equal(waterRate(load({getItem:()=>serialize(s)})),rules.waterYield);
  }
- const s=room('118');clean(s,'118');giveKitchen(s);
- for(const key of repairKeys('118').filter(key=>key!=='plumbing'))s.phase.rooms['118'].done[key]=true;
- assert.match(startWork(s,'118','facility:kitchen'),/required repairs/i);
+ const s=room('118');clean(s,'118');receive(s,'commercial-cookware-set');
+ assert.equal(installUtilityEquipment(s,'118','commercial-cookware-set'),true);
+ assert.equal(kitchenReady(s.phase.rooms['118'],'118'),false);
  s.phase.rooms['118'].done.plumbing=true;
- assert.match(startWork(s,'118','facility:kitchen'),/complete/i);
+ assert.equal(kitchenReady(s.phase.rooms['118'],'118'),true);
 });
 
 test('obsolete vendor plumbing work refunds reserved materials once while valid work survives reload',()=>{

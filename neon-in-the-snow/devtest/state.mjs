@@ -52,7 +52,7 @@ export function load(storage){
    return (id==='food'&&next==='service')||(id==='service'&&next==='food')?[id,'atrium']:[id];
   });
   if(state.intro>=opening.length){
-   if(state.location==='restrooms2')state.history=['food'];
+   if(state.location==='restrooms2')state.history=['atrium'];
    state.location=activeLocation(state.location);
    state.history=state.history.map(activeLocation)
     .filter((id,index,route)=>id!==(route[index+1]??state.location));

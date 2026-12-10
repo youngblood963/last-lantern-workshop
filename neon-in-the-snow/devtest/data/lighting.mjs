@@ -57,7 +57,7 @@ export const lighting={
  kitchen:{materials:{[tube]:2},fixtures:[[39,32,16],[74,33,14]]},
  pizza:{materials:{[bulb]:2},fixtures:[[34,28],[69,40]]},
  restrooms1:{materials:{[tube]:2,[bulb]:3},fixtures:[[47,5,17],[49,16,12],[11,24],[21,27],[30,30]]},
- restrooms2:{materials:{[tube]:2,[bulb]:4},fixtures:[[44,7,8],[45,21,7],[10,21],[23,32],[30,36],[36,39]]},
+ service:{materials:{[tube]:2,[bulb]:4},fixtures:[[44,7,8],[45,21,7],[10,21],[23,32],[30,36],[36,39]]},
  rink:{materials:{[tube]:12},fixtures:[[17,17,8],[26,28,8],[48,29,8],[57,29,8],[70,24,8],[84,19,8],[91,28,7]]},
  sandwich:{materials:{[bulb]:5},fixtures:[[28,34],[38,28],[48,25],[63,22],[78,19]]},
  supermarket:{materials:{[tube]:10},fixtures:[[31,18,10],[41,24,7],[51,33,6],[62,30,8],[69,25,8],[77,20,8]]},

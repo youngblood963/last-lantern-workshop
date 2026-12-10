@@ -4,7 +4,7 @@ import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {cleaned,phase} from './campaign.mjs?v=pixel-prototype-1';
-import {facilities,repairComplete,usableStore} from './work.mjs?v=pixel-prototype-1';
+import {repairComplete,usableStore} from './work.mjs?v=pixel-prototype-1';
 import {retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=pixel-prototype-1';
 
@@ -99,7 +99,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  for(const r of Object.values(mall).filter(r=>r.floor===floor&&r.store&&!r.privateRoom)){
   const section=mall[r.parent]?.name||'';
   const local=phase(state).rooms[r.id];
-  const status=locationCompleted(state,r.id)||retailRestored(state,r.id)?'Fully completed':retailPrototype(r.id)&&repairComplete(state,r.id)?'Finishes pending':local?.facility?facilities[local.facility]?.[0]:local&&repairComplete(state,r.id)?'Repaired':cleaned(state,r.id)?'Cleaned':'Unrestored';
+  const status=locationCompleted(state,r.id)||retailRestored(state,r.id)?'Fully completed':retailPrototype(r.id)&&repairComplete(state,r.id)?'Finishes pending':local&&repairComplete(state,r.id)?'Repaired':cleaned(state,r.id)?'Cleaned':'Unrestored';
   const row=text(list,'','div');row.className='directory-row';
   button(r.name+(/^\d+$/.test(r.id)?' · Store '+r.id:''),()=>refresh(floor,r.id),row);
   if(r.category)text(row,r.category);

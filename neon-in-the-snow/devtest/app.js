@@ -291,13 +291,7 @@ function passTime(){
  }
  button('Cancel',()=>showPanel('Options'),body);
 }
-function openRestoration(id){
- if(id!=='restrooms1')return community.room(id);
- const body=openPanel(destinationName(id)+' Restoration');
- const sections=[['Community Showers','restrooms1'],['Community Laundry','restrooms2']];
- text(body,'Restoring both wings provides 10 Water and 10 Hygiene per day before powered repurposing bonuses.');
- for(const [label,section] of sections)button(label,()=>community.room(section),body);
-}
+function openRestoration(id){return community.room(id);}
 function inspectFountain(){
  const body=openPanel('Grand Fountain');
  const picture=document.createElement('img');
@@ -774,7 +768,7 @@ function devtools(body,section){
    const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
    if(toolName==='Complete Test Cleaning')tool(toolName,()=>{for(const key of ['debris','garbage','graffiti','sanitize'])startWork(state,location.value,key,{devtest:true});});
    if(toolName==='Complete Community Test Task'){
-    const task=select('Community test task',['electrical','plumbing','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','facility:garden','plant','harvest','cook'].map(key=>[key,key]));
+    const task=select('Community test task',['electrical','plumbing','lock','paint','bed','bunk','install:double-bag','install:heater','install:planter','plant','harvest','cook'].map(key=>[key,key]));
     tool(toolName,()=>{feedback=startWork(state,location.value,task.value,{color:'paint-white',devtest:true});});
    }
    if(toolName==='Set Test Crop Ready')tool(toolName,()=>{const crop=phase(state).rooms[location.value]?.crop;if(crop)crop.ready=state.day;});

@@ -1,4 +1,4 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=chapter-two';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=chapter-two-polish';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };
@@ -46,7 +46,7 @@ export function tutorialInteraction(state,target,mode,selection) {
   if (target === 'study-lottie') return {label:'Talk to Lottie'};
   if (target === 'environment') return mode === 'eye' && !selection && step >= lessons.eye ? {label:'Examine The Study'} : null;
   if (target === 'chest-key' && step === lessons.hand) return {label:'Pick up Antique Chest Key'};
-  if (target === 'mumbles' && step >= lessons.talk && step < lessons.complete) {
+  if (target === 'mumbles' && step >= lessons.talk && !state.found.includes('mumbles')) {
     return {label:step === lessons.give && selection?.id === 'repaired-bell' ? 'Give Repaired Bell to Mumbles' : 'Talk to Mumbles'};
   }
   if (target === 'study-chest' && step === lessons.chest) return {label:'Open Chest'};
@@ -88,6 +88,7 @@ export function examineTutorial(state,target,mode,selection) {
     consumeQuestItem(state,'repaired-bell');
     state.found.push('mumbles');
     next(state,'sanctuary',['Mumbles','It rings again! Thank you. I can Shrink to fit into very small places. Would you like me to come along?']);
+    state.dialogue.sceneEffect = 'mumbles-recruit';
   } else if (target === 'study-opening' && step === lessons.shrink && uses('mumbles','ability')) {
     give(state,'study-key'); next(state,'hint',['Mumbles','I found a key! Being very small is rather handy.']);
   } else if (target === 'study-door' && step === lessons.unlock && uses('study-key')) {

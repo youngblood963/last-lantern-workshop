@@ -147,8 +147,34 @@ test('All component orders restore Skeleton without leaking state to earlier sav
     go(game,'graveyard');
     act(game,'grave','monster-under-the-bed','ability');
     act(game,'remains','bones');
+    assert.equal(game.room,'graveyard');
     assert.ok(game.found.includes('skeleton'));
+    act(game,'grave');
+    assert.equal(game.room,'casket');
+    act(game,'ointment');
+    assert.ok(game.inventory.includes('ointment'));
     assert.ok(!game.inventory.includes('bones'));
     assert.ok(!readProgress(original).found.includes('skeleton'));
+  }
+});
+
+
+test('Mausoleum visits preserve silent recruitment windows and migrate an old narrator cue',() => {
+  const game = start();
+  for (const milestone of [1,2,3]) {
+    assert.ok(travel(game,'mausoleum'));
+    assert.equal(game.dialogue,null);
+    assert.equal(cemetery(game).zombieActive,milestone);
+    if (milestone === 1) {
+      game.dialogue = {sceneEffect:'sarcophagus-rattle',lines:[['Lottie','An old cue.']],index:0};
+      const resumed = readProgress(JSON.stringify(game));
+      assert.equal(resumed.dialogue,null);
+      assert.equal(cemetery(resumed).zombieActive,1);
+      game.dialogue = null;
+      act(game,'nightshade');
+    }
+    go(game,'graveyard');
+    assert.equal(cemetery(game).zombieActive,0);
+    if (milestone === 2) cemetery(game).cured = true;
   }
 });

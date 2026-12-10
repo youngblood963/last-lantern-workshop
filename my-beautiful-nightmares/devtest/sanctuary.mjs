@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=chapter-two';
+import { bios } from './world.mjs?v=chapter-two-polish';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

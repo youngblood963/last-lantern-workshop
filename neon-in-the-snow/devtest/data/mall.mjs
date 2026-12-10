@@ -102,8 +102,8 @@ mall.fountain.eras.future.art.exterior=new URL('../assets/mall/fountain/fountain
 mall.food.eras.past.art.exterior=new URL('../assets/mall/food-court/food-court_1986_exterior.webp',import.meta.url).href;
 mall.food.eras.future.art.exterior=new URL('../assets/mall/food-court/food-court_future_exterior.webp',import.meta.url).href;
 
-mall.service.eras.past.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_1986_exterior.webp',import.meta.url).href;
-mall.service.eras.future.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_future_exterior.webp',import.meta.url).href;
+mall.service.eras.past.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_1986_workshop.webp',import.meta.url).href;
+mall.service.eras.future.art.exterior=new URL('../assets/mall/service-corridor/service-corridor_future_workshop.webp',import.meta.url).href;
 
 mall.storage.eras.past.art.exterior=new URL('../assets/mall/storage/storage_1986_exterior.webp?v=3',import.meta.url).href;
 
@@ -488,7 +488,7 @@ const cleanCommonViews={
  'west1-1':{exterior:new URL('../assets/mall/cleaned-common/west1-1.webp',import.meta.url).href},
  'east1-0':{exterior:new URL('../assets/mall/cleaned-common/east1-0.webp',import.meta.url).href},
  'east1-1':{exterior:new URL('../assets/mall/cleaned-common/east1-1.webp',import.meta.url).href},
- 'service':{exterior:new URL('../assets/mall/cleaned-common/service.webp',import.meta.url).href},
+ 'service':{exterior:new URL('../assets/mall/service-corridor/service-corridor_cleaned_workshop.webp',import.meta.url).href},
  'maintenance':{exterior:new URL('../assets/mall/cleaned-common/maintenance.webp',import.meta.url).href},
  'balcony':{exterior:new URL('../assets/mall/cleaned-common/balcony.webp',import.meta.url).href},
  'west2':{exterior:new URL('../assets/mall/cleaned-common/west2.webp',import.meta.url).href},

@@ -69,3 +69,17 @@ test('the Central Atrium points down to the Food Court in every artwork state',(
   assert.equal(arrow,'↓',source);
  }
 });
+
+test('the upper employee-area return points south in both timelines and cleaned artwork',()=>{
+ for(const source of exteriorVariants('service2')){
+  assert.deepEqual(hotspots.get(artworkPath(source)).balcony,[50,89,28,16,'↓'],source);
+ }
+});
+
+test('the shared opening portal artwork keeps both interactive exits after the opening',()=>{
+ const future=mall.storage.eras.future.art.exterior;
+ assert.equal(opening.find(scene=>scene.stage==='crossing').art,future);
+ const anchors=hotspots.get(artworkPath(future));
+ assert.deepEqual(anchors.portal,[67,46,35,50,'↗']);
+ assert.deepEqual(anchors.corridor2,[48,89,27,16,'↓']);
+});

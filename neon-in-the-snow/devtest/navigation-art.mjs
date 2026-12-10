@@ -1,5 +1,5 @@
 import {concourseFacilities} from './mall-routes.mjs';
-import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
+import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
 
 export const hotspots=new Map();
@@ -89,11 +89,10 @@ both('service','exterior',{
 });
 both('maintenance','exterior',{service:[50,88,26,18,'↓']});
 both('docks','exterior',{service:[50,88,26,18,'↓']});
-both('service2','exterior',{corridor2:[90,58,17,58,'→'],balcony:[14,54,20,47,'←']});
+both('service2','exterior',{corridor2:[90,58,17,58,'→'],balcony:[50,89,28,16,'↓']});
 both('corridor2','exterior',{storage:[49,50,24,39,'↑'],service2:[47,88,29,20,'↓']});
 view('storage','future','exterior',{portal:[67,46,35,50,'↗'],corridor2:[48,89,27,16,'↓']});
 view('storage','past','exterior',{portal:[66,43,30,47,'↗'],corridor2:[48,89,27,16,'↓']});
-place(opening.find(scene=>scene.stage==='crossing').art,{portal:[67,46,35,50,'↗']});
 
 view('entrance','future','exterior',{fountain:[50,85,48,24,'↓']});
 view('entrance','past','exterior',{atrium:[50,85,48,24,'↓']});

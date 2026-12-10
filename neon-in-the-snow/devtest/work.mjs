@@ -1,3 +1,4 @@
+import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
@@ -72,6 +73,13 @@ export function task(state,id,key,color,count=1){
   const installed=room?.done.bulb?target:Math.min(target,room?.bulbsInstalled||0);
   return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' lights installed',count,remaining:target-installed,materials:lightingMaterials(id,installed,count)};
  }
+ if(key==='escalator-repair'&&id==='eastescalator'){
+  const sections=['eastescalator','westescalator'].filter(section=>!phase(state).rooms[section]?.done[key]);
+  const pending=Object.values(phase(state).workers).some(worker=>sections.includes(worker.job?.room)&&worker.job.key===key);
+  const count=sections.length;
+  return {...base[key],label:'Repair Escalators',sections,pending,count,
+   materials:{hardware:2*count,'electrical-kit':count}};
+ }
  if(key==='cook')return {...base.cook,materials:{[quantity(state,'produce')?'produce':'ingredients']:1}};
  if(key==='flooring')return {...base.flooring,color};
  if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1,brush:1},color};
@@ -119,7 +127,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  const p=phase(state),worker=p.workers[name];
  if(p.results)return 'Review daily results first.';
  if(name&&(!worker||worker.job||worker.guard))return 'That worker is unavailable.';
- if(!name&&!devtest&&(state.era!=='future'||state.location!==id||(needsEntry(id)&&!state.inside)))return 'Go inside this location in the future.';
+ if(!name&&!devtest&&(state.era!=='future'||(state.location!==id&&!relatedRestoration(state.location).includes(id))||(needsEntry(id)&&!state.inside)))return 'Go inside this location in the future.';
  if(['scout','scout-fuel','guard'].includes(spec.key)&&!name)return 'Assign a survivor.';
  if(['scout','scout-fuel'].includes(spec.key))return '';
  if(spec.book){
@@ -158,7 +166,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(!devtest&&locationCompleted(state,id)&&(spec.project||repairKeys(id).includes(spec.key)||cleanKeys.includes(spec.key)))return 'This major project is complete.';
  if(spec.facility&&!devtest&&!repairComplete(state,id))return 'Complete the required repairs before repurposing this room.';
  if(!devtest&&!spec.project&&id!=='food'&&id!=='maintenance'&&!cleanKeys.includes(spec.key)&&!cleaned(state,id))return 'Finish cleaning this room first.';
- if(spec.project&&(state.projects[spec.key]||(spec.key===id+'-graffiti'&&room.done.graffiti)||(spec.key===id+'-paint'&&room.done.paint))||(!repeatable.has(spec.key)&&!spec.item&&!spec.facility&&room.done[spec.key])||(spec.key==='graffiti'&&state.projects[id+'-graffiti']))return 'Completed';
+ if(spec.project&&(state.projects[spec.key]||(spec.key===id+'-graffiti'&&room.done.graffiti)||(spec.key===id+'-paint'&&room.done.paint))||(!repeatable.has(spec.key)&&!spec.item&&!spec.facility&&room.done[spec.key]&&!spec.sections?.length)||(spec.key==='graffiti'&&state.projects[id+'-graffiti']))return 'Completed';
  if(spec.project?.paint&&!spec.color)return 'Choose a paint color.';
  if(spec.key==='cook'&&id!=='food'&&room.facility!=='kitchen')return 'Convert this room into a community kitchen first.';
  if(spec.key==='guard'&&room.facility!=='security')return 'Establish a security station first.';
@@ -166,6 +174,10 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.facility&&room.facility==='storage'&&Object.keys(room.stock||{}).length)return 'Empty stored supplies before changing the room purpose.';
  if(spec.facility&&(room.facility===spec.facility||!facilities[spec.facility][3](state,id)))return room.facility===spec.facility?'Already designated.':'Requires '+facilities[spec.facility][2]+'.';
  if(Object.values(p.workers).some(w=>w.job?.room===id&&(w.job.key===spec.key||(spec.facility&&w.job.key.startsWith('facility:'))||(['graffiti','paint'].some(root=>[spec.key,w.job.key].every(k=>k===root||k===id+'-'+root))))))return 'Already assigned.';
+ if(spec.sections?.length){
+  if(spec.pending)return 'An escalator repair is already assigned.';
+  if(!devtest&&spec.sections.some(section=>!cleaned(state,section)))return 'Finish cleaning both sides of the Escalators first.';
+ }
  if(spec.key==='plant'&&(!room.installed.planter||room.crop))return room.crop?'A crop is already growing.':'Install a planter first.';
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
@@ -195,6 +207,9 @@ function award(state,key,value){
 function finish(state,id,spec,worker){
  const p=phase(state),room=roomState(state,id);
  const {key,item,facility,project}=spec;
+ if(spec.sections){
+  return spec.sections.map(section=>finish(state,section,{...spec,sections:undefined,label:base[key].label},worker)).join(' ');
+ }
  const before=capacity(state,id);
  let rp=0;
  if(spec.book){
@@ -526,7 +541,7 @@ export function changeRecreation(state,id,item,placing){
 
 export function manageGenerator(state,id){
  if(state.setupActive)return 'Begin Day 1 before installing or managing generators.';
- if(!circuits[id]||state.location!==id||state.era!=='future'||phase(state).results)return false;
+ if(!circuits[id]||powerControlLocation(state.location)!==id||state.era!=='future'||phase(state).results)return false;
  const generators=phase(state).generators??={};
  if(generators[id]){
   generators[id].enabled=!generators[id].enabled;

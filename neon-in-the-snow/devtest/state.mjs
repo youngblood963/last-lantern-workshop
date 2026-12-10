@@ -1,3 +1,4 @@
+import {activeLocation,adjacentLocations,returnLocation} from './mall-routes.mjs';
 import {claimSample} from './samples.mjs?v=pixel-prototype-1';
 import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=pixel-prototype-1";
 import {fieldState,withEconomy,starterLoot} from './economy.mjs?v=pixel-prototype-1';
@@ -49,6 +50,17 @@ export function load(storage){
    const next=route[index+1]??state.location;
    return (id==='food'&&next==='service')||(id==='service'&&next==='food')?[id,'atrium']:[id];
   });
+  if(state.intro>=opening.length){
+   if(state.location==='restrooms2')state.history=['food'];
+   state.location=activeLocation(state.location,state.era);
+   state.history=state.history.map(id=>activeLocation(id,state.era))
+    .flatMap((id,index,route)=>{
+     const next=route[index+1]??state.location;
+     if(state.era==='future'&&((id==='atrium'&&next==='entrance')||(id==='entrance'&&next==='atrium')))return [id,'fountain'];
+     return [id];
+    })
+    .filter((id,index,route)=>id!==(route[index+1]??state.location));
+  }
   return state;
  }catch{return newCampaign();}
 }
@@ -65,9 +77,9 @@ export function beginDay(state){
  state.setupActive=false;
  return 'Day 1 begins at 8:00 AM. Survival needs and normal time costs are now active.';
 }
-export function move(state,id,{jump=false,remember=true}={}){
+export function move(state,id,{jump=false,remember=true,fromExterior=false}={}){
  const from=mall[state.location],to=mall[id];
- if(!to||to.eras[state.era].restricted||(!jump&&(!from.links.includes(id)||(from.store&&!state.inside)||(id==='storage'&&!state.portal))))return false;
+ if(!to||to.eras[state.era].restricted||(!jump&&(!adjacentLocations(from.id,state.era).includes(id)||(from.store&&!state.inside&&!(fromExterior&&['rink','arcade'].includes(from.id)&&['rink','arcade'].includes(id)))||(id==='storage'&&!state.portal))))return false;
  if(jump)state.history=[];
  else if(remember)state.history.push(state.location);
  Object.assign(state,{location:id,inside:false});
@@ -76,11 +88,12 @@ export function move(state,id,{jump=false,remember=true}={}){
 }
 export function back(state){
  const room=mall[state.location];
+ const destination=room.store?returnLocation(state):null;
  const previous=state.history.pop();
  if(room.store){
   state.inside=true;
-  if(previous!==room.parent)state.history=[];
-  return move(state,room.parent,{remember:false});
+  if(previous!==destination&&!adjacentLocations(room.id,state.era).includes(previous))state.history=[];
+  return move(state,destination,{remember:false});
  }
  return previous?move(state,previous,{remember:false}):false;
 }

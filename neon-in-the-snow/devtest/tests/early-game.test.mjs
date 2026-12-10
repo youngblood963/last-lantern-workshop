@@ -19,8 +19,8 @@ test('new campaigns start in a persistent paused setup; legacy campaigns stay in
  assert.equal(phase(state).minute,rules.start);
  assert.equal(phase(state).results,null);
  assert.match(startWork(state,'food','debris'),/Begin Day 1/);
- timed(state,rules.duration.travel,()=>move(state,'atrium'));
- assert.equal(state.location,'atrium');
+ timed(state,rules.duration.travel,()=>move(state,'fountain'));
+ assert.equal(state.location,'fountain');
  assert.equal(phase(state).minute,rules.start);
  state=reload(state);
  assert.equal(state.setupActive,true);

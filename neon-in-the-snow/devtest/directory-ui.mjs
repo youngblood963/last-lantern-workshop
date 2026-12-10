@@ -1,3 +1,4 @@
+import {activeLocation,adjacentLocations,destinationName} from './mall-routes.mjs';
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
@@ -11,10 +12,10 @@ const rows={
  2:[[185,224,245,65],[185,376,245,65],[582,224,245,65],[582,376,245,65]]
 };
 const anchors={
- 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],fountain:[452,294,94,25],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
+ 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],fountain:[452,294,94,25],service:[126,400,57,19],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
  2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[581,142,49,52],service2:[711,136,146,33],westescalator:[342,333,65,18],eastescalator:[587,333,64,18],west2:[186,311,216,44],east2:[611,311,211,44]}
 };
-const labels={west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'};
+
 export function directory({state,body,text,button,visit,refresh},floor=mall[state.location].floor,chosen=null,enlarged=false){
  const tabs=text(body,'','div');tabs.className='map-tabs';
  for(const n of [1,2])button(n===1?'First Floor':'Second Floor',()=>refresh(n,null,enlarged),tabs).disabled=n===floor;
@@ -37,8 +38,8 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   if(enlarged&&currentMarker!==id)return;
   const node=enlarged?text(stage,'','span'):button(label,()=>refresh(floor,id),stage);
   node.className='map-marker';
-  node.title=mall[id].name;
-  node.setAttribute('aria-label',mall[id].name+(/^\d+$/.test(id)?' · Store '+id:''));
+  node.title=destinationName(id);
+  node.setAttribute('aria-label',destinationName(id)+(/^\d+$/.test(id)?' · Store '+id:''));
   const [x,y,width,height]=box;
   Object.assign(node.style,{left:x/10+'%',top:y/6.67+'%',width:width/10+'%',height:height/6.67+'%'});
   if(currentMarker===id)node.classList.add('here');
@@ -55,15 +56,18 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  if(floor===1)for(const [index,id] of ['burger','citrus','pizza','taco','kitchen','sandwich'].entries()){
   marker(id,[623+index*45.5,445,44,36],mall[id].name);
  }
- for(const [id,region] of Object.entries(anchors[floor]))marker(id,region,labels[id]||mall[id].name);
+ for(const [id,region] of Object.entries(anchors[floor])){
+  if(id==='restrooms2'||id==='westescalator'||(id==='fountain'&&state.era==='past'))continue;
+  marker(activeLocation(id,state.era),region,destinationName(id));
+ }
  text(body,'You are here · '+mall[state.location].name);
- const restoreLocations=Object.keys(mall).filter(id=>locationProjects[id]||usableStore(id));
+ const restoreLocations=Object.keys(mall).filter(id=>activeLocation(id,state.era)===id&&(locationProjects[id]||usableStore(id)));
  const full=restoreLocations.filter(id=>locationProjects[id]?locationCompleted(state,id):retailPrototype(id)?retailRestored(state,id):cleaned(state,id)&&repairComplete(state,id));
  text(body,'Mall restoration · '+full.length+'/'+restoreLocations.length+' locations fully completed');
  if(enlarged)return mapViewer(viewport,stage,controls);
  const here=mall[state.location],destination=mall[chosen];
  if(destination){
-  const active=here.links.includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
+  const active=adjacentLocations(here.id,state.era).includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
   const label=destination.name+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
   text(body,label,'h3');
   if(active){
@@ -74,11 +78,11 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  }
  const common=text(body,'','details');
  text(common,'Concourse, transport and common areas','summary');
- for(const location of Object.values(mall).filter(r=>r.floor===floor&&!r.store&&!r.privateRoom)){
+ for(const location of Object.values(mall).filter(r=>r.floor===floor&&!r.store&&(state.portal||r.id!=='storage')&&activeLocation(r.id,state.era)===r.id)){
   const row=text(common,'','div');row.className='directory-row';
-  button(location.name,()=>refresh(floor,location.id),row);
+  button(destinationName(location.id),()=>refresh(floor,location.id),row);
   if(locationCompleted(state,location.id))text(row,'Fully completed');
-  text(row,location.links.filter(id=>!mall[id].privateRoom).map(id=>mall[id].name).join(' · '));
+  text(row,adjacentLocations(location.id,state.era).filter(id=>id!=='storage'||state.portal).map(destinationName).join(' · '));
  }
  const list=text(body,'','details');list.open=true;
  text(list,'Current directory','summary');

@@ -1,3 +1,4 @@
+import {destinationName} from './mall-routes.mjs';
 import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
 import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
@@ -26,7 +27,7 @@ export function survivorPortraitSource(name){
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
 export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu}){
  const state=getState;
- const roomName=id=>mall[id]?.name||'Unassigned';
+ const roomName=id=>destinationName(id)||'Unassigned';
  function needList(body,summary){
   for(const need of needs)text(body,needNames[need]+' · '+summary.provided[need]+'/'+summary.needed);
  }
@@ -109,13 +110,14 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    majorProjectDetails(body,repurpose,()=>room(id));
    return;
   }
-  const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
+  const escalatorsPending=id==='eastescalator'&&!phase(s).rooms.westescalator?.done['escalator-repair'];
+  const stage=!ready?'Clean':!repaired||escalatorsPending?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
   text(body,s.points+' RP');
   if(restrooms(id)&&ready&&!repaired)
-   text(body,'Standard restoration benefit · +5 Water/day · +5 Hygiene/day');
+   text(body,'Restoring both restroom wings yields 10 Water/day and 10 Hygiene/day.');
   if(id==='docks'&&ready)entries.push(['Community Chest',dockStorage]);
   if(!usableStore(id)){
    for(const project of projectList(id).filter(project=>!s.projects[project.id]))entries.push([project.name,()=>details(project.id)]);
@@ -130,8 +132,12 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
     if(local?.done[key]||legacy&&s.projects[legacy.id])continue;
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
-  }else if(!repaired){
-   for(const key of repairKeys(id).filter(key=>!local?.done[key]&&!(key==='paint'&&s.projects[id+'-paint']))){
+  }else if(!repaired||escalatorsPending){
+   for(const key of repairKeys(id).filter(key=>(!local?.done[key]||key==='escalator-repair'&&escalatorsPending)&&!(key==='paint'&&s.projects[id+'-paint']))){
+    if(id==='westescalator'&&key==='escalator-repair'){
+     entries.push(['Repair Escalators',()=>taskDetail('eastescalator',key,()=>room(id,page))]);
+     continue;
+    }
     const legacy=key==='paint'&&projectList(id).find(project=>project.id===id+'-paint');
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }

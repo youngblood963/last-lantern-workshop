@@ -1,3 +1,4 @@
+import {relatedRestoration} from './mall-routes.mjs';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 const rows=[
  ['food-debris','food','Clear Food Court Debris','Clear a path through the broken furniture.',20,{},[],0,'debris-cleared'],
@@ -34,7 +35,7 @@ export function requirements(state,project,color){
 }
 export const hasMaterials=(state,project,color)=>requirements(state,project,color).every(row=>row.have>=row.count);
 export function locationAllowed(state,project){
- return state.era==='future'&&state.location===project.location&&(project.location!=='pizza'||state.inside);
+ return state.era==='future'&&(state.location===project.location||relatedRestoration(state.location).includes(project.location))&&(project.location!=='pizza'||state.inside);
 }
 export function restore(state,id,color,{devtest=false}={}){
  const project=projects[id];

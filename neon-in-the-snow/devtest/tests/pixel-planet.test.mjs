@@ -15,9 +15,9 @@ const repair=s=>{clean(s);Object.assign(roomState(s,id).done,{bulb:true,electric
 const supplies=(state,items)=>Object.entries(items).forEach(([item,count])=>receive(state,item,count));
 const reload=state=>load({getItem:name=>name===key?serialize(state):null});
 
-test('hardware sells Joint Compound and retains existing finish prices',()=>{
+test('hardware sells Joint Compound and uses historical finish prices',()=>{
  const s={...fresh(),era:'past',inside:true,location:'106',cash:10000};
- for(const [id,price] of [['joint-compound',500],['ceiling-tile',1200],['flooring',2500]]){
+ for(const [id,price] of [['joint-compound',450],['ceiling-tile',1100],['flooring',2500]]){
   assert.equal(stock(s).find(item=>item.id===id).price,price);
   assert.match(purchase(s,id,1),/purchas|bought/i);
   assert.equal(quantity(s,id),1);

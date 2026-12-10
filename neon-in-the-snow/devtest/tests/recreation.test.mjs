@@ -9,11 +9,11 @@ import {recreationCapacity,roomRecreation} from '../recreation.mjs';
 import {validateCloudState} from '../cloud-state.mjs';
 
 const expected={
- '208':[['playing-cards',2,1],['jigsaw-puzzle',4,0],['board-game',10,3],['tabletop-games',25,4]],
- '115':[['comic-collection',3,0],['paperbacks',8,0],['community-books',25,0]],
- '201':[['harmonica',8,2],['acoustic-guitar',65,5],['electronic-keyboard',120,8]],
- '113':[['cassettes',10,1],['vinyl-records',20,1]],
- '202':[['cassette-player',30,3],['record-player',75,5],['color-tv',200,8],['game-console',150,8],['battery-pack',3,0],['game-cartridge',25,0],['vcr',180,0],['vhs-movies',20,0]]
+ '208':[['playing-cards',1.5,1],['jigsaw-puzzle',4,0],['board-game',10,3],['tabletop-games',25,4]],
+ '115':[['comic-collection',3.5,0],['paperbacks',9,0],['community-books',25,0]],
+ '201':[['harmonica',9,2],['acoustic-guitar',70,5],['electronic-keyboard',120,8]],
+ '113':[['cassettes',13,1],['vinyl-records',18,1]],
+ '202':[['cassette-player',30,3],['record-player',70,5],['color-tv',200,8],['game-console',150,8],['battery-pack',3,0],['game-cartridge',30,0],['vcr',270,0],['vhs-movies',25,0]]
 };
 function clean(state,id){
  Object.assign(roomState(state,id).done,Object.fromEntries(cleanKeys.map(k=>[k,true])));

@@ -8,19 +8,19 @@ test('bulk sale preserves each merchant premium and excludes supplies, tools, an
  receive(state,'salvaged-comic',2);receive(state,'guitar');receive(state,'tools');receive(state,'food');receive(state,'heater');
  const quote=bulkSaleQuote(state);
  assert.equal(quote.units.length,2);
- assert.equal(quote.total,10000);
- assert.match(sellBulk(state,quote),/Sold 2 valuables for \$100/);
- assert.equal(state.cash,10000);
+ assert.equal(quote.total,2300);
+ assert.match(sellBulk(state,quote),/Sold 2 valuables for \$23/);
+ assert.equal(state.cash,2300);
  assert.deepEqual(state.inventory.map(entry=>entry.id),['guitar','tools','food','heater']);
  assert.match(sellBulk(state,quote),/changed/);
- assert.equal(state.cash,10000);
+ assert.equal(state.cash,2300);
 });
 
 test('changing inventory or merchant invalidates the bulk confirmation atomically',()=>{
  const state={...fresh(),era:'past',location:'107',inside:true};
  receive(state,'salvaged-comic');state.inventory[0].offer=5600;
  const quote=bulkSaleQuote(state);
- assert.equal(quote.total,4000);
+ assert.equal(quote.total,900);
  receive(state,'salvaged-comic');
  assert.match(sellBulk(state,quote),/changed/);
  assert.equal(state.cash,0);

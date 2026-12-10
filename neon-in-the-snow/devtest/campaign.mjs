@@ -5,7 +5,7 @@ import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-protot
 import {plumbing,repairKeys,cleaningOnly,concourse,publicStructure,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity} from './restoration.mjs?v=pixel-prototype-1';
-import {items} from './data/items.mjs?v=pixel-prototype-1';
+import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
 import {completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
@@ -383,8 +383,8 @@ export function depositScavengedSupplies(state,id,count){
  p.dayLog.produced[id]=(p.dayLog.produced[id]||0)+count;
 }
 export function scouted(state,random=Math.random){
- const pool=Object.values(items).filter(item=>item.resale&&item.resale<=7500);
- const item=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+ const index=Math.min(randomizedSalvage.length-1,Math.floor(random()*randomizedSalvage.length));
+ const item=items[randomizedSalvage[index]];
  depositScavengedSupplies(state,item.id,1);
  return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest at the Loading Docks.';
 }

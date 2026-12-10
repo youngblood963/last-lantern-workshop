@@ -19,12 +19,12 @@ test('specialists pay an unhaggled premium on obtainable salvage and reject reta
  const record=s.inventory.find(e=>e.id==='record');
  s.era='past';s.location='107';
  assert.ok(haggle(s,record.uid,()=>.99));
- assert.equal(offer(record,s),4050);
+ assert.equal(offer(record,s),650);
  s.location='113';
- assert.equal(offer(record,s),5625);
+ assert.equal(offer(record,s),900);
  assert.equal(haggle(s,record.uid),false);
  assert.match(purchase(s,'vinyl-records',2),/Purchased/);
- assert.match(sell(s,record.uid),/56.25/);
+ assert.match(sell(s,record.uid),/9.00/);
  assert.equal(quantity(s,'vinyl-records'),2);
  assert.match(sell(s,954),/no longer available/);
  for(const [source,shop,item] of [['109','109','camera'],['111','111','diamond-ring'],['206','108','coins']]){
@@ -44,7 +44,7 @@ test('shared batteries and furniture maintain one stocked item and one price',()
  assert.equal(quantity(s,'battery-pack'),10);
  assert.equal(s.inventory.filter(i=>i.id==='battery-pack').length,1);
  for(const shop of ['department','119']){
-  s.location=shop;assert.match(purchase(s,'sofa',1),/80.00/);
+  s.location=shop;assert.match(purchase(s,'sofa',1),/130.00/);
  }
  assert.equal(quantity(s,'sofa'),2);
  s.location='106';assert.match(purchase(s,'pipe',1),/\$5.00/);
@@ -128,7 +128,8 @@ test('restaurant purchases apply shared meals and temporary Happiness immediatel
   s.location=shop;
   const id=dailySpecial(s),item=items[id];
   assert.equal(stock(s).length,6);
-  assert.equal(purchasePrice(s,item),Math.round(item.price*.75));
+  assert.ok(purchasePrice(s,item)<item.price);
+  assert.equal(purchasePrice(s,item)%50,0);
   assert.match(purchase(s,id,2),/Purchased/);
   happiness+=item.temporaryHappiness*2;
   const after=saved(s);

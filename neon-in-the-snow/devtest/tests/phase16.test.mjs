@@ -38,14 +38,14 @@ test('Comic buyer pays a fixed premium on finite salvage and refuses retail comi
  const collectible=state.inventory.find(item=>item.id==='salvaged-comic');
  const retail=state.inventory.find(item=>item.id==='comic-collection');
  assert.equal(eligible(state,retail),false);
- assert.equal(offer(collectible,state),5000);
+ assert.equal(offer(collectible,state),1150);
  state.location='107';
  const before=JSON.stringify(state);
  const quote=previewHaggle(state,collectible.uid);
  assert.equal(JSON.stringify(state),before);
  assert.deepEqual(previewHaggle(reload(state),collectible.uid),quote);
  assert.match(sell(state,collectible.uid,true),/negotiation.*sold/i);
- assert.equal(state.cash,700+quote.value);
+ assert.equal(state.cash,650+quote.value);
 });
 
 test('security equipment counts globally without room occupancy or duplicate credits',()=>{
@@ -73,7 +73,7 @@ test('legacy puzzles and cinema purchases survive recovery and grant only daily 
  assert.equal(quantity(reload(state),'jigsaw-puzzle'),1);
  assert.match(purchase(state,'popcorn-combo',2),/^Purchased/);
  assert.match(purchase(state,'burger-meal-4',1),/^Purchased/);
- assert.equal(state.cash,325);
+ assert.equal(state.cash,400);
  const minute=state.phase.minute;
  assert.match(useMerchandise(state,'jigsaw-puzzle'),/\+2 Happiness/);
  assert.equal(state.phase.minute-minute,0);

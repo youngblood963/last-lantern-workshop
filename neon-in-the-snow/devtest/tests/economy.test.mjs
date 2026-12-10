@@ -12,18 +12,18 @@ test('finite storefront salvage, persistent unit offer, correct cash and quantit
  assert.equal(haggle(player,guitar.uid,()=>0),false);
  player.era='past';player.location='107';
  assert.ok(haggle(player,guitar.uid,()=>.9));
- assert.equal(offer(guitar),5850);
+ assert.equal(offer(guitar),2700);
  assert.equal(haggle(player,guitar.uid,()=>0),false);
  const saved=load({getItem:()=>JSON.stringify(player)});
- assert.equal(offer(saved.inventory.find(x=>x.uid===guitar.uid)),5850);
- assert.match(sell(saved,guitar.uid),/\$58\.50/);
- assert.equal(saved.cash,5850);
+ assert.equal(offer(saved.inventory.find(x=>x.uid===guitar.uid)),2700);
+ assert.match(sell(saved,guitar.uid),/\$27\.00/);
+ assert.equal(saved.cash,2700);
  assert.equal(sell(saved,guitar.uid),'This item is no longer available to sell here.');
  saved.location='106';
- assert.match(purchase(saved,'paint-pink',2),/\$16\.00/);
- assert.equal(money(saved.cash),'$42.50');
+ assert.match(purchase(saved,'paint-pink',2),/\$20\.00/);
+ assert.equal(money(saved.cash),'$7.00');
  assert.equal(saved.inventory.find(x=>x.id==='paint-pink').quantity,2);
- assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,4250);
+ assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,700);
  saved.era='future';saved.location='113';assert.match(scavenge(saved),/nothing left/);
 });
 test('one negotiation per unit and precious metal eligibility',()=>{
@@ -31,11 +31,11 @@ test('one negotiation per unit and precious metal eligibility',()=>{
  receive(p,'guitar',2);receive(p,'coins');
  const [a,b,c]=p.inventory;
  haggle(p,a.uid,()=>.149);haggle(p,b.uid,()=>.15);
- assert.equal(offer(a),9100);assert.equal(offer(b),7800);
+ assert.equal(offer(a),4200);assert.equal(offer(b),3600);
  p.location='108';
  assert.match(sell(p,a.uid),/no longer available/);
- assert.match(sell(p,c.uid),/\$62.50/);
- assert.equal(p.cash,6250);
+ assert.match(sell(p,c.uid),/\$20.00/);
+ assert.equal(p.cash,2000);
 });
 test('Phase 2 dollar saves migrate to cents once without dropping the pizza',()=>{
  const legacy={...fresh(),cash:12.5,inventory:['Slice of pizza']};

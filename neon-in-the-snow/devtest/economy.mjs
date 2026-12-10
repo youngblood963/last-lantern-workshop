@@ -20,7 +20,9 @@ export function receive(state,id,quantity=1){
 }
 export const itemName=entry=>typeof entry==='string'?entry:items[entry.id]?.name||entry.id;
 export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter','lamp']);
-export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/2);
+const halfDollar=50;
+const roundPrice=cents=>Math.round(cents/halfDollar)*halfDollar;
+export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/(2*halfDollar))*halfDollar;
 function atStore(state,era){return state.era===era&&state.inside;}
 const starterSources={
  food:['supermarket','burger','pizza','kitchen','sandwich'],
@@ -74,9 +76,13 @@ function alreadyOwned(state,item){
  return items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0;
 }
 export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
-export const offer=(entry,state)=>state&&state.location!=='107'?Math.round(items[entry.id].resale*1.25):entry.offer??items[entry.id].resale;
+export const offer=(entry,state)=>state&&state.location!=='107'?roundPrice(items[entry.id].resale*1.25):roundPrice(entry.offer??items[entry.id].resale);
 export const dailySpecial=(state,shop=state.location)=>shop+'-meal-'+((state.day-1+[...shop].reduce((n,c)=>n+c.charCodeAt(0),0))%6);
-export const purchasePrice=(state,item)=>item.meal&&state.location===item.shop&&specialRestaurants.has(item.shop)&&dailySpecial(state,item.shop)===item.id?Math.round(item.price*.75):item.price;
+export function purchasePrice(state,item){
+ if(!item.meal||state.location!==item.shop||!specialRestaurants.has(item.shop)||dailySpecial(state,item.shop)!==item.id)return item.price;
+ // Round ties down and keep a real discount even on low-priced meals.
+ return Math.max(halfDollar,Math.min(item.price-halfDollar,Math.ceil(item.price*.75/halfDollar-.5)*halfDollar));
+}
 export function previewHaggle(state,uid,random){
  const entry=state.inventory.find(item=>item?.uid===uid);
  if(state.location!=='107'||!eligible(state,entry)||entry.offer!==undefined)return null;
@@ -87,7 +93,7 @@ export function previewHaggle(state,uid,random){
  hash=Math.imul(hash^(hash>>>13),3266489909);
  const roll=random?random():((hash^(hash>>>16))>>>0)/4294967296;
  const percentage=roll<.15?140:roll<.65?120:90;
- return {value:Math.round(items[entry.id].resale*percentage/100),message:offerDialogue(percentage)};
+ return {value:roundPrice(items[entry.id].resale*percentage/100),message:offerDialogue(percentage)};
 }
 export function haggle(state,uid,random=Math.random){
  const quote=previewHaggle(state,uid,random);

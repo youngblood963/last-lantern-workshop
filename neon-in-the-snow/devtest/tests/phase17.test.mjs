@@ -17,16 +17,16 @@ const shop=(location)=>({...fresh(),era:'past',inside:true,location,cash:100000}
 
 test('shared stock, ice cream rotation and watch specialist prices',()=>{
  const prices={
-  211:{'game-console':15000,'game-cartridge':2500},
+  211:{'game-console':15000,'game-cartridge':3000},
   202:{'color-tv':20000},
-  212:{baseball:300,'baseball-bat':1000,'baseball-set':2000},
-  207:{baseball:300,'baseball-bat':1000,'baseball-set':2000,basketball:1200,football:1000},
-  213:{'model-car':800,'model-airplane':1200,'model-train':6500,'model-ship':2000,'miniature-building':2500,glue:300,sandpaper:200,'craft-knife':500,'model-tools':1000},
-  214:{'sewing-kit':600,fabric:500,yarn:300,'craft-kit':1500,easel:3000,glue:300,'craft-knife':500,'knitting-kit':1000},
-  215:{blanket:800,'stuffed-animal':500,'childrens-storybook':300},
-  216:{'home-computer':35000,'computer-software':2500,'computer-desk':4500,'dot-matrix-printer':10000,'floppy-disks':1000},
+  212:{baseball:300,'baseball-bat':1100,'baseball-set':2000},
+  207:{baseball:300,'baseball-bat':1100,'baseball-set':2000,basketball:1200,football:1000},
+  213:{'model-car':700,'model-airplane':1000,'model-train':6000,'model-ship':1700,'miniature-building':2000,glue:250,sandpaper:150,'craft-knife':400,'model-tools':1000},
+  214:{'sewing-kit':600,fabric:400,yarn:250,'craft-kit':1300,easel:2500,glue:250,'craft-knife':400,'knitting-kit':900},
+  215:{blanket:1000,'stuffed-animal':500,'childrens-storybook':300},
+  216:{'home-computer':25000,'computer-software':2500,'computer-desk':5000,'dot-matrix-printer':15000,'floppy-disks':1000},
   217:{waterbed:15000},
-  219:{'greeting-card':100,'gift-basket':800,'stuffed-animal':500,'decorative-figurine':1000,'snow-globe':1200,'novelty-lamp':2000}
+  219:{'greeting-card':150,'gift-basket':900,'stuffed-animal':500,'decorative-figurine':1000,'snow-globe':1000,'novelty-lamp':1900}
  };
  for(const [location,expected] of Object.entries(prices)){
   const listed=stock(shop(location));
@@ -36,10 +36,11 @@ test('shared stock, ice cream rotation and watch specialist prices',()=>{
   }
  }
  const ice=shop('218');
- assert.deepEqual(stock(ice).map(i=>i.price),[150,250,300,250,400,600]);
+ assert.deepEqual(stock(ice).map(i=>i.price),[100,150,150,150,250,350]);
  const special=dailySpecial(ice);
  const quote=purchasePrice(ice,items[special]);
- assert.equal(quote,Math.round(items[special].price*.75));
+ assert.ok(quote<items[special].price);
+ assert.equal(quote%50,0);
  const treat=items[special];
  assert.match(purchase(ice,special,3),/^Purchased/);
  assert.equal(ice.cash,100000-3*quote);
@@ -52,7 +53,7 @@ test('shared stock, ice cream rotation and watch specialist prices',()=>{
  assert.equal(claimSample(ice),false);
  const watches=shop('220');
  assert.deepEqual(stock(watches),[]);
- for(const [id,paid] of [['wristwatch',2500],['pocket-watch',3125]]){
+ for(const [id,paid] of [['wristwatch',650],['pocket-watch',1150]]){
   receive(watches,id);
   const entry=watches.inventory.at(-1);
   assert.equal(eligible(watches,entry),true);

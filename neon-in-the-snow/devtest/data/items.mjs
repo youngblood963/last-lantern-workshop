@@ -10,60 +10,64 @@ function catalog(category,shop,rows,kind='price'){
   items[id]={id,name,category,shop,[kind]:Math.round(dollars*100),description,art:null,purchaseClass:kind==='price'?(category==='Bedding Supplies'||category==='Furnishings'?'installable':'consumable'):null,...properties};
 }
 catalog('Valuables',null,[
- ['wristwatch','Old Wristwatch',20,'Its ticking stopped long ago.'],
- ['pocket-watch','Pocket Watch',25,'A small watch with a worn chain.'],
- ['bracelet','Silver Bracelet',35,'Tarnished, with the clasp intact.',{jewelry:true}],
- ['camera','Vintage Camera',40,'The shutter still clicks.'],
- ['record','Collectible Record',45,'The sleeve is battered. The vinyl looks clean.'],
- ['coins','Coin Collection',50,'A binder of coins in labeled sleeves.',{jewelry:true}],
- ['wedding-band','Gold Wedding Band',60,'A plain gold band.',{jewelry:true}],
- ['guitar','Electric Guitar',65,'Rust on the strings. The body and neck are sound.'],
- ['baseball-cards','Collectible Baseball Cards',75,'A stack of cards in protective sleeves.'],
- ['necklace','Gold Necklace',125,'The chain has survived the cold.',{jewelry:true}],
- ['diamond-ring','Diamond Ring',200,'A diamond set in a gold band.',{jewelry:true}],
- ['rare-instrument','Rare Musical Instrument',350,'A well-preserved instrument in a hard case.']
+ ['wristwatch','Old Wristwatch',5,'Its ticking stopped long ago.'],
+ ['pocket-watch','Pocket Watch',9,'A small watch with a worn chain.'],
+ ['bracelet','Silver Bracelet',8,'Tarnished, with the clasp intact.',{jewelry:true}],
+ ['camera','Vintage Camera',18,'The shutter still clicks.'],
+ ['record','Collectible Record',7,'The sleeve is battered. The vinyl looks clean.'],
+ ['coins','Coin Collection',16,'A binder of coins in labeled sleeves.',{jewelry:true}],
+ ['wedding-band','Gold Wedding Band',20,'A plain gold band.',{jewelry:true}],
+ ['guitar','Electric Guitar',30,'Rust on the strings. The body and neck are sound.'],
+ ['baseball-cards','Collectible Baseball Cards',12,'A stack of cards in protective sleeves.'],
+ ['necklace','Gold Necklace',45,'The chain has survived the cold.',{jewelry:true}],
+ ['diamond-ring','Diamond Ring',65,'A diamond set in a gold band.',{jewelry:true}],
+ ['rare-instrument','Rare Musical Instrument',120,'A well-preserved instrument in a hard case.']
 ],'resale');
 catalog('Cleaning Supplies','106',[
- ['cleaning','Cleaning Supplies',5,'Supplies for clearing grime and debris.'],
- ['remover','Graffiti Remover',6,'Solvent for removing old graffiti.']
+ ['cleaning','Cleaning Supplies',3.5,'Supplies for clearing grime and debris.'],
+ ['remover','Graffiti Remover',5.5,'Solvent for removing old graffiti.']
 ]);
 catalog('Construction Supplies','106',[
- ...[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name+' Paint',8,'A can of '+name.toLowerCase()+' paint.',{color}]),
- ['brush','Paint Brushes',3,'Brushes for applying paint.'],
- ['joint-compound','Joint Compound',5,'Patches structural wall damage before painting.'],
+ ...[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name+' Paint',10,'A can of '+name.toLowerCase()+' paint.',{color}]),
+ ['brush','Paint Brushes',3.5,'Brushes for applying paint.'],
+ ['joint-compound','Joint Compound',4.5,'Patches structural wall damage before painting.'],
  ['lumber','Lumber',5,'Cut boards for patching and building.'],
- ['hardware','Hardware Kit',4,'Basic fasteners and fittings.'],
- ['lockset','Lockset',10,'Replacement door lock and associated mounting hardware.'],
+ ['hardware','Hardware Kit',3.5,'Basic fasteners and fittings.'],
+ ['lockset','Lockset',11,'Replacement door lock and associated mounting hardware.'],
  ['glass','Replacement Glass',15,'A pane of clear replacement glass.'],
  ['tools','Basic Tool Kit',20,'Common hand tools for repair work.',{purchaseClass:'permanent'}]
 ]);
 catalog('Electrical Supplies','110',[
  ['bulb','Incandescent Light Bulb',1,'A standard incandescent bulb.'],
- ['colored-bulb','Colored Light Bulb',2,'A colored bulb for accent lighting.'],
- ['tube','Fluorescent Tube',4,'A replacement tube for an overhead fixture.'],
- ['tube-pack','Fluorescent Tubes — 10 Pack',35,'Ten replacement tubes for overhead lighting. Save $5 compared with buying ten individual tubes.',{product:'tube',size:10}],
- ['wire','Electrical Wire',5,'A coil of insulated wire.'],
- ['electrical-kit','Electrical Repair Kit',12,'Connectors and spare parts for basic repairs.'],
- ['extension','Extension Cord',8,'A grounded power cord.',{purchaseClass:'installable'}],
+ ['colored-bulb','Colored Light Bulb',1.5,'A colored bulb for accent lighting.'],
+ ['tube','Fluorescent Tube',3.5,'A replacement tube for an overhead fixture.'],
+ ['tube-pack','Fluorescent Tubes — 10 Pack',30.5,'Ten replacement tubes for overhead lighting. Save $4.50 compared with buying ten individual tubes.',{product:'tube',size:10}],
+ ['wire','Electrical Wire',5.5,'A coil of insulated wire.'],
+ ['electrical-kit','Electrical Repair Kit',9.5,'Connectors and spare parts for basic repairs.'],
+ ['extension','Extension Cord',9,'A grounded power cord.',{purchaseClass:'installable'}],
  ['generator','Portable Generator',350,'A portable source of temporary power.',{purchaseClass:'installable'}]
 ]);
-catalog('Furnishings','department',[['blanket','Blanket',8,'A warm blanket.']]);
+catalog('Furnishings','department',[['blanket','Blanket',10,'A warm blanket.']]);
 catalog('Bedding Supplies','department',[
- ['sleeping-bag','Basic Sleeping Bag',15,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}],
- ['insulated-bag','Insulated Sleeping Bag',25,'Place in any cleaned future location for +1 community Bedding and +1 Warmth.',{capacity:1}],
+ ['sleeping-bag','Basic Sleeping Bag',17,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}],
+ ['insulated-bag','Insulated Sleeping Bag',26,'Place in any cleaned future location for +1 community Bedding and +1 Warmth.',{capacity:1}],
  ['double-bag','Double Sleeping Bag',35,'Place in any cleaned future location for +2 community Bedding.',{capacity:2}],
  ['small-tent','Small Tent',45,'Place in any cleaned future location for +2 community Bedding and +1 Warmth.',{capacity:2,warmth:1}],
  ['family-tent','Family Tent',80,'Place in any cleaned future location for +4 community Bedding and +2 Warmth.',{capacity:4,warmth:2}],
  ['cot','Folding Cot',30,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}]
 ]);
 catalog('Food','supermarket',[
- ['food','Food Supplies',2,'One unit of shelf-stable food.'],
- ['food-bundle','Food Supplies — 10 Units',18,'Ten units of shelf-stable food.',{product:'food',size:10}]
+ ['food','Food Supplies',0.5,'One unit of shelf-stable food.'],
+ ['food-bundle','Food Supplies — 10 Units',4.5,'Ten units of shelf-stable food.',{product:'food',size:10}]
 ]);
 catalog('Water','supermarket',[
- ['water','Drinking Water',.5,'One unit of bottled water.'],
+ ['water','Drinking Water',0.5,'One unit of bottled water.'],
  ['water-bundle','Drinking Water — 10 Units',4,'Ten units of bottled water.',{product:'water',size:10}]
 ]);
+
+// Expedition rolls use this fixed pool independently of merchant valuations.
+export const randomizedSalvage=['wristwatch','pocket-watch','bracelet','camera','record',
+ 'coins','wedding-band','guitar','baseball-cards','salvaged-comic'];
 
 export const salvage={
  '111':{finds:['bracelet','wedding-band','necklace','diamond-ring'],description:'A locked display tray survived under the fallen counter.'},
@@ -77,37 +81,37 @@ export const buyers={'107':'Pawnbroker','108':'Jewelry Clerk'};
 export const retailers={'106':'Hardware Clerk','110':'Electrical Clerk',department:'Department Store Clerk',supermarket:'Grocery Clerk'};
 
 catalog('Community Supplies','106',[
- ['heater','Portable Heater',24,'Provides warmth when installed in a cleaned room.',{purchaseClass:'installable'}],
- ['planter','Growing Planter',12,'A container for growing crops indoors.',{purchaseClass:'installable'}]
+ ['heater','Portable Heater',25,'Provides warmth when installed in a cleaned room.',{purchaseClass:'installable'}],
+ ['planter','Growing Planter',10,'A container for growing crops indoors.',{purchaseClass:'installable'}]
 ]);
 catalog('Community Supplies','department',[
- ['entertainment','Portable Radio',14,'An entertainment item for a living room.',{purchaseClass:'installable'}]
+ ['entertainment','Portable Radio',15,'An entertainment item for a living room.',{purchaseClass:'installable'}]
 ]);
 catalog('Community Supplies','supermarket',[
- ['seeds','Vegetable Seeds',3,'Seed for an indoor crop.'],
- ['ingredients','Canned Ingredients',2,'An ingredient for community cooking.']
+ ['seeds','Vegetable Seeds',1,'Seed for an indoor crop.'],
+ ['ingredients','Canned Ingredients',1,'An ingredient for community cooking.']
 ]);
 catalog('Community Supplies',null,[
  ['bed','Standard Bed',0,'A built bed.'],['bunk','Bunk Bed',0,'A built bunk bed.'],['produce','Garden Produce',0,'Harvested ingredients for cooking.']
 ]);
 
 catalog('Cleaning Supplies','supermarket',[
- ['garbage-bag-pack','Garbage Bags — 10 Pack',1.99,'Ten bags for removing garbage.',{product:'garbage-bag',size:10}]
+ ['garbage-bag-pack','Garbage Bags — 10 Pack',2,'Ten bags for removing garbage.',{product:'garbage-bag',size:10}]
 ]);
 catalog('Cleaning Supplies',null,[['garbage-bag','Garbage Bag',0,'One bag for removing garbage.']]);
-catalog('Furnishings','department',[['lamp','Floor Lamp',18,'A freestanding lamp.']]);
+catalog('Furnishings','department',[['lamp','Floor Lamp',19,'A freestanding lamp.']]);
 
 Object.assign(retailers,{'208':'Toy Clerk','115':'Bookseller','201':'Music Clerk','113':'Record Clerk','202':'Electronics Clerk'});
 for(const [shop,rows] of Object.entries({
- '208':[['playing-cards','Deck of Playing Cards',2,1],['jigsaw-puzzle','Jigsaw Puzzle',4,1],['board-game','Board Game',10,2],['tabletop-games','Tabletop Game Collection',25,4]],
- '115':[['comic-collection','Comic Book Collection',3,1],['paperbacks','Paperback Novel Collection',8,2],['community-books','Community Book Collection',25,4]],
- '201':[['harmonica','Harmonica',8,2],['acoustic-guitar','Acoustic Guitar',65,5],['electronic-keyboard','Electronic Keyboard',120,8,'power']],
- '113':[['cassettes','Cassette Collection',10,2,'cassette'],['vinyl-records','Vinyl Record Collection',20,3,'record']],
+ '208':[['playing-cards','Deck of Playing Cards',1.5,1],['jigsaw-puzzle','Jigsaw Puzzle',4,1],['board-game','Board Game',10,2],['tabletop-games','Tabletop Game Collection',25,4]],
+ '115':[['comic-collection','Comic Book Collection',3.5,1],['paperbacks','Paperback Novel Collection',9,2],['community-books','Community Book Collection',25,4]],
+ '201':[['harmonica','Harmonica',9,2],['acoustic-guitar','Acoustic Guitar',70,5],['electronic-keyboard','Electronic Keyboard',120,8,'power']],
+ '113':[['cassettes','Cassette Collection',13,2,'cassette'],['vinyl-records','Vinyl Record Collection',18,3,'record']],
  '202':[
-  ['cassette-player','Portable Cassette Player',30,3,'battery'],['record-player','Record Player',75,5,'power'],
+  ['cassette-player','Portable Cassette Player',30,3,'battery'],['record-player','Record Player',70,5,'power'],
   ['color-tv','Color Television',200,8,'tv'],['game-console','Video Game Console',150,8,'console'],
-  ['battery-pack','Battery Pack',3,0],['game-cartridge','Video Game Cartridge',25,0],
-  ['vcr','VCR',180,0,'power'],['vhs-movies','VHS Movie Collection',20,0]
+  ['battery-pack','Battery Pack',3,0],['game-cartridge','Video Game Cartridge',30,0],
+  ['vcr','VCR',270,0,'power'],['vhs-movies','VHS Movie Collection',25,0]
  ]
 })){
  catalog('Recreation',shop,rows.map(([id,name,price,happiness,requirement])=>[
@@ -128,8 +132,8 @@ const future=(id,name,price,reusable=false)=>[id,name,price,'Reserved for a futu
 const reusable={purchaseClass:'installable'};
 supply('106',[
  ['pipe','Plumbing Pipe',5,'Consumed with a Plumbing Repair Kit during plumbing repairs.'],
- ['plumbing-kit','Plumbing Repair Kit',12,'Consumed with Plumbing Pipe during plumbing repairs.'],
- ['ceiling-tile','Replacement Ceiling Tiles',12,'Fits the existing ceiling grid in Pixel Planet.'],
+ ['plumbing-kit','Plumbing Repair Kit',11,'Consumed with Plumbing Pipe during plumbing repairs.'],
+ ['ceiling-tile','Replacement Ceiling Tiles',11,'Fits the existing ceiling grid in Pixel Planet.'],
  ['flooring','Flooring Materials',25,'Use for either tile or carpet in Pixel Planet.']
 ]);
 Object.assign(items.extension,{name:'Power Strip',description:'Reusable electrical equipment. Additional powered slots are reserved for room customization.',future:true});
@@ -145,24 +149,24 @@ for(const [id,warmth,happiness] of [['sleeping-bag',0,0],['insulated-bag',1,0],[
 }
 const furniture=(shop,rows)=>supply(shop,rows.map(([id,name,price,capacity,happiness])=>[id,name,price,'Place in a cleaned future room.',{...reusable,furnishing:true,capacity,happiness}]),'Furnishings');
 const sharedFurniture=[
- ['area-rug','Area Rug',20,0,1],['large-rug','Large Rug',40,0,2],['armchair','Armchair',45,0,2],
- ['sofa','Sofa',80,0,3],['single-bed','Single Bed',75,1,2],['double-bed','Double Bed',125,2,3]
+ ['area-rug','Area Rug',20,0,1],['large-rug','Large Rug',40,0,2],['armchair','Armchair',70,0,2],
+ ['sofa','Sofa',130,0,3],['single-bed','Single Bed',90,1,2],['double-bed','Double Bed',130,2,3]
 ];
 furniture('department',sharedFurniture);
 furniture('119',[
- ['recliner','Recliner',85,0,2],['sectional','Sectional Sofa',150,0,4],['queen-bed','Queen Bed',175,2,3],
- ['retail-bunk','Bunk Bed',100,2,0],['bookshelf','Bookshelf',35,0,1],['dining-set','Dining Table & Chairs',90,0,2],
- ['coffee-table','Coffee Table',25,0,1],['wall-art','Decorative Wall Art',15,0,1]
+ ['recliner','Recliner',130,0,2],['sectional','Sectional Sofa',250,0,4],['queen-bed','Queen Bed',180,2,3],
+ ['retail-bunk','Bunk Bed',120,2,0],['bookshelf','Bookshelf',35,0,1],['dining-set','Dining Table & Chairs',120,0,2],
+ ['coffee-table','Coffee Table',30,0,1],['wall-art','Decorative Wall Art',13,0,1]
 ]);
 const recreation=(shop,rows)=>supply(shop,rows.map(([id,name,price,happiness,requirement])=>[id,name,price,'Place in a cleaned future room for communal recreation.',{...reusable,recreation:true,happiness,requirement}]),'Recreation');
 recreation('109',[['photo-album','Photo Album',5,1],['instant-camera','Instant Camera',40,2]]);
 recreation('114',[
- ['model-car','Model Car Kit',8,1],['model-airplane','Model Airplane Kit',12,2],['model-train','Model Train Set',65,4,'power'],
- ['rc-car','Remote-Control Car',45,3,'battery'],['craft-kit','Arts & Crafts Kit',15,2],['easel','Painting Easel & Supplies',30,3]
+ ['model-car','Model Car Kit',7,1],['model-airplane','Model Airplane Kit',10,2],['model-train','Model Train Set',60,4,'power'],
+ ['rc-car','Remote-Control Car',45,3,'battery'],['craft-kit','Arts & Crafts Kit',13,2],['easel','Painting Easel & Supplies',25,3]
 ]);
-recreation('118',[['decorative-plants','Decorative Plants',10,1]]);
-supply('114',[future('glue','Multipurpose Glue',3),future('sandpaper','Sandpaper',2),future('craft-knife','Craft Knife',5,true),future('model-tools','Model Building Tools',10,true)]);
-supply('118',[future('soil','Potting Soil',5),future('fertilizer','Fertilizer',4),future('watering-can','Watering Can',8,true),future('garden-tools','Gardening Tool Kit',15,true)]);
+recreation('118',[['decorative-plants','Decorative Plants',9,1]]);
+supply('114',[future('glue','Multipurpose Glue',2.5),future('sandpaper','Sandpaper',1.5),future('craft-knife','Craft Knife',4,true),future('model-tools','Model Building Tools',10,true)]);
+supply('118',[future('soil','Potting Soil',3.5),future('fertilizer','Fertilizer',4),future('watering-can','Watering Can',7,true),future('garden-tools','Gardening Tool Kit',15,true)]);
 for(const id of ['comic-collection','paperbacks','community-books']){
  Object.assign(items[id],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:1,
   description:'Purchasing applies +1 community Happiness for the current day immediately.'});
@@ -174,19 +178,19 @@ supply('115',[
  ['gardening-guide','Indoor Gardening Guide',10,'Teaches Gardener for future applicable gardening work.',{...reusable,skill:'Gardener'}]
 ]);
 supply('116',[
- ['soap','Soap',2,1],['toothpaste','Toothpaste',2,1],['shampoo','Shampoo',3,2],['hygiene-kit','Hygiene Kit',6,5]
+ ['soap','Soap',0.5,1],['toothpaste','Toothpaste',1.5,1],['shampoo','Shampoo',2.5,2],['hygiene-kit','Hygiene Kit',5,5]
 ].map(([id,name,price,size])=>[id,name,price,'Adds '+size+' Hygiene to community reserves.',{size,product:'hygiene'}]),'Hygiene');
 supply(null,[['hygiene','Hygiene Supplies',0,'Shared Hygiene reserve. Each person needs one unit per day.']],'Hygiene');
 supply('117',[
- ['pain-relievers','Pain Relievers',4],['cold-medicine','Cold & Flu Medicine',6],['antibiotics','Antibiotics',15],
- ['first-aid','First Aid Kit',12],['vitamins','Vitamins',5],['antiseptic','Antiseptic',4],['bandages','Bandages',3]
+ ['pain-relievers','Pain Relievers',3.5],['cold-medicine','Cold & Flu Medicine',5],['antibiotics','Antibiotics',15],
+ ['first-aid','First Aid Kit',10],['vitamins','Vitamins',5],['antiseptic','Antiseptic',3],['bandages','Bandages',2]
 ].map(args=>future(...args)),'Medical Supplies');
 supply('120',[
  ['towels','Towels',5,'Provides 3 community Hygiene.',{size:3,product:'hygiene'}],
  ['detergent','Laundry Detergent',4,'Provides 2 community Hygiene.',{size:2,product:'hygiene'}],
  future('mop','Mop & Bucket',10,true),future('shelves','Storage Shelves',25,true),future('trash-can','Trash Can',8,true)
 ]);
-supply('110',[['fuel','Fuel',8,'One generator-day of community fuel.']]);
+supply('110',[['fuel','Fuel',8.5,'One generator-day of community fuel.']]);
 items.cassettes.happiness=1;
 items['vinyl-records'].happiness=1;
 Object.assign(buyers,{'111':'Jeweler','109':'Camera Clerk','113':'Record Clerk'});
@@ -197,17 +201,17 @@ additionalStock['118']=['seeds','planter'];
 additionalStock['120']=['cleaning','garbage-bag-pack','battery-pack','blanket','bulb','extension','soap'];
 
 export const restaurantMenus={
- burger:['Burger','Fries','Soda',"Kids’ Meal with Toy",1,1,2,5.25],
- citrus:['Fruit Cup','Fruit Side','Orangeade','Large Fresh Fruit Smoothie',1,2,1,4.75],
- pizza:['Pizza Slice','Breadsticks','Fountain Soda','Whole Pizza',4,0,1,9],
- taco:['Taco','Chips','Horchata','Taco Party Pack',3,0,1,7.25],
- sandwich:['Half Sub','Chips','Iced Tea','Footlong Sub',2,0,1,4.75],
- kitchen:['Dinner Roll & Chicken','Mashed Potatoes','Lemonade','Family Dinner',4,0,2,10]
+ burger:['Burger','Fries','Soda',"Kids’ Meal with Toy",1,1,2,[1,1.5,1.5,2,1,2.5]],
+ citrus:['Fruit Cup','Fruit Side','Orangeade','Large Fresh Fruit Smoothie',1,2,1,[1.5,2,2,2.5,1,2.5]],
+ pizza:['Pizza Slice','Breadsticks','Fountain Soda','Whole Pizza',4,0,1,[1,1.5,1.5,2,1,3.5]],
+ taco:['Taco','Chips','Horchata','Taco Party Pack',3,0,1,[1,1.5,1.5,2,1,2.5]],
+ sandwich:['Half Sub','Chips','Iced Tea','Footlong Sub',2,0,1,[2,2.5,2.5,3,1,3.5]],
+ kitchen:['Dinner Roll & Chicken','Mashed Potatoes','Lemonade','Family Dinner',4,0,2,[2,2.5,2.5,3,1,7.5]]
 };
-for(const [shop,[main,side,drink,signature,food,water,happiness,price]] of Object.entries(restaurantMenus)){
+for(const [shop,[main,side,drink,signature,food,water,happiness,prices]] of Object.entries(restaurantMenus)){
  const menu=[
-  [main,1,0,1,2.5],[main+' & '+side,2,0,1,4.5],[main+' & '+drink,1,1,1,3.25],
-  [main+' Combo',2,1,1,5],[drink,0,1,1,.75],[signature,food,water,happiness,price]
+  [main,1,0,1,prices[0]],[main+' & '+side,2,0,1,prices[1]],[main+' & '+drink,1,1,1,prices[2]],
+  [main+' Combo',2,1,1,prices[3]],[drink,0,1,1,prices[4]],[signature,food,water,happiness,prices[5]]
  ];
  supply(shop,menu.map(([name,food,water,temporaryHappiness,price],i)=>[
   shop+'-meal-'+i,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',
@@ -215,7 +219,7 @@ for(const [shop,[main,side,drink,signature,food,water,happiness,price]] of Objec
  ]),'Prepared Food & Drinks');
 }
 
-catalog('Valuables',null,[['salvaged-comic','Collectible Comic',40,'A preserved back issue from an early print run.']],'resale');
+catalog('Valuables',null,[['salvaged-comic','Collectible Comic',9,'A preserved back issue from an early print run.']],'resale');
 salvage['209']={finds:['salvaged-comic'],description:'A bagged back issue survived inside a sealed display drawer.'};
 Object.assign(buyers,{'201':'Instrument Buyer','206':'Collectibles Buyer','209':'Comic Buyer'});
 Object.assign(retailers,{'204':'Audio Clerk','206':'Collector','207':'Sporting Goods Clerk','209':'Comic Clerk','210':'Bookseller',cinema:'Concession Clerk'});
@@ -228,35 +232,35 @@ export const bookstoreSections=[
  ['handyman-guide','electrical-guide','plumbing-guide','gardening-guide']
 ];
 recreation('204',[
- ['boombox','Boombox',45,3,'battery-media'],['home-stereo','Home Stereo System',120,5,'powered-media'],
- ['deluxe-stereo','Deluxe Stereo System',200,6,'powered-media']
+ ['boombox','Boombox',45,3,'battery-media'],['home-stereo','Home Stereo System',130,5,'powered-media'],
+ ['deluxe-stereo','Deluxe Stereo System',230,6,'powered-media']
 ]);
-recreation('205',[['battery-lantern','Battery Lantern',12,0,'battery']]);
+recreation('205',[['battery-lantern','Battery Lantern',13,0,'battery']]);
 Object.assign(items['battery-lantern'],{security:1,description:'Place with Batteries for +1 Security without regional power.'});
 supply('205',[future('binoculars','Binoculars',25,true)]);
 recreation('206',[
- ['trading-cards','Trading Card Collection',5,1],['collectible-figurines','Collectible Figurines',15,1],
- ['vintage-memorabilia','Vintage Memorabilia',25,2]
+ ['trading-cards','Trading Card Collection',5,1],['collectible-figurines','Collectible Figurines',13,1],
+ ['vintage-memorabilia','Vintage Memorabilia',20,2]
 ]);
 recreation('207',[
  ['basketball','Basketball',12,1],['football','Football',10,1],['baseball-set','Baseball & Glove Set',20,2],
- ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',45,3],
- ['exercise-equipment','Exercise Equipment',75,3],['baseball-bat','Baseball Bat',10,0,'occupied']
+ ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',40,3],
+ ['exercise-equipment','Exercise Equipment',70,3],['baseball-bat','Baseball Bat',11,0,'occupied']
 ]);
 Object.assign(items['baseball-bat'],{requirement:null,security:1,description:'Adds +1 community Security immediately when purchased.'});
-recreation('209',[['action-figures','Action Figure Collection',10,1]]);
+recreation('209',[['action-figures','Action Figure Collection',9,1]]);
 Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,
  description:'Purchasing applies +2 community Happiness for the current day immediately.'});
 items['board-game'].happiness=3;
 const concessions=[
- ['candy-bar','Candy Bar',1,1,0,1],['boxed-candy','Box of Candy',2,1,0,2],
- ['popcorn','Popcorn',2.5,2,0,1],['popcorn-combo','Popcorn & Drink Combo',3,2,1,1],
- ['movie-snack-bundle','Movie Snack Bundle',5,3,1,2]
+ ['candy-bar','Candy Bar',0.5,1,0,1],['boxed-candy','Box of Candy',1.5,1,0,2],
+ ['popcorn','Popcorn',2,2,0,1],['popcorn-combo','Popcorn & Drink Combo',2.5,2,1,1],
+ ['movie-snack-bundle','Movie Snack Bundle',3,3,1,2]
 ];
 supply('cinema',concessions.map(([id,name,price,food,water,temporaryHappiness])=>[
  id,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',{meal:{food,water},temporaryHappiness}
 ]),'Prepared Food & Drinks');
-// Cinema soft drinks share Burger Junction’s existing 75-cent soda.
+// Cinema shares the same soft drink listing as Burger Junction.
 additionalStock.cinema=['burger-meal-4'];
 items['burger-meal-4'].name='Soft Drink';
 
@@ -274,21 +278,21 @@ additionalStock['211']=['game-console','game-cartridge'];
 recreation('207',[['baseball','Baseball',3,1]]);
 additionalStock['212']=['baseball-bat','baseball','baseball-set'];
 
-recreation('114',[['model-ship','Model Ship Kit',20,3],['miniature-building','Miniature Building Kit',25,3]]);
+recreation('114',[['model-ship','Model Ship Kit',17,3],['miniature-building','Miniature Building Kit',20,3]]);
 additionalStock['213']=['model-car','model-airplane','model-train','model-ship','miniature-building','glue','sandpaper','craft-knife','model-tools'];
-supply('214',[future('sewing-kit','Sewing Kit',6,true),future('fabric','Fabric',5),future('yarn','Yarn',3)]);
-recreation('214',[['knitting-kit','Knitting Kit',10,2]]);
+supply('214',[future('sewing-kit','Sewing Kit',6,true),future('fabric','Fabric',4),future('yarn','Yarn',2.5)]);
+recreation('214',[['knitting-kit','Knitting Kit',9,2]]);
 additionalStock['214']=['craft-kit','easel','glue','craft-knife'];
 
 additionalStock['215']=['blanket'];
 recreation('215',[['stuffed-animal','Stuffed Animal',5,1],['childrens-storybook',"Children’s Storybook",3,1]]);
 
 recreation('216',[
- ['home-computer','Home Computer',350,5,'computer'],
+ ['home-computer','Home Computer',250,5,'computer'],
  ['computer-software','Computer Software Collection',25,1,'software']
 ]);
-furniture('216',[['computer-desk','Computer Desk',45,0,1]]);
-supply('216',[future('dot-matrix-printer','Dot Matrix Printer',100,true),future('floppy-disks','Floppy Disk Collection',10,true)]);
+furniture('216',[['computer-desk','Computer Desk',50,0,1]]);
+supply('216',[future('dot-matrix-printer','Dot Matrix Printer',150,true),future('floppy-disks','Floppy Disk Collection',10,true)]);
 
 furniture('217',[['waterbed','Waterbed',150,2,3]]);
 Object.assign(items.waterbed,{installWater:10,poweredWarmth:1,
@@ -296,15 +300,15 @@ Object.assign(items.waterbed,{installWater:10,poweredWarmth:1,
 
 export const specialRestaurants=new Set([...Object.keys(restaurantMenus),'218']);
 supply('218',[
- ['Ice Cream Cone',1.5,1,0,1],['Double Scoop',2.5,2,0,1],['Sundae',3,1,0,2],
- ['Milkshake',2.5,1,1,1],['Banana Split',4,2,0,2],['Family Ice Cream Tub',6,4,0,2]
+ ['Ice Cream Cone',1,1,0,1],['Double Scoop',1.5,2,0,1],['Sundae',1.5,1,0,2],
+ ['Milkshake',1.5,1,1,1],['Banana Split',2.5,2,0,2],['Family Ice Cream Tub',3.5,4,0,2]
 ].map(([name,price,food,water,temporaryHappiness],i)=>[
  '218-meal-'+i,name,price,'Purchasing immediately adds the listed supplies and daily Happiness to the community.',{meal:{food,water},temporaryHappiness}
 ]),'Prepared Food & Drinks');
 
 recreation('219',[
- ['greeting-card','Greeting Card',1,1],['gift-basket','Gift Basket',8,3],
- ['decorative-figurine','Decorative Figurine',10,1],['snow-globe','Snow Globe',12,2],['novelty-lamp','Novelty Lamp',20,2,'power']
+ ['greeting-card','Greeting Card',1.5,1],['gift-basket','Gift Basket',9,3],
+ ['decorative-figurine','Decorative Figurine',10,1],['snow-globe','Snow Globe',10,2],['novelty-lamp','Novelty Lamp',19,2,'power']
 ]);
 additionalStock['219']=['stuffed-animal'];
 

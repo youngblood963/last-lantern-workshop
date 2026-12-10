@@ -1,3 +1,4 @@
+import {fountainBenefit} from './data/major-projects.mjs';
 import {laborCategories,eligibleWorkers,ensureAllocation,allocationDay,jobBudget} from './labor-allocation.mjs';
 import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
@@ -325,7 +326,7 @@ function finish(state,id,spec,worker){
   for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+(need==='shelter'?'bedding':need));
   if(key==='plumbing'&&id!=='atrium'&&!washroomFixtures(id))effects.push('+'+rules.waterYield+' Water/day');
   if(washroomFixtures(id)&&cleaned(state,id)&&repairKeys(id).every(required=>room.done[required]))effects.push('+5 Water/day · +5 Hygiene/day');
-  if(key==='fountain')effects.push(fountainActive(state)?'+25 Water/day · +2 Happiness':'Requires the Central Generator to operate.');
+  if(key==='fountain')effects.push(fountainActive(state)?fountainBenefit:'Requires the Central Generator to operate.');
   if(rp)effects.push('+'+rp+' RP');
   p.dayLog.restored.push(mall[id].name+' · '+spec.label+(rp?' · +'+rp+' RP':''));
   if(['plumbing','electrical','bulb'].includes(key))logEvent(state,mall[id].name+' · '+spec.label+' completed.');

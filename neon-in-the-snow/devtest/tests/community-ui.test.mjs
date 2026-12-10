@@ -82,7 +82,7 @@ test('completed Fountain and Central Generator open their infrastructure panels'
 
  receive(state,'fuel',1);
  ui.waterworks();
- assert.ok(body.includes('Waterworks · +25 Water/day · +2 Happiness'));
+ assert.ok(body.includes('Waterworks · +25 Water/day · +15 Happiness/day'));
  ui.locationFunction('docks');
  assert.ok(body.includes('Mall-wide power · Operational'));
 });

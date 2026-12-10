@@ -169,14 +169,32 @@ test('hourly Scavenging Operations Center production keeps partial hours, caps a
  assert.equal(s.phase.dockStorage.fuel,28);
 });
 
-test('Grand Fountain waterworks replace old fountain output and retain its two Happiness while powered',()=>{
+test('Grand Fountain output is credited once across reloads and requires central power and Atrium wiring',()=>{
  const s=fresh();restoreLocation(s,'atrium');restoreLocation(s,'docks');receive(s,'fuel',3);supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
  supplyProject(s,'grand-fountain');
  assert.equal(completeProject(s,'grand-fountain').ok,true);
  assert.equal(fountainActive(s),true);
  assert.equal(waterRate(s),25);
- s.phase.workers={};
- assert.equal(assessment(s).available.happiness,3);
+ const saved=copy(copy(s));
+ assert.equal(saved.points,s.points);
+ assert.equal(waterRate(saved),25);
+ assert.equal(assessment(saved).happiness.renewable,16); // Fountain 15 and powered Atrium lighting 1.
+ saved.phase.generators.loadingDocks.enabled=false;
+ assert.equal(waterRate(saved),0);
+ assert.equal(assessment(saved).happiness.renewable,0);
+ saved.phase.generators.loadingDocks.enabled=true;
+ roomState(saved,'atrium').done.electrical=false;
+ assert.equal(waterRate(saved),0);
+ assert.equal(assessment(saved).happiness.renewable,0);
+ roomState(saved,'atrium').done.electrical=true;
+ saved.phase.workers={};
+ advanceClock(saved,rules.end-saved.phase.minute);
+ assert.equal(saved.phase.results.log.produced.water,25);
+ assert.equal(saved.phase.results.happiness.renewable,16);
+ const closed=copy(saved);
+ advanceClock(closed,60);
+ assert.equal(quantity(closed,'water'),25);
+ assert.equal(closed.phase.results.log.produced.water,25);
 });
 
 test('the Community Workshop reuses one permanent Basic Tool Kit and grants one nonstacking 50% restoration reduction',async()=>{
@@ -208,7 +226,7 @@ test('completed projects support the approved 50-survivor daily resource benchma
  assert.equal(resources.food,50);
  assert.equal(resources.water,60);
  assert.equal(resources.hygiene,50);
- assert.equal(resources.happiness,104);
+ assert.equal(resources.happiness,117);
  assert.equal(resources.warmth,55); // Central HVAC +50 and the existing fire +5.
  assert.equal(resources.shelter,1); // Existing introductory bedding remains accounted for.
 });

@@ -1,3 +1,4 @@
+import {fountainBenefit} from './data/major-projects.mjs';
 import {laborCategories,laborSummary,setAllocation} from './labor-allocation.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
 import {cosmeticKeys} from './cosmetic-labor.mjs';
@@ -243,7 +244,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
   }
-  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · +25 Water/day and +2 Happiness.':'Atrium repairs completed.');
+  else if(id==='atrium')text(body,fountainActive(s)?'Fountain running · '+fountainBenefit+'.':'Atrium repairs completed.');
   else if(id==='maintenance')text(body,'Heating repaired · Waiting for electrical power.');
   else if(!repurpose&&!designated&&!cleaningOnly(id)&&!downstairsConcourse(id)&&!restrooms(id)&&!publicStructure(id)){
    entries.push(['Room equipment',()=>manage(id)]);
@@ -259,7 +260,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const body=openPanel(project.title);
   majorProjectDetails(body,project,()=>waterworks(back));
   if(phase(state()).majorProjects?.[project.id]?.completed)
-   text(body,fountainActive(state())?'Waterworks · +25 Water/day · +2 Happiness':'Waterworks · Waiting for central power');
+   text(body,fountainActive(state())?'Waterworks · '+fountainBenefit:'Waterworks · Waiting for central power');
   if(back)button('Back to Restoration',back,body);
  }
  function locationFunction(id){

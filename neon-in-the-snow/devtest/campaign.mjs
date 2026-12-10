@@ -1,3 +1,4 @@
+import {fountainProduction} from './data/major-projects.mjs';
 import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
 import {survivorExpansion} from './data/survivor-expansion.mjs';
@@ -451,7 +452,7 @@ export const foodRate=state=>Number(greenhouseActive(state))*25+Number(communalK
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
  id!=='atrium'&&!washroomFixtures(id)&&(plumbing(id)?room.done.plumbing:
   foodCourtVendor(id)&&(room.done.plumbing||locationRestored(state,id)))).length*rules.waterYield+
- restroomProduction(state)+(fountainActive(state)?25:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
+ restroomProduction(state)+(fountainActive(state)?fountainProduction.water:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
 export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
 const janitorialHygiene=state=>['broom-dustpan','mop-bucket','scrub-brush'].filter(id=>toolQuantity(state,id)>0).length;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
@@ -469,7 +470,7 @@ export function communityResources(state,needed=population(state)){
  const installed=communityCapacity(state);
  return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
   water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth+(centralHeatingActive(state)?50:0)+(phase(state).dailyWarmth||0),security:communitySecurity(state),
-  happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
+  happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?fountainProduction.happiness:0)+installed.happiness,
   hygiene:quantity(state,'hygiene')};
 }
 export function assessment(state,extra=null,{consume=false}={}){

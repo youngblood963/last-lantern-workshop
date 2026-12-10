@@ -77,6 +77,11 @@ const counters={
  atrium:[47,90,25,16,'↓'],restrooms1:[92,70,15,23,'→']
 };
 both('food','exterior',counters);
+place(completedArtwork.food,{
+ burger:[7,45,13,22,'↑'],citrus:[16,46,10,21,'↑'],pizza:[24,47,9,16,'↑'],
+ taco:[76,47,10,19,'↑'],kitchen:[84,46,9,21,'↑'],sandwich:[93,44,11,23,'↑'],
+ atrium:[50,93,27,13,'↓'],restrooms1:[91,75,15,16,'→']
+});
 
 both('service','exterior',{
  maintenance:[27,51,15,45,'←'],docks:[80,54,16,31,'↑'],atrium:[53,91,26,15,'↓']

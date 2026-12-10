@@ -1,12 +1,11 @@
 import {relatedRestoration} from './mall-routes.mjs';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
+export const retiredRestorationJobs=new Set(['food-seating','pizza-glass']);
 const rows=[
  ['food-debris','food','Clear Food Court Debris','Clear a path through the broken furniture.',20,{},[],0,'debris-cleared'],
  ['food-tables','food','Clean Food Court Tables','Wash the grime from the tables.',15,{cleaning:1},[],0,'tables-clean'],
  ['food-graffiti','food','Remove Food Court Graffiti','Scrub graffiti from the food court walls.',15,{remover:1},[],0,'graffiti-removed'],
  ['food-paint','food','Repaint Food Court Walls','Give the walls a fresh coat of paint.',25,{brush:1},[],2,'walls-painted'],
- ['food-seating','food','Repair Food Court Seating','Rebuild broken benches and tighten their fittings.',30,{lumber:2,hardware:1},['tools'],0,'seating-repaired'],
- ['pizza-glass','pizza','Repair Pizza Palace Storefront Glass','Replace the broken storefront panes.',40,{glass:2},['tools'],0,'glass-repaired'],
  ['pizza-graffiti','pizza','Remove Pizza Palace Graffiti','Remove graffiti from the restaurant walls.',15,{remover:1},[],0,'graffiti-removed'],
  ['pizza-paint','pizza','Repaint Pizza Palace Walls','Paint the restaurant walls in a color you choose.',25,{brush:1},[],1,'walls-painted']
 ];

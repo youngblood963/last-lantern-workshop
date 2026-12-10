@@ -1,7 +1,8 @@
+import {locationScale} from './data/location-scale.mjs';
 import {restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
-import {restrooms,restorable,plumbing,foodCourtVendor,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restrooms,restorable,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
@@ -39,7 +40,7 @@ export const facilities={
  storage:['Storage facility',{lumber:2},'Clean and sanitized room',()=>true]
 };
 const base=Object.fromEntries(taskRows.map(([key,label,profession,materials,tools=[]])=>[key,{key,label,profession,materials,tools,duration:key}]));
-const legacyDuration={'food-debris':'debris','food-tables':'sanitize','food-graffiti':'graffiti','food-paint':'paint','food-seating':'furniture','pizza-glass':'furniture','pizza-graffiti':'graffiti','pizza-paint':'paint'};
+const legacyDuration={'food-debris':'debris','food-tables':'sanitize','food-graffiti':'graffiti','food-paint':'paint','pizza-graffiti':'graffiti','pizza-paint':'paint'};
 export function task(state,id,key,color,count=1){
  if(projects[key]?.location===id){
   const project=projects[key];
@@ -82,6 +83,8 @@ export function task(state,id,key,color,count=1){
    materials:{hardware:2*count,'electrical-kit':count}};
  }
  if(key==='cook')return {...base.cook,materials:{[quantity(state,'produce')?'produce':'ingredients']:1}};
+ if(key==='walls'&&wallRepair(id))
+  return {...base.walls,materials:{'joint-compound':{small:1,medium:2,large:4}[locationScale[id]]}};
  if(key==='flooring')return {...base.flooring,color};
  if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1,brush:1},color};
  return base[key];
@@ -150,7 +153,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing restoration location.';
  if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
  const room=roomState(state,id);
- if(['walls','clear-room','ceiling','flooring'].includes(spec.key)&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
+ if(['clear-room','ceiling','flooring'].includes(spec.key)&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
  if(retailPrototype(id)){
   if(spec.facility||['bed','bunk'].includes(spec.key))return 'This room is reserved for the restoration and furnishings prototype.';
   if(spec.key==='clear-room'&&!retailRepairs.every(key=>room.done[key]))return 'Complete the lighting, wiring, lock and wall repairs first.';
@@ -161,7 +164,9 @@ export function problem(state,id,spec,name,{devtest=false}={}){
   if(spec.key==='paint'&&!items[spec.color]?.color)return 'Choose a paint color.';
   if(spec.item&&placements(state,id).length>=9)return 'Remove a furnishing before placing another.';
  }
- if(cleaningOnly(id)&&!cleanKeys.includes(spec.key))return 'This location supports cleaning only.';
+ if(['entrance-doors','entrance-windows'].includes(spec.key)&&id!=='entrance')return 'This repair is only available at the Main Entrance.';
+ if(spec.key==='walls'&&!wallRepair(id))return 'This location has no wall repair task.';
+ if(cleaningOnly(id)&&!cleanKeys.includes(spec.key)&&spec.key!=='walls')return 'This location supports cleaning only.';
  if(id==='docks'&&spec.key!=='debris')return 'Clear debris to open the Loading Docks storage area.';
  if(publicStructure(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This public structure supports cleaning and its listed repairs.';
  if(downstairsConcourse(id)&&!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))return 'This concourse supports cleaning, overhead lighting, wiring and paint.';
@@ -192,8 +197,12 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='plant'&&(!room.installed.planter||room.crop))return room.crop?'A crop is already growing.':'Install a planter first.';
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
- if((!devtest||worker)&&['electrical','plumbing'].includes(spec.key)&&workCrewPlan(state,id,spec,{solo:Boolean(worker)})?.blocked)
-  return 'Large '+(spec.key==='plumbing'?'plumbing':'wiring')+' repair requires two eligible survivors to assist you.';
+ const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
+ if((!devtest||worker)&&crew?.blocked){
+  if(crew.standardCrew===2)return 'This entrance repair requires one eligible survivor to assist you.';
+  const labels={electrical:'wiring',plumbing:'plumbing',walls:'wall'};
+  return 'Large '+labels[spec.key]+' repair requires two eligible survivors to assist you.';
+ }
  if(!devtest){
   const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
   for(const tool of spec.tools)missing.push([tool,1-toolQuantity(state,tool)]);

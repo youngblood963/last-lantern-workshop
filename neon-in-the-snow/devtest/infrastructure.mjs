@@ -42,7 +42,18 @@ export function retailRestored(state,id){
  const done=state.phase.rooms[id]?.done;
  return retailPrototype(id)&&Boolean(done?.['clear-room'])&&retailFinishes.every(key=>done[key]);
 }
-export function repairKeys(id){
+// Enclosed storefronts and rooms with patchable walls. Open decks, escalators,
+// storefront banks, shared concourses and the exterior dock apron have no wall job.
+export const wallRepair=id=>Boolean(mall[id]?.store)||[
+ 'entrance','food','restrooms1','restrooms2','service','service2','corridor2','maintenance'
+].includes(id);
+
+export function repairKeys(id,{walls=true}={}){
+ const keys=baseRepairKeys(id);
+ return walls&&wallRepair(id)&&!keys.includes('walls')?[...keys,'walls']:keys;
+}
+
+function baseRepairKeys(id){
  if(retailPrototype(id))return [...retailRepairs,'clear-room'];
  if(id==='maintenance')return ['electrical'];
  if(cleaningOnly(id))return [];

@@ -1,3 +1,4 @@
+import {repairKeys} from '../infrastructure.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,load,key,serialize,newCampaign} from '../state.mjs';
@@ -17,11 +18,7 @@ function restoreLocation(s,id){
  cleanAll(s,cleanId);
  for(const key of ['debris','garbage','graffiti','sanitize'])roomState(s,cleanId).done[key]=true;
  if(id==='docks')roomState(s,id).done.debris=true;
- for(const key of (awaitlessRepairKeys(id)))roomState(s,id).done[key]=true;
-}
-function awaitlessRepairKeys(id){
- const map={maintenance:['electrical'],docks:[],service:[],atrium:['electrical','bulb','plumbing'],entrance:['electrical','bulb','entrance-doors','entrance-windows'],westescalator:['electrical','bulb','escalator-repair'],eastescalator:['electrical','bulb','escalator-repair'],restrooms1:['electrical','bulb','plumbing','drinking-fountains','sinks','toilets'],restrooms2:['electrical','bulb','plumbing','drinking-fountains','sinks','toilets']};
- return map[id]||['bulb','electrical','lock','paint',...(id==='supermarket'?['plumbing']:[])];
+ for(const key of repairKeys(id))roomState(s,id).done[key]=true;
 }
 function supplyProject(s,id){
  const project=projectById[id];
@@ -36,7 +33,7 @@ function setupCentralPower(s){
  receive(s,'fuel',100);
  for(const id of ['atrium','maintenance','cinema','restrooms1','restrooms2'])roomState(s,id).done.electrical=true;
 }
-function restoreAllRestrooms(s){for(const id of ['restrooms1','restrooms2']){cleanAll(s,id);for(const key of awaitlessRepairKeys(id))roomState(s,id).done[key]=true;}}
+function restoreAllRestrooms(s){for(const id of ['restrooms1','restrooms2']){cleanAll(s,id);for(const key of repairKeys(id))roomState(s,id).done[key]=true;}}
 
 test('the catalog contains four infrastructure projects and exactly nine repurposing locations',()=>{
  assert.equal(projectDefinitions.length,13);

@@ -130,7 +130,7 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
  startWork(s,'restrooms1','sinks',{devtest:true});
  startWork(s,'restrooms1','toilets',{devtest:true});
- roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;roomState(s,'restrooms1').done.walls=true;
  assert.equal(waterRate(s),5);
  startWork(s,'food','cook',{name:'Margaret'});
  startWork(s,'food','scout',{name:'Frank'});
@@ -211,7 +211,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
  startWork(s,'restrooms1','sinks',{devtest:true});
  startWork(s,'restrooms1','toilets',{devtest:true});
- roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;roomState(s,'restrooms1').done.walls=true;
  stock(s,{food:30});
  for(let day=1;day<=30;day++){
   assert.equal(s.day,day);

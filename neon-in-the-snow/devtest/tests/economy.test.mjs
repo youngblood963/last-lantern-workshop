@@ -66,12 +66,12 @@ test('every retail listing honors its cents price and bundle size',()=>{
   assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
  }
 });
-test('all seven salvage locations fund all eight projects; repairs persist and award 185 RP once',()=>{
+test('all seven salvage locations fund remaining scripted projects; repairs persist and award 115 RP once',()=>{
  const state={...fresh(),inside:true};
  for(const location of Object.keys(salvage)){state.location=location;scavenge(state);assert.match(scavenge(state),/nothing left/);}
  assert.equal(state.inventory.length,13);state.era='past';state.location='107';
  for(const entry of [...state.inventory])sell(state,entry.uid);
- for(const [id,count] of Object.entries({cleaning:1,remover:2,'paint-white':3,brush:2,lumber:2,hardware:1,tools:1,glass:2})){
+ for(const [id,count] of Object.entries({cleaning:1,remover:2,'paint-white':3,brush:2,tools:1})){
   state.location=items[id].shop;
   assert.match(purchase(state,id,count),/Purchased/);
  }
@@ -84,9 +84,9 @@ test('all seven salvage locations fund all eight projects; repairs persist and a
   assert.match(restore(state,project.id,'paint-white'),/already complete/);
   state.era='past';
  }
- assert.equal(state.points,185);
+ assert.equal(state.points,115);
  assert.equal(quantity(state,'tools'),1);assert.equal(quantity(state,'brush'),0);
- for(const id of ['cleaning','remover','paint-white','lumber','hardware','glass'])assert.equal(quantity(state,id),0);
+ for(const id of ['cleaning','remover','paint-white'])assert.equal(quantity(state,id),0);
  assert.deepEqual(load({getItem:()=>JSON.stringify(state)}).projects,state.projects);
 });
 test('all five colors save independently and failed requirements do not consume supplies',()=>{
@@ -119,11 +119,11 @@ test('permanent tools cost one unit and stay available for repeat repairs throug
  assert.equal(items.lumber.purchaseClass,'consumable');
  state.location='storage';
  assert.equal(cross(state),true);
- for(const id of ['food-seating','pizza-glass']){
-  const project=projects[id];
-  state.location=project.location;
-  for(const [material,count] of Object.entries(project.materials))receive(state,material,count);
-  assert.match(restore(state,id),/complete/);
+ for(const id of ['101','102']){
+  state.location=id;
+  state.phase.rooms[id]={done:{debris:true,garbage:true,graffiti:true,sanitize:true},installed:{}};
+  receive(state,'joint-compound');
+  assert.match(startWork(state,id,'walls'),/complete/);
   assert.equal(quantity(state,'tools'),1);
  }
  state.phase.workers.Frank={name:'Frank',profession:'Carpenter',room:null,shortages:{}};

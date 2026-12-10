@@ -34,7 +34,7 @@ test('Pixel Planet repair gates and costs preserve power-independent lighting an
  assert.match(startWork(s,id,'clear-room'),/repair/i);
  const before=s.phase.minute;
  assert.match(startWork(s,id,'walls'),/complete/);
- assert.equal(s.phase.minute-before,30);
+ assert.equal(s.phase.minute-before,120);
  assert.equal(quantity(s,'joint-compound'),0);
  assert.equal(quantity(s,'tools'),1);
  assert.match(startWork(s,id,'electrical'),/complete/);
@@ -49,7 +49,7 @@ test('Pixel Planet repair gates and costs preserve power-independent lighting an
  assert.equal(minutesFor(s,id,task(s,id,'clear-room')),30);
  assert.equal(restorationAvailable(s,id),true);
  s.phase.majorProjects={'repurpose:department':{completed:true}};
- assert.equal(minutesFor(s,id,task(s,id,'walls')),15);
+ assert.equal(minutesFor(s,id,task(s,id,'walls')),60);
  s.phase.generators={east2:{enabled:true}};
  receive(s,'fuel');
  assert.equal(powered(s,id),true);
@@ -93,7 +93,7 @@ test('each floor and paint choice restores independently and persists, with opti
 
 test('the prototype tasks stay local and the former room heating action is unavailable',()=>{
  const s={...fresh(),location:'101',inside:true};
- assert.match(startWork(s,'101','walls'),/only at Pixel Planet/);
+ assert.match(startWork(s,'101','ceiling'),/only at Pixel Planet/);
  assert.match(startWork(s,'101','heating'),/Unknown task/);
  assert.match(startWork(s,id,'heating'),/Unknown task/);
 });

@@ -48,7 +48,7 @@ test('fixtures require main plumbing and remain solo with the approved times and
   assert.equal(plan(s,'restrooms1',key).minutes,discount);
   assert.match(startWork(s,'restrooms1',key),/complete/i);
  }
- Object.assign(s.phase.rooms.restrooms1.done,{electrical:true,bulb:true});
+ Object.assign(s.phase.rooms.restrooms1.done,{electrical:true,bulb:true,walls:true});
  assert.equal(s.phase.workers.Frank.laborMinutes,240);
  assert.equal(s.phase.workers.Steve.laborMinutes,undefined);
  assert.equal(waterRate(s),5);

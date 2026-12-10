@@ -86,7 +86,7 @@ test('restroom Hygiene capacity combines with purchased supplies and is not cons
  const state=sixSurvivors();
  state.inventory=state.inventory.filter(entry=>entry.id!=='hygiene');
  receive(state,'hygiene',2);
- roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
+ roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true,walls:true};
  assert.equal(restroomHygiene(state),5);
  assert.equal(assessment(state).available.hygiene,7);
  assert.equal(assessment(state).provided.hygiene,6);
@@ -143,7 +143,7 @@ test('persistent and temporary recreational happiness survive saves and expire o
 
 test('available Water includes repaired production in the forecast without charging the player',()=>{
  const state=fresh();
- roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true};
+ roomState(state,'restrooms1').done={debris:true,garbage:true,graffiti:true,sanitize:true,plumbing:true,'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true,walls:true};
  assert.equal(waterRate(state),5);
  assert.equal(assessment(state).needed,0);
  assert.equal(assessment(state).provided.water,0);
@@ -153,7 +153,7 @@ test('available Water includes repaired production in the forecast without charg
 
 test('restoration access retires by location, while unfinished repairs remain despite missing materials',()=>{
  const state=fresh();
- roomState(state,'service').done={debris:true,garbage:true,graffiti:true,sanitize:true};
+ roomState(state,'service').done={debris:true,garbage:true,graffiti:true,sanitize:true,walls:true};
  assert.equal(restorationAvailable(state,'service'),false);
  roomState(state,'101').done={debris:true,garbage:true,graffiti:true,sanitize:true};
  assert.equal(restorationAvailable(state,'101'),true,'unfinished repairs remain even when materials and tools are absent');

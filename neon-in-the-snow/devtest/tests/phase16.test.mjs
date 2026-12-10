@@ -98,16 +98,16 @@ test('restroom repairs add benefits after cleaning and plumbing, independent of 
  assert.equal(waterRate(state),0);
  fixtures.plumbing=true;
  assert.equal(waterRate(reload(state)),0);
- fixtures.electrical=true;
+ fixtures.electrical=true;fixtures.walls=true;
  assert.equal(waterRate(reload(state)),5);
  assert.equal(restroomHygiene(state),5);
  assert.equal(capacity(state,'restrooms2').security,0);
 });
 
-test('public structures use ordinary repairs and upstairs service areas retain only cleaning',()=>{
+test('public structures require entrance crews while enclosed service areas gain wall repairs',()=>{
  for(const [id,key,materials,minutes] of [
-  ['entrance','entrance-doors',{hardware:2,lumber:2},60],
-  ['entrance','entrance-windows',{glass:2,hardware:1},45],
+  ['entrance','entrance-doors',{hardware:2,lumber:2},240],
+  ['entrance','entrance-windows',{glass:2,hardware:1},180],
   ['eastescalator','escalator-repair',{hardware:4,'electrical-kit':2},120],
   ['westescalator','escalator-repair',{hardware:2,'electrical-kit':1},60]
  ]){
@@ -119,6 +119,7 @@ test('public structures use ordinary repairs and upstairs service areas retain o
   receive(state,'tools');
   for(const [item,count] of Object.entries(materials))receive(state,item,count);
   const before=state.phase.minute;
+  if(id==='entrance')state.phase.workers.Frank={name:'Frank',profession:'Carpenter',shortages:{}};
   assert.match(startWork(state,id,key),/complete/i);
   assert.equal(state.phase.minute-before,minutes);
   assert.equal(state.points,id==='eastescalator'?20:10);
@@ -129,7 +130,8 @@ test('public structures use ordinary repairs and upstairs service areas retain o
  const state={...fresh(),location:'balcony'};
  for(const id of ['balcony','service2','corridor2']){
   state.location=id;
-  assert.deepEqual(repairKeys(id),[]);
+  assert.deepEqual(repairKeys(id),id==='balcony'?[]:['walls']);
+  state.phase.minute=rules.start;
   assert.match(startWork(state,id,'debris'),/complete/i);
   assert.match(startWork(state,id,'electrical'),/cleaning only/);
  }

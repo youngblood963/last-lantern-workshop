@@ -45,14 +45,14 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  }
  assert.equal(quantity(s,'pipe'),0);assert.equal(quantity(s,'plumbing-kit'),0);
  assert.equal(s.points,25);
- roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;
+ roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;roomState(s,'restrooms1').done.walls=true;
  assert.equal(restroomHygiene(s),5);assert.equal(waterRate(s),5);
  receive(s,'hygiene',5);end(s);s=save(s);
  assert.equal(s.phase.results.log.produced.water,5);
  assert.equal(quantity(s,'hygiene'),5);
  assert.equal(assessment(s).stock.hygiene,10);
  clean(s,'restrooms2');roomState(s,'restrooms2').done.plumbing=true;
- Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true});
+ Object.assign(roomState(s,'restrooms2').done,{'drinking-fountains':true,sinks:true,toilets:true,electrical:true,bulb:true,walls:true});
  assert.equal(restroomHygiene(s),10);assert.equal(waterRate(s),10);
 });
 
@@ -66,7 +66,7 @@ test('first-floor passages restore without residential functions and the single 
   assert.match(startWork(s,id,'electrical',{devtest:true}),/complete/);
   assert.match(startWork(s,id,'facility:dormitory',{devtest:true}),/concourse/);
  }
- s.location='service';assert.deepEqual(repairKeys(s.location),[]);
+ s.location='service';assert.deepEqual(repairKeys(s.location),['walls']);
  for(const k of cleanKeys){receive(s,'garbage-bag');receive(s,'remover');receive(s,'cleaning');assert.match(startWork(s,'service',k),/complete/);}
  assert.match(startWork(s,'service','electrical'),/cleaning only/);
  s.location='docks';s.phase.dockStorage={wristwatch:1};
@@ -90,7 +90,7 @@ test('restaurant repair lists omit plumbing and the atrium accepts bedding witho
   s.location=id;s.inside=true;
   assert.match(startWork(s,id,'plumbing'),/no plumbing/i);
   clean(s,id);
-  assert.deepEqual(repairKeys(id),['bulb','electrical','lock','paint']);
+  assert.deepEqual(repairKeys(id),['bulb','electrical','lock','paint','walls']);
   if(id!=='kitchen')assert.match(startWork(s,id,'install:single-bed',{devtest:true}),/complete/);
  }
  s.location='atrium';s.inside=false;

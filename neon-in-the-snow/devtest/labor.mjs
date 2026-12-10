@@ -21,10 +21,14 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
  if(spec.profession==='Janitor'&&standard[spec.duration]){
   minutes=standard[spec.duration];
   standardCrew=standard.crew;
- }else if(spec.key==='electrical'||spec.key==='plumbing'){
+ }else if(spec.key==='electrical'||spec.key==='plumbing'||spec.key==='walls'){
   minutes=Math.ceil(utilityMinutes[size]*tradeRate);
   standardCrew=standard.crew;
   mandatory=size==='large';
+ }else if(['entrance-doors','entrance-windows'].includes(spec.key)){
+  minutes=Math.ceil((spec.key==='entrance-doors'?240:180)*tradeRate);
+  standardCrew=2;
+  mandatory=true;
  }else if(Object.hasOwn(restroomFixtures,spec.key)){
   minutes=Math.ceil(restroomFixtures[spec.key].minutes*tradeRate);
   standardCrew=1;

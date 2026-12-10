@@ -9,10 +9,10 @@ export const cosmeticStandards={
 };
 
 export function cosmeticKeys(id){
- if(id==='restrooms2')return []; // Legacy alias for the first-floor service corridor.
+ if(id==='restrooms2'||locationScale[id]==='large')return []; // Legacy alias for the first-floor service corridor.
  const size=locationScale[id],store=mall[id]?.store,keys=[];
  if(wallRepair(id)||['east1','west1'].includes(id))keys.push('paint');
  if((store&&size==='small')||['restrooms1','department','supermarket','arcade'].includes(id))keys.push('ceiling');
- if((store&&size==='small')||['restrooms1','service','service2','corridor2','entrance','food','department','supermarket','cinema','arcade'].includes(id))keys.push('flooring');
+ if(store&&size==='small')keys.push('flooring');
  return keys;
 }

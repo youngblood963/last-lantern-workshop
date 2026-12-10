@@ -127,14 +127,14 @@ test('bulk food, water, hygiene, recreation and bats apply shared benefits direc
  assert.equal(phase(state).dailyHappiness,6);
  assert.equal(quantity(state,'jigsaw-puzzle'),0);
  state.location='212';
- assert.match(purchase(state,'baseball-bat',2),/\+2 Security/);
- assert.equal(communitySecurity(state),2);
- assert.equal(assessment(state).stock.security,2);
+ assert.match(purchase(state,'baseball-bat',2),/Purchased/);
+ assert.equal(communitySecurity(state),0);
+ assert.equal(assessment(state).stock.security,0);
  assert.equal(quantity(state,'baseball-bat'),2,'Purchased bats remain available for the approved security projects.');
  phase(state).results={final:false,people:[]};
  nextDay(state);
  assert.equal(phase(state).dailyHappiness,0);
- assert.equal(communitySecurity(state),2);
+ assert.equal(communitySecurity(state),0);
 });
 
 test('first room cleaning grants one current-day Happiness per existing survivor',()=>{
@@ -168,7 +168,7 @@ test('new campaigns earn fire warmth and each free starter resource once',()=>{
  assert.deepEqual(Object.values(assessment(state).available),[0,0,0,0,0,0,0]);
  assert.equal(assessment(state).needed,0);
  for(let n=0;n<6;n++)advance(state);
- assert.equal(assessment(state).available.warmth,1);
+ assert.equal(assessment(state).available.warmth,5);
  assert.equal(assessment(state).available.shelter,0);
  const initial=Object.entries(state.starterLoot);
  assert.equal(initial.length,6);
@@ -185,7 +185,7 @@ test('new campaigns earn fire warmth and each free starter resource once',()=>{
   state=reload(state);
   assert.equal(scavengeStarterLoot(state),false);
  }
- assert.deepEqual(Object.values(assessment(state).available),[1,1,1,1,1,1,1]);
+ assert.deepEqual(Object.values(assessment(state).available),[1,1,1,5,0,1,1]);
  assert.equal(phase(state).minute,time);
  assert.equal(state.cash,0);
 });

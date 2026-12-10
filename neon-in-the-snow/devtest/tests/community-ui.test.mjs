@@ -23,9 +23,9 @@ test('Community Resources pools installed capacity globally and preserves stored
   const [name,...values] = row.children.map(cell=>cell.value);
   return [name,values];
  }));
- assert.deepEqual(data.Food,['7','0','—','Met · +7 spare']);
- assert.deepEqual(data.Water,['8','0','—','Met · +8 spare']);
- assert.deepEqual(data.Warmth,['4','0','—','Met · +4 spare']);
+ assert.deepEqual(data.Food,['7','0','—','+7 · Met · +7 spare']);
+ assert.deepEqual(data.Water,['8','0','—','+8 · Met · +8 spare']);
+ assert.deepEqual(data.Warmth,['5','0','—','Met · +5 spare']);
  assert.deepEqual(data.Security,['0','0','—','Met']);
  assert.ok(root.children.some(node=>node.value.includes('count across the whole community')));
 });

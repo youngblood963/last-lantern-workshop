@@ -16,9 +16,9 @@ function crew(s,n){for(let i=0;i<n;i++)s.phase.workers['Crew '+i]={name:'Crew '+
 test('cosmetics follow existing architecture and functional gates ignore finishes',()=>{
  assert.deepEqual(cosmeticKeys('101'),['paint','ceiling','flooring']);
  assert.deepEqual(cosmeticKeys('atrium'),[]);
- assert.deepEqual(cosmeticKeys('rink'),['paint']);
- assert.deepEqual(cosmeticKeys('cinema'),['paint','flooring']);
- assert.deepEqual(cosmeticKeys('east1'),['paint']);
+ assert.deepEqual(cosmeticKeys('rink'),[]);
+ assert.deepEqual(cosmeticKeys('cinema'),[]);
+ assert.deepEqual(cosmeticKeys('east1'),[]);
  assert.deepEqual(cosmeticKeys('east1-0'),[]);
  const s=setup('211');
  for(const key of repairKeys('211'))s.phase.rooms['211'].done[key]=true;
@@ -31,33 +31,18 @@ test('cosmetics follow existing architecture and functional gates ignore finishe
  assert.equal(waterRate(vendor),4);
 });
 
-test('large flooring spans working days and replacement crews preserve saved labor and materials',()=>{
+test('ineligible large and medium cosmetic jobs refund committed materials exactly once',()=>{
  let s=setup('department');
- receive(s,'flooring',20);receive(s,'flooring-tools');crew(s,3);
- receive(s,'food',30);receive(s,'water',30);
- s.phase.rooms.department.installed={'small-tent':2,heater:4};s.phase.purchasedSecurity=4;
- const id='department';
- const first=cosmeticWorkPlan(s,id,task(s,id,'flooring','tile'));
- assert.equal(first.minutes,2520);
- assert.match(startWork(s,id,'flooring',{color:'tile'}),/paused/i);
- assert.equal(s.phase.cosmeticWork[id].flooring.remaining,6720);
- assert.equal(s.phase.workers['Crew 0'].laborMinutes,840);
- assert.equal(quantity(s,'flooring'),0);
- s=saved(s);
- assert.equal(nextDay(s),true);
- delete s.phase.workers['Crew 2'];
- assert.match(startWork(s,id,'flooring',{color:'carpet'}),/paused/i);
- assert.equal(s.phase.cosmeticWork[id].flooring.remaining,4200);
- assert.equal(s.phase.cosmeticWork[id].flooring.spec.color,'tile');
- crew(s,3);
- assert.equal(nextDay(s),true);
- assert.match(startWork(s,id,'flooring'),/paused/i);
- assert.equal(nextDay(s),true);
- assert.match(startWork(s,id,'flooring'),/complete/i);
- assert.equal(s.phase.rooms[id].done.flooring,'tile');
- assert.equal(s.phase.cosmeticWork[id].flooring,undefined);
+ s.phase.cosmeticWork={department:{flooring:{spec:{materials:{flooring:20}},remaining:40}}};
+ s.phase.labor={jobs:{'service:flooring':{location:'service',spec:{duration:'flooring',materials:{flooring:10}}}}};
+ s.phase.rooms.department.done.paint='paint-white';
+ s=saved(saved(s));
+ assert.equal(quantity(s,'flooring'),30);
+ assert.equal(s.phase.cosmeticWork.department.flooring,undefined);
+ assert.equal(s.phase.labor.jobs['service:flooring'],undefined);
+ assert.equal(s.phase.rooms.department.done.paint,'paint-white');
+ assert.match(startWork(s,'department','flooring',{color:'tile'}),/not available/i);
 });
-
 test('Workshop applies when starting optional work and legacy auto placement remains available',()=>{
  const s=setup('101');
  s.phase.majorProjects={'repurpose:department':{completed:true}};
@@ -75,17 +60,13 @@ test('Workshop applies when starting optional work and legacy auto placement rem
  assert.equal(s.phase.minute,rules.start+5);
 });
 
-test('Food Court paint uses the large-location recipe and remains optional',()=>{
+test('Food Court painting is retired while medium painting remains available',()=>{
  const s=setup('food');crew(s,3);
- receive(s,'paint');receive(s,'brush');
- assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/Missing supplies/i);
- assert.equal(quantity(s,'paint'),1);
- receive(s,'paint',9);
- assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/complete/i);
- assert.equal(s.phase.minute,rules.end);
- assert.equal(s.projects['food-paint'].color,'paint-white');
+ receive(s,'paint',10);receive(s,'brush');
+ assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/not available/i);
+ assert.equal(quantity(s,'paint'),10);
+ assert.deepEqual(cosmeticKeys('restrooms1'),['paint','ceiling']);
 });
-
 test('cosmetic shifts exclude busy and dependent survivors and survive early closure',()=>{
  const s=setup('101');crew(s,3);
  const [busy,dependent,free]=Object.values(s.phase.workers);

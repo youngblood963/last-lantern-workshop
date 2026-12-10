@@ -79,9 +79,11 @@ test('family recruitment, consecutive per-need shortages and departure survive r
  s.points=150;arrivals(s);
  assert.equal(recruit(s,'Margaret',true),true);
  assert.equal(assessment(s).needed,2);
- stock(s,{water:10,'family-tent':1});
- phase(s).purchasedSecurity=2;
+ stock(s,{water:16,hygiene:8,'family-tent':1});
+ startWork(s,'101','install:family-tent',{devtest:true});
+ roomState(s,'101').done.lock=true;roomState(s,'102').done.lock=true;
  for(let day=1;day<=4;day++){
+  phase(s).dailyHappiness=10;
   if(day===2)stock(s,{food:2});
   advanceClock(s,840);
   s=reload(s);
@@ -208,7 +210,9 @@ test('placement and cross-room furnishing reuse cannot duplicate items or RP',as
 test('all thirty days persist once, and daily production agrees with the dashboard',()=>{
  let s=ready('restrooms1');
  phase(s).workers.Frank={name:'Frank',profession:'Electrician',room:'food',shortages:{}};
- phase(s).purchasedSecurity=1;
+ roomState(s,'101').done.lock=true;
+ roomState(s,'101').done.paint=true;
+ stock(s,{'board-game':1,'playing-cards':1});
  completeCleaning(s);
  startWork(s,'restrooms1','plumbing',{devtest:true});
  startWork(s,'restrooms1','drinking-fountains',{devtest:true});
@@ -245,11 +249,11 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
  startWork(s,'food','install:heater');
  startWork(s,'food','install:heater');
  startWork(s,'food','install:double-bag');
- assert.equal(capacity(s,'food').warmth,3);
+ assert.equal(capacity(s,'food').warmth,5);
  assert.equal(capacity(s,'food').shelter,3);
 });
 
-test('partial lighting persists and only completed projects contribute global security',()=>{
+test('partial lighting persists and only completed projects contribute global Happiness',()=>{
  let s=ready('109');
  completeCleaning(s);
  stock(s,{tube:4,fuel:1,ballast:1,wire:1});
@@ -265,14 +269,14 @@ test('partial lighting persists and only completed projects contribute global se
  assert.equal(phase(s).rooms['109'].bulbsInstalled,1);
  assert.match(startWork(s,'109','bulb',{count:3}),/complete/);
  assert.equal(phase(s).minute,start+70);
- assert.equal(assessment(s).stock.security,1);
- assert.equal(assessment(s).available.security,1);
+ assert.equal(assessment(s).stock.happiness,1);
+ assert.equal(assessment(s).available.happiness,1);
  assert.equal(assessment(s).provided.security,0);
  assert.deepEqual(assessment(s).people,[]);
- assert.equal(forecast(s).available.security,1);
+ assert.equal(forecast(s).available.happiness,1);
  startWork(s,'109','lock',{devtest:true});
  advanceClock(s,840);
- assert.equal(phase(s).results.stock.security,2);
+ assert.equal(phase(s).results.stock.security,1);
  assert.equal(phase(s).results.provided.security,0);
 });
 
@@ -290,7 +294,7 @@ test('community Bedding and Warmth count equipment across rooms without survivor
  p.workers.Frank={name:'Frank',room:null,shortages:{}};
  p.workers.Margaret={name:'Margaret',child:'Lucy',room:null,shortages:{}};
  p.workers.Steve={name:'Steve',room:null,shortages:{}};
- assert.equal(assessment(s).available.warmth,5);
+ assert.equal(assessment(s).available.warmth,7);
  const before=assessment(s).provided;
  p.workers.Frank.room='102';p.workers.Margaret.room='food';p.workers.Steve.room='atrium';
  assert.deepEqual(assessment(s).provided,before);

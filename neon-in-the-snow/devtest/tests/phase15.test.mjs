@@ -20,11 +20,11 @@ test('Bedding and Warmth pool across rooms regardless of legacy survivor assignm
  s.phase.workers.Steve={name:'Steve',room:'pizza',profession:'General laborer',shortages:{}};
  const before=assessment(s);
  assert.equal(before.available.shelter,3);
- assert.equal(before.available.warmth,3);
+ assert.equal(before.available.warmth,5);
  s=save(s);
  assert.equal(s.phase.workers.Steve.room,undefined);
  assert.equal(s.phase.rooms.pizza.installed['single-bed'],2);
- assert.deepEqual([assessment(s).available.shelter,assessment(s).available.warmth],[3,3]);
+ assert.deepEqual([assessment(s).available.shelter,assessment(s).available.warmth],[3,5]);
  assert.ok(!s.phase.notices.some(n=>n.id.startsWith('housing-reassignment-')));
  assert.match(startWork(s,'pizza','bulb',{name:'Steve',devtest:true}),/assigned/);
  end(s);assert.ok(nextDay(s));

@@ -33,45 +33,45 @@ test('all 1986 recreation stock, prices, backup compatibility, and communal plac
  }
  s.location='106';
  assert.ok(stock(s).some(item=>item.id==='tools'));
- assert.equal(recreationCapacity(s),49,'purchased reusable recreation applies immediately while temporary purchases remain daily');
+ assert.equal(recreationCapacity(s),15,'purchased reusable recreation applies immediately while temporary purchases remain daily');
  s.location='storage';assert.equal(cross(s),true);
  s.location='101';assert.match(changeRecreation(s,'101','playing-cards',true),/cleaned/);
  clean(s,'101');assert.match(changeRecreation(s,'101','playing-cards',true),/Placement complete/);
  receive(s,'playing-cards');
  assert.match(changeRecreation(s,'101','playing-cards',true),/already has/);
- assert.equal(recreationCapacity(s),50,'placing an owned item does not add a duplicate benefit');
+ assert.equal(recreationCapacity(s),15,'placing an owned item does not add a duplicate benefit');
  receive(s,'playing-cards');
- assert.equal(recreationCapacity(s),51,'separate owned quantities stack');
+ assert.equal(recreationCapacity(s),15,'separate owned quantities contribute only once');
  receive(s,'hygiene');
  s.phase.workers.Frank={name:'Frank',room:'food',shortages:{}};
  assert.equal(assessment(s).provided.happiness,1,'shared happiness serves the survivor community');
  assert.match(changeRecreation(s,'101','playing-cards',false),/Removed/);
- assert.equal(recreationCapacity(s),51,'removing a placed item returns it to owned inventory without losing its benefit');
+ assert.equal(recreationCapacity(s),15,'removing a placed item returns it to owned inventory without losing its benefit');
  s.location='102';clean(s,'102');changeRecreation(s,'102','playing-cards',true);
  const restored=load({getItem:id=>id===key?validateCloudState(s):null});
  assert.deepEqual(restored.phase.rooms['102'].recreation,{'playing-cards':1});
- assert.equal(recreationCapacity(restored),51,'save recovery does not duplicate or drop owned benefits');
+ assert.equal(recreationCapacity(restored),15,'save recovery does not duplicate or drop owned benefits');
 });
-test('reusable recreation applies immediately while equipment compatibility remains visible',()=>{
+test('electronic recreation requires local operational equipment',()=>{
  const s=fresh();s.location='101';s.inside=true;clean(s,'101');clean(s,'102');
  const place=id=>{receive(s,id);assert.match(changeRecreation(s,s.location,id,true),/Placement complete/);};
  for(const id of ['cassettes','vinyl-records','electronic-keyboard','color-tv','game-console'])place(id);
- assert.equal(recreationCapacity(s),26);
- place('cassette-player');assert.equal(recreationCapacity(s),29);
- s.location='102';place('battery-pack');assert.equal(recreationCapacity(s),29);
- s.location='101';place('battery-pack');assert.equal(recreationCapacity(s),29);
+ assert.equal(recreationCapacity(s),0);
+ place('cassette-player');assert.equal(recreationCapacity(s),0);
+ s.location='102';place('battery-pack');assert.equal(recreationCapacity(s),0);
+ s.location='101';place('battery-pack');assert.equal(recreationCapacity(s),4);
  roomState(s,'101').done.electrical=true;
  receive(s,'fuel');s.phase.generators={west1:{enabled:true}};
- assert.equal(recreationCapacity(s),29,'operational checks remain available for compatible equipment');
- place('record-player');assert.equal(recreationCapacity(s),34);
- place('game-cartridge');assert.equal(recreationCapacity(s),34);
+ assert.equal(recreationCapacity(s),12,'operational checks remain available for compatible equipment');
+ place('record-player');assert.equal(recreationCapacity(s),18);
+ place('game-cartridge');assert.equal(recreationCapacity(s),26);
  changeRecreation(s,'101','game-console',false);
- assert.equal(recreationCapacity(s),34);
- place('vcr');assert.equal(recreationCapacity(s),34);
+ assert.equal(recreationCapacity(s),18);
+ place('vcr');assert.equal(recreationCapacity(s),18);
  assert.ok(roomRecreation(s,'101').find(entry=>entry.item.id==='color-tv').missing.length);
- place('vhs-movies');assert.equal(recreationCapacity(s),34);
+ place('vhs-movies');assert.equal(recreationCapacity(s),26);
 });
-test('daily happiness remains an existing need and cannot by itself cause departure',()=>{
+test('consecutive Happiness shortages can cause departure',()=>{
  const s=fresh(),p=s.phase;
  p.workers.Frank={name:'Frank',room:'food',shortages:{Frank:{happiness:2}}};
  p.rooms.food={done:{bulb:true,lock:true},installed:{'sleeping-bag':1,heater:1}};
@@ -79,9 +79,9 @@ test('daily happiness remains an existing need and cannot by itself cause depart
  assert.equal(needed,1);assert.equal(provided.happiness,0);
  receive(s,'food',2);receive(s,'water',2);
  p.minute=rules.end;resolveDay(s);
- assert.deepEqual(p.results.departures,[]);
- assert.ok(p.workers.Frank);
- assert.equal(p.results.recreation,0);
+ assert.deepEqual(p.results.departures,['Frank']);
+ assert.equal(p.workers.Frank,undefined);
+ assert.equal(p.results.happiness.renewable,0);
  assert.ok(p.notices.some(n=>Object.values(n).some(value=>String(value).includes('Community happiness'))));
 });
 
@@ -91,6 +91,6 @@ test('legacy portable radios remain installed but count once per room',()=>{
  receive(state,'hygiene',2);
  assert.equal(assessment(state).provided.happiness,0,'the player does not create a Happiness requirement');
  state.phase.workers.Frank={name:'Frank',room:'food',shortages:{}};
- assert.equal(assessment(state).provided.happiness,1);
+ assert.equal(assessment(state).available.happiness,1);
  assert.equal(state.phase.rooms.food.installed.entertainment,7);
 });

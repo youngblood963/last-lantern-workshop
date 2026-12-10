@@ -11,7 +11,7 @@ import {placements,placementBounds,positionOccupied,spriteCells} from './placeme
 import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,stock,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,salvageListings,sellQuantity,alreadyOwned} from './economy.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,stock,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,salvageListings,sellQuantity,alreadyOwned,uniqueRecreation} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
@@ -354,7 +354,7 @@ function render(){
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&state.era==='future'&&room.id==='maintenance'){
-  el('description').textContent+=' · Central HVAC: '+(centralHeatingActive(state)?'Operational · +25 Warmth':'Waiting for central power');
+  el('description').textContent+=' · Central HVAC: '+(centralHeatingActive(state)?'Operational · +50 Warmth':'Waiting for central power');
  }
  if(!atOpening&&!state.setupActive){
   const {supplied,total}=powerCoverage(state);
@@ -606,7 +606,7 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
   const price=purchasePrice(state,item);
   describeMerchandise(body,item,price);
   showMerchantOwnership(body,item);
-  if(item.purchaseClass==='permanent'){
+  if(item.purchaseClass==="permanent"||uniqueRecreation(item)){
    text(body,'Reusable equipment · One-time purchase');
    const owned=alreadyOwned(state,item);
    if(owned||price>state.cash)text(body,owned?'Already owned.':'Insufficient funds.');

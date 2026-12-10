@@ -12,7 +12,7 @@ import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed,scaledRecipe} from './restoration.mjs?v=pixel-prototype-1';
-import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,depositScavengedSupplies,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
+import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,scoutExpedition,depositScavengedSupplies,assessment,foodRate,waterRate,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
 import {prepareProjectShift,recordProjectShift,completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored,reserveProject,completeIndependentProject,majorProjectProgress,projectMaterialProgress} from './major-projects.mjs?v=self-sufficiency-1';
 
 const fixtureMaterials={
@@ -161,6 +161,7 @@ function cosmeticProblem(state,id,spec,plan){
 
 export function problem(state,id,spec,name,{devtest=false,remote=false}={}){
  if(!spec)return 'Unknown task.';
+ if(Object.hasOwn(cosmeticStandards,spec.duration)&&!cosmeticKeys(id).includes(spec.duration))return 'This improvement is not available at this location.';
  if(id==='maintenance'&&!repairKeys(id).includes(spec.key)&&!cosmeticKeys(id).includes(spec.duration))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
  if(id==='maintenance'&&!cleaned(state,'service'))return 'Clean the Employee Service Corridor first.';
  const p=phase(state),worker=p.workers[name];
@@ -276,7 +277,7 @@ function finish(state,id,spec,worker){
   delete room.crop;
   produce(state,'produce',rules.harvestYield*(worker?.profession==='Farmer'?rules.farmMultiplier:1));
  }else if(key==='cook')produce(state,'food',worker?.profession==='Cook'?rules.cookYield:rules.foodYield);
- else if(key==='scout')return scouted(state);
+ else if(key==='scout')return scoutExpedition(state);
  else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks.';}
  else if(key==='bulb'){
   room.bulbsInstalled=(room.bulbsInstalled||0)+(spec.count||1);
@@ -333,15 +334,15 @@ function finish(state,id,spec,worker){
  if(cleaningKeys(id).includes(key)||spec.project||key==='cook'||key==='harvest')autoPlaceCommunityGoods(state);
  return spec.label+' complete.'+(effects.length?' '+effects.join(' · '):'');
 }
-export function forecast(state){
+export function forecast(state,extra=null){
  const simulated=structuredClone(state),p=phase(simulated);
  const minutes=rules.end-p.minute;
  for(const worker of Object.values(p.workers)){
   const job=worker.job;
   if(job&&job.left<=minutes&&job.key!=='scout')finish(simulated,job.room,job.spec,worker);
  }
- const summary=assessment(simulated);
- const production={food:foodRate(simulated)+quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated),hygiene:restroomHygiene(simulated)};
+ const summary=assessment(simulated,extra);
+ const production={food:foodRate(simulated)+quantity(simulated,'food')-quantity(state,'food'),water:waterRate(simulated),hygiene:summary.renewableHygiene,happiness:summary.happiness.renewable};
  const scheduled=Object.values(p.workers).filter(w=>w.job&&['harvest','cook','scout','scout-fuel','plumbing','fountain'].includes(w.job.key)).map(w=>w.name+' · '+w.job.spec.label+' · '+w.job.left+' min remaining');
  for(const [id,room] of Object.entries(p.rooms))if(room.crop)scheduled.push(mall[id].name+' · Harvest Day '+room.crop.ready);
  const available={...summary.available};
@@ -625,7 +626,7 @@ export function changeRecreation(state,id,item,placing){
  const room=roomState(state,id),installed=room.recreation||{};
  if(!placing){
   if(!installed[item])return 'This item is not placed here.';
-  delete installed[item];
+  if(--installed[item]===0)delete installed[item];
   receive(state,item);
   return 'Removed '+items[item].name+' and returned it to inventory.';
  }

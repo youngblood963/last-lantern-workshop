@@ -53,7 +53,8 @@ test('Pixel Planet repair gates and costs preserve power-independent lighting an
  s.phase.generators={east2:{enabled:true}};
  receive(s,'fuel');
  assert.equal(powered(s,id),true);
- assert.equal(assessment(s).available.security,2);
+ assert.equal(assessment(s).available.security,1);
+ assert.equal(assessment(s).available.happiness,1);
 });
 
 test('each floor and paint choice restores independently and persists, with optional furnishings',()=>{

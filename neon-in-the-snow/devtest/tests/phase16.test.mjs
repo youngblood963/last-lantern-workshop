@@ -57,12 +57,12 @@ test('security equipment counts globally without room occupancy or duplicate cre
  assert.match(changeRecreation(state,'208','baseball-bat',true),/Placement complete/);
  assert.match(changeRecreation(state,'208','baseball-bat',true),/already has/);
  assert.match(changeRecreation(state,'208','battery-lantern',true),/Placement complete/);
- assert.equal(capacity(state,'208').security,1,'a baseball bat adds Security in an unoccupied room');
+ assert.equal(capacity(state,'208').security,0,'a baseball bat is project equipment only');
  assert.match(changeRecreation(state,'208','battery-pack',true),/Placement complete/);
- assert.equal(capacity(state,'208').security,2);
- assert.equal(capacity(reload(state),'208').security,2,'legacy player room assignment does not change resource totals');
- assert.match(changeRecreation(state,'208','battery-pack',false),/Removed/);
  assert.equal(capacity(state,'208').security,1);
+ assert.equal(capacity(reload(state),'208').security,1,'legacy player room assignment does not change resource totals');
+ assert.match(changeRecreation(state,'208','battery-pack',false),/Removed/);
+ assert.equal(capacity(state,'208').security,0);
 });
 
 test('legacy puzzles and cinema purchases survive recovery and grant only daily happiness',()=>{

@@ -1,5 +1,7 @@
 # Neon in the Snow Material and Economy Audit
 
+For the revised cosmetics and expedition model, see the [Community Resource and Campaign Audit](COMMUNITY_BALANCE_AUDIT.md). This audit records the original material overhaul.
+
 This audit models a fresh campaign, first-pass cosmetics at each eligible location, and each major project once. Prices are in game dollars. Store totals use the cheapest regular shop and available bundles, assume zero carried stock, and include established progressive merchandise as it unlocks. Scavenged and already installed materials can reduce out-of-pocket costs. Portable generator placement, repeat painting, shop meals, fuel consumption and daily community supplies sit outside the first-pass totals.
 
 ## Restoration budget

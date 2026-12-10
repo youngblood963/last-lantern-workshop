@@ -47,7 +47,8 @@ test('final departures end an established campaign and persist recorded causes',
  assert.equal(r.abandonment.points,50);
  assert.equal(r.abandonment.peakPopulation,1);
  assert.ok(r.abandonment.causes.includes('food'));
- assert.ok(!r.abandonment.causes.includes('hygiene'));
+ assert.ok(r.abandonment.causes.includes('hygiene'));
+ assert.ok(r.abandonment.causes.includes('happiness'));
  assert.equal(nextDay(s),false);
  assert.equal(resolveDay(s),false);
 });

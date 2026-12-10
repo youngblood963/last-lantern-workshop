@@ -23,9 +23,9 @@ test('specialists pay an unhaggled premium on obtainable salvage and reject reta
  s.location='113';
  assert.equal(offer(record,s),900);
  assert.equal(haggle(s,record.uid),false);
- assert.match(purchase(s,'vinyl-records',2),/Purchased/);
+ assert.match(purchase(s,'vinyl-records',1),/Purchased/);
  assert.match(sell(s,record.uid),/9.00/);
- assert.equal(quantity(s,'vinyl-records'),2);
+ assert.equal(quantity(s,'vinyl-records'),1);
  assert.match(sell(s,954),/no longer available/);
  for(const [source,shop,item] of [['109','109','camera'],['111','111','diamond-ring'],['206','108','coins']]){
   s.era='future';s.location=source;scavenge(s);
@@ -83,8 +83,8 @@ test('regional generators remain available while Grand Fountain waterworks are a
 test('Hygiene uses available restroom capacity before supplies and shortages reduce Happiness',()=>{
  const s={...fresh(),location:'116',era:'past',inside:true,cash:9999};
  s.phase.workers.Frank={name:'Frank',profession:'Electrician',room:'food',shortages:{}};
- give(s,{food:3,water:3});
- s.phase.purchasedSecurity=1;
+ give(s,{food:3,water:6,'board-game':1,'playing-cards':1,'trading-cards':1});
+ roomState(s,'101').done.lock=true;
  assert.match(purchase(s,'soap',2),/Purchased/);
  assert.equal(quantity(s,'hygiene'),2);
  {
@@ -165,5 +165,6 @@ test('repainting reuses brushes without repeating permanent gains; fitted lights
  assert.match(startWork(s,'101','lamp:bulb'),/complete/);
  assert.equal(capacity(s,'101').security,0);
  roomState(s,'101').done.electrical=true;s.phase.generators={west1:{enabled:true}};
- assert.equal(capacity(s,'101').security,1);
+ assert.equal(capacity(s,'101').security,0);
+ assert.equal(capacity(s,'101').happiness,2);
 });

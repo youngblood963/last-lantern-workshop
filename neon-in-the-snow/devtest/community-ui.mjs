@@ -10,7 +10,7 @@ import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
-import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding,population} from './campaign.mjs?v=pixel-prototype-1';
+import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,bulkRecruitmentPlan,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding,population} from './campaign.mjs?v=pixel-prototype-1';
 import {cosmeticWorkPlan,workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,scheduleWorkforce,workforceOverview,assistWork,jobIdentity,personalFurnishing,finishPreference,chooseFinish} from './work.mjs?v=pixel-prototype-1';
 import {projectLabor,locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
@@ -32,8 +32,22 @@ export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warm
 export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu}){
  const state=getState;
  const roomName=id=>destinationName(id)||'Unassigned';
+ const signed=value=>value<0?'−'+Math.abs(value):'+'+value;
  function needList(body,summary){
-  for(const need of needs)text(body,needNames[need]+' · '+summary.provided[need]+'/'+summary.needed);
+  for(const need of needs){
+   const balance=summary.balance?.[need];
+   const requirement=summary.required?.[need];
+   const available=summary.available?.[need];
+   const unit=need==='happiness'?' points':'';
+   const row=text(body,needNames[need]+' · '+summary.provided[need]+'/'+summary.needed+' residents covered'+
+    (balance===undefined?'':' · '+available+'/'+requirement+unit+' · '+signed(balance)));
+   if(balance<0)row.className='resource-deficit';
+  }
+  if(summary.happiness){
+   const h=summary.happiness;
+   text(body,'Happiness · '+h.renewable+' renewable · '+h.temporary+' temporary · Hygiene penalty '+h.hygienePenalty+' · '+(summary.needed-summary.provided.happiness)+' residents short');
+  }
+  if(summary.personalHygiene)text(body,'Additional Water required for personal Hygiene · '+summary.personalHygiene);
  }
  function taskDetail(id,key,back){
   const s=state(),body=openPanel('Location task');
@@ -256,7 +270,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    text(body,'Community function · '+project.title,'h3');
    text(body,'Operational benefit · '+project.benefit);
    if(project.id==='central-generator')text(body,centralPowerActive(state())?'Mall-wide power · Operational':'Mall-wide power · Fuel required');
-   if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +25 Warmth':'Central heating · Waiting for central power');
+   if(project.id==='central-hvac')text(body,centralHeatingActive(state())?'Central heating · +50 Warmth':'Central heating · Waiting for central power');
    const local=phase(state()).rooms[id];
    if(cosmeticKeys(id).length)button('Optional improvements',()=>cosmeticMenu(id,()=>locationFunction(id)),body);
    if(storageReady(local)||gardenReady(local)||local?.facility==='kitchen')button('Room equipment',()=>manage(id,()=>locationFunction(id)),body);
@@ -356,6 +370,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const sections=['Residents','Prospective survivors','Work assignments','Concerns'];
   text(body,'Population · '+summary.needed);
   if(section==='Overview'){
+   needList(body,summary);
    for(const label of sections)button(label,()=>community(label),body);
    button('End day early',confirmEnd,body);
    return;
@@ -363,6 +378,27 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   button('Community overview',()=>community(),body);
   if(section==='Prospective survivors'){
    if(!p.offers.length)text(body,'No one is waiting. A survivor or family arrives at every '+rules.arrivalStep+' RP milestone.');
+   const plan=bulkRecruitmentPlan(s);
+   if(plan.accepted.length)button('Recruit All Available',()=>{
+    const preview=openPanel('Confirm Bulk Recruitment');
+    const incoming=plan.accepted.flatMap(memberNames).length;
+    const workers=plan.accepted.reduce((sum,offer)=>sum+(offer.members?.filter(member=>!member.dependent&&!(member.age<18)).length??1),0);
+    text(preview,incoming+' incoming residents · '+workers+' eligible workers · '+(incoming-workers)+' dependents');
+    text(preview,'Can accept · '+plan.accepted.map(offer=>memberNames(offer).join(', ')).join(' / '));
+    if(plan.blocked.length)text(preview,'Cannot fit · '+plan.blocked.map(offer=>memberNames(offer).join(', ')).join(' / '));
+    const projected=forecast(s,plan.accepted);
+    text(preview,'Resulting population · '+projected.needed);
+    text(preview,needs.map(key=>needNames[key]+' required '+projected.required[key]).join(' · '));
+    needList(preview,projected);
+    button('Confirm Recruitment',()=>commit(()=>{
+     const current=bulkRecruitmentPlan(s).accepted;
+     if(current.length!==plan.accepted.length||current.some((offer,index)=>offer!==plan.accepted[index]))return 'Offers changed. Review the available groups.';
+     for(const offer of current)recruit(s,offer.name,true);
+     scheduleWorkforce(s);
+     return incoming+' residents joined.';
+    },()=>community(section,page)),preview);
+    button('Cancel',()=>community(section,page),preview).focus();
+   },body);
    const pageSize=3;
    const offerPage=Math.min(page,Math.max(0,Math.ceil(p.offers.length/pageSize)-1));
    for(const offer of p.offers.slice(offerPage*pageSize,(offerPage+1)*pageSize)){
@@ -374,7 +410,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
      text(body,member.description);
     }
     text(body,'Available through Day '+(offer.expires-1)+'.');
-    const projected=assessment(s,offer);
+    const projected=forecast(s,offer);
     text(body,'Projected shortages with '+projected.needed+' residents · '+(needs.filter(key=>projected.provided[key]<projected.needed).map(key=>needNames[key]+' '+(projected.needed-projected.provided[key])).join(', ')||'None'));
     button(size===1?'Accept '+offer.name:'Accept all '+size,()=>commit(()=>{
      if(population(s)+size>rules.plannedPopulation)return 'This group would exceed the planned 50-resident capacity.';
@@ -474,14 +510,18 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    const gap=f.needed-f.provided[need];
    const available=f.available[need]||0;
    const status=gap?'Shortfall '+gap:'Met'+(available>f.needed?' · +'+(available-f.needed)+' spare':'');
-   for(const value of [needNames[need],available,f.needed,f.production[need]||'—',status])text(row,String(value),'td');
+   const balance=f.balance[need];
+   if(balance<0)row.className='resource-deficit';
+   for(const value of [needNames[need],available,f.required[need],f.production[need]||'—',balance===undefined?status:signed(balance)+' · '+status])text(row,String(value),'td');
   }
+  text(body,'Happiness · '+f.happiness.renewable+' renewable · '+f.happiness.temporary+' temporary · Hygiene penalty '+f.happiness.hygienePenalty+' · '+f.provided.happiness+'/'+f.needed+' covered');
+  text(body,'Additional Water required for personal Hygiene · '+f.personalHygiene);
   const {supplied,total}=powerCoverage(state());
   text(body,'Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT'));
-  if(phase(state()).majorProjects?.['central-hvac']?.completed)text(body,centralHeatingActive(state())?'Central HVAC · +25 Warmth':'Central HVAC · Waiting for central power');
+  if(phase(state()).majorProjects?.['central-hvac']?.completed)text(body,centralHeatingActive(state())?'Central HVAC · +50 Warmth':'Central HVAC · Waiting for central power');
   text(body,'Fuel '+quantity(state(),'fuel')+' · '+operatingGenerators(state()).length+' operating generators · 1 Fuel each per day.');
-  text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(f.available.water-f.provided.water));
-  text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.provided.water));
+  text(body,'Projected remaining · Food '+(f.available.food-f.provided.food)+' · Water '+(Math.max(0,f.balance.water)));
+  text(body,'Projected net · Food '+(f.production.food-f.provided.food)+' · Water '+(f.production.water-f.required.water));
   text(body,'Scheduled production and harvests','h3');
   for(const line of f.scheduled)text(body,line);
   if(!f.scheduled.length)text(body,'None scheduled.');
@@ -560,9 +600,9 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   text(body,'Day '+r.day+' / '+rules.days+' · Population '+r.needed);
   text(body,'Survival summary','h3');
   needList(body,r);
-  if(r.recreation!==undefined)text(body,'Active recreation · '+r.recreation+' happiness points.');
+
   text(body,'Resources','h3');
-  text(body,'Consumed · Food '+r.provided.food+' · Water '+r.provided.water);
+  text(body,'Consumed · Food '+r.provided.food+' · Water '+(r.consumed?.Water??r.consumed?.['Drinking water']??r.provided.water));
   const produced=Object.entries(r.log.produced).map(([id,n])=>items[id].name+' ×'+n).join(', ');
   text(body,'Produced · '+(produced||'None'));
   if(r.consumed)text(body,'Items used · '+(Object.entries(r.consumed).map(([name,count])=>name+' ×'+count).join(', ')||'None'));

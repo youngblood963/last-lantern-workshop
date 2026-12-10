@@ -52,7 +52,7 @@ catalog('Electrical Supplies','110',[
 catalog('Furnishings','department',[['blanket','Blanket',10,'A warm blanket.']]);
 catalog('Bedding Supplies','department',[
  ['sleeping-bag','Basic Sleeping Bag',17,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}],
- ['insulated-bag','Insulated Sleeping Bag',26,'Place in any cleaned future location for +1 community Bedding and +1 Warmth.',{capacity:1}],
+ ['insulated-bag','Insulated Sleeping Bag',26,'Place in a cleaned future location for +1 community Bedding.',{capacity:1}],
  ['double-bag','Double Sleeping Bag',35,'Place in any cleaned future location for +2 community Bedding.',{capacity:2}],
  ['small-tent','Small Tent',45,'Place in any cleaned future location for +2 community Bedding and +1 Warmth.',{capacity:2,warmth:1}],
  ['family-tent','Family Tent',80,'Place in any cleaned future location for +4 community Bedding and +2 Warmth.',{capacity:4,warmth:2}],
@@ -79,7 +79,7 @@ export const buyers={'107':'Pawnbroker','108':'Jewelry Clerk'};
 export const retailers={'106':'Hardware Clerk','110':'Electrical Clerk',department:'Department Store Clerk',supermarket:'Grocery Clerk'};
 
 catalog('Community Supplies','106',[
- ['heater','Portable Heater',25,'Provides warmth when installed in a cleaned room.',{purchaseClass:'installable'}],
+ ['heater','Portable Heater',25,'Provides +5 Warmth when installed and powered.',{purchaseClass:'installable'}],
  ['planter','Growing Planter',10,'A container for growing crops indoors.',{purchaseClass:'installable'}]
 ]);
 catalog('Community Supplies','department',[
@@ -136,13 +136,13 @@ supply('106',[
 ]);
 Object.assign(items.extension,{name:'Power Strip',description:'Reusable electrical equipment. Additional powered slots are reserved for room customization.',future:true});
 Object.assign(items['battery-pack'],{name:'Batteries',description:'Reusable power for compatible portable equipment. Place in the same room as the device.'});
-Object.assign(items.bulb,{security:1,description:'Install in a powered floor lamp for +1 Security.'});
+Object.assign(items.bulb,{happiness:1,description:'Install in a powered floor lamp for +1 Happiness.'});
 Object.assign(items['colored-bulb'],{happiness:1,description:'Install in a powered floor lamp for +1 Happiness.'});
 items.tube.description='Overhead lighting material. Completed and powered overhead lighting adds +1 community Security.';
 items.lamp.description='Accepts an incandescent or colored bulb. Requires repaired wiring and a fueled regional generator.';
 items.generator.description='Install at a concourse or common-area generator point. Consumes 1 Fuel per operating day.';
 items.blanket.warmth=1;
-for(const [id,warmth,happiness] of [['sleeping-bag',0,0],['insulated-bag',1,0],['double-bag',0,0],['small-tent',1,0],['family-tent',2,0],['cot',0,1]]){
+for(const [id,warmth,happiness] of [['sleeping-bag',0,0],['insulated-bag',0,0],['double-bag',0,0],['small-tent',1,0],['family-tent',2,0],['cot',0,1]]){
  Object.assign(items[id],{shop:'205',warmth,happiness});
 }
 const furniture=(shop,rows)=>supply(shop,rows.map(([id,name,price,capacity,happiness])=>[id,name,price,'Place in a cleaned future room.',{...reusable,furnishing:true,capacity,happiness}]),'Furnishings');
@@ -245,7 +245,7 @@ recreation('207',[
  ['dartboard','Dartboard Set',15,2],['table-tennis','Table Tennis Set',40,3],
  ['exercise-equipment','Exercise Equipment',70,3],['baseball-bat','Baseball Bat',11,0,'occupied']
 ]);
-Object.assign(items['baseball-bat'],{requirement:null,security:1,description:'Adds +1 community Security immediately when purchased.'});
+Object.assign(items['baseball-bat'],{requirement:null,security:0,description:'Equipment for the Security Checkpoint and Scavenging Operations Center.'});
 recreation('209',[['action-figures','Action Figure Collection',9,1]]);
 Object.assign(items['jigsaw-puzzle'],{recreation:false,purchaseClass:'consumable',happiness:0,temporaryHappiness:2,
  description:'Purchasing applies +2 community Happiness for the current day immediately.'});
@@ -445,3 +445,10 @@ const overlap={
 for(const [shop,ids] of Object.entries(overlap)){
  additionalStock[shop]=[...new Set([...(additionalStock[shop]||[]),...ids])];
 }
+
+Object.assign(items.heater,{poweredWarmth:5});
+items['insulated-bag'].shop=null;
+additionalStock['205']=additionalStock['205'].filter(id=>id!=='insulated-bag');
+supply('205',[['thermal-blanket','Emergency Thermal Blanket',2.5,'Provides +1 community Warmth today.',{dailyResource:'warmth'}]]);
+supply('106',[['barricade-supplies','Barricade Supplies',4,'Provides +1 community Security today.',{dailyResource:'security'}]]);
+for(const shop of ['207','117','department'])additionalStock[shop]=[...(additionalStock[shop]||[]),'thermal-blanket'];

@@ -47,24 +47,26 @@ test('Phase 2 dollar saves migrate to cents once without dropping the pizza',()=
  assert.deepEqual(migrated.inventory,legacy.inventory);
 });
 
+import {uniqueRecreation} from '../economy.mjs';
 import {items,retailers,salvage} from '../data/items.mjs';
 import {projects,colors,hasMaterials,restore,quantity,toolQuantity} from '../restoration.mjs';
 import {nextDay,rules} from '../campaign.mjs';
 import {advanceClock,startWork} from '../work.mjs';
 test('every retail listing honors its cents price and bundle size',()=>{
- for(const item of Object.values(items).filter(item=>item.price&&item.purchaseClass!=='permanent')){
+ for(const item of Object.values(items).filter(item=>item.price&&item.shop&&item.purchaseClass!=='permanent')){
   assert.ok(retailers[item.shop]);
   const state={...fresh(),era:'past',location:item.shop,inside:true};
   if(!stock(state).some(entry=>entry.id===item.id))state.day++;
-  const price=purchasePrice(state,item);state.cash=price*2;
+  const count=uniqueRecreation(item)?1:2;
+  const price=purchasePrice(state,item);state.cash=price*count;
   for(const invalid of [-1,0,1.5,Infinity,Number.MAX_SAFE_INTEGER])assert.match(purchase(state,item.id,invalid),/valid/);
-  assert.equal(state.cash,price*2);assert.deepEqual(state.inventory,[]);
-  assert.match(purchase(state,item.id,2),/Purchased/);
+  assert.equal(state.cash,price*count);assert.deepEqual(state.inventory,[]);
+  assert.match(purchase(state,item.id,count),/Purchased/);
   assert.equal(state.cash,0);
-  const consumedAtPurchase=Boolean(item.meal||item.temporaryHappiness);
-  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
-  assert.match(purchase(state,item.id,1),/You need/);
-  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:2*(item.size||1));
+  const consumedAtPurchase=Boolean(item.meal||item.temporaryHappiness||item.dailyResource);
+  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:count*(item.size||1));
+  assert.match(purchase(state,item.id,1),uniqueRecreation(item)?/already own/:/You need/);
+  assert.equal(quantity(state,item.product||item.id),consumedAtPurchase?0:count*(item.size||1));
  }
 });
 test('all seven salvage locations fund remaining scripted projects; repairs persist and award 115 RP once',()=>{

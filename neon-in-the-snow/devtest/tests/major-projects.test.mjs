@@ -94,14 +94,14 @@ test('the Central Generator consumes the approved industrial recipe, retains its
  }finally{if(old)powerCircuits.testCircuit=old;else delete powerCircuits.testCircuit;}
 });
 
-test('Central HVAC requires the live Central Generator and adds 25 Warmth only while central power is operational',()=>{
+test('Central HVAC requires the live Central Generator and adds 50 Warmth only while central power is operational',()=>{
  const s=fresh();restoreLocation(s,'docks');receive(s,'fuel',10);supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
  restoreLocation(s,'maintenance');supplyProject(s,'central-hvac');
  assert.equal(majorProjectProgress(s,'central-hvac').find(x=>x.id==='central-generator').complete,true);
  const baselineWarmth=communityResources(s).warmth;
  assert.equal(completeProject(s,'central-hvac').ok,true);
  assert.equal(centralHeatingActive(s),true);
- assert.equal(communityResources(s).warmth,baselineWarmth+25);
+ assert.equal(communityResources(s).warmth,baselineWarmth+50);
  s.phase.generators.loadingDocks.enabled=false;
  assert.equal(centralHeatingActive(s),false);
  assert.equal(communityResources(s).warmth,baselineWarmth);
@@ -176,7 +176,7 @@ test('Grand Fountain waterworks replace old fountain output and retain its two H
  assert.equal(fountainActive(s),true);
  assert.equal(waterRate(s),25);
  s.phase.workers={};
- assert.equal(assessment(s).available.happiness,2);
+ assert.equal(assessment(s).available.happiness,3);
 });
 
 test('the Community Workshop reuses one permanent Basic Tool Kit and grants one nonstacking 50% restoration reduction',async()=>{
@@ -208,8 +208,8 @@ test('completed projects support the approved 50-survivor daily resource benchma
  assert.equal(resources.food,50);
  assert.equal(resources.water,60);
  assert.equal(resources.hygiene,50);
- assert.equal(resources.happiness,52);
- assert.equal(resources.warmth,26); // Central HVAC +25 and the existing fire +1.
+ assert.equal(resources.happiness,104);
+ assert.equal(resources.warmth,55); // Central HVAC +50 and the existing fire +5.
  assert.equal(resources.shelter,1); // Existing introductory bedding remains accounted for.
 });
 

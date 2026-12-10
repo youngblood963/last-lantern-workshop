@@ -91,14 +91,14 @@ test('mandatory crews never reserve materials when understaffed',()=>{
  assert.ok(workforceOverview(s).categories.find(row=>row.key==='electric').blocked.length>0);
 });
 
-test('salvage and fuel keep their original rates while running together',()=>{
+test('salvage rolls 1–4 and fuel still yields two while running together',()=>{
  const s=setup(10,{scout:50,'scout-fuel':50});
  advanceClock(s,209);assert.equal(Object.keys(s.phase.dockStorage||{}).length,0);
  advanceClock(s,1);
  assert.equal(s.phase.dockStorage.fuel,10);
- assert.equal(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0),15);
+ assert.ok(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0)>=15);
  advanceClock(s,630);
- assert.equal(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0),60);
+ assert.ok(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0)>=60);
  assert.equal(s.phase.dockStorage.fuel,40);
  assert.equal(s.phase.labor.spent.scout,4200);
  assert.equal(s.phase.labor.spent['scout-fuel'],4200);
@@ -235,7 +235,8 @@ test('old paint and planter saves migrate once and only the greenhouse gets new 
 
 test('four missions fit only a full allocation and new missions are never dispatched past the closing gate',()=>{
  const solo=setup(1,{scout:100});advanceClock(solo,840);
- assert.equal(Object.values(solo.phase.dockStorage).reduce((sum,n)=>sum+n,0),4);
+ assert.ok(Object.values(solo.phase.dockStorage).reduce((sum,n)=>sum+n,0)>=4);
+ assert.equal(solo.phase.labor.spent.scout,840);
  const fuel=setup(1,{'scout-fuel':100});advanceClock(fuel,840);
  assert.equal(fuel.phase.dockStorage.fuel,8);
  const late=setup(2,{scout:50,clean:50});late.phase.minute=rules.end-209;
@@ -245,6 +246,6 @@ test('four missions fit only a full allocation and new missions are never dispat
  assert.ok(late.phase.dayLog.assignments.length>0);
  const mixed=setup(2,{scout:50,clean:50});
  advanceClock(mixed,210);
- assert.equal(Object.values(mixed.phase.dockStorage).reduce((sum,n)=>sum+n,0),1);
+ assert.ok(Object.values(mixed.phase.dockStorage).reduce((sum,n)=>sum+n,0)>=1);
  assert.ok(mixed.phase.dayLog.assignments.length>1);
 });

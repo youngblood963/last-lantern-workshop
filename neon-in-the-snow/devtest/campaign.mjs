@@ -1,3 +1,4 @@
+import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
 import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
@@ -17,7 +18,7 @@ export const rules={
 };
 export const needs=['food','water','shelter','warmth','security','happiness','hygiene'];
 export const ledger=()=>({earned:0,spent:0,produced:{},restored:[],assignments:[],recruited:[],arrivals:[],rp:0});
-export const campaign=()=>({maintenanceRevision:1,minute:rules.start,rooms:{},workers:{},offers:[],recruitment:{cursor:0,seen:[]},events:[],accomplished:{},dayLog:ledger(),results:null,history:[],notices:[],dailyHappiness:0,purchasedSecurity:0});
+export const campaign=()=>({maintenanceRevision:1,minute:rules.start,rooms:{},workers:{},offers:[],recruitment:{cursor:0,seen:[]},events:[],accomplished:{},dayLog:ledger(),results:null,history:[],notices:[],dailyHappiness:0,dailyWarmth:0,dailySecurity:0,communityBalanceRevision:1});
 export const phase=state=>state.phase;
 export function formatTime(minute){
  return (Math.floor(minute/60)%12||12)+':'+String(minute%60).padStart(2,'0')+' '+(minute<720?'AM':'PM');
@@ -189,10 +190,44 @@ function migratePaintAndPlanters(state){
  }
 }
 
+function cancelIneligibleCosmetics(state){
+ const p=phase(state);
+ const cancel=(id,key,spec,materials)=>{
+  if(!Object.hasOwn(cosmeticStandards,key)||cosmeticKeys(id).includes(key))return false;
+  for(const [item,count] of materials??Object.entries(spec?.materials||{}))receive(state,item,count);
+  return true;
+ };
+ for(const [id,jobs] of Object.entries(p.cosmeticWork||{})){
+  for(const [key,job] of Object.entries(jobs)){
+   if(cancel(id,key,job.spec))delete jobs[key];
+  }
+ }
+ for(const [key,job] of Object.entries(p.labor?.jobs||{})){
+  if(cancel(job.location,job.spec?.duration,job.spec))delete p.labor.jobs[key];
+ }
+ for(const worker of Object.values(p.workers)){
+  const job=worker.job;
+  if(job&&cancel(job.room,job.spec?.duration,job.spec,job.materials)){
+   if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(worker.name+' · '+job.spec.label+' · '));
+   delete worker.job;
+  }
+ }
+}
+
 export function migrateCampaign(state){
  const p=phase(state);
  p.dailyHappiness??=0;
- p.purchasedSecurity??=0;
+ delete p.purchasedSecurity;
+ if(p.communityBalanceRevision!==1){
+  for(const worker of Object.values(p.workers)){
+   for(const shortages of Object.values(worker.shortages||{})){
+    delete shortages.happiness;
+    delete shortages.hygiene;
+   }
+  }
+  p.communityBalanceRevision=1;
+ }
+ cancelIneligibleCosmetics(state);
  consolidateEscalator(state);
  consolidateLaundry(state);
  migratePaintAndPlanters(state);
@@ -325,6 +360,18 @@ export function recruit(state,name,accept){
  }else logEvent(state,memberNames(offer).join(', ')+' declined and left the mall.');
  return true;
 }
+export function bulkRecruitmentPlan(state){
+ const accepted=[],blocked=[];
+ let space=rules.plannedPopulation-population(state);
+ for(const offer of phase(state).offers){
+  if(phase(state).results||state.day>=offer.expires)continue;
+  const size=memberNames(offer).length;
+  if(size>space)blocked.push(offer);
+  else{accepted.push(offer);space-=size;}
+ }
+ return {accepted,blocked};
+}
+
 export const memberNames=group=>group.members?.map(member=>member.name)||(group.child?[group.name,group.child]:[group.name]);
 export const population=state=>Object.values(phase(state).workers).reduce((sum,w)=>sum+memberNames(w).length,0);
 export function roomState(state,id){return phase(state).rooms[id]??={done:{},installed:{}};}
@@ -334,16 +381,16 @@ export const cleaned=(state,id)=>cleaningKeys(id).every(key=>phase(state).rooms[
 export const furnishings={
  'sleeping-bag':['shelter',1,'bag'],'insulated-bag':['shelter',1,'bag'],'double-bag':['shelter',2,'bag'],
  'small-tent':['shelter',2,'furniture'],'family-tent':['shelter',4,'furniture'],cot:['shelter',1,'furniture'],
- bed:['shelter',1,'furniture'],bunk:['shelter',2,'furniture'],heater:['warmth',1,'heater'],
+ bed:['shelter',1,'furniture'],bunk:['shelter',2,'furniture'],heater:['warmth',0,'heater'],
  ...Object.fromEntries(Object.values(items).filter(i=>i.furnishing).map(i=>[i.id,['shelter',i.capacity,'furniture']])),
- blanket:['warmth',1,'furniture'],lamp:['happiness',0,'furniture'],entertainment:['happiness',1,'furniture'],planter:[null,0,'furniture']
+ lamp:['happiness',0,'furniture'],entertainment:['happiness',1,'furniture'],planter:[null,0,'furniture']
 };
 export function capacity(state,id){
  const room=phase(state).rooms[id],done=room?.done||{};
  const power=powered(state,id);
  const camp=id==='food';
  const legacy=state.starterLoot===undefined;
- const total={shelter:Number(camp&&legacy),warmth:Number(camp&&(legacy||state.intro>=6)),security:0,happiness:0};
+ const total={shelter:Number(camp&&legacy),warmth:5*Number(camp&&(legacy||state.intro>=6)),security:0,happiness:0};
  for(const [item,count] of Object.entries(room?.installed||{})){
   const [need,units]=furnishings[item]||[];
   if(need&&item!=='entertainment')total[need]+=units*count;
@@ -354,16 +401,18 @@ export function capacity(state,id){
  }
  total.security+=roomRecreation(state,id).reduce((sum,entry)=>sum+(entry.missing.length?0:entry.item.security||0),0);
  if(id==='entrance'&&locationCompleted(state,id))total.security+=locationProjects.entrance.security;
- total.security+=Number(power&&Boolean(done.bulb))+Number(Boolean(done.lock));
+ total.security+=Number(Boolean(done.lock));
+ total.happiness+=Number(power&&Boolean(done.bulb));
  if(power){
-  total.security+=room?.lampBulbs?.bulb||0;
+  total.happiness+=room?.lampBulbs?.bulb||0;
   total.happiness+=room?.lampBulbs?.['colored-bulb']||0;
  }
- total.happiness+=done.paint||state.projects[id+'-paint']?1:0;
+ const finishes=cosmeticKeys(id);
+ total.happiness+=finishes.filter(key=>done[key]||(key==='paint'&&state.projects[id+'-paint'])).length;
  if(id==='rink'&&locationCompleted(state,id))total.shelter+=25;
  else if(room?.facility==='dormitory'&&total.shelter>0)total.shelter+=2;
  if(id==='food'&&locationCompleted(state,id))total.happiness+=15;
- if(id==='cinema'&&locationCompleted(state,id)&&power&&centralHeatingActive(state))total.happiness+=25;
+ if(id==='cinema'&&locationCompleted(state,id)&&power&&centralHeatingActive(state))total.happiness+=75;
  if(id==='arcade'&&room?.installed?.entertainment)total.happiness+=3;
  return total;
 }
@@ -373,6 +422,8 @@ export function communityCapacity(state){
   const room=capacity(state,id);
   for(const key of Object.keys(total))total[key]+=room[key]||0;
  }
+ const radioRooms=Object.values(phase(state).rooms).filter(room=>room.installed?.entertainment>0).length;
+ total.happiness-=Math.max(0,radioRooms-1);
  if(!Object.hasOwn(phase(state).rooms,'food')){
   const camp=capacity(state,'food');
   total.shelter+=camp.shelter;
@@ -382,7 +433,7 @@ export function communityCapacity(state){
  // Waterbeds still need installation water, and powered benefits require a room.
  if(state.starterLoot!==undefined||state.intro>=6)for(const entry of state.inventory){
   const item=items[entry?.id], spec=furnishings[entry?.id];
-  if(!spec||item?.installWater||phase(state).labor&&furnishingLabor[entry.id]?.[0]>0)continue;
+  if(!spec||item?.installWater||furnishingLabor[entry.id]?.[0]>0)continue;
   const [need,units]=spec;
   const count=entry.quantity;
   if(entry.id==='entertainment'){
@@ -413,65 +464,59 @@ export function canPlaceBedding(state,id){
  return Boolean(mall[id]?.store||id==='food'||facility==='residential'||facility==='dormitory');
 }
 export const securityCapacity=state=>Object.keys(phase(state).rooms).reduce((sum,id)=>sum+capacity(state,id).security,0);
-export const communitySecurity=state=>securityCapacity(state)+(phase(state).purchasedSecurity||0);
+export const communitySecurity=state=>securityCapacity(state)+(phase(state).dailySecurity||0);
 export function communityResources(state,needed=population(state)){
  const installed=communityCapacity(state);
  return {food:quantity(state,'food')+Number(state.inventory.includes('Slice of pizza')),
-  water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth+(centralHeatingActive(state)?25:0),security:communitySecurity(state),
+  water:quantity(state,'water'),shelter:installed.shelter,warmth:installed.warmth+(centralHeatingActive(state)?50:0)+(phase(state).dailyWarmth||0),security:communitySecurity(state),
   happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?2:0)+installed.happiness,
   hygiene:quantity(state,'hygiene')};
 }
 export function assessment(state,extra=null,{consume=false}={}){
- const groups=[...Object.values(phase(state).workers),...(extra?[extra]:[])];
- const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
- const hygieneCapacity=restroomHygiene(state)+janitorialHygiene(state);
- const available=communityResources(state,needed);
+ const groups=[...Object.values(phase(state).workers),...(Array.isArray(extra)?extra:extra?[extra]:[])];
+ const people=groups.flatMap(group=>memberNames(group).map(name=>({name,group:group.name,reasons:{}})));
+ const needed=people.length;
+ const renewableHygiene=restroomHygiene(state)+janitorialHygiene(state);
+ const stock=communityResources(state,needed);
  if(!consume){
-  available.food+=foodRate(state);
-  available.water+=waterRate(state);
+  stock.food+=foodRate(state);
+  stock.water+=waterRate(state);
  }
- available.hygiene+=hygieneCapacity;
- const provided=Object.fromEntries(needs.map(need=>[need,0]));
- const recreation=available.happiness;
- let sharedRecreation=0;
- const people=[];
- const stock={...available};
- for(const group of groups)for(const name of memberNames(group)){
-  const reasons={};
+ stock.hygiene+=renewableHygiene;
+ const personalHygiene=Math.min(quantity(state,'hygiene'),Math.max(0,needed-renewableHygiene));
+ const hygienePenalty=Math.max(0,needed-stock.hygiene);
+ const temporary=phase(state).dailyHappiness||0;
+ const renewable=stock.happiness-temporary;
+ const effective=stock.happiness-hygienePenalty;
+ stock.happiness=Math.max(0,effective);
+ const required={...Object.fromEntries(needs.map(need=>[need,needed])),happiness:needed*5,water:needed+personalHygiene};
+ const balance={food:stock.food-needed,water:stock.water-required.water,hygiene:stock.hygiene-needed,happiness:effective-required.happiness};
+ const provided=Object.fromEntries(needs.map(need=>[need,Math.min(needed,stock[need])]));
+ provided.happiness=Math.min(needed,Math.floor(stock.happiness/5));
+ // Allocate ordinary water first, then the extra demand to people who used consumables.
+ const regularWater=provided.water;
+ const personalWater=Math.min(personalHygiene,Math.max(0,stock.water-regularWater));
+ for(const [index,person] of people.entries()){
   for(const need of needs){
-   const label=need==='shelter'?'bedding':need;
-   if(available[need]>0){available[need]--;provided[need]++;}
-   else if(need==='happiness'&&sharedRecreation>0){sharedRecreation--;provided.happiness++;}
-   else reasons[need]='Needs more '+label+'.';
+   if(index>=provided[need])person.reasons[need]='Needs more '+(need==='shelter'?'bedding':need)+'.';
   }
-  people.push({name,group:group.name,reasons});
+  if(index>=renewableHygiene+personalWater&&index<renewableHygiene+personalHygiene&&!person.reasons.water){
+   person.reasons.water='Needs additional water for personal hygiene.';
+  }
  }
- const hygieneShortfall=Math.max(0,needed-provided.hygiene);
- const happinessBeforeHygiene=provided.happiness;
- // Hygiene shortages reduce the community's effective Happiness pool. Apply
- // that reduction before deciding whether a survivor's Happiness need is met,
- // so spare Happiness can cover the penalty instead of being discarded.
- const effectiveHappiness=Math.max(0,stock.happiness-hygieneShortfall);
- provided.happiness=Math.min(happinessBeforeHygiene,effectiveHappiness);
- available.happiness=effectiveHappiness;
- stock.happiness=effectiveHappiness;
- let happinessPenalty=happinessBeforeHygiene-provided.happiness;
- for(const person of people.filter(person=>person.reasons.hygiene)){
-  if(happinessPenalty<=0)break;
-  if(person.reasons.happiness)continue;
-  person.reasons.happiness='Happiness reduced by a community Hygiene shortfall.';
-  happinessPenalty--;
- }
+ provided.water=people.filter(person=>!person.reasons.water).length;
+ const waterUsed=regularWater+personalWater;
+ const happiness={renewable,temporary,hygienePenalty,available:stock.happiness,required:required.happiness};
  const consumed={};
  if(consume){
   const food=Math.min(quantity(state,'food'),provided.food);
   if(food){take(state,'food',food);consumed['Food supplies']=food;}
   if(food<provided.food){state.inventory.splice(state.inventory.indexOf('Slice of pizza'),1);consumed['Slice of pizza']=1;}
-  const hygiene=Math.max(0,provided.hygiene-hygieneCapacity);
+  const hygiene=Math.max(0,provided.hygiene-renewableHygiene);
   if(hygiene){take(state,'hygiene',hygiene);consumed['Hygiene supplies']=hygiene;}
-  if(provided.water){take(state,'water',provided.water);consumed['Drinking water']=provided.water;}
+  if(waterUsed){take(state,'water',waterUsed);consumed.Water=waterUsed;}
  }
- return {needed,provided,available:stock,people,stock,consumed,recreation};
+ return {needed,provided,available:stock,people,stock,consumed,required,balance,happiness,personalHygiene,renewableHygiene};
 }
 export function resolveDay(state){
  const p=phase(state);
@@ -492,7 +537,7 @@ export function resolveDay(state){
   person.streaks=Object.fromEntries(Object.keys(person.reasons).map(need=>[need,(old[need]||0)+1]));
   w.shortages[person.name]=person.streaks;
   for(const [need,streak] of Object.entries(person.streaks)){
-   if(!['happiness','hygiene'].includes(need)&&streak>=rules.departure)departed.add(w.name);
+   if(streak>=rules.departure)departed.add(w.name);
    else notice(state,person.name+'-'+need,person.name+' needs '+(need==='shelter'?'bedding':need)+'.');
   }
  }
@@ -501,7 +546,7 @@ export function resolveDay(state){
  for(const person of result.people){
   if(!departed.has(person.group))continue;
   for(const [need,streak] of Object.entries(person.streaks||{})){
-   if(!['happiness','hygiene'].includes(need)&&streak>=rules.departure)departureCauses.add(need);
+   if(streak>=rules.departure)departureCauses.add(need);
   }
  }
  p.peakPopulation=Math.max(p.peakPopulation||0,result.needed,...p.history.map(day=>day.needed||0));
@@ -532,6 +577,8 @@ export function nextDay(state){
  state.day++;
  for(const worker of Object.values(p.workers))delete worker.laborMinutes;
  p.dailyHappiness=0;
+ p.dailyWarmth=0;
+ p.dailySecurity=0;
  p.offers=p.offers.filter(offer=>{
   if(state.day<offer.expires)return true;
   logEvent(state,offer.name+' left after their recruitment window expired.');
@@ -554,4 +601,15 @@ export function scouted(state,random=Math.random){
  const item=rollSalvage(random);
  depositScavengedSupplies(state,item.id,1);
  return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest at the Loading Docks.';
+}
+
+export function scoutExpedition(state,random=Math.random){
+ const quantity=1+Math.min(3,Math.floor(random()*4));
+ const found=new Map();
+ for(let i=0;i<quantity;i++){
+  const item=rollSalvage(random);
+  depositScavengedSupplies(state,item.id,1);
+  found.set(item.name,(found.get(item.name)||0)+1);
+ }
+ return 'returned from scavenging with '+[...found].map(([name,count])=>name+' ×'+count).join(', ')+'. Deposited in the Community Chest at the Loading Docks.';
 }

@@ -42,8 +42,7 @@ export function scavengeStarterLoot(state){
  const finds=starterFinds(state);
  if(!finds.length)return false;
  for(const id of finds){
-  if(id==='baseball-bat')state.phase.purchasedSecurity=(state.phase.purchasedSecurity||0)+1;
-  else receive(state,id);
+   receive(state,id);
   delete state.starterLoot[id];
  }
  return 'Recovered: '+finds.map(id=>({food:'Canned Food',water:'Bottled Water',hygiene:'Bar of Soap'})[id]||items[id].name).join(' · ')+'.';
@@ -69,9 +68,11 @@ function offeredHere(state,item){
  if(bookSection>=0&&['115','210'].includes(state.location))return state.location===(state.day%2===1?['115','210']:['210','115'])[bookSection];
  return Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
 }
+export const uniqueRecreation=item=>Boolean(item?.id==='entertainment'||item?.recreation&&item.happiness>0&&!item.temporaryHappiness);
 export function alreadyOwned(state,item){
  const ownedItem=item.product||item.id;
- return items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0;
+ return (items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0)||
+  (uniqueRecreation(items[ownedItem])&&(toolQuantity(state,ownedItem)>0||Object.values(state.phase.rooms).some(room=>room.recreation?.[ownedItem]>0||room.installed?.[ownedItem]>0)));
 }
 export const stock=(state,{includeOwned=false}={})=>Object.values(items).filter(item=>offeredHere(state,item)&&(includeOwned||!alreadyOwned(state,item)));
 export const offer=(entry,state)=>state&&state.location!=='107'?standardOffer(items[entry.id],state.location):roundPrice(entry.offer??items[entry.id].resale);
@@ -161,7 +162,7 @@ export function purchase(state,id,count){
  const item=items[id];
  if(!offeredHere(state,item))return 'This item is unavailable here.';
  if(alreadyOwned(state,item))return 'You already own '+items[item.product||id].name+'.';
- if(item.purchaseClass==='permanent'&&count!==1)return 'Enter a valid purchase quantity of one for permanent equipment.';
+ if((item.purchaseClass==='permanent'||uniqueRecreation(item))&&count!==1)return 'Enter a valid purchase quantity of one for permanent equipment.';
  const price=purchasePrice(state,item);
  if(!Number.isSafeInteger(count)||count<1||!Number.isSafeInteger(price*count)||!Number.isSafeInteger(count*(item.size||1)))return 'Enter a valid purchase quantity.';
  const total=price*count;
@@ -179,11 +180,10 @@ export function purchase(state,id,count){
   if(['food','water','hygiene'].includes(item.product))effects.push('+'+units+' '+(item.product==='hygiene'?'Hygiene':item.product[0].toUpperCase()+item.product.slice(1)));
  }else if(id==='food'||id==='water'){
   receive(state,id,units);effects.push('+'+units+' '+(id==='food'?'Food':'Water'));
- }else if(id==='baseball-bat'){
-  const p=state.phase;
-  p.purchasedSecurity=(p.purchasedSecurity||0)+count;
-  receive(state,id,units);
-  effects.push('+'+count+' Security');
+ }else if(item.dailyResource){
+  const key=item.dailyResource==='warmth'?'dailyWarmth':'dailySecurity';
+  state.phase[key]=(state.phase[key]||0)+count;
+  effects.push('+'+count+' '+(item.dailyResource==='warmth'?'Warmth':'Security')+' today');
  }else if(item.temporaryHappiness){
   state.phase.dailyHappiness=(state.phase.dailyHappiness||0)+item.temporaryHappiness*count;
   effects.push('+'+(item.temporaryHappiness*count)+' Happiness today');

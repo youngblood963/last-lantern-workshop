@@ -429,7 +429,7 @@ function renderStage() {
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
-      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[79,17], 'Skeleton':[69,12] };
+      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7] };
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);

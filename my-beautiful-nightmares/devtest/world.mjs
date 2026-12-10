@@ -1,7 +1,7 @@
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=chapter-two-polish';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=story-hints-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 export const rooms = {
@@ -235,7 +235,7 @@ const handLabels = {
 export function interaction(s,target,cursor,selection) {
   if (Object.hasOwn(chapterTwoRooms,s.room)) return chapterTwoInteraction(s,target,cursor,selection);
   if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return null;
-  if (target === 'lottie') return {kind:'talk',label:'Talk to Lottie'};
+  if (target === 'lottie') return selection ? null : {kind:'talk',label:'Talk to Lottie'};
   if (target === 'environment') {
     return cursor === 'eye' && !selection ? {kind:'examine',label:`Examine ${rooms[s.room][0]}`} : null;
   }
@@ -324,7 +324,8 @@ export function inspect(s,target,cursor,selection) {
           'Fair point. I thought you were lost.', 'I was hiding. There’s a difference. Friends?',
           'Friends.', 'Good. I know how to get through a locked door.'),mainIds.shadow);
       } else tell('The shadow vanishes.');
-    } else return 'That doesn’t seem to work here.';
+    } else if (target === 'bed' && id === 'cookie' && !s.story.bedSeen) return 'It’s too dark to see who’s under there.';
+    else return 'That doesn’t seem to work here.';
     return '';
   }
   if (pickups[target]) {
@@ -358,28 +359,34 @@ function askNeighbor(s) {
 }
 
 export function hint(s,cursor = 'talk') {
-  if (Object.hasOwn(chapterTwoRooms,s.room)) return hintChapterTwo(s);
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
+  if (Object.hasOwn(chapterTwoRooms,s.room) || s.story.cemetery?.introduced) return hintChapterTwo(s);
+  if (s.story.chapterOneComplete) {
+    speak(s,talk('Lottie','That mark on your key looks like the cemetery gate. It’s up the street.'));
+    s.dialogue.hint = true;
+    return;
+  }
   const has = id => s.acquired.includes(id);
   const mumbles = s.found.includes('mumbles');
-  const needsDoll = !mumbles && !has('battery');
+  const needsDoll = !mumbles && !has('battery') && !has('light') && !discovered(s,'doll');
   const batteryHint = mumbles
     ? discovered(s,'doll')
-      ? 'Use Mumbles’ Shrink or the Living Doll’s Small Spaces ability on the living-room couch.'
-      : 'Use Mumbles’ Shrink ability on the living-room couch.'
-    : 'Use the Living Doll’s Small Spaces ability on the living-room couch.';
+      ? 'Shrink or the Living Doll’s Small Spaces might come in handy by the living-room couch.'
+      : 'Mumbles’ Shrink might come in handy by the living-room couch.'
+    : 'The Living Doll fits into awfully little spaces. How much room is under that couch?';
   const stages = [
-    [!s.intro,'street','I’m looking for my friends.','You can talk to me on the street.'],
-    [needsDoll && !has('music-left'),'box','Forgotten things tend to end up downstairs.','Check the storage box in the basement.'],
-    [needsDoll && !has('music-right'),'book','There’s another piece of that song somewhere in the living room.','Look inside the old book in the living room.'],
-    [needsDoll && !has('music'),'music','A torn song is still a song.','Select either torn half, then select the other half.'],
-    [needsDoll && !discovered(s,'doll'),'shelf','Someone misses her favorite tune.','Use the complete sheet music on the bedroom doll shelf.'],
-    [!has('flashlight'),'flashlight','Even monsters have trouble seeing in the dark.','Take the flashlight in the bedroom.'],
-    [!has('battery'),'couch','Something rolled under the couch. I’m not reaching under there.',batteryHint],
-    [!has('light'),'light','Every flashlight needs a little spark.','Combine the battery with the unpowered flashlight.'],
-    [!s.story.bedSeen,'bed','The dust under the bed isn’t alone.','Shine the working flashlight under the bedroom bed.'],
-    [!discovered(s,'bed'),'cookie','He likes cookies. Just don’t let him eat the plate again.','Take a cookie from the kitchen jar and offer it under the bed.'],
-    [!has('key'),'soil','Those claws look useful. Have you looked beneath the tree?','Use Burrow on the disturbed soil beneath the backyard swing tree.'],
+    [!s.intro && !has('key'),'street','I’m looking for my friends.','You can talk to me on the street.'],
+    [needsDoll && !has('music') && !has('music-left'),'box','Forgotten things tend to end up downstairs.','Check the storage box in the basement.'],
+    [needsDoll && !has('music') && !has('music-right'),'book','There’s another piece of that song somewhere in the living room.','Look inside the old book in the living room.'],
+    [needsDoll && !has('music'),'music','A torn song is still a song.','Those torn edges look awfully friendly.'],
+    [needsDoll && !discovered(s,'doll'),'shelf','Someone misses her favorite tune.','I wonder if the doll on the bedroom shelf remembers that song.'],
+    [!has('flashlight') && !has('light'),'flashlight','Even monsters have trouble seeing in the dark.','Take the flashlight in the bedroom.'],
+    [!has('battery') && !has('light'),'couch','Something rolled under the couch. I’m not reaching under there.',batteryHint],
+    [!has('light'),'light','Every flashlight needs a little spark.','I bet that battery would feel right at home inside the flashlight.'],
+    [!s.story.bedSeen,'bed','The dust under the bed isn’t alone.','I wonder what you’d see if the dust under the bedroom bed had a little light.'],
+    [!discovered(s,'bed') && !s.inventory.includes('cookie'),'cookie-jar','He likes cookies. Just don’t let him eat the plate again.','I think there’s a cookie left in the kitchen jar.'],
+    [!discovered(s,'bed'),'cookie','I wonder whose chocolate chips those are going to be.','I bet he can smell that cookie from under the bed.'],
+    [!has('key'),'soil','Those claws look useful. Have you looked beneath the tree?','The dirt under the swing tree looks soft. I wonder who likes to dig.'],
     [true,'ending','That key looks familiar.','You can finish Chapter One whenever you’re ready.'],
   ];
   const [,id,cryptic,direct] = stages.find(([needed]) => needed);

@@ -1,4 +1,4 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=chapter-two-polish';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=story-hints-1';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };
@@ -61,7 +61,17 @@ export function tutorialInteraction(state,target,mode,selection) {
 export function tutorialHint(state) {
   if (state.dialogue || state.finished) return;
   if (state.tutorial === lessons.hint) next(state,'unlock',['Lottie','Ooh! I bet that little key fits the door.']);
-  else speak(state,[['Lottie',text[lessonNames[state.tutorial-1]] ?? 'Come say hi. I don’t bite.']]);
+  else {
+    let message = text[lessonNames[state.tutorial-1]] ?? 'Come say hi. I don’t bite.';
+    if (state.tutorial === lessons.gather) {
+      if (state.acquired.includes('broken-bell')) message = 'The little clapper’s still in the chest. Without it the bell just goes clunk.';
+      if (state.acquired.includes('clapper')) message = 'There’s still a broken bell in the chest. Poor thing looks lonely.';
+    }
+    if (state.tutorial === lessons.complete) message = 'Ready for a real nightmare?';
+    speak(state,[['Lottie',message]]);
+  }
+  state.dialogue.hint = true;
+
 }
 
 export function examineTutorial(state,target,mode,selection) {
@@ -69,7 +79,7 @@ export function examineTutorial(state,target,mode,selection) {
   const step = state.tutorial;
   const uses = (id,type = 'item') => mode === 'hand' && selection?.id === id && selection.type === type &&
     (type === 'ability' ? state.found : state.inventory).includes(id);
-  if (target === 'study-lottie' && step === lessons.meet) {
+  if (target === 'study-lottie' && step === lessons.meet && !selection) {
     next(state,'eye',['Lottie',"You've never been inside a nightmare before? Hehehe... I'll show you around."]);
   } else if (target === 'environment') {
     const flavor = ['You','Moonlight spills across the writing desk. The books look as though they have agreed to keep each other’s secrets.'];
@@ -77,7 +87,7 @@ export function examineTutorial(state,target,mode,selection) {
     else speak(state,[flavor]);
   } else if (target === 'chest-key' && mode === 'hand' && !selection) {
     give(state,'chest-key'); next(state,'talk');
-  } else if (target === 'mumbles' && step === lessons.talk && mode === 'talk') {
+  } else if (target === 'mumbles' && step === lessons.talk && mode === 'talk' && !selection) {
     next(state,'chest',['Mumbles','My favorite bell broke. I miss its little ring. It always made the dark feel less quiet.']);
   } else if (target === 'study-chest' && uses('chest-key')) {
     consumeQuestItem(state,'chest-key'); next(state,'gather');
@@ -94,10 +104,11 @@ export function examineTutorial(state,target,mode,selection) {
   } else if (target === 'study-door' && step === lessons.unlock && uses('study-key')) {
     consumeQuestItem(state,'study-key'); next(state,'leave');
   } else {
+    if (selection) return 'That doesn’t seem to work here.';
     // Corrective dialogue uses the same guidance as the portrait without advancing the Hint lesson.
     const line = step === lessons.hint ? text.hint : text[lessonNames[step-1]];
     speak(state,[['Lottie',line ?? 'Come say hi. I don’t bite.']]);
-    return 'Try the highlighted action.';
+    return '';
   }
   return '';
 }

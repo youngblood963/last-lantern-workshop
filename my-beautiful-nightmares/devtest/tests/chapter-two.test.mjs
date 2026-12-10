@@ -52,7 +52,7 @@ for (const alternate of [false,true]) {
     act(game,'porch',alternate ? 'mumbles' : 'living-doll','ability');
     go(game,'cottage-interior');
     act(game,'undertaker','shovel');
-    act(game,'undertaker','shovel');
+    assert.match(inspect(game,'undertaker','hand',{id:'shovel',type:'item'}),/find the tin/);
     assert.ok(game.inventory.includes('shovel'));
     act(game,'tonic');
     go(game,'cottage-front');
@@ -74,7 +74,7 @@ for (const alternate of [false,true]) {
     go(game,'graveyard');
     go(game,'meadow');
     act(game,'wolf','treatment');
-    act(game,'hedge','werewolf','ability');
+    assert.match(inspect(game,'hedge','hand',{id:'werewolf',type:'ability'}),/owe the Undertaker his shovel/);
     assert.equal(cemetery(game).hedge,undefined);
     go(game,'graveyard');
     go(game,'mausoleum');

@@ -73,7 +73,7 @@ export function enterChapterTwoRoom(s, room) {
   const q = cemetery(s);
   if (room === 'graveyard' && !q.introduced) {
     q.introduced = true;
-    lottie(s,"I've got a friend out here. He's hairy and he sounds angry even when he's happy.",
+    if (!q.wolf && !q.cured) lottie(s,"I've got a friend out here. He's hairy and he sounds angry even when he's happy.",
       'Try the meadow. If you hear growling, that’s probably him.');
   }
   if (room !== 'mausoleum') { q.zombieActive = 0; return; }
@@ -160,7 +160,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
       ['Undertaker','For crying out loud! You just found it for me! Oh, alright...']]);
     effect('last-memory');
   } else if (target === 'undertaker' && use('shovel') && q.memory) {
-    if (!s.acquired.includes('ointment')) line(s,'Undertaker','Keep it till you’ve found the tin. I’m not lending it twice.');
+    if (!s.acquired.includes('ointment')) return 'He wants us to keep it until we find the tin.';
     else {
       consume(s,'shovel'); q.borrowed = false; recruit(s,'undertaker');
       line(s,'Undertaker','A deal’s a deal. If another thing has a memory to tell, you know where to find me.');
@@ -187,12 +187,20 @@ export function inspectChapterTwo(s,target,mode,selection) {
     consume(s,'treatment'); q.cured = true; recruit(s,'werewolf'); line(s,'Werewolf','They’re gone! I can stand still again. Need me to tear anything up?');
     effect('werewolf-recruit');
   } else if (target === 'hedge' && !q.hedge && use('werewolf','ability')) {
-    if (!s.found.includes('undertaker') || q.borrowed) lottie(s,'We still owe the Undertaker his shovel. Come on, we can’t just keep it!');
+    if (!s.found.includes('undertaker') || q.borrowed) return undertakerReminder(q);
     else {
       q.hedge = true; q.zombieActive = 0; q.zombieExpired = !q.coffin;
       lottie(s,'Look at that! A path. I wonder who’s waiting on the other side.');
       effect('razor-claws');
     }
+  } else if (!selection && target === 'undertaker' && mode === 'talk' && q.excavated && !q.borrowed && s.acquired.includes('ointment')) {
+    recruit(s,'undertaker');
+    line(s,'Undertaker','You found it! I suppose I owe you a favor.');
+    effect('undertaker-reveal');
+  } else if (target === 'porch' && !q.shovelLit && (use('living-doll','ability') || use('mumbles','ability'))) {
+    return 'It’s awfully dark under there.';
+  } else if (target === 'grave' && !q.memory && (use('shovel') || use('monster-under-the-bed','ability'))) {
+    return 'Which bit of dirt are we digging up? Maybe the Undertaker knows.';
   } else if (!selection && mode === 'hand' && pickup.has(target)) {
     give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
   } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');
@@ -206,26 +214,43 @@ export function inspectChapterTwo(s,target,mode,selection) {
   return '';
 }
 
+function undertakerReminder(q) {
+  return q.borrowed ? 'We still owe the Undertaker his shovel. He’ll start digging with a spoon!'
+    : 'Let’s go see the Undertaker again. I bet he wants to hear what we dug up.';
+}
+
 export function hintChapterTwo(s) {
-  if (s.dialogue) return;
+  if (s.dialogue || s.finished) return;
   const q = cemetery(s);
-  const hints = [
-    [!q.gate,'Try the key you dug up in the backyard.'],
-    [!q.wolf,'Something’s growling in the meadow. Try a light, or something that squeaks.'],
-    [!q.door,'The cottage is locked. Try the flashlight beneath the stone bench in the mausoleum. A friend who fits through locks might have another idea.'],
-    [!q.shovelLit,'It’s dark under the cottage porch. Have you got a light?'],
-    [!s.acquired.includes('shovel'),'The shovel is too far underneath. Try a little friend who can reach it.'],
-    [!q.memory,'Let the Undertaker see what you found.'],
-    [!q.excavated,'The tin fell into a grave. You could dig with the shovel or ask a good digger.'],
-    [!s.acquired.includes('ointment'),'Look in the open casket for the tin.'],
-    [!s.found.includes('undertaker'),'Don’t forget to give the Undertaker his shovel back.'],
-    [!q.recipe,'Look at the book in the cottage. It might have a way to stop all that itching.'],
-    [!s.acquired.includes('nightshade'),'Look for a sprig growing by a barred window.'],
-    [!s.acquired.includes('tonic'),'We need a bottle for that goo. Look inside the cottage.'],
-    [!s.acquired.includes('treatment'),'Select the ointment, nightshade and empty bottle in Inventory.'],
-    [!q.cured,'Give the flea treatment to my hairy friend.'],
-    [!q.hedge,'Those claws look sharp. Try them on the brambles in the meadow.'],
+  const has = id => s.inventory.includes(id);
+  const found = id => s.found.includes(id);
+  const nearCottage = ['cottage-front','cottage-rear','cottage-interior'].includes(s.room);
+  const needsTin = !q.cured && !has('treatment') && !has('ointment');
+  const needsUndertaker = !found('undertaker') || q.borrowed;
+  const needsGrave = (needsTin || needsUndertaker) && !q.excavated;
+  const needsMemory = needsGrave && !q.memory;
+  // Only story objectives belong here. Secret encounters and their collectibles
+  // have no entries, even when the player has already discovered them.
+  const stages = [
+    [q.hedge,'The path’s open. I wonder if whatever’s next has teeth.'],
+    [!q.gate,'Does that mark on the gate look like anything we’ve brought along?'],
+    [!q.wolf && !q.cured,'My hairy friend was growling in the meadow. I bet he’d notice a little noise or a light.'],
+    [needsMemory && !q.shovelLit,!nearCottage ? 'I bet that silly old man left his shovel somewhere around his cottage.' : 'It’s pretty dark underneath that porch, isn’t it?'],
+    [needsMemory && !has('shovel'),'I bet one of our little friends could fit under there!'],
+    [!q.door && (needsMemory || needsUndertaker || (!q.cured && !has('treatment'))),
+      has('cottage-key') ? 'That little key looks like it belongs to a little door.'
+        : q.keyLit ? 'Did you leave something shiny under that stone bench?' : 'It’s awfully dark beneath the stone bench in the mausoleum.'],
+    [needsMemory,'I bet he’d like to see what we found under his porch.'],
+    [needsGrave,'Remember where the tin fell? The dirt still looks soft there.'],
+    [q.excavated && !s.acquired.includes('ointment'),'That casket’s awfully roomy. I wonder what else fell in.'],
+    [needsUndertaker,undertakerReminder(q)],
+    [!q.cured && !has('treatment') && !q.recipe,'There’s a book in the cottage. Maybe it knows what to do about all that scratching.'],
+    [!q.cured && !has('treatment') && !has('nightshade'),'Didn’t the book show a sprig? I thought I saw one by the mausoleum window.'],
+    [!q.cured && !has('treatment') && !has('tonic'),'All that goo needs somewhere to go. Perhaps the Undertaker has an empty bottle.'],
+    [!q.cured && !has('treatment'),'The book put those things on the same page. I wonder how they’d get along in the same bottle.'],
+    [!q.cured,'My hairy friend’s still scratching. I bet he’d like what you’ve made.'],
+    [true,'Those brambles are awfully smug for something made of twigs. I wonder what our hairy friend thinks.'],
   ];
-  lottie(s,hints.find(([needed]) => needed)?.[1] ?? 'There’s still plenty to look at. The dead aren’t going anywhere.');
+  lottie(s,stages.find(([needed]) => needed)[1]);
   s.dialogue.hint = true;
 }

@@ -138,6 +138,17 @@ with sync_playwright() as pw:
         assert hand.get_attribute('aria-pressed') == 'true'
         finish_dialogue(page)
 
+        # A bad use clears the selected item and opens scene dialogue. It does
+        # not discard the item or write the error into the chapter header.
+        page.locator('[data-target="box"]').click()
+        assert "That doesn't work here." in page.locator('.bubble').inner_text()
+        assert not page.get_by_role('button', name='Clear selection', exact=True).is_visible()
+        assert "doesn't work" not in page.locator('#status').inner_text()
+        finish_dialogue(page)
+        page.get_by_role('button', name='Inventory', exact=True).click()
+        assert page.locator('[data-choice="music-left"]').get_attribute('aria-pressed') == 'false'
+        page.get_by_role('button', name='Return to Scene', exact=True).click()
+
         page.get_by_role('button', name='Options', exact=True).click()
         options = page.locator('.options-content')
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth

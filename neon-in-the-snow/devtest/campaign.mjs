@@ -1,3 +1,4 @@
+import {furnishingLabor} from './furnishing-labor.mjs';
 import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
@@ -9,7 +10,7 @@ import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
 import {projectDefinitions,completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
- days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
+ days:30,plannedPopulation:50,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
  duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,generator:30,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':escalatorRepair.minutes,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
@@ -159,8 +160,13 @@ export function migrateCampaign(state){
  const workers=Object.values(p.workers);
  for(const worker of workers){
   delete worker.room;
-  // The old standing-watch flag had no resource contribution or timed job.
-  delete worker.guard;
+  if(worker.job?.room==='service'&&worker.job?.key==='toilets'){
+   for(const [id,count] of worker.job.materials||[])receive(state,id,count);
+   if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(worker.name+' · '+worker.job.spec.label+' · '));
+   delete worker.job;
+  }
+  // Retire old watch flags from saves that predate the workforce.
+  if(!p.labor)delete worker.guard;
  }
  if(!p.workforce&&workers.some(worker=>['scout','scout-fuel'].includes(worker.job?.key))){
   p.workforce={
@@ -263,6 +269,7 @@ export function notice(state,id,message){
 export function recruit(state,name,accept){
  const p=phase(state),index=p.offers.findIndex(offer=>offer.name===name&&state.day<offer.expires);
  if(index<0||p.results)return false;
+ if(accept&&population(state)+memberNames(p.offers[index]).length>rules.plannedPopulation)return false;
  const [offer]=p.offers.splice(index,1);
  if(accept){
   for(const member of offer.members||[offer])p.workers[member.name]={...member,shortages:{}};
@@ -329,7 +336,7 @@ export function communityCapacity(state){
  // Waterbeds still need installation water, and powered benefits require a room.
  if(state.starterLoot!==undefined||state.intro>=6)for(const entry of state.inventory){
   const item=items[entry?.id], spec=furnishings[entry?.id];
-  if(!spec||item?.installWater)continue;
+  if(!spec||item?.installWater||phase(state).labor&&furnishingLabor[entry.id]?.[0]>0)continue;
   const [need,units]=spec;
   const count=entry.quantity;
   if(entry.id==='entertainment'){

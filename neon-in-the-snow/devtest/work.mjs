@@ -1,3 +1,4 @@
+import {laborCategories,eligibleWorkers,ensureAllocation,allocationDay,jobBudget} from './labor-allocation.mjs';
 import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
 import {utilityEquipment,gardenReady,kitchenReady,workshopReady,storageReady,securityReady} from './room-equipment.mjs';
@@ -12,7 +13,7 @@ import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,depositScavengedSupplies,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
-import {prepareProjectShift,recordProjectShift,completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored} from './major-projects.mjs?v=self-sufficiency-1';
+import {prepareProjectShift,recordProjectShift,completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored,reserveProject,completeIndependentProject,majorProjectProgress,projectMaterialProgress} from './major-projects.mjs?v=self-sufficiency-1';
 
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
@@ -141,14 +142,15 @@ function cosmeticProblem(state,id,spec,plan){
  return missing.length?'Missing supplies: '+missing.join(', ')+'.':'';
 }
 
-export function problem(state,id,spec,name,{devtest=false}={}){
+export function problem(state,id,spec,name,{devtest=false,remote=false}={}){
  if(!spec)return 'Unknown task.';
  if(id==='maintenance'&&!repairKeys(id).includes(spec.key)&&!cosmeticKeys(id).includes(spec.duration))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
  if(id==='maintenance'&&!cleaned(state,'service'))return 'Clean the Employee Service Corridor first.';
  const p=phase(state),worker=p.workers[name];
  if(p.results)return 'Review daily results first.';
  if(name&&(!worker||worker.job||worker.guard))return 'That worker is unavailable.';
- if(!name&&!devtest&&(state.era!=='future'||(state.location!==id&&!relatedRestoration(state.location).includes(id))||(needsEntry(id)&&!state.inside)))return 'Go inside this location in the future.';
+ if(!name&&!devtest&&!remote&&(state.era!=='future'||(state.location!==id&&!relatedRestoration(state.location).includes(id))||(needsEntry(id)&&!state.inside)))return 'Go inside this location in the future.';
+ if(!remote&&p.labor?.jobs?.[jobIdentity(id,spec)])return 'Work already planned. Use the crew controls to contribute.';
  if(['scout','scout-fuel','guard'].includes(spec.key)&&!name)return 'Assign a survivor.';
  if(['scout','scout-fuel'].includes(spec.key))return '';
  if(spec.book){
@@ -164,8 +166,9 @@ export function problem(state,id,spec,name,{devtest=false}={}){
   return cosmeticProblem(state,id,spec,cosmeticWorkPlan(state,id,spec));
  }
  if(!spec.project&&!usableStore(id)&&!(id==='food'&&spec.key==='cook'))return 'Choose an existing restoration location.';
- if(spec.project&&!name&&!devtest&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
- const room=roomState(state,id);
+ if(spec.project&&!name&&!devtest&&!remote&&!locationAllowed(state,spec.project))return 'Visit the project location first.';
+ const room=phase(state).rooms[id]||{done:{},installed:{}};
+ if(id==='service'&&spec.key==='toilets')return 'This fixture is not part of the Laundry Corridor.';
  if(spec.key==='clear-room'&&!retailPrototype(id))return 'This task is currently available only at Pixel Planet.';
  if(retailPrototype(id)){
   if(['bed','bunk'].includes(spec.key))return 'This room is reserved for the restoration and furnishings prototype.';
@@ -187,7 +190,7 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.bulb&&fittedLamps(room)+pendingLamps(state,id)>=(room.installed.lamp||0))return 'Install an empty floor lamp first.';
  if(restrooms(id)&&(spec.item||(!cleanKeys.includes(spec.key)&&!repairKeys(id).includes(spec.key))))return 'Restrooms support cleaning and infrastructure repairs only.';
  if(!devtest&&locationCompleted(state,id)&&(spec.project||repairKeys(id).includes(spec.key)||cleanKeys.includes(spec.key)))return 'This major project is complete.';
- if(!devtest&&!spec.project&&id!=='food'&&id!=='maintenance'&&!cleanKeys.includes(spec.key)&&!cleaned(state,id))return 'Finish cleaning this room first.';
+ if(!devtest&&!spec.project&&(id!=='food'||remote)&&id!=='maintenance'&&!cleanKeys.includes(spec.key)&&!cleaned(state,id))return 'Finish cleaning this room first.';
  if(spec.project&&(state.projects[spec.key]||(spec.key===id+'-graffiti'&&room.done.graffiti)||(spec.key===id+'-paint'&&room.done.paint))||(!repeatable.has(spec.key)&&!spec.item&&room.done[spec.key])||(spec.key==='graffiti'&&state.projects[id+'-graffiti']))return 'Completed';
  if(spec.project?.paint&&!spec.color)return 'Choose a paint color.';
  if(spec.key==='cook'&&!kitchenReady(room,id))return 'Install cooking equipment and restore the required utilities first.';
@@ -199,13 +202,13 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&!gardenReady(room))return 'Install a planter first.';
  const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
- if((!devtest||worker)&&crew?.blocked){
+ if(!remote&&(!devtest||worker)&&crew?.blocked){
   if(crew.standardCrew===2)return 'This entrance repair requires one eligible survivor to assist you.';
   const labels={electrical:'wiring',plumbing:'plumbing',walls:'wall'};
   if(spec.key==='escalator-repair')return 'Escalator rehabilitation requires two eligible survivors to assist you.';
   return 'Large '+labels[spec.key]+' repair requires two eligible survivors to assist you.';
  }
- if(!devtest&&spec.item&&(furnishingLabor[spec.item]?.[1]||1)>1&&!availableHelpers(state,1).length)
+ if(!devtest&&!remote&&spec.item&&(furnishingLabor[spec.item]?.[1]||1)>1&&!availableHelpers(state,1).length)
   return 'This placement requires one available survivor to assist you.';
  if(!devtest){
   const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
@@ -337,7 +340,7 @@ export function setWorkforce(state,valuables,fuel){
 
 export function scheduleWorkforce(state,helpers=[]){
  const p=phase(state);
- if(!p.workforce||p.results||state.setupActive||p.minute>=rules.end)return;
+ if(p.labor||!p.workforce||p.results||state.setupActive||p.minute>=rules.end)return;
  const workers=Object.values(p.workers);
  if(p.workforceShift?.day!==state.day){
   const active=workers.filter(worker=>workforceMissions.includes(worker.job?.key));
@@ -359,7 +362,12 @@ export function scheduleWorkforce(state,helpers=[]){
   }
  }
 }
-export function advanceClock(state,minutes,helpers=[],projectId,applyWork){
+export function advanceClock(state,minutes,helpers=[],projectId,applyWork,personalKey){
+ if(phase(state).labor)return advanceIndependentClock(state,minutes,helpers,projectId,applyWork,undefined,personalKey);
+ return advanceLegacyClock(state,minutes,helpers,projectId,applyWork);
+}
+
+function advanceLegacyClock(state,minutes,helpers=[],projectId,applyWork){
  const p=phase(state);
  if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
  const startMinute=p.minute;
@@ -429,7 +437,7 @@ function workCosmeticShift(state,id,spec,plan){
  const job=plan.stored;
  if(!job){
   for(const [item,count] of Object.entries(spec.materials))take(state,item,count);
-  jobs[plan.key]={spec,remaining:plan.remaining};
+  jobs[plan.key]={spec,total:plan.remaining,remaining:plan.remaining};
  }
  const work=jobs[plan.key];
  advanceClock(state,Math.min(available,plan.minutes),plan.helpers,undefined,elapsed=>{
@@ -438,7 +446,7 @@ function workCosmeticShift(state,id,spec,plan){
    delete jobs[plan.key];
    finish(state,id,work.spec,null);
   }
- });
+ },jobIdentity(id,spec));
  return work.remaining?'Work paused · '+work.remaining+' crew-min remaining.':'Improvement complete.';
 }
 
@@ -469,8 +477,13 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   logEvent(state,worker.name+' began '+spec.label.toLowerCase()+'.');
   return worker.name+' assigned.';
  }
- const message=finish(state,id,spec,null);
- if(!devtest)advanceClock(state,duration,crew?.helpers??furnishingCrew);
+ let message;
+ if(!devtest&&phase(state).labor&&duration>0){
+  advanceClock(state,duration,crew?.helpers??furnishingCrew,undefined,()=>{message=finish(state,id,spec,null);},jobIdentity(id,spec));
+ }else{
+  message=finish(state,id,spec,null);
+  if(!devtest)advanceClock(state,duration,crew?.helpers??furnishingCrew);
+ }
  return message;
 }
 
@@ -495,6 +508,7 @@ export function autoPlaceCommunityGoods(state){
 
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
+ if(phase(state).labor&&furnishingLabor[id]?.[0]>0)return [];
  const p=phase(state),placed=[];
  const entry=state.inventory.find(entry=>entry?.id===id);
  count=Math.min(count,(entry?.quantity||0)-(entry?.manualQuantity||0));
@@ -636,4 +650,298 @@ export function useMerchandise(state,id){
  phase(state).dailyHappiness=(phase(state).dailyHappiness||0)+item.temporaryHappiness;
  if(duration)advanceClock(state,duration);
  return item.name+' used. +'+item.temporaryHappiness+' Happiness today.';
+}
+
+const categoryByDuration=Object.fromEntries([
+ ['clean',['debris','garbage','graffiti','sanitize']],
+ ['electric',['electrical','bulb']],['plumbing',['plumbing','sinks','toilets','drinking-fountains']],
+ ['maintenance',['walls','lock','entrance-doors','entrance-windows','escalator-repair','clear-room']],
+ ['cosmetic',['paint','ceiling','flooring']]
+].flatMap(([category,keys])=>keys.map(key=>[key,category])));
+export const jobIdentity=(id,spec)=>id+':'+(spec.item?spec.key:spec.duration||spec.key);
+const plannedRooms=Object.keys(mall).filter(id=>usableStore(id)&&id!=='restrooms2');
+const ownedMaterials=(state,spec)=>Object.entries(spec.materials).every(([id,n])=>quantity(state,id)>=n);
+const ownedTools=(state,spec)=>spec.tools.every(id=>toolQuantity(state,id)>0);
+
+function repairOrder(state,id,key){
+ const scripted={debris:'food-debris',sanitize:'food-tables',graffiti:id+'-graffiti',paint:id+'-paint'}[key];
+ const project=projects[scripted]?.location===id?projects[scripted]:null;
+ const options=Object.values(items).filter(item=>item.color);
+ const color=key==='paint'?(options.find(item=>quantity(state,item.id)>=(project?.paint||1))||options[0])?.id:key==='flooring'?'tile':undefined;
+ const count=key==='bulb'?1:undefined;
+ return task(state,id,project?.id||key,color,count);
+}
+
+function independentPlan(state,id,spec){
+ const cosmetic=cosmeticWorkPlan(state,id,spec);
+ if(cosmetic)return {remaining:cosmetic.remaining,standard:cosmetic.standardCrew,minimum:1,cosmetic:cosmetic.stored};
+ const work=workCrewPlan(state,id,spec);
+ const standard=work?.standardCrew||furnishingLabor[spec.item]?.[1]||1;
+ return {remaining:(work?.standardMinutes??minutesFor(state,id,spec))*standard,standard,minimum:work?.mandatory||spec.item?standard:1};
+}
+
+function jobReady(state,job){
+ if(job.project)return majorProjectProgress(state,job.project).every(row=>row.complete);
+ return ownedTools(state,job.spec);
+}
+
+function sortedRooms(priority){
+ return priority&&plannedRooms.includes(priority)?[priority,...plannedRooms.filter(id=>id!==priority)]:plannedRooms;
+}
+
+function furnishingOptions(state,rooms){
+ const options=[];
+ for(const entry of state.inventory){
+  if(!entry||!furnishingLabor[entry.id]?.[0]||(entry.quantity||0)<=(entry.manualQuantity||0))continue;
+  const bedding=furnishings[entry.id]?.[0]==='shelter';
+  const matching=rooms.filter(id=>locationRestored(state,id)&&(bedding?canPlaceBedding(state,id):canFurnish(state,id))&&
+   (!retailPrototype(id)||retailRestored(state,id))&&placements(state,id).length<9);
+  const priority=bedding?'rink':entry.id==='entertainment'?'arcade':null;
+  for(const id of [...matching.filter(id=>id===priority),...matching.filter(id=>id!==priority)]){
+   options.push({id,spec:task(state,id,'install:'+entry.id)});
+  }
+ }
+ return options;
+}
+
+export function personalFurnishing(state,id){
+ const priority=phase(state).labor?.priority;
+ const options=furnishingOptions(state,sortedRooms(priority));
+ return options.find((row,index)=>row.id===id&&options.findIndex(other=>other.spec.item===row.spec.item)===index&&
+  !phase(state).labor?.jobs?.[jobIdentity(id,row.spec)])?.spec;
+}
+
+function candidates(state,labor,category){
+ if(category==='major'){
+  return projectDefinitions.filter(project=>project.minutes).sort((a,b)=>Number(b.location===labor.priority)-Number(a.location===labor.priority))
+   .filter(project=>!phase(state).majorProjects?.[project.id]?.completed)
+   .map(project=>({id:project.location,project,key:'major:'+project.id,standard:project.crew,minimum:project.crew}));
+ }
+ const rooms=sortedRooms(labor.priority);
+ const rows=category==='furnishing'?furnishingOptions(state,rooms):rooms.flatMap(id=>{
+  const legacy=phase(state).rooms[id]?.done||{};
+  const keys=category==='cosmetic'?cosmeticKeys(id):[
+   ...(id==='maintenance'?[]:cleaningKeys(id)),...repairKeys(id)
+  ];
+  return keys.filter(key=>categoryByDuration[key]===category&&!legacy[key]&&
+   !(key==='paint'&&state.projects[id+'-paint'])).map(key=>({id,spec:repairOrder(state,id,key)}));
+ });
+ return rows.filter(row=>row.spec).map(row=>({...row,...independentPlan(state,row.id,row.spec),key:jobIdentity(row.id,row.spec)}));
+}
+
+function availableJob(state,labor,category,staff,budget,personalKey){
+ const blocked=[];
+ for(const row of candidates(state,labor,category)){
+  if(row.key===personalKey||labor.jobs[row.key]||row.project&&phase(state).installations?.[row.project.id]?.status==='in-progress')continue;
+  const {id,spec,project,minimum}=row;
+  let issue='';
+  if(project){
+   const existing=phase(state).installations?.[project.id];
+   if(!majorProjectProgress(state,project).every(step=>step.complete))issue='Awaiting Prerequisites';
+   else if(!existing){
+    const materials=projectMaterialProgress(state,project).filter(item=>item.have<item.count);
+    if(materials.length)issue=(materials.some(item=>project.tools?.includes(item.id))?'Awaiting Tools':'Awaiting Materials')+' · '+materials.map(item=>item.name).join(', ');
+   }
+  }else if(!row.cosmetic&&(!ownedTools(state,spec)||!ownedMaterials(state,spec))){
+   const tools=spec.tools.filter(item=>!toolQuantity(state,item));
+   const materials=Object.entries(spec.materials).filter(([item,n])=>quantity(state,item)<n).map(([item])=>item);
+   issue=(tools.length?'Awaiting Tools':'Awaiting Materials')+' · '+[...tools,...materials].map(item=>items[item].name).join(', ');
+  }else{
+   const reason=problem(state,id,spec,undefined,{remote:true});
+   if(reason==='Completed'||reason==='Already assigned.'||reason.startsWith('An older work order'))continue;
+   if(reason)issue='Awaiting Prerequisites · '+reason;
+  }
+  if(!issue&&staff<minimum)issue='Insufficient Crew';
+  if(!issue&&budget<minimum)issue='Awaiting Labor Allocation';
+  if(!issue)return {row,blocked};
+  if(blocked.length<2)blocked.push({title:project?.title||spec.label,location:id,issue});
+ }
+ return {blocked};
+}
+
+function commitIndependentJob(state,labor,category,row){
+ const {id,spec,project,standard,minimum,key,cosmetic}=row;
+ let remaining=row.remaining;
+ if(project){
+  const saved=reserveProject(state,project.id);
+  if(!saved)return null;
+  remaining=saved.remainingCrewMinutes??saved.remaining*project.crew;
+ }else if(cosmetic){
+  delete phase(state).cosmeticWork[id][spec.duration];
+ }else{
+  for(const [item,count] of Object.entries(spec.materials))take(state,item,count);
+ }
+ const savedSpec=cosmetic?.spec||spec;
+ const total=project?project.minutes*standard:cosmetic?.total||remaining;
+ return labor.jobs[key]={id:key,location:id,spec:savedSpec,project:project?.id,
+  title:project?.title||savedSpec.label,category,standard,minimum,total,remaining,workers:[],status:'paused'};
+}
+
+const freeIndependentWorkers=(state,excluded)=>
+ eligibleWorkers(state).filter(w=>!excluded.includes(w)&&!w.job&&!(w.laborMinutes>=rules.end-rules.start));
+
+function allocateCrews(state,labor,excluded,assistance,personalKey){
+ let idle=freeIndependentWorkers(state,excluded);
+ const work=[],assigned=new Set();
+ const categories=laborCategories.map(([key])=>key)
+  .filter(key=>labor.allocation[key]>0)
+  .sort((a,b)=>labor.allocation[b]-labor.allocation[a]);
+ const budgets=Object.fromEntries(categories.map(key=>[
+  key,jobBudget(state,labor,key)-(assistance?.job.category===key?assistance.reserved:0)
+ ]));
+ // Give each category a chance to field one crew before issuing second work orders.
+ let assignedThisRound=true;
+ while(idle.length&&assignedThisRound){
+  assignedThisRound=false;
+  for(const category of categories){
+   const budget=budgets[category];
+   if(!idle.length||budget<=0)continue;
+   if(category==='scout'||category==='scout-fuel'){
+    const cost=rules.duration[category];
+    const shares=Math.ceil(eligibleWorkers(state).length*(labor.allocation[category]||0)/100);
+    const used=Object.values(labor.missions).filter(key=>key===category).length;
+    const worker=idle.find(w=>!labor.missions[w.name]);
+    if(!worker||budget<cost||used>=shares)continue;
+    labor.missions[worker.name]=category;
+    worker.job={room:'food',key:category,spec:task(state,'food',category),left:cost,materials:[],allocated:true};
+    budgets[category]-=cost;
+    labor.spent[category]=(labor.spent[category]||0)+cost;
+    idle=idle.filter(w=>w!==worker);
+    assignedThisRound=true;
+    continue;
+   }
+   const saved=Object.values(labor.jobs).filter(job=>job.category===category&&job!==assistance?.job&&!assigned.has(job)&&
+    idle.length>=job.minimum&&budget>=job.minimum&&jobReady(state,job));
+   saved.sort((a,b)=>Number(b.location===labor.priority)-Number(a.location===labor.priority));
+   const {row}=saved.length?{}:availableJob(state,labor,category,idle.length,budget,personalKey);
+   const job=saved[0]||(row?commitIndependentJob(state,labor,category,row):null);
+   if(!job)continue;
+   const count=Math.max(job.minimum,Math.min(idle.length,budget,job.standard,job.remaining));
+   const previous=new Set(job.workers);
+   const crew=[...idle.filter(w=>previous.has(w.name)),...idle.filter(w=>!previous.has(w.name))].slice(0,count);
+   idle=idle.filter(w=>!crew.includes(w));
+   budgets[category]-=crew.length;
+   assigned.add(job);
+   work.push({job,crew});
+   assignedThisRound=true;
+  }
+ }
+ return work;
+}
+
+function finishIndependentJob(state,labor,job){
+ delete labor.jobs[job.id];
+ let message;
+ if(job.project){
+  completeIndependentProject(state,job.project);
+  arrivals(state);
+  message=job.title+' completed.';
+ }else message=finish(state,job.location,job.spec,null);
+ phase(state).dayLog.assignments.push(message);
+}
+
+function progressIndependentJob(state,labor,job,crew,elapsed,player=false){
+ const worked=crew.length*elapsed;
+ job.remaining=Math.max(0,job.remaining-worked-(player?elapsed:0));
+ job.workers=crew.map(w=>w.name);
+ job.status='in-progress';
+ for(const worker of crew)recordLabor(worker,elapsed);
+ labor.spent[job.category]=(labor.spent[job.category]||0)+worked;
+ if(job.project){
+  const project=phase(state).installations[job.project];
+  project.remainingCrewMinutes=job.remaining;
+  project.remaining=Math.ceil(job.remaining/job.standard);
+ }
+ if(!job.remaining)finishIndependentJob(state,labor,job);
+}
+
+function advanceIndependentClock(state,minutes,helpers,projectId,applyWork,assistance,personalKey){
+ const p=phase(state);
+ if(state.setupActive||p.results||!Number.isFinite(minutes)||minutes<0)return false;
+ const start=p.minute,target=Math.min(rules.end,start+Math.floor(minutes)),labor=allocationDay(state);
+ while(p.minute<target){
+  const work=allocateCrews(state,labor,[...helpers,...(assistance?.crew||[])],assistance,personalKey);
+  const legacy=Object.values(p.workers).filter(w=>w.job);
+  let step=target-p.minute;
+  const rates={};
+  for(const {job,crew} of work){
+   rates[job.category]=(rates[job.category]||0)+crew.length;
+   step=Math.min(step,Math.ceil(job.remaining/crew.length));
+  }
+  for(const [category,rate] of Object.entries(rates)){
+   const budget=jobBudget(state,labor,category)-(assistance?.job.category===category?assistance.reserved:0);
+   step=Math.min(step,Math.max(1,Math.floor(budget/rate)));
+  }
+  for(const worker of legacy)step=Math.min(step,Math.max(1,worker.job.left));
+  if(assistance)step=Math.min(step,Math.ceil(assistance.job.remaining/(assistance.crew.length+1)));
+  const from=p.minute;
+  p.minute+=step;
+  for(const worker of helpers)recordLabor(worker,step);
+  for(const worker of legacy){
+   const job=worker.job;
+   recordLabor(worker,Math.min(step,job.left));job.left-=step;
+   if(job.left<=0){
+    delete worker.job;
+    p.dayLog.assignments.push(worker.name+' · '+finish(state,job.room,job.spec,worker));
+   }
+  }
+  for(const {job,crew} of work)progressIndependentJob(state,labor,job,crew,step);
+  for(const job of Object.values(labor.jobs))if(!work.some(order=>order.job===job)&&job!==assistance?.job){
+   job.status='paused';job.workers=[];
+  }
+  if(assistance){
+   progressIndependentJob(state,labor,assistance.job,assistance.crew,step,true);
+   assistance.reserved-=step*assistance.crew.length;
+  }
+  processHourlyScavenging(state,from,p.minute);
+ }
+ const elapsed=p.minute-start;
+ if(applyWork)applyWork(elapsed);
+ if(projectId&&recordProjectShift(state,projectId,elapsed))arrivals(state);
+ if(p.minute===rules.end){
+  for(const job of Object.values(labor.jobs)){job.status='paused';job.workers=[];}
+  resolveDay(state);
+  p.results.ongoing.push(...Object.values(labor.jobs).map(job=>job.title+' · '+job.remaining+' person-min remaining'));
+ }
+ return true;
+}
+
+export function workforceOverview(state){
+ const labor=allocationDay(state),workers=freeIndependentWorkers(state,[]);
+ const jobs=Object.values(labor.jobs);
+ const categories=laborCategories.map(([key,label])=>{
+  const budget=jobBudget(state,labor,key);
+  if(['scout','scout-fuel'].includes(key))return {key,label,budget,
+   active:Object.values(phase(state).workers).filter(w=>w.job?.key===key).length,blocked:[]};
+  const {row,blocked}=availableJob(state,labor,key,workers.length,budget);
+  return {key,label,budget,blocked:row&&!budget?[...blocked,{title:row.spec?.label||row.project.title,location:row.id,issue:'Awaiting Labor Allocation'}]:blocked};
+ });
+ return {jobs,categories,labor};
+}
+
+export function assistWork(state,id,minutes,{personally=false}={}){
+ const p=phase(state),job=p.labor?.jobs?.[id];
+ if(!job||p.results||state.setupActive||state.era!=='future'||(state.location!==job.location&&!relatedRestoration(state.location).includes(job.location))||
+  needsEntry(job.location)&&!state.inside)return 'Visit the project site during the working day.';
+ if(!jobReady(state,job))return 'The project is awaiting prerequisites or tools.';
+ const labor=allocationDay(state),free=freeIndependentWorkers(state,[]);
+ const budget=jobBudget(state,labor,job.category);
+ const preferred=new Set(job.workers);
+ const ordered=[...free.filter(w=>preferred.has(w.name)),...free.filter(w=>!preferred.has(w.name))];
+ const unassigned=ordered.filter(w=>preferred.has(w.name)||!Object.values(labor.jobs).some(other=>other!==job&&other.status==='in-progress'&&other.workers.includes(w.name)));
+ const maxCrew=personally?0:Math.min(job.standard,unassigned.length,budget);
+ const crew=unassigned.slice(0,maxCrew);
+ if(crew.length+1<job.minimum)return 'Insufficient Crew.';
+ if(!personally&&(job.status!=='in-progress'||!crew.length))return 'Awaiting Labor Allocation or an eligible crew.';
+ const available=rules.end-p.minute;
+ const span=Math.min(minutes,available,Math.ceil(job.remaining/(crew.length+1)),crew.length?Math.floor(budget/crew.length):Infinity);
+ if(span<=0)return 'There is no time left for this shift.';
+ if(!personally){
+  job.lastAssist={day:state.day,minutes:span};
+  p.dayLog.assistance??=[];
+  p.dayLog.assistance.push(job.title+' · Player assisted '+span+' min');
+ }
+ advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,reserved:crew.length*span});
+ if(personally&&job.remaining){job.status='paused';job.workers=[];}
+ return job.remaining?'Work paused · '+job.remaining+' person-min remaining.':job.title+' complete.';
 }

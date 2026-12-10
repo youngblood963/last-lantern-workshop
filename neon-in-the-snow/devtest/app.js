@@ -1,3 +1,4 @@
+import {ensureAllocation} from './labor-allocation.mjs';
 import {fountainInspectionArtwork} from './fountain-inspection.mjs';
 import {activeLocation,adjacentLocations,concourseFacilities,destinationName,powerControlLocation,relatedRestoration,returnLocation} from './mall-routes.mjs';
 import {merchandiseCategories} from './merchandise.mjs';
@@ -31,7 +32,7 @@ const shownNotices=new Set();
 const noticeQueue=[];
 let noticeTimer;
 recordLegacy(state);
-autoPlaceCommunityGoods(state);
+ensureAllocation(state);autoPlaceCommunityGoods(state);
 const cloudDateKey=key+'.saved-at';
 const recoveryHash=location.hash.startsWith('#recover=')?location.hash.slice(9):null;
 if(recoveryHash!==null)history.replaceState(history.state,'',location.pathname+location.search);
@@ -52,7 +53,7 @@ const cloud=cloudSaves({
   if(backup!==null)localStorage.setItem(key+'.recovery-backup',backup);
   localStorage.setItem(key,JSON.stringify(next));
   state=load(localStorage);
-  autoPlaceCommunityGoods(state);
+  ensureAllocation(state);autoPlaceCommunityGoods(state);
   try{localStorage.setItem(cloudDateKey,String(savedAt));}catch{}
  }
 });
@@ -119,7 +120,7 @@ function update(action){
  const hadFreeMovement=freeMovementUnlocked(state);
  feedback='';
  const result=action();
- autoPlaceCommunityGoods(state);
+ ensureAllocation(state);autoPlaceCommunityGoods(state);
  if(completeMajorProjects(state).length)arrivals(state);
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
@@ -855,13 +856,13 @@ function showPanel(name){
   label.append(settings);
   const actions=text(body,'','div');actions.className='panel-actions';
   button('Save Progress',()=>{feedback=save()?'Progress saved.':'Local saving is unavailable.';panel.close();render();},actions);
-  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);autoPlaceCommunityGoods(state);feedback='Local progress loaded.';panel.close();render();},actions);
+  button('Reload Save',()=>{state=load(localStorage);recordLegacy(state);ensureAllocation(state);autoPlaceCommunityGoods(state);feedback='Local progress loaded.';panel.close();render();},actions);
   button('Cloud Saves',cloudUI.menu,actions);
   button('New Game',event=>{void startNewCampaign('options',event.currentTarget);},actions);
   const endDay=button('End Day Early',community.confirmEnd,actions);
   endDay.disabled=state.setupActive;
   if(state.setupActive)endDay.title='Begin Day 1 before ending the day.';
-  if(!state.setupActive&&state.intro>=opening.length)button('Pass Time',passTime,actions);
+  if(!state.setupActive&&!phase(state).results&&state.intro>=opening.length)button('Pass Time',passTime,actions);
   button('DEVTOOLS',()=>showPanel('DEVTOOLS'),actions);
  }
  if(name==='DEVTOOLS')devtools(body);

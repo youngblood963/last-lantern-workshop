@@ -96,7 +96,8 @@ export function projectLabor(state,id){
  const saved=p.installations?.[id];
  const workers=Object.values(p.workers);
  const dependents=new Set(workers.map(worker=>worker.child).filter(Boolean));
- const eligible=workers.filter(w=>!w.job&&!w.guard&&!w.dependent&&!dependents.has(w.name)&&!(w.age<18));
+ const assigned=new Set(Object.values(p.labor?.jobs||{}).filter(job=>job.status==='in-progress').flatMap(job=>job.workers));
+ const eligible=workers.filter(w=>!assigned.has(w.name)&&!w.job&&!w.guard&&!w.dependent&&!dependents.has(w.name)&&!(w.age<18));
  const preferred=new Set(saved?.workers||[]);
  const helpers=[...eligible.filter(w=>preferred.has(w.name)),...eligible.filter(w=>!preferred.has(w.name))].slice(0,project.crew-1);
  return {project,record:saved,helpers,short:helpers.length<project.crew-1};
@@ -107,12 +108,23 @@ export function prepareProjectShift(state,id){
  if(!plan||state.setupActive||p.results||state.era!=='future'||(state.location!==plan.project.location||(needsEntry(plan.project.location)&&!state.inside)))
   return {ok:false,reason:'Begin the working day and visit the project site in the future.'};
  const {project,record,helpers,short}=plan;
- if(Object.values(p.installations||{}).some(job=>job.status==='in-progress'))return {ok:false,reason:'Another installation shift is underway.'};
+ if(p.labor?.jobs?.['major:'+id]||Object.values(p.installations||{}).some(job=>job.status==='in-progress'))return {ok:false,reason:'Another installation shift is underway.'};
  if(short)return {ok:false,reason:'This installation requires '+(project.crew-1)+' available survivors to assist you.'};
  if(!majorProjectProgress(state,project).every(row=>row.complete))
   return {ok:false,reason:'Restore the listed prerequisites before continuing installation.'};
  if(!record&&!projectRequirementsComplete(state,project))return {ok:false,reason:'Bring the listed installation materials.'};
- if(!record){
+ reserveProject(state,id);
+ const job=p.installations[id];
+ job.workers=helpers.map(w=>w.name);
+ job.status='in-progress';
+ return {ok:true,job,helpers};
+}
+
+export function reserveProject(state,id){
+ const p=phase(state),project=projectById[id];
+ if(!project?.minutes||done(state,id)||!majorProjectProgress(state,project).every(row=>row.complete))return null;
+ if(!p.installations?.[id]&&!projectRequirementsComplete(state,project))return null;
+ if(!p.installations?.[id]){
   for(const row of project.materials){
    if(row.reserve){p.projectCommitted??={};p.projectCommitted[row.id]=(p.projectCommitted[row.id]||0)+row.count;}
    else remove(state,row.id,row.count);
@@ -120,10 +132,16 @@ export function prepareProjectShift(state,id){
   (p.installations??={})[id]={location:project.location,total:project.minutes,remaining:project.minutes,
    crew:project.crew,materials:project.materials.map(row=>({...row})),status:'paused',workers:[]};
  }
- const job=p.installations[id];
- job.workers=helpers.map(w=>w.name);
- job.status='in-progress';
- return {ok:true,job,helpers};
+ return p.installations[id];
+}
+
+export function completeIndependentProject(state,id){
+ const job=phase(state).installations?.[id],project=projectById[id];
+ if(!job||!project||done(state,id))return false;
+ job.remaining=0;
+ job.status='completed';
+ finishProject(state,project);
+ return true;
 }
 
 export function recordProjectShift(state,id,elapsed){

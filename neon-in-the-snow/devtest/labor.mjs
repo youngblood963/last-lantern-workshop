@@ -44,12 +44,13 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
  const helpers=solo?[]:availableHelpers(state,standardCrew-1);
  const crew=1+helpers.length;
  const blocked=mandatory&&crew<standardCrew;
- return {size,standardCrew,helpers,mandatory,blocked,minutes:blocked?null:Math.ceil(minutes*standardCrew/crew)};
+ return {size,standardCrew,standardMinutes:minutes,helpers,mandatory,blocked,minutes:blocked?null:Math.ceil(minutes*standardCrew/crew)};
 }
 
 export function availableHelpers(state,count){
  if(count<1)return [];
  const workers=Object.values(state.phase.workers);
+ const assigned=new Set(Object.values(state.phase.labor?.jobs||{}).filter(job=>job.status==='in-progress').flatMap(job=>job.workers));
  const dependents=new Set(workers.map(worker=>worker.child).filter(Boolean));
  return workers.filter(worker=>!worker.job&&!worker.guard&&!worker.dependent&&
   !dependents.has(worker.name)&&!(worker.age<18)).slice(0,count);

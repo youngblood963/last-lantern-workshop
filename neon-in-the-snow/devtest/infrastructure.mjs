@@ -63,7 +63,7 @@ function baseRepairKeys(id){
  if(id==='atrium')return ['electrical','bulb','plumbing'];
  if(id==='entrance')return ['electrical','bulb','entrance-doors','entrance-windows'];
  if(escalator(id))return ['electrical','bulb','escalator-repair'];
- if(washroomFixtures(id))return ['electrical','bulb','plumbing',...Object.keys(restroomFixtures)];
+ if(washroomFixtures(id))return ['electrical','bulb','plumbing',...Object.keys(restroomFixtures).filter(key=>id!=='service'||key!=='toilets')];
  return ['bulb','electrical','lock',...(plumbing(id)?['plumbing']:[])];
 }
 export const rewards={walls:5,'clear-room':5,ceiling:5,flooring:5,'entrance-doors':10,'entrance-windows':10,'escalator-repair':10,debris:5,garbage:5,graffiti:5,sanitize:5,bulb:5,electrical:10,lock:5,paint:5,plumbing:10,fountain:10,bed:5,bunk:5,furnishing:5,cleaned:10,repaired:10,facility:15};

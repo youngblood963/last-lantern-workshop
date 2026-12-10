@@ -146,6 +146,8 @@ test('All component orders restore Skeleton without leaking state to earlier sav
     cemetery(game).memory = true;
     go(game,'graveyard');
     act(game,'grave','monster-under-the-bed','ability');
+    act(game,'remains',null,'item','eye');
+    act(game,'remains',null,'item','talk');
     act(game,'remains','bones');
     assert.equal(game.room,'graveyard');
     assert.ok(game.found.includes('skeleton'));

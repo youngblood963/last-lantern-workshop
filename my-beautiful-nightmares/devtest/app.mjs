@@ -1,13 +1,13 @@
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-two-polish';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=story-hints-1';
 import { speak } from './progress.mjs';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-two-polish';
-import { showCollection } from './sanctuary.mjs?v=chapter-two-polish';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-two-polish';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-two-polish';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=story-hints-1';
+import { showCollection } from './sanctuary.mjs?v=story-hints-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=story-hints-1';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=story-hints-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=chapter-two-polish';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=story-hints-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=chapter-two-polish';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=story-hints-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -125,15 +125,31 @@ function pos(node,[x,y,w,h]) {
   Object.assign(node.style,{left:`${x}%`,top:`${y}%`,width:`${w}%`,height:`${h}%`});
   return node;
 }
+function failedInteraction(context) {
+  selection = null;
+  feedback = '';
+  if (panel.open) panel.close();
+  const lines = [['You',"That doesn't work here."]];
+  if (context && context !== 'That doesn’t seem to work here.') lines.push(['Lottie',context]);
+  speak(state,lines);
+}
+
 function activate(target) {
-  if (selection?.parts || !actionFor(target)) return;
-  feedback = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
+  if ((state.dialogue && target !== 'elbow') || state.finished) return;
+  const action = actionFor(target);
+  if (!selection && !action) return;
+  if (selection && (!action || selection.parts)) failedInteraction();
+  else {
+    const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
+    if (selection && message) failedInteraction(message);
+    else feedback = selection ? '' : message;
+  }
   const effect = state.dialogue?.sceneEffect;
   playAbilityAnimation(effect);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   }
-  if (selection && !feedback) selection = null;
+  selection = null;
   if (state.chapter === 1 && state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
     finishPrompt();
@@ -166,13 +182,9 @@ function select(id,type) {
     } else if (plan && parts.length < plan.parts.length && (!plan.recipe || cemetery(state).recipe)) {
       selection = {...selection,id,parts};
       if (plan.recipe && !state.inventory.includes('tonic')) {
-        speak(state,[['Lottie','Ewww! We need something to put that gooey stuff in!']]);
-        selection = null;
-        feedback = '';
-        panel.close();
+        failedInteraction('Ewww! We need something to put that gooey stuff in!');
       } else feedback = 'Select the last ingredient to combine them.';
-    } else feedback = plan?.recipe && !cemetery(state).recipe
-      ? 'Check the book in the cottage first.' : 'Those items don’t combine. Clear the selection to choose a different item.';
+    } else failedInteraction(plan?.recipe && !cemetery(state).recipe ? 'Check the book in the cottage first.' : null);
   } else {
     selection = selection?.id === id ? null : { id,type };
     feedback = selection ? 'Choose a target or clear the selection.' : '';
@@ -790,6 +802,11 @@ $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));
 $('abilities-button').addEventListener('click',() => openLoadout('ability'));
+stage.addEventListener('click',event => {
+  if (!selection || state.dialogue || state.finished || event.target.closest('button')) return;
+  failedInteraction();
+  render();
+});
 function clear() { selection = null; feedback = ''; render(); }
 $('cancel').addEventListener('click',clear);
 document.addEventListener('keydown',event => {

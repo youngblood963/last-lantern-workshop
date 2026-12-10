@@ -1,5 +1,5 @@
-import { chapterTwoItems } from './chapter-two.mjs?v=chapter-two-polish';
-import { items, bios } from './world.mjs?v=chapter-two-polish';
+import { chapterTwoItems } from './chapter-two.mjs?v=story-hints-1';
+import { items, bios } from './world.mjs?v=story-hints-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[,description]]) => [id,description])),

@@ -18,11 +18,13 @@ import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRe
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
 import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
+import {sceneNavigation, navigationPreference, storeNavigationPreference} from './navigation.mjs';
 import {cloudPanel} from './cloud-panel.mjs?v=pixel-prototype-1';
 
 const el=id=>document.getElementById(id);
 let state=load(localStorage), artRevision=0, activeArt, feedback='', crossing=false;
 const panel=el('panel');
+let navigationMode=navigationPreference(localStorage);
 const shownNotices=new Set();
 const noticeQueue=[];
 let noticeTimer;
@@ -157,7 +159,7 @@ async function travelThroughPortal(intro){
  crossing=true;
  const figure=el('scene');
  figure.classList.add('crossing');
- for(const action of el('actions').children)action.disabled=true;
+ for(const action of document.querySelectorAll('#actions > button, #scene-navigation button, #offscreen-exits button'))action.disabled=true;
  const destination=intro?opening[state.intro+1].art:mall.storage.eras[state.era==='past'?'future':'past'].art.exterior;
  useArtwork(activeArt,destination);
  await prepare(destination);
@@ -333,7 +335,8 @@ function render(){
  else delete viewport.dataset.transformation;
  viewport.dataset.projectPower=String(Boolean(transformed&&(room.id==='fountain'?fountainActive(state):powered(state,room.id))));
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
- showArt(scene?.art||transformed||(cleared?room.eras.future.art.restoration.cleared.interior:null)||artwork(room,state.era,state.inside,restoration,upperLanding),atOpening?opening[state.intro+1]?.art:null);
+ const source=scene?.art||transformed||(cleared?room.eras.future.art.restoration.cleared.interior:null)||artwork(room,state.era,state.inside,restoration,upperLanding);
+ showArt(source,atOpening?opening[state.intro+1]?.art:null);
  showRoomProps(room.id,!atOpening&&futureInterior);
  const resource=el('resource-status');
  if(!atOpening&&state.era==='future'&&room.id==='maintenance'){
@@ -353,6 +356,15 @@ function render(){
  const restorationShortcut=el('restoration-shortcut');
  restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location)||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
+ const navigate=sceneNavigation({
+  layer:el('scene-navigation'),fallback:el('offscreen-exits'),
+  source,classic:navigationMode==='classic'||(atOpening&&scene.stage!=='crossing'),actions,button
+ });
+ const travel=(id,label,cost,action,{destination=label,classicAction=action}={})=>{
+  const duration=movementDuration(state,cost,rules);
+  const detail=duration===0?'Free':duration+'m';
+  return navigate(id,label+' · '+detail,()=>update(()=>perform(duration,navigationMode==='classic'?classicAction:action)),{label:destination,detail});
+ };
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>{
   const duration=movementDuration(state,key,rules);
@@ -362,7 +374,7 @@ function render(){
  if(!atOpening&&phase(state).results){community.results();return;}
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
-  if(scene.stage==='crossing')button(scene.action,()=>travelThroughPortal(true),actions);
+  if(scene.stage==='crossing')navigate('portal',scene.action,()=>travelThroughPortal(true));
   else add(scene.action,()=>{
    const sample=advance(state);
    if(sample)feedback=sample;
@@ -374,13 +386,14 @@ function render(){
  };
  if(restrooms(room.id)){
   if(!state.inside){
-   spend('Enter Bathroom','entry',()=>{state.inside=true;});
-   spend('Back','travel',()=>back(state));
+   travel('enter','Enter Bathroom','entry',()=>{state.inside=true;});
+   travel('back','Back','travel',()=>state.history.at(-1)===room.links[0]?back(state):move(state,room.links[0]),
+    {classicAction:()=>back(state),destination:mall[room.links[0]].name});
   }else{
    if(state.era==='future'&&!state.setupActive&&restorationAvailable(state,room.id))button('Restore Bathroom',()=>community.room(room.id),actions);
    if(completed)button(completedProject.title,()=>community.locationFunction(room.id),actions);
    else add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
-   spend('Exit Bathroom','entry',()=>{state.inside=false;});
+   travel('exit','Exit Bathroom','entry',()=>{state.inside=false;});
   }
   finishActions();
   return;
@@ -400,8 +413,8 @@ function render(){
  }
  if(room.store){
   if(!state.inside){
-   spend('Enter Store','entry',()=>{state.inside=true;});
-   spend('Back','travel',()=>back(state));
+   travel('enter','Enter Store','entry',()=>{state.inside=true;},{destination:'Enter '+room.name});
+   travel('back','Back','travel',()=>back(state),{destination:mall[room.parent].name});
    finishActions();
    return;
   }
@@ -428,16 +441,21 @@ function render(){
    else spend('Search for Supplies','salvage',search);
   }
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
-  spend('Exit Store','entry',()=>{state.inside=false;});
+  travel('exit','Exit Store','entry',()=>{state.inside=false;});
   finishActions();
   return;
  }
  const interactions=[...actions.children];
  actions.replaceChildren();
  for(const id of room.links){
-  if((id==='storage'&&!state.portal)||mall[id].eras[state.era].restricted)continue;
+  // Keep the concealed portal route hidden until the scripted discovery.
+  if(id==='storage'&&!state.portal)continue;
+  if(mall[id].eras[state.era].restricted){
+   if(navigationMode!=='classic')navigate(id,mall[id].name,()=>update(()=>{feedback='This entrance is currently inaccessible.';}));
+   continue;
+  }
   const target=mall[id],label=restrooms(id)?'Approach Bathroom':target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
-  const navigation=spend(label,'travel',()=>move(state,id));
+  const navigation=travel(id,label,'travel',()=>move(state,id),{destination:target.name});
   const stores=target.links.filter(link=>/^\d+$/.test(link)).map(link=>mall[link])
    .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted);
   if(stores.length){
@@ -447,7 +465,8 @@ function render(){
    navigation.addEventListener('mouseleave',()=>{delete description.dataset.storefrontPreview;});
   }
  }
- if(room.id==='storage'&&state.portal)button('Enter Portal',()=>travelThroughPortal(false),actions);
+ if(room.id==='storage'&&state.portal)navigate('portal','Enter Portal',()=>travelThroughPortal(false),
+  {label:state.era==='future'?'Portal to 1986':'Portal to the Future'});
  actions.append(...interactions);
  if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
  finishActions();
@@ -779,6 +798,19 @@ function showPanel(name){
  if(name==='Inventory')showInventory(body);
 
  if(name==='Options'){
+  const navigationLabel=text(body,'Navigation','label');
+  const navigationSelect=document.createElement('select');
+  navigationSelect.add(new Option('Point-and-Click Navigation','point'));
+  navigationSelect.add(new Option('Classic Menu Navigation','classic'));
+  navigationSelect.value=navigationMode;
+  navigationSelect.id='navigation-preference';
+  navigationLabel.htmlFor=navigationSelect.id;
+  body.append(navigationSelect);
+  navigationSelect.addEventListener('change',()=>{
+   navigationMode=navigationSelect.value;
+   if(!storeNavigationPreference(localStorage,navigationMode))notify('Navigation preference could not be saved.','failure');
+   render();
+  });
   const label=text(body,'Environmental effects','label');
   const settings=document.createElement('select');
   for(const [value,title] of [['full','Full Effects'],['reduced','Reduced Effects'],['off','Effects Off']]){

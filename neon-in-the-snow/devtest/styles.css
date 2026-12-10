@@ -487,3 +487,39 @@ body[data-effects="off"] .project-effects::before{animation:none!important}
 }
 #retail-finishes[data-floor="tile"] .retail-floor{background-image:url('./assets/mall/pixel-planet/tile.webp')}
 #retail-finishes[data-floor="carpet"] .retail-floor{background-image:url('./assets/mall/pixel-planet/carpet.webp')}
+
+/* Coordinates are relative to the original image inside the letterboxed scene. */
+#scene-navigation{position:absolute;inset:0;z-index:3;pointer-events:none;container-type:inline-size}
+#art-viewport:not([data-ready]) #scene-navigation{display:none}
+#scene.crossing #scene-navigation{visibility:hidden}
+#art-viewport .room-props{z-index:4}
+#scene-navigation .scene-hotspot{
+ position:absolute;left:var(--left);top:var(--top);
+ width:var(--width);height:var(--height);
+ transform:translate(-50%,-50%);
+ padding:0;min-height:0;border:0;background:transparent;
+ pointer-events:auto;touch-action:manipulation;
+}
+.hotspot-marker{
+ position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%);
+ width:max-content;max-width:min(16ch,24vw);
+ padding:.14rem .34rem;border-radius:.25rem;
+ background:#061321e8;color:var(--cyan);
+ text-shadow:0 0 .45rem #25dce6;
+ font-size:.75rem;line-height:1.15;text-align:center;
+ opacity:0;pointer-events:none;
+}
+.hotspot-arrow{font-size:1.05em}
+.scene-hotspot:is(:hover,:focus-visible){z-index:1}
+.scene-hotspot:is(:hover,:focus-visible) .hotspot-marker{opacity:1}
+.scene-hotspot:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+@media (hover:none), (pointer:coarse){
+ #scene-navigation .scene-hotspot{min-width:32px;min-height:32px}
+ .hotspot-marker{opacity:1;font-size:.65rem;max-width:min(14ch,19cqw);overflow-wrap:anywhere}
+}
+#offscreen-exits[hidden],
+article:has(#art-viewport[data-ready]) #offscreen-exits [data-art-exit],
+article:has(#art-viewport[data-ready]) #offscreen-exits:not(:has(button:not([data-art-exit]))){display:none}
+#offscreen-exits>div{display:flex;flex-wrap:wrap;gap:.35rem}
+#offscreen-exits button{font-size:.8rem;padding:.25rem .5rem}

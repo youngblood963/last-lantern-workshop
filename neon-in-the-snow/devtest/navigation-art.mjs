@@ -28,7 +28,7 @@ for(const era of ['future','past']){
  view('atrium',era,'exterior',{
   'west1-0':[11,66,18,21,'←'],'east1-0':[93,68,13,22,'→'],
   [era==='past'?'entrance':'fountain']:era==='past'?[49,55,19,14,'↑']:[50,70,27,14,'↑'],
-  service:[25,57,10,14,'↖'],food:[67,86,20,16,'→'],
+  service:[25,57,10,14,'↖'],food:[50,90,20,16,'↓'],
   eastescalator:[77,53,16,36,'↗']
  });
 }
@@ -56,12 +56,13 @@ const storefrontCenters={
 for(const [id,eras] of Object.entries(storefrontCenters)){
  const [parent,...shops]=mall[id].links;
  for(const [index,era] of ['future','past'].entries()){
-  const west=id.startsWith('west');
-  const opposite=parent+'-'+(1-Number(id.at(-1)));
+  const firstBank=id.endsWith('-0');
+  const anchorOnLeft=id.startsWith('west')===firstBank;
+  const opposite=parent+(firstBank?'-1':'-0');
   const anchors={
    [opposite]:[50,91,24,14,'↓'],
-   [id[4]==='1'?'atrium':'balcony']:[west?87:13,86,21,16,west?'→':'←'],
-   [concourseFacilities[parent][0]]:[west?13:87,86,21,16,west?'←':'→']
+   [id[4]==='1'?'atrium':'balcony']:[anchorOnLeft?87:13,86,21,16,anchorOnLeft?'→':'←'],
+   [concourseFacilities[parent][0]]:[anchorOnLeft?13:87,86,21,16,anchorOnLeft?'←':'→']
   };
   for(const [shop,x] of eras[index].entries()){
    const upstairs=mall[id].floor===2;

@@ -36,3 +36,36 @@ test('artwork hotspots remain within the image and include the scripted portal',
  }
  assert.ok(hotspots.get(artworkPath(opening.find(scene=>scene.stage==='crossing').art)).portal);
 });
+
+function exteriorVariants(id){
+ const {past,future}=mall[id].eras;
+ return [past.art.exterior,future.art.exterior,...Object.values(future.art.restoration??{})
+  .map(art=>art.exterior).filter(Boolean)];
+}
+
+test('the opposite storefront bank reverses left and right without changing destinations',()=>{
+ const banks=[
+  ['west1-0','department','atrium'],['west1-1','atrium','department'],
+  ['east1-0','atrium','supermarket'],['east1-1','supermarket','atrium'],
+  ['west2-0','rink','balcony'],['west2-1','balcony','rink'],
+  ['east2-0','balcony','cinema'],['east2-1','cinema','balcony']
+ ];
+ for(const [id,left,right] of banks){
+  const opposite=id.slice(0,-1)+(id.endsWith('0')?'1':'0');
+  for(const source of exteriorVariants(id)){
+   const anchors=hotspots.get(artworkPath(source));
+   assert.ok(anchors[left][0]<50 && anchors[left][4]==='←',source);
+   assert.ok(anchors[right][0]>50 && anchors[right][4]==='→',source);
+   assert.deepEqual(anchors[opposite],[50,91,24,14,'↓']);
+  }
+ }
+});
+
+test('the Central Atrium points down to the Food Court in every artwork state',()=>{
+ for(const source of exteriorVariants('atrium')){
+  const [x,y,,,arrow]=hotspots.get(artworkPath(source)).food;
+  assert.equal(x,50,source);
+  assert.ok(y>=80,source);
+  assert.equal(arrow,'↓',source);
+ }
+});

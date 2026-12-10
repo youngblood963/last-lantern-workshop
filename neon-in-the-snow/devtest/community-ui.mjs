@@ -1,7 +1,7 @@
 import {destinationName} from './mall-routes.mjs';
 import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {kitchenSite,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
@@ -194,7 +194,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
  function chooseFacility(id){
   const s=state(),body=openPanel(roomName(id)+' · Facility conversion');
   for(const [type,[name]] of Object.entries(facilities)){
-   if(type==='kitchen'&&!plumbing(id))continue;
+   if(type==='kitchen'&&!kitchenSite(id))continue;
    if(phase(s).rooms[id]?.facility!==type)button(name,()=>taskDetail(id,'facility:'+type,()=>room(id)),body);
   }
   button('Back',()=>room(id),body);

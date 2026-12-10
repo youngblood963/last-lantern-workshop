@@ -2,7 +2,7 @@ import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,repairKeys,cleaningOnly,concourse,publicStructure,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,foodCourtVendor,repairKeys,cleaningOnly,concourse,publicStructure,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
@@ -232,8 +232,10 @@ export function communityCapacity(state){
 const restroomFullyRestored=(state,id)=>restrooms(id)&&cleaned(state,id)&&repairKeys(id).every(key=>phase(state).rooms[id]?.done?.[key]);
 const restroomProduction=state=>['restrooms1','restrooms2'].filter(id=>restroomFullyRestored(state,id)).length*5;
 export const foodRate=state=>Number(greenhouseActive(state))*25+Number(communalKitchenActive(state))*25;
+// Vendors keep their daily output after ordinary restoration or legacy plumbing completion.
 export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,room])=>
- id!=='atrium'&&!restrooms(id)&&plumbing(id)&&room.done.plumbing).length*rules.waterYield+
+ id!=='atrium'&&!restrooms(id)&&(plumbing(id)?room.done.plumbing:
+  foodCourtVendor(id)&&(room.done.plumbing||locationRestored(state,id)))).length*rules.waterYield+
  restroomProduction(state)+(fountainActive(state)?25:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
 export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);

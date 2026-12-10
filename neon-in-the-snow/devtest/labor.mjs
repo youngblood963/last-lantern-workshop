@@ -1,3 +1,4 @@
+import {restroomFixtures} from './infrastructure.mjs?v=pixel-prototype-1';
 import {locationScale} from './data/location-scale.mjs';
 
 const cleaningStandards={
@@ -8,7 +9,7 @@ const cleaningStandards={
 export const overnightRestMinutes=240;
 export const requiresOvernightRest=worker=>(worker.laborMinutes??0)>=overnightRestMinutes;
 
-const wiringMinutes={small:120,medium:240,large:360};
+const utilityMinutes={small:120,medium:240,large:360};
 const overheadMinutes={bulb:5,tube:10};
 
 export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
@@ -20,10 +21,13 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
  if(spec.profession==='Janitor'&&standard[spec.duration]){
   minutes=standard[spec.duration];
   standardCrew=standard.crew;
- }else if(spec.key==='electrical'){
-  minutes=Math.ceil(wiringMinutes[size]*tradeRate);
+ }else if(spec.key==='electrical'||spec.key==='plumbing'){
+  minutes=Math.ceil(utilityMinutes[size]*tradeRate);
   standardCrew=standard.crew;
   mandatory=size==='large';
+ }else if(Object.hasOwn(restroomFixtures,spec.key)){
+  minutes=Math.ceil(restroomFixtures[spec.key].minutes*tradeRate);
+  standardCrew=1;
  }else if(spec.key==='bulb'){
   // Round each unit before totaling a mixed batch.
   minutes=Object.entries(spec.materials).reduce((total,[id,count])=>total+Math.ceil(overheadMinutes[id]*tradeRate)*count,0);

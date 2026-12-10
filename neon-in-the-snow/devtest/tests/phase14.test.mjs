@@ -68,6 +68,7 @@ test('regional generators remain available while Grand Fountain waterworks are a
  scouted(s,()=>0);
  s.location='docks';
  assert.match(startWork(s,'docks','debris'),/complete/);
+ assert.equal(nextDay(s),true);
  s.location='service';
  clean(s,'service');
  assert.equal(collectDockStorage(s),false);

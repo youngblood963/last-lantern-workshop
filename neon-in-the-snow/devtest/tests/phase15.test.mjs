@@ -84,14 +84,13 @@ test('first-floor passages restore without residential functions and the single 
  assert.ok(!s.phase.rooms.docks?.facility,'Loading Docks remain an infrastructure location, not a new facility.');
 });
 
-test('restaurant repairs stay available to workers and the atrium accepts bedding without designation',()=>{
+test('restaurant repair lists omit plumbing and the atrium accepts bedding without designation',()=>{
  const s=fresh();
  for(const id of ['burger','citrus','pizza','taco','sandwich','kitchen']){
   s.location=id;s.inside=true;
-  assert.match(startWork(s,id,'plumbing'),/Finish cleaning/);
+  assert.match(startWork(s,id,'plumbing'),/no plumbing/i);
   clean(s,id);
-  for(const k of ['electrical','bulb','plumbing','lock','paint'])assert.ok(repairKeys(id).includes(k));
-  assert.match(startWork(s,id,'plumbing',{devtest:true}),/complete/);
+  assert.deepEqual(repairKeys(id),['bulb','electrical','lock','paint']);
   if(id!=='kitchen')assert.match(startWork(s,id,'install:single-bed',{devtest:true}),/complete/);
  }
  s.location='atrium';s.inside=false;

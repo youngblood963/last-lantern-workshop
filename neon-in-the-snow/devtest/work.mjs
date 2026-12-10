@@ -1,7 +1,7 @@
 import {restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
-import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restrooms,restorable,plumbing,foodCourtVendor,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
@@ -31,7 +31,7 @@ const taskRows=[
 export const facilities={
  residential:['Residential quarters',{lumber:1},'Repaired room',()=>true],
  dormitory:['Dormitory',{lumber:2,hardware:1},'Installed bedding', (state,id)=>Object.keys(roomState(state,id).installed).some(item=>furnishings[item]?.[0]==='shelter'&&furnishings[item][1]>0)],
- kitchen:['Community kitchen',{hardware:2},'Repaired plumbing',(state,id)=>plumbing(id)&&roomState(state,id).done.plumbing],
+ kitchen:['Community kitchen',{hardware:2},'Repaired plumbing or restored Food Court vendor',(state,id)=>foodCourtVendor(id)||(plumbing(id)&&roomState(state,id).done.plumbing)],
  garden:['Indoor garden',{lumber:2},'Installed planter',(state,id)=>roomState(state,id).installed.planter],
  recreation:['Recreation room',{lumber:2},'Installed entertainment',(state,id)=>roomState(state,id).installed.entertainment],
  workshop:['Workshop',{lumber:2,hardware:1},'Working electrical service',(state,id)=>roomState(state,id).done.electrical],
@@ -192,8 +192,8 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='plant'&&(!room.installed.planter||room.crop))return room.crop?'A crop is already growing.':'Install a planter first.';
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
- if((!devtest||worker)&&spec.key==='electrical'&&workCrewPlan(state,id,spec,{solo:Boolean(worker)})?.blocked)
-  return 'Large wiring repair requires two eligible survivors to assist you.';
+ if((!devtest||worker)&&['electrical','plumbing'].includes(spec.key)&&workCrewPlan(state,id,spec,{solo:Boolean(worker)})?.blocked)
+  return 'Large '+(spec.key==='plumbing'?'plumbing':'wiring')+' repair requires two eligible survivors to assist you.';
  if(!devtest){
   const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
   for(const tool of spec.tools)missing.push([tool,1-toolQuantity(state,tool)]);

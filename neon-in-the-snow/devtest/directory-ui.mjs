@@ -1,3 +1,4 @@
+import {directoryLabelBox,syncDirectoryArtwork} from './map-directory-art.mjs';
 import {activeLocation,adjacentLocations,destinationName} from './mall-routes.mjs';
 import {mapViewer} from './map-viewer.mjs?v=1';
 import {artworkSource} from './art.js';
@@ -8,12 +9,21 @@ import {retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-proto
 import {locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=pixel-prototype-1';
 
 const rows={
- 1:[[172,188,229,74],[171,302,229,65],[602,188,229,74],[602,302,229,65]],
- 2:[[185,224,245,65],[185,376,245,65],[582,224,245,65],[582,376,245,65]]
+ 1:[
+  [172,188,229,74,'west1-0'],[171,302,229,65,'west1-1'],
+  [602,188,229,74,'east1-0'],[602,302,229,65,'east1-1']
+ ],
+ 2:[
+  [185,224,245,65,'west2-0'],[185,376,245,65,'west2-1'],
+  [582,224,245,65,'east2-0'],[582,376,245,65,'east2-1']
+ ]
 };
 const anchors={
- 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],service:[126,400,57,19],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
- 2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[581,142,49,52],service2:[711,136,146,33],westescalator:[342,333,65,18],eastescalator:[587,333,64,18],west2:[186,311,216,44],east2:[611,311,211,44]}
+ 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],
+  service:[188,425,89,17],maintenance:[38,414,143,38],docks:[38,460,143,40],
+  atrium:[447,242,110,139],entrance:[446,413,108,44],restrooms1:[903,440,71,54]},
+ 2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],
+  balcony:[443,286,111,91],service2:[645,140,215,40]}
 };
 
 export function directory({state,body,text,button,visit,refresh},floor=mall[state.location].floor,chosen=null,enlarged=false){
@@ -33,6 +43,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  }else button('Enlarge Map',()=>refresh(floor,chosen,true),tabs);
  const stage=text(viewport||body,'','div');stage.className='mall-plan';
  const art=document.createElement('img');art.src=artworkSource('./assets/maps/'+(floor===1?'ground':'upper')+'-directory.webp');art.alt='Sunnyside Acres Mall floor plan';art.draggable=false;stage.append(art);
+ syncDirectoryArtwork(stage,floor,art.src);
  const currentMarker=['corridor2','storage'].includes(state.location)?'service2':state.location;
  function marker(id,box,label){
   if(enlarged&&currentMarker!==id)return;
@@ -45,22 +56,21 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   if(currentMarker===id)node.classList.add('here');
   if(chosen===id)node.classList.add('selected');
  }
- for(const [block,[x,y,width,height]] of rows[floor].entries()){
+ for(const [block,[x,y,width,height,section]] of rows[floor].entries()){
   for(let offset=0;offset<5;offset++){
    const id=String(floor*100+block*5+offset+1);
    marker(id,[x+offset*width/5,y,width/5,height],id);
   }
-  const section=(block<2?'west':'east')+floor+'-'+block%2;
-  marker(section,[x,y+height+1,width,18],mall[section].name);
+  marker(section,directoryLabelBox(floor,section),mall[section].name);
  }
  if(floor===1)for(const [index,id] of ['burger','citrus','pizza','taco','kitchen','sandwich'].entries()){
   marker(id,[623+index*45.5,445,44,36],mall[id].name);
  }
+ marker('eastescalator',directoryLabelBox(floor,'eastescalator'),destinationName('eastescalator'));
  for(const [id,region] of Object.entries(anchors[floor])){
-  if(id==='restrooms2'||id==='westescalator')continue;
-  marker(activeLocation(id,state.era),region,destinationName(id));
+  marker(id,region,destinationName(id));
  }
- text(body,'You are here · '+mall[state.location].name);
+ text(body,'You are here · '+destinationName(state.location));
  const restoreLocations=Object.keys(mall).filter(id=>activeLocation(id,state.era)===id&&(locationProjects[id]||usableStore(id)));
  const full=restoreLocations.filter(id=>locationProjects[id]?locationCompleted(state,id):retailPrototype(id)?retailRestored(state,id):cleaned(state,id)&&repairComplete(state,id));
  text(body,'Mall restoration · '+full.length+'/'+restoreLocations.length+' locations fully completed');
@@ -68,7 +78,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
  const here=mall[state.location],destination=mall[chosen];
  if(destination){
   const active=adjacentLocations(here.id,state.era).includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
-  const label=destination.name+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
+  const label=destinationName(destination.id)+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
   text(body,label,'h3');
   if(active){
    const duration=movementDuration(state,'travel',{duration:{travel:5,entry:5}});

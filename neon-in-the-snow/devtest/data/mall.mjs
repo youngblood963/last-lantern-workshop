@@ -538,3 +538,18 @@ mall['217'].eras.future.art.restoration.repaired={interior:new URL('../assets/ma
 mall['218'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/218_repaired.webp',import.meta.url).href};
 mall['219'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/219_repaired.webp',import.meta.url).href};
 mall['220'].eras.future.art.restoration.repaired={interior:new URL('../assets/mall/upper-floor/220_repaired.webp',import.meta.url).href};
+
+// The three commissioned views share storefront geometry for each bank.
+for(const id of ['west2-0','west2-1','east2-0','east2-1']){
+ const past=mall[id].eras.past.art;
+ const future=mall[id].eras.future.art;
+ past.exterior=new URL('../assets/mall/consolidation/'+id+'-past.webp',import.meta.url).href;
+ future.exterior=new URL('../assets/mall/consolidation/'+id+'-future.webp',import.meta.url).href;
+ future.restoration.cleaned.exterior=new URL('../assets/mall/consolidation/'+id+'-cleaned.webp',import.meta.url).href;
+}
+
+const futureAtrium=mall.atrium.eras.future.art;
+futureAtrium.exterior=new URL('../assets/mall/consolidation/atrium-future.webp',import.meta.url).href;
+futureAtrium.restoration.cleaned.exterior=new URL('../assets/mall/consolidation/atrium-cleaned.webp',import.meta.url).href;
+futureAtrium.restoration.fountain={exterior:new URL('../assets/mall/consolidation/atrium-restored.webp',import.meta.url).href};
+opening.find(scene=>scene.location==='atrium').art=futureAtrium.exterior;

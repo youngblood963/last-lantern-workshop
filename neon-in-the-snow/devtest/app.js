@@ -1,3 +1,4 @@
+import {activeLocation,adjacentLocations,concourseFacilities,destinationName,powerControlLocation,relatedRestoration,returnLocation} from './mall-routes.mjs';
 import {merchandiseCategories} from './merchandise.mjs';
 import {lightingArtwork} from './lighting-art.mjs?v=pixel-prototype-1';
 import {circuits,circuitFor,circuitPowered,centralPowerActive,operatingGenerators,powered,centralHeatingActive,fountainActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
@@ -173,6 +174,7 @@ async function travelThroughPortal(intro){
 const sharedCleaning={fountain:'atrium',maintenance:'service',west2:'balcony',east2:'balcony',
  'west2-0':'balcony','west2-1':'balcony','east2-0':'balcony','east2-1':'balcony'};
 function visualState(s,id){
+ if(id==='atrium'&&fountainActive(s))return 'fountain';
  const room=phase(s).rooms[id],art=mall[id].eras.future.art.restoration;
  const shared=sharedCleaning[id];
  if(!cleaned(s,id)&&!(shared&&cleaned(s,shared)))return null;
@@ -205,8 +207,8 @@ function showRoomProps(id,enabled){
  const room=phase(state).rooms[id];
  if(state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
   placeSprite(layer,'generator',.71,.91,{label:'Central Generator',open:()=>community.locationFunction('docks')});
- }else if(state.era==='future'&&circuits[id]&&phase(state).generators?.[id]){
-  placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(id)});
+ }else if(state.era==='future'&&circuits[powerControlLocation(id)]&&phase(state).generators?.[powerControlLocation(id)]){
+  placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(powerControlLocation(id))});
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
@@ -288,6 +290,16 @@ function passTime(){
  }
  button('Cancel',()=>showPanel('Options'),body);
 }
+function openRestoration(id){
+ if(id!=='eastescalator'&&id!=='restrooms1')return community.room(id);
+ const body=openPanel(destinationName(id)+' Restoration');
+ const sections=id==='eastescalator'
+  ?[['East steps and electrical fixtures','eastescalator'],['West steps and electrical fixtures','westescalator']]
+  :[['Community Showers','restrooms1'],['Community Laundry','restrooms2']];
+ if(id==='restrooms1')text(body,'Restoring both wings provides 10 Water and 10 Hygiene per day before powered repurposing bonuses.');
+ else text(body,'Repair both sides from one project. Completed mechanical work counts toward the remaining materials.');
+ for(const [label,section] of sections)button(label,()=>community.room(section),body);
+}
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
@@ -320,7 +332,7 @@ function render(){
  else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
  el('status').textContent=(atOpening?(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':'DEVTEST'):(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
- el('location').textContent=atOpening?scene.title:room.name+(state.inside?' · Interior':'');
+ el('location').textContent=atOpening?scene.title:destinationName(room.id)+(state.inside?' · Interior':'');
  delete el('description').dataset.storefrontPreview;
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
@@ -354,7 +366,7 @@ function render(){
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const restorationShortcut=el('restoration-shortcut');
- restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!restorationAvailable(state,state.location)||(pixel&&!state.inside);
+ restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
  const navigate=sceneNavigation({
   layer:el('scene-navigation'),fallback:el('offscreen-exits'),
@@ -382,15 +394,20 @@ function render(){
   return;
  }
  const finishActions=()=>{
+  if(state.era==='future'&&!state.setupActive&&(!restrooms(room.id)||state.inside)){
+   for(const id of relatedRestoration(room.id)){
+    if(/^(east|west)1$/.test(id)&&restorationAvailable(state,id))button('Concourse Restoration',()=>community.room(id),actions);
+   }
+  }
   if(state.setupActive)button('Begin Day 1',confirmBeginDay,actions);
  };
  if(restrooms(room.id)){
   if(!state.inside){
    travel('enter','Enter Bathroom','entry',()=>{state.inside=true;});
    travel('back','Back','travel',()=>state.history.at(-1)===room.links[0]?back(state):move(state,room.links[0]),
-    {classicAction:()=>back(state),destination:mall[room.links[0]].name});
+    {destination:mall[room.links[0]].name});
   }else{
-   if(state.era==='future'&&!state.setupActive&&restorationAvailable(state,room.id))button('Restore Bathroom',()=>community.room(room.id),actions);
+   if(state.era==='future'&&!state.setupActive)button('Food Court Restroom Restoration',()=>openRestoration(room.id),actions);
    if(completed)button(completedProject.title,()=>community.locationFunction(room.id),actions);
    else add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    travel('exit','Exit Bathroom','entry',()=>{state.inside=false;});
@@ -406,15 +423,19 @@ function render(){
  }
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
-  else if(restorationAvailable(state,room.id)){
+  else if(restorationAvailable(state,room.id)||room.id==='eastescalator'&&restorationAvailable(state,'westescalator')){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
-   button(label,()=>community.room(room.id),actions);
+   button(room.id==='eastescalator'?'Restore Escalators':label,()=>openRestoration(room.id),actions);
   }
  }
  if(room.store){
   if(!state.inside){
    travel('enter','Enter Store','entry',()=>{state.inside=true;},{destination:'Enter '+room.name});
-   travel('back','Back','travel',()=>back(state),{destination:mall[room.parent].name});
+   travel('back','Back','travel',()=>back(state),{destination:destinationName(returnLocation(state))});
+   if(room.id==='rink'||room.id==='arcade'){
+    const id=room.id==='rink'?'arcade':'rink';
+    travel(id,destinationName(id),'travel',()=>move(state,id,{fromExterior:true}));
+   }
    finishActions();
    return;
   }
@@ -441,21 +462,31 @@ function render(){
    else spend('Search for Supplies','salvage',search);
   }
   if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
-  travel('exit','Exit Store','entry',()=>{state.inside=false;});
+  if(/^\d+$/.test(room.id)||concourseFacilities[room.parent]?.includes(room.id)){
+   travel('exit','Exit Store','entry',()=>back(state),{destination:destinationName(returnLocation(state))});
+  }else{
+   travel('exit','Exit Store','entry',()=>{state.inside=false;});
+  }
   finishActions();
   return;
  }
  const interactions=[...actions.children];
  actions.replaceChildren();
- for(const id of room.links){
+ for(const id of adjacentLocations(room.id,state.era)){
   // Keep the concealed portal route hidden until the scripted discovery.
   if(id==='storage'&&!state.portal)continue;
   if(mall[id].eras[state.era].restricted){
    if(navigationMode!=='classic')navigate(id,mall[id].name,()=>update(()=>{feedback='This entrance is currently inaccessible.';}));
    continue;
   }
-  const target=mall[id],label=restrooms(id)?'Approach Bathroom':target.store&&/^\d+$/.test(id)?id+' · '+target.name:target.name;
-  const navigation=travel(id,label,'travel',()=>move(state,id),{destination:target.name});
+  const target=mall[id];
+  const numbered=/^\d+$/.test(id);
+  const label=numbered?id+' · '+target.name:destinationName(id);
+  const navigation=travel(id,label,'travel',()=>{
+   if(!move(state,id))return false;
+   if(numbered)state.inside=true;
+   return true;
+  },{destination:destinationName(id)});
   const stores=target.links.filter(link=>/^\d+$/.test(link)).map(link=>mall[link])
    .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted);
   if(stores.length){
@@ -468,7 +499,7 @@ function render(){
  if(room.id==='storage'&&state.portal)navigate('portal','Enter Portal',()=>travelThroughPortal(false),
   {label:state.era==='future'?'Portal to 1986':'Portal to the Future'});
  actions.append(...interactions);
- if(state.era==='future'&&!state.setupActive&&circuits[room.id])button('Regional Power',()=>generatorPanel(room.id),actions);
+ if(state.era==='future'&&!state.setupActive&&circuits[powerControlLocation(room.id)])button('Regional Power',()=>generatorPanel(powerControlLocation(room.id)),actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -678,11 +709,11 @@ function devtools(body,section){
  };
  if(category==='Navigation & Timeline'){
   if(toolName==='Jump to Location'){
-   const location=select('Location',Object.values(mall).map(room=>[room.name+' ('+room.id+')',room.id]),state.location);
+   const location=select('Location',Object.values(mall).filter(room=>activeLocation(room.id,state.era)===room.id).map(room=>[destinationName(room.id)+' ('+room.id+')',room.id]),state.location);
    tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});backToCategory();return;
   }
   openTool('Jump to Location');
-  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';});
+  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';state.location=activeLocation(state.location,state.era);});
   tool('Unlock Portal',()=>{state.portal=true;});
   tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;});
   tool('Restart Opening',()=>{Object.assign(state,{intro:0,openingBeat:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
@@ -834,7 +865,7 @@ function showPanel(name){
  if(name.startsWith('DEVTOOLS · '))devtools(body,name.slice('DEVTOOLS · '.length));
  if(!panel.open)panel.showModal();
 }
-const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>community.room(state.location),'Major Projects':()=>community.majorProjects(),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
+const sidebarActions={Map:()=>showDirectory(),Inventory:()=>showPanel('Inventory'),Restoration:()=>openRestoration(state.location),'Major Projects':()=>community.majorProjects(),Community:()=>community.community(),Resources:()=>community.resources(),'Community Log':()=>community.communityLog(),Options:()=>showPanel('Options')};
 for(const [name,action] of Object.entries(sidebarActions)){
  const node=button(name,()=>{if(!crossing&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';

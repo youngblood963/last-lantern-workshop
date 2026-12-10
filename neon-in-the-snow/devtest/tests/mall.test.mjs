@@ -1,3 +1,4 @@
+import {activeLocation,adjacentLocations,returnLocation} from '../mall-routes.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {restorable} from '../infrastructure.mjs';
 import {mall,opening} from '../data/mall.mjs';
 import {key,fresh,load,move,back,cross,advance,artwork,serialize} from '../state.mjs';
 
-test('every location has symmetric exits and both eras are reachable',()=>{
+test('all active mall locations and both eras are reachable',()=>{
  const stores=Object.values(mall).filter(room=>room.store);
  assert.equal(stores.length,51);
  assert.equal(stores.filter(room=>/^\d+$/.test(room.id)).length,40);
@@ -18,20 +19,21 @@ test('every location has symmetric exits and both eras are reachable',()=>{
    visited.add(id);
    const room=mall[id];
    assert.ok(room.eras[era].description);
-   for(const target of room.links){
-    assert.ok(mall[target].links.includes(id));
+   for(const target of adjacentLocations(id,era)){
+    assert.equal(activeLocation(target,era),target);
     const s={...fresh(),era,location:id,inside:room.store,portal:true};
     assert.ok(move(s,target));assert.equal(s.day,1);
     queue.push(target);
    }
   }
-  assert.equal(visited.size,Object.keys(mall).length);
+  assert.deepEqual([...visited].sort(),Object.keys(mall).filter(id=>activeLocation(id,era)===id).sort());
  }
- for(const wing of ['west','east'])assert.deepEqual(mall[wing+'escalator'].links,['atrium','balcony']);
+ assert.deepEqual(adjacentLocations('eastescalator','future'),['atrium','balcony']);
 });
 test('every storefront can be approached and returns to its parent',()=>{
  for(const room of Object.values(mall).filter(room=>room.store)){
-  const s={...fresh(),location:room.parent};
+  const origin=activeLocation(room.parent,'future');
+  const s={...fresh(),location:room.id==='arcade'?'rink':origin,inside:room.id==='arcade'};
   assert.ok(move(s,room.id));
   assert.equal(s.inside,false);
   s.inside=true;
@@ -39,7 +41,7 @@ test('every storefront can be approached and returns to its parent',()=>{
   assert.ok(room.eras.past.interior);
   s.inside=false;
   assert.ok(back(s));
-  assert.equal(s.location,room.parent);
+  assert.equal(s.location,origin);
  }
 });
 test('opening takes the player through the one hidden portal and saves location across eras',()=>{
@@ -57,7 +59,7 @@ test('opening takes the player through the one hidden portal and saves location 
  assert.ok(move(s,'service'));
  assert.ok(move(s,'maintenance'));
  assert.ok(move(s,'service'));assert.ok(move(s,'atrium'));
- for(const id of ['westescalator','balcony','service2','corridor2','storage'])assert.ok(move(s,id));
+ for(const id of ['eastescalator','balcony','service2','corridor2','storage'])assert.ok(move(s,id));
  assert.ok(cross(s));
  assert.equal(s.location,'storage');assert.equal(s.era,'future');
  assert.deepEqual(s.inventory,['test item',{id:'food',quantity:1}]);assert.deepEqual(s.restoration,{food:'heated'});
@@ -86,8 +88,8 @@ test('Back follows the route in reverse and the portal unlocks at discovery',()=
  assert.equal(s.location,'storage');assert.equal(s.era,'future');assert.ok(s.portal);
  advance(s);assert.equal(s.era,'past');
  const route=fresh();
- for(const id of ['atrium','west1','west1-0','101'])assert.ok(move(route,id));
- for(const id of ['west1-0','west1','atrium','entrance']){assert.ok(back(route));assert.equal(route.location,id);}
+ for(const id of ['fountain','atrium','west1-0','101'])assert.ok(move(route,id));
+ for(const id of ['west1-0','atrium','fountain','entrance']){assert.ok(back(route));assert.equal(route.location,id);}
 });
 
 test('old in-progress and completed saves migrate once',()=>{
@@ -201,4 +203,19 @@ test('cleaned escalators keep their approach perspective and 1986 artwork',()=>{
   assert.equal(artwork(room,'past',false,'cleaned',true),past.upper);
   assert.equal(artwork(room,'past',false,'cleaned',false),past.exterior);
  }
+});
+
+test('retired travel scenes migrate without moving restoration records or changing the return bank',()=>{
+ const old={...fresh(),intro:opening.length,location:'restrooms2',inside:true,history:['atrium','westescalator','balcony']};
+ old.phase.rooms.restrooms2={done:{plumbing:true},installed:{},bulbsInstalled:3};
+ const migrated=load({getItem:()=>serialize(old)});
+ assert.equal(migrated.location,'restrooms1');
+ assert.deepEqual(migrated.phase.rooms.restrooms2,old.phase.rooms.restrooms2);
+ assert.equal(activeLocation('west1','future'),'west1-0');
+ const route={...fresh(),location:'west2-1'};
+ assert.ok(move(route,'rink'));
+ assert.ok(move(route,'arcade',{fromExterior:true}));
+ assert.equal(returnLocation(route),'west2-1');
+ assert.ok(back(route));
+ assert.equal(route.location,'west2-1');
 });

@@ -14,14 +14,14 @@ test('the navigation preference defaults independently of campaign saves and per
  assert.equal(navigationPreference(storage),'point');
 });
 
-test('every storefront has a hotspot on its close-up, with no phantom fifth shop in upper panoramas',()=>{
+test('every storefront has a hotspot on its close-up, and every panorama depicts all five assigned shops',()=>{
  for(const era of ['past','future']){
   for(const room of Object.values(mall)){
    const anchors=hotspots.get(artworkPath(room.eras[era].art.exterior));
    if(room.store)assert.ok(anchors?.enter,room.id+' '+era);
    if(!/^(west|east)[12]-[01]$/.test(room.id))continue;
    const shops=room.links.filter(id=>mall[id].store);
-   const shown=room.floor===1?5:4;
+   const shown=5;
    for(const id of shops.slice(0,shown))assert.ok(anchors?.[id],id+' '+era);
    for(const id of shops.slice(shown))assert.equal(anchors?.[id],undefined,id+' '+era);
   }

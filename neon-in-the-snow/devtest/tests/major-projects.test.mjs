@@ -48,11 +48,13 @@ test('the catalog contains four infrastructure projects and exactly nine repurpo
  for(const project of projectDefinitions)for(const id of project.tools||[])assert.ok(items[id],`${project.id} references missing reusable tool ${id}`);
 });
 
-test('Mall Accessibility unlocks from both escalators alone and awards its established 100 RP once',()=>{
+test('Mall Accessibility unlocks from restored atrium and both escalators and awards its established 100 RP once',()=>{
  const s=fresh();
  roomState(s,'westescalator').done['escalator-repair']=true;
  assert.deepEqual(completeMajorProjects(s),[]);
  roomState(s,'eastescalator').done['escalator-repair']=true;
+ assert.deepEqual(completeMajorProjects(s),[]);
+ setupCentralPower(s);restoreLocation(s,'atrium');
  const completed=completeMajorProjects(s);
  assert.equal(completed.length,1);
  assert.equal(completed[0].id,'mall-accessibility');
@@ -101,7 +103,7 @@ test('Central HVAC requires the live Central Generator and adds 25 Warmth only w
 });
 
 test('a failed project completion is atomic and committed equipment cannot be counted twice',()=>{
- let s=fresh();restoreLocation(s,'entrance');
+ let s=fresh();setupCentralPower(s);restoreLocation(s,'atrium');restoreLocation(s,'entrance');
  roomState(s,'westescalator').done['escalator-repair']=true;roomState(s,'eastescalator').done['escalator-repair']=true;completeMajorProjects(s);
  receive(s,'baseball-bat',10);receive(s,'lumber',10);receive(s,'hardware',5);receive(s,'lockset',2);
  const project=projectById['repurpose:entrance'];
@@ -123,7 +125,7 @@ test('a failed project completion is atomic and committed equipment cannot be co
 });
 
 test('the Community Chest collects hourly arcade output through the existing Collect All interface',async()=>{
- let s=fresh();restoreLocation(s,'entrance');
+ let s=fresh();setupCentralPower(s);restoreLocation(s,'atrium');restoreLocation(s,'entrance');
  roomState(s,'westescalator').done['escalator-repair']=true;roomState(s,'eastescalator').done['escalator-repair']=true;completeMajorProjects(s);
  supplyProject(s,'repurpose:entrance');assert.equal(completeProject(s,'repurpose:entrance').ok,true);
  restoreLocation(s,'arcade');supplyProject(s,'repurpose:arcade');assert.equal(completeProject(s,'repurpose:arcade').ok,true);
@@ -134,8 +136,9 @@ test('the Community Chest collects hourly arcade output through the existing Col
  const loot=Object.keys(s.phase.dockStorage).filter(id=>id!=='fuel');assert.equal(loot.length,1);
  s.location='docks';roomState(s,'docks').done.debris=true;
  const {collectDockStorage}=await import('../work.mjs');
+ const startingFuel=quantity(s,'fuel');
  assert.equal(collectDockStorage(s),true);
- assert.equal(quantity(s,'fuel'),1);
+ assert.equal(quantity(s,'fuel'),startingFuel+1);
  assert.equal(quantity(s,loot[0]),1);
  assert.deepEqual(s.phase.dockStorage,{});
 });
@@ -227,4 +230,23 @@ test('reloading removes only the false legacy central installation and retains r
  assert.deepEqual(powerCoverage(repaired),{supplied:1,total:7});
  assert.equal(quantity(repaired,'fuel'),2);
  assert.equal(phase(repaired).majorProjects['central-generator'],undefined);
+});
+
+test('earned accessibility and an already repaired escalator survive the revised mall layout',async()=>{
+ const {startWork,task}=await import('../work.mjs');
+ const s={...fresh(),location:'eastescalator'};
+ phase(s).majorProjects={'mall-accessibility':{completed:true}};
+ s.points=100;
+ cleanAll(s,'eastescalator');cleanAll(s,'westescalator');
+ roomState(s,'eastescalator').done['escalator-repair']=true;
+ phase(s).accomplished['eastescalator:escalator-repair']=true;
+ for(const id of ['eastescalator','westescalator'])phase(s).accomplished[id+':cleaned']=true;
+ const saved=copy(s);
+ assert.equal(freeMovementUnlocked(saved),true);
+ assert.deepEqual(task(saved,'eastescalator','escalator-repair').materials,{hardware:2,'electrical-kit':1});
+ receive(saved,'tools',1);receive(saved,'hardware',2);receive(saved,'electrical-kit',1);
+ assert.match(startWork(saved,'eastescalator','escalator-repair'),/complete/i);
+ assert.equal(roomState(saved,'westescalator').done['escalator-repair'],true);
+ assert.equal(saved.points,110);
+ assert.deepEqual(completeMajorProjects(saved),[]);
 });

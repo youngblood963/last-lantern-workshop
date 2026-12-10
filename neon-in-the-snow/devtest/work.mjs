@@ -840,13 +840,13 @@ function finishIndependentJob(state,labor,job){
  phase(state).dayLog.assignments.push(message);
 }
 
-function progressIndependentJob(state,labor,job,crew,elapsed,player=false){
+function progressIndependentJob(state,labor,job,crew,elapsed,player=false,charge=true){
  const worked=crew.length*elapsed;
  job.remaining=Math.max(0,job.remaining-worked-(player?elapsed:0));
  job.workers=crew.map(w=>w.name);
  job.status='in-progress';
  for(const worker of crew)recordLabor(worker,elapsed);
- labor.spent[job.category]=(labor.spent[job.category]||0)+worked;
+ if(charge)labor.spent[job.category]=(labor.spent[job.category]||0)+worked;
  if(job.project){
   const project=phase(state).installations[job.project];
   project.remainingCrewMinutes=job.remaining;
@@ -890,8 +890,8 @@ function advanceIndependentClock(state,minutes,helpers,projectId,applyWork,assis
    job.status='paused';job.workers=[];
   }
   if(assistance){
-   progressIndependentJob(state,labor,assistance.job,assistance.crew,step,true);
-   assistance.reserved-=step*assistance.crew.length;
+   progressIndependentJob(state,labor,assistance.job,assistance.crew,step,true,!assistance.personal);
+   if(!assistance.personal)assistance.reserved-=step*assistance.crew.length;
   }
   processHourlyScavenging(state,from,p.minute);
  }
@@ -924,24 +924,25 @@ export function assistWork(state,id,minutes,{personally=false}={}){
  if(!job||p.results||state.setupActive||state.era!=='future'||(state.location!==job.location&&!relatedRestoration(state.location).includes(job.location))||
   needsEntry(job.location)&&!state.inside)return 'Visit the project site during the working day.';
  if(!jobReady(state,job))return 'The project is awaiting prerequisites or tools.';
+ if(!personally&&job.standard===1)return 'This task uses one worker. Choose Work Personally to take over.';
  const labor=allocationDay(state),free=freeIndependentWorkers(state,[]);
  const budget=jobBudget(state,labor,job.category);
  const preferred=new Set(job.workers);
  const ordered=[...free.filter(w=>preferred.has(w.name)),...free.filter(w=>!preferred.has(w.name))];
  const unassigned=ordered.filter(w=>preferred.has(w.name)||!Object.values(labor.jobs).some(other=>other!==job&&other.status==='in-progress'&&other.workers.includes(w.name)));
- const maxCrew=personally?0:Math.min(job.standard,unassigned.length,budget);
+ const maxCrew=personally?job.minimum-1:Math.min(job.standard,unassigned.length,budget);
  const crew=unassigned.slice(0,maxCrew);
  if(crew.length+1<job.minimum)return 'Insufficient Crew.';
  if(!personally&&(job.status!=='in-progress'||!crew.length))return 'Awaiting Labor Allocation or an eligible crew.';
  const available=rules.end-p.minute;
- const span=Math.min(minutes,available,Math.ceil(job.remaining/(crew.length+1)),crew.length?Math.floor(budget/crew.length):Infinity);
+ const span=Math.min(minutes,available,Math.ceil(job.remaining/(crew.length+1)),!personally&&crew.length?Math.floor(budget/crew.length):Infinity);
  if(span<=0)return 'There is no time left for this shift.';
  if(!personally){
   job.lastAssist={day:state.day,minutes:span};
   p.dayLog.assistance??=[];
   p.dayLog.assistance.push(job.title+' · Player assisted '+span+' min');
  }
- advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,reserved:crew.length*span});
+ advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,personal:personally,reserved:personally?0:crew.length*span});
  if(personally&&job.remaining){job.status='paused';job.workers=[];}
  return job.remaining?'Work paused · '+job.remaining+' person-min remaining.':job.title+' complete.';
 }

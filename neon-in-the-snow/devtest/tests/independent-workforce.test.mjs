@@ -146,3 +146,32 @@ test('paid work pauses at closing and stays with the site if a worker leaves',()
  assert.equal(s.phase.labor.jobs['department:walls'],undefined);
  assert.equal(quantity(s,'joint-compound'),0);
 });
+
+test('single-worker fixture jobs support a player handoff without doubling the approved crew',()=>{
+ const s=setup(2,{plumbing:100});
+ s.location='restrooms1';
+ restore(s,'restrooms1');delete s.phase.rooms.restrooms1.done.sinks;
+ receive(s,'pipe');receive(s,'plumbing-kit');
+ advanceClock(s,20);
+ const id='restrooms1:sinks';
+ assert.equal(s.phase.labor.jobs[id].remaining,40);
+ assert.match(assistWork(s,id,15),/one worker/i);
+ assert.match(assistWork(s,id,40,{personally:true}),/complete/i);
+ assert.equal(s.phase.rooms.restrooms1.done.sinks,true);
+ assert.equal(s.phase.labor.spent.plumbing,20);
+ assert.equal(quantity(s,'pipe'),0);
+});
+
+test('the player can lead two survivors to resume a paid three-person repair after a departure',()=>{
+ const s=setup(3,{maintenance:100});s.location='department';s.phase.labor.priority='department';
+ restore(s,'department');delete s.phase.rooms.department.done.walls;
+ receive(s,'joint-compound',4);receive(s,'tools');
+ advanceClock(s,30);
+ delete s.phase.workers['Crew 2'];
+ setAllocation(s,{});
+ assert.match(assistWork(s,'department:walls',Infinity,{personally:true}),/complete/i);
+ assert.equal(s.phase.rooms.department.done.walls,true);
+ assert.equal(s.phase.minute,840);
+ assert.equal(s.phase.labor.spent.maintenance,90);
+ assert.equal(quantity(s,'joint-compound'),0);
+});

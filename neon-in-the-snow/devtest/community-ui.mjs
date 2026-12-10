@@ -161,8 +161,8 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   text(body,job.status==='in-progress'?'In Progress · '+Math.ceil(job.remaining/Math.max(1,crew))+' working min at current staffing':'Paused · '+job.minimum+' minimum workers');
   if(job.lastAssist?.day===s.day)text(body,'Player assisted '+job.lastAssist.minutes+' min during the last shift.');
   if(!onSite||s.setupActive||phase(s).results)return;
-  if(job.minimum===1)button('Work Personally',()=>commit(()=>assistWork(s,job.id,Infinity,{personally:true}),back),body);
-  if(job.status!=='in-progress')return;
+  button(job.minimum===1?'Work Personally':'Lead Required Crew',()=>commit(()=>assistWork(s,job.id,Infinity,{personally:true}),back),body);
+  if(job.status!=='in-progress'||job.standard===1)return;
   const label=text(body,'Assist Crew duration ','label'),choice=document.createElement('select');
   for(const [name,value] of [['30 minutes',30],['1 hour',60],['2 hours',120],['4 hours',240],['Until completion or closing',Infinity]])choice.add(new Option(name,String(value)));
   label.append(choice);

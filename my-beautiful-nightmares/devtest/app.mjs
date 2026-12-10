@@ -1,13 +1,13 @@
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-two';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-two-polish';
 import { speak } from './progress.mjs';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-two';
-import { showCollection } from './sanctuary.mjs?v=chapter-two';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-two';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-exits';
+import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-two-polish';
+import { showCollection } from './sanctuary.mjs?v=chapter-two-polish';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-two-polish';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=chapter-two-polish';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=chapter-two';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=chapter-two-polish';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=chapter-two';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=chapter-two-polish';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -26,14 +26,16 @@ let adventure = null;
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
-  'doll-porch': {bounds:[38,57,24,30],duration:3600},
+  'doll-porch': {bounds:[56,62,13,27],duration:3200,porch:true},
+  'mumbles-porch': {bounds:[56,72,14,17],duration:3200,porch:true},
   'cemetery-dig': {bounds:[47,54,23,28],duration:3800},
-  'razor-claws': {bounds:[57,24,32,58],duration:3200},
+  'razor-claws': {bounds:[55,21,29,49],duration:3200},
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
   'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
 };
 let abilityPlayback = null;
+let mausoleumRattle = null;
 
 function stopAbilityAnimation() {
   if (!abilityPlayback) return;
@@ -45,12 +47,12 @@ function stopAbilityAnimation() {
 function playAbilityAnimation(effect) {
   const animation = abilityAnimations[effect];
   if (!animation || state.reduceMotion || reducedMotion.matches) return;
-  const node = pos(el('div',`sprite ability-animation ${effect}`),animation.occlude ? [0,0,100,100] : animation.bounds);
+  const node = pos(el('div',`sprite ability-animation ${effect}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
   const gif = el('img');
   gif.alt = '';
   gif.draggable = false;
-  if (animation.occlude) {
-    const track = pos(el('div','doll-crawl-track'),animation.bounds);
+  if (animation.occlude || animation.porch) {
+    const track = pos(el('div',animation.porch ? 'porch-track' : 'doll-crawl-track'),animation.bounds);
     track.append(gif);
     node.append(track);
   } else node.append(gif);
@@ -71,7 +73,7 @@ function playAbilityAnimation(effect) {
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
-  const asset = {'doll-porch':'doll-crawl','cemetery-dig':'bed-dig'}[effect] ?? effect;
+  const asset = {'cemetery-dig':'bed-dig'}[effect] ?? effect;
   gif.src = `./art/${asset}.gif?v=phase-one`;
 }
 
@@ -140,6 +142,7 @@ function activate(target) {
 }
 function go(room) {
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
+  mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
   if (state.tutorial === lessons.complete) unlockMumbles();
   feedback = '';
   render();
@@ -214,10 +217,26 @@ function navigationArrow(destination, [direction,bounds]) {
   stage.append(node);
 }
 function sprite(name,bounds,style = '') {
-  stage.append(pos(image(art(name),`sprite ${style}`),bounds));
+  const node = pos(image(art(name),`sprite ${style}`),bounds);
+  stage.append(node);
+  return node;
+}
+function enlarged([x,y,w,h],factor = 1.25) {
+  return [Math.max(0,Math.min(100-w*factor,x-w*(factor-1)/2)),
+    Math.max(0,Math.min(100-h*factor,y-h*(factor-1)/2)),w*factor,h*factor];
 }
 function prop(name,bounds) {
-  stage.append(pos(image(itemArt(name),state.tutorial ? 'prop tutorial-item' : 'prop'),bounds));
+  stage.append(pos(image(itemArt(name),state.tutorial ? 'prop tutorial-item' : 'prop'),enlarged(bounds)));
+}
+const departureArt = {
+  'living-doll':'doll','monster-under-the-bed':'bed-monster','shadow-creature':'shadow',
+  doppelganger:'double','skeleton-reveal':'skeleton','undertaker-reveal':'undertaker-true',
+  'zombie-reveal':'zombie','werewolf-recruit':'werewolf-well','mumbles-recruit':'mumbles',
+};
+function departingSprite(dialogue) {
+  const artName = departureArt[dialogue?.after] ?? departureArt[dialogue?.sceneEffect];
+  if (!artName || state.reduceMotion || reducedMotion.matches) return null;
+  return stage.querySelector(`.sprite[src$="/${artName}.webp"]`)?.cloneNode() ?? null;
 }
 function eyes(points) {
   for (const [x,y] of points) {
@@ -228,6 +247,7 @@ function eyes(points) {
 }
 function finishDialogue() {
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
+  const departure = departingSprite(state.dialogue);
   advance(state);
   if (finishedHedge && !state.dialogue) complete();
 
@@ -236,6 +256,11 @@ function finishDialogue() {
     finishPrompt();
   }
   render();
+  if (!state.dialogue && departure) {
+    departure.className = 'sprite encounter-departure';
+    stage.append(departure);
+    departure.addEventListener('animationend',() => departure.remove(),{once:true});
+  }
   if (!state.dialogue && !panel.open) $('room').focus();
 }
 function mumblesRetrieval(bounds,item,animation) {
@@ -251,7 +276,7 @@ function renderStudy(dialogue) {
     const shrinking = dialogue?.lines[dialogue.index]?.[0] === 'Mumbles' && state.tutorial === lessons.hint;
     if (shrinking) {
       mumblesRetrieval(studyTargets.mumbles,'study-key','');
-    } else {
+    } else if (!state.found.includes('mumbles') || dialogue?.sceneEffect === 'mumbles-recruit') {
       sprite('mumbles',studyTargets.mumbles);
       if (state.found.includes('mumbles')) prop('repaired-bell',[52.3,75,2,3]);
     }
@@ -276,11 +301,12 @@ function chapterTwoBackground(room,q) {
 }
 function renderCemetery(room,dialogue) {
   const q = cemetery(state);
+  if (room === 'mausoleum' && !q.keyLit) sprite('bench-shadow',[13,59,19,16],'bench-shadow');
   const props = {
     'cemetery-entrance':{toy:[71,73,4,5],toe:[13,78,3,4]},
     'cottage-rear':{rib:[26,67,4,5],crowbar:[50,61,4,13]},
     'cottage-interior':{tonic:[36,40,5,8]},
-    mausoleum:{nightshade:[11,69,5,9],...(q.keyLit && !q.door ? {'cottage-key':[77,77,3,4]} : {})},
+    mausoleum:{nightshade:[11,69,5,9],...(q.keyLit && !q.door ? {'cottage-key':[22,64,4,5]} : {})},
     meadow:{jaw:[16,80,5,5]},casket:{ointment:[23,69,5,6]},
   };
   for (const [id,bounds] of Object.entries(props[room] ?? {})) {
@@ -289,17 +315,27 @@ function renderCemetery(room,dialogue) {
   if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
   if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
   if (room === 'cottage-front' && q.shovelLit && !state.acquired.includes('shovel')) prop('shovel',[47,70,17,8]);
-  if (room === 'cottage-front' && dialogue?.sceneEffect === 'mumbles-porch') mumblesRetrieval([52,67,12,20],'shovel','mumbles-couch');
   if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
-  if (room === 'cottage-interior') sprite(state.found.includes('undertaker') ? 'undertaker-true' : 'undertaker-human',[57,31,19,57],dialogue?.sceneEffect === 'undertaker-reveal' ? 'reveal' : '');
-  if (room === 'casket' && state.found.includes('skeleton')) sprite('skeleton',[24,17,38,68],dialogue?.sceneEffect === 'skeleton-reveal' ? 'skeleton-rise' : '');
+  if (room === 'cottage-interior') {
+    if (dialogue?.sceneEffect === 'undertaker-reveal') sprite('undertaker-true',[57,31,19,57],'reveal');
+    else if (!state.found.includes('undertaker')) sprite('undertaker-human',[57,31,19,57]);
+  }
+  if (room === 'graveyard' && dialogue?.sceneEffect === 'skeleton-reveal') sprite('skeleton',[65,43,13,40],'skeleton-rise');
   if (room === 'mausoleum' && q.coffin) {
     sprite('sarcophagus-lid',[28,58,32,15],'lid-displaced');
-    sprite('zombie',[43,29,18,34],'reveal');
+    if (dialogue?.sceneEffect === 'zombie-reveal') sprite('zombie',[75,40,17,45],'reveal');
   } else if (room === 'mausoleum' && q.zombieActive) {
-    sprite('sarcophagus-lid',[36,44,36,16],dialogue?.sceneEffect === 'sarcophagus-rattle' ? `coffin-rattle cue-${q.zombieActive}` : '');
+    const elapsed = mausoleumRattle === null ? Infinity : performance.now() - mausoleumRattle;
+    const animate = elapsed < 1250 && !state.reduceMotion && !reducedMotion.matches;
+    const lid = sprite('sarcophagus-lid',[36,44,36,16],animate ? `coffin-rattle cue-${q.zombieActive}` : '');
+    if (animate) {
+      lid.style.animationDelay = `-${elapsed}ms`;
+      const dust = pos(el('div','coffin-dust'),[37,50,36,11]);
+      dust.style.animationDelay = `-${elapsed}ms`;
+      stage.append(dust);
+    }
   }
-  if (room === 'meadow' && q.wolf && !abilityPlayback) sprite(q.cured ? 'werewolf-well' : 'werewolf-itchy',q.cured ? [43,26,23,59] : [45,30,23,54]);
+  if (room === 'meadow' && q.wolf && !abilityPlayback && (!q.cured || dialogue?.sceneEffect === 'werewolf-recruit')) sprite(q.cured ? 'werewolf-well' : 'werewolf-itchy',q.cured ? [43,26,23,59] : [45,30,23,54]);
   if (room === 'meadow' && !q.wolf) {
     sprite('werewolf-itchy',[46,35,20,43],'silhouette');
     eyes([[54,46],[56,46]]);
@@ -360,7 +396,7 @@ function renderStage() {
   } else if (!state.tutorial && !chapterTwo && visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
-  if (room === 'porch' && porchOpen(state)) {
+  if (room === 'porch' && porchOpen(state) && !state.found.includes(mainIds.double)) {
     const double = state.found.includes(mainIds.double) || (pending === mainIds.double && line > 0);
     sprite(double ? 'double' : 'neighbor',[42,29,21,55],
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
@@ -370,16 +406,18 @@ function renderStage() {
     for (const [destination,exit] of Object.entries(links)) {
       if (chapterTwoExitAllowed(state,destination)) navigationArrow(destination,exit);
     }
+    if (cottageSideExits[room]) navigationArrow(...cottageSideExits[room]);
     if (room === 'street' && canEnterChapterTwo(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
   const targets = chapterTwo ? Object.fromEntries(Object.entries(chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
     : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
-  if (room === 'mausoleum') targets['dark-floor'] = [69,69,20,16];
+  const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
+    : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening']) : null;
   for (const [target,bounds] of Object.entries(targets)) {
     const action = actionFor(target);
     const doorExit = !selection &&
       ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
-    if (action && !doorExit) hotspot(action.label,bounds,() => activate(target),target,mode);
+    if (action && !doorExit) hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,mode);
   }
   if (abilityPlayback) {
     stage.append(abilityPlayback.node);
@@ -391,7 +429,7 @@ function renderStage() {
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
-      'Neighbor':[51,6], 'Doppelgänger':[51,6] };
+      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7] };
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
@@ -534,6 +572,7 @@ function finishPrompt() {
 }
 function launch(progress, source) {
   stopAbilityAnimation();
+  mausoleumRattle = null;
   state = progress;
   persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
   savedSnapshot = source === 'auto' ? persistedSnapshot : null;

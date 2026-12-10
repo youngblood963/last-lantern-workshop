@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=chapter-two';
+import { localKey, readProgress } from './world.mjs?v=chapter-two-polish';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

@@ -14,13 +14,18 @@ export const chapterTwoRooms = {
 };
 export const chapterTwoExits = {
   'cemetery-entrance':{street:['down',[35,86,30,14]],graveyard:['up',[32,15,37,59]]},
-  graveyard:{'cemetery-entrance':['down',[35,87,30,13]],'cottage-front':['right',[82,31,18,33]],mausoleum:['up',[49,28,22,25]],meadow:['left',[0,41,17,28]]},
-  'cottage-front':{graveyard:['down',[34,90,34,10]],'cottage-rear':['right',[84,47,16,32]],'cottage-interior':['up',[43,42,18,25]]},
-  'cottage-rear':{'cottage-front':['left',[0,64,18,24]]},
+  graveyard:{'cemetery-entrance':['left',[1,12,24,48]],'cottage-front':['right',[80,18,20,31]],mausoleum:['up',[47,12,17,31]],meadow:['down',[26,88,44,12]]},
+  'cottage-front':{graveyard:['down',[34,90,34,10]],'cottage-rear':['right',[87,58,13,24]],'cottage-interior':['up',[43,42,18,25]]},
+  'cottage-rear':{'cottage-front':['left',[0,59,16,25]]},
   'cottage-interior':{'cottage-front':['down',[42,87,29,13]]},
-  mausoleum:{graveyard:['down',[38,86,26,14]]},
+  mausoleum:{graveyard:['up',[60,17,15,31]]},
   meadow:{graveyard:['down',[35,88,30,12]]},
   casket:{graveyard:['down',[35,86,30,14]]},
+};
+
+export const cottageSideExits = {
+  'cottage-front':['cottage-rear',['left',[0,57,16,25]]],
+  'cottage-rear':['cottage-front',['right',[85,59,15,25]]],
 };
 
 const items = {
@@ -76,11 +81,7 @@ export function enterChapterTwoRoom(s, room) {
   if (q.hedge || q.coffin) return;
   const stage = q.cured && (q.zombieStage ?? 0) < 3 ? 3 :
     s.acquired.includes('nightshade') && q.zombieStage < 2 ? 2 : !q.zombieStage ? 1 : 0;
-  if (stage) {
-    q.zombieActive = q.zombieStage = stage;
-    lottie(s,["Something's moving in there!","There it goes again.","It's getting awfully quiet..."][stage-1]);
-    s.dialogue.sceneEffect = 'sarcophagus-rattle';
-  }
+  if (stage) q.zombieActive = q.zombieStage = stage;
 }
 
 const objects = {
@@ -89,7 +90,7 @@ const objects = {
   'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[41,71,27,12]]},
   'cottage-rear':{rib:['Rib',[25,65,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]]},
-  mausoleum:{'cottage-key':['Cottage Key',[75,75,7,8]],nightshade:['Nightshade',[9,67,9,12]],coffin:['Sarcophagus',[37,43,37,33]]},
+  mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[9,62,7,12]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
   casket:{ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
 };
@@ -100,13 +101,16 @@ const available = (s,id) => {
   if (pickup.has(id) && s.acquired.includes(id)) return false;
   if (id === 'cottage-key') return q.keyLit && !q.door;
   if (id === 'ointment') return q.excavated;
+  if (id === 'remains') return !s.found.includes('skeleton');
+  if (id === 'undertaker') return !s.found.includes(id);
+  if (id === 'wolf') return !q.cured;
   return true;
 };
 export function chapterTwoInteraction(s,target,mode,selection) {
   if (s.dialogue) return null;
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterTwoRooms[s.room][0]}`} : null;
   const object = chapterTwoTargets(s.room)[target];
-  if (target === 'dark-floor' && s.room === 'mausoleum' && selection?.id === 'light') return {label:'Shine Flashlight on the Floor'};
+  if (target === 'dark-floor' && selection?.id === 'light' && mode === 'hand' && object) return {label:'Shine Flashlight Under the Bench'};
   if (!object || !available(s,target)) return null;
   const name = target === 'wolf' && cemetery(s).wolf ? 'Werewolf' : object[0];
   if (selection && mode === 'hand') return {label:`Use on ${name}`};
@@ -144,7 +148,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
     lottie(s,use('shadow-creature','ability') ? 'Right through the keyhole. I wish I could do that.' : 'Click! That was easier than knocking.');
     if (use('shadow-creature','ability')) effect('shadow-keyhole');
   } else if (target === 'dark-floor' && use('light') && !q.door) {
-    q.keyLit = true; line(s,'You','Something metal catches the beam on the floor.');
+    q.keyLit = true; line(s,'You','Something metal catches the beam beneath the bench.');
   } else if (target === 'porch' && use('light')) {
     q.shovelLit = true; line(s,'You','The beam picks out a shovel tucked under the porch.');
   } else if (target === 'porch' && q.shovelLit && (use('living-doll','ability') || use('mumbles','ability')) && give(s,'shovel')) {
@@ -171,15 +175,17 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'grave' && q.excavated && mode === 'hand' && !selection) {
     s.room = 'casket';
   } else if (target === 'remains' && use('bones') && !s.found.includes('skeleton')) {
-    consume(s,'bones'); recruit(s,'skeleton'); line(s,'Skeleton','There you are! I was starting to fall to pieces.');
+    consume(s,'bones'); recruit(s,'skeleton'); s.room = 'graveyard'; line(s,'Skeleton','There you are! I was starting to fall to pieces.');
     effect('skeleton-reveal');
   } else if (target === 'coffin' && use('crowbar') && q.zombieActive && !q.coffin && !q.hedge) {
     q.coffin = true; q.zombieActive = 0; recruit(s,'zombie'); line(s,'Zombie','Air. Finally.');
+    effect('zombie-reveal');
   } else if (target === 'wolf' && !q.wolf && (use('light') || use('toy'))) reveal();
   else if (target === 'wolf' && q.wolf && use('toy')) {
     consume(s,'toy'); line(s,'Werewolf','I’m keeping that. Tell anyone and I’ll deny it.');
   } else if (target === 'wolf' && q.wolf && !q.cured && use('treatment')) {
     consume(s,'treatment'); q.cured = true; recruit(s,'werewolf'); line(s,'Werewolf','They’re gone! I can stand still again. Need me to tear anything up?');
+    effect('werewolf-recruit');
   } else if (target === 'hedge' && !q.hedge && use('werewolf','ability')) {
     if (!s.found.includes('undertaker') || q.borrowed) lottie(s,'We still owe the Undertaker his shovel. Come on, we can’t just keep it!');
     else {
@@ -191,9 +197,10 @@ export function inspectChapterTwo(s,target,mode,selection) {
     give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
   } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');
   else if (!selection && target === 'undertaker' && mode === 'talk') line(s,'Undertaker',s.found.includes('undertaker') ? 'You can tell a lot by what someone leaves behind.' : q.memory ? 'Any luck at the grave?' : 'I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?');
-  else if (!selection && target === 'coffin') line(s,'You',q.coffin ? 'The lid is open.' : q.zombieActive ? 'The stone lid is loose, but it’s much too heavy for my fingers.' : 'The lid sits still.');
+  else if (!selection && target === 'remains' && mode === 'talk') line(s,'You','Well, you’re a good listener. I’ll give you that.');
+  else if (!selection && target === 'coffin') line(s,'You',q.coffin ? 'The lid is open.' : 'An old stone lid seals the sarcophagus.');
   else if (!selection && mode === 'eye') {
-    const descriptions = {gate:q.gate ? 'The gate stands open.' : 'The iron lock has a familiar symbol.',porch:'There’s a dark gap underneath the boards.',grave:q.excavated ? 'The casket is open below.' : 'The soil here is freshly turned.','cottage-door':q.door ? 'The door is unlocked.' : 'An old iron lock holds it shut.',wolf:q.wolf ? 'That fur looks like it could hide a hundred fleas.' : 'Two eyes stare back from the bushes.',hedge:q.hedge ? 'A passage leads onward.' : 'Thick brambles choke the arch.',remains:'A few pieces seem to be missing.'};
+    const descriptions = {'dark-floor':q.keyLit ? 'The light reaches beneath the stone bench.' : "It's too dark beneath the bench to see anything clearly.",gate:q.gate ? 'The gate stands open.' : 'The iron lock has a familiar symbol.',porch:'There’s a dark gap underneath the boards.',grave:q.excavated ? 'The casket is open below.' : 'The soil here is freshly turned.','cottage-door':q.door ? 'The door is unlocked.' : 'An old iron lock holds it shut.',wolf:q.wolf ? 'That fur looks like it could hide a hundred fleas.' : 'Two eyes stare back from the bushes.',hedge:q.hedge ? 'A passage leads onward.' : 'Thick brambles choke the arch.',remains:'Dust has settled over the bones. It looks like someone is taking their rest very seriously.'};
     line(s,'You',descriptions[target] ?? `I take a closer look at the ${objects[s.room][target][0].toLowerCase()}.`);
   } else return 'That doesn’t seem to work here.';
   return '';
@@ -205,7 +212,7 @@ export function hintChapterTwo(s) {
   const hints = [
     [!q.gate,'Try the key you dug up in the backyard.'],
     [!q.wolf,'Something’s growling in the meadow. Try a light, or something that squeaks.'],
-    [!q.door,'The cottage is locked. Look around the mausoleum with the flashlight. A friend who fits through locks might have another idea.'],
+    [!q.door,'The cottage is locked. Try the flashlight beneath the stone bench in the mausoleum. A friend who fits through locks might have another idea.'],
     [!q.shovelLit,'It’s dark under the cottage porch. Have you got a light?'],
     [!s.acquired.includes('shovel'),'The shovel is too far underneath. Try a little friend who can reach it.'],
     [!q.memory,'Let the Undertaker see what you found.'],

@@ -1,7 +1,7 @@
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=chapter-two';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=chapter-two-polish';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 export const rooms = {
@@ -109,6 +109,12 @@ export function readProgress(raw) {
       if (state.room !== 'porch' && state.found.includes(mainIds.double)) {
         state.story.doubleDeparted = true;
         state.door = false;
+      }
+      const effect = state.dialogue?.sceneEffect;
+      if (state.room === 'mausoleum' && effect === 'sarcophagus-rattle') state.dialogue = null;
+      if (state.room === 'casket' && effect === 'skeleton-reveal') state.room = 'graveyard';
+      if (state.room === 'mausoleum' && state.story.cemetery?.coffin && state.dialogue?.lines?.[0]?.[0] === 'Zombie') {
+        state.dialogue.sceneEffect = 'zombie-reveal';
       }
       // Older saves kept the music even after the doll accepted it.
       if (state.found.includes(mainIds.doll) || state.dialogue?.after === mainIds.doll) {

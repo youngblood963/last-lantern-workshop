@@ -32,7 +32,7 @@ illustrated |= {f"item-{name}" for name in (
 illustrated |= {f"ability-{name}" for name in ("undertaker", "werewolf", "skeleton", "zombie")}
 alpha_overlays = {
     "werewolf-itchy", "werewolf-well", "undertaker-true", "undertaker-human", "grave-filled",
-    "grave-open", "sarcophagus-lid", "zombie", "skeleton",
+    "bench-shadow", "grave-open", "sarcophagus-lid", "zombie", "skeleton",
 }
 transparent |= illustrated | alpha_overlays
 grayscale = (opaque - {"forest", "meadow", "picnic", "tea", "title-screen", "study"}) | {
@@ -81,6 +81,7 @@ print("Verified the title artwork and three transparent cursor icons.")
 for name, expected_duration, expected_frames in (
     ("doll-crawl", 3600, 13), ("bed-dig", 3800, 13),
     ("razor-claws", 3200, 9), ("helping-hand", 3200, 9), ("rot", 3200, 9), ("wolf-startle", 3200, 9),
+    ("doll-porch", 3200, 9), ("mumbles-porch", 3200, 9),
 ):
     with Image.open(art / f"{name}.gif") as effect:
         assert effect.format == "GIF" and effect.n_frames == expected_frames and "loop" not in effect.info, name

@@ -5,13 +5,13 @@ export const dollShelf = {
 };
 export const actions = {
   lottie: [38,29,18,61],
-  book: [43,61,9,10],
-  couch: [9,73,25,15],
-  box: [32,56,12,15],
+  book: [42,60,11,12],
+  couch: [4,71,30,17],
+  box: [30.5,54,15,19],
   shelf: dollShelf.hotspot,
-  flashlight: [47,44,16,15],
+  flashlight: [45,42,20,18],
   bed: [10,60,32,13],
-  jar: [67,50,10,17],
+  jar: [66,48,12.5,21],
   soil: [73,60,16,17],
   knock: [42,34,18,43],
   neighbor: [42,29,21,55],

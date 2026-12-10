@@ -28,6 +28,7 @@ for(const era of ['future','past']){
  view('atrium',era,'exterior',{
   'west1-0':[11,66,18,21,'←'],'east1-0':[93,68,13,22,'→'],
   entrance:[49,55,19,14,'↑'],
+  'inspect-fountain':[50,70,27,14,''],
   service:[25,57,10,14,'↖'],food:[50,90,20,16,'↓'],
   eastescalator:[77,53,16,36,'↗']
  });

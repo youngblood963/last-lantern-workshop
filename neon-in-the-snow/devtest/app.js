@@ -1,3 +1,4 @@
+import {fountainInspectionArtwork} from './fountain-inspection.mjs';
 import {activeLocation,adjacentLocations,concourseFacilities,destinationName,powerControlLocation,relatedRestoration,returnLocation} from './mall-routes.mjs';
 import {merchandiseCategories} from './merchandise.mjs';
 import {lightingArtwork} from './lighting-art.mjs?v=pixel-prototype-1';
@@ -13,7 +14,7 @@ import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligibl
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
-import {prepare,useArtwork} from './art.js?v=r2-direct-1';
+import {artworkSource,prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
 import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
@@ -300,6 +301,15 @@ function openRestoration(id){
  else text(body,'Repair both sides from one project. Completed mechanical work counts toward the remaining materials.');
  for(const [label,section] of sections)button(label,()=>community.room(section),body);
 }
+function inspectFountain(){
+ const body=openPanel('Grand Fountain');
+ const picture=document.createElement('img');
+ picture.className='fountain-inspection';
+ picture.alt='A close-up view of the Grand Fountain';
+ picture.src=artworkSource(fountainInspectionArtwork(state));
+ body.append(picture);
+}
+
 function render(){
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
@@ -471,6 +481,7 @@ function render(){
   return;
  }
  if(room.id==='atrium'&&state.era==='future'&&!state.setupActive)button('Grand Fountain Waterworks',()=>community.waterworks(),actions);
+ if(room.id==='atrium')navigate('inspect-fountain','Inspect Grand Fountain',inspectFountain);
  const interactions=[...actions.children];
  actions.replaceChildren();
  for(const id of adjacentLocations(room.id,state.era)){

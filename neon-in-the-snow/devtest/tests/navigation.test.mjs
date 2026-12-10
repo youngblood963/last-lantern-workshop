@@ -107,3 +107,23 @@ test('entrance links stay attached to the atrium across the fountain artwork sta
   assert.equal(anchors.fountain,undefined,source);
  }
 });
+
+test('fountain inspection uses the existing close-up for the current era and restoration state',async()=>{
+ const {fresh}=await import('../state.mjs');
+ const {receive}=await import('../economy.mjs');
+ const {fountainInspectionArtwork}=await import('../fountain-inspection.mjs');
+ const state=fresh();
+ assert.match(fountainInspectionArtwork(state),/fountain_future_exterior\.webp$/);
+ state.phase.rooms.atrium={done:{debris:true,garbage:true,graffiti:true,sanitize:true,electrical:true},installed:{}};
+ assert.match(fountainInspectionArtwork(state),/cleaned-common\/fountain\.webp$/);
+ state.phase.majorProjects={'grand-fountain':{completed:true},'central-generator':{completed:true}};
+ state.phase.generators={loadingDocks:{enabled:true}};
+ assert.match(fountainInspectionArtwork(state),/cleaned-common\/fountain\.webp$/);
+ receive(state,'fuel',1);
+ assert.match(fountainInspectionArtwork(state),/repurposed\/fountain\.webp$/);
+ state.era='past';
+ assert.match(fountainInspectionArtwork(state),/fountain_1986_exterior\.webp$/);
+ for(const source of exteriorVariants('atrium')){
+  assert.ok(hotspots.get(artworkPath(source))['inspect-fountain']);
+ }
+});

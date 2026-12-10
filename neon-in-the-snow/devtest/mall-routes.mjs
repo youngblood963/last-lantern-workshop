@@ -13,7 +13,7 @@ export const powerControlLocation=id=>/^(?:east|west)[12]-[01]$/.test(id)?id.sli
 export const activeLocation=id=>retired[id]??id;
 export const destinationName=id=>({
  eastescalator:'Escalators',restrooms1:'Food Court Restrooms',
- westescalator:'Second Escalator',restrooms2:'Laundry Wing',
+ restrooms2:'Laundry Wing',
  west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'
 })[id]??mall[id]?.name;
 
@@ -51,7 +51,6 @@ export function returnLocation(state){
 // Existing requirements remain attached to their original records so credit from
 // old saves, assigned workers, partial lighting and earned rewards stay intact.
 export function relatedRestoration(id){
- if(id==='eastescalator')return ['westescalator'];
  if(id==='restrooms1')return ['restrooms2'];
  if(/^(east|west)1-[01]$/.test(id))return [id.slice(0,-2)];
  return [];

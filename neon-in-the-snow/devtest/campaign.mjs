@@ -2,7 +2,7 @@ import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,concourse,publicStructure,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,escalatorRepair,restorable,restrooms,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity,retiredRestorationJobs} from './restoration.mjs?v=pixel-prototype-1';
 import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
@@ -10,7 +10,7 @@ import {projectDefinitions,completeMajorProjects,locationRestored,locationComple
 
 export const rules={
  days:30,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
- duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':60,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,generator:30,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':escalatorRepair.minutes,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -58,10 +58,58 @@ export function logEvent(state,message){
  const events=phase(state).events;
  if(!events.some(event=>event.day===state.day&&event.message===message))events.push({day:state.day,message});
 }
+function consolidateEscalator(state){
+ const p=phase(state),east='eastescalator',west='westescalator',key='escalator-repair';
+ const retired=p.rooms[west];
+ const oldDone=state.projects[west+'-'+key];
+ if(retired||oldDone){
+  const room=roomState(state,east);
+  for(const [task,done] of Object.entries(retired?.done||{}))if(done)room.done[task]||=done;
+  if(oldDone){room.done[key]=true;delete state.projects[west+'-'+key];}
+  const installed=Math.max(room.bulbsInstalled||0,retired?.bulbsInstalled||0);
+  if(installed)room.bulbsInstalled=Math.min(installed,bulbTarget(east));
+  if(installed>=bulbTarget(east))room.done.bulb=true;
+  for(const [id,credit] of Object.entries(p.accomplished||{})){
+   if(credit&&id.startsWith(west+':'))p.accomplished[east+id.slice(west.length)]=true;
+  }
+  delete p.rooms[west];
+ }
+ const workers=Object.values(p.workers);
+ if(!retired&&!oldDone&&!workers.some(worker=>worker.job?.room===west||worker.job?.spec?.sections))return;
+ const seen=new Set();
+ const room=roomState(state,east);
+ const pending=workers.filter(worker=>[east,west].includes(worker.job?.room)).sort((a,b)=>a.job.left-b.job.left);
+ for(const worker of pending){
+  const job=worker.job;
+  const lightingOverlap=job.key==='bulb'&&(job.spec.count||1)>bulbTarget(east)-(room.bulbsInstalled||0);
+  if(room.done[job.key]||seen.has(job.key)||lightingOverlap){
+   for(const [id,count] of job.materials||[])receive(state,id,count);
+   if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(worker.name+' · '+job.spec.label+' · '));
+   delete worker.job;
+   continue;
+  }
+  job.room=east;
+  if(job.spec.sections){
+   delete job.spec.sections;
+   delete job.spec.pending;
+   delete job.spec.count;
+   const recipe=escalatorRepair.materials;
+   job.materials=(job.materials||[]).map(([id,count])=>{
+    const kept=Math.min(count,recipe[id]||0);
+    if(count>kept)receive(state,id,count-kept);
+    return [id,kept];
+   }).filter(([,count])=>count>0);
+   job.spec.materials=recipe;
+  }
+  seen.add(job.key);
+ }
+}
+
 export function migrateCampaign(state){
  const p=phase(state);
  p.dailyHappiness??=0;
  p.purchasedSecurity??=0;
+ consolidateEscalator(state);
  p.events??=[];
  p.notices??=[];
  // Survivor room assignments were only used for housing and per-room needs.

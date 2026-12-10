@@ -292,13 +292,10 @@ function passTime(){
  button('Cancel',()=>showPanel('Options'),body);
 }
 function openRestoration(id){
- if(id!=='eastescalator'&&id!=='restrooms1')return community.room(id);
+ if(id!=='restrooms1')return community.room(id);
  const body=openPanel(destinationName(id)+' Restoration');
- const sections=id==='eastescalator'
-  ?[['East steps and electrical fixtures','eastescalator'],['West steps and electrical fixtures','westescalator']]
-  :[['Community Showers','restrooms1'],['Community Laundry','restrooms2']];
- if(id==='restrooms1')text(body,'Restoring both wings provides 10 Water and 10 Hygiene per day before powered repurposing bonuses.');
- else text(body,'Repair both sides from one project. Completed mechanical work counts toward the remaining materials.');
+ const sections=[['Community Showers','restrooms1'],['Community Laundry','restrooms2']];
+ text(body,'Restoring both wings provides 10 Water and 10 Hygiene per day before powered repurposing bonuses.');
  for(const [label,section] of sections)button(label,()=>community.room(section),body);
 }
 function inspectFountain(){
@@ -433,7 +430,7 @@ function render(){
  }
  if(!state.setupActive&&state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
-  else if(restorationAvailable(state,room.id)||room.id==='eastescalator'&&restorationAvailable(state,'westescalator')){
+  else if(restorationAvailable(state,room.id)){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
    button(room.id==='eastescalator'?'Restore Escalators':label,()=>openRestoration(room.id),actions);
   }
@@ -690,7 +687,7 @@ function generatorPanel(id){
  }
  text(body,circuits[id].label+' · '+(active?'Powered':gen?.enabled?'Unpowered · Waiting for Fuel':gen?'Switched off':'No generator installed'));
  text(body,'One operating generator uses 1 Fuel per day. Central power covers the entire mall. Rooms still need repaired wiring and installed lights.');
- button(gen?(gen.enabled?'Switch off':'Switch on'):'Install Portable Generator · 15 min',()=>{
+ button(gen?(gen.enabled?'Switch off':'Switch on'):'Install Portable Generator · '+rules.duration.generator+' min',()=>{
   panel.close();update(()=>{feedback=manageGenerator(state,id);});
  },body);
 }

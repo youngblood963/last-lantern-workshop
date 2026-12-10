@@ -108,21 +108,19 @@ test('public structures require entrance crews while enclosed service areas gain
  for(const [id,key,materials,minutes] of [
   ['entrance','entrance-doors',{hardware:2,lumber:2},240],
   ['entrance','entrance-windows',{glass:2,hardware:1},180],
-  ['eastescalator','escalator-repair',{hardware:4,'electrical-kit':2},120],
-  ['westescalator','escalator-repair',{hardware:2,'electrical-kit':1},60]
+  ['eastescalator','escalator-repair',{hardware:2,'electrical-kit':1},720]
  ]){
   const state={...fresh(),location:id};
   assert.match(startWork(state,id,key),/clean/i);
   clean(state,id);
   state.phase.accomplished[id+':cleaned']=true;
-  if(id==='eastescalator'){clean(state,'westescalator');state.phase.accomplished['westescalator:cleaned']=true;}
   receive(state,'tools');
   for(const [item,count] of Object.entries(materials))receive(state,item,count);
   const before=state.phase.minute;
-  if(id==='entrance')state.phase.workers.Frank={name:'Frank',profession:'Carpenter',shortages:{}};
+  for(const name of (id==='entrance'?['Frank']:['Frank','Rosa']))state.phase.workers[name]={name,profession:'Carpenter',shortages:{}};
   assert.match(startWork(state,id,key),/complete/i);
   assert.equal(state.phase.minute-before,minutes);
-  assert.equal(state.points,id==='eastescalator'?20:10);
+  assert.equal(state.points,10);
   assert.equal(quantity(state,'tools'),1);
   for(const item of Object.keys(materials))assert.equal(quantity(state,item),0);
   assert.ok(reload(state).phase.rooms[id].done[key]);

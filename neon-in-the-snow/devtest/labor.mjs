@@ -1,4 +1,4 @@
-import {restroomFixtures} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restroomFixtures,escalatorRepair} from './infrastructure.mjs?v=pixel-prototype-1';
 import {locationScale} from './data/location-scale.mjs';
 
 const cleaningStandards={
@@ -25,6 +25,10 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
   minutes=Math.ceil(utilityMinutes[size]*tradeRate);
   standardCrew=standard.crew;
   mandatory=size==='large';
+ }else if(spec.key==='escalator-repair'){
+  minutes=Math.ceil(escalatorRepair.minutes*tradeRate);
+  standardCrew=3;
+  mandatory=true;
  }else if(['entrance-doors','entrance-windows'].includes(spec.key)){
   minutes=Math.ceil((spec.key==='entrance-doors'?240:180)*tradeRate);
   standardCrew=2;

@@ -45,9 +45,8 @@ test('the catalog contains four infrastructure projects and exactly nine repurpo
  for(const project of projectDefinitions)for(const id of project.tools||[])assert.ok(items[id],`${project.id} references missing reusable tool ${id}`);
 });
 
-test('Mall Accessibility unlocks from restored atrium and both escalators and awards its established 100 RP once',()=>{
+test('Mall Accessibility unlocks from restored atrium and the consolidated escalator and awards its established 100 RP once',()=>{
  const s=fresh();
- roomState(s,'westescalator').done['escalator-repair']=true;
  assert.deepEqual(completeMajorProjects(s),[]);
  roomState(s,'eastescalator').done['escalator-repair']=true;
  assert.deepEqual(completeMajorProjects(s),[]);
@@ -234,15 +233,16 @@ test('earned accessibility and an already repaired escalator survive the revised
  phase(s).majorProjects={'mall-accessibility':{completed:true}};
  s.points=100;
  cleanAll(s,'eastescalator');cleanAll(s,'westescalator');
- roomState(s,'eastescalator').done['escalator-repair']=true;
+ roomState(s,'westescalator').done['escalator-repair']=true;
  phase(s).accomplished['eastescalator:escalator-repair']=true;
  for(const id of ['eastescalator','westescalator'])phase(s).accomplished[id+':cleaned']=true;
  const saved=copy(s);
  assert.equal(freeMovementUnlocked(saved),true);
  assert.deepEqual(task(saved,'eastescalator','escalator-repair').materials,{hardware:2,'electrical-kit':1});
  receive(saved,'tools',1);receive(saved,'hardware',2);receive(saved,'electrical-kit',1);
- assert.match(startWork(saved,'eastescalator','escalator-repair'),/complete/i);
- assert.equal(roomState(saved,'westescalator').done['escalator-repair'],true);
- assert.equal(saved.points,110);
+ assert.match(startWork(saved,'eastescalator','escalator-repair'),/Completed/i);
+ assert.equal(saved.phase.rooms.westescalator,undefined);
+ assert.equal(roomState(saved,'eastescalator').done['escalator-repair'],true);
+ assert.equal(saved.points,100);
  assert.deepEqual(completeMajorProjects(saved),[]);
 });

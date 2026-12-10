@@ -21,7 +21,7 @@ export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorPro
 const done=(state,id)=>Boolean(phase(state).majorProjects?.[id]?.completed);
 function requirementComplete(state,id){
  if(id.startsWith('restored:'))return locationRestored(state,id.slice(9));
- if(id==='escalators')return ['westescalator','eastescalator'].every(room=>roomDone(state,room,'escalator-repair'));
+ if(id==='escalators')return roomDone(state,'eastescalator','escalator-repair');
  if(id==='central-generator')return done(state,id)&&centralPowerActive(state);
  if(id==='central-hvac')return done(state,id)&&centralHeatingActive(state);
  return done(state,id);

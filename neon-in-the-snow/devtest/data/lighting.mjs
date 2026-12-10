@@ -65,5 +65,4 @@ export const lighting={
  west1:{materials:{[tube]:6},fixtures:[[44,5,12],[56,14,10],[55,22,7],[57,28,5],[57,35,4]]},
  'west1-0':{materials:{[bulb]:4},fixtures:[[21,26],[40,25],[60,24],[79,23]]},
  'west1-1':{materials:{[tube]:4},fixtures:[[19,5,11],[43,4,12],[63,7,14]]},
- westescalator:{materials:{[bulb]:4},fixtures:[[12,25],[26,31],[76,32],[93,37]],upperFixtures:[[11,29],[22,23],[79,21],[92,29]]}
 };

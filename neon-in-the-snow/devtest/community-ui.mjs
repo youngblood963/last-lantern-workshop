@@ -116,8 +116,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    majorProjectDetails(body,repurpose,()=>room(id));
    return;
   }
-  const escalatorsPending=id==='eastescalator'&&!phase(s).rooms.westescalator?.done['escalator-repair'];
-  const stage=!ready?'Clean':!repaired||escalatorsPending?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
+  const stage=!ready?'Clean':!repaired?'Repair':cleaningOnly(id)||downstairsConcourse(id)||restrooms(id)||publicStructure(id)||id==='atrium'?'Restored':'Repurpose';
   const body=openPanel(roomName(id)+' · '+(usableStore(id)?stage:'Restoration'));
   const details=key=>taskDetail(id,key,()=>room(id,page));
   const entries=[];
@@ -139,12 +138,8 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
     if(local?.done[key]||legacy&&s.projects[legacy.id])continue;
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }
-  }else if(!repaired||escalatorsPending){
-   for(const key of repairKeys(id).filter(key=>(!local?.done[key]||key==='escalator-repair'&&escalatorsPending)&&!(key==='paint'&&s.projects[id+'-paint']))){
-    if(id==='westescalator'&&key==='escalator-repair'){
-     entries.push(['Repair Escalators',()=>taskDetail('eastescalator',key,()=>room(id,page))]);
-     continue;
-    }
+  }else if(!repaired){
+   for(const key of repairKeys(id).filter(key=>!local?.done[key]&&!(key==='paint'&&s.projects[id+'-paint']))){
     const legacy=key==='paint'&&projectList(id).find(project=>project.id===id+'-paint');
     entries.push([task(s,id,legacy?.id||key).label,()=>details(legacy?.id||key)]);
    }

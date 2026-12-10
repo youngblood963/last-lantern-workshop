@@ -1,4 +1,3 @@
-import {janitorialPlan} from './labor.mjs';
 import {destinationName} from './mall-routes.mjs';
 import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
@@ -8,7 +7,7 @@ import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding} from './campaign.mjs?v=pixel-prototype-1';
-import {usableStore,facilities,task,problem,minutesFor,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
+import {usableStore,facilities,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,setWorkforce,scheduleWorkforce} from './work.mjs?v=pixel-prototype-1';
 import {locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
@@ -56,21 +55,21 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    for(const [value,label] of [['tile','Tile'],['carpet','Carpet']])color.add(new Option(label,value));
    body.append(color);
   }
-  const crew=original.profession==='Janitor'?text(body,''):null;
+  const crew=workCrewPlan(s,id,original)?text(body,''):null;
   const information=text(body,'');
   const action=button('Start task',()=>commit(()=>startWork(s,id,key,{color:color?.value,count:Number(bulbs?.value||1)}),back),body);
   function refresh(){
    const spec=task(s,id,key,color?.value,Number(bulbs?.value||1));
-   const minutes=minutesFor(s,id,spec);
-   const plan=janitorialPlan(s,id,spec);
-   const issue=problem(s,id,spec)||(plan?actionAllowed(s,minutes):'');
+   const plan=workCrewPlan(s,id,spec);
+   const minutes=plan?plan.minutes:minutesFor(s,id,spec);
+   const issue=problem(s,id,spec)||(plan&&!plan.blocked?actionAllowed(s,minutes):'');
    if(crew&&plan){
     const helpers=plan.helpers.map(worker=>worker.name);
-    crew.textContent=plan.size[0].toUpperCase()+plan.size.slice(1)+' location · Crew '+(helpers.length+1)+'/'+plan.standardCrew+' · '+(helpers.length?'You and '+helpers.join(', '):'You');
+    crew.textContent=plan.size[0].toUpperCase()+plan.size.slice(1)+' location · Crew '+(helpers.length+1)+'/'+plan.standardCrew+(plan.mandatory?' required':'')+' · '+(helpers.length?'You and '+helpers.join(', '):'You');
    }
    const requirements=[...Object.entries(spec.materials).map(([item,count])=>items[item].name+' '+quantity(s,item)+'/'+count),...spec.tools.map(item=>items[item]?.name+' (reusable)')];
-   information.textContent=[minutes?minutes+' min': 'Ongoing duty',...requirements,issue].filter(Boolean).join(' · ');
-   action.textContent='Start task · '+minutes+' min';
+   information.textContent=[plan?.blocked?'':minutes?minutes+' min':'Ongoing duty',...requirements,issue].filter(Boolean).join(' · ');
+   action.textContent=plan?.blocked?'Crew required':'Start task · '+minutes+' min';
    action.disabled=Boolean(issue);
   }
   bulbs?.addEventListener('change',refresh);color?.addEventListener('change',refresh);refresh();

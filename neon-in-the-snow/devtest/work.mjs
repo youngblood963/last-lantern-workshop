@@ -1,4 +1,4 @@
-import {janitorialPlan,recordLabor} from './labor.mjs';
+import {restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
 import {restrooms,restorable,plumbing,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs,retailFinishes} from './infrastructure.mjs?v=pixel-prototype-1';
@@ -112,14 +112,20 @@ export function restorationAvailable(state,id){
 const fittedLamps=room=>Object.values(room.lampBulbs||{}).reduce((sum,count)=>sum+count,0);
 const pendingLamps=(state,id)=>Object.values(phase(state).workers).filter(w=>w.job?.room===id&&w.job.spec.bulb).length;
 const repeatable=new Set(['plant','harvest','cook','scout','scout-fuel','guard','bed','bunk','paint']);
+function tradeTimeRate(state,spec){
+ if(!['Electrician','Plumber','Mechanic','Carpenter','Painter'].includes(spec.profession))return 1;
+ if(locationCompleted(state,'department'))return .5;
+ return Object.values(phase(state).rooms).some(room=>room.facility==='workshop') ? .8 : 1;
+}
+
+export function workCrewPlan(state,id,spec,{solo=false}={}){
+ return restorationCrewPlan(state,id,spec,{solo,tradeRate:tradeTimeRate(state,spec)});
+}
+
 export function minutesFor(state,id,spec){
- const janitorial=janitorialPlan(state,id,spec);
- if(janitorial)return janitorial.minutes;
- let duration=rules.duration[spec.duration];
- if(!cleanKeys.includes(spec.key)&&['Electrician','Plumber','Mechanic','Carpenter','Painter'].includes(spec.profession)){
-  if(locationCompleted(state,'department'))duration*=.5;
-  else if(Object.values(phase(state).rooms).some(room=>room.facility==='workshop'))duration*=.8;
- }
+ const crew=workCrewPlan(state,id,spec);
+ if(crew)return crew.minutes;
+ let duration=rules.duration[spec.duration]*tradeTimeRate(state,spec);
  if(spec.key==='cook'&&roomState(state,id).facility==='kitchen')duration*=.75;
  return duration===0?0:Math.max(1,Math.ceil(duration))*(spec.count||1);
 }
@@ -186,6 +192,8 @@ export function problem(state,id,spec,name,{devtest=false}={}){
  if(spec.key==='plant'&&(!room.installed.planter||room.crop))return room.crop?'A crop is already growing.':'Install a planter first.';
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&room.facility!=='garden')return 'Establish an indoor garden first.';
+ if((!devtest||worker)&&spec.key==='electrical'&&workCrewPlan(state,id,spec,{solo:Boolean(worker)})?.blocked)
+  return 'Large wiring repair requires two eligible survivors to assist you.';
  if(!devtest){
   const missing=Object.entries(spec.materials).map(([item,count])=>[item,count-quantity(state,item)]);
   for(const tool of spec.tools)missing.push([tool,1-toolQuantity(state,tool)]);
@@ -404,8 +412,8 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   spec.position=position;
  }
  const worker=phase(state).workers[name];
- const janitorial=janitorialPlan(state,id,spec,{solo:Boolean(worker)});
- const duration=janitorial?.minutes??minutesFor(state,id,spec);
+ const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
+ const duration=crew?crew.minutes:minutesFor(state,id,spec);
  if(!worker&&!devtest){
   const blockedTime=actionAllowed(state,duration);
   if(blockedTime)return blockedTime;
@@ -419,7 +427,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
   return worker.name+' assigned.';
  }
  const message=finish(state,id,spec,null);
- if(!devtest)advanceClock(state,duration,janitorial?.helpers);
+ if(!devtest)advanceClock(state,duration,crew?.helpers);
  return message;
 }
 

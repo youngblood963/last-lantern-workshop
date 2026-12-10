@@ -8,17 +8,34 @@ const cleaningStandards={
 export const overnightRestMinutes=240;
 export const requiresOvernightRest=worker=>(worker.laborMinutes??0)>=overnightRestMinutes;
 
-export function janitorialPlan(state,id,spec,{solo=false}={}){
- // Scripted Food Court and Pizza Palace cleaning uses the same duration keys.
+const wiringMinutes={small:120,medium:240,large:360};
+const overheadMinutes={bulb:5,tube:10};
+
+export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
  const size=locationScale[id];
+ if(!size)return null;
  const standard=cleaningStandards[size];
- const base=standard?.[spec.duration];
- if(spec.profession!=='Janitor'||!base)return null;
+ let minutes,standardCrew,mandatory=false;
+ // Scripted cleaning variants share the generic cleaning duration keys.
+ if(spec.profession==='Janitor'&&standard[spec.duration]){
+  minutes=standard[spec.duration];
+  standardCrew=standard.crew;
+ }else if(spec.key==='electrical'){
+  minutes=Math.ceil(wiringMinutes[size]*tradeRate);
+  standardCrew=standard.crew;
+  mandatory=size==='large';
+ }else if(spec.key==='bulb'){
+  // Round each unit before totaling a mixed batch.
+  minutes=Object.entries(spec.materials).reduce((total,[id,count])=>total+Math.ceil(overheadMinutes[id]*tradeRate)*count,0);
+  standardCrew=size==='large'?2:1;
+ }else return null;
  const workers=Object.values(state.phase.workers);
  const dependents=new Set(workers.map(worker=>worker.child).filter(Boolean));
- const helpers=solo?[]:workers.filter(worker=>!worker.job&&!worker.guard&&!worker.dependent&&
-  !dependents.has(worker.name)&&!(worker.age<18)).slice(0,standard.crew-1);
- return {size,base,standardCrew:standard.crew,helpers,minutes:Math.ceil(base*standard.crew/(1+helpers.length))};
+ const helpers=solo||standardCrew===1?[]:workers.filter(worker=>!worker.job&&!worker.guard&&!worker.dependent&&
+  !dependents.has(worker.name)&&!(worker.age<18)).slice(0,standardCrew-1);
+ const crew=1+helpers.length;
+ const blocked=mandatory&&crew<standardCrew;
+ return {size,standardCrew,helpers,mandatory,blocked,minutes:blocked?null:Math.ceil(minutes*standardCrew/crew)};
 }
 
 export function recordLabor(worker,minutes){

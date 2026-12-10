@@ -58,6 +58,7 @@ test('regional generators remain available while Grand Fountain waterworks are a
  assert.equal(circuitFor('restrooms1'),'food');assert.equal(circuitFor('storage'),'balcony');
  give(s,{generator:1,tools:1,wire:1,'electrical-kit':1,pipe:1,'plumbing-kit':1});
  s.location='atrium';clean(s,'atrium');
+ for(const name of ['Frank','Steve'])s.phase.workers[name]={name,profession:'General laborer',shortages:{}};
  assert.equal(startWork(s,'atrium','fountain'),'Unknown task.');
  assert.equal(fountainActive(s),false);
  assert.equal(waterRate(s),0);
@@ -112,8 +113,8 @@ test('legacy study completes and preserves learned skills without changing work 
  s=saved(s);advanceClock(s,90);
  assert.deepEqual(s.phase.workers.Steve.skills,['Electrician']);
  assert.equal(quantity(s,'electrical-guide'),1);
- assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Steve),60);
- assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Frank),60);
+ assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Steve),360);
+ assert.equal(minutesFor(s,'food',task(s,'food','electrical'),s.phase.workers.Frank),360);
  assert.match(startWork(s,'food','scout-fuel',{name:'Nora'}),/assigned/);
  advanceClock(s,210);
  assert.equal(quantity(s,'fuel'),0);

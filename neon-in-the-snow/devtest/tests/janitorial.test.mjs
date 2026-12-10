@@ -4,16 +4,16 @@ import {fresh,load,serialize} from '../state.mjs';
 import {mall} from '../data/mall.mjs';
 import {locationScale} from '../data/location-scale.mjs';
 import {restorable} from '../infrastructure.mjs';
-import {advanceClock,minutesFor,startWork,task} from '../work.mjs';
+import {advanceClock,minutesFor,workCrewPlan,startWork,task} from '../work.mjs';
 import {nextDay,rules} from '../campaign.mjs';
-import {janitorialPlan,requiresOvernightRest} from '../labor.mjs';
+import {requiresOvernightRest} from '../labor.mjs';
 import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 
 const room=location=>({...fresh(),location,inside:true});
 const worker=(name,fields={})=>({name,profession:'General laborer',shortages:{},...fields});
 const add=(state,...crew)=>crew.forEach(w=>state.phase.workers[w.name]=w);
-const preview=(state,id,key)=>janitorialPlan(state,id,task(state,id,key));
+const preview=(state,id,key)=>workCrewPlan(state,id,task(state,id,key));
 
 test('each restorable record has a size and shared views do not add cleaning records',()=>{
  for(const id of Object.keys(mall).filter(restorable))assert.ok(locationScale[id],id);
@@ -45,7 +45,7 @@ test('cleaning uses approved full, partial and solo values, including scripted v
  assert.equal(preview(s,'food','food-debris').helpers.length,2);
  s.phase.majorProjects={'repurpose:department':{completed:true}};
  assert.equal(minutesFor(s,'food',task(s,'food','food-debris')),120);
- assert.equal(minutesFor(s,'food',task(s,'food','electrical')),30);
+ assert.equal(minutesFor(s,'food',task(s,'food','electrical')),180);
 });
 
 test('helpers exclude dependents, active missions and guard duty and remain reserved during the action',()=>{

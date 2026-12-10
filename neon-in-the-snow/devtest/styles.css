@@ -523,3 +523,14 @@ article:has(#art-viewport[data-ready]) #offscreen-exits [data-art-exit],
 article:has(#art-viewport[data-ready]) #offscreen-exits:not(:has(button:not([data-art-exit]))){display:none}
 #offscreen-exits>div{display:flex;flex-wrap:wrap;gap:.35rem}
 #offscreen-exits button{font-size:.8rem;padding:.25rem .5rem}
+
+
+/* Printed directory corrections share the art's coordinate space at every zoom. */
+.mall-plan{container-type:inline-size}
+.map-directory-label,.map-directory-patch{position:absolute;pointer-events:none}
+.map-directory-label{
+ display:grid;place-items:center;box-sizing:border-box;padding:0 .4cqw;
+ border:1px solid #8a6543;border-radius:.35cqw;
+ background:#f3d6a2;color:#321b0d;font-size:.9cqw;font-weight:750;
+ line-height:1.05;text-align:center;
+}

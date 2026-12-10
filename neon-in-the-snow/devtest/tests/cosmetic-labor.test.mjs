@@ -77,10 +77,10 @@ test('Workshop applies when starting optional work and legacy auto placement rem
 
 test('old Food Court paint uses its existing recipe and remains optional',()=>{
  const s=setup('food');crew(s,3);
- receive(s,'paint-white');receive(s,'brush');
+ receive(s,'paint');receive(s,'brush');
  assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/Missing supplies/i);
- assert.equal(quantity(s,'paint-white'),1);
- receive(s,'paint-white');
+ assert.equal(quantity(s,'paint'),1);
+ receive(s,'paint');
  assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/complete/i);
  assert.equal(s.phase.minute,rules.end);
  assert.equal(s.projects['food-paint'].color,'paint-white');
@@ -90,7 +90,7 @@ test('cosmetic shifts exclude busy and dependent survivors and survive early clo
  const s=setup('101');crew(s,3);
  const [busy,dependent,free]=Object.values(s.phase.workers);
  busy.guard='entrance';dependent.dependent=true;
- receive(s,'paint-white');receive(s,'brush');
+ receive(s,'paint');receive(s,'brush');
  s.phase.minute=rules.end-60;
  assert.deepEqual(cosmeticWorkPlan(s,'101',task(s,'101','paint','paint-white')).helpers,[free]);
  assert.match(startWork(s,'101','paint',{color:'paint-white'}),/paused/i);
@@ -100,5 +100,5 @@ test('cosmetic shifts exclude busy and dependent survivors and survive early clo
  assert.equal(dependent.laborMinutes,undefined);
  assert.equal(nextDay(s),true);
  assert.equal(s.phase.cosmeticWork['101'].paint.remaining,840);
- assert.equal(quantity(s,'paint-white'),0);
+ assert.equal(quantity(s,'paint'),0);
 });

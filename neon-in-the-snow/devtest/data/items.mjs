@@ -27,8 +27,10 @@ catalog('Cleaning Supplies','106',[
  ['cleaning','Cleaning Supplies',3.5,'Supplies for clearing grime and debris.'],
  ['remover','Graffiti Remover',5.5,'Solvent for removing old graffiti.']
 ]);
+// Color identifiers are saved surface finishes, with no merchant stock.
+catalog('Paint Finishes',null,[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name,0,'Selectable wall finish.',{color}]));
 catalog('Construction Supplies','106',[
- ...[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name+' Paint',10,'A can of '+name.toLowerCase()+' paint.',{color}]),
+ ['paint','Paint',10,'One can of paint. Choose its color when planning a room finish.'],
  ['brush','Paint Brushes',3.5,'Brushes for applying paint.'],
  ['joint-compound','Joint Compound',4.5,'Patches structural wall damage before painting.'],
  ['lumber','Lumber',5,'Cut boards for patching and building.'],

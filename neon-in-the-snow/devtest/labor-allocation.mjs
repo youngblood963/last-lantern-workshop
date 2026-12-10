@@ -42,7 +42,6 @@ export function allocationDay(state){
  if(labor.day!==state.day){
   labor.day=state.day;
   labor.spent={};
-  labor.missions=Object.fromEntries(Object.values(state.phase.workers).filter(w=>['scout','scout-fuel'].includes(w.job?.key)).map(w=>[w.name,w.job.key]));
  }
  return labor;
 }

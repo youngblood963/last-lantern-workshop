@@ -27,7 +27,7 @@ test('hardware sells Joint Compound and uses historical finish prices',()=>{
 
 test('Pixel Planet repair gates and costs preserve power-independent lighting and lock security',()=>{
  const s=setup();
- supplies(s,{'joint-compound':1,tools:1,'electrical-kit':1,wire:1,lockset:1,tube:bulbTarget(id),'paint-white':1,brush:1});
+ supplies(s,{'joint-compound':1,tools:1,'electrical-kit':1,wire:1,lockset:1,tube:bulbTarget(id),paint:1,brush:1});
  assert.match(startWork(s,id,'walls'),/cleaning/i);
  clean(s);
  assert.match(startWork(s,id,'paint',{color:'paint-white'}),/clear/i);
@@ -62,7 +62,7 @@ test('each floor and paint choice restores independently and persists, with opti
   repair(s);
   s.phase.majorProjects={'repurpose:department':{completed:true}};
   s.phase.workers.Frank={name:'Frank',profession:'Carpenter',shortages:{}};
-  supplies(s,{flooring:2,'ceiling-tile':1,[paint]:2,brush:2,tools:1,lamp:1});
+  supplies(s,{flooring:2,'ceiling-tile':1,paint:2,brush:2,tools:1,lamp:1});
   assert.match(startWork(s,id,'install:lamp'),/complete functional restoration/i);
   startWork(s,id,'clear-room');
   assert.match(startWork(s,id,'flooring',{color:flooring}),/complete/i);

@@ -23,7 +23,7 @@ const taskRows=[
  ['clear-room','Clear Room','General laborer',{}],
  ['ceiling','Replace Ceiling Tiles','Carpenter',{'ceiling-tile':1},['tools']],
  ['flooring','Install Flooring','Carpenter',{flooring:1},['tools']],
- ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{'paint-white':1,brush:1}],
+ ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{paint:1,brush:1}],
  ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],
  ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
  ['entrance-doors','Repair entrance doors','Carpenter',{hardware:2,lumber:2},['tools']],
@@ -69,7 +69,7 @@ export function task(state,id,key,color,count=1){
  if(key==='walls'&&wallRepair(id))
   return {...base.walls,materials:{'joint-compound':{small:1,medium:2,large:4}[locationScale[id]]}};
  if(key==='flooring')return {...base.flooring,color};
- if(key==='paint'&&color?.startsWith('paint-'))return {...base.paint,materials:{[color]:1,brush:1},color};
+ if(key==='paint')return {...base.paint,color};
  return base[key];
 }
 export const usableStore=id=>restorable(id);
@@ -160,6 +160,8 @@ export function problem(state,id,spec,name,{devtest=false,remote=false}={}){
   const inUse=Object.values(p.workers).filter(w=>w.job?.spec.book===spec.book).length;
   return quantity(state,spec.book)>inUse?'':'Bring an available copy of the book.';
  }
+ if(id!=='supermarket'&&(spec.item==='planter'||['plant','harvest'].includes(spec.key)))return 'Planting is available only at the Indoor Greenhouse.';
+ if(spec.item==='planter'&&!locationRestored(state,id))return 'Finish functional restoration of the Greenhouse site first.';
  if(spec.key==='plumbing'&&!plumbing(id))return 'This location has no plumbing. Restore a restroom or a plumbed shop for running water.';
  if(Object.hasOwn(cosmeticStandards,spec.duration)&&!devtest){
   if(name)return 'Lead this optional project at the site.';
@@ -508,13 +510,13 @@ export function autoPlaceCommunityGoods(state){
 
 export function autoPlacePurchasedFurnishings(state,id,count=1){
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
- if(phase(state).labor&&furnishingLabor[id]?.[0]>0)return [];
+ if(furnishingLabor[id]?.[0]>0&&(phase(state).labor||['coffee-table','planter'].includes(id)))return [];
  const p=phase(state),placed=[];
  const entry=state.inventory.find(entry=>entry?.id===id);
  count=Math.min(count,(entry?.quantity||0)-(entry?.manualQuantity||0));
  const bedding=furnishings[id][0]==='shelter';
  const projectRooms=id==='planter'?['supermarket']:id==='entertainment'?['cinema','arcade']:bedding?['rink']:[];
- const cleanedRooms=Object.keys(mall).filter(roomId=>cleaned(state,roomId)&&(!retailPrototype(roomId)||bedding||id==='heater'));
+ const cleanedRooms=Object.keys(mall).filter(roomId=>(id!=='planter'||roomId==='supermarket'&&locationRestored(state,roomId))&&cleaned(state,roomId)&&(!retailPrototype(roomId)||bedding||id==='heater'));
  for(let n=0;n<count;n++){
   const pending=projectRooms.filter(roomId=>cleanedRooms.includes(roomId)&&!locationCompleted(state,roomId)&&
    !Object.keys(p.rooms[roomId]?.installed||{}).some(item=>bedding?furnishings[item]?.[0]==='shelter':item===id));
@@ -663,11 +665,21 @@ const plannedRooms=Object.keys(mall).filter(id=>usableStore(id)&&id!=='restrooms
 const ownedMaterials=(state,spec)=>Object.entries(spec.materials).every(([id,n])=>quantity(state,id)>=n);
 const ownedTools=(state,spec)=>spec.tools.every(id=>toolQuantity(state,id)>0);
 
+export function finishPreference(state,id,key){
+ return phase(state).finishPreferences?.[id]?.[key]??(key==='paint'?'paint-white':'tile');
+}
+
+export function chooseFinish(state,id,key,color){
+ if(!cosmeticKeys(id).includes(key)||!(key==='paint'?items[color]?.color:key==='flooring'&&['tile','carpet'].includes(color)))return false;
+ const preferences=phase(state).finishPreferences??={};
+ (preferences[id]??={})[key]=color;
+ return true;
+}
+
 function repairOrder(state,id,key){
  const scripted={debris:'food-debris',sanitize:'food-tables',graffiti:id+'-graffiti',paint:id+'-paint'}[key];
  const project=projects[scripted]?.location===id?projects[scripted]:null;
- const options=Object.values(items).filter(item=>item.color);
- const color=key==='paint'?(options.find(item=>quantity(state,item.id)>=(project?.paint||1))||options[0])?.id:key==='flooring'?'tile':undefined;
+ const color=['paint','flooring'].includes(key)?finishPreference(state,id,key):undefined;
  const count=key==='bulb'?1:undefined;
  return task(state,id,project?.id||key,color,count);
 }
@@ -694,7 +706,7 @@ function furnishingOptions(state,rooms){
  for(const entry of state.inventory){
   if(!entry||!furnishingLabor[entry.id]?.[0]||(entry.quantity||0)<=(entry.manualQuantity||0))continue;
   const bedding=furnishings[entry.id]?.[0]==='shelter';
-  const matching=rooms.filter(id=>locationRestored(state,id)&&(bedding?canPlaceBedding(state,id):canFurnish(state,id))&&
+  const matching=rooms.filter(id=>(entry.id!=='planter'||id==='supermarket')&&locationRestored(state,id)&&(bedding?canPlaceBedding(state,id):canFurnish(state,id))&&
    (!retailPrototype(id)||retailRestored(state,id))&&placements(state,id).length<9);
   const priority=bedding?'rink':entry.id==='entertainment'?'arcade':null;
   for(const id of [...matching.filter(id=>id===priority),...matching.filter(id=>id!==priority)]){
@@ -799,10 +811,9 @@ function allocateCrews(state,labor,excluded,assistance,personalKey){
    if(category==='scout'||category==='scout-fuel'){
     const cost=rules.duration[category];
     const shares=Math.ceil(eligibleWorkers(state).length*(labor.allocation[category]||0)/100);
-    const used=Object.values(labor.missions).filter(key=>key===category).length;
-    const worker=idle.find(w=>!labor.missions[w.name]);
-    if(!worker||budget<cost||used>=shares)continue;
-    labor.missions[worker.name]=category;
+    const active=Object.values(state.phase.workers).filter(w=>w.job?.key===category).length;
+    const worker=idle[0];
+    if(!worker||budget<cost||active>=shares||rules.end-state.phase.minute<cost)continue;
     worker.job={room:'food',key:category,spec:task(state,'food',category),left:cost,materials:[],allocated:true};
     budgets[category]-=cost;
     labor.spent[category]=(labor.spent[category]||0)+cost;

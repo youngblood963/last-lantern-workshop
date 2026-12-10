@@ -11,7 +11,7 @@ import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
 import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding,population} from './campaign.mjs?v=pixel-prototype-1';
-import {cosmeticWorkPlan,workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,scheduleWorkforce,workforceOverview,assistWork,jobIdentity,personalFurnishing} from './work.mjs?v=pixel-prototype-1';
+import {cosmeticWorkPlan,workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,scheduleWorkforce,workforceOverview,assistWork,jobIdentity,personalFurnishing,finishPreference,chooseFinish} from './work.mjs?v=pixel-prototype-1';
 import {projectLabor,locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
@@ -58,14 +58,19 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    color=document.createElement('select');
    color.setAttribute('aria-label','Paint color');
    for(const item of colors)color.add(new Option(item.name,item.id));
+   color.value=finishPreference(s,id,original.duration);
    body.append(color);
   }
   if(!existingCosmetic&&key==='flooring'){
    color=document.createElement('select');
    color.setAttribute('aria-label','Flooring type');
    for(const [value,label] of [['tile','Tile'],['carpet','Carpet']])color.add(new Option(label,value));
+   color.value=finishPreference(s,id,original.duration);
    body.append(color);
   }
+  if(color&&phase(s).labor)button('Save Crew Finish Preference',()=>commit(()=>{
+   return chooseFinish(s,id,original.duration,color.value)?'Crew finish preference saved.':'This finish is unavailable.';
+  },back),body);
   const crew=workCrewPlan(s,id,original)?text(body,''):null;
   const information=text(body,'');
   const action=button('Start task',()=>commit(()=>startWork(s,id,key,{color:color?.value,count:Number(bulbs?.value||1)}),back),body);
@@ -270,7 +275,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(cleaned(s,id))for(const item of utilityEquipment.filter(item=>quantity(s,item)&&!local.installed?.[item])){
    button('Set up '+items[item].name,()=>commit(()=>installUtilityEquipment(s,id,item)?'Equipment ready.':false,back),body);
   }
-  if(gardenReady(local)){
+  if(id==='supermarket'&&gardenReady(local)){
    if(local.crop)text(body,'Crop · '+(s.day>=local.crop.ready?'Ready to harvest':'Ready on day '+local.crop.ready));
    const key=local.crop?'harvest':'plant';
    button(task(s,id,key).label,()=>taskDetail(id,key,back),body);

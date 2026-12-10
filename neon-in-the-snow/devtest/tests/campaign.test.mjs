@@ -119,8 +119,13 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  s.points=300;arrivals(s);
  recruit(s,'Nora',true);recruit(s,'Margaret',true);recruit(s,'Frank',true);
  stock(s,{planter:1,lumber:2,hardware:2,tools:1,seeds:1,ingredients:1,food:20,water:20});
- startWork(s,'101','install:planter');startWork(s,'101','plant');
- assert.match(startWork(s,'101','harvest'),/Ready on day 4/);
+ completeCleaning(s,'supermarket');
+ const originalLocation=s.location;
+ s.location='supermarket';
+ Object.assign(roomState(s,'supermarket').done,{electrical:true,bulb:true,lock:true,plumbing:true,walls:true});
+ startWork(s,'supermarket','install:planter');startWork(s,'supermarket','plant');
+ assert.match(startWork(s,'supermarket','harvest'),/Ready on day 4/);
+ s.location=originalLocation;
  assert.match(startWork(s,'101','plumbing'),/no plumbing/);
  completeCleaning(s,'restrooms1');
  startWork(s,'restrooms1','plumbing',{devtest:true});
@@ -128,24 +133,25 @@ test('renewable garden, cooking, plumbing and outside scavenging produce once',(
  startWork(s,'restrooms1','sinks',{devtest:true});
  startWork(s,'restrooms1','toilets',{devtest:true});
  roomState(s,'restrooms1').done.electrical=true;roomState(s,'restrooms1').done.bulb=true;roomState(s,'restrooms1').done.walls=true;
- assert.equal(waterRate(s),5);
+ assert.equal(waterRate(s),9);
  startWork(s,'food','cook',{name:'Margaret'});
  startWork(s,'food','scout',{name:'Frank'});
  const estimate=forecast(s);
  assert.equal(estimate.production.food,4);
- assert.equal(estimate.production.water,5);
+ assert.equal(estimate.production.water,9);
  assert.equal(quantity(s,'food'),20);
  const original=Math.random;
  try{Math.random=()=>0;advanceClock(s,840);}finally{Math.random=original;}
  assert.equal(phase(s).results.log.produced.food,4);
- assert.equal(phase(s).results.log.produced.water,5);
+ assert.equal(phase(s).results.log.produced.water,9);
  assert.equal(quantity(s,'wristwatch'),0);
  assert.equal(phase(s).dockStorage.wristwatch,1);
  assert.equal(resolveDay(s),false);
  s.day=3;nextDay(s);
- startWork(s,'101','harvest',{name:'Nora'});advanceClock(s,30);
+ startWork(s,'supermarket','harvest',{name:'Nora'});advanceClock(s,30);
  assert.equal(quantity(s,'produce'),6);
- assert.match(startWork(s,'101','harvest'),/Plant a crop/);
+ s.location='supermarket';
+ assert.match(startWork(s,'supermarket','harvest'),/Plant a crop/);
 });
 
 test('recruitment uses cumulative RP and offers expire without returning',()=>{

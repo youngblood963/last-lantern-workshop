@@ -144,12 +144,58 @@ function consolidateLaundry(state){
  }
 }
 
+function migratePaintAndPlanters(state){
+ const p=phase(state);
+ const coloredPaint=entry=>Boolean(items[entry?.id]?.color);
+ const legacyPaint=state.inventory.filter(coloredPaint);
+ if(legacyPaint.length){
+  state.inventory=state.inventory.filter(entry=>!coloredPaint(entry));
+  receive(state,'paint',legacyPaint.reduce((sum,entry)=>sum+entry.quantity,0));
+ }
+ for(const worker of Object.values(p.workers)){
+  const job=worker.job;
+  if(!job)continue;
+  job.materials=job.materials?.map(([item,count])=>[items[item]?.color?'paint':item,count]);
+  if(job.room==='supermarket'||!['install:planter','plant','harvest'].includes(job.key))continue;
+  for(const [id,count] of job.materials||[])receive(state,id,count);
+  if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(worker.name+' · '+job.spec?.label+' · '));
+  delete worker.job;
+ }
+ for(const [key,job] of Object.entries(p.labor?.jobs||{})){
+  if(job.location==='supermarket'||job.spec?.item!=='planter')continue;
+  for(const [id,count] of Object.entries(job.spec.materials))receive(state,id,count);
+  if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(job.title+' · '));
+  delete p.labor.jobs[key];
+ }
+ for(const [id,room] of Object.entries(p.rooms)){
+  if(room.stock)for(const item of Object.keys(room.stock)){
+   if(!items[item]?.color)continue;
+   room.stock.paint=(room.stock.paint||0)+room.stock[item];
+   delete room.stock[item];
+  }
+  if(id==='supermarket')continue;
+  const installed=room.installed?.planter||0;
+  if(installed){
+   receive(state,'planter',installed);
+   delete room.installed.planter;
+  }
+  if(room.placements)room.placements=room.placements.filter(entry=>entry.item!=='planter');
+  if(room.crop){
+   const greenhouse=roomState(state,'supermarket');
+   if(greenhouse.crop)receive(state,'seeds');
+   else greenhouse.crop=room.crop;
+   delete room.crop;
+  }
+ }
+}
+
 export function migrateCampaign(state){
  const p=phase(state);
  p.dailyHappiness??=0;
  p.purchasedSecurity??=0;
  consolidateEscalator(state);
  consolidateLaundry(state);
+ migratePaintAndPlanters(state);
  for(const job of Object.values(p.installations||{}))if(job.status==='in-progress')job.status='paused';
  p.events??=[];
  p.notices??=[];

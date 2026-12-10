@@ -25,8 +25,7 @@ export function requirements(state,project,color){
   id,count,have:quantity(state,id),name:items[id].name,consumed:true
  }));
  if(project.paint){
-  const chosen=colors.find(item=>item.id===color);
-  materials.push({id:chosen?.id,count:project.paint,have:chosen?quantity(state,color):Math.max(...colors.map(item=>quantity(state,item.id))),name:chosen?.name||'Paint (one color)',consumed:true});
+  materials.push({id:'paint',count:project.paint,have:quantity(state,'paint'),name:items.paint.name,consumed:true});
  }
  for(const id of project.tools)materials.push({id,count:1,have:toolQuantity(state,id),name:items[id].name,consumed:false});
  for(const id of project.prerequisites)materials.push({id,count:1,have:state.infrastructure?.[id]?1:0,name:id,consumed:false});

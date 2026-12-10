@@ -156,7 +156,7 @@ test('painting consumes brushes without repeating permanent gains; fitted lights
  const s={...fresh(),location:'101',inside:true};
  s.phase.majorProjects={'repurpose:department':{completed:true}};
  s.phase.workers.Frank={name:'Frank',profession:'Painter',shortages:{}};
- clean(s,'101');give(s,{'paint-pink':1,'paint-yellow':1,brush:2,lamp:1,bulb:1,fuel:1});
+ clean(s,'101');give(s,{paint:2,brush:2,lamp:1,bulb:1,fuel:1});
  assert.match(startWork(s,'101','paint',{color:'paint-pink'}),/complete/);
  const rp=s.points;
  assert.match(startWork(s,'101','paint',{color:'paint-yellow'}),/complete/);

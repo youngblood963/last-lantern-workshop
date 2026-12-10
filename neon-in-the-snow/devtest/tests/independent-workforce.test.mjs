@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,load,serialize} from '../state.mjs';
 import {laborSummary,setAllocation} from '../labor-allocation.mjs';
-import {advanceClock,assistWork,autoPlaceCommunityGoods,startWork,workforceOverview} from '../work.mjs';
+import {advanceClock,assistWork,autoPlaceCommunityGoods,startWork,workforceOverview,chooseFinish} from '../work.mjs';
 import {cleaningKeys,communityCapacity,nextDay,rules,recruit,waterRate,restroomHygiene} from '../campaign.mjs';
 import {repairKeys} from '../infrastructure.mjs';
-import {projectById} from '../major-projects.mjs';
+import {projectById,projectMaterialProgress} from '../major-projects.mjs';
 import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 
@@ -97,8 +97,11 @@ test('salvage and fuel keep their original rates while running together',()=>{
  advanceClock(s,1);
  assert.equal(s.phase.dockStorage.fuel,10);
  assert.equal(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0),15);
- advanceClock(s,210);
- assert.equal(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0),15);
+ advanceClock(s,630);
+ assert.equal(Object.values(s.phase.dockStorage).reduce((sum,n)=>sum+n,0),60);
+ assert.equal(s.phase.dockStorage.fuel,40);
+ assert.equal(s.phase.labor.spent.scout,4200);
+ assert.equal(s.phase.labor.spent['scout-fuel'],4200);
 });
 
 test('furnishing benefits arrive on completion and survive save',()=>{
@@ -174,4 +177,74 @@ test('the player can lead two survivors to resume a paid three-person repair aft
  assert.equal(s.phase.minute,840);
  assert.equal(s.phase.labor.spent.maintenance,90);
  assert.equal(quantity(s,'joint-compound'),0);
+});
+
+test('automatic crews use white and tile defaults, then honor saved room preferences without colored stock',()=>{
+ for(const [color,flooring] of [['paint-white','tile'],['paint-pink','carpet']]){
+  let s=setup(2,{cosmetic:100});restore(s,'101');
+  s.phase.majorProjects={'repurpose:department':{completed:true}};
+  receive(s,'paint');receive(s,'brush');receive(s,'flooring');receive(s,'ceiling-tile');receive(s,'tools');
+  if(color!=='paint-white'){
+   assert.equal(chooseFinish(s,'101','paint',color),true);
+   assert.equal(chooseFinish(s,'101','flooring',flooring),true);
+   assert.equal(chooseFinish(s,'101','flooring','wood'),false);
+  }
+  s=stored(s);
+  advanceClock(s,800);
+  assert.equal(s.phase.rooms['101'].done.paint,color);
+  assert.equal(s.phase.rooms['101'].done.flooring,flooring);
+  assert.equal(quantity(s,'paint'),0);
+  assert.equal(quantity(s,'flooring'),0);
+ }
+});
+
+test('old paint and planter saves migrate once and only the greenhouse gets new planters',()=>{
+ let s=setup(2,{furnishing:100});restore(s,'101');restore(s,'supermarket');
+ s.inventory.push({id:'paint-pink',quantity:3},{id:'paint-cream',quantity:1});
+ s.phase.rooms['101'].stock={'paint-yellow':2};
+ s.phase.rooms['101'].done.paint='paint-pink';
+ s.phase.rooms['101'].installed.planter=1;
+ s.phase.rooms['101'].placements=[{item:'planter',x:.4,y:.8}];
+ s.phase.rooms['101'].crop={ready:4};
+ s.phase.labor.jobs['102:install:planter']={location:'102',spec:{item:'planter',materials:{planter:1}}};
+ receive(s,'coffee-table');
+ s=stored(s);
+ assert.equal(s.phase.rooms['101'].stock.paint,2);
+ assert.equal(s.phase.rooms['101'].done.paint,'paint-pink');
+ assert.equal(s.phase.rooms['101'].installed.planter,undefined);
+ assert.deepEqual(s.phase.rooms['101'].placements,[]);
+ assert.deepEqual(s.phase.rooms.supermarket.crop,{ready:4});
+ assert.equal(quantity(s,'paint'),4);
+ assert.equal(quantity(s,'planter'),2);
+ s=stored(s);assert.equal(quantity(s,'planter'),2);
+ assert.match(startWork(s,'101','install:planter'),/only at the Indoor Greenhouse/);
+ autoPlaceCommunityGoods(s);
+ advanceClock(s,4);
+ assert.equal(s.phase.rooms['101'].installed['coffee-table'],undefined);
+ assert.equal(s.phase.rooms.supermarket.installed.planter,undefined);
+ advanceClock(s,1);
+ assert.equal(s.phase.rooms['101'].installed['coffee-table'],1);
+ assert.equal(s.phase.rooms.supermarket.installed.planter,1);
+ advanceClock(s,5);
+ assert.equal(s.phase.rooms.supermarket.installed.planter,2);
+ assert.equal(quantity(s,'planter'),0);
+ assert.equal(s.phase.majorProjects?.['repurpose:supermarket'],undefined);
+ assert.equal(projectById['repurpose:supermarket'].materials.find(m=>m.id==='planter').count,5);
+ assert.equal(projectMaterialProgress(s,'repurpose:supermarket').find(m=>m.id==='planter').have,2);
+});
+
+test('four missions fit only a full allocation and new missions are never dispatched past the closing gate',()=>{
+ const solo=setup(1,{scout:100});advanceClock(solo,840);
+ assert.equal(Object.values(solo.phase.dockStorage).reduce((sum,n)=>sum+n,0),4);
+ const fuel=setup(1,{'scout-fuel':100});advanceClock(fuel,840);
+ assert.equal(fuel.phase.dockStorage.fuel,8);
+ const late=setup(2,{scout:50,clean:50});late.phase.minute=rules.end-209;
+ advanceClock(late,209);
+ assert.equal(late.phase.dockStorage,undefined);
+ assert.equal(late.phase.labor.spent.scout,undefined);
+ assert.ok(late.phase.dayLog.assignments.length>0);
+ const mixed=setup(2,{scout:50,clean:50});
+ advanceClock(mixed,210);
+ assert.equal(Object.values(mixed.phase.dockStorage).reduce((sum,n)=>sum+n,0),1);
+ assert.ok(mixed.phase.dayLog.assignments.length>1);
 });

@@ -22,7 +22,7 @@ export function merchandiseUnlocked(state,item){
 }
 
 function category(item){
- if(item.color||item.id==='brush')return 'Painting Supplies';
+ if(['paint','brush'].includes(item.id))return 'Painting Supplies';
  if(['tools','lockset','hardware'].includes(item.id))return 'Tools & Hardware';
  if(item.category==='Construction Supplies')return 'Building Materials';
  if(['bulb','colored-bulb','tube'].includes(item.id))return 'Lighting';

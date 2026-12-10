@@ -108,7 +108,7 @@ test('public structures require entrance crews while enclosed service areas gain
  for(const [id,key,materials,minutes] of [
   ['entrance','entrance-doors',{hardware:2,lumber:2},240],
   ['entrance','entrance-windows',{glass:2,hardware:1},180],
-  ['eastescalator','escalator-repair',{hardware:2,'electrical-kit':1},720]
+  ['eastescalator','escalator-repair',{hardware:4,'electrical-kit':2,'heavy-duty-wiring':2,lubricant:2,'drive-belt':1},720]
  ]){
   const state={...fresh(),location:id};
   assert.match(startWork(state,id,key),/clean/i);

@@ -28,7 +28,7 @@ test('walls use the approved scope, crew sizes, materials and Workshop timings',
  assert.equal(plan(s,'cinema').minutes,null);
  recruit(s,'Frank');recruit(s,'Steve');
  for(const [id,count,base,discount] of [['101',1,120,60],['service',2,240,120],['cinema',4,360,180]]){
-  assert.deepEqual(task(s,id,'walls').materials,{'joint-compound':count});
+  assert.deepEqual(task(s,id,'walls').materials,{'joint-compound':count,'drywall-sheet':count});
   assert.equal(plan(s,id).minutes,base);
   s.phase.majorProjects={'repurpose:department':{completed:true}};
   assert.equal(plan(s,id).minutes,discount);
@@ -37,7 +37,7 @@ test('walls use the approved scope, crew sizes, materials and Workshop timings',
 });
 
 test('walls gate major site readiness and reject blocked work before taking inputs',()=>{
- const s=room('entrance');clean(s,'entrance');receive(s,'joint-compound',4);receive(s,'tools');
+ const s=room('entrance');clean(s,'entrance');receive(s,'joint-compound',4);receive(s,'drywall-sheet',4);receive(s,'tools');
  for(const key of repairKeys('entrance').filter(k=>k!=='walls'))s.phase.rooms.entrance.done[key]=true;
  assert.equal(majorProjectProgress(s,'repurpose:entrance')[0].complete,false);
  assert.match(startWork(s,'entrance','walls'),/requires two eligible/i);

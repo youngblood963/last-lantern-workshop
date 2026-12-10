@@ -140,7 +140,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const s=state(),body=openPanel(roomName(id)+' · Optional improvements');
   for(const key of cosmeticKeys(id)){
    const saved=phase(s).cosmeticWork?.[id]?.[key];
-   if(!saved&&(key!=='paint'||retailPrototype(id))&&phase(s).rooms[id]?.done?.[key])continue;
+   if(!saved&&key!=='paint'&&phase(s).rooms[id]?.done?.[key])continue;
    const scripted=key==='paint'&&!s.projects[id+'-paint']&&!phase(s).rooms[id]?.done?.paint&&projectList(id).find(project=>project.id===id+'-paint');
    const taskKey=saved?.spec.key||scripted?.id||key;
    button((saved?'Resume ':'')+task(s,id,taskKey).label,()=>taskDetail(id,taskKey,()=>cosmeticMenu(id,back)),body);

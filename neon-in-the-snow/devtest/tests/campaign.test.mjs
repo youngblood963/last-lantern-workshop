@@ -102,7 +102,7 @@ test('concurrent legacy work reserves materials and carries across days at stand
  phase(s).minute=1310;
  assert.match(startWork(s,'101','electrical',{name:'Frank'}),/assigned/);
  assert.equal(phase(s).workers.Frank.job.left,120);
- assert.equal(quantity(s,'wire'),0);
+ assert.equal(quantity(s,'wire'),1);
  assert.match(startWork(s,'103','debris',{name:'Rosa'}),/assigned/);
  assert.equal(phase(s).workers.Rosa.job.left,30);
  advanceClock(s,10);
@@ -252,7 +252,7 @@ test('fresh campsite keeps its existing allowances and accepts furnishings befor
 test('partial lighting persists and only completed projects contribute global security',()=>{
  let s=ready('109');
  completeCleaning(s);
- stock(s,{tube:4,fuel:1});
+ stock(s,{tube:4,fuel:1,ballast:1,wire:1});
  phase(s).generators={west1:{enabled:true}};
  phase(s).rooms['109'].done.electrical=true;
  assert.match(startWork(s,'109','plumbing'),/no plumbing/);
@@ -264,7 +264,7 @@ test('partial lighting persists and only completed projects contribute global se
  s=reload(s);
  assert.equal(phase(s).rooms['109'].bulbsInstalled,1);
  assert.match(startWork(s,'109','bulb',{count:3}),/complete/);
- assert.equal(phase(s).minute,start+40);
+ assert.equal(phase(s).minute,start+70);
  assert.equal(assessment(s).stock.security,1);
  assert.equal(assessment(s).available.security,1);
  assert.equal(assessment(s).provided.security,0);

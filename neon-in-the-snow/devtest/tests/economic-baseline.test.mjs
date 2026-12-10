@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {items,buyers,restaurantMenus,specialRestaurants} from '../data/items.mjs';
+import {items,buyers,salvageDistribution,restaurantMenus,specialRestaurants} from '../data/items.mjs';
 import {scouted} from '../campaign.mjs';
 import {fresh,load,serialize} from '../state.mjs';
-import {bulkSaleQuote,buyback,dailySpecial,eligible,money,offer,previewHaggle,purchase,purchasePrice,receive,sell} from '../economy.mjs';
+import {bulkSaleQuote,dailySpecial,eligible,money,offer,previewHaggle,purchase,purchasePrice,receive,sell,sellQuantity,salvageListings} from '../economy.mjs';
 
 test('all retail prices, bundles, and restaurant specials settle on half-dollar increments',()=>{
  for(const item of Object.values(items))assert.equal((item.price||0)%50,0,item.id);
@@ -35,11 +35,18 @@ test('pawn valuation and every deterministic salvage bucket preserve the intende
  const values={wristwatch:500,'pocket-watch':900,bracelet:800,camera:1800,record:700,coins:1600,
   'wedding-band':2000,guitar:3000,'baseball-cards':1200,necklace:4500,'diamond-ring':6500,
   'rare-instrument':12000,'salvaged-comic':900};
- assert.deepEqual(Object.fromEntries(Object.values(items).filter(item=>item.resale).map(({id,resale})=>[id,resale])),values);
+ for(const [id,value] of Object.entries(values))assert.equal(items[id].resale,value);
+ assert.equal(salvageDistribution.flatMap(tier=>tier.items).length,39);
  const state={...fresh(),era:'past',inside:true,location:'107'};
- for(let bucket=0;bucket<10;bucket++)scouted(state,()=>(bucket+.5)/10);
- assert.deepEqual(state.phase.dockStorage,{wristwatch:1,'pocket-watch':1,bracelet:1,camera:1,record:1,coins:1,
-  'wedding-band':1,guitar:1,'baseball-cards':1,'salvaged-comic':1});
+ const counts={};
+ for(let bucket=0;bucket<1000;bucket++){
+  const known=Object.values(state.phase.dockStorage||{}).reduce((n,q)=>n+q,0);
+  const description=scouted(state,()=>(bucket+.5)/1000);
+  const tier=salvageDistribution.find(tier=>tier.items.some(item=>description.startsWith('returned from scavenging with '+item.name+' ×')));
+  counts[tier.rarity]=(counts[tier.rarity]||0)+1;
+  assert.equal(Object.values(state.phase.dockStorage).reduce((n,q)=>n+q,0),known+1);
+ }
+ assert.deepEqual(counts,{Common:500,Uncommon:300,Rare:150,Exceptional:50});
  for(const id of Object.keys(values)){
   receive(state,id);
   const entry=state.inventory.at(-1);
@@ -50,7 +57,10 @@ test('pawn valuation and every deterministic salvage bucket preserve the intende
   }
  }
  assert.equal(bulkSaleQuote(state).total,36400);
- assert.equal(buyback({id:'blanket'}),500);
+ receive(state,'blanket');
+ assert.equal(salvageListings(state).some(row=>row.item.id==='blanket'),false);
+ assert.match(sellQuantity(state,'blanket',1),/unavailable|no longer available/);
+
 });
 
 test('legacy cash and stored offer cents survive reload while new settlement uses half-dollars',()=>{
@@ -64,4 +74,20 @@ test('legacy cash and stored offer cents survive reload while new settlement use
  assert.equal(offer(reloaded.inventory[0],reloaded),5650);
  assert.match(sell(reloaded,reloaded.inventory[0].uid),/\$56\.50/);
  assert.equal(money(reloaded.cash),'$68.87');
+});
+
+test('each permanent janitorial tool provides one Hygiene per day across reloads',async()=>{
+ const {assessment,nextDay}=await import('../campaign.mjs');
+ let state=fresh();
+ receive(state,'broom-dustpan',2);
+ receive(state,'mop-bucket');
+ receive(state,'scrub-brush');
+ assert.equal(assessment(state).stock.hygiene,3);
+ state=load({getItem:()=>serialize(state)});
+ assert.equal(assessment(state).stock.hygiene,3);
+ state.phase.minute=1320;
+ const {resolveDay}=await import('../campaign.mjs');
+ resolveDay(state);
+ assert.equal(nextDay(state),true);
+ assert.equal(assessment(state).stock.hygiene,3);
 });

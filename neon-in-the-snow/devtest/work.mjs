@@ -6,26 +6,33 @@ import {locationScale} from './data/location-scale.mjs';
 import {availableHelpers,restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
-import {restrooms,washroomFixtures,restorable,escalatorRepair,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restrooms,washroomFixtures,restorable,escalatorRepair,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,ballastTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
-import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed} from './restoration.mjs?v=pixel-prototype-1';
+import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed,scaledRecipe} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,depositScavengedSupplies,assessment,foodRate,waterRate,restroomHygiene,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
 import {prepareProjectShift,recordProjectShift,completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored,reserveProject,completeIndependentProject,majorProjectProgress,projectMaterialProgress} from './major-projects.mjs?v=self-sufficiency-1';
 
+const fixtureMaterials={
+ sinks:{'replacement-sink':1,'plumbing-kit':1},
+ toilets:{'replacement-toilet':1,'wax-ring':1,'plumbing-kit':1},
+ 'drinking-fountains':{'plumbing-kit':1,'electrical-kit':1}
+};
+
+const currentPaint=(state,id)=>phase(state).rooms[id]?.done?.paint||state.projects[id+'-paint']?.color;
 const taskRows=[
  ['debris','Clear debris','Janitor',{}],['garbage','Remove garbage','Janitor',{'garbage-bag':1}],
  ['graffiti','Remove graffiti','Janitor',{remover:1}],['sanitize','Sanitize interior','Janitor',{cleaning:1}],
- ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{'electrical-kit':1,wire:1}],
+ ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{},['wire']],
  ['walls','Repair Walls','Carpenter',{'joint-compound':1},['tools']],
  ['clear-room','Clear Room','General laborer',{}],
  ['ceiling','Replace Ceiling Tiles','Carpenter',{'ceiling-tile':1},['tools']],
- ['flooring','Install Flooring','Carpenter',{flooring:1},['tools']],
- ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{paint:1,brush:1}],
- ['plumbing','Repair plumbing','Plumber',{pipe:1,'plumbing-kit':1}],
- ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',{pipe:1,'plumbing-kit':1}]),
+ ['flooring','Install Flooring','Carpenter',{},['flooring-tools']],
+ ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{},['brush']],
+ ['plumbing','Repair plumbing','Plumber',{},['plumbing-tools']],
+ ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',fixtureMaterials[key],['plumbing-tools']]),
  ['entrance-doors','Repair entrance doors','Carpenter',{hardware:2,lumber:2},['tools']],
  ['entrance-windows','Repair entrance windows','Carpenter',{glass:2,hardware:1},['tools']],
  ['escalator-repair','Rehabilitate Escalator','Mechanic',escalatorRepair.materials,['tools']],
@@ -41,7 +48,9 @@ export function task(state,id,key,color,count=1){
   const rows=requirements(state,project,color);
   const duration=legacyDuration[key];
   const profession=base[duration]?.profession||'Carpenter';
-  return {key,label:project.name,profession,duration,project,color,materials:Object.fromEntries(rows.filter(r=>r.consumed&&r.id).map(r=>[r.id,r.count])),tools:rows.filter(r=>!r.consumed).map(r=>r.id)};
+  const materials=Object.fromEntries(rows.filter(r=>r.consumed&&r.id).map(r=>[r.id,r.count]));
+  const tools=rows.filter(r=>!r.consumed).map(r=>r.id);
+  return {key,label:project.name,profession,duration,project,color,materials,tools};
  }
  if(key.startsWith('study:')){
   const book=key.slice(6);
@@ -63,13 +72,19 @@ export function task(state,id,key,color,count=1){
   const room=phase(state).rooms[id];
   const target=bulbTarget(id);
   const installed=room?.done.bulb?target:Math.min(target,room?.bulbsInstalled||0);
-  return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' lights installed',count,remaining:target-installed,materials:lightingMaterials(id,installed,count)};
+  const materials=lightingMaterials(id,installed,count);
+  const remaining=target-installed;
+  const ballasts=count===remaining&&remaining>0?ballastTarget(id):0;
+  if(ballasts)materials.ballast=ballasts;
+  return {...base.bulb,label:'Lighting restoration · '+installed+'/'+target+' lights installed',
+   count,remaining,materials,tools:ballasts?['wire']:[],ballastMinutes:locationCompleted(state,'department')?15:30};
  }
  if(key==='cook')return {...base.cook,materials:{[quantity(state,'produce')?'produce':'ingredients']:1}};
- if(key==='walls'&&wallRepair(id))
-  return {...base.walls,materials:{'joint-compound':{small:1,medium:2,large:4}[locationScale[id]]}};
- if(key==='flooring')return {...base.flooring,color};
- if(key==='paint')return {...base.paint,color};
+ const materials=scaledRecipe(id,key);
+ if(Object.keys(materials).length){
+  const repaint=key==='paint'&&Boolean(currentPaint(state,id));
+  return {...base[key],label:repaint?'Repaint walls':base[key].label,materials,color,repaint};
+ }
  return base[key];
 }
 export const usableStore=id=>restorable(id);
@@ -123,7 +138,9 @@ export function cosmeticWorkPlan(state,id,spec){
  if(!standard||!cosmeticKeys(id).includes(key))return null;
  const [base,standardCrew]=standard,helpers=availableHelpers(state,standardCrew-1);
  const stored=phase(state).cosmeticWork?.[id]?.[key];
- const remaining=stored?.remaining??Math.ceil(base*tradeTimeRate(state,spec))*standardCrew;
+ const paintingRate=key==='paint'?((spec.repaint ? .5 : 1)*(toolQuantity(state,'paint-roller-kit') ? .75 : 1)):1;
+ const tradeRate=key==='paint'?(locationCompleted(state,'department') ? .5 : 1):tradeTimeRate(state,spec);
+ const remaining=stored?.remaining??Math.ceil(base*tradeRate*paintingRate)*standardCrew;
  return {key,standardCrew,helpers,remaining,stored,minutes:Math.ceil(remaining/(helpers.length+1))};
 }
 
@@ -136,7 +153,7 @@ function cosmeticProblem(state,id,spec,plan){
  if(plan.stored)return '';
  if(plan.key==='paint'&&!items[spec.color]?.color)return 'Choose a paint color.';
  if(plan.key==='flooring'&&!['tile','carpet'].includes(spec.color))return 'Choose tile or carpet.';
- if((plan.key!=='paint'||retailPrototype(id))&&phase(state).rooms[id]?.done?.[plan.key])return 'Completed';
+ if(plan.key!=='paint'&&phase(state).rooms[id]?.done?.[plan.key])return 'Completed';
  const missing=Object.entries(spec.materials).filter(([item,n])=>quantity(state,item)<n).map(([item])=>items[item].name);
  for(const tool of spec.tools)if(!toolQuantity(state,tool))missing.push(items[tool].name);
  return missing.length?'Missing supplies: '+missing.join(', ')+'.':'';
@@ -274,7 +291,7 @@ function finish(state,id,spec,worker){
  else{
   room.done[key]=spec.color||true;
   const awardKey=id==='food'&&key==='paint'?'food-paint':id+':'+key;
-  rp+=award(state,awardKey,(restroomFixtures[key]?.rp||rewards[key]));
+  if(!spec.repaint)rp+=award(state,awardKey,(restroomFixtures[key]?.rp||rewards[key]));
  }
  const restoration=project||item||rewards[key]||restroomFixtures[key];
  const effects=[];
@@ -438,6 +455,7 @@ function workCosmeticShift(state,id,spec,plan){
  const jobs=(p.cosmeticWork??={})[id]??={};
  const job=plan.stored;
  if(!job){
+  if(plan.key==='paint')chooseFinish(state,id,plan.key,spec.color);
   for(const [item,count] of Object.entries(spec.materials))take(state,item,count);
   jobs[plan.key]={spec,total:plan.remaining,remaining:plan.remaining};
  }
@@ -678,7 +696,7 @@ export function chooseFinish(state,id,key,color){
 
 function repairOrder(state,id,key){
  const scripted={debris:'food-debris',sanitize:'food-tables',graffiti:id+'-graffiti',paint:id+'-paint'}[key];
- const project=projects[scripted]?.location===id?projects[scripted]:null;
+ const project=projects[scripted]?.location===id&&!(key==='paint'&&currentPaint(state,id))?projects[scripted]:null;
  const color=['paint','flooring'].includes(key)?finishPreference(state,id,key):undefined;
  const count=key==='bulb'?1:undefined;
  return task(state,id,project?.id||key,color,count);
@@ -735,8 +753,13 @@ function candidates(state,labor,category){
   const keys=category==='cosmetic'?cosmeticKeys(id):[
    ...(id==='maintenance'?[]:cleaningKeys(id)),...repairKeys(id)
   ];
-  return keys.filter(key=>categoryByDuration[key]===category&&!legacy[key]&&
-   !(key==='paint'&&state.projects[id+'-paint'])).map(key=>({id,spec:repairOrder(state,id,key)}));
+  return keys.filter(key=>{
+   if(categoryByDuration[key]!==category)return false;
+   if(key!=='paint')return !legacy[key];
+   const current=currentPaint(state,id);
+   const selected=phase(state).finishPreferences?.[id]?.paint;
+   return !current||Boolean(selected&&selected!==current);
+  }).map(key=>({id,spec:repairOrder(state,id,key)}));
  });
  return rows.filter(row=>row.spec).map(row=>({...row,...independentPlan(state,row.id,row.spec),key:jobIdentity(row.id,row.spec)}));
 }

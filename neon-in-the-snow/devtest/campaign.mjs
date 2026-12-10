@@ -5,8 +5,8 @@ import {powered,fountainActive,operatingGenerators,centralHeatingActive} from '.
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
 import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,escalatorRepair,restorable,washroomFixtures,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
-import {quantity,retiredRestorationJobs} from './restoration.mjs?v=pixel-prototype-1';
-import {items,randomizedSalvage} from './data/items.mjs?v=pixel-prototype-1';
+import {quantity,toolQuantity,retiredRestorationJobs} from './restoration.mjs?v=pixel-prototype-1';
+import {items,rollSalvage} from './data/items.mjs?v=pixel-prototype-1';
 import {projectDefinitions,completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
@@ -94,7 +94,7 @@ function consolidateEscalator(state){
    delete job.spec.sections;
    delete job.spec.pending;
    delete job.spec.count;
-   const recipe=escalatorRepair.materials;
+   const recipe={hardware:2,'electrical-kit':1}; // Inputs already paid under the original consolidated recipe.
    job.materials=(job.materials||[]).map(([id,count])=>{
     const kept=Math.min(count,recipe[id]||0);
     if(count>kept)receive(state,id,count-kept);
@@ -402,6 +402,7 @@ export const waterRate=state=>Object.entries(phase(state).rooms).filter(([id,roo
   foodCourtVendor(id)&&(room.done.plumbing||locationRestored(state,id)))).length*rules.waterYield+
  restroomProduction(state)+(fountainActive(state)?25:0)+Number(communityShowersActive(state))*15+Number(communityLaundryActive(state))*10;
 export const restroomHygiene=state=>restroomProduction(state)+Number(communityShowersActive(state))*20+Number(communityLaundryActive(state))*20;
+const janitorialHygiene=state=>['broom-dustpan','mop-bucket','scrub-brush'].filter(id=>toolQuantity(state,id)>0).length;
 const formerResidentialLocations=new Set(['food','atrium','kitchen','department','supermarket','rink','cinema']);
 export const canFurnish=(state,id)=>cleaned(state,id)&&(formerResidentialLocations.has(id)||(mall[id]?.store&&!['burger','citrus','pizza','taco','sandwich'].includes(id))||(mall[id]?.floor===1&&mall[id].store&&!washroomFixtures(id)));
 export function canPlaceBedding(state,id){
@@ -423,7 +424,7 @@ export function communityResources(state,needed=population(state)){
 export function assessment(state,extra=null,{consume=false}={}){
  const groups=[...Object.values(phase(state).workers),...(extra?[extra]:[])];
  const needed=groups.reduce((sum,g)=>sum+memberNames(g).length,0);
- const hygieneCapacity=restroomHygiene(state);
+ const hygieneCapacity=restroomHygiene(state)+janitorialHygiene(state);
  const available=communityResources(state,needed);
  if(!consume){
   available.food+=foodRate(state);
@@ -550,8 +551,7 @@ export function depositScavengedSupplies(state,id,count){
  p.dayLog.produced[id]=(p.dayLog.produced[id]||0)+count;
 }
 export function scouted(state,random=Math.random){
- const index=Math.min(randomizedSalvage.length-1,Math.floor(random()*randomizedSalvage.length));
- const item=items[randomizedSalvage[index]];
+ const item=rollSalvage(random);
  depositScavengedSupplies(state,item.id,1);
  return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest at the Loading Docks.';
 }

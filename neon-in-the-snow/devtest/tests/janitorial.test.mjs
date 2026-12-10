@@ -66,7 +66,7 @@ test('helpers exclude dependents, active missions and guard duty and remain rese
 test('daily labor restores from saves, reaches the threshold at 240, and resets on next day',()=>{
  const s=room('food');
  add(s,worker('Frank',{laborMinutes:119}),worker('Rosa',{laborMinutes:120}));
- receive(s,'garbage-bag');
+ receive(s,'garbage-bag',4);
  assert.match(startWork(s,'food','food-debris'),/complete/i);
  let saved=load({getItem:()=>serialize(s)});
  assert.equal(saved.phase.workers.Frank.laborMinutes,239);
@@ -86,10 +86,10 @@ test('daily labor restores from saves, reaches the threshold at 240, and resets 
 
 test('late solo player cleaning preserves materials and a fresh zero-worker day can clear large debris',()=>{
  const s=room('food');
- receive(s,'garbage-bag');
+ receive(s,'garbage-bag',4);
  s.phase.minute=rules.end-359;
  assert.match(startWork(s,'food','garbage'),/not enough time/i);
- assert.equal(quantity(s,'garbage-bag'),1);
+ assert.equal(quantity(s,'garbage-bag'),4);
  assert.equal(s.phase.rooms.food?.done.garbage,undefined);
  s.phase.minute=rules.start;
  assert.match(startWork(s,'food','food-debris'),/complete/i);

@@ -10,19 +10,20 @@ export const concourse=id=>/^(?:east|west)[12](?:-[01])?$/.test(id||'');
 export const downstairsConcourse=id=>concourse(id)&&mall[id]?.floor===1;
 export const cleaningOnly=id=>['docks','balcony','service2','corridor2'].includes(id);
 export const escalator=id=>id==='eastescalator';
-export const escalatorRepair={minutes:720,materials:{hardware:2,'electrical-kit':1}};
+export const escalatorRepair={minutes:720,materials:{hardware:4,'electrical-kit':2,'heavy-duty-wiring':2,lubricant:2,'drive-belt':1}};
 export const publicStructure=id=>id==='entrance'||escalator(id);
 export const openFloor=id=>id==='food'||id==='atrium';
 export const needsEntry=id=>Boolean(mall[id]?.store||restrooms(id));
 export const restroomFixtures={
  'drinking-fountains':{label:'Repair Drinking Fountains',water:2,minutes:180,rp:5},
- sinks:{label:'Repair Sinks',hygiene:2,minutes:60,rp:5},
- toilets:{label:'Repair Toilets',hygiene:2,minutes:120,rp:5}
+ sinks:{label:'Replace Sink',hygiene:2,minutes:60,rp:5},
+ toilets:{label:'Replace Toilet',hygiene:2,minutes:120,rp:5}
 };
 export const restorable=id=>id==='maintenance'||washroomFixtures(id)||openFloor(id)||cleaningOnly(id)||downstairsConcourse(id)||publicStructure(id)||Boolean(mall[id]?.store);
 export const bulbRequirements=Object.fromEntries(Object.entries(lighting).map(([id,profile])=>
  [id,Object.values(profile.materials).reduce((sum,count)=>sum+count,0)]));
 export const bulbTarget=id=>bulbRequirements[id]||0;
+export const ballastTarget=id=>Math.ceil((lighting[id]?.materials.tube||0)/4);
 
 // Installed units are credited in recipe order, including partial repairs from older saves.
 export function lightingMaterials(id,installed,count){

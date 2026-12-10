@@ -56,7 +56,7 @@ test('regional generators remain available while Grand Fountain waterworks are a
  assert.equal(quantity(s,'fuel'),5);
  assert.equal(circuitFor('109'),'west1');assert.equal(circuitFor('120'),'east1');
  assert.equal(circuitFor('restrooms1'),'food');assert.equal(circuitFor('storage'),'balcony');
- give(s,{generator:1,tools:1,wire:1,'electrical-kit':1,pipe:1,'plumbing-kit':1});
+ give(s,{generator:1,tools:1,wire:1,'electrical-kit':3,pipe:4,'plumbing-kit':3,'plumbing-tools':1});
  s.location='atrium';clean(s,'atrium');
  for(const name of ['Frank','Steve'])s.phase.workers[name]={name,profession:'General laborer',shortages:{}};
  assert.equal(startWork(s,'atrium','fountain'),'Unknown task.');
@@ -152,15 +152,15 @@ test('restaurant purchases apply shared meals and temporary Happiness immediatel
  assert.equal(s.phase.dailyHappiness,0);assert.notEqual(dailySpecial(s),special);
 });
 
-test('painting consumes brushes without repeating permanent gains; fitted lights require power',()=>{
+test('repainting reuses brushes without repeating permanent gains; fitted lights require power',()=>{
  const s={...fresh(),location:'101',inside:true};
  s.phase.majorProjects={'repurpose:department':{completed:true}};
  s.phase.workers.Frank={name:'Frank',profession:'Painter',shortages:{}};
- clean(s,'101');give(s,{paint:2,brush:2,lamp:1,bulb:1,fuel:1});
+ clean(s,'101');give(s,{paint:4,brush:1,lamp:1,bulb:1,fuel:1});
  assert.match(startWork(s,'101','paint',{color:'paint-pink'}),/complete/);
  const rp=s.points;
  assert.match(startWork(s,'101','paint',{color:'paint-yellow'}),/complete/);
- assert.equal(quantity(s,'brush'),0);assert.equal(capacity(s,'101').happiness,1);assert.equal(s.points,rp);
+ assert.equal(quantity(s,'brush'),1);assert.equal(capacity(s,'101').happiness,1);assert.equal(s.points,rp);
  assert.match(startWork(s,'101','install:lamp'),/complete/);
  assert.match(startWork(s,'101','lamp:bulb'),/complete/);
  assert.equal(capacity(s,'101').security,0);

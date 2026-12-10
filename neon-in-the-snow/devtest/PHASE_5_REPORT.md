@@ -2,6 +2,8 @@
 
 The 30-day campaign runs from 8:00 AM to 10:00 PM each day using action time. The clock pauses between actions. Players can finish early and review results before advancing. Day 30 ends at the campaign assessment.
 
+For current restoration recipes, retail stock, and salvage values, see the [Material and Economy Audit](MATERIAL_ECONOMY_AUDIT.md). The values below record the original Phase 5 build.
+
 ## Initial balance
 
 | System | Initial values |

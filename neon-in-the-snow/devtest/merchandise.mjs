@@ -10,7 +10,6 @@ export function merchandiseUnlocked(state,item){
  // Older saves were created with every catalog unlocked.
  if(!state.progressiveMerchandise||!item)return true;
  const id=item.product||item.id;
- if(id==='ceiling-tile'||id==='flooring')return Boolean(state.phase.rooms['211']?.done?.['clear-room']);
  const sources=projectSources[id];
  return !sources||sources.some(([,project])=>{
   const projects=state.phase.majorProjects;
@@ -21,13 +20,23 @@ export function merchandiseUnlocked(state,item){
  });
 }
 
+const restorationCategories={
+ Janitorial:['cleaning','remover','garbage-bag','broom-dustpan','mop-bucket','scrub-brush'],
+ Electrical:['bulb','colored-bulb','tube','wire','electrical-kit','ballast','extension'],
+ Plumbing:['pipe','plumbing-kit','plumbing-tools','replacement-toilet','wax-ring','replacement-sink','waterproof-sealant'],
+ 'General Maintenance':['joint-compound','drywall-sheet','lumber','hardware','lockset','glass'],
+ Mechanical:['lubricant','drive-belt','engine-oil','oil-filter','fuel-filter','coolant','blower-drive-belt','duct-sealant'],
+ Painting:['paint','brush','paint-roller-kit'],
+ 'Ceiling & Flooring':['ceiling-tile','flooring','flooring-tools'],
+ 'Tools & Equipment':['tools','power-drill','circular-saw','bench-grinder','tool-cabinet','socket-wrench-set','hand-truck','work-gloves'],
+ 'Industrial & Commercial Equipment':['commercial-dishwasher','prep-table','popcorn-machine','security-camera','security-monitor','projector-lamp']
+};
+const categoryByItem=Object.fromEntries(Object.entries(restorationCategories).flatMap(
+ ([category,ids])=>ids.map(id=>[id,category])));
 function category(item){
- if(['paint','brush'].includes(item.id))return 'Painting Supplies';
- if(['tools','lockset','hardware'].includes(item.id))return 'Tools & Hardware';
- if(item.category==='Construction Supplies')return 'Building Materials';
- if(['bulb','colored-bulb','tube'].includes(item.id))return 'Lighting';
- if(['generator','fuel','extension'].includes(item.id))return 'Generators & Accessories';
- if(item.category==='Project Equipment'&&item.shop==='110')return 'Industrial Equipment';
+ if(categoryByItem[item.id])return categoryByItem[item.id];
+ if(['generator','fuel','fuel-can'].includes(item.id))return 'Generators & Accessories';
+ if(item.category==='Project Equipment')return 'Industrial & Commercial Equipment';
  return item.category||'Miscellaneous';
 }
 

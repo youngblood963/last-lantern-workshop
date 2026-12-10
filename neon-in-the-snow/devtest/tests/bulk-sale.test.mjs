@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from '../state.mjs';
-import {receive,bulkSaleQuote,sellBulk} from '../economy.mjs';
+import {receive,bulkSaleQuote,sellBulk,salvageListings,sellQuantity} from '../economy.mjs';
 
 test('bulk sale preserves each merchant premium and excludes supplies, tools, and furnishings',()=>{
  const state={...fresh(),era:'past',location:'209',inside:true};
@@ -25,4 +25,20 @@ test('changing inventory or merchant invalidates the bulk confirmation atomicall
  assert.match(sellBulk(state,quote),/changed/);
  assert.equal(state.cash,0);
  assert.equal(state.inventory.length,2);
+});
+
+test('quantity sales settle standard prices, accept only merchant-eligible salvage, and reject oversells',()=>{
+ const state={...fresh(),era:'past',location:'206',inside:true};
+ receive(state,'signed-card',3);receive(state,'gold-pocket-watch');
+ const grouped=salvageListings(state);
+ assert.deepEqual(grouped.map(row=>[row.item.id,row.entries.length,row.unitValue]),[['signed-card',3,16900]]);
+ assert.match(sellQuantity(state,'signed-card',4),/no longer available/);
+ assert.equal(state.cash,0);
+ assert.match(sellQuantity(state,'signed-card',2),/\$338/);
+ assert.equal(salvageListings(state)[0].entries.length,1);
+ state.location='107';
+ const survivor=salvageListings(state).find(row=>row.item.id==='signed-card').entries[0];
+ survivor.offer=20000;
+ assert.match(sellQuantity(state,'signed-card',1),/\$135/);
+ assert.deepEqual(state.inventory.map(entry=>entry.id),['gold-pocket-watch']);
 });

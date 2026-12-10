@@ -38,6 +38,16 @@ test('each project can buy its full recipe before that project is completed',()=
 });
 
 test('stock groups the individual fluorescent tube next to its bulk pack',()=>{
- const lights=merchandiseCategories(stock(shop(newCampaign(),'110'))).find(([name])=>name==='Lighting')[1].map(item=>item.id);
+ const lights=merchandiseCategories(stock(shop(newCampaign(),'110'))).find(([name])=>name==='Electrical')[1].map(item=>item.id);
  assert.equal(lights.indexOf('tube-pack'),lights.indexOf('tube')+1);
+});
+
+test('cosmetic packs can be bought before Pixel Planet and permanent tools stay visible as owned',()=>{
+ const s=shop(newCampaign(),'106');
+ assert.ok(ids(s).includes('ceiling-tile'));
+ assert.ok(ids(s).includes('flooring'));
+ assert.match(purchase(s,'wire',1),/^Purchased/);
+ assert.ok(!ids(s).includes('wire'));
+ assert.ok(stock(s,{includeOwned:true}).some(item=>item.id==='wire'));
+ assert.match(purchase(shop(s,'110'),'wire',1),/already own/i);
 });

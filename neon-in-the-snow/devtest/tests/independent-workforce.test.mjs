@@ -133,7 +133,7 @@ test('an obsolete laundry toilet work order refunds once and other fixture benef
 test('paid work pauses at closing and stays with the site if a worker leaves',()=>{
  let s=setup(3,{maintenance:100});s.phase.labor.priority='department';
  restore(s,'department');delete s.phase.rooms.department.done.walls;
- receive(s,'joint-compound',4);receive(s,'tools');
+ receive(s,'joint-compound',4);receive(s,'drywall-sheet',4);receive(s,'tools');
  s.phase.minute=rules.end-30;
  advanceClock(s,30);
  assert.equal(s.phase.labor.jobs['department:walls'].remaining,990);
@@ -154,7 +154,7 @@ test('single-worker fixture jobs support a player handoff without doubling the a
  const s=setup(2,{plumbing:100});
  s.location='restrooms1';
  restore(s,'restrooms1');delete s.phase.rooms.restrooms1.done.sinks;
- receive(s,'pipe');receive(s,'plumbing-kit');
+ receive(s,'replacement-sink');receive(s,'plumbing-kit');receive(s,'plumbing-tools');
  advanceClock(s,20);
  const id='restrooms1:sinks';
  assert.equal(s.phase.labor.jobs[id].remaining,40);
@@ -168,7 +168,7 @@ test('single-worker fixture jobs support a player handoff without doubling the a
 test('the player can lead two survivors to resume a paid three-person repair after a departure',()=>{
  const s=setup(3,{maintenance:100});s.location='department';s.phase.labor.priority='department';
  restore(s,'department');delete s.phase.rooms.department.done.walls;
- receive(s,'joint-compound',4);receive(s,'tools');
+ receive(s,'joint-compound',4);receive(s,'drywall-sheet',4);receive(s,'tools');
  advanceClock(s,30);
  delete s.phase.workers['Crew 2'];
  setAllocation(s,{});
@@ -183,7 +183,7 @@ test('automatic crews use white and tile defaults, then honor saved room prefere
  for(const [color,flooring] of [['paint-white','tile'],['paint-pink','carpet']]){
   let s=setup(2,{cosmetic:100});restore(s,'101');
   s.phase.majorProjects={'repurpose:department':{completed:true}};
-  receive(s,'paint');receive(s,'brush');receive(s,'flooring');receive(s,'ceiling-tile');receive(s,'tools');
+  receive(s,'paint',2);receive(s,'brush');receive(s,'flooring',5);receive(s,'ceiling-tile',4);receive(s,'tools');receive(s,'flooring-tools');
   if(color!=='paint-white'){
    assert.equal(chooseFinish(s,'101','paint',color),true);
    assert.equal(chooseFinish(s,'101','flooring',flooring),true);

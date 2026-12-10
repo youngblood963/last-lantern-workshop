@@ -38,7 +38,7 @@ export function restorationCrewPlan(state,id,spec,{solo=false,tradeRate=1}={}){
   standardCrew=1;
  }else if(spec.key==='bulb'){
   // Round each unit before totaling a mixed batch.
-  minutes=Object.entries(spec.materials).reduce((total,[id,count])=>total+Math.ceil(overheadMinutes[id]*tradeRate)*count,0);
+  minutes=Object.entries(spec.materials).reduce((total,[id,count])=>total+(id==='ballast'?spec.ballastMinutes:Math.ceil(overheadMinutes[id]*tradeRate))*count,0);
   standardCrew=size==='large'?2:1;
  }else return null;
  const helpers=solo?[]:availableHelpers(state,standardCrew-1);

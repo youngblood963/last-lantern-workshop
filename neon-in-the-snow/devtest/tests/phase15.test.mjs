@@ -38,8 +38,10 @@ test('downstairs plumbing alone no longer supplies water or Hygiene; fixtures co
  assert.equal(waterRate(s),0);assert.equal(restroomHygiene(s),0);
  assert.match(startWork(s,'restrooms1','sinks'),/clean/i);
  clean(s,'restrooms1');
+ receive(s,'plumbing-tools');
+ for(const item of ['replacement-sink','replacement-toilet','wax-ring','electrical-kit'])receive(s,item);
  for(const id of Object.keys(restroomFixtures)){
-  receive(s,'pipe');receive(s,'plumbing-kit');
+  receive(s,'plumbing-kit');
   assert.match(startWork(s,'restrooms1',id),/complete/);
   assert.match(startWork(s,'restrooms1',id),/Completed/);
  }

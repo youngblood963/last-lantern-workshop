@@ -111,7 +111,7 @@ test('Central HVAC requires the live Central Generator and adds 25 Warmth only w
 test('a failed project completion is atomic and committed equipment cannot be counted twice',()=>{
  let s=fresh();setupCentralPower(s);restoreLocation(s,'atrium');restoreLocation(s,'entrance');
  roomState(s,'westescalator').done['escalator-repair']=true;roomState(s,'eastescalator').done['escalator-repair']=true;completeMajorProjects(s);
- receive(s,'baseball-bat',10);receive(s,'lumber',10);receive(s,'hardware',5);receive(s,'lockset',2);
+ receive(s,'baseball-bat',10);receive(s,'lumber',10);receive(s,'hardware',5);receive(s,'lockset',2);receive(s,'security-camera',4);receive(s,'security-monitor');receive(s,'electrical-kit',2);
  const project=projectById['repurpose:entrance'];
  assert.equal(projectRequirementsComplete(s,project),true);
  receive(s,'hardware',1); // extra stock makes the post-check failure path observable
@@ -171,7 +171,7 @@ test('hourly Scavenging Operations Center production keeps partial hours, caps a
 
 test('Grand Fountain waterworks replace old fountain output and retain its two Happiness while powered',()=>{
  const s=fresh();restoreLocation(s,'atrium');restoreLocation(s,'docks');receive(s,'fuel',3);supplyProject(s,'central-generator');assert.equal(completeProject(s,'central-generator').ok,true);
- receive(s,'plumbing-kit',5);receive(s,'water-filtration-system');receive(s,'water-storage-tank',2);receive(s,'replacement-water-filter',5);receive(s,'water-pump');
+ supplyProject(s,'grand-fountain');
  assert.equal(completeProject(s,'grand-fountain').ok,true);
  assert.equal(fountainActive(s),true);
  assert.equal(waterRate(s),25);
@@ -250,7 +250,7 @@ test('earned accessibility and an already repaired escalator survive the revised
  for(const id of ['eastescalator','westescalator'])phase(s).accomplished[id+':cleaned']=true;
  const saved=copy(s);
  assert.equal(freeMovementUnlocked(saved),true);
- assert.deepEqual(task(saved,'eastescalator','escalator-repair').materials,{hardware:2,'electrical-kit':1});
+ assert.deepEqual(task(saved,'eastescalator','escalator-repair').materials,{hardware:4,'electrical-kit':2,'heavy-duty-wiring':2,lubricant:2,'drive-belt':1});
  receive(saved,'tools',1);receive(saved,'hardware',2);receive(saved,'electrical-kit',1);
  assert.match(startWork(saved,'eastescalator','escalator-repair'),/Completed/i);
  assert.equal(saved.phase.rooms.westescalator,undefined);

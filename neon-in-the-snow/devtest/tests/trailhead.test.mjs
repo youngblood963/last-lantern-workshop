@@ -28,13 +28,13 @@ test('Trailhead retains storefront 205, its entrance and its save data in both e
   }
  }
 });
-test('Trailhead shares canonical prices and Basic Tool Kit ownership remains single-copy across retailers',()=>{
+test('Trailhead shares canonical prices and specialty work gloves are discounted and Basic Tool Kit ownership remains single-copy',()=>{
  const s={...fresh(),location:'205',era:'past',inside:true,cash:50000};
  assert.deepEqual(stock(s).map(item=>item.id).sort(),[...additionalStock['205'],'battery-lantern','binoculars'].sort());
  for(const id of additionalStock['205']){
   const balance=s.cash;
   assert.match(purchase(s,id,1),/^Purchased/);
-  assert.equal(balance-s.cash,items[id].price);
+  assert.equal(balance-s.cash,id==='work-gloves'?450:items[id].price);
  }
  s.location='106';assert.ok(!stock(s).some(item=>item.id==='tools'));
  assert.match(purchase(s,'tools',1),/already own/i);

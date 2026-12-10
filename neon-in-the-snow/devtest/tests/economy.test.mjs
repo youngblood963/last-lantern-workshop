@@ -20,11 +20,11 @@ test('finite storefront salvage, persistent unit offer, correct cash and quantit
  assert.equal(saved.cash,2700);
  assert.equal(sell(saved,guitar.uid),'This item is no longer available to sell here.');
  saved.location='106';
- assert.deepEqual(stock(saved).filter(item=>item.id==='paint'||item.color).map(item=>[item.id,item.price]),[['paint',1000]]);
- assert.match(purchase(saved,'paint',2),/\$20\.00/);
- assert.equal(money(saved.cash),'$7.00');
+ assert.deepEqual(stock(saved).filter(item=>item.id==='paint'||item.color).map(item=>[item.id,item.price]),[['paint',1300]]);
+ assert.match(purchase(saved,'paint',2),/\$26\.00/);
+ assert.equal(money(saved.cash),'$1.00');
  assert.equal(saved.inventory.find(x=>x.id==='paint').quantity,2);
- assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,700);
+ assert.match(purchase(saved,'tools',3),/valid/);assert.equal(saved.cash,100);
  saved.era='future';saved.location='113';assert.match(scavenge(saved),/nothing left/);
 });
 test('one negotiation per unit and precious metal eligibility',()=>{
@@ -72,7 +72,7 @@ test('all seven salvage locations fund remaining scripted projects; repairs pers
  for(const location of Object.keys(salvage)){state.location=location;scavenge(state);assert.match(scavenge(state),/nothing left/);}
  assert.equal(state.inventory.length,13);state.era='past';state.location='107';
  for(const entry of [...state.inventory])sell(state,entry.uid);
- for(const [id,count] of Object.entries({cleaning:1,remover:2,paint:3,brush:2,tools:1})){
+ for(const [id,count] of Object.entries({cleaning:4,remover:4,paint:12,brush:1,tools:1})){
   state.location=items[id].shop;
   assert.match(purchase(state,id,count),/Purchased/);
  }
@@ -86,19 +86,19 @@ test('all seven salvage locations fund remaining scripted projects; repairs pers
   state.era='past';
  }
  assert.equal(state.points,115);
- assert.equal(quantity(state,'tools'),1);assert.equal(quantity(state,'brush'),0);
+ assert.equal(quantity(state,'tools'),1);assert.equal(quantity(state,'brush'),1);
  for(const id of ['cleaning','remover','paint'])assert.equal(quantity(state,id),0);
  assert.deepEqual(load({getItem:()=>JSON.stringify(state)}).projects,state.projects);
 });
 test('all five colors save independently and failed requirements do not consume supplies',()=>{
  for(const color of colors){
   const state={...fresh(),location:'food'};
-  receive(state,'paint',2);
-  assert.match(restore(state,'food-paint',color.id),/missing/);assert.equal(quantity(state,'paint'),2);
+  receive(state,'paint',10);
+  assert.match(restore(state,'food-paint',color.id),/missing/);assert.equal(quantity(state,'paint'),10);
   receive(state,'brush');
   assert.match(restore(state,'food-paint',''),/Select a paint color/);assert.equal(state.points,0);
   assert.match(restore(state,'food-paint',color.id),/complete/);
-  assert.equal(quantity(state,'paint'),0);assert.equal(quantity(state,'brush'),0);
+  assert.equal(quantity(state,'paint'),0);assert.equal(quantity(state,'brush'),1);
   assert.equal(state.projects['food-paint'].color,color.id);assert.equal(state.points,25);
  }
 });
@@ -123,7 +123,7 @@ test('permanent tools cost one unit and stay available for repeat repairs throug
  for(const id of ['101','102']){
   state.location=id;
   state.phase.rooms[id]={done:{debris:true,garbage:true,graffiti:true,sanitize:true},installed:{}};
-  receive(state,'joint-compound');
+  receive(state,'joint-compound');receive(state,'drywall-sheet');
   assert.match(startWork(state,id,'walls'),/complete/);
   assert.equal(quantity(state,'tools'),1);
  }

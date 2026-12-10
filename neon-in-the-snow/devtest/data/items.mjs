@@ -30,7 +30,7 @@ catalog('Cleaning Supplies','106',[
 // Color identifiers are saved surface finishes, with no merchant stock.
 catalog('Paint Finishes',null,[['white','White','#ece9dc'],['cream','Cream','#e1cca3'],['pink','Pastel Pink','#e7adbd'],['turquoise','Turquoise','#55b5a9'],['yellow','Sunshine Yellow','#f2cb58']].map(([id,name,color])=>['paint-'+id,name,0,'Selectable wall finish.',{color}]));
 catalog('Construction Supplies','106',[
- ['paint','Paint',10,'One can of paint. Choose its color when planning a room finish.'],
+ ['paint','Paint',13,'One gallon of paint. Choose its color when planning a room finish.'],
  ['brush','Paint Brushes',3.5,'Brushes for applying paint.'],
  ['joint-compound','Joint Compound',4.5,'Patches structural wall damage before painting.'],
  ['lumber','Lumber',5,'Cut boards for patching and building.'],
@@ -66,10 +66,6 @@ catalog('Water','supermarket',[
  ['water','Drinking Water',0.5,'One unit of bottled water.'],
  ['water-bundle','Drinking Water — 10 Units',4,'Ten units of bottled water.',{product:'water',size:10}]
 ]);
-
-// Expedition rolls use this fixed pool independently of merchant valuations.
-export const randomizedSalvage=['wristwatch','pocket-watch','bracelet','camera','record',
- 'coins','wedding-band','guitar','baseball-cards','salvaged-comic'];
 
 export const salvage={
  '111':{finds:['bracelet','wedding-band','necklace','diamond-ring'],description:'A locked display tray survived under the fallen counter.'},
@@ -328,4 +324,124 @@ buyers['220']='Watch Buyer';
 
 for(const id of ['model-car','model-airplane','model-ship','miniature-building','craft-kit','knitting-kit','childrens-storybook','greeting-card','gift-basket']){
  dailyRecreation(id,items[id].happiness);
+}
+
+const salvageTiers=[
+ ['Common',50,[
+  ['baseball-card','Baseball Card',8,'206'],['silver-round','Silver Round',10,'108'],
+  ['transistor-radio','Transistor Radio',12,'204'],['pocket-calculator','Pocket Calculator',12,'204'],
+  ['vinyl-record','Vinyl Record',5,'113'],['comic-book','Comic Book',5,'209'],
+  ['pocket-compass','Pocket Compass',10],['salvaged-acoustic-guitar','Acoustic Guitar',34,'201']
+ ]],
+ ['Uncommon',30,[
+  ['rookie-card','Rookie Baseball Card',30,'206'],['silver-dollar','Silver Dollar',18,'108'],
+  ['salvaged-cassette-player','Portable Cassette Player',34,'204'],['film-lens','Camera Lens',44,'109'],
+  ['limited-record','Limited Edition Record',28,'113'],['fountain-pen','Vintage Fountain Pen',27],
+  ['collectible-figure','Collectible Action Figure',18,'206'],['salvaged-binoculars','Binoculars',33,'109']
+ ]],
+ ['Rare',15,[
+  ['vintage-card','Vintage Baseball Card',90,'206'],['rare-silver-coin','Rare Silver Coin',85,'108'],
+  ['vintage-guitar','Vintage Guitar',150,'201'],['first-pressing','Rare First Pressing',75,'113'],
+  ['gold-pocket-watch','Gold Pocket Watch',130,'220']
+ ]],
+ ['Exceptional',5,[
+  ['signed-card','Autographed Baseball Card',135,'206'],['rare-gold-coin','Rare Gold Coin',350,'108'],
+  ['signed-guitar','Autographed Guitar',350,'201'],['signed-comic','Signed First Edition Comic',230,'209'],
+  ['signed-album','Autographed Album',210,'113']
+ ]]
+];
+const legacySalvage={
+ wristwatch:['Common','220'], 'pocket-watch':['Uncommon','220'], bracelet:['Common','108','111'],
+ camera:['Uncommon','109'], record:['Common','113'], coins:['Uncommon','108'],
+ 'wedding-band':['Uncommon','108','111'], guitar:['Uncommon','201'],
+ 'baseball-cards':['Uncommon','206'], necklace:['Rare','108','111'], 'diamond-ring':['Rare','111'],
+ 'rare-instrument':['Exceptional','201'], 'salvaged-comic':['Common','209']
+};
+for(const [id,[rarity,...specialties]] of Object.entries(legacySalvage)){
+ Object.assign(items[id],{rarity,specialties});
+}
+for(const [rarity,,rows] of salvageTiers){
+ catalog('Valuables',null,rows.map(([id,name,value,...specialties])=>
+  [id,name,value,'A salvaged valuable.',{rarity,specialties}]),'resale');
+}
+buyers['204']='Audio Equipment Buyer';
+
+export const salvageDistribution=salvageTiers.map(([rarity,percent])=>({
+ rarity,percent,items:Object.values(items).filter(item=>item.rarity===rarity)
+}));
+export function rollSalvage(random=Math.random){
+ let roll=Math.min(1-Number.EPSILON,random())*100;
+ for(const tier of salvageDistribution){
+  if(roll<tier.percent)return tier.items[Math.floor(roll/tier.percent*tier.items.length)];
+  roll-=tier.percent;
+ }
+}
+
+const permanent={purchaseClass:'permanent'};
+Object.assign(items.wire,{name:'Spool of Electrical Wire',description:'Reusable wire spool for wiring and ballast work.',...permanent});
+Object.assign(items.brush,{name:'Paint Brush Pack',description:'Reusable brushes for painting.',...permanent});
+Object.assign(items['ceiling-tile'],{name:'Ceiling Tile Pack',description:'Replacement tiles for compatible ceilings.'});
+Object.assign(items.flooring,{name:'Flooring Pack',description:'Universal materials for tile or carpet finishes.'});
+supply('106',[
+ ['broom-dustpan','Broom & Dustpan',7.5,'Provides +1 daily Hygiene.',permanent],
+ ['mop-bucket','Mop & Bucket',13,'Provides +1 daily Hygiene.',permanent],
+ ['scrub-brush','Scrub Brush',2.5,'Provides +1 daily Hygiene.',permanent],
+ ['plumbing-tools','Plumbing Tool Kit',32,'Reusable tools for plumbing and fixtures.',permanent],
+ ['replacement-toilet','Replacement Toilet',65,'Replacement restroom toilet.'],
+ ['wax-ring','Wax Ring',2,'Seal for a replacement toilet.'],
+ ['replacement-sink','Replacement Sink',35,'Replacement restroom sink.'],
+ ['drywall-sheet','Drywall Sheet',6,'Sheet material for damaged walls.'],
+ ['lubricant','Lubricant',3.5,'Machine lubricant.'],
+ ['drive-belt','Drive Belt',15,'Replacement escalator drive belt.'],
+ ['paint-roller-kit','Paint Roller Kit',6.5,'Reduces painting labor by 25%.',permanent],
+ ['flooring-tools','Flooring Installation Kit',22,'Reusable tools for fitting flooring.',permanent],
+ ['engine-oil','Engine Oil',1.5,'Oil for servicing the Central Generator.'],
+ ['oil-filter','Oil Filter',4,'Replacement generator oil filter.'],
+ ['fuel-filter','Fuel Filter',4.5,'Replacement generator fuel filter.'],
+ ['coolant','Coolant',4.5,'Coolant for the Central Generator.'],
+ ['blower-drive-belt','Blower Drive Belt',9,'Replacement HVAC blower belt.'],
+ ['duct-sealant','Duct Sealant',5,'Sealant for HVAC ductwork.'],
+ ['waterproof-sealant','Waterproof Sealant',5,'Sealant for waterworks and showers.'],
+ ['power-drill','Power Drill',35,'Station equipment for the Community Workshop.'],
+ ['circular-saw','Circular Saw',65,'Station equipment for the Community Workshop.'],
+ ['bench-grinder','Bench Grinder',55,'Station equipment for the Community Workshop.'],
+ ['tool-cabinet','Tool Cabinet',85,'Storage for the Community Workshop.'],
+ ['socket-wrench-set','Socket & Wrench Set',29.5,'Station equipment for the Community Workshop.'],
+ ['fuel-can','Fuel Can',9,'Portable fuel container for scavenging operations.'],
+ ['work-gloves','Heavy-Duty Work Gloves',5,'Work gloves for scavenging operations.'],
+ ['storage-crate','Storage Crate',7.5,'Storage for recovered goods.'],
+ ['hand-truck','Hand Truck',55,'Equipment for moving recovered goods.'],
+ ['dryer-vent-kit','Dryer Vent Kit',9,'Replacement venting for the Community Laundry.']
+],'Restoration Supplies');
+supply('110',[
+ ['ballast','Fluorescent Ballast',12,'Replacement component for fluorescent fixtures.']
+],'Electrical Supplies');
+supply('202',[
+ ['security-camera','Security Camera',180,'Closed-circuit camera for the Security Checkpoint.'],
+ ['security-monitor','Security Monitor',165,'Closed-circuit monitor for the Security Checkpoint.'],
+ ['projector-lamp','Projector Replacement Lamp',45,'Replacement lamp for the theater projector.']
+],'Electrical Supplies');
+supply('204',[['audio-cable','Audio Cable',5,'Cable for connecting theater audio equipment.']],'Electrical Supplies');
+supply('118',[
+ ['irrigation-kit','Irrigation Kit',22,'Watering equipment for the Indoor Greenhouse.'],
+ ['planting-tray','Planting Tray',3.5,'Tray for starting greenhouse plants.']
+]);
+supply('department',[
+ ['commercial-dishwasher','Commercial Dishwasher',1400,'Dishwashing equipment for the Communal Kitchen.'],
+ ['prep-table','Stainless Steel Prep Table',175,'Work surface for the Communal Kitchen.'],
+ ['popcorn-machine','Popcorn Machine',340,'Concession equipment for the movie theater.'],
+ ['shower-curtain','Shower Curtain',6,'Curtain for the Community Showers.'],
+ ['laundry-basket','Laundry Basket',5,'Basket for the Community Laundry.'],
+ ['folding-table','Folding Table',35,'Work surface for the Community Laundry.']
+]);
+const overlap={
+ '106':['ballast','wire','electrical-kit','garbage-bag-pack','tube','heavy-duty-wiring'],
+ '202':['wire','electrical-kit'],
+ '120':['broom-dustpan','mop-bucket','scrub-brush'],
+ supermarket:['garbage-bag-pack','cleaning'],
+ '205':['work-gloves','fuel-can'],
+ '119':['folding-table','shower-curtain','laundry-basket']
+};
+for(const [shop,ids] of Object.entries(overlap)){
+ additionalStock[shop]=[...new Set([...(additionalStock[shop]||[]),...ids])];
 }

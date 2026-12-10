@@ -9,9 +9,9 @@ import {recreationRequirements} from './recreation.mjs?v=pixel-prototype-1';
 import {directory,inventoryCategory} from './directory-ui.mjs?v=pixel-prototype-1';
 import {placements,placementBounds,positionOccupied,spriteCells} from './placement.mjs?v=pixel-prototype-1';
 import {restrooms,needsEntry,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
-import {projects,projectList,quantity} from './restoration.mjs?v=pixel-prototype-1';
+import {projects,projectList,quantity,toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
 import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v=pixel-prototype-1';
-import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,eligible,stock,offer,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,resaleFurnishings,buyback,sellFurnishing} from './economy.mjs?v=pixel-prototype-1';
+import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,stock,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,salvageListings,sellQuantity,alreadyOwned} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
@@ -445,6 +445,7 @@ function render(){
    const introductions={
     '107':'Bring me something old with a little character.',
     '201':'I buy salvaged instruments with a little history.',
+    '204':'Bring in portable audio equipment you found. I’ll take a look.',
     '206':'Bring me collectible cards and memorabilia.',
     '209':'I buy collectible back issues.',
     '220':'I buy salvaged wristwatches and pocket watches.'
@@ -541,39 +542,55 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
  };
  if(selling){
   if(transaction){const receipt=text(body,transaction);receipt.setAttribute('role','status');}
-  const listings=state.inventory.filter(entry=>eligible(state,entry)||state.location==='107'&&resaleFurnishings.has(entry?.id));
+  const listings=salvageListings(state);
   const quote=bulkSaleQuote(state);
-  if(quote.units.length)button('Bulk Sell',()=>{
-   openPanel('Bulk Sell');
+  if(quote.units.length)button(state.location==='107'?'Sell All Salvage':'Sell All Accepted Salvage',()=>{
+   openPanel('Confirm Salvage Sale');
    text(body,'Sell '+quote.units.length+' '+(quote.units.length===1?'valuable':'valuables')+' for '+money(quote.total)+'?');
    button('Confirm Sale',()=>finish(()=>sellBulk(state,quote)),body);
    button('Cancel',()=>commerce(mode,undefined,page,transaction),body).focus();
   },body);
   if(!listings.length)text(body,'You have nothing this shop can buy.');
-  const size=5;
-  const current=Math.min(page,Math.max(0,Math.ceil(listings.length/size)-1));
-  for(const entry of listings.slice(current*size,(current+1)*size)){
-   const valuable=eligible(state,entry);
+  for(const {item,entries,unitValue} of listings){
    const row=text(body,'','section');
-   text(row,itemName(entry)+' — '+money(valuable?offer(entry,state):buyback(entry)),'h3');
-   const transact=negotiated=>finish(()=>valuable?sell(state,entry.uid,negotiated):sellFurnishing(state,entry.id));
-   button('Sell',()=>transact(false),row);
-   if(valuable&&state.location==='107'&&entry.offer===undefined)button('Haggle',()=>transact(true),row);
+   text(row,item.name+' ×'+entries.length,'h3');
+   text(row,item.rarity+' · '+money(unitValue)+' each · '+money(unitValue*entries.length)+' total');
+   button('Sell One',()=>finish(()=>sellQuantity(state,item.id,1)),row);
+   if(entries.length>1){
+    const label=text(row,'Quantity','label');
+    const quantity=document.createElement('input');
+    quantity.type='number';quantity.min=1;quantity.max=entries.length;quantity.step=1;quantity.value=1;
+    label.append(quantity);
+    const sellSelected=button('Sell Quantity',()=>{
+     if(quantity.reportValidity())finish(()=>sellQuantity(state,item.id,Number(quantity.value)));
+    },row);
+    quantity.required=true;
+    const update=()=>{
+     const valid=quantity.validity.valid;
+     sellSelected.disabled=!valid;
+     sellSelected.textContent='Sell Quantity'+(valid?' — '+money(unitValue*Number(quantity.value)):'');
+    };
+    quantity.addEventListener('input',update);update();
+   }
+   if(state.location==='107'){
+    const entry=entries.find(entry=>entry.offer===undefined);
+    if(entry)button('Haggle',()=>finish(()=>sell(state,entry.uid,true)),row);
+    const negotiated=entries.find(entry=>entry.offer!==undefined);
+    if(negotiated)button('Accept Saved Offer',()=>finish(()=>sell(state,negotiated.uid)),row);
+   }
   }
-  if(current>0)button('Previous',()=>commerce(mode,undefined,current-1,transaction),body);
-  if((current+1)*size<listings.length)button('More',()=>commerce(mode,undefined,current+1,transaction),body);
   return;
  }
  if(!selling){
   button('Major Projects',()=>community.majorProjects(()=>commerce(mode,id,page,'',categories)),body);
   if(id===undefined){
-   const available=stock(state);
+   const available=stock(state,{includeOwned:true});
    const select=(parent,item)=>button(item.name+' — '+money(purchasePrice(state,item))+
     (item.size?' · '+item.size+' units':'')+
+    (alreadyOwned(state,item)?' · Already owned':'')+
     (item.meal&&dailySpecial(state)===item.id?' · Daily special':''),
     ()=>commerce(mode,item.id,0,'',categories),parent);
    if(!available.length)text(body,'Nothing is in stock today.');
-   if(available.length<=7){for(const item of available)select(body,item);return;}
    for(const [name,entries] of merchandiseCategories(available)){
     const disclosure=text(body,'','details');
     disclosure.open=categories.has(name);
@@ -584,14 +601,16 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
    return;
   }
  }
-  const item=stock(state).find(value=>value.id===id);
+  const item=stock(state,{includeOwned:true}).find(value=>value.id===id);
   if(!item){change();return;}
   const price=purchasePrice(state,item);
   describeMerchandise(body,item,price);
   showMerchantOwnership(body,item);
   if(item.purchaseClass==='permanent'){
    text(body,'Reusable equipment · One-time purchase');
-   button('Purchase — '+money(price),()=>finish(()=>purchase(state,id,1)),body).disabled=price>state.cash;
+   const owned=alreadyOwned(state,item);
+   if(owned||price>state.cash)text(body,owned?'Already owned.':'Insufficient funds.');
+   button('Purchase — '+money(price),()=>finish(()=>purchase(state,id,1)),body).disabled=owned||price>state.cash;
    button('Back',change,body);
    return;
   }
@@ -604,7 +623,7 @@ function commerce(mode,id,page=0,transaction='',categories=new Set()){
   },body);
   function totalPrice(){
    const count=Number(quantity.value),valid=Number.isSafeInteger(count)&&count>0&&Number.isSafeInteger(count*price);
-   total.textContent=valid?'Total: '+money(count*price):'Enter a valid quantity.';
+   total.textContent=valid?'Total '+money(count*price)+(count*price>state.cash?' · Insufficient funds':''):'Enter a valid quantity.';
    buy.disabled=!valid||count*price>state.cash;
   }
   quantity.addEventListener('input',totalPrice);totalPrice();
@@ -625,13 +644,14 @@ function showMerchantOwnership(body,item){
 
  const totals=communityResources(state);
  const labels=matches.map(([key,name])=>name+': '+totals[key]);
- const holdings=labels.length&&!['bulb','colored-bulb'].includes(id)?labels.join(' · '):'You Own: '+quantity(state,id);
+ const owned=items[id]?.purchaseClass==='permanent'?toolQuantity(state,id):quantity(state,id);
+ const holdings='You own '+owned+(labels.length?' · '+labels.join(' · '):'');
  text(body,holdings+' · Available funds '+money(state.cash));
 }
 function describeMerchandise(body,item,price=item.price){
  text(body,item.name,'h3');text(body,item.description);
  if(item.purchaseClass)text(body,(item.purchaseClass==='consumable'?'Consumable':'Reusable')+' · '+purchaseClasses[item.purchaseClass]);
- if(price>0)text(body,'Unit price '+money(price)+(price<item.price?' · 25% daily special':''));
+ if(price>0)text(body,'Unit price '+money(price)+(price<item.price?(item.meal?' · Daily special':' · Specialty price'):''));
  const benefits=[
   ['Bedding',item.capacity],['Warmth',item.warmth],['Warmth when powered',item.poweredWarmth],['Security',item.security],['Happiness when active',item.happiness],
   ['Food on purchase',item.meal?.food],['Water on purchase',item.meal?.water],['Happiness today',item.temporaryHappiness],

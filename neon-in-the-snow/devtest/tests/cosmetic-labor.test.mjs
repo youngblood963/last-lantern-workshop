@@ -33,7 +33,7 @@ test('cosmetics follow existing architecture and functional gates ignore finishe
 
 test('large flooring spans working days and replacement crews preserve saved labor and materials',()=>{
  let s=setup('department');
- receive(s,'flooring');receive(s,'tools');crew(s,3);
+ receive(s,'flooring',20);receive(s,'flooring-tools');crew(s,3);
  receive(s,'food',30);receive(s,'water',30);
  s.phase.rooms.department.installed={'small-tent':2,heater:4};s.phase.purchasedSecurity=4;
  const id='department';
@@ -75,12 +75,12 @@ test('Workshop applies when starting optional work and legacy auto placement rem
  assert.equal(s.phase.minute,rules.start+5);
 });
 
-test('old Food Court paint uses its existing recipe and remains optional',()=>{
+test('Food Court paint uses the large-location recipe and remains optional',()=>{
  const s=setup('food');crew(s,3);
  receive(s,'paint');receive(s,'brush');
  assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/Missing supplies/i);
  assert.equal(quantity(s,'paint'),1);
- receive(s,'paint');
+ receive(s,'paint',9);
  assert.match(startWork(s,'food','food-paint',{color:'paint-white'}),/complete/i);
  assert.equal(s.phase.minute,rules.end);
  assert.equal(s.projects['food-paint'].color,'paint-white');
@@ -90,7 +90,7 @@ test('cosmetic shifts exclude busy and dependent survivors and survive early clo
  const s=setup('101');crew(s,3);
  const [busy,dependent,free]=Object.values(s.phase.workers);
  busy.guard='entrance';dependent.dependent=true;
- receive(s,'paint');receive(s,'brush');
+ receive(s,'paint',2);receive(s,'brush');
  s.phase.minute=rules.end-60;
  assert.deepEqual(cosmeticWorkPlan(s,'101',task(s,'101','paint','paint-white')).helpers,[free]);
  assert.match(startWork(s,'101','paint',{color:'paint-white'}),/paused/i);
@@ -101,4 +101,27 @@ test('cosmetic shifts exclude busy and dependent survivors and survive early clo
  assert.equal(nextDay(s),true);
  assert.equal(s.phase.cosmeticWork['101'].paint.remaining,840);
  assert.equal(quantity(s,'paint'),0);
+});
+
+test('roller and Workshop bonuses stack, and repaint preserves initial RP and captures labor at the start',()=>{
+ let s=setup('101');crew(s,1);
+ receive(s,'paint',4);receive(s,'brush');receive(s,'paint-roller-kit');
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),360);
+ s.phase.majorProjects={'repurpose:department':{completed:true}};
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),180);
+ assert.match(startWork(s,'101','paint',{color:'paint-white'}),/complete/i);
+ const points=s.points;
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),90);
+ s.phase.minute=rules.end-5;
+ assert.match(startWork(s,'101','paint',{color:'paint-yellow'}),/paused/i);
+ assert.equal(s.phase.cosmeticWork['101'].paint.remaining,170);
+ s=saved(s);
+ assert.equal(nextDay(s),true);
+ delete s.phase.majorProjects['repurpose:department'];
+ assert.equal(minutesFor(s,'101',task(s,'101','paint')),85);
+ assert.match(startWork(s,'101','paint',{color:'paint-pink'}),/complete/i);
+ assert.equal(s.phase.rooms['101'].done.paint,'paint-yellow');
+ assert.equal(s.points,points);
+ assert.equal(quantity(s,'paint'),0);
+ assert.equal(quantity(s,'brush'),1);
 });

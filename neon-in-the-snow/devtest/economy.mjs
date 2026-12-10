@@ -19,10 +19,9 @@ export function receive(state,id,quantity=1){
  }
 }
 export const itemName=entry=>typeof entry==='string'?entry:items[entry.id]?.name||entry.id;
-export const resaleFurnishings=new Set(['sleeping-bag','insulated-bag','double-bag','small-tent','family-tent','cot','bed','bunk','heater','entertainment','planter','lamp']);
 const halfDollar=50;
 const roundPrice=cents=>Math.round(cents/halfDollar)*halfDollar;
-export const buyback=entry=>Math.floor((items[entry?.id]?.price||2200)/(2*halfDollar))*halfDollar;
+export const standardOffer=(item,location)=>roundPrice(item.resale*(location==='107'?1:1.25));
 function atStore(state,era){return state.era===era&&state.inside;}
 const starterSources={
  food:['supermarket','burger','pizza','kitchen','sandwich'],
@@ -61,9 +60,8 @@ export function scavenge(state){
 }
 export function eligible(state,entry){
  const item=items[entry?.id];
- const specialties={'108':['bracelet','coins','wedding-band','necklace'],'111':['bracelet','wedding-band','necklace','diamond-ring'],'109':['camera'],'113':['record'],'201':['guitar','rare-instrument'],'206':['baseball-cards'],'209':['salvaged-comic'],'220':['wristwatch','pocket-watch']};
- return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.resale&&
-  (state.location==='107'||specialties[state.location]?.includes(item.id)));
+ return atStore(state,'past')&&Object.hasOwn(buyers,state.location)&&Boolean(item?.rarity&&
+  (state.location==='107'||item.specialties.includes(state.location)));
 }
 function offeredHere(state,item){
  if(!atStore(state,'past')||!merchandiseUnlocked(state,item))return false;
@@ -71,14 +69,21 @@ function offeredHere(state,item){
  if(bookSection>=0&&['115','210'].includes(state.location))return state.location===(state.day%2===1?['115','210']:['210','115'])[bookSection];
  return Boolean(retailers[state.location])&&(item?.shop===state.location||additionalStock[state.location]?.includes(item?.id));
 }
-function alreadyOwned(state,item){
+export function alreadyOwned(state,item){
  const ownedItem=item.product||item.id;
  return items[ownedItem]?.purchaseClass==='permanent'&&toolQuantity(state,ownedItem)>0;
 }
-export const stock=state=>Object.values(items).filter(item=>offeredHere(state,item)&&!alreadyOwned(state,item));
-export const offer=(entry,state)=>state&&state.location!=='107'?roundPrice(items[entry.id].resale*1.25):roundPrice(entry.offer??items[entry.id].resale);
+export const stock=(state,{includeOwned=false}={})=>Object.values(items).filter(item=>offeredHere(state,item)&&(includeOwned||!alreadyOwned(state,item)));
+export const offer=(entry,state)=>state&&state.location!=='107'?standardOffer(items[entry.id],state.location):roundPrice(entry.offer??items[entry.id].resale);
 export const dailySpecial=(state,shop=state.location)=>shop+'-meal-'+((state.day-1+[...shop].reduce((n,c)=>n+c.charCodeAt(0),0))%6);
+const specialtyRetailPrices={
+ '110':{wire:500,ballast:1150,'electrical-kit':900},
+ '120':{'mop-bucket':1200,'broom-dustpan':700,'scrub-brush':200},
+ '205':{'work-gloves':450}
+};
 export function purchasePrice(state,item){
+ const specialtyPrice=specialtyRetailPrices[state.location]?.[item.id];
+ if(specialtyPrice!==undefined)return specialtyPrice;
  if(!item.meal||state.location!==item.shop||!specialRestaurants.has(item.shop)||dailySpecial(state,item.shop)!==item.id)return item.price;
  // Round ties down and keep a real discount even on low-priced meals.
  return Math.max(halfDollar,Math.min(item.price-halfDollar,Math.ceil(item.price*.75/halfDollar-.5)*halfDollar));
@@ -106,15 +111,22 @@ function offerDialogue(percent){
  if(percent===120)return 'Alright, you’re a tough customer.';
  return 'Looking at it again, I think I was a little generous.';
 }
-export function sellFurnishing(state,id){
- const index=state.inventory.findIndex(item=>item?.id===id&&item.quantity>0);
- const entry=state.inventory[index];
- const value=buyback(entry);
- if(!atStore(state,'past')||state.location!=='107'||!entry||!resaleFurnishings.has(id)||!Number.isSafeInteger(state.cash+value))return 'That furnishing is unavailable.';
- if(--entry.quantity===0)state.inventory.splice(index,1);
- else if(entry.manualQuantity)entry.manualQuantity=Math.min(entry.manualQuantity,entry.quantity);
- state.cash+=value;
- return 'Sold '+itemName(entry)+' for '+money(value)+'.';
+export function salvageListings(state){
+ const groups=Map.groupBy(state.inventory.filter(entry=>eligible(state,entry)),entry=>entry.id);
+ return Array.from(groups,([id,entries])=>({
+  item:items[id],entries,unitValue:standardOffer(items[id],state.location)
+ })).sort((a,b)=>a.item.name.localeCompare(b.item.name));
+}
+export function sellQuantity(state,id,count){
+ if(!Number.isSafeInteger(count)||count<1)return 'Enter a valid sale quantity.';
+ const listing=salvageListings(state).find(row=>row.item.id===id);
+ if(!listing||count>listing.entries.length)return 'That quantity is no longer available.';
+ const total=count*listing.unitValue;
+ if(!Number.isSafeInteger(state.cash+total))return 'That transaction is too large.';
+ const sold=new Set(listing.entries.slice(0,count));
+ state.inventory=state.inventory.filter(entry=>!sold.has(entry));
+ state.cash+=total;
+ return 'Sold '+listing.item.name+' ×'+count+' for '+money(total)+'.';
 }
 export function sell(state,uid,negotiated=false){
  const index=state.inventory.findIndex(item=>item?.uid===uid),entry=state.inventory[index];

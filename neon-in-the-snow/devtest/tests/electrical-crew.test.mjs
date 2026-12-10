@@ -34,7 +34,7 @@ test('every standard wiring record has an approved size and mandatory large gate
 });
 
 test('mandatory crew and time checks precede materials, and electrical helpers accrue actual labor',()=>{
- let s=room('atrium');clean(s,'atrium');give(s,{'electrical-kit':1,wire:1});
+ let s=room('atrium');clean(s,'atrium');give(s,{'electrical-kit':3,wire:1});
  add(s,'Frank');add(s,'Lucy',{dependent:true});
  assert.match(startWork(s,'atrium','electrical'),/requires two eligible/i);
  assert.equal(quantity(s,'wire'),1);
@@ -43,7 +43,7 @@ test('mandatory crew and time checks precede materials, and electrical helpers a
  advanceClock(s,12);
  s.phase.minute=rules.end-359;
  assert.match(startWork(s,'atrium','electrical'),/not enough time/i);
- assert.equal(quantity(s,'electrical-kit'),1);
+ assert.equal(quantity(s,'electrical-kit'),3);
  assert.equal(s.phase.workers.Frank.laborMinutes,undefined);
  s.phase.minute=rules.start;
  assert.match(startWork(s,'atrium','electrical'),/complete/i);
@@ -56,7 +56,7 @@ test('mandatory crew and time checks precede materials, and electrical helpers a
 });
 
 test('mixed overhead batches honor material order, Workshop unit rounding and solo fallback',()=>{
- let s=room('cinema');clean(s,'cinema');give(s,{tube:4,bulb:4});
+ let s=room('cinema');clean(s,'cinema');give(s,{tube:4,bulb:4,ballast:1,wire:1});
  assert.equal(plan(s,'cinema','bulb',5).minutes,90);
  add(s,'Frank');
  assert.equal(plan(s,'cinema','bulb',5).minutes,45);
@@ -68,15 +68,15 @@ test('mixed overhead batches honor material order, Workshop unit rounding and so
  assert.equal(quantity(s,'bulb'),3);
  s=load({getItem:()=>serialize(s)});
  assert.equal(s.phase.rooms.cinema.bulbsInstalled,5);
- assert.equal(plan(s,'cinema','bulb',3).minutes,9);
+ assert.equal(plan(s,'cinema','bulb',3).minutes,24);
  assert.match(startWork(s,'cinema','bulb',{count:3}),/complete/i);
  assert.equal(s.phase.rooms.cinema.done.bulb,true);
- assert.equal(s.phase.workers.Frank.laborMinutes,32);
+ assert.equal(s.phase.workers.Frank.laborMinutes,47);
  assert.equal(minutesFor(s,'cinema',task(s,'cinema','lamp:bulb')),5);
 });
 
 test('a fresh player can reach two recruits through lower storefront cleaning before mandatory wiring',()=>{
- const s=room('atrium');give(s,{remover:4,'garbage-bag':4,cleaning:4,'electrical-kit':1,wire:1});
+ const s=room('atrium');give(s,{remover:4,'garbage-bag':4,cleaning:4,'electrical-kit':3,wire:1});
  assert.equal(move(s,'west1-0'),true);
  const bank=s.location;
  const stores=mall[bank].links.filter(id=>/^\d+$/.test(id)&&mall[id].parent===bank).slice(0,4);

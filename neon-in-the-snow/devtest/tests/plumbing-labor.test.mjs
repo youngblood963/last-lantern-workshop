@@ -14,7 +14,7 @@ const vendors=['burger','citrus','pizza','taco','kitchen','sandwich'];
 const room=location=>({...fresh(),location,inside:true});
 function add(s,name){s.phase.workers[name]={name,profession:'General laborer',shortages:{}};}
 function clean(s,id){s.phase.rooms[id]={done:Object.fromEntries(cleaningKeys(id).map(k=>[k,true])),installed:{}};}
-function kit(s,count=1){receive(s,'pipe',count);receive(s,'plumbing-kit',count);}
+function kit(s,count=1){receive(s,'pipe',count);receive(s,'plumbing-kit',count);receive(s,'plumbing-tools');}
 const plan=(s,id,key='plumbing')=>workCrewPlan(s,id,task(s,id,key));
 const workshop=s=>{s.phase.majorProjects={'repurpose:department':{completed:true}};};
 const giveKitchen=s=>{receive(s,'hardware',2);receive(s,'tools');};
@@ -36,7 +36,7 @@ test('standard plumbing scope and durations use the shared utility crew rules',(
 });
 
 test('fixtures require main plumbing and remain solo with the approved times and yields',()=>{
- const s=room('restrooms1');clean(s,'restrooms1');add(s,'Frank');add(s,'Steve');kit(s,4);
+ const s=room('restrooms1');clean(s,'restrooms1');add(s,'Frank');add(s,'Steve');kit(s,5);for(const item of ['replacement-sink','replacement-toilet','wax-ring','electrical-kit'])receive(s,item);
  assert.match(startWork(s,'restrooms1','sinks'),/complete its plumbing first/);
  assert.match(startWork(s,'restrooms1','plumbing'),/complete/i);
  assert.equal(s.phase.workers.Frank.laborMinutes,240);
@@ -57,16 +57,16 @@ test('fixtures require main plumbing and remain solo with the approved times and
 });
 
 test('Atrium plumbing blocks safely and feeds the existing major-project prerequisites',()=>{
- let s=room('atrium');clean(s,'atrium');kit(s);add(s,'Frank');
+ let s=room('atrium');clean(s,'atrium');kit(s,4);add(s,'Frank');
  s.phase.rooms.atrium.done.electrical=true;
  s.phase.rooms.atrium.done.bulb=true;
  s.phase.generators={atrium:{enabled:true}};receive(s,'fuel');
  assert.match(startWork(s,'atrium','plumbing'),/requires two eligible/i);
- assert.equal(quantity(s,'pipe'),1);
+ assert.equal(quantity(s,'pipe'),4);
  add(s,'Steve');
  s.phase.minute=rules.end-359;
  assert.match(startWork(s,'atrium','plumbing'),/not enough time/i);
- assert.equal(quantity(s,'plumbing-kit'),1);
+ assert.equal(quantity(s,'plumbing-kit'),4);
  s.phase.minute=rules.start;
  assert.match(startWork(s,'atrium','plumbing'),/complete/i);
  assert.equal(majorProjectProgress(s,'mall-accessibility').find(r=>r.id==='restored:atrium').complete,true);

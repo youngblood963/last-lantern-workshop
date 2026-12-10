@@ -10,7 +10,7 @@ test('all active mall locations and both eras are reachable',()=>{
  const stores=Object.values(mall).filter(room=>room.store);
  assert.equal(stores.length,51);
  assert.equal(stores.filter(room=>/^\d+$/.test(room.id)).length,40);
- assert.equal(Object.keys(mall).length,78);
+ assert.equal(Object.keys(mall).length,77);
  for(const era of ['future','past']){
   const visited=new Set(),queue=['entrance'];
   while(queue.length){
@@ -88,8 +88,8 @@ test('Back follows the route in reverse and the portal unlocks at discovery',()=
  assert.equal(s.location,'storage');assert.equal(s.era,'future');assert.ok(s.portal);
  advance(s);assert.equal(s.era,'past');
  const route=fresh();
- for(const id of ['fountain','atrium','west1-0','101'])assert.ok(move(route,id));
- for(const id of ['west1-0','atrium','fountain','entrance']){assert.ok(back(route));assert.equal(route.location,id);}
+ for(const id of ['atrium','west1-0','101'])assert.ok(move(route,id));
+ for(const id of ['west1-0','atrium','entrance']){assert.ok(back(route));assert.equal(route.location,id);}
 });
 
 test('old in-progress and completed saves migrate once',()=>{
@@ -218,4 +218,20 @@ test('retired travel scenes migrate without moving restoration records or changi
  assert.equal(returnLocation(route),'west2-1');
  assert.ok(back(route));
  assert.equal(route.location,'west2-1');
+});
+
+test('retired fountain locations and return history migrate to the atrium without changing either era’s travel links',()=>{
+ for(const era of ['past','future']){
+  const save={...fresh(),era,intro:opening.length,location:'fountain',history:['entrance','atrium'],points:100};
+  save.phase.majorProjects={'grand-fountain':{completed:true,completedDay:1}};
+  const migrated=load({getItem:()=>serialize(save)});
+  assert.equal(migrated.location,'atrium');
+  assert.deepEqual(migrated.history,['entrance']);
+  assert.deepEqual(migrated.phase.majorProjects,save.phase.majorProjects);
+  assert.equal(migrated.points,100);
+  assert.ok(back(migrated));
+  assert.equal(migrated.location,'entrance');
+  assert.ok(move(migrated,'atrium'));
+  assert.equal(move(migrated,'fountain'),false);
+ }
 });

@@ -73,7 +73,7 @@ test('completed Fountain and Central Generator open their infrastructure panels'
  let body;
  const ui=panels({getState:()=>state,text:(rows,value)=>rows.push(value),openPanel:title=>body=[title]});
 
- ui.locationFunction('fountain');
+ ui.waterworks();
  assert.equal(body[0],'Grand Fountain Waterworks');
  assert.ok(body.includes('Waterworks · Waiting for central power'));
  ui.locationFunction('docks');
@@ -81,7 +81,7 @@ test('completed Fountain and Central Generator open their infrastructure panels'
  assert.ok(body.includes('Mall-wide power · Fuel required'));
 
  receive(state,'fuel',1);
- ui.locationFunction('fountain');
+ ui.waterworks();
  assert.ok(body.includes('Waterworks · +25 Water/day · +2 Happiness'));
  ui.locationFunction('docks');
  assert.ok(body.includes('Mall-wide power · Operational'));

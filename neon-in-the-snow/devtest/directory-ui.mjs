@@ -12,7 +12,7 @@ const rows={
  2:[[185,224,245,65],[185,376,245,65],[582,224,245,65],[582,376,245,65]]
 };
 const anchors={
- 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],fountain:[452,294,94,25],service:[126,400,57,19],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
+ 1:{department:[18,181,134,193],supermarket:[848,169,130,216],food:[643,392,201,44],service:[126,400,57,19],maintenance:[38,414,143,38],docks:[38,460,143,40],atrium:[447,284,111,94],entrance:[446,413,108,44],restrooms1:[914,440,41,34],west1:[173,267,217,28],east1:[609,267,212,28],westescalator:[412,229,35,55],eastescalator:[555,229,35,55]},
  2:{rink:[28,213,134,145],arcade:[30,382,131,68],cinema:[844,221,118,120],balcony:[443,286,111,91],restrooms2:[581,142,49,52],service2:[711,136,146,33],westescalator:[342,333,65,18],eastescalator:[587,333,64,18],west2:[186,311,216,44],east2:[611,311,211,44]}
 };
 
@@ -57,7 +57,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   marker(id,[623+index*45.5,445,44,36],mall[id].name);
  }
  for(const [id,region] of Object.entries(anchors[floor])){
-  if(id==='restrooms2'||id==='westescalator'||(id==='fountain'&&state.era==='past'))continue;
+  if(id==='restrooms2'||id==='westescalator')continue;
   marker(activeLocation(id,state.era),region,destinationName(id));
  }
  text(body,'You are here · '+mall[state.location].name);

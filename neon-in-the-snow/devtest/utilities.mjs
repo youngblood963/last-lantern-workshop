@@ -3,7 +3,7 @@ import {quantity} from './restoration.mjs?v=pixel-prototype-1';
 
 // Each room belongs to one circuit. Storefront blocks inherit their concourse circuit.
 export const circuits={
- atrium:{label:'Central Atrium & Services',rooms:['atrium','fountain','entrance','service','maintenance','docks','westescalator','eastescalator']},
+ atrium:{label:'Central Atrium & Services',rooms:['atrium','entrance','service','maintenance','docks','westescalator','eastescalator']},
  west1:{label:'First-floor West',rooms:['department']},
  east1:{label:'First-floor East',rooms:['supermarket']},
  food:{label:'Food Court',rooms:['food','burger','citrus','pizza','taco','kitchen','sandwich','restrooms1']},

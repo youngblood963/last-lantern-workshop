@@ -94,3 +94,16 @@ test('the Roller Rink and Arcade link left and right in both timelines',()=>{
   assert.ok(rink[0]>80 && rink[4]==='→');
  }
 });
+
+test('entrance links stay attached to the atrium across the fountain artwork states',()=>{
+ for(const source of exteriorVariants('atrium')){
+  const anchors=hotspots.get(artworkPath(source));
+  assert.ok(anchors.entrance,source);
+  assert.equal(anchors.fountain,undefined,source);
+ }
+ for(const source of exteriorVariants('entrance')){
+  const anchors=hotspots.get(artworkPath(source));
+  assert.ok(anchors.atrium,source);
+  assert.equal(anchors.fountain,undefined,source);
+ }
+});

@@ -15,7 +15,7 @@ import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,res
 import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration,projectById} from './major-projects.mjs?v=self-sufficiency-1';
+import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
 import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
@@ -171,7 +171,7 @@ async function travelThroughPortal(intro){
  requestAnimationFrame(()=>figure.classList.remove('crossing'));
 }
 // These views share the adjoining area's cleaning work without adding tasks or rewards.
-const sharedCleaning={fountain:'atrium',maintenance:'service',west2:'balcony',east2:'balcony',
+const sharedCleaning={maintenance:'service',west2:'balcony',east2:'balcony',
  'west2-0':'balcony','west2-1':'balcony','east2-0':'balcony','east2-1':'balcony'};
 function visualState(s,id){
  if(id==='atrium'&&fountainActive(s))return 'fountain';
@@ -311,7 +311,7 @@ function render(){
  document.body.dataset.effects=state.settings.effects||'full';
  const viewport=el('art-viewport');
  const upperLanding=state.history.at(-1)==='balcony'&&Boolean(room.eras[state.era].art.upper);
- const completedProject=room.id==='fountain'?projectById['grand-fountain']:locationProjects[room.id];
+ const completedProject=locationProjects[room.id];
  const completed=!atOpening&&futureInterior&&Boolean(completedProject)&&(locationCompleted(state,room.id)||completedRepurposeArtwork(state,room.id));
  const auditorium=completed&&room.id==='cinema';
  const lights=!auditorium&&!atOpening&&futureInterior&&cleaned(state,room.id)&&powered(state,room.id)&&phase(state).rooms[room.id]?.done.bulb;
@@ -342,10 +342,10 @@ function render(){
   el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered')+' · Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT');
  }
  el('message').hidden=true;
- const transformed=completed&&(room.id!=='fountain'||fountainActive(state))?completedArtwork[room.id]:null;
+ const transformed=completed?completedArtwork[room.id]:null;
  if(transformed)viewport.dataset.transformation=room.id;
  else delete viewport.dataset.transformation;
- viewport.dataset.projectPower=String(Boolean(transformed&&(room.id==='fountain'?fountainActive(state):powered(state,room.id))));
+ viewport.dataset.projectPower=String(Boolean(transformed&&powered(state,room.id)));
  const restoration=(futureInterior?visualState(state,room.id):null)||state.restoration[room.id];
  const source=scene?.art||transformed||(cleared?room.eras.future.art.restoration.cleared.interior:null)||artwork(room,state.era,state.inside,restoration,upperLanding);
  showArt(source,atOpening?opening[state.intro+1]?.art:null);
@@ -470,6 +470,7 @@ function render(){
   finishActions();
   return;
  }
+ if(room.id==='atrium'&&state.era==='future'&&!state.setupActive)button('Grand Fountain Waterworks',()=>community.waterworks(),actions);
  const interactions=[...actions.children];
  actions.replaceChildren();
  for(const id of adjacentLocations(room.id,state.era)){

@@ -17,7 +17,7 @@ import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,res
 import {panels,survivorArtId,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {artworkSource,prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
-import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
+import {locationCompleted,completedRepurposeArtwork,locationProjects} from './major-projects.mjs?v=self-sufficiency-1';
 import {key,newCampaign,load,serialize,move,back,cross,advance,artwork,beginDay} from './state.mjs?v=pixel-prototype-1';
 import {cloudSaves} from './cloud-save.mjs?v=pixel-prototype-1';
 import {completedArtwork} from './repurposed-art.mjs?v=repurpose-2';
@@ -122,15 +122,14 @@ function save(){
 }
 function update(action){
  if(crossing)return;
- const hadFreeMovement=freeMovementUnlocked(state),locationBonus=phase(state).locationBonusRp;
+ const locationBonus=phase(state).locationBonusRp;
  feedback='';
  const result=action();
  ensureAllocation(state);autoPlaceCommunityGoods(state);
- if(completeMajorProjects(state).length)arrivals(state);
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
- if(feedback&&!phase(state).results&&locationBonus===phase(state).locationBonusRp&&!(!hadFreeMovement&&freeMovementUnlocked(state))){
+ if(feedback&&!phase(state).results&&locationBonus===phase(state).locationBonusRp){
   const failure=/^(Missing|Action unavailable|There is not|This |That |Go inside|Requires|Finish|Choose|Complete the required|Already|Enter this)| needs an available bed/i.test(feedback);
   notify(feedback,failure?'failure':/complete|joined|returned|installed|updated|purchased|sold/i.test(feedback)?'success':'info');
  }
@@ -279,17 +278,17 @@ function showNotices(){
 }
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 const tutorialTopics=[
- ['Mall navigation','Use scene hotspots or the navigation menu to move. Inspect a store entrance before entering. Locked routes open as you progress.'],
- ['Restoration requirements','Open Restoration to see the materials, reusable tools and crew needed for each task. Cleaning generally unlocks repairs.'],
+ ['Mall navigation','Explore both mall floors and travel through the portal without spending time. Use scene hotspots or the navigation menu to move.'],
+ ['Restoration requirements','Open Restoration to see the materials, reusable tools and crew needed for each task. Cleaning generally unlocks repairs. You can work alone on ordinary tasks, resume at a later shift, or bring helpers to finish sooner.'],
  ['The portal and 1986 merchants','Reach the Hidden Room through the upper employee service area. Use the portal to shop in 1986 and return to the present to restore the mall.'],
  ['Buying materials and tools','Use quantities and packs to buy the materials on your shopping list. A reusable tool serves the whole community. One pair of Heavy-Duty Work Gloves is required for janitorial work.'],
  ['Community Chest and salvage','Check the Community Chest at the Loading Docks. You can sell salvage in bulk at the pawn shop in 1986.'],
- ['Community needs','Open Resources to compare projected coverage for Food, Water, Bedding, Warmth, Security, Hygiene and Happiness.'],
+ ['Community needs','Open Resources to check coverage. A Broom & Dustpan, Mop & Bucket and Scrub Brush each add 1 renewable Hygiene per day. Hygiene shortages reduce available Happiness. Happiness starts at 1 per resident per day and rises by 1 every six days to 5.'],
  ['Recruitment','Open Community to review survivor offers, their deadlines and who can work. Check your supply coverage before accepting.'],
  ['Independent workforce','Use the workforce panel to allocate available workers. Jobs still need eligible workers, materials and tools.'],
  ['Location priorities','Choose Prioritize Location in a restoration panel to put that location first for eligible crew work.'],
- ['Major projects and RP','Review major projects from Major Projects, including their recipes while shopping. Escalator mechanical repairs unlock free movement. Location completion bonus RP counts toward the campaign score.'],
- ['Daily progression and departures','Actions advance the clock after Day 1 starts. Check coverage before closing. A need short for two consecutive days triggers an urgent warning. On the third, affected residents and their families can leave.']
+ ['Major projects and RP','Review major projects from Major Projects, including their recipes while shopping. Location completion bonus RP counts toward the campaign score.'],
+ ['Daily progression and departures','Labor, expeditions and waiting advance the clock after Day 1 starts. Check coverage before closing. A need short for two consecutive days triggers an urgent warning. On the third, affected residents and their families can leave.']
 ];
 function tutorialHelp(step=null,intro=false){
  const body=openPanel(intro?'Day 0 Tutorial':'Tutorial & Help');
@@ -410,7 +409,7 @@ function render(){
   source,classic:navigationMode==='classic'||(atOpening&&scene.stage!=='crossing'),actions,button
  });
  const travel=(id,label,cost,action,{destination=label,classicAction=action}={})=>{
-  const duration=movementDuration(state,cost,rules);
+  const duration=rules.duration[cost];
   const detail=duration===0?'Free':duration+'m';
   return navigate(id,label+' · '+detail,()=>update(()=>perform(duration,navigationMode==='classic'?classicAction:action)),{
    label:destination,detail,sign:!atOpening&&room.id==='food'&&id==='restrooms1'?artworkSource(restroomSigns[state.era]):undefined
@@ -418,7 +417,7 @@ function render(){
  };
  const add=(label,action)=>button(label,()=>update(action),actions);
  const spend=(label,key,action)=>{
-  const duration=movementDuration(state,key,rules);
+  const duration=rules.duration[key];
   return add(label+(duration===0?' · Free':' · '+duration+'m'),()=>perform(duration,action));
  };
  if(!atOpening){
@@ -474,7 +473,7 @@ function render(){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
   else if(restorationAvailable(state,room.id)){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
-   button(room.id==='eastescalator'?'Restore Escalators':label,()=>openRestoration(room.id),actions);
+   button(label,()=>openRestoration(room.id),actions);
   }
  }
  if(room.store){
@@ -756,7 +755,7 @@ function generatorPanel(id){
 function showDirectory(floor,id,enlarged=false){
  const body=openPanel('Sunnyside Acres Mall');
  panel.classList.toggle('map-enlarged',enlarged);
- closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(movementDuration(state,'travel',rules),()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
+ closeMapViewer=directory({state,body,text,button,visit(target){panel.close();update(()=>perform(rules.duration.travel,()=>move(state,target)));},refresh:showDirectory},floor,id,enlarged);
 }
 const devtoolSections=['Navigation & Timeline','Time & Campaign','Inventory & Economy','Restoration & Repairs','Survivor Testing','Advanced Reset Tools'];
 function devtools(body,section){

@@ -25,7 +25,7 @@ test('walls use the approved scope, crew sizes, materials and Workshop timings',
  }
  assert.equal(plan(s,'101').minutes,120);
  assert.equal(plan(s,'service').minutes,480);
- assert.equal(plan(s,'cinema').minutes,null);
+ assert.equal(plan(s,'cinema').minutes,1080);
  recruit(s,'Frank');recruit(s,'Steve');
  for(const [id,count,base,discount] of [['101',1,120,60],['service',2,240,120],['cinema',4,360,180]]){
   assert.deepEqual(task(s,id,'walls').materials,{'joint-compound':count,'drywall-sheet':count});
@@ -36,16 +36,12 @@ test('walls use the approved scope, crew sizes, materials and Workshop timings',
  }
 });
 
-test('walls gate major site readiness and reject blocked work before taking inputs',()=>{
+test('walls gate major site readiness until the recommended crew completes the work',()=>{
  const s=room('entrance');clean(s,'entrance');receive(s,'joint-compound',4);receive(s,'drywall-sheet',4);receive(s,'tools');
  for(const key of repairKeys('entrance').filter(k=>k!=='walls'))s.phase.rooms.entrance.done[key]=true;
  assert.equal(majorProjectProgress(s,'repurpose:entrance')[0].complete,false);
- assert.match(startWork(s,'entrance','walls'),/requires two eligible/i);
+ assert.equal(plan(s,'entrance').minutes,1080);
  recruit(s,'Frank');recruit(s,'Steve');
- s.phase.minute=rules.end-359;
- assert.match(startWork(s,'entrance','walls'),/not enough time/i);
- assert.equal(quantity(s,'joint-compound'),4);
- s.phase.minute=rules.start;
  assert.match(startWork(s,'entrance','walls'),/complete/i);
  assert.equal(majorProjectProgress(s,'repurpose:entrance')[0].complete,true);
  assert.equal(quantity(s,'tools'),1);

@@ -17,12 +17,12 @@ function give(s,items){for(const [id,n] of Object.entries(items))receive(s,id,n)
 const plan=(s,id,key,count)=>workCrewPlan(s,id,task(s,id,key,undefined,count));
 const workshop=s=>{s.phase.majorProjects={'repurpose:department':{completed:true}};};
 
-test('every standard wiring record has an approved size and mandatory large gate',()=>{
+test('every standard wiring record has an approved size and flexible crews',()=>{
  const s=room('atrium');
  for(const id of Object.keys(mall).filter(id=>restorable(id)&&repairKeys(id).includes('electrical'))){
   const size=locationScale[id],spec=plan(s,id,'electrical');
-  assert.equal(spec.mandatory,size==='large',id);
-  assert.equal(spec.minutes,{small:120,medium:480,large:null}[size],id);
+  assert.equal(spec.mandatory,false,id);
+  assert.equal(spec.minutes,{small:120,medium:480,large:1080}[size],id);
  }
  add(s,'Frank');add(s,'Steve');
  for(const [id,base,discounted] of [['101',120,60],['restrooms1',240,120],['atrium',360,180]]){
@@ -33,25 +33,17 @@ test('every standard wiring record has an approved size and mandatory large gate
  }
 });
 
-test('mandatory crew and time checks precede materials, and electrical helpers accrue actual labor',()=>{
+test('electricians preserve total labor and helpers accrue actual labor',()=>{
  let s=room('atrium');clean(s,'atrium');give(s,{'electrical-kit':3,wire:1});
  add(s,'Frank');add(s,'Lucy',{dependent:true});
- assert.match(startWork(s,'atrium','electrical'),/requires two eligible/i);
- assert.equal(quantity(s,'wire'),1);
- add(s,'Steve',{job:{room:'food',key:'scout-fuel',spec:task(s,'food','scout-fuel'),left:12,materials:[]}});
- assert.match(startWork(s,'atrium','electrical'),/requires two eligible/i);
- advanceClock(s,12);
- s.phase.minute=rules.end-359;
- assert.match(startWork(s,'atrium','electrical'),/not enough time/i);
- assert.equal(quantity(s,'electrical-kit'),3);
- assert.equal(s.phase.workers.Frank.laborMinutes,undefined);
- s.phase.minute=rules.start;
+ assert.equal(plan(s,'atrium','electrical').minutes,540);
+ add(s,'Steve');
  assert.match(startWork(s,'atrium','electrical'),/complete/i);
  assert.equal(s.phase.minute,840);
  assert.equal(quantity(s,'electrical-kit'),0);
  s=load({getItem:()=>serialize(s)});
  assert.equal(s.phase.workers.Frank.laborMinutes,360);
- assert.equal(s.phase.workers.Steve.laborMinutes,372);
+ assert.equal(s.phase.workers.Steve.laborMinutes,360);
  assert.equal(requiresOvernightRest(s.phase.workers.Frank),true);
 });
 

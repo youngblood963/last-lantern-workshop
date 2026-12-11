@@ -82,7 +82,7 @@ test('consecutive Happiness shortages can cause departure',()=>{
  assert.deepEqual(p.results.departures,['Frank']);
  assert.equal(p.workers.Frank,undefined);
  assert.equal(p.results.happiness.renewable,0);
- assert.ok(p.notices.some(n=>Object.values(n).some(value=>String(value).includes('Community happiness'))));
+ assert.ok(p.notices.some(n=>Object.values(n).some(value=>String(value).includes('Community Happiness'))));
 });
 
 test('legacy portable radios remain installed but count once per room',()=>{

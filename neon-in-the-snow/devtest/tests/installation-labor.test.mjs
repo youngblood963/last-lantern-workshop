@@ -23,7 +23,7 @@ function crew(s,count){
 const replay=s=>load({getItem:()=>serialize(s)});
 
 test('approved installation durations and crew labor reconcile to 329 elapsed and 1,029 combined hours',()=>{
- assert.equal(projectDefinitions.length,13);
+ assert.equal(projectDefinitions.length,12);
  assert.equal(projectDefinitions.reduce((sum,p)=>sum+(p.minutes||0),0),19740);
  assert.equal(projectDefinitions.reduce((sum,p)=>sum+(p.minutes||0)*(p.crew||0),0),61740);
  assert.deepEqual(projectDefinitions.filter(p=>p.crew===1).map(p=>p.id),['repurpose:arcade']);

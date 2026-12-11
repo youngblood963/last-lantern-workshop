@@ -14,8 +14,8 @@ const residents=(s,n)=>{
  for(let i=0;i<n;i++)s.phase.workers['Resident '+i]={name:'Resident '+i,shortages:{}};
 };
 
-test('five Happiness per resident includes dependents and agrees with every shortage flag',()=>{
- const s=fresh();
+test('late-game Happiness per resident includes dependents and agrees with every shortage flag',()=>{
+ const s={...fresh(),day:25};
  residents(s,4);
  s.phase.workers.Margaret={name:'Margaret',child:'Lucy',shortages:{}};
  receive(s,'hygiene',5);
@@ -50,7 +50,7 @@ test('personal Hygiene charges only additional Water demand for consumable point
 });
 
 test('bulk recruitment skips groups that cannot fit without splitting them or changing previews',()=>{
- const s=fresh();
+ const s={...fresh(),day:25};
  residents(s,49);s.points=150;arrivals(s);
  const plan=bulkRecruitmentPlan(s);
  assert.deepEqual(plan.accepted.map(offer=>offer.name),['Frank']);
@@ -151,7 +151,7 @@ test('a 50-resident powered mall has sufficient renewable coverage and exposes a
  const {cosmeticKeys}=await import('../cosmetic-labor.mjs');
  const {repairKeys,bulbTarget,restorable}=await import('../infrastructure.mjs');
  const {circuitFor}=await import('../utilities.mjs');
- const s=fresh();
+ const s={...fresh(),day:25};
  residents(s,50);
  for(const id of Object.keys(mall)){
   if(!restorable(id))continue;

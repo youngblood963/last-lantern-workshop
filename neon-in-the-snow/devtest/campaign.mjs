@@ -5,15 +5,15 @@ import {survivorExpansion} from './data/survivor-expansion.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {powered,fountainActive,operatingGenerators,centralHeatingActive} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity,roomRecreation} from './recreation.mjs?v=pixel-prototype-1';
-import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,escalatorRepair,restorable,washroomFixtures,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
+import {plumbing,foodCourtVendor,wallRepair,repairKeys,cleaningOnly,bulbTarget,concourse,publicStructure,restorable,washroomFixtures,restroomFixtures,retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {quantity,toolQuantity,retiredRestorationJobs} from './restoration.mjs?v=pixel-prototype-1';
 import {items,rollSalvage} from './data/items.mjs?v=pixel-prototype-1';
-import {projectDefinitions,completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
+import {projectDefinitions,migrateMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
  days:30,plannedPopulation:50,start:480,end:1320,cropDays:3,waterYield:4,departure:3,
- duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,generator:30,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':escalatorRepair.minutes,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
+ duration:{travel:0,entry:0,portal:0,trade:0,meal:5,salvage:15,bulb:5,bag:5,heater:10,furniture:15,generator:30,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
 };
@@ -61,50 +61,56 @@ export function logEvent(state,message){
  const events=phase(state).events;
  if(!events.some(event=>event.day===state.day&&event.message===message))events.push({day:state.day,message});
 }
-function consolidateEscalator(state){
+function migrateEscalators(state){
  const p=phase(state),east='eastescalator',west='westescalator',key='escalator-repair';
  const retired=p.rooms[west];
- const oldDone=state.projects[west+'-'+key];
- if(retired||oldDone){
+ if(retired){
   const room=roomState(state,east);
-  for(const [task,done] of Object.entries(retired?.done||{}))if(done)room.done[task]||=done;
-  if(oldDone){room.done[key]=true;delete state.projects[west+'-'+key];}
-  const installed=Math.max(room.bulbsInstalled||0,retired?.bulbsInstalled||0);
+  for(const [task,done] of Object.entries(retired.done||{}))if(done&&task!==key)room.done[task]||=done;
+  const installed=Math.max(room.bulbsInstalled||0,retired.bulbsInstalled||0);
   if(installed)room.bulbsInstalled=Math.min(installed,bulbTarget(east));
   if(installed>=bulbTarget(east))room.done.bulb=true;
   for(const [id,credit] of Object.entries(p.accomplished||{})){
-   if(credit&&id.startsWith(west+':'))p.accomplished[east+id.slice(west.length)]=true;
+   if(credit&&id.startsWith(west+':')&&!id.endsWith(':'+key))p.accomplished[east+id.slice(west.length)]=true;
   }
   delete p.rooms[west];
  }
- const workers=Object.values(p.workers);
- if(!retired&&!oldDone&&!workers.some(worker=>worker.job?.room===west||worker.job?.spec?.sections))return;
- const seen=new Set();
- const room=roomState(state,east);
- const pending=workers.filter(worker=>[east,west].includes(worker.job?.room)).sort((a,b)=>a.job.left-b.job.left);
- for(const worker of pending){
+ if(p.rooms[east])delete p.rooms[east].done[key];
+ for(const id of [east,west])delete state.projects[id+'-'+key];
+ const refund=(materials,label)=>{
+  for(const [id,count] of materials)receive(state,id,count);
+  if(label&&p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.includes(label));
+ };
+ for(const worker of Object.values(p.workers)){
   const job=worker.job;
-  const lightingOverlap=job.key==='bulb'&&(job.spec.count||1)>bulbTarget(east)-(room.bulbsInstalled||0);
-  if(room.done[job.key]||seen.has(job.key)||lightingOverlap){
-   for(const [id,count] of job.materials||[])receive(state,id,count);
-   if(p.results?.ongoing)p.results.ongoing=p.results.ongoing.filter(line=>!line.startsWith(worker.name+' · '+job.spec.label+' · '));
+  if(!job||![east,west].includes(job.room))continue;
+  if(job.key===key||job.spec?.duration===key||job.room===west&&(p.rooms[east]?.done[job.key]||job.key==='bulb'&&(job.spec.count||1)>bulbTarget(east)-(p.rooms[east]?.bulbsInstalled||0))){
+   refund(job.materials||[],worker.name+' · '+job.spec?.label+' · ');
    delete worker.job;
-   continue;
+  }else job.room=east;
+ }
+ for(const [id,job] of Object.entries(p.installations||{})){
+  if(!['mall-accessibility',key,east+':'+key,west+':'+key].includes(id))continue;
+  if(job.status!=='completed'){
+   refund((job.materials||[]).filter(row=>!row.reserve).map(row=>[row.id,row.count]));
+   for(const row of (job.materials||[]).filter(row=>row.reserve)){
+    if(p.projectCommitted)p.projectCommitted[row.id]=Math.max(0,(p.projectCommitted[row.id]||0)-row.count);
+   }
   }
-  job.room=east;
-  if(job.spec.sections){
-   delete job.spec.sections;
-   delete job.spec.pending;
-   delete job.spec.count;
-   const recipe={hardware:2,'electrical-kit':1}; // Inputs already paid under the original consolidated recipe.
-   job.materials=(job.materials||[]).map(([id,count])=>{
-    const kept=Math.min(count,recipe[id]||0);
-    if(count>kept)receive(state,id,count-kept);
-    return [id,kept];
-   }).filter(([,count])=>count>0);
-   job.spec.materials=recipe;
+  delete p.installations[id];
+ }
+ for(const [id,job] of Object.entries(p.labor?.jobs||{})){
+  if(job.project==='mall-accessibility'||id==='major:mall-accessibility'){delete p.labor.jobs[id];continue;}
+  if(![east,west].includes(job.location))continue;
+  if(job.spec?.key===key||job.spec?.duration===key||id.endsWith(':'+key)){
+   refund(Object.entries(job.spec?.materials||{}),job.title+' · ');
+   delete p.labor.jobs[id];
+  }else if(job.location===west){
+   const newId=id.replace(west,east);
+   if(p.labor.jobs[newId])refund(Object.entries(job.spec?.materials||{}),job.title+' · ');
+   else p.labor.jobs[newId]={...job,id:newId,location:east};
+   delete p.labor.jobs[id];
   }
-  seen.add(job.key);
  }
 }
 
@@ -221,7 +227,10 @@ export function migrateCampaign(state){
  delete p.purchasedSecurity;
  p.communityBalanceRevision=1;
  cancelIneligibleCosmetics(state);
- consolidateEscalator(state);
+ migrateEscalators(state);
+ for(const job of Object.values(p.labor?.jobs||{})){
+  if(['electrical','plumbing','walls'].includes(job.spec?.key))job.minimum=1;
+ }
  consolidateLaundry(state);
  migratePaintAndPlanters(state);
  for(const job of Object.values(p.installations||{}))if(job.status==='in-progress')job.status='paused';
@@ -312,7 +321,7 @@ export function migrateCampaign(state){
   }
  }
  if(state.portal&&!p.events.some(event=>event.message==='Discovered the portal to 1986.'))logEvent(state,'Discovered the portal to 1986.');
- if(completeMajorProjects(state).length)arrivals(state);
+ migrateMajorProjects(state);
  return state;
 }
 export const recruitmentPoints=state=>state.points-(phase(state).locationBonusRp||0);
@@ -466,6 +475,8 @@ export function communityResources(state,needed=population(state)){
   happiness:recreationCapacity(state)+(phase(state).dailyHappiness||0)+(fountainActive(state)?fountainProduction.happiness:0)+installed.happiness,
   hygiene:quantity(state,'hygiene')};
 }
+export const happinessPerResident=day=>Math.min(5,Math.max(1,Math.ceil(day/6)));
+
 export function assessment(state,extra=null,{consume=false}={}){
  const groups=[...Object.values(phase(state).workers),...(Array.isArray(extra)?extra:extra?[extra]:[])];
  const people=groups.flatMap(group=>memberNames(group).map(name=>({name,group:group.name,reasons:{}})));
@@ -483,10 +494,11 @@ export function assessment(state,extra=null,{consume=false}={}){
  const renewable=stock.happiness-temporary;
  const effective=stock.happiness-hygienePenalty;
  stock.happiness=Math.max(0,effective);
- const required={...Object.fromEntries(needs.map(need=>[need,needed])),happiness:needed*5,water:needed+personalHygiene};
+ const perResident=happinessPerResident(state.day);
+ const required={...Object.fromEntries(needs.map(need=>[need,needed])),happiness:needed*perResident,water:needed+personalHygiene};
  const balance={food:stock.food-needed,water:stock.water-required.water,hygiene:stock.hygiene-needed,happiness:effective-required.happiness};
  const provided=Object.fromEntries(needs.map(need=>[need,Math.min(needed,stock[need])]));
- provided.happiness=Math.min(needed,Math.floor(stock.happiness/5));
+ provided.happiness=Math.min(needed,Math.floor(stock.happiness/perResident));
  // Allocate ordinary water first, then the extra demand to people who used consumables.
  const regularWater=provided.water;
  const personalWater=Math.min(personalHygiene,Math.max(0,stock.water-regularWater));
@@ -500,7 +512,7 @@ export function assessment(state,extra=null,{consume=false}={}){
  }
  provided.water=people.filter(person=>!person.reasons.water).length;
  const waterUsed=regularWater+personalWater;
- const happiness={renewable,temporary,hygienePenalty,available:stock.happiness,required:required.happiness};
+ const happiness={renewable,temporary,hygienePenalty,available:stock.happiness,required:required.happiness,perResident,nextIncrease:perResident<5?perResident*6+1:null};
  const consumed={};
  if(consume){
   const food=Math.min(quantity(state,'food'),provided.food);
@@ -515,14 +527,13 @@ export function assessment(state,extra=null,{consume=false}={}){
 export function resolveDay(state){
  const p=phase(state);
  if(state.setupActive||p.results||p.minute<rules.end)return false;
- if(completeMajorProjects(state).length)arrivals(state);
  const running=operatingGenerators(state);
  const food=foodRate(state),water=waterRate(state);
  if(food)produce(state,'food',food);
  if(water)produce(state,'water',water);
  const result=assessment(state,null,{consume:true});
  if(running.length){take(state,'fuel',running.length);result.consumed['Fuel']=running.length;}
- if(result.provided.happiness<result.needed)notice(state,'happiness-shortfall-'+state.day,'Community happiness: '+result.provided.happiness+'/'+result.needed+' needs met.');
+ if(result.provided.happiness<result.needed)notice(state,'happiness-shortfall-'+state.day,'Community Happiness: '+result.provided.happiness+'/'+result.needed+' residents covered at '+result.happiness.perResident+' points each.');
  const departed=new Set();
  for(const person of result.people){
   const w=p.workers[person.group];
@@ -580,6 +591,11 @@ export function nextDay(state){
  });
  const concerns=p.results.people.filter(person=>p.workers[person.group]&&Object.keys(person.reasons).length);
  p.minute=rules.start;p.results=null;p.dayLog=ledger();p.notices=[];
+ if(happinessPerResident(state.day)>happinessPerResident(state.day-1)){
+  const message='Happiness expectations increased to '+happinessPerResident(state.day)+' per resident today.';
+  notice(state,'happiness-requirement',message);
+  logEvent(state,message);
+ }
  for(const person of concerns){
   const [need]=Object.keys(person.reasons);
   notice(state,person.name+'-morning',person.name+' still needs '+(need==='shelter'?'bedding':need)+'.');

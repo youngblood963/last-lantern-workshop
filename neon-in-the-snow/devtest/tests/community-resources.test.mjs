@@ -10,7 +10,7 @@ import {validateCloudState} from '../cloud-state.mjs';
 import {items} from '../data/items.mjs';
 
 const sixSurvivors=()=>{
- const state=fresh();
+ const state={...fresh(),day:25};
  for(let n=1;n<=6;n++)phase(state).workers['Survivor '+n]={name:'Survivor '+n,room:'101',shortages:{}};
  roomState(state,'101').installed={bed:6};
  phase(state).dailySecurity=6;

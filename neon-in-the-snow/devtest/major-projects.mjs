@@ -5,7 +5,7 @@ import {quantity,toolQuantity} from './restoration.mjs?v=pixel-prototype-1';
 import {powered,centralPowerActive,centralHeatingActive,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
 export {projectDefinitions,projectById};
 
-const labels={escalators:'Escalators mechanical repairs','west-escalator':'West Escalator mechanical repairs','east-escalator':'East Escalator mechanical repairs','central-generator':'Central Generator installed and fueled','central-hvac':'Central HVAC operational','mall-accessibility':'Mall Accessibility completed','grand-fountain':'Grand Fountain Waterworks completed','repurpose:supermarket':'Indoor Greenhouse completed','repurpose:entrance':'Security Checkpoint completed','repurpose:department':'Community Workshop completed','repurpose:food':'Communal Kitchen completed','repurpose:cinema':'Operational Movie Theater completed','repurpose:arcade':'Scavenging Operations Center completed','repurpose:rink':'Residential Tent City completed','repurpose:restrooms1':'Community Showers completed','repurpose:restrooms2':'Community Laundry completed','restored:atrium':'Central Atrium repairs and restoration complete','restored:maintenance':'Maintenance Center repairs and restoration complete','restored:docks':'Loading Docks repairs and restoration complete','restored:entrance':'Main Entrance repairs and restoration complete','restored:rink':'Roller Rink repairs and restoration complete','restored:supermarket':'Supermarket repairs and restoration complete','restored:department':'Department Store repairs and restoration complete','restored:food':'Food Court repairs and restoration complete','restored:cinema':'Cinema repairs and restoration complete','restored:arcade':'Video Arcade repairs and restoration complete','restored:restrooms1':'First-floor restroom repairs and restoration complete','restored:service':'Loading Docks service corridor repairs and restoration complete'};
+const labels={'central-generator':'Central Generator installed and fueled','central-hvac':'Central HVAC operational','grand-fountain':'Grand Fountain Waterworks completed','repurpose:supermarket':'Indoor Greenhouse completed','repurpose:entrance':'Security Checkpoint completed','repurpose:department':'Community Workshop completed','repurpose:food':'Communal Kitchen completed','repurpose:cinema':'Operational Movie Theater completed','repurpose:arcade':'Scavenging Operations Center completed','repurpose:rink':'Residential Tent City completed','repurpose:restrooms1':'Community Showers completed','repurpose:restrooms2':'Community Laundry completed','restored:atrium':'Central Atrium repairs and restoration complete','restored:maintenance':'Maintenance Center repairs and restoration complete','restored:docks':'Loading Docks repairs and restoration complete','restored:entrance':'Main Entrance repairs and restoration complete','restored:rink':'Roller Rink repairs and restoration complete','restored:supermarket':'Supermarket repairs and restoration complete','restored:department':'Department Store repairs and restoration complete','restored:food':'Food Court repairs and restoration complete','restored:cinema':'Cinema repairs and restoration complete','restored:arcade':'Video Arcade repairs and restoration complete','restored:restrooms1':'First-floor restroom repairs and restoration complete','restored:service':'Loading Docks service corridor repairs and restoration complete'};
 export const locationProjects=Object.fromEntries(projectDefinitions.filter(p=>p.id.startsWith('repurpose:')).map(p=>[p.location,{title:p.title,reward:p.benefit,security:p.location==='entrance'?25:undefined}]));
 export const majorProjects=projectDefinitions.map(p=>({...p,rewardRp:p.rp,reward:p.benefit,requirements:p.prerequisites.map(id=>({id,label:labels[id]||id}))}));
 const phase=state=>state.phase;
@@ -23,7 +23,6 @@ export const completedRepurposeArtwork=(state,id)=>Boolean(phase(state).majorPro
 const done=(state,id)=>Boolean(phase(state).majorProjects?.[id]?.completed);
 function requirementComplete(state,id){
  if(id.startsWith('restored:'))return locationRestored(state,id.slice(9));
- if(id==='escalators')return roomDone(state,'eastescalator','escalator-repair');
  if(id==='central-generator')return done(state,id)&&centralPowerActive(state);
  if(id==='central-hvac')return done(state,id)&&centralHeatingActive(state);
  return done(state,id);
@@ -66,8 +65,12 @@ function award(state,project){
 }
 export function migrateMajorProjects(state){
  const p=phase(state),projects=p.majorProjects||{};p.accomplished??={};
- const oldAccess=projects['central-atrium-restoration']?.completed;
- if(oldAccess||p.freeMovement){p.freeMovement=true;p.majorProjects??={};p.majorProjects['mall-accessibility']??={completed:true,completedDay:state.day,migrated:true};p.accomplished['major-project:mall-accessibility:rp']=true;}
+ for(const id of ['mall-accessibility','central-atrium-restoration']){
+  if(!projects[id])continue;
+  if(projects[id].completed)(p.legacyMajorProjects??={})[id]=projects[id];
+  delete projects[id];
+ }
+ delete p.freeMovement;
  // The old migration mirrored regional Atrium installs into the Docks and
  // marked them complete without consuming the project recipe.
  if(projects['central-generator']?.migrated){
@@ -154,12 +157,6 @@ export function recordProjectShift(state,id,elapsed){
  return true;
 }
 
-export function completeProject(state,id){
- const project=projectById[id];
- if(!project?.auto||!projectRequirementsComplete(state,project))return {ok:false,reason:'Complete the listed prerequisites and installation labor first.'};
- return finishProject(state,project);
-}
-
 function finishProject(state,project){
  const p=phase(state),id=project.id;
  const awardedRp=award(state,project);
@@ -167,26 +164,10 @@ function finishProject(state,project){
   const record=p.majorProjects[id];record.startedDay=state.day;record.startedMinute=p.minute;
   p.scavengingProgressMinutes=0;
  }
- if(id==='mall-accessibility'){
-  p.freeMovement=true;
-  p.notices.push({id:'major-project:'+id,message:'MAJOR PROJECT COMPLETED · '+project.title+' · +'+awardedRp+' RP.'});
- }
  if(id==='central-generator'){
   p.generators??={};p.generators.loadingDocks={enabled:true};
  }
  return {ok:true,project,awardedRp};
-}
-export function completeMajorProjects(state){
- migrateMajorProjects(state);
- const project=projectById['mall-accessibility'];
- if(!done(state,project.id)&&majorProjectProgress(state,project).every(r=>r.complete))return [completeProject(state,project.id)].filter(x=>x.ok).map(x=>({...x.project,awardedRp:x.awardedRp}));
- if(done(state,'mall-accessibility'))phase(state).freeMovement=true;
- return [];
-}
-export const freeMovementUnlocked=state=>Boolean(phase(state).freeMovement||done(state,'mall-accessibility')||majorProjectProgress(state,'mall-accessibility').every(r=>r.complete));
-export function movementDuration(state,key,rules){
- if(['travel','entry'].includes(key)&&(state.setupActive||freeMovementUnlocked(state)))return 0;
- return rules.duration[key]??0;
 }
 export const centralGeneratorInstalled=state=>done(state,'central-generator');
 export const centralHVACCompleted=state=>done(state,'central-hvac');

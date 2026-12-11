@@ -142,7 +142,7 @@ test('paid work pauses at closing and stays with the site if a worker leaves',()
  s=stored(s);delete s.phase.workers['Crew 2'];
  assert.equal(nextDay(s),true);
  advanceClock(s,60);
- assert.equal(s.phase.labor.jobs['department:walls'].remaining,990);
+ assert.equal(s.phase.labor.jobs['department:walls'].remaining,870);
  s.phase.workers.Replacement={name:'Replacement',shortages:{}};
  advanceClock(s,330);
  assert.equal(s.phase.rooms.department.done.walls,true);

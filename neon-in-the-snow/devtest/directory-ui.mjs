@@ -6,7 +6,7 @@ import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {cleaned,phase} from './campaign.mjs?v=pixel-prototype-1';
 import {repairComplete,usableStore} from './work.mjs?v=pixel-prototype-1';
 import {retailPrototype,retailRestored} from './infrastructure.mjs?v=pixel-prototype-1';
-import {locationCompleted,locationProjects,movementDuration} from './major-projects.mjs?v=pixel-prototype-1';
+import {locationCompleted,locationProjects} from './major-projects.mjs?v=self-sufficiency-1';
 
 const rows={
  1:[
@@ -80,10 +80,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   const active=adjacentLocations(here.id,state.era).includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
   const label=destinationName(destination.id)+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
   text(body,label,'h3');
-  if(active){
-   const duration=movementDuration(state,'travel',{duration:{travel:5,entry:5}});
-   button('Travel · '+(duration?'5 min':'Free'),()=>visit(chosen),body);
-  }
+  if(active)button('Travel · Free',()=>visit(chosen),body);
   else if(chosen!==state.location)text(body,here.store&&!state.inside?'Enter the store or use Back to reach the concourse.':'Travel through adjacent locations to reach this destination.');
  }
  const common=text(body,'','details');

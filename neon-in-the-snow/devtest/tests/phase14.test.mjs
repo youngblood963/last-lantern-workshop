@@ -81,7 +81,7 @@ test('regional generators remain available while Grand Fountain waterworks are a
 });
 
 test('Hygiene uses available restroom capacity before supplies and shortages reduce Happiness',()=>{
- const s={...fresh(),location:'116',era:'past',inside:true,cash:9999};
+ const s={...fresh(),location:'116',era:'past',inside:true,cash:9999,day:25};
  s.phase.workers.Frank={name:'Frank',profession:'Electrician',room:'food',shortages:{}};
  give(s,{food:3,water:6,'board-game':1,'playing-cards':1,'trading-cards':1});
  roomState(s,'101').done.lock=true;

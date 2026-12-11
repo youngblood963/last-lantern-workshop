@@ -1,109 +1,110 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh,load,serialize,move} from '../state.mjs';
-import {cleaningKeys,rules} from '../campaign.mjs';
-import {receive} from '../economy.mjs';
+import {fresh,load,serialize,move,cross} from '../state.mjs';
+import {roomState,rules,happinessPerResident,assessment,nextDay,resolveDay} from '../campaign.mjs';
+import {repairKeys} from '../infrastructure.mjs';
+import {projectById} from '../major-projects.mjs';
 import {quantity} from '../restoration.mjs';
-import {restorable,repairKeys,bulbTarget} from '../infrastructure.mjs';
-import {minutesFor,startWork,task,manageGenerator,advanceClock} from '../work.mjs';
-import {freeMovementUnlocked} from '../major-projects.mjs';
-import {circuits,operatingGenerators} from '../utilities.mjs';
-import {relatedRestoration} from '../mall-routes.mjs';
+import {receive} from '../economy.mjs';
+import {advanceClock,assistWork,forecast,startWork,timed} from '../work.mjs';
+import {setAllocation} from '../labor-allocation.mjs';
 
-const east='eastescalator',west='westescalator',key='escalator-repair';
-const room=location=>({...fresh(),location,inside:true});
-function clean(s,id){s.phase.rooms[id]={done:Object.fromEntries(cleaningKeys(id).map(k=>[k,true])),installed:{}};s.phase.accomplished[id+':cleaned']=true;}
-function worker(s,name){s.phase.workers[name]={name,profession:'Mechanic',shortages:{}};}
 const replay=s=>load({getItem:()=>serialize(s)});
 
-test('one escalator has one lighting recipe and one 720-minute mandatory crew job',()=>{
- const s=room(east);
- assert.equal(restorable(west),false);
- assert.deepEqual(relatedRestoration(east),[]);
- assert.deepEqual(repairKeys(east),['electrical','bulb',key]);
- assert.equal(bulbTarget(east),4);
- assert.equal(bulbTarget(west),0);
- clean(s,east);
- for(const [item,count] of Object.entries(task(s,east,key).materials))receive(s,item,count);
- receive(s,'tools');
- worker(s,'Frank');
- assert.match(startWork(s,east,key),/requires two eligible/i);
- assert.equal(quantity(s,'hardware'),4);
- worker(s,'Rosa');
- assert.equal(minutesFor(s,east,task(s,east,key)),720);
- s.phase.minute=rules.end-719;
- assert.match(startWork(s,east,key),/not enough time/i);
- assert.equal(quantity(s,'electrical-kit'),2);
- assert.equal(s.phase.workers.Frank.laborMinutes,undefined);
- s.phase.minute=rules.start;
- assert.match(startWork(s,east,key),/complete/i);
- assert.equal(s.phase.minute,rules.start+720);
- assert.equal(s.phase.workers.Rosa.laborMinutes,720);
- assert.equal(quantity(s,'hardware'),0);
- assert.equal(quantity(s,'tools'),1);
- assert.equal(s.phase.rooms[east].done[key],true);
- assert.equal(s.points,110);
+test('ordinary movement and portal travel are free in both eras and do not dispatch or progress crews',()=>{
+ for(const era of ['past','future']){
+  const s={...fresh(),location:'atrium',era,portal:true};
+  s.phase.workers.Frank={name:'Frank',profession:'Laborer',shortages:{}};
+  setAllocation(s,{scout:100});
+  for(const id of ['eastescalator','balcony','service2','corridor2','storage']){
+   assert.equal(timed(s,rules.duration.travel,()=>move(s,id)),'');
+   assert.equal(s.location,id);
+  }
+  assert.equal(timed(s,rules.duration.portal,()=>cross(s)),'');
+  assert.notEqual(s.era,era);
+  assert.equal(s.phase.minute,rules.start);
+  assert.equal(s.phase.workers.Frank.job,undefined);
+  advanceClock(s,30);
+  assert.equal(s.phase.workers.Frank.job.left,180);
+ }
 });
 
-test('Workshop halves rehabilitation and Mall Accessibility still grants +100 RP once',()=>{
- const s=room(east);clean(s,east);clean(s,'atrium');
- Object.assign(s.phase.rooms.atrium.done,{bulb:true,electrical:true,plumbing:true});
- s.phase.generators={atrium:{enabled:true}};receive(s,'fuel');
- s.phase.majorProjects={'repurpose:department':{completed:true}};
- worker(s,'Frank');worker(s,'Rosa');
- for(const [item,count] of Object.entries(task(s,east,key).materials))receive(s,item,count);
- receive(s,'tools');
- assert.equal(freeMovementUnlocked(s),false);
- assert.equal(minutesFor(s,east,task(s,east,key)),360);
- assert.match(startWork(s,east,key),/complete/i);
- assert.equal(s.phase.minute,rules.start+360);
- assert.equal(s.points,110);
- assert.equal(s.phase.majorProjects['mall-accessibility'].completed,true);
- assert.equal(freeMovementUnlocked(s),true);
- assert.equal(move(s,'balcony'),true);
- assert.equal(replay(s).points,110);
+test('retired repairs release legacy and independent workers and refund paid supplies only once',()=>{
+ const s={...fresh(),location:'eastescalator'};
+ s.points=140;
+ s.phase.majorProjects={'mall-accessibility':{completed:true}};
+ const key='escalator-repair';
+ const legacy={key,label:'Old mechanical repair',duration:key,materials:{hardware:2}};
+ s.phase.workers.Frank={name:'Frank',shortages:{},job:{room:'westescalator',key,spec:legacy,left:325,materials:[['hardware',2]]}};
+ roomState(s,'westescalator').done.electrical=true;
+ setAllocation(s,{maintenance:100});
+ s.phase.labor.jobs['eastescalator:'+key]={location:'eastescalator',spec:{...legacy,materials:{lubricant:2}},workers:['Steve'],title:legacy.label,total:2160,remaining:1800};
+ const saved=replay(s);
+ assert.equal(projectById['mall-accessibility'],undefined);
+ assert.equal(saved.phase.majorProjects['mall-accessibility'],undefined);
+ assert.equal(saved.phase.workers.Frank.job,undefined);
+ assert.deepEqual(saved.phase.labor.jobs,{});
+ assert.equal(saved.phase.rooms.eastescalator.done.electrical,true);
+ assert.equal(saved.points,140);
+ assert.equal(quantity(saved,'hardware'),2);
+ assert.equal(quantity(saved,'lubricant'),2);
+ assert.equal(quantity(replay(saved),'hardware'),2);
+ assert.equal(quantity(replay(saved),'lubricant'),2);
+ assert.deepEqual(repairKeys('eastescalator'),['electrical','bulb']);
+ assert.match(startWork(saved,'eastescalator',key),/unknown task/i);
 });
 
-test('old west work migrates and an unfinished combined work order keeps its timer with surplus refunded',()=>{
- let s=room(east);
- clean(s,west);clean(s,east);
- s.phase.rooms[west].done.electrical=true;
- s.phase.rooms[west].bulbsInstalled=2;
- s.phase.rooms[east].bulbsInstalled=1;
- s.phase.accomplished[west+':electrical']=true;
- worker(s,'Frank');worker(s,'Rosa');
- s.phase.workers.Frank.job={room:east,key,spec:{...task(s,east,key),sections:[east,west]},left:47,materials:[['hardware',4],['electrical-kit',2]]};
- s.phase.workers.Rosa.job={room:west,key:'electrical',spec:task(s,east,'electrical'),left:10,materials:[['wire',1],['electrical-kit',1]]};
- s=replay(replay(s));
- assert.equal(s.phase.rooms[west],undefined);
- assert.equal(s.phase.rooms[east].done.electrical,true);
- assert.equal(s.phase.rooms[east].bulbsInstalled,2);
- assert.equal(s.phase.accomplished[east+':electrical'],true);
- assert.equal(s.phase.workers.Frank.job.left,47);
- assert.equal(s.phase.workers.Rosa.job,undefined);
- assert.equal(quantity(s,'hardware'),2);
- assert.equal(quantity(s,'electrical-kit'),2);
+test('Happiness changes at each six-day boundary and covers dependents at the same rate',()=>{
+ for(let tier=1;tier<=5;tier++){
+  const s={...fresh(),day:6*tier-5};
+  s.phase.workers.Margaret={name:'Margaret',child:'Lucy',shortages:{}};
+  receive(s,'hygiene',2);
+  s.phase.dailyHappiness=tier;
+  const result=assessment(s);
+  assert.equal(result.happiness.perResident,tier);
+  assert.equal(result.required.happiness,tier*2);
+  assert.equal(result.provided.happiness,1);
+  assert.equal(result.people[1].name,'Lucy');
+  assert.ok(result.people[1].reasons.happiness);
+  assert.equal(result.happiness.nextIncrease,tier<5?6*tier+1:null);
+  assert.equal(happinessPerResident(s.day+5),tier);
+  s.day+=5;
+  s.phase.minute=rules.end;
+  assert.equal(resolveDay(s),true);
+  if(tier<5){
+   assert.equal(nextDay(s),true);
+   assert.ok(s.phase.notices.find(notice=>notice.id==='happiness-requirement'));
+   assert.equal(assessment(s).required.happiness,(tier+1)*2);
+  }
+ }
+});
+
+test('solo Atrium wiring carries the full remaining person-minutes across a save',()=>{
+ let s={...fresh(),location:'atrium'};
+ const room=roomState(s,'atrium');
+ for(const key of ['debris','garbage','graffiti','sanitize'])room.done[key]=true;
+ receive(s,'wire');
+ receive(s,'electrical-kit',3);
+ assert.match(startWork(s,'atrium','electrical'),/240 person-min remaining/);
+ assert.equal(quantity(s,'electrical-kit'),0);
+ assert.equal(room.done.electrical,undefined);
+ s=replay(s);
+ assert.equal(nextDay(s),true);
+ assert.match(assistWork(s,'atrium:electrical',Infinity,{personally:true}),/complete/i);
+ assert.equal(s.phase.minute,rules.start+240);
+ assert.equal(s.phase.rooms.atrium.done.electrical,true);
  assert.equal(quantity(s,'wire'),1);
- advanceClock(s,47);
- assert.equal(s.phase.rooms[east].done[key],true);
- assert.equal(s.phase.rooms[west],undefined);
- assert.equal(s.points,110);
 });
 
-test('portable generator installation takes 30 minutes solo even with the Workshop',()=>{
- const s=room('atrium');
- assert.equal(Object.keys(circuits).length,7);
- s.phase.majorProjects={'repurpose:department':{completed:true}};
- worker(s,'Frank');
- receive(s,'generator');receive(s,'fuel');
- s.phase.minute=rules.end-29;
- assert.match(manageGenerator(s,'atrium'),/not enough time/i);
- assert.equal(quantity(s,'generator'),1);
- s.phase.minute=rules.start;
- assert.match(manageGenerator(s,'atrium'),/installed/i);
- assert.equal(s.phase.minute,rules.start+30);
- assert.equal(s.phase.workers.Frank.laborMinutes,undefined);
- assert.deepEqual(operatingGenerators(s),['atrium']);
- assert.match(manageGenerator(s,'atrium'),/switched off/i);
- assert.equal(s.phase.minute,rules.start+30);
+test('a recruitment forecast applies the current requirement to every incoming resident',()=>{
+ const s={...fresh(),day:19};
+ const offer={name:'Margaret',child:'Lucy'};
+ receive(s,'hygiene',2);
+ s.phase.dailyHappiness=7;
+ const preview=forecast(s,offer);
+ assert.equal(preview.required.happiness,8);
+ assert.equal(preview.happiness.available,7);
+ assert.equal(preview.provided.happiness,1);
+ assert.equal(preview.happiness.nextIncrease,25);
+ assert.equal(assessment(s).required.happiness,0);
 });

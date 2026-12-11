@@ -22,7 +22,7 @@ const giveKitchen=s=>{receive(s,'hardware',2);receive(s,'tools');};
 test('standard plumbing scope and durations use the shared utility crew rules',()=>{
  const s=room('atrium');
  for(const id of vendors)assert.equal(plumbing(id),false,id);
- for(const [id,solo,standard,discount] of [['118',120,120,60],['restrooms1',480,240,120],['service',480,240,120],['atrium',null,360,180],['supermarket',null,360,180]]){
+ for(const [id,solo,standard,discount] of [['118',120,120,60],['restrooms1',480,240,120],['service',480,240,120],['atrium',1080,360,180],['supermarket',1080,360,180]]){
   s.phase.workers={};
   delete s.phase.majorProjects;
   assert.equal(plumbing(id),true,id);
@@ -56,18 +56,14 @@ test('fixtures require main plumbing and remain solo with the approved times and
  assert.equal(restroomHygiene(s),5);
 });
 
-test('Atrium plumbing blocks safely and feeds the existing major-project prerequisites',()=>{
+test('Atrium plumbing scales with crew size and feeds the existing major-project prerequisites',()=>{
  let s=room('atrium');clean(s,'atrium');kit(s,4);add(s,'Frank');
  s.phase.rooms.atrium.done.electrical=true;
  s.phase.rooms.atrium.done.bulb=true;
  s.phase.generators={atrium:{enabled:true}};receive(s,'fuel');
- assert.match(startWork(s,'atrium','plumbing'),/requires two eligible/i);
+ assert.equal(plan(s,'atrium').minutes,540);
  assert.equal(quantity(s,'pipe'),4);
  add(s,'Steve');
- s.phase.minute=rules.end-359;
- assert.match(startWork(s,'atrium','plumbing'),/not enough time/i);
- assert.equal(quantity(s,'plumbing-kit'),4);
- s.phase.minute=rules.start;
  assert.match(startWork(s,'atrium','plumbing'),/complete/i);
  assert.equal(majorProjectProgress(s,'grand-fountain').find(r=>r.id==='restored:atrium').complete,true);
  s=load({getItem:()=>serialize(s)});

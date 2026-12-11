@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh,newCampaign,load,serialize} from '../state.mjs';
 import {arrivals,recruitmentPoints,roomState,rules} from '../campaign.mjs';
-import {projectById,projectMaterialProgress,freeMovementUnlocked} from '../major-projects.mjs';
+import {projectById,projectMaterialProgress} from '../major-projects.mjs';
 import {quantity,toolQuantity} from '../restoration.mjs';
 import {advanceClock,startWork} from '../work.mjs';
 import {purchase,receive,scavenge,stock} from '../economy.mjs';
@@ -50,15 +50,6 @@ test('Scavenging Operations keeps a separate janitorial pair',()=>{
  assert.equal(available(),0);
 });
 
-test('an existing mechanical repair unlocks free movement once with no Atrium work or power',()=>{
- const s=fresh();
- roomState(s,'eastescalator').done['escalator-repair']=true;
- const saved=reload(s);
- assert.equal(freeMovementUnlocked(saved),true);
- assert.equal(saved.points,100);
- assert.equal(saved.phase.generators?.loadingDocks,undefined);
- assert.equal(reload(saved).points,100);
-});
 
 test('lighting and battery packs unpack into existing inventory at the listed prices',()=>{
  const s={...fresh(),era:'past',location:'110',inside:true,cash:20000};

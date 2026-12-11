@@ -4,7 +4,7 @@ import {fresh,load,serialize} from '../state.mjs';
 import {mall} from '../data/mall.mjs';
 import {locationScale} from '../data/location-scale.mjs';
 import {restorable} from '../infrastructure.mjs';
-import {advanceClock,minutesFor,workCrewPlan,startWork,task} from '../work.mjs';
+import {assistWork,advanceClock,minutesFor,workCrewPlan,startWork,task} from '../work.mjs';
 import {nextDay,rules} from '../campaign.mjs';
 import {requiresOvernightRest} from '../labor.mjs';
 import {receive} from '../economy.mjs';
@@ -84,16 +84,20 @@ test('daily labor restores from saves, reaches the threshold at 240, and resets 
  assert.equal(requiresOvernightRest(saved.phase.workers.Rosa),false);
 });
 
-test('late solo player cleaning preserves materials and a fresh zero-worker day can clear large debris',()=>{
- const s=room('food');
+test('solo cleaning can reserve materials once and resume after closing and reload',()=>{
+ let s=room('food');
  receive(s,'garbage-bag',4);
  s.phase.minute=rules.end-359;
- assert.match(startWork(s,'food','garbage'),/not enough time/i);
- assert.equal(quantity(s,'garbage-bag'),4);
+ assert.match(startWork(s,'food','garbage'),/1 person-min remaining/i);
+ assert.equal(quantity(s,'garbage-bag'),0);
  assert.equal(s.phase.rooms.food?.done.garbage,undefined);
- s.phase.minute=rules.start;
+ s=load({getItem:()=>serialize(s)});
+ assert.equal(nextDay(s),true);
+ assert.match(assistWork(s,'food:garbage',Infinity,{personally:true}),/complete/i);
+ assert.equal(s.phase.rooms.food.done.garbage,true);
+ assert.equal(s.phase.minute-rules.start,1);
  assert.match(startWork(s,'food','food-debris'),/complete/i);
- assert.equal(s.phase.minute-rules.start,360);
+ assert.equal(s.phase.minute-rules.start,361);
 });
 
 test('legacy queued janitorial work resumes unchanged and blocks an equivalent scripted task',()=>{

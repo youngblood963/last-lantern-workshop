@@ -7,14 +7,14 @@ import {locationScale} from './data/location-scale.mjs';
 import {availableHelpers,restorationCrewPlan,recordLabor} from './labor.mjs';
 import {powerControlLocation,relatedRestoration} from './mall-routes.mjs';
 import {circuits,fountainActive} from './utilities.mjs?v=pixel-prototype-1';
-import {restrooms,washroomFixtures,restorable,escalatorRepair,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,ballastTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
+import {restrooms,washroomFixtures,restorable,plumbing,foodCourtVendor,wallRepair,repairKeys,rewards,bulbTarget,ballastTarget,lightingMaterials,restroomFixtures,cleaningOnly,downstairsConcourse,publicStructure,openFloor,needsEntry,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
 import {placements,rememberPlacement,validPosition,positionOccupied,placementBounds} from './placement.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {receive} from './economy.mjs?v=pixel-prototype-1';
 import {projects,projectList,quantity,toolQuantity,requirements,locationAllowed,scaledRecipe} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,roomState,cleaned,cleanKeys,cleaningKeys,furnishings,take,produce,notice,arrivals,actionAllowed,canFurnish,canPlaceBedding,resolveDay,scouted,scoutExpedition,depositScavengedSupplies,assessment,foodRate,waterRate,capacity,logEvent,population} from './campaign.mjs?v=pixel-prototype-1';
-import {prepareProjectShift,recordProjectShift,completeMajorProjects,locationCompleted,locationProjects,projectDefinitions,locationRestored,reserveProject,completeIndependentProject,majorProjectProgress,projectMaterialProgress} from './major-projects.mjs?v=self-sufficiency-1';
+import {prepareProjectShift,recordProjectShift,locationCompleted,locationProjects,projectDefinitions,locationRestored,reserveProject,completeIndependentProject,majorProjectProgress,projectMaterialProgress} from './major-projects.mjs?v=self-sufficiency-1';
 
 const fixtureMaterials={
  sinks:{'replacement-sink':1,'plumbing-kit':1},
@@ -36,7 +36,6 @@ const taskRows=[
  ...Object.entries(restroomFixtures).map(([key,fixture])=>[key,fixture.label,'Plumber',fixtureMaterials[key],['plumbing-tools']]),
  ['entrance-doors','Repair entrance doors','Carpenter',{hardware:2,lumber:2},['tools']],
  ['entrance-windows','Repair entrance windows','Carpenter',{glass:2,hardware:1},['tools']],
- ['escalator-repair','Rehabilitate Escalator','Mechanic',escalatorRepair.materials,['tools']],
  ['bed','Build and install bed','Carpenter',{lumber:3,hardware:1},['tools']],['bunk','Build and install bunk bed','Carpenter',{lumber:5,hardware:2},['tools']],
  ['plant','Plant seeds','Farmer',{seeds:1}],['harvest','Harvest crop','Farmer',{}],['cook','Prepare food','Cook',{}],
  ['guard','Stand security watch','Security guard',{}],['scout','Scavenge outside the mall','General laborer',{}],['scout-fuel','Salvage Fuel outside the mall','General laborer',{}]
@@ -95,7 +94,7 @@ export function restorationAvailable(state,id){
  if(locationCompleted(state,id))return false;
  if(retailPrototype(id))return !retailRestored(state,id)||cosmeticKeys(id).length>0;
  const room=phase(state).rooms[id]||{done:{},facility:null};
- const majorProject=projectDefinitions.find(project=>project.location===id&&project.id!=='mall-accessibility'&&!phase(state).majorProjects?.[project.id]?.completed);
+ const majorProject=projectDefinitions.find(project=>project.location===id&&!phase(state).majorProjects?.[project.id]?.completed);
  if(!restorable(id)&&id!=='atrium')return projectList(id).some(project=>!state.projects[project.id])||Boolean(majorProject&&locationRestored(state,id));
  if(id==='maintenance')return cleaned(state,'service')&&(cosmeticKeys(id).length>0||!repairComplete(state,id)||Boolean(majorProject&&locationRestored(state,id)));
  const unfinishedCleaning=cleaningKeys(id).some(key=>{
@@ -224,12 +223,8 @@ export function problem(state,id,spec,name,{devtest=false,remote=false}={}){
  if(spec.key==='harvest'&&(!room.crop||state.day<room.crop.ready))return room.crop?'Ready on day '+room.crop.ready+'.':'Plant a crop first.';
  if(['plant','harvest'].includes(spec.key)&&!gardenReady(room))return 'Install a planter first.';
  const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
- if(!remote&&(!devtest||worker)&&crew?.blocked){
-  if(crew.standardCrew===2)return 'This entrance repair requires one eligible survivor to assist you.';
-  const labels={electrical:'wiring',plumbing:'plumbing',walls:'wall'};
-  if(spec.key==='escalator-repair')return 'Escalator rehabilitation requires two eligible survivors to assist you.';
-  return 'Large '+labels[spec.key]+' repair requires two eligible survivors to assist you.';
- }
+ if(!remote&&(!devtest||worker)&&crew?.blocked)
+  return 'This entrance repair requires one eligible survivor to assist you.';
  if(!devtest&&!remote&&spec.item&&(furnishingLabor[spec.item]?.[1]||1)>1&&!availableHelpers(state,1).length)
   return 'This placement requires one available survivor to assist you.';
  if(!devtest){
@@ -329,10 +324,6 @@ function finish(state,id,spec,worker){
     logEvent(state,message);
     effects.push(message);
    }
-  }
-  for(const completed of completeMajorProjects(state)){
-   rp+=completed.awardedRp;
-   effects.push('MAJOR PROJECT COMPLETED · '+completed.title+' · +'+completed.awardedRp+' RP.');
   }
   const after=capacity(state,id);
   for(const need of ['shelter','warmth','security','happiness'])if(after[need]>before[need])effects.push('+'+(after[need]-before[need])+' '+(need==='shelter'?'bedding':need));
@@ -459,7 +450,7 @@ export function timed(state,duration,action){
  if(result===false)return 'Action unavailable here. Check the current location and requirements.';
  const delta=state.cash-cash;
  if(delta)phase(state).dayLog[delta>0?'earned':'spent']+=Math.abs(delta);
- advanceClock(state,duration);
+ if(duration>0)advanceClock(state,duration);
  return typeof result==='string'?result:'';
 }
 function workCosmeticShift(state,id,spec,plan){
@@ -498,6 +489,14 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
  const worker=phase(state).workers[name];
  const crew=workCrewPlan(state,id,spec,{solo:Boolean(worker)});
  const duration=crew?crew.minutes:minutesFor(state,id,spec);
+ if(!worker&&!devtest&&crew&&!crew.mandatory&&duration>rules.end-phase(state).minute){
+  const available=rules.end-phase(state).minute;
+  if(available<=0)return 'Continue during the next working day.';
+  const labor=ensureAllocation(state);
+  const row={id,spec,...independentPlan(state,id,spec),key:jobIdentity(id,spec)};
+  const job=commitIndependentJob(state,labor,categoryByDuration[spec.duration],row);
+  return workPersonalShift(state,job,crew.helpers,available);
+ }
  const furnishingCrew=availableHelpers(state,(furnishingLabor[spec.item]?.[1]||1)-1);
  if(!worker&&!devtest){
   const blockedTime=actionAllowed(state,duration);
@@ -662,14 +661,12 @@ export function manageGenerator(state,id){
  const generators=phase(state).generators??={};
  if(generators[id]){
   generators[id].enabled=!generators[id].enabled;
-  if(completeMajorProjects(state).length)arrivals(state);
   return 'Regional generator switched '+(generators[id].enabled?'on.':'off.');
  }
  if(!quantity(state,'generator'))return 'Bring a Portable Generator.';
  const blocked=actionAllowed(state,rules.duration.generator);
  if(blocked)return blocked;
  take(state,'generator',1);generators[id]={enabled:true};
- if(completeMajorProjects(state).length)arrivals(state);
  advanceClock(state,rules.duration.generator);
  return 'Regional generator installed.';
 }
@@ -677,7 +674,7 @@ export function manageGenerator(state,id){
 export function useMerchandise(state,id){
  const item=items[id];
  if(!item?.temporaryHappiness&&!item?.meal)return false;
- const duration=item.meal?rules.duration.entry:0;
+ const duration=item.meal?rules.duration.meal:0;
  const blocked=actionAllowed(state,duration);
  if(blocked)return blocked;
  if(!take(state,id,1))return false;
@@ -690,7 +687,7 @@ export function useMerchandise(state,id){
 const categoryByDuration=Object.fromEntries([
  ['clean',['debris','garbage','graffiti','sanitize']],
  ['electric',['electrical','bulb']],['plumbing',['plumbing','sinks','toilets','drinking-fountains']],
- ['maintenance',['walls','lock','entrance-doors','entrance-windows','escalator-repair','clear-room']],
+ ['maintenance',['walls','lock','entrance-doors','entrance-windows','clear-room']],
  ['cosmetic',['paint','ceiling','flooring']]
 ].flatMap(([category,keys])=>keys.map(key=>[key,category])));
 export const jobIdentity=(id,spec)=>id+':'+(spec.item?spec.key:spec.duration||spec.key);
@@ -968,6 +965,12 @@ export function workforceOverview(state){
  return {jobs,categories,labor};
 }
 
+function workPersonalShift(state,job,crew,span){
+ advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,personal:true,reserved:0});
+ if(job.remaining){job.status='paused';job.workers=[];}
+ return job.remaining?'Work paused · '+job.remaining+' person-min remaining.':job.title+' complete.';
+}
+
 export function assistWork(state,id,minutes,{personally=false}={}){
  const p=phase(state),job=p.labor?.jobs?.[id];
  if(!job||p.results||state.setupActive||state.era!=='future'||(state.location!==job.location&&!relatedRestoration(state.location).includes(job.location))||
@@ -979,19 +982,17 @@ export function assistWork(state,id,minutes,{personally=false}={}){
  const preferred=new Set(job.workers);
  const ordered=[...free.filter(w=>preferred.has(w.name)),...free.filter(w=>!preferred.has(w.name))];
  const unassigned=ordered.filter(w=>preferred.has(w.name)||!Object.values(labor.jobs).some(other=>other!==job&&other.status==='in-progress'&&other.workers.includes(w.name)));
- const maxCrew=personally?job.minimum-1:Math.min(job.standard,unassigned.length,budget);
+ const maxCrew=personally?(job.category==='major'?job.minimum:job.standard)-1:Math.min(job.standard,unassigned.length,budget);
  const crew=unassigned.slice(0,maxCrew);
  if(crew.length+1<job.minimum)return 'Insufficient Crew.';
  if(!personally&&(job.status!=='in-progress'||!crew.length))return 'Awaiting Labor Allocation or an eligible crew.';
  const available=rules.end-p.minute;
  const span=Math.min(minutes,available,Math.ceil(job.remaining/(crew.length+1)),!personally&&crew.length?Math.floor(budget/crew.length):Infinity);
  if(span<=0)return 'There is no time left for this shift.';
- if(!personally){
-  job.lastAssist={day:state.day,minutes:span};
-  p.dayLog.assistance??=[];
-  p.dayLog.assistance.push(job.title+' · Player assisted '+span+' min');
- }
- advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,personal:personally,reserved:personally?0:crew.length*span});
- if(personally&&job.remaining){job.status='paused';job.workers=[];}
+ if(personally)return workPersonalShift(state,job,crew,span);
+ job.lastAssist={day:state.day,minutes:span};
+ p.dayLog.assistance??=[];
+ p.dayLog.assistance.push(job.title+' · Player assisted '+span+' min');
+ advanceIndependentClock(state,span,[],undefined,undefined,{job,crew,personal:false,reserved:crew.length*span});
  return job.remaining?'Work paused · '+job.remaining+' person-min remaining.':job.title+' complete.';
 }

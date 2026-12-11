@@ -343,10 +343,10 @@ dialog header, dialog nav {
 @media (hover:none), (any-pointer:coarse) {
   .exit-arrow-glyph { opacity: .75; }
 }
-#stage[data-cursor=hand],.hotspot[data-cursor=hand] { cursor: url('./art/cursor-hand.png') 16 10, pointer; }
-#stage[data-cursor=eye],.hotspot[data-cursor=eye] { cursor: url('./art/cursor-eye.png') 16 16, crosshair; }
-#stage[data-cursor=talk],.hotspot[data-cursor=talk] { cursor: url('./art/cursor-talk.png') 16 16, pointer; }
-.hotspot[data-secret] { cursor: inherit; }
+#stage[data-cursor=hand] { cursor: url('./art/cursor-hand.png') 16 10, pointer; }
+#stage[data-cursor=eye] { cursor: url('./art/cursor-eye.png') 16 16, crosshair; }
+#stage[data-cursor=talk] { cursor: url('./art/cursor-talk.png') 16 16, pointer; }
+.hotspot { cursor: inherit; }
 /* The black mask is neutral under screen blending. Only its traced silhouette's
    emitted light contributes over the original scene. */
 .interaction-mask {

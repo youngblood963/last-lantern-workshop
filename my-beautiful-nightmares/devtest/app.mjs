@@ -545,7 +545,6 @@ function renderStage() {
     // Append before the object and exit buttons so they take pointer priority.
     const scenery = pos(button('',() => activate('environment'),'hotspot'),[0,0,100,100]);
     scenery.dataset.target = 'environment';
-    scenery.dataset.cursor = mode;
     scenery.setAttribute('aria-label',environment.label);
     stage.append(scenery);
   }

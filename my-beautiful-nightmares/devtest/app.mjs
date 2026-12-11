@@ -1,8 +1,8 @@
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=lotties-theme-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=farm-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=farm-1';
-import { showCollection } from './sanctuary.mjs?v=farm-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=farm-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=farm-polish-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=farm-polish-1';
+import { showCollection } from './sanctuary.mjs?v=farm-polish-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=farm-polish-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
@@ -13,8 +13,8 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-3';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=farm-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=farm-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=farm-polish-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=farm-polish-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -301,7 +301,7 @@ const departureArt = {
 function departingSprite(dialogue) {
   const artName = departureArt[dialogue?.after] ?? departureArt[dialogue?.sceneEffect];
   if (!artName || state.reduceMotion || reducedMotion.matches) return null;
-  return stage.querySelector(`.sprite[src$="/${artName}.webp"]`)?.cloneNode() ?? null;
+  return stage.querySelector(`.sprite[src*="/${artName}.webp"]`)?.cloneNode() ?? null;
 }
 function eyes(points) {
   for (const [x,y] of points) {

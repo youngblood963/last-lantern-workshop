@@ -8,7 +8,7 @@ import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThr
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=little-sinners-2';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm } from './chapter-four.mjs?v=farm-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=farm-polish-1';
 
 export const rooms = {
   ...chapterFourRooms,
@@ -127,6 +127,7 @@ export function readProgress(raw) {
       }
       if (state.dialogue?.temporary) state.dialogue = null;
       restoreCathedral(state);
+      restoreFarm(state);
       const effect = state.dialogue?.sceneEffect;
       if (state.room === 'mausoleum' && effect === 'sarcophagus-rattle') state.dialogue = null;
       if (state.room === 'casket' && effect === 'skeleton-reveal') state.room = 'graveyard';

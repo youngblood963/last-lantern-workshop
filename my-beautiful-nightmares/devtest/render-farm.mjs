@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible } from './chapter-four.mjs?v=farm-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible } from './chapter-four.mjs?v=farm-polish-1';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -9,6 +9,8 @@ export function farmBackground(state) {
   return state.room;
 }
 
+const animatedEncounters = new WeakSet();
+
 export function renderFarm(state,sprite) {
   const {room,dialogue,acquired,found} = state;
   const q = farm(state);
@@ -17,6 +19,11 @@ export function renderFarm(state,sprite) {
   const visual = dialogue?.sceneEffect;
   const motion = !state.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const animate = style => motion && line === 0 ? style : '';
+  const animateOnce = style => {
+    if (!motion || line !== 0 || animatedEncounters.has(dialogue)) return '';
+    animatedEncounters.add(dialogue);
+    return style;
+  };
   const object = (id,art,style) => sprite(art ?? `farm-${id}`,farmTargetBounds(state,id),style);
   if (room === 'cornfield-road') {
     if (visual === 'farm-intro') {
@@ -26,12 +33,12 @@ export function renderFarm(state,sprite) {
     if (!acquired.includes('dog-bone') && (visual !== 'farm-intro' || line > 0)) object('dog-bone');
   }
   if (room === 'farm-road' && after === 'living-scarecrow') {
-    sprite('farm-scarecrow',[11,27,19,54], 'reveal');
+    sprite('farm-scarecrow',[69,27,19,54],animateOnce('farm-scarecrow-appear'));
   }
   if (room === 'farm-barn') {
     if (!acquired.includes('wheelbarrow')) object('wheelbarrow');
-    if (silkVisible(q) && !found.includes('spider-creature') && after !== 'spider-creature') {
-      sprite('farm-silk',[31,26,3,46],motion ? 'farm-silk-motion' : '');
+    if (silkVisible(state) && after !== 'spider-creature') {
+      sprite('farm-silk',[32,26,.83,12.65],'farm-silk');
     }
     if (after === 'spider-creature') sprite('farm-spider',[21,45,29,38],'reveal');
   }
@@ -59,17 +66,16 @@ export function renderFarm(state,sprite) {
   if (room === 'farm-woods') {
     if (!q.womanGone) object('woman','farm-woman',visual === 'farm-hypnosis' ? animate('farm-trance') : '');
     else {
-      if (!acquired.includes('mirror')) {
-        sprite('farm-nest',[26,15,11,9]);
-        sprite('farm-mirror',[29,11,5,10],motion ? 'farm-mirror-shimmer' : '');
-      } else sprite('farm-nest',[26,15,11,9]);
+      const perch = farmTargetBounds(state,'crow');
+      sprite('farm-nest',[20.5,10.5,9,7.5]);
+      if (!acquired.includes('mirror')) sprite('farm-mirror',[23.5,10.7,4,6],'farm-nest-mirror');
       if (['farm-crow-retrieve','farm-crow-sight'].includes(visual) && motion) {
         const flight = visual === 'farm-crow-sight' ? 'farm-crow-flight' : 'farm-crow-fetch';
-        sprite('crow',[19,17,9,12],`${flight} farm-flight-wing-up`);
-        sprite('crow-down',[19,17,9,12],`${flight} farm-flight-wing-down`);
+        sprite('crow',perch,`${flight} farm-flight-wing-up`);
+        sprite('crow-down',perch,`${flight} farm-flight-wing-down`);
       } else if (q.crowArrival && motion) {
-        sprite('crow',[19,17,9,12],'farm-crow-arrival farm-flight-wing-up');
-        sprite('crow-down',[19,17,9,12],'farm-crow-arrival farm-flight-wing-down');
+        sprite('crow',perch,'farm-crow-arrival farm-flight-wing-up');
+        sprite('crow-down',perch,'farm-crow-arrival farm-flight-wing-down');
         object('crow','farm-crow','farm-crow-landing');
       } else object('crow','farm-crow');
       delete q.crowArrival;
@@ -77,16 +83,16 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-tower') {
     if (q.web) sprite('farm-tower-web',[33,9,34,78]);
-    if (visual === 'farm-climb') {
-      sprite('lottie',[51,58,10,29],animate('farm-climbing-lottie'));
-      if (!q.web) sprite('farm-regeneration',[47,58,20,35],animate('farm-climbing-lottie'));
+    if (q.towerAccess && !q.web) {
+      sprite('farm-tower-vines',[42,18,16,69],visual === 'farm-climb' ? animateOnce('farm-vines-growing') : '');
     }
+    if (visual === 'farm-climb' && q.web) sprite('lottie',[51,58,10,29],animate('farm-climbing-lottie'));
   }
   if (room === 'farm-study') {
     if (q.stew) {
       sprite('farm-lottie-stew',[20,49,18,42]);
-      sprite('farm-witch',[38,32,20,58]);
-      sprite('farm-scarecrow',[67,39,15,50]);
+      if (found.includes('witch')) sprite('farm-witch',[38,32,20,58]);
+      if (found.includes('living-scarecrow')) sprite('farm-scarecrow',[67,39,15,50]);
       sprite('farm-stew-cauldron',[46,54,24,41]);
       if (found.includes('spider-creature')) sprite('farm-spider',[76,64,18,24]);
       if (found.includes('medusa')) sprite('farm-medusa',[2,50,24,42]);

@@ -1,15 +1,15 @@
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=little-sinners-2';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-sinners-2';
-import { showCollection } from './sanctuary.mjs?v=little-sinners-2';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=little-sinners-2';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-2';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=little-sinners-3';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-sinners-3';
+import { showCollection } from './sanctuary.mjs?v=little-sinners-3';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=little-sinners-3';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-2';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=little-sinners-2';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=little-sinners-3';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-2';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-3';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -21,6 +21,8 @@ let selection = null;
 let feedback = '';
 let collectionPage = 0;
 let storageBlocked = false;
+let spriteTransition = false;
+let rooftopBoyTimer;
 
 let savedSnapshot = null;
 let persistedSnapshot = null;
@@ -146,7 +148,20 @@ function failedInteraction(context) {
 }
 
 function activate(target) {
+  if (spriteTransition) return;
   if ((state.dialogue && target !== 'elbow') || state.finished) return;
+  if (state.chapter === 3 && state.room === 'cathedral-rooftop' && target === 'brother' &&
+    ['hand','talk'].includes(mode) && !cathedral(state).brotherTurned) {
+    cathedral(state).brotherTurned = true;
+    spriteTransition = true;
+    render();
+    clearTimeout(rooftopBoyTimer);
+    rooftopBoyTimer = setTimeout(() => {
+      spriteTransition = false;
+      activate(target);
+    },320);
+    return;
+  }
   const action = actionFor(target);
   if (!selection && !action) return;
   if (selection && (!action || selection.parts)) failedInteraction();
@@ -171,6 +186,7 @@ function activate(target) {
   render();
 }
 function go(room) {
+  if (spriteTransition) return;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
   if (room !== 'sacristy') cathedralMoan.pause();
@@ -424,7 +440,14 @@ function renderCathedral(room, dialogue) {
     if (dialogue?.after === 'banshee') sprite('banshee',[45,22,37,60],'reveal');
   }
   if (room === 'cathedral-rooftop') {
-    if (!q.brotherGone) sprite('brother-talk',cathedralPlacement.brother);
+    if (!q.brotherGone) {
+      if (q.brotherTurned && spriteTransition && !state.reduceMotion && !reducedMotion.matches) {
+        sprite('brother',cathedralPlacement.brother,'brother-turn-out');
+        sprite('brother-talk',cathedralPlacement.brother,'brother-turn-in');
+      } else {
+        sprite(q.brotherTurned ? 'brother-talk' : 'brother',cathedralPlacement.brother);
+      }
+    }
     sprite('worm-bucket',cathedralPlacement.bucket);
     sprite('fishing-pole',cathedralPlacement.pole);
     if (q.sisterGone && !state.found.includes('gargoyle')) sprite('gargoyle',cathedralPlacement.gargoyle);
@@ -459,7 +482,7 @@ function renderCathedral(room, dialogue) {
       const tooth = sprite('troll-tooth',[35,55,4,7],dialogue.sceneEffect);
       tooth.addEventListener('animationend',() => tooth.remove(),{once:true});
     }
-    if (speaker === 'Lottie' && dialogue?.after === 'troll') sprite('lottie',[8,37,15,56],'reveal');
+    if (speaker === 'Lottie' && dialogue?.after === 'troll') sprite('lottie',[73,34,17,66],'lottie-facing-troll reveal');
   }
 }
 
@@ -613,8 +636,11 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
-  $('guide').disabled = Boolean(state.dialogue || state.finished);
-  $('inventory-button').disabled = Boolean(abilityPlayback);
+  $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
+  $('inventory-button').disabled = Boolean(abilityPlayback || spriteTransition);
+  $('abilities-button').disabled = Boolean(abilityPlayback || spriteTransition);
+  $('sanctuary').disabled = Boolean(spriteTransition);
+  $('options').disabled = Boolean(spriteTransition);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   scheduleCathedralEvents();
@@ -627,7 +653,7 @@ function render() {
   } else if (!state.tutorial && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
   else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
-    control.disabled = Boolean(state.dialogue || state.finished);
+    control.disabled = Boolean(state.dialogue || state.finished || spriteTransition);
     control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
   }
   const selectedName = selection?.type === 'item' ? items[selection.id] : bios[selection?.id]?.[2];
@@ -919,6 +945,7 @@ $('continue').addEventListener('click',continueGame);
 $('title-load').addEventListener('click',() => saveSlots('load'));
 $('new-game').addEventListener('click',startNewGame);
 $('cursors').addEventListener('click',event => {
+  if (spriteTransition) return;
   const control = event.target.closest('button[data-mode]');
   if (!control || control.disabled) return;
   mode = control.dataset.mode;

@@ -271,6 +271,11 @@ dialog header, dialog nav {
 .sprite,.hotspot,.glow,.bubble,.prop,.concealed-shadow,.scene-tooltip { position: absolute; }
 .sprite,.glow,.prop,.concealed-shadow { pointer-events: none; }
 .sprite { object-fit: contain; object-position: center bottom; }
+.lottie-facing-troll { transform: scaleX(-1); transform-origin: center bottom; }
+.brother-turn-out { animation: brother-turn-out .32s ease-in both; transform-origin: center center; }
+.brother-turn-in { animation: brother-turn-in .32s ease-out both; transform-origin: center center; }
+@keyframes brother-turn-out { to { opacity: 0; transform: scaleX(.94); } }
+@keyframes brother-turn-in { from { opacity: 0; transform: scaleX(.94); } to { opacity: 1; transform: none; } }
 .shelf-dolls { transform: skewY(-12deg); transform-origin: left bottom; }
 .hotspot[data-target=shelf] { clip-path: polygon(0 40%,100% 0,100% 66%,0 100%); }
 .silhouette { filter: brightness(.04); }
@@ -507,8 +512,8 @@ dialog.options-panel {
   .scene-layout { --rail-size: clamp(3.5rem,14.5vw,4rem); --rail-gap: .38rem; }
   .scene-layout { --button-gap: .31rem; }
   .exit-arrow-glyph { font-size: 1.2rem; }
-  .bubble { top: min(var(--top),24%); left: clamp(44%,var(--left),56%); width: 84%; font-size: .88rem; }
-  .bubble.neighbor-warning { top: 57%; }
+  .bubble { top: min(var(--top),4%); left: clamp(44%,var(--left),56%); width: min(82%,29rem); font-size: .86rem; }
+  .bubble.neighbor-warning { top: 4%; }
   .loadout-grid { grid-template-columns: repeat(auto-fill,minmax(min(6.2rem,100%),1fr)); gap: .38rem; }
   .loadout-grid .loadout-slot { font-size: .87rem; min-height: 5.8rem; }
   .loadout-slot img { height: 3.65rem; }
@@ -524,8 +529,30 @@ dialog.options-panel {
     gap: .45rem;
   }
   #stage { grid-row: 1; width: 100%; align-self: center; }
+  .bubble,
+  .bubble.neighbor-warning {
+    top: auto;
+    bottom: calc(100% + .35rem);
+    left: 50%;
+    width: min(94%,29rem);
+    max-height: min(28dvh,12rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-size: clamp(.78rem,3.5vw,.88rem);
+  }
   #cursors, .rail-right { display: flex; width: max-content; justify-self: center; }
   .rail button::after { display: none; }
+}
+@media(max-width: 760px) and (orientation:landscape) {
+  .bubble,
+  .bubble.neighbor-warning {
+    top: 2%;
+    left: clamp(38%,var(--left),62%);
+    width: min(66%,29rem);
+    max-height: 42%;
+    overflow-y: auto;
+    font-size: .82rem;
+  }
 }
 @media(max-height: 540px) and (min-width: 540px) {
   .wordmark { width: clamp(8rem,17vw,12rem); }
@@ -539,6 +566,7 @@ dialog.options-panel {
 @media(prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; }
 }
+.reduce .brother-turn-out,.reduce .brother-turn-in { animation: none; }
 
 .tutorial-focus {
   outline: 2px solid #d59cf4;

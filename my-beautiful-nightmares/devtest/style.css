@@ -1,4 +1,8 @@
 :root {
+  --start-glow-soft: #a255b768;
+  --start-glow-bright: #b56cd5a0;
+  --interaction-light: drop-shadow(0 0 .55rem var(--start-glow-soft))
+                       drop-shadow(0 0 .8rem var(--start-glow-bright));
   color-scheme: dark;
   font: 100% Georgia, serif;
   --heading: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
@@ -88,8 +92,8 @@ button:disabled { opacity: .62; cursor: default; }
   animation: start-glow 2.5s ease-in-out infinite;
 }
 @keyframes start-glow {
-  0%, 100% { box-shadow: inset 0 0 0 2px #211126, 0 0 .55rem .06rem #a255b768; }
-  50% { box-shadow: inset 0 0 0 2px #211126, 0 0 1.65rem .28rem #b56cd5a0; }
+  0%, 100% { box-shadow: inset 0 0 0 2px #211126, 0 0 .55rem .06rem var(--start-glow-soft); }
+  50% { box-shadow: inset 0 0 0 2px #211126, 0 0 1.65rem .28rem var(--start-glow-bright); }
 }
 .frame {
   display: grid;
@@ -268,8 +272,8 @@ dialog header, dialog nav {
 .rail button:focus-visible::after { opacity: 1; }
 @media (hover:hover) { .rail button:hover::after { opacity: 1; } }
 .scene { width: 100%; height: 100%; display: block; object-fit: contain; border-radius: inherit; }
-.sprite,.hotspot,.glow,.bubble,.prop,.concealed-shadow,.scene-tooltip { position: absolute; }
-.sprite,.glow,.prop,.concealed-shadow { pointer-events: none; }
+.sprite,.hotspot,.bubble,.prop,.concealed-shadow,.interaction-mask { position: absolute; }
+.sprite,.prop,.concealed-shadow,.interaction-mask { pointer-events: none; }
 .sprite { object-fit: contain; object-position: center bottom; }
 .lottie-facing-troll { transform: scaleX(-1); transform-origin: center bottom; }
 .brother-turn-out { animation: brother-turn-out .32s ease-in both; transform-origin: center center; }
@@ -279,7 +283,6 @@ dialog header, dialog nav {
 .shelf-dolls { transform: skewY(-12deg); transform-origin: left bottom; }
 .hotspot[data-target=shelf] { clip-path: polygon(0 40%,100% 0,100% 66%,0 100%); }
 .silhouette { filter: brightness(.04); }
-.glow { width: 1.5%; height: 2.6%; border-radius: 50%; background: #ffc671; box-shadow: 0 0 .65rem .16rem #ed9e39; }
 .reveal { animation: reveal .75s ease-out both; }
 @keyframes reveal { from { filter: brightness(.04); transform: translateY(-4%); } to { filter: brightness(1); transform: none; } }
 .shadow-appear { animation: shadow-appear .55s ease-out both; }
@@ -343,20 +346,17 @@ dialog header, dialog nav {
 #stage[data-cursor=hand],.hotspot[data-cursor=hand] { cursor: url('./art/cursor-hand.png') 16 10, pointer; }
 #stage[data-cursor=eye],.hotspot[data-cursor=eye] { cursor: url('./art/cursor-eye.png') 16 16, crosshair; }
 #stage[data-cursor=talk],.hotspot[data-cursor=talk] { cursor: url('./art/cursor-talk.png') 16 16, pointer; }
-.scene-tooltip {
-  z-index: 9;
-  transform: translate(-50%,calc(-100% - 3px));
-  max-width: calc(100% - 12px);
-  padding: .28rem .54rem;
-  pointer-events: none;
-  border: 1px solid #ad8f9e;
-  border-radius: 6px 2px;
-  background: #17101cf5;
-  color: var(--ivory);
-  font-size: .88rem;
-  box-shadow: 0 3px 10px #000a;
+.hotspot[data-secret] { cursor: inherit; }
+/* The black mask is neutral under screen blending. Only its traced silhouette's
+   emitted light contributes over the original scene. */
+.interaction-mask {
+  opacity: 0;
+  mix-blend-mode: screen;
 }
-.scene-tooltip.below { transform: translate(-50%,3px); }
+.interaction-mask.interaction-lit { opacity: 1; }
+.interaction-lit { filter: var(--interaction-light); }
+.prop.interaction-lit { filter: grayscale(1) var(--interaction-light); }
+.prop.tutorial-item.interaction-lit { filter: var(--interaction-light); }
 .bubble {
   z-index: 5;
   top: var(--top);
@@ -573,11 +573,6 @@ dialog.options-panel {
   outline-offset: -2px;
   animation: tutorial-pulse 1.6s ease-in-out infinite;
 }
-.hotspot.tutorial-focus,.hotspot.tutorial-focus:hover,.hotspot.tutorial-focus:focus-visible {
-  outline: 2px solid #d59cf4;
-  outline-offset: -2px;
-}
-.hotspot[data-target=environment].tutorial-focus { outline-offset: -4px; }
 @keyframes tutorial-pulse {
   0%, 100% { filter: drop-shadow(0 0 2px #a665d8); outline-color: #b779d1; }
   50% { filter: drop-shadow(0 0 7px #c88df0); outline-color: #f2d6ff; }

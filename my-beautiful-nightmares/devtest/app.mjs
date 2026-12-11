@@ -1008,9 +1008,11 @@ function options() {
   }
   openPanel('Options',actions);
 }
-document.addEventListener('click',event => {
+function unlockOnGesture(event) {
   if (event.isTrusted) unlockSound();
-}, {capture:true});
+}
+document.addEventListener('click',unlockOnGesture,{capture:true});
+document.addEventListener('touchend',unlockOnGesture,{capture:true,passive:true});
 $('tutorial').addEventListener('click',startTutorial);
 $('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);

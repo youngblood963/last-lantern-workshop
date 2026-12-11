@@ -57,8 +57,8 @@ GraphicalUI.model=function(...args){
  }
  return model;
 };
-// Keep Rivet's face framed when the merchant layout crops wide artwork.
+// Fit the full portrait inside the merchant layout, including short windows.
 const style=document.createElement('style');
-style.textContent='body.full-graphics .gfx-frame .gfx-art .gfx-image[data-art-source$="/rivet-supply-depot.webp"]{object-position:center top!important}';
+style.textContent='body.full-graphics .gfx-frame figure.gfx-art > img.gfx-image[data-art-source$="/rivet-supply-depot.webp"]{object-fit:contain!important;object-position:center!important}';
 document.head.append(style);
 })();

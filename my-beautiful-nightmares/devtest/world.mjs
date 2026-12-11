@@ -1,7 +1,7 @@
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=little-sinners-2';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=teddy-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,

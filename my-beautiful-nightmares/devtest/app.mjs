@@ -1,12 +1,12 @@
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=little-sinners-3';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-sinners-3';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=teddy-1';
 import { showCollection } from './sanctuary.mjs?v=little-sinners-3';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=little-sinners-3';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=little-sinners-3';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=teddy-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-3';
@@ -164,13 +164,17 @@ function activate(target) {
   }
   const action = actionFor(target);
   if (!selection && !action) return;
-  if (selection && (!action || selection.parts)) failedInteraction();
+  if (action?.kind === 'invalid' || (selection && (!action || selection.parts))) failedInteraction();
   else {
     const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
     if (selection && message) failedInteraction(message);
     else feedback = selection ? '' : message;
   }
   const effect = state.dialogue?.sceneEffect;
+  if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
+    teddyPurr.currentTime = 0;
+    teddyPurr.play().catch(() => {});
+  }
   playAbilityAnimation(effect);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
@@ -374,6 +378,7 @@ function renderCemetery(room,dialogue) {
   if (room === 'cottage-front' && q.shovelLit && !state.acquired.includes('shovel')) prop('shovel',[47,70,17,8]);
   if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
   if (room === 'cottage-interior') {
+    if (teddyAtCottage(state) || dialogue?.sceneEffect === 'undertaker-reveal') sprite('teddy',teddyBounds);
     if (dialogue?.sceneEffect === 'undertaker-reveal') sprite('undertaker-true',[57,31,19,57],'reveal');
     else if (!state.found.includes('undertaker')) sprite('undertaker-human',[57,31,19,57]);
   }
@@ -398,6 +403,9 @@ function renderCemetery(room,dialogue) {
     eyes([[54,46],[56,46]]);
   }
 }
+
+// Cat Purring wav by Belhene (CC0): https://freesound.org/people/Belhene/sounds/157837/
+const teddyPurr = new Audio('./art/teddy-purr.mp3');
 
 const cathedralMoan = new Audio('./art/sacristy-moan.wav');
 cathedralMoan.volume = 0.13;

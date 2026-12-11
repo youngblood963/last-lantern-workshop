@@ -69,6 +69,11 @@ export function chapterTwoExitAllowed(s, room) {
 function line(s, speaker, ...lines) { speak(s, lines.map(text => [speaker,text])); }
 function lottie(s,...lines) { line(s,'Lottie',...lines); }
 function recruit(s,id) { if (!s.found.includes(id)) s.found.push(id); }
+function recruitUndertaker(s, farewell) {
+  recruit(s,'undertaker');
+  line(s,'Undertaker',farewell,"Alright, Teddy. Come along, old friend. It's time we were off.");
+  s.dialogue.sceneEffect = 'undertaker-reveal';
+}
 
 export function enterChapterTwoRoom(s, room) {
   const q = cemetery(s);
@@ -85,12 +90,15 @@ export function enterChapterTwoRoom(s, room) {
   if (stage) q.zombieActive = q.zombieStage = stage;
 }
 
+export const teddyBounds = [77.5,74,10.5,12];
+export const teddyAtCottage = s => !s.found.includes('undertaker');
+
 const objects = {
   'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,77,6,7]]},
   graveyard:{grave:['Grave',[49,55,24,31]]},
   'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[41,71,27,12]]},
   'cottage-rear':{rib:['Rib',[25,65,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
-  'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]]},
+  'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
   mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[9,62,7,12]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
   casket:{ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
@@ -103,6 +111,7 @@ const available = (s,id) => {
   if (id === 'cottage-key') return q.keyLit && !q.door;
   if (id === 'ointment') return q.excavated;
   if (id === 'remains') return !s.found.includes('skeleton');
+  if (id === 'teddy') return teddyAtCottage(s);
   if (id === 'undertaker') return !s.found.includes(id);
   if (id === 'wolf') return !q.cured;
   return true;
@@ -116,6 +125,8 @@ export function chapterTwoInteraction(s,target,mode,selection) {
   const name = target === 'wolf' && cemetery(s).wolf ? 'Werewolf' : object[0];
   if (selection && mode === 'hand') return {label:`Use on ${name}`};
   if (mode === 'eye') return {label:`Examine ${name}`};
+  if (mode === 'talk' && target === 'teddy') return {kind:'invalid',label:'Talk to Teddy'};
+  if (mode === 'hand' && target === 'teddy') return {label:'Pet Teddy'};
   if (mode === 'talk' && ['wolf','undertaker','remains'].includes(target)) return {label:`Talk to ${name}`};
   if (mode === 'hand' && (pickup.has(target) || ['grave','coffin'].includes(target))) return {label:pickup.has(target) ? `Pick up ${name}` : `Inspect ${name}`};
   return null;
@@ -163,9 +174,8 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'undertaker' && use('shovel') && q.memory) {
     if (!s.acquired.includes('ointment')) return 'He wants us to keep it until we find the tin.';
     else {
-      consume(s,'shovel'); q.borrowed = false; recruit(s,'undertaker');
-      line(s,'Undertaker','A deal’s a deal. If another thing has a memory to tell, you know where to find me.');
-      effect('undertaker-reveal');
+      consume(s,'shovel'); q.borrowed = false;
+      recruitUndertaker(s,'A deal’s a deal. If another thing has a memory to tell, you know where to find me.');
     }
   } else if (target === 'grave' && use('undertaker','ability') && q.memory) {
     lottie(s,'There it is again! Watch what falls.'); effect('last-memory');
@@ -195,13 +205,22 @@ export function inspectChapterTwo(s,target,mode,selection) {
       effect('razor-claws');
     }
   } else if (!selection && target === 'undertaker' && mode === 'talk' && q.excavated && !q.borrowed && s.acquired.includes('ointment')) {
-    recruit(s,'undertaker');
-    line(s,'Undertaker','You found it! I suppose I owe you a favor.');
-    effect('undertaker-reveal');
+    recruitUndertaker(s,'You found it! I suppose I owe you a favor.');
   } else if (target === 'porch' && !q.shovelLit && (use('living-doll','ability') || use('mumbles','ability'))) {
     return 'It’s awfully dark under there.';
   } else if (target === 'grave' && !q.memory && (use('shovel') || use('monster-under-the-bed','ability'))) {
     return 'Which bit of dirt are we digging up? Maybe the Undertaker knows.';
+  } else if (!selection && target === 'teddy' && mode === 'hand') {
+    if (!q.teddyPetted) {
+      q.teddyPetted = true;
+      lottie(s,'Good kitty.');
+      effect('teddy-purr');
+    } else if (!q.teddyWarned) {
+      q.teddyWarned = true;
+      line(s,'Undertaker',"Oh, I'd be careful around Teddy. I think he might have fleas again.");
+    }
+  } else if (!selection && target === 'teddy' && mode === 'eye') {
+    line(s,'You','What a fluffy little cat! He looks quite comfortable.');
   } else if (!selection && mode === 'hand' && pickup.has(target)) {
     give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
   } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');

@@ -29,9 +29,23 @@ jobs:
           aws s3api put-object --endpoint-url "${R2_ENDPOINT:?Missing R2 endpoint}" --region auto \
             --bucket last-lantern-assets --key "$key" --body "$asset" \
             --content-type audio/mp4 --cache-control 'public, max-age=31536000, immutable'
+          if ! aws s3api get-bucket-cors --endpoint-url "$R2_ENDPOINT" --region auto --bucket last-lantern-assets > existing.json 2> cors-error.txt; then
+            if grep -q 'NoSuchCORSConfiguration' cors-error.txt; then
+              echo '{"CORSRules":[]}' > existing.json
+            else
+              cat cors-error.txt >&2
+              exit 1
+            fi
+          fi
+          jq '.CORSRules |= (if any(.[]; .ID == "mbn-soundtrack"); then . else
+            . + [{"ID":"mbn-soundtrack","AllowedOrigins":["https://lastlanternworkshop.com","https://www.lastlanternworkshop.com"],"AllowedMethods":["GET","HEAD"],"MaxAgeSeconds":3600}] end)' existing.json > updated.json
+          if ! cmp -s <(jq -cS . existing.json) <(jq -cS . updated.json); then
+            aws s3api put-bucket-cors --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket last-lantern-assets --cors-configuration file://updated.json
+          fi
           curl -fsS --retry 4 --retry-all-errors --max-time 20 \
             -H 'Origin: https://lastlanternworkshop.com' -D headers.txt \
-            "https://assets.lastlanternworkshop.com/$key" -o public.m4a
+            "https://assets.lastlanternworkshop.com/$key?delivery=1" -o public.m4a
           echo "$sha  public.m4a" | sha256sum -c -
           grep -qi '^content-type: audio/mp4' headers.txt
           grep -Eqi '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' headers.txt

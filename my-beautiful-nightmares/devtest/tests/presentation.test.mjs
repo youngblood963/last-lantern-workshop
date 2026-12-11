@@ -1,3 +1,4 @@
+import { farmExits } from '../chapter-four.mjs';
 import { chapterThreeExits } from '../chapter-three.mjs';
 import { chapterTwoExits } from '../chapter-two.mjs';
 import test from 'node:test';
@@ -6,7 +7,7 @@ import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
 import { localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
 
 test('Every story route has a scene hotspot and its reverse route', () => {
-  const arrows = {...exits,...chapterTwoExits,...chapterThreeExits};
+  const arrows = {...exits,...chapterTwoExits,...chapterThreeExits,...farmExits};
   for (const [room,[,,destinations]] of Object.entries(rooms)) {
     assert.deepEqual(Object.keys(arrows[room]).sort(), [...destinations].sort());
     for (const destination of destinations) {

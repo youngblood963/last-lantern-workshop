@@ -7,7 +7,11 @@ import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, ce
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=little-sinners-2';
 
+import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm } from './chapter-four.mjs?v=farm-1';
+
 export const rooms = {
+  ...chapterFourRooms,
   ...chapterThreeRooms,
   ...chapterTwoRooms,
   street: ['Street', 2, ['yard','porch'],
@@ -34,7 +38,7 @@ export const itemClass = {
 };
 
 export const itemDefinitions = {
-  ...Object.fromEntries(Object.entries(chapterThreeItems).map(([id,[name]]) => [id,{
+  ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems}).map(([id,[name]]) => [id,{
     name, classification:itemClass.consumableQuest,
   }])),
   ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[name]]) => [id,{
@@ -68,6 +72,7 @@ export const mainIds = { doll:'living-doll', bed:'monster-under-the-bed', shadow
 export const bios = {
   ...chapterTwoBios,
   ...chapterThreeBios,
+  ...chapterFourBios,
   mumbles: ['Mumbles','mumbles','Shrink','Becomes small enough to retrieve objects through tiny openings.','A shy little monster who always feels braver when his favorite bell rings.','Soft bells','Sudden noises','The Study','I can be even littler than this.'],
   [mainIds.doll]: ['Living Doll','doll','Small Spaces','Crawls into narrow spaces to retrieve objects.','She waited on a shelf for someone to remember her lullaby.','Lullabies','Off-key singing','Bedroom shelf','You missed a note.'],
   [mainIds.bed]: ['Monster Under the Bed','bed-monster','Burrow','Digs through soil to uncover buried objects and hidden passages.','He keeps to the dark under the bed, but good manners can coax him out.','Chocolate-chip cookies','Lights in his eyes','Under the bedroom bed','Finally. Someone with manners.'],
@@ -81,6 +86,7 @@ export const chapters = {
   1: { number: 'One', title: 'Things That Go Bump' },
   2: { number: 'Two', title: 'Playing With Dead Things' },
   3: { number: 'Three', title: 'Little Sinners' },
+  4: { number: 'Four', title: 'Something Wicked This Way Grows' },
 };
 export const chapterLabel = ({ chapter }) => {
   const { number, title } = chapters[chapter];
@@ -167,6 +173,7 @@ export function advance(state) {
   if (!dialogue || ++dialogue.index < dialogue.lines.length) return;
   state.dialogue = null;
   if (state.chapter === 3) finishChapterThreeDialogue(state,dialogue.after);
+  if (state.chapter === 4) finishFarmDialogue(state,dialogue.after);
   if (Object.hasOwn(bios,dialogue.after)) {
     if (!state.found.includes(dialogue.after)) state.found.push(dialogue.after);
     state.pending = null;
@@ -183,7 +190,7 @@ export function advance(state) {
 
 export function travel(state, room) {
   const link = rooms[state.room][2].includes(room) || (state.room === 'street' && room === 'cemetery-entrance');
-  if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room)) return false;
+  if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room)) return false;
   if (state.room === 'porch') {
     if (state.found.includes(mainIds.double)) state.story.doubleDeparted = true;
     if (state.knocks < 4 || state.story.doubleDeparted) state.door = false;
@@ -191,9 +198,11 @@ export function travel(state, room) {
   }
   if (state.room === 'street' && room === 'cemetery-entrance') state.story.chapterOneComplete = true;
   if (state.chapter === 3 || Object.hasOwn(chapterThreeRooms,room)) enterChapterThreeRoom(state,room);
+  const previous = state.room;
   state.room = room;
-  state.chapter = Object.hasOwn(chapterThreeRooms,room) ? 3 : Object.hasOwn(chapterTwoRooms,room) ? 2 : 1;
+  state.chapter = Object.hasOwn(chapterFourRooms,room) ? 4 : Object.hasOwn(chapterThreeRooms,room) ? 3 : Object.hasOwn(chapterTwoRooms,room) ? 2 : 1;
   if (state.chapter === 2) enterChapterTwoRoom(state,room);
+  if (state.chapter === 4) enterFarmRoom(state,room,previous);
   return true;
 }
 
@@ -246,6 +255,7 @@ const handLabels = {
 };
 
 export function interaction(s,target,cursor,selection) {
+  if (Object.hasOwn(chapterFourRooms,s.room)) return farmInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return chapterThreeInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterTwoRooms,s.room)) return chapterTwoInteraction(s,target,cursor,selection);
   if (s.finished || !visibleTarget(s,target) || (s.dialogue && target !== 'elbow')) return null;
@@ -283,6 +293,7 @@ const abilityPuzzles = {
 };
 
 export function inspect(s,target,cursor,selection) {
+  if (Object.hasOwn(chapterFourRooms,s.room)) return inspectFarm(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return inspectChapterThree(s,target,cursor,selection);
   if (Object.hasOwn(chapterTwoRooms,s.room)) return inspectChapterTwo(s,target,cursor,selection);
   const action = interaction(s,target,cursor,selection);
@@ -375,6 +386,7 @@ function askNeighbor(s) {
 
 export function hint(s,cursor = 'talk') {
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
+  if (Object.hasOwn(chapterFourRooms,s.room)) return hintFarm(s);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return hintChapterThree(s);
   if (Object.hasOwn(chapterTwoRooms,s.room) || s.story.cemetery?.introduced) return hintChapterTwo(s);
   if (s.story.chapterOneComplete) {

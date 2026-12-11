@@ -96,7 +96,7 @@ function double(s) {
   return s;
 }
 test('canonical roster and return routes',() => {
-  assert.equal(Object.keys(rooms).length,23);
+  assert.equal(Object.keys(rooms).length,33);
   assert.equal(new Set(roster.flat()).size,24);
   for (const [room,[,,neighbors]] of Object.entries(rooms))
     for (const neighbor of neighbors) {

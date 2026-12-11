@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=little-sinners-2';
+import { bios } from './world.mjs?v=farm-1';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

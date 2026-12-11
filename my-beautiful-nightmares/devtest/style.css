@@ -773,3 +773,57 @@ dialog.options-panel {
   25% { opacity: 1; }
   100% { opacity: 0; transform: translateY(70%) scale(.2); filter: blur(2px); }
 }
+
+/* Farmhouse animation moves illustrated sprites without altering the scene framing. */
+.farm-silk-motion { transform-origin:50% 0; animation:farm-silk-sway 3s ease-in-out infinite alternate; }
+.farm-dog-wag { transform-origin:50% 100%; animation:farm-dog-bounce 500ms ease-in-out alternate 3; }
+.farm-dog-run { animation:farm-run 900ms ease-in forwards; }
+.farm-crow-arrival { animation:farm-land 850ms ease-out both; }
+.farm-crow-flight { animation:farm-fly 950ms ease-in both; }
+.farm-metal-shake { animation:farm-rattle 300ms ease-in-out 2; }
+.farm-reaching-hand { animation:farm-reach 850ms ease-in-out both; }
+.farm-trance { animation:farm-silk-sway 400ms ease-in-out alternate 3; }
+.farm-climbing-lottie { animation:farm-climb 1300ms ease-in-out both; }
+.farm-mirror-shimmer { animation:farm-glint 6s ease-in-out infinite; }
+.farm-crow-vision { position:relative; isolation:isolate; width:min(76vw,790px); max-width:100%; margin-inline:auto; overflow:hidden; }
+.farm-vision-scene { display:block; width:100%; height:auto; }
+.farm-vision-frame,.farm-vision-feathers { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.farm-vision-feathers { animation:farm-feathers 1s ease-out both; }
+@keyframes farm-silk-sway { from { transform:rotate(-5deg); } to { transform:rotate(6deg); } }
+@keyframes farm-dog-bounce { to { transform:translateY(-3%) rotate(2deg); } }
+@keyframes farm-run { to { transform:translate(97%,-40%) scale(.45); opacity:0; } }
+@keyframes farm-land { from { transform:translate(-440%,-170%) rotate(-12deg); } 97% { opacity:1; } to { opacity:0; } }
+@keyframes farm-fly { 0% { transform:translate(0); } 89% { opacity:1; } 100% { transform:translate(500%,-60%) scale(.28); opacity:0; } }
+@keyframes farm-rattle { 30% { transform:translate(-2%,1%) rotate(-1deg); } 75% { transform:translate(2%,-1%) rotate(1deg); } }
+@keyframes farm-reach { from { transform:translate(-110%,30%); opacity:0; } }
+@keyframes farm-climb { to { transform:translate(-28%,-120%) scale(.78); } }
+@keyframes farm-glint { 0%,35%,48%,100% { opacity:.62; } 42% { opacity:1; } }
+@keyframes farm-feathers { from { transform:translateX(-12%); } to { transform:translateX(25%); opacity:0; } }
+@media (prefers-reduced-motion:reduce) {
+  .farm-vision-feathers { display:none; }
+}
+.farm-window-overlay,.farm-mesh-overlay { object-fit:fill; }
+.farm-fade-to-black { position:absolute; inset:0; z-index:12; background:#000; pointer-events:none; animation:farm-fade 650ms ease-out both; }
+@keyframes farm-fade { from { opacity:0; } to { opacity:1; } }
+.reduce .farm-fade-to-black { animation:none; }
+@media (prefers-reduced-motion:reduce) {
+  .farm-fade-to-black { animation:none; }
+}
+.farm-bonnet-gust { animation:farm-bonnet-gust 710ms ease-out both; }
+.farm-crow-fetch { animation:farm-crow-fetch 1.2s ease-in-out both; }
+.farm-crow-landing { animation:farm-crow-landing 850ms step-end both; }
+.farm-flight-wing-up { animation-composition:replace; }
+.farm-flight-wing-down { --wing-delay:-105ms; }
+.farm-crow-arrival.farm-flight-wing-up,.farm-crow-arrival.farm-flight-wing-down {
+  animation:farm-land 850ms ease-out both,farm-wings 210ms steps(1) 4 var(--wing-delay,0ms);
+}
+.farm-crow-flight.farm-flight-wing-up,.farm-crow-flight.farm-flight-wing-down {
+  animation:farm-fly 950ms ease-in both,farm-wings 210ms steps(1) 4 var(--wing-delay,0ms);
+}
+.farm-crow-fetch.farm-flight-wing-up,.farm-crow-fetch.farm-flight-wing-down {
+  animation:farm-crow-fetch 1.2s ease-in-out both,farm-wings 210ms steps(1) 5 var(--wing-delay,0ms);
+}
+@keyframes farm-wings { 0% { visibility:visible; } 50% { visibility:hidden; } }
+@keyframes farm-crow-landing { from { opacity:0; } }
+@keyframes farm-bonnet-gust { from { transform:translate(-100%,-95%) rotate(-28deg); } }
+@keyframes farm-crow-fetch { 43% { transform:translate(136%,-35%) scale(.88); } 100% { transform:translate(104%,325%) scale(1.22); opacity:0; } }

@@ -38,8 +38,8 @@ test('each project can buy its full recipe before that project is completed',()=
 });
 
 test('stock groups the individual fluorescent tube next to its bulk pack',()=>{
- const lights=merchandiseCategories(stock(shop(newCampaign(),'110'))).find(([name])=>name==='Electrical')[1].map(item=>item.id);
- assert.deepEqual(lights.filter(id=>id.startsWith('tube')),['tube','tube-case','tube-pack']);
+ const lights=merchandiseCategories(stock(shop(newCampaign(),'110'))).find(([name])=>name==='Electrical Supplies')[1].map(item=>item.id);
+ assert.deepEqual(lights.filter(id=>id.startsWith('tube')),['tube','tube-pack','tube-case']);
 });
 
 test('cosmetic packs can be bought before Pixel Planet and permanent tools stay visible as owned',()=>{
@@ -50,4 +50,13 @@ test('cosmetic packs can be bought before Pixel Planet and permanent tools stay 
  assert.ok(!ids(s).includes('wire'));
  assert.ok(stock(s,{includeOwned:true}).some(item=>item.id==='wire'));
  assert.match(purchase(shop(s,'110'),'wire',1),/already own/i);
+});
+
+test('Hardware and lighting shops group Heavy-Duty Wiring with electrical stock',()=>{
+ for(const id of ['106','110']){
+  const groups=merchandiseCategories(stock(shop(fresh(),id)));
+  const items=groups.find(([name])=>name==='Electrical Supplies')[1];
+  assert.ok(items.some(item=>item.id==='heavy-duty-wiring'));
+  assert.ok(items.some(item=>item.id==='electrical-kit'));
+ }
 });

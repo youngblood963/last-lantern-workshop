@@ -22,7 +22,7 @@ export function merchandiseUnlocked(state,item){
 
 const restorationCategories={
  Janitorial:['cleaning','remover','garbage-bag','broom-dustpan','mop-bucket','scrub-brush'],
- Electrical:['bulb','colored-bulb','tube','wire','electrical-kit','ballast','extension'],
+ 'Electrical Supplies':['heavy-duty-wiring','bulb','colored-bulb','tube','wire','electrical-kit','ballast','extension'],
  Plumbing:['pipe','plumbing-kit','plumbing-tools','replacement-toilet','wax-ring','replacement-sink','waterproof-sealant'],
  'General Maintenance':['joint-compound','drywall-sheet','lumber','hardware','lockset','glass'],
  Mechanical:['lubricant','drive-belt','engine-oil','oil-filter','fuel-filter','coolant','blower-drive-belt','duct-sealant'],
@@ -34,7 +34,6 @@ const restorationCategories={
 const categoryByItem=Object.fromEntries(Object.entries(restorationCategories).flatMap(
  ([category,ids])=>ids.map(id=>[id,category])));
 function category(item){
- if(item.id==='heavy-duty-wiring')return 'Electrical Supplies';
  if(categoryByItem[item.id])return categoryByItem[item.id];
  if(['generator','fuel','fuel-can'].includes(item.id))return 'Generators & Accessories';
  if(item.category==='Project Equipment')return 'Industrial & Commercial Equipment';

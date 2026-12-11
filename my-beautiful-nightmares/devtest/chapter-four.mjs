@@ -9,6 +9,8 @@ export const chapterFourItems = {
   shawl:['Shawl','A knitted shawl from the farmhouse rocking chair.'],
   wheelbarrow:['Wheelbarrow','Old, sturdy and light enough to push.'],
   bonnet:['Bonnet','A little cloth hat from the locked cabinet.'],
+  'work-gloves':['Work Gloves','A weathered pair with patches worn smooth at the fingertips.'],
+  'worn-shoes':['Worn Shoes','A pair of scuffed lace-ups with a little mud still on the soles.'],
   mirror:['Mirror','A little mirror with an old frame.'],
 };
 
@@ -50,11 +52,12 @@ export const farmTargets = {
   'cornfield-road':{'dog-bone':['Dog Bone',[57,71,12,10]]},
   'farm-road':{scarecrow:['Scarecrow',[7,26,27,53]]},
   'farm-porch':{gracie:['Gracie',[45,56,18,27]]},
-  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]]},
+  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]],'work-gloves':['Work Gloves',[31,77,8,7]]},
   'farm-backyard':{stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
   'farm-interior':{shawl:['Shawl',[2,42,17,38]]},
   'farm-basement':{
     cabinet:['Storage Cabinet',[47,57,29,31]],bust:['Stone Bust',[55,63,10,19]],
+    'worn-shoes':['Worn Shoes',[35,70,9,10]],
     bonnet:['Bonnet',[54,62,14,10]],'farm-window':['Window',[52,42,16,13]],
   },
   'farm-woods':{
@@ -70,6 +73,36 @@ const say = (s,who,...lines) => speak(s,lines.map(line => [who,line]));
 const effect = (s,name) => { s.dialogue.sceneEffect = name; };
 const recruit = (s,id,lines) => speak(s,lines,id);
 const clearedWoods = q => q.womanGone;
+
+const outfit = {
+  bonnet: {thanks:'The wind won’t get through that so easily.', clue:'The wind must get awfully cold up round his ears.'},
+  'work-gloves': {thanks:'There. His straw won’t catch on the briars.', clue:'Briars keep catching at the ends of his sleeves.'},
+  'worn-shoes': {thanks:'A little mud never hurt anybody.', clue:'Poor thing. Standing in all that mud can’t be much fun.'},
+};
+const outfitPickups = {
+  'work-gloves': {
+    eye:'The fingertips are worn smooth. Somebody did a lot of work in these.',
+    hand:'I’ll take them. They’re still good for keeping the briars off.',
+    talk:'Hello, gloves. Have you ever shaken hands with a scarecrow?',
+  },
+  'worn-shoes': {
+    eye:'They’re scuffed, and there’s still mud in the seams.',
+    hand:'I’ll take them. A little mud won’t hurt.',
+    talk:'Were you waiting for somebody to walk you home?',
+  },
+};
+
+export function scarecrowPickupVisible(s,id) {
+  return !s.acquired.includes(id) && !s.found.includes('living-scarecrow');
+}
+
+function scarecrowClue(s) {
+  const given = farm(s).scarecrowOutfit ?? [];
+  const missing = Object.keys(outfit).filter(id => !given.includes(id));
+  return missing.some(id => s.inventory.includes(id))
+    ? 'I think I’ve got something he could put to good use.'
+    : outfit[missing[0]]?.clue ?? 'He looks quite at home out here now.';
+}
 function spiderEncounters(s) {
   const q = farm(s);
   // Older saves only counted barn entries. Carry forward the initial visit,
@@ -82,7 +115,15 @@ function spiderEncounters(s) {
 }
 
 export function restoreFarm(s) {
-  if (s.chapter === 4) spiderEncounters(s);
+  if (s.chapter !== 4) return;
+  spiderEncounters(s);
+  const q = farm(s);
+  // Older versions consumed the bonnet before the old recruitment dialogue.
+  // Keep that handoff if the save was made mid-conversation.
+  if (!q.scarecrowOutfit && s.dialogue?.after === 'living-scarecrow' && !s.found.includes('living-scarecrow')) {
+    q.scarecrowOutfit = ['bonnet'];
+    s.dialogue = null;
+  }
 }
 
 export function silkVisible(s) {
@@ -152,6 +193,7 @@ export function farmTargetBounds(s,target) {
 function present(s,id) {
   const q = farm(s);
   if (['dog-bone','stick','shawl','wheelbarrow'].includes(id)) return !s.acquired.includes(id);
+  if (Object.hasOwn(outfitPickups,id)) return scarecrowPickupVisible(s,id);
   if (id === 'silk') return silkVisible(s);
   if (id === 'scarecrow') return !s.found.includes('living-scarecrow');
   if (id === 'gracie') return !q.gracieGone;
@@ -181,7 +223,7 @@ export function farmInteraction(s,target,mode,selection) {
   }
   if (mode === 'eye') return {label:`Examine ${name}`,tooltip};
   if (mode === 'hand') return {label:`Interact with ${name}`,tooltip};
-  if (mode === 'talk' && ['gracie','woman','witch','crow'].includes(target)) return {label:`Talk to ${name}`,tooltip};
+  if (mode === 'talk' && (['gracie','woman','witch','crow','scarecrow'].includes(target) || Object.hasOwn(outfitPickups,target))) return {label:`Talk to ${name}`,tooltip};
   return {kind:'invalid',label:`Talk to ${name}`,tooltip};
 }
 
@@ -222,13 +264,18 @@ export function inspectFarm(s,target,mode,selection) {
       effect(s,'farm-helping-hand');
     } else if (target === 'cabinet' && !q.cabinet && (ability('banshee') || item('crowbar'))) {
       openCabinet(item('crowbar') ? 'pried' : 'broken');
-    } else if (target === 'scarecrow' && item('bonnet')) {
-      consume(s,'bonnet');
-      recruit(s,'living-scarecrow',[
-        ['Scarecrow',"Hey! What the heck is this? This isn't my hat!"],
-        ['Scarecrow',"Although... I must admit, it's kind of growing on me."],
-        ['Lottie','I think you look lovely!'],
-      ]);
+    } else if (target === 'scarecrow' && Object.hasOwn(outfit,selection.id) && item(selection.id)) {
+      const given = q.scarecrowOutfit ??= [];
+      if (given.includes(selection.id)) return 'I already gave him those.';
+      consume(s,selection.id);
+      given.push(selection.id);
+      if (Object.keys(outfit).every(id => given.includes(id))) {
+        recruit(s,'living-scarecrow',[
+          ['Scarecrow',"Hey! What the heck? I can wiggle my toes!"],
+          ['Scarecrow',"And this hat… I must admit, it's kind of growing on me."],
+          ['Lottie','I think you look lovely!'],
+        ]);
+      } else lottie(s,outfit[selection.id].thanks);
     } else if (target === 'woman' && (item('shawl') || item('wheelbarrow'))) {
       consume(s,selection.id);
       q[selection.id] = true;
@@ -283,9 +330,17 @@ export function inspectFarm(s,target,mode,selection) {
     } else return 'That doesn’t seem to work here.';
     return '';
   }
+  if (Object.hasOwn(outfitPickups,target)) {
+    if (mode === 'hand') give(s,target);
+    lottie(s,outfitPickups[target][mode]);
+    return '';
+  }
+  if (target === 'scarecrow') {
+    lottie(s,scarecrowClue(s));
+    return '';
+  }
   if (mode === 'eye') {
     const descriptions = {
-      scarecrow:"Something doesn't look quite right about this scarecrow. I think he's missing something.",
       gracie:'I think Gracie wants to play!',
       cabinet:q.cabinet ? 'The cabinet stands open.' : "It's locked, but there's enough room between the wires to reach inside.",
       bonnet:"That's a pretty little hat. If only we could reach it!",
@@ -339,13 +394,13 @@ export function hintFarm(s) {
     : !found('living-scarecrow') ? 'Let’s go back for the scarecrow before we have supper.'
     : 'The Witch needs a bone for her stew. We have just the thing!';
   else if (s.room === 'farm-tower' && !q.towerAccess) text = 'Climbing those rough stones might hurt our hands. Haven’t we got something that could help with that?';
-  else if (s.room === 'farm-woods' && q.womanGone && !found('living-scarecrow')) text = has('bonnet') ? 'Let’s bring that bonnet to the scarecrow.' : 'We still need to find a hat for the scarecrow.';
+  else if (s.room === 'farm-woods' && q.womanGone && !found('living-scarecrow')) text = scarecrowClue(s);
   else if (s.room === 'farm-woods' && q.womanGone) text = q.sawTower ? 'We should go see who’s living in that old tower!' : 'I wonder if that crow knows anything interesting.';
   else if (s.room === 'farm-woods') text = !q.shawl ? has('shawl') ? 'We have her shawl. Let’s give it to her!' : 'Maybe we should find her shawl in the farmhouse.' : has('wheelbarrow') ? 'Let’s bring her the wheelbarrow.' : 'We still need to find her wheelbarrow in the barn!';
   else if (s.room === 'farm-basement' && !q.bonnetTaken) text = q.windowOpen ? 'Try the bonnet against the cabinet wire.' : 'That little window is awfully close to the cabinet…';
   else if (s.room === 'farm-road' && !found('living-scarecrow')) text = has('bonnet') ? 'Should we see how that bonnet fits on the scarecrow?' : 'I still think that scarecrow is missing something.';
   else if (!q.gracieGone && ['farm-porch','farm-backyard'].includes(s.room)) text = has('stick') || has('toy') ? 'Let’s give Gracie something to play with!' : q.offeredBone ? 'Gracie doesn’t want her bone. Maybe we could find something else for her to play with!' : 'Maybe there’s something Gracie would like to fetch out back.';
-  else if (!found('living-scarecrow')) text = has('bonnet') ? 'Let’s see what the scarecrow thinks of this bonnet.' : 'I wonder if there’s a hat somewhere in the farmhouse.';
+  else if (!found('living-scarecrow')) text = scarecrowClue(s);
   else if (!q.womanGone) text = 'Let’s follow the path from the backyard.';
   else if (!q.complete) text = 'Let’s see who’s living in the tower.';
   else text = 'I wonder who’ll be waiting for us at the factory.';

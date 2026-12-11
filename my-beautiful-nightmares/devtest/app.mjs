@@ -1,9 +1,9 @@
-import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=silhouette-1';
+import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=scarecrow-outfit-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=lotties-theme-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=farm-polish-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=farm-polish-1';
-import { showCollection } from './sanctuary.mjs?v=farm-polish-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=farm-polish-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=scarecrow-outfit-1';
+import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
@@ -14,8 +14,8 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-3';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=farm-polish-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=farm-polish-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=scarecrow-outfit-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=scarecrow-outfit-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -601,7 +601,8 @@ function renderStage() {
     Object.entries(chapterThree ? chapterThreeTargets[room] : chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
     : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
   const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
-    : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening']) : null;
+    : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening'])
+    : chapterFour ? new Set(['work-gloves','worn-shoes']) : null;
   const revealed = {
     wolfRevealed: room === 'meadow' && cemetery(state).wolf,
     trollRevealed: room === 'under-bridge' && cathedral(state).trollRevealed,

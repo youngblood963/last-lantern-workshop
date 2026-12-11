@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible } from './chapter-four.mjs?v=farm-polish-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=scarecrow-outfit-1';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -37,6 +37,7 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-barn') {
     if (!acquired.includes('wheelbarrow')) object('wheelbarrow');
+    if (scarecrowPickupVisible(state,'work-gloves')) object('work-gloves');
     if (silkVisible(state) && after !== 'spider-creature') {
       sprite('farm-silk',[32,26,.83,12.65],'farm-silk');
     }
@@ -51,6 +52,7 @@ export function renderFarm(state,sprite) {
     if (!acquired.includes('stick')) object('stick');
   }
   if (room === 'farm-basement') {
+    if (scarecrowPickupVisible(state,'worn-shoes')) object('worn-shoes');
     sprite(q.windowOpen ? 'farm-window-open' : 'farm-window-closed',[52.5,43.7,15.1,11.1],'farm-window-overlay');
     const transformed = after === 'medusa' || found.includes('medusa');
     const cabinet = q.cabinet ? `farm-cabinet-${q.cabinet === 'pried' ? 'open' : 'broken'}` : 'farm-cabinet';

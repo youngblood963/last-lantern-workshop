@@ -1,7 +1,7 @@
 import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
 import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
-import { chapterFourItems } from './chapter-four.mjs?v=farm-polish-1';
-import { items, bios } from './world.mjs?v=farm-polish-1';
+import { chapterFourItems } from './chapter-four.mjs?v=scarecrow-outfit-1';
+import { items, bios } from './world.mjs?v=scarecrow-outfit-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems}).map(([id,[,description]]) => [id,description])),

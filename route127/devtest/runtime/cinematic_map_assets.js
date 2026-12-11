@@ -78,7 +78,7 @@
   {name:'st_mercy_hospital',x:785,y:485,ok:f=>!!f?.wo4Hospital?.discovered},
   {name:'fresh_mart_grocery',x:844,y:365,ok:f=>!!f?.wo2?.freshMartClue},
   {name:'ash_cemetery',x:330,y:624,ok:f=>!!f?.r18Ash},
-  {name:'station_nine',x:391,y:247,ok:f=>!!f?.r18Station?.facility?.discovered}
+  {name:'station_nine',x:391,y:247,ok:f=>!!f?.r18Station?.facility?.discovered||f?.stationNineBrief?.phase==='complete'}
  ];
  function draw(){
   const dialog=document.querySelector('dialog.route127-map-overlay[open]');

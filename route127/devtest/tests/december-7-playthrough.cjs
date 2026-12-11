@@ -69,6 +69,7 @@ const playtest = require('./helpers/release_menu.cjs');
   assert(run('player.flags.r18Station.restored'));
   await command('listen to restored transmissions');
   assert(run('player.flags.r18Station.restoredTransmissionsHeard'));
+  if(run("ROUTE127_ENV.name==='DEVTEST'"))await command('supply depot');
   await command('talk to network trader');
   assert.equal(run('stage'),'r18StationTrader');
   assert.deepEqual(choices().filter(c=>/back|leave|return/.test(c)),['back']);

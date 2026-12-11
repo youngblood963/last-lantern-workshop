@@ -165,6 +165,10 @@ function build(page){
   return rows;
  }
  const completed=page==='completed';
+ const stationBrief=globalThis.Route127StationNineStory?.journal();
+ const checkpointPending=globalThis.Route127Dominion?.eligible()&&!Route127Dominion.cleared();
+ if(stationBrief&&stationBrief.completed===completed)
+  push(stationBrief.title,[stationBrief.summary],stationBrief.summary,!completed&&!checkpointPending);
  const progress=storyProgress();
  // Main story milestones are independent from Chapter One completion. In particular,
  // liberating Seaport must stay completed while the transmitter remains unfinished.

@@ -30,6 +30,7 @@ function open(view='home'){
  if(dominion&&!dominion.cleared())return dominion.showCheckpoint();
  if(dominion&&view==='rear')return dominion.showRear(true);
  if(view==='mail'&&!mailUnlocked())view='home';
+ if(view==='raniBackRoom'&&!globalThis.Route127StationNineStory?.verified())view='rani';
  if(room()!==view||stage!=='motel'+view[0].toUpperCase()+view.slice(1))narrativeBoundary();
  player.flags.motelVisited=true;player.flags.motelRoom=view;delete player.flags.motelSaleOrigin;
  stage='motel'+view[0].toUpperCase()+view.slice(1);
@@ -51,7 +52,10 @@ function render(){
   }
   return choices("RANI'S DAILY ACCESSORIES",[...stock.filter(item=>!item.sold).map(item=>'BUY '+item.name.toUpperCase()+' — '+GEAR[item.name].price.toLocaleString('en-US')+' BOLTS'),'BACK']);
  }
- if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','BUY ACCESSORIES','SELL ITEMS','BACK']);
+ if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',[
+  'TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','BUY ACCESSORIES','SELL ITEMS',
+  ...(globalThis.Route127StationNineStory?.options()||[]),'BACK']);
+ if(view==='raniBackRoom')return choices('RANI’S BACK ROOM',['COMMUNICATE WITH SYN','BACK']);
  if(view==='rear')return choices('BEHIND THE MOTEL',['BACK']);
  if(view==='lounge'&&talkingToBartender())return choices('TALK TO '+(globalThis.Route127BartenderName?.displayName()||'Bartender').toUpperCase(),['BACK']);
  if(view==='lounge')return choices('THE LOUNGE',['TALK TO BARTENDER','INSPECT BARTENDER','BUY DRINKS','SELL ITEMS','GAMBLE','BACK']);
@@ -108,7 +112,12 @@ handleCommandCore=async function(raw){
    }else if(stage==='motelRaniStock'){
     if(['back','b'].includes(cmd))return open('rani');
     if(cmd.startsWith('buy '))RaniAccessories.buy(cmd.slice(4));
+   }else if(stage==='motelRaniBackRoom'){
+    if(['back','b'].includes(cmd))return open('rani');
+    if(cmd==='communicate with syn'&&globalThis.Route127StationNineStory?.verified())return Route127RaniTerminal.open();
    }else if(stage==='motelRani'){
+    if(cmd==='enter back room'&&globalThis.Route127StationNineStory?.verified())return open('raniBackRoom');
+    if(globalThis.Route127StationNineStory?.rani(cmd))return render();
     if(cmd==='buy accessories'){stage='motelRaniStock';return render();}
     if(cmd==='sell items')return sell();
     if(['back','b'].includes(cmd))return vendors();

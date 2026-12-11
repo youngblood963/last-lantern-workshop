@@ -1,3 +1,4 @@
+import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=lotties-theme-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=farm-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=farm-1';
 import { showCollection } from './sanctuary.mjs?v=farm-1';
@@ -176,8 +177,7 @@ function activate(target) {
   }
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
-    teddyPurr.currentTime = 0;
-    teddyPurr.play().catch(() => {});
+    playEffect(teddyPurr);
   }
   playAbilityAnimation(effect);
   if (effect === 'last-memory') {
@@ -450,7 +450,7 @@ function scheduleCathedralEvents() {
   if (state.room === 'sacristy' && !state.found.includes('banshee') && !state.dialogue) {
     chestMoanTimer = setTimeout(() => {
       if ($('game').hidden || document.hidden || panel.open) return;
-      cathedralMoan.play().catch(() => {});
+      playEffect(cathedralMoan);
       scheduleCathedralEvents();
     },11000 + Math.random()*9000);
   }
@@ -670,6 +670,7 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function render() {
+  selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
@@ -736,7 +737,7 @@ function showCrowSight() {
 function playFarmSound(name) {
   const audio = new Audio(`./art/${name}.mp3`);
   audio.volume = 0.4;
-  audio.play().catch(() => {});
+  playEffect(audio);
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;
@@ -863,6 +864,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  selectSoundtrack('title');
   clearTimeout(bubbleTimer);
   clearTimeout(chestMoanTimer);
   cathedralMoan.pause();
@@ -988,6 +990,12 @@ function options() {
   actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
     state.reduceMotion = !state.reduceMotion; render(); options();
   }));
+  const soundLabel = () => soundEnabled() ? 'Sound: ON' : 'Sound: OFF';
+  const sound = button(soundLabel(),() => {
+    setSoundEnabled(!soundEnabled());
+    sound.textContent = soundLabel();
+  });
+  actions.append(sound);
   if (state.tutorial) {
     actions.append(button('Replay Tutorial',startTutorial),button('Skip Tutorial',leaveTutorial));
   } else {
@@ -1000,6 +1008,9 @@ function options() {
   }
   openPanel('Options',actions);
 }
+document.addEventListener('click',event => {
+  if (event.isTrusted) unlockSound();
+}, {capture:true});
 $('tutorial').addEventListener('click',startTutorial);
 $('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);

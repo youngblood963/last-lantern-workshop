@@ -155,7 +155,12 @@ with sync_playwright() as pw:
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth
                                   && node.scrollHeight === node.clientHeight"""), label
         game_actions = options.get_by_role('navigation', name='Game options')
-        assert game_actions.get_by_role('button').count() == 5
+        assert game_actions.get_by_role('button').count() == 6
+        game_actions.get_by_role('button', name='Sound: ON', exact=True).click()
+        expect(game_actions.get_by_role('button', name='Sound: OFF', exact=True)).to_be_visible()
+        assert page.evaluate("localStorage.getItem('llw-mbn-sound')") == 'off'
+        game_actions.get_by_role('button', name='Sound: OFF', exact=True).click()
+        assert page.evaluate("localStorage.getItem('llw-mbn-sound')") == 'on'
         assert options.get_by_role('button', name='Close').is_visible()
         game_actions.get_by_role('button', name='Save Game').click()
         assert page.locator('#panel-title').inner_text() == 'Save Game'

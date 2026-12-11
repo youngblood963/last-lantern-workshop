@@ -1,11 +1,11 @@
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=little-sinners-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=little-sinners-2';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
-  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree } from './chapter-three.mjs';
+  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=little-sinners-2';
 
 export const rooms = {
   ...chapterThreeRooms,
@@ -120,8 +120,7 @@ export function readProgress(raw) {
         state.door = false;
       }
       if (state.dialogue?.temporary) state.dialogue = null;
-      const dock = state.story.cathedral;
-      if (dock?.sirenOpportunities === 3 && !dock.siren && dock.bubblesUntil <= Date.now()) dock.sirenMissed = true;
+      restoreCathedral(state);
       const effect = state.dialogue?.sceneEffect;
       if (state.room === 'mausoleum' && effect === 'sarcophagus-rattle') state.dialogue = null;
       if (state.room === 'casket' && effect === 'skeleton-reveal') state.room = 'graveyard';

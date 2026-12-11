@@ -12,10 +12,10 @@ export const chapterThreeRooms = {
   'under-bridge':['Under the Bridge',16/9,[],'Firelight barely reaches the far side of the arch.'],
 };
 export const chapterThreeExits = {
-  'cathedral-exterior':{meadow:['left',[0,48,14,25]],'cathedral-interior':['up',[44,34,16,27]],'moonlit-dock':['right',[86,52,14,25]]},
-  'cathedral-interior':{'cathedral-exterior':['down',[41,88,18,12]],sacristy:['left',[0,47,15,28]],'cathedral-rooftop':['up',[92,41,8,25]]},
-  sacristy:{'cathedral-interior':['down',[41,87,18,13]]},
-  'cathedral-rooftop':{'cathedral-interior':['down',[41,87,18,13]]},
+  'cathedral-exterior':{meadow:['left',[0,48,14,25]],'cathedral-interior':['up',[36,46,12,24]],'moonlit-dock':['right',[62,69,16,13]]},
+  'cathedral-interior':{'cathedral-exterior':['down',[41,88,18,12]],sacristy:['up',[34,43,12,20]],'cathedral-rooftop':['up',[85,10,10,25]]},
+  sacristy:{'cathedral-interior':['right',[90,31,10,39]]},
+  'cathedral-rooftop':{'cathedral-interior':['down',[20,87,12,13]]},
   'moonlit-dock':{'cathedral-exterior':['left',[0,72,14,25]]},
   'aerial-lake':{}, 'under-bridge':{},
 };
@@ -36,14 +36,24 @@ export const chapterThreeBios = {
   siren:['Siren','siren','Hypnotic Singing','Mesmerizes listeners with a song.','The lake is her stage.','Fresh fish','Worms','Moonlit Dock','Bring a fish next time.'],
 };
 
+// Sprite and interaction bounds share the same artwork-relative coordinates.
+export const cathedralPlacement = {
+  sister:[49,54,19,40], brother:[64,54,13,38], bucket:[60,80,6,11], pole:[77,65,10,25],
+  gargoyle:[32,49,28,48], fisher:[43,45,22,35], water:[72,54,18,13],
+  siren:[65,28,33,36], tail:[71,37,22,27], troll:[23,35,30,59],
+};
 export const chapterThreeTargets = {
-  'cathedral-exterior':{sister:['Girl',[53,43,26,46]], 'cathedral-soil':['Soft Ground',[18,72,20,17]]},
-  'cathedral-interior':{brother:['Upstairs Brother',[77,15,13,23]], bucket:['Worm Bucket',[70,25,7,11]], pole:['Fishing Pole',[88,15,10,25]]},
-  sacristy:{furnishings:['Furnishings',[42,51,27,25]],robes:['Robes',[4,20,18,47]],web:['Spiderweb',[77,30,15,17]], 'sacristy-chest':['Locked Chest',[22,62,14,23]]},
-  'cathedral-rooftop':{gargoyle:['Gargoyle',[59,34,28,48]], 'roof-flight':['Open Sky',[26,13,28,34]]},
-  'moonlit-dock':{fisher:['Fishing Boy',[44,48,25,42]], 'dock-water':['Ripples',[34,42,18,18]], 'dock-steps':['Stone Steps',[13,58,21,29]]},
-  'aerial-lake':{ 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[60,53,27,23]], 'return-roof':['Cathedral Rooftop',[11,22,22,27]]},
-  'under-bridge':{troll:['Something in the Shadows',[57,24,30,59]], 'bridge-flight':['Open Sky',[12,23,23,32]], road:['Road',[83,58,17,28]]},
+  'cathedral-exterior':{'cathedral-soil':['Flowers',[2,83,16,16]]},
+  'cathedral-interior':{sister:['Little Girl',cathedralPlacement.sister]},
+  sacristy:{furnishings:['Table',[42,51,27,25]],robes:['Robes',[4,20,18,47]],web:['Spiderweb',[77,30,15,17]], 'sacristy-chest':['Chest',[22,62,14,23]]},
+  'cathedral-rooftop':{
+    brother:['Upstairs Brother',cathedralPlacement.brother], bucket:['Worm Bucket',cathedralPlacement.bucket],
+    pole:['Fishing Pole',cathedralPlacement.pole], gargoyle:['Gargoyle',cathedralPlacement.gargoyle],
+    'roof-flight':['Open Sky',[80,7,16,22]],
+  },
+  'moonlit-dock':{fisher:['Fishing Boy',cathedralPlacement.fisher], 'dock-water':['Ripples',cathedralPlacement.water], 'dock-steps':['Stone Steps',[13,58,21,29]]},
+  'aerial-lake':{ 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[48,58,17,16]], 'return-roof':['Cathedral Rooftop',[7,7,12,23]]},
+  'under-bridge':{troll:['Troll',cathedralPlacement.troll], 'bridge-flight':['Open Sky',[61,31,17,17]]},
 };
 export const bubblesActive = q => Boolean(q.bubblesUntil > Date.now() && !q.siren);
 
@@ -51,6 +61,15 @@ export const bubblesActive = q => Boolean(q.bubblesUntil > Date.now() && !q.sire
 // save retains its original deadline, and leaving the dock closes the window.
 export function enterChapterThreeRoom(state, room) {
   const q = cathedral(state);
+  if (room === 'cathedral-exterior' && !q.introduced) {
+    q.introduced = true;
+    speak(state,[
+      ['Lottie','Oh, shucks! Those rotten bullies are here!'],
+      ['Lottie','Wait a minute... if the boys are here, my friend must be here too!'],
+      ['Lottie','Come on! Let’s go find her!'],
+    ]);
+    state.dialogue.sceneEffect = 'cathedral-intro';
+  }
   q.bubblesUntil = 0;
   if (q.sirenOpportunities === 3 && !q.siren) q.sirenMissed = true;
   if (room !== 'moonlit-dock' || q.siren || q.sirenMissed) return;
@@ -74,7 +93,6 @@ function available(state, target) {
     case 'dock-water': return bubblesActive(q);
     case 'crow-feather': return !state.acquired.includes(target);
     case 'roof-flight': return state.found.includes('gargoyle');
-    case 'road': return state.found.includes('troll');
     default: return true;
   }
 }
@@ -85,18 +103,31 @@ export function chapterThreeInteraction(state, target, mode, selection) {
   const entry = chapterThreeTargets[state.room]?.[target];
   if (!entry || !available(state,target)) return null;
   if (mode === 'talk' && !['sister','brother','fisher','gargoyle','troll'].includes(target) && !selection) return null;
-  return {label:entry[0]};
+  const shadowed = target === 'troll' && !cathedral(state).trollRevealed;
+  return {
+    label:shadowed ? 'Figure' : entry[0],
+    tooltip:target !== 'cathedral-soil' && !shadowed,
+  };
 }
 
 const descriptions = {
-  'cathedral-soil':'The dark earth is loose here.', bucket:'Something wriggles in the bucket.',
+  'cathedral-soil':'Little flowers have managed to grow right against the stone.', bucket:'Something wriggles in the bucket.',
   pole:'There’s still a length of line on the reel.', web:'A silvery web trembles in the draft.',
   'sacristy-chest':'An old chest. The lock is fastened tight.', 'dock-steps':'The worn stone steps lead down to the water.',
   'dock-water':'A few little bubbles break the surface.', troll:'Two yellow eyes peer out of the dark.',
 };
 const say = (s, speaker, text) => speak(s,[[speaker,text]]);
+const pickupLines = {
+  worm:'Aww, he’s adorable! A little slimy, but adorable.',
+  'sacristy-coin':'Finders keepers! Surely nobody here needs pocket money anymore.',
+  spider:'Oh, you’re a handsome little thing. Into the pocket you go!',
+  'fishing-line':'A bit of fishing line. I’m sure we can get tangled up in something.',
+  'bus-ticket':'One ticket, never used. I wonder who missed their bus.',
+  'sacristy-key':'That’s a very fancy key for a bit of rock.',
+  'crow-feather':'Thank you, crow! I’ll take good care of it. Probably.',
+};
 function take(s, id) {
-  if (give(s,id)) say(s,'You',`I’ll take the ${chapterThreeItems[id][0].toLowerCase()}.`);
+  if (give(s,id)) say(s,'Lottie',pickupLines[id]);
   else say(s,'You','Nothing else here.');
 }
 function worm(s, flag) {
@@ -124,7 +155,7 @@ export function inspectChapterThree(s, target, mode, selection) {
   switch (target) {
     case 'cathedral-soil':
       if (ability('monster-under-the-bed')) {
-        if (worm(s,'buriedWorm')) say(s,'Lottie','Look what wriggled out!');
+        if (worm(s,'buriedWorm')) say(s,'Lottie',pickupLines.worm);
         else say(s,'Lottie','I think that was the only one.');
         return '';
       }
@@ -142,7 +173,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       if (use('sacristy-coin') && worm(s,'bucketWorm')) {
         q.coinBarter = true;
         consume(s,'sacristy-coin');
-        say(s,'Upstairs Brother','A whole coin? Fine, you can have one worm.');
+        speak(s,[['Upstairs Brother','A whole coin? Fine, you can have one worm.'],['Lottie',pickupLines.worm]]);
         return '';
       }
       if (use('spider') || ability('doppelganger')) {
@@ -159,7 +190,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       break;
     case 'bucket':
       if (ability('living-doll') || ability('mumbles')) {
-        say(s,'Lottie',worm(s,'bucketWorm') ? 'One worm, and he didn’t even look down.' : 'We already got what we needed.');
+        say(s,'Lottie',worm(s,'bucketWorm') ? 'A worm, and he didn’t even look down. Quick, before our new friend gives us away!' : 'We already got what we needed.');
         return '';
       }
       break;
@@ -168,13 +199,27 @@ export function inspectChapterThree(s, target, mode, selection) {
       break;
     case 'sister':
       if (talk) {
-        if (q.fisherGone && q.brotherGone) speak(s,[['Lottie','Your brothers went home.'],
-          ['Girl','Oh no! They’ve left me here all alone! I’d better get home. Bye, Lottie!']], 'sister-gone');
+        const lines = [];
+        if (!q.reunited) {
+          q.reunited = true;
+          lines.push(
+            ['Little Girl','Lottie! You came!'],
+            ['Lottie','Of course I did! I saw those rotten brothers of yours outside.'],
+            ['Little Girl','Have they been causing trouble again?'],
+            ['Lottie','When aren’t they?'],
+            ['Little Girl','Hehehe! I’m glad you’re here.'],
+          );
+        }
+        const leaving = q.fisherGone && q.brotherGone;
+        if (leaving) lines.push(['Lottie','Your brothers went home.'],
+          ['Little Girl','Oh no! They’ve left me here all alone! I’d better get home. Bye, Lottie!']);
         else {
           q.spiderClue ||= Boolean(q.bucketWorm);
-          say(s,'Girl',q.spiderClue ? 'My brother acts so brave, but he’s absolutely terrified of spiders!'
-            : 'Hi, Lottie! I believe you about your monster friends. I’d be scared to meet one, though. Can you tell them I said hello?');
+          lines.push(['Little Girl',q.spiderClue ? 'My brother acts so brave, but he’s absolutely terrified of spiders!'
+            : 'I believe you about your monster friends. I’d be scared to meet one, though. Can you tell them I said hello?']);
         }
+        speak(s,lines,leaving ? 'sister-gone' : null);
+        s.dialogue.sceneEffect = 'sister-conversation';
         return '';
       }
       break;
@@ -191,6 +236,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       if (hand && q.chestMemory) { take(s,'sacristy-key'); return ''; }
       break;
     case 'sacristy-chest':
+      if (hand) { say(s,'You','The chest won’t open. It’s locked.'); return ''; }
       if (ability('undertaker')) {
         q.chestMemory = true;
         say(s,'You','A quiet moment, a long time ago.');
@@ -261,9 +307,6 @@ export function inspectChapterThree(s, target, mode, selection) {
       }
       if (talk) { say(s,'Troll',q.trollRevealed ? 'It’s this dreadful tooth. I can’t even eat my supper.' : 'Grrrr. Go away.'); return ''; }
       break;
-    case 'road':
-      if (hand) { q.complete = true; s.finished = true; return ''; }
-      break;
   }
   if (mode === 'eye' && !selection) {
     say(s,'You',descriptions[target] ?? chapterThreeTargets[s.room][target][0] + '.');
@@ -274,6 +317,23 @@ export function inspectChapterThree(s, target, mode, selection) {
 export function finishChapterThreeDialogue(s, after) {
   const flags = {'fisher-gone':'fisherGone','brother-gone':'brotherGone','sister-gone':'sisterGone'};
   if (flags[after]) cathedral(s)[flags[after]] = true;
+  if (after === 'troll') {
+    cathedral(s).complete = true;
+    s.finished = true;
+  }
+}
+
+export function restoreCathedral(s) {
+  const q = s.story.cathedral;
+  if (!q) return;
+  q.introduced ??= true;
+  if (q.spiderClue || q.sisterGone) q.reunited ??= true;
+  if (q.sirenOpportunities === 3 && !q.siren && q.bubblesUntil <= Date.now()) q.sirenMissed = true;
+  // Old saves could recruit the Troll and exit before clicking the road.
+  if (s.found.includes('troll') && !q.complete) {
+    q.complete = true;
+    if (s.chapter === 3 && !s.dialogue) s.finished = true;
+  }
 }
 
 export function hintChapterThree(s) {
@@ -282,11 +342,11 @@ export function hintChapterThree(s) {
     [!q.bucketWorm,'The boy upstairs seems to think those worms are worth something.'],
     [!q.fisherGone,'He’s watching the water so closely he’s forgotten what’s behind him.'],
     [!q.brotherGone,'His sister might know what gets under his skin.'],
-    [!q.sisterGone,'Let’s say goodbye to our friend outside.'],
+    [!q.sisterGone,'Let’s say goodbye to our friend inside the cathedral.'],
     [!s.found.includes('gargoyle'),q.metGargoyle ? 'Perhaps there’s another way for him to travel.' : 'It’s gotten awfully quiet up on the roof.'],
     [!q.trollRevealed,'Look at those crows. Do you suppose they ever drop anything?'],
     [!q.toothResolved,'That tooth looks loose. Something thin and strong might help.'],
-    [true,'We should see where that road goes!'],
+    [true,'I hope we get to see Gracy soon!'],
   ];
   say(s,'Lottie',steps.find(([needed]) => needed)[1]);
   s.dialogue.hint = true;

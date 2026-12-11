@@ -36,6 +36,7 @@ for (const alternate of [false,true]) {
     removeFisher(s);
     go(s,'cathedral-interior');
     if (alternate) {
+      go(s,'cathedral-rooftop');
       assert.notEqual(inspect(s,'brother','hand',ability('doppelganger')),'');
       act(s,'bucket',ability('mumbles'));
       act(s,'brother',ability('doppelganger'));
@@ -43,23 +44,23 @@ for (const alternate of [false,true]) {
       go(s,'sacristy');
       act(s,'furnishings');
       go(s,'cathedral-interior');
+      go(s,'cathedral-rooftop');
       act(s,'brother',item('sacristy-coin'));
       act(s,'bucket',ability('living-doll'));
       assert.equal(s.inventory.filter(id => id === 'worm').length,1);
-      go(s,'cathedral-exterior');
-      act(s,'sister',null,'talk');
       go(s,'cathedral-interior');
+      act(s,'sister',null,'talk');
       go(s,'sacristy');
       act(s,'web');
       go(s,'cathedral-interior');
+      go(s,'cathedral-rooftop');
       act(s,'brother',item('spider'));
       act(s,'pole');
       act(s,'pole');
       assert.equal(s.inventory.filter(id => id === 'fishing-line').length,1);
     }
-    go(s,'cathedral-exterior');
-    act(s,'sister',null,'talk');
     go(s,'cathedral-interior');
+    act(s,'sister',null,'talk');
     go(s,'sacristy');
     act(s,'robes');
     go(s,'cathedral-interior');
@@ -75,7 +76,7 @@ for (const alternate of [false,true]) {
     act(s,'bridge');
     act(s,'troll',item('crow-feather'));
     act(s,'troll',alternate ? ability('zombie') : item('fishing-line'));
-    act(s,'road');
+    assert.equal(cathedral(s).complete,true);
     assert.ok(s.finished && s.found.includes('troll'));
     assert.equal(s.found.includes('siren') || s.found.includes('banshee'),false);
     assert.deepEqual(save(s),s);
@@ -122,7 +123,9 @@ for (const recruit of [false,true]) {
     assert.equal(bubblesActive(cathedral(s)),false);
     go(s,'cathedral-exterior');
     go(s,'cathedral-interior');
+    go(s,'cathedral-rooftop');
     act(s,'bucket',ability('living-doll'));
+    go(s,'cathedral-interior');
     go(s,'cathedral-exterior');
     go(s,'moonlit-dock');
     assert.equal(cathedral(s).sirenOpportunities,3);
@@ -137,3 +140,53 @@ for (const recruit of [false,true]) {
     assert.equal(cathedral(s).sirenOpportunities,3);
   });
 }
+
+test('The opening and reunion resume from saved dialogue and play only once', () => {
+  let s = Object.assign(newGame(),{chapter:2,room:'meadow',story:{cemetery:{hedge:true}}});
+  assert.ok(travel(s,'cathedral-exterior'));
+  assert.equal(s.dialogue.sceneEffect,'cathedral-intro');
+  advance(s);
+  s = save(s);
+  assert.equal(s.dialogue.index,1);
+  finish(s);
+  go(s,'meadow');
+  assert.ok(travel(s,'cathedral-exterior'));
+  assert.equal(s.dialogue,null);
+  go(s,'cathedral-interior');
+  inspect(s,'sister','talk');
+  assert.equal(s.dialogue.lines[0][1],'Lottie! You came!');
+  s = save(s);
+  finish(s);
+  inspect(s,'sister','talk');
+  assert.ok(s.dialogue.lines.every(([,line]) => line !== 'Lottie! You came!'));
+});
+
+test('A legacy save after Troll recruitment receives the chapter completion state', () => {
+  const s = {...start('troll'),room:'under-bridge'};
+  assert.equal(save(s).finished,true);
+  assert.equal(cathedral(save(s)).complete,true);
+});
+
+test('Each new inventory pickup gives Lottie her own line without awarding duplicates', () => {
+  const pickups = [
+    ['cathedral-exterior','cathedral-soil','worm',ability('monster-under-the-bed')],
+    ['sacristy','furnishings','sacristy-coin'],
+    ['sacristy','web','spider'],
+    ['cathedral-rooftop','pole','fishing-line'],
+    ['sacristy','robes','bus-ticket'],
+    ['moonlit-dock','dock-steps','sacristy-key'],
+    ['aerial-lake','crow-feather','crow-feather'],
+  ];
+  const lines = new Set();
+  for (const [room,target,id,selection] of pickups) {
+    const s = {...start(),room};
+    Object.assign(cathedral(s),{spiderClue:true,chestMemory:true});
+    assert.equal(inspect(s,target,'hand',selection),'');
+    assert.equal(s.dialogue.lines[0][0],'Lottie');
+    lines.add(s.dialogue.lines[0][1]);
+    finish(s);
+    inspect(s,target,'hand',selection);
+    assert.deepEqual(s.inventory,[id]);
+  }
+  assert.equal(lines.size,pickups.length);
+});

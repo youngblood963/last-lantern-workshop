@@ -677,7 +677,20 @@ dialog.options-panel {
 .siren-rise { animation: siren-rise 900ms ease-out both; }
 .siren-dive { animation: siren-rise 850ms ease-in reverse both; }
 .siren-tail { animation: siren-tail 1.25s ease-in-out 650ms both; }
-.flying-crow { animation: crow-crossing 9s linear infinite, crow-flap 480ms var(--flap-delay) steps(1) infinite; }
+.lake-flight-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.flying-crow { position: absolute; animation: crow-crossing 9s linear infinite; }
+.crow-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.crow-down {
+  opacity: 0;
+  animation: crow-flap 480ms var(--flap-delay) steps(1) infinite;
+}
+.crow-up { animation: crow-flap-up 480ms var(--flap-delay) steps(1) infinite; }
 .dropping-feather { animation: feather-drop 9s ease-in-out infinite; }
 .troll-laugh { animation: troll-laugh 150ms ease-in-out 6 alternate; }
 
@@ -697,8 +710,13 @@ dialog.options-panel {
   from { transform: translateX(-650%); }
   to { transform: translate(815%, -105%); }
 }
+@keyframes crow-flap-up {
+  0% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
 @keyframes crow-flap {
-  50% { content: url('./art/crow-down.webp'); }
+  0% { opacity: 0; }
+  50%, 100% { opacity: 1; }
 }
 @keyframes feather-drop {
   0%, 46%, 100% { opacity: 0; visibility: hidden; transform: translate(-30%, -68%); }
@@ -710,9 +728,9 @@ dialog.options-panel {
 @keyframes troll-laugh { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
 
 .reduce .lake-bubbles, .reduce .siren-rise, .reduce .flying-crow,
-.reduce .dropping-feather, .reduce .troll-laugh { animation: none; }
+.reduce .flying-crow .crow-frame, .reduce .dropping-feather, .reduce .troll-laugh { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .lake-bubbles, .siren-rise, .flying-crow, .dropping-feather, .troll-laugh { animation: none; }
+  .lake-bubbles, .siren-rise, .flying-crow, .flying-crow .crow-frame, .dropping-feather, .troll-laugh { animation: none; }
 }
 .tooth-tug { animation: tooth-tug 850ms ease-out both; }
 .tooth-rot { animation: tooth-rot 850ms ease-out both; }
@@ -727,5 +745,3 @@ dialog.options-panel {
   25% { opacity: 1; }
   100% { opacity: 0; transform: translateY(70%) scale(.2); filter: blur(2px); }
 }
-
-.balcony-brother { clip-path: inset(0 0 20% 0); }

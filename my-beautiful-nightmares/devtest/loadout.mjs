@@ -1,7 +1,9 @@
-import { chapterTwoItems } from './chapter-two.mjs?v=story-hints-1';
-import { items, bios } from './world.mjs?v=story-hints-1';
+import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-1';
+import { chapterThreeItems, chapterThreeBios } from './chapter-three.mjs';
+import { items, bios } from './world.mjs?v=little-sinners-1';
 
 export const itemDescriptions = {
+  ...Object.fromEntries(Object.entries(chapterThreeItems).map(([id,[,description]]) => [id,description])),
   ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[,description]]) => [id,description])),
   'chest-key': 'An antique key with a bow shaped like the lock on the study chest.',
   'broken-bell': 'Mumbles’ brass bell. It has nothing inside to make it ring.',
@@ -19,11 +21,11 @@ export const itemDescriptions = {
 };
 
 export const itemArt = id => `./art/item-${id}.webp?v=illustrated`;
-export const abilityArt = id => `./art/ability-${id}.webp`;
+export const abilityArt = id => Object.hasOwn(chapterThreeBios,id) ? `./art/${id}.webp` : `./art/ability-${id}.webp`;
 
 export function loadoutEntries(state, type) {
-  if (type === 'item') return state.inventory.filter(id => Object.hasOwn(items,id)).map(id => ({
-    id, name: items[id], description: itemDescriptions[id], src: itemArt(id),
+  if (type === 'item') return [...new Set(state.inventory)].filter(id => Object.hasOwn(items,id)).map(id => ({
+    id, name: id === 'worm' && state.inventory.filter(item => item === id).length === 2 ? 'Worm ×2' : items[id], description: itemDescriptions[id], src: itemArt(id),
   }));
   return state.found.filter(id => Object.hasOwn(bios,id)).map(id => ({
     id, name: bios[id][2], description: bios[id][3], src: abilityArt(id),

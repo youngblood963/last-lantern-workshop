@@ -1,6 +1,6 @@
 """Render and exercise the interface at desktop, portrait, and landscape sizes."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 VIEWPORTS = (
@@ -141,10 +141,11 @@ with sync_playwright() as pw:
         # A bad use clears the selected item and opens scene dialogue. It does
         # not discard the item or write the error into the chapter header.
         page.locator('[data-target="box"]').click()
-        assert "That doesn't work here." in page.locator('.bubble').inner_text()
+        assert page.locator(".bubble strong").inner_text() == "Lottie"
+        assert page.locator(".bubble small").count() == 0
         assert not page.get_by_role('button', name='Clear selection', exact=True).is_visible()
         assert "doesn't work" not in page.locator('#status').inner_text()
-        finish_dialogue(page)
+        expect(page.locator(".bubble")).to_have_count(0,timeout=3500)
         page.get_by_role('button', name='Inventory', exact=True).click()
         assert page.locator('[data-choice="music-left"]').get_attribute('aria-pressed') == 'false'
         page.get_by_role('button', name='Return to Scene', exact=True).click()

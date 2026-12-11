@@ -9,7 +9,7 @@ export const chapterTwoRooms = {
   'cottage-rear':['Behind the Cottage',1670/942,['cottage-front'],'Someone has stacked the firewood rather neatly for a place this gloomy.'],
   'cottage-interior':['Inside the Cottage',1670/941,['cottage-front'],'The fire smells of old wood and the room smells of coffee. Somebody’s been up a while.'],
   mausoleum:['Mausoleum',1672/941,['graveyard'],'Stone angels watch the room. None of them seem in any hurry to look away.'],
-  meadow:['Werewolf’s Meadow',1672/941,['graveyard'],'The hedges rustle even when the wind stops.'],
+  meadow:['Werewolf’s Meadow',1672/941,['graveyard','cathedral-exterior'],'The hedges rustle even when the wind stops.'],
   casket:['Open Casket',1536/1024,['graveyard'],'There’s an awful lot of room in here for someone who’s already lying down.'],
 };
 export const chapterTwoExits = {
@@ -19,7 +19,7 @@ export const chapterTwoExits = {
   'cottage-rear':{'cottage-front':['left',[0,59,16,25]]},
   'cottage-interior':{'cottage-front':['down',[42,87,29,13]]},
   mausoleum:{graveyard:['up',[60,17,15,31]]},
-  meadow:{graveyard:['down',[35,88,30,12]]},
+  meadow:{graveyard:['down',[35,88,30,12]],'cathedral-exterior':['right',[75,28,20,40]]},
   casket:{graveyard:['down',[35,86,30,14]]},
 };
 
@@ -61,6 +61,7 @@ export function chapterTwoExitAllowed(s, room) {
   if (room === 'cemetery-entrance' && s.room === 'street') return canEnterChapterTwo(s);
   if (room === 'graveyard' && s.room === 'cemetery-entrance') return Boolean(cemetery(s).gate);
   if (room === 'cottage-interior') return Boolean(cemetery(s).door);
+  if (room === 'cathedral-exterior' && s.room === 'meadow') return Boolean(cemetery(s).hedge);
   if (room === 'casket') return Boolean(cemetery(s).excavated);
   return true;
 }

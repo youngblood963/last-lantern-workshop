@@ -1,13 +1,15 @@
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=story-hints-1';
-import { speak } from './progress.mjs';
-import { rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=story-hints-1';
-import { showCollection } from './sanctuary.mjs?v=story-hints-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=story-hints-1';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=story-hints-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=little-sinners-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=little-sinners-1';
+import { showCollection } from './sanctuary.mjs?v=little-sinners-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=little-sinners-1';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=story-hints-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=story-hints-1';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom } from './chapter-two.mjs?v=little-sinners-1';
+
+import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
+  cathedral, bubblesActive } from './chapter-three.mjs';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -36,6 +38,9 @@ const abilityAnimations = {
 };
 let abilityPlayback = null;
 let mausoleumRattle = null;
+let invalidFeedbackTimer;
+let bubbleTimer;
+let chestMoanTimer;
 
 function stopAbilityAnimation() {
   if (!abilityPlayback) return;
@@ -129,9 +134,15 @@ function failedInteraction(context) {
   selection = null;
   feedback = '';
   if (panel.open) panel.close();
-  const lines = [['You',"That doesn't work here."]];
-  if (context && context !== 'That doesn’t seem to work here.') lines.push(['Lottie',context]);
-  speak(state,lines);
+  const lines = ['I don’t think that’ll work.','I wouldn’t do that if I were you.','Maybe try something else?'];
+  const line = context && context !== 'That doesn’t seem to work here.' ? context : lines[Math.floor(Math.random()*lines.length)];
+  const toast = state.dialogue = {lines:[['Lottie',line]],index:0,hint:true,temporary:true};
+  clearTimeout(invalidFeedbackTimer);
+  invalidFeedbackTimer = setTimeout(() => {
+    if (state.dialogue !== toast) return;
+    advance(state);
+    render();
+  },1800);
 }
 
 function activate(target) {
@@ -154,11 +165,16 @@ function activate(target) {
     state.story.endingOffered = true;
     finishPrompt();
   }
+  if (effect === 'chest-memory') {
+    openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
+  }
   render();
+  if (target === 'road' && state.finished) complete();
 }
 function go(room) {
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
+  if (room !== 'sacristy') cathedralMoan.pause();
   if (state.tutorial === lessons.complete) unlockMumbles();
   feedback = '';
   render();
@@ -243,6 +259,7 @@ function prop(name,bounds) {
 const departureArt = {
   'living-doll':'doll','monster-under-the-bed':'bed-monster','shadow-creature':'shadow',
   doppelganger:'double','skeleton-reveal':'skeleton','undertaker-reveal':'undertaker-true',
+  gargoyle:'gargoyle', banshee:'banshee', troll:'troll',
   'zombie-reveal':'zombie','werewolf-recruit':'werewolf-well','mumbles-recruit':'mumbles',
 };
 function departingSprite(dialogue) {
@@ -259,6 +276,8 @@ function eyes(points) {
 }
 function finishDialogue() {
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
+  const descent = state.dialogue?.after === 'siren' && !state.reduceMotion && !reducedMotion.matches
+    ? stage.querySelector('.sprite.siren-rise')?.cloneNode() : null;
   const departure = departingSprite(state.dialogue);
   advance(state);
   if (finishedHedge && !state.dialogue) complete();
@@ -272,6 +291,13 @@ function finishDialogue() {
     departure.className = 'sprite encounter-departure';
     stage.append(departure);
     departure.addEventListener('animationend',() => departure.remove(),{once:true});
+  }
+  if (!state.dialogue && descent) {
+    descent.className = 'sprite siren-dive';
+    stage.append(descent);
+    descent.addEventListener('animationend',() => descent.remove(),{once:true});
+    const tail = sprite('siren-tail',[33,29,22,27],'siren-tail');
+    tail.addEventListener('animationend',() => tail.remove(),{once:true});
   }
   if (!state.dialogue && !panel.open) $('room').focus();
 }
@@ -354,12 +380,84 @@ function renderCemetery(room,dialogue) {
   }
 }
 
+const cathedralMoan = new Audio('./art/sacristy-moan.wav');
+cathedralMoan.volume = 0.13;
+
+function scheduleCathedralEvents() {
+  clearTimeout(bubbleTimer);
+  clearTimeout(chestMoanTimer);
+  if (state.chapter !== 3) return;
+  const q = cathedral(state);
+  if (state.room === 'moonlit-dock' && bubblesActive(q)) {
+    bubbleTimer = setTimeout(() => {
+      q.bubblesUntil = 0;
+      if (q.sirenOpportunities === 3) q.sirenMissed = true;
+      if (!$('game').hidden) render();
+    },q.bubblesUntil - Date.now());
+  }
+  if (state.room === 'sacristy' && !state.found.includes('banshee') && !state.dialogue) {
+    chestMoanTimer = setTimeout(() => {
+      if ($('game').hidden || document.hidden || panel.open) return;
+      cathedralMoan.play().catch(() => {});
+      scheduleCathedralEvents();
+    },11000 + Math.random()*9000);
+  }
+}
+
+function renderCathedral(room, dialogue) {
+  const q = cathedral(state);
+  const speaker = dialogue?.lines[dialogue.index]?.[0];
+  if (room === 'cathedral-exterior' && !q.sisterGone) {
+    sprite(speaker === 'Girl' ? 'sister-talk' : 'sister',[53,43,26,46]);
+  }
+  if (room === 'cathedral-interior') {
+    if (!q.brotherGone) sprite(speaker === 'Upstairs Brother' ? 'brother-talk' : 'brother',[77,15,13,23],'balcony-brother');
+    sprite('worm-bucket',[70,25,7,11]);
+    sprite('fishing-pole',[88,15,10,25]);
+  }
+  if (room === 'sacristy') {
+    sprite('spiderweb',[77,30,15,17]);
+    if (!state.acquired.includes('spider')) sprite('sacristy-spider',[81,36,3,5]);
+    if (dialogue?.after === 'banshee') sprite('banshee',[45,22,37,60],'reveal');
+  }
+  if (room === 'cathedral-rooftop' && q.sisterGone && !state.found.includes('gargoyle')) {
+    sprite('gargoyle',[59,34,28,48]);
+  }
+  if (room === 'moonlit-dock') {
+    if (!q.fisherGone) {
+      const angry = dialogue?.after === 'fisher-gone';
+      sprite(angry ? 'fisher-angry' : 'fisher',angry ? [43,30,27,60] : [44,48,25,42]);
+    }
+    if (bubblesActive(q)) sprite('lake-bubbles',[34,42,18,18],'lake-bubbles');
+    if (dialogue?.after === 'siren') sprite('siren',[28,24,33,36],'siren-rise');
+  }
+  if (room === 'aerial-lake') {
+    for (const [index,bounds] of [[0,[31,14,9,9]],[1,[42,17,9,9]],[2,[51,8,8,8]]]) {
+      const crow = sprite('crow',bounds,'flying-crow');
+      crow.style.setProperty('--flap-delay',`${index * -110}ms`);
+    }
+    if (!state.acquired.includes('crow-feather')) sprite('lake-feather',[44,32,4,8],'dropping-feather');
+  }
+  if (room === 'under-bridge' && !state.found.includes('troll')) {
+    const appearance = !q.trollRevealed ? 'silhouette' : dialogue?.sceneEffect === 'troll-laugh' ? 'troll-laugh' : '';
+    sprite('troll',[57,24,30,59],appearance);
+    if (!q.trollRevealed) eyes([[67.8,38],[71.1,38.4]]);
+    if (dialogue?.index === 0 && ['tooth-tug','tooth-rot'].includes(dialogue.sceneEffect) &&
+      !state.reduceMotion && !reducedMotion.matches) {
+      const tooth = sprite('troll-tooth',[69,44,4,7],dialogue.sceneEffect);
+      tooth.addEventListener('animationend',() => tooth.remove(),{once:true});
+    }
+    if (speaker === 'Lottie' && dialogue?.after === 'troll') sprite('lottie',[27,30,18,58],'reveal');
+  }
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
   const pending = state.pending;
+  const chapterThree = Object.hasOwn(chapterThreeRooms,room);
   const chapterTwo = studyChapterTwo(room);
   const background = chapterTwo ? chapterTwoBackground(room,cemetery(state))
     : room === 'porch' && porchOpen(state) ? 'door' : room;
@@ -382,6 +480,7 @@ function renderStage() {
   $('scene-layout').style.setProperty('--ratio',state.tutorial ? study.ratio : rooms[room][1]);
   if (state.tutorial) renderStudy(dialogue);
   if (chapterTwo) renderCemetery(room,dialogue);
+  if (chapterThree) renderCathedral(room,dialogue);
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);
   if (room === 'bedroom') {
     sprite(state.found.includes(mainIds.doll) || pending === mainIds.doll ? 'shelf-empty':'shelf',dollShelf.sprite,'shelf-dolls');
@@ -405,7 +504,7 @@ function renderStage() {
   if (room === 'backyard' && dialogue?.after === 'ending' && !abilityPlayback) sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
-  } else if (!state.tutorial && !chapterTwo && visibleTarget(state,'shadow')) {
+  } else if (!state.tutorial && !chapterTwo && !chapterThree && visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
   if (room === 'porch' && porchOpen(state) && !state.found.includes(mainIds.double)) {
@@ -414,14 +513,15 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!state.tutorial && !dialogue && !state.finished) {
-    const links = chapterTwo ? chapterTwoExits[room] : exits[room];
+    const links = chapterThree ? chapterThreeExits[room] : chapterTwo ? chapterTwoExits[room] : exits[room];
     for (const [destination,exit] of Object.entries(links)) {
       if (chapterTwoExitAllowed(state,destination)) navigationArrow(destination,exit);
     }
     if (cottageSideExits[room]) navigationArrow(...cottageSideExits[room]);
     if (room === 'street' && canEnterChapterTwo(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
-  const targets = chapterTwo ? Object.fromEntries(Object.entries(chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
+  const targets = chapterThree || chapterTwo ? Object.fromEntries(
+    Object.entries(chapterThree ? chapterThreeTargets[room] : chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
     : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
   const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
     : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening']) : null;
@@ -429,13 +529,16 @@ function renderStage() {
     const action = actionFor(target);
     const doorExit = !selection &&
       ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
-    if (action && !doorExit) hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,mode);
+    if (action && !doorExit) {
+      hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,mode);
+      if (target === 'crow-feather') stage.lastElementChild.classList.add('dropping-feather');
+    }
   }
   if (abilityPlayback) {
     stage.append(abilityPlayback.node);
     return;
   }
-  const canPinch = !state.tutorial && !chapterTwo && visibleTarget(state,'elbow');
+  const canPinch = !state.tutorial && !chapterTwo && !chapterThree && visibleTarget(state,'elbow');
   if (dialogue) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
@@ -445,7 +548,8 @@ function renderStage() {
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
-    bubble.append(el('strong',null,speaker),el('span',null,lineText),el('small',null,'Continue'));
+    bubble.append(el('strong',null,speaker),el('span',null,lineText));
+    if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
     stage.append(bubble);
     if (!panel.open) bubble.focus({preventScroll:true});
   }
@@ -501,6 +605,7 @@ function render() {
   $('inventory-button').disabled = Boolean(abilityPlayback);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
+  scheduleCathedralEvents();
   const chapter = $('chapter-action');
   chapter.replaceChildren();
   const chapterName = `Chapter ${chapters[state.chapter].number}`;
@@ -566,7 +671,7 @@ function beginChapterTwo() {
 }
 function complete() {
   const first = state.chapter === 1;
-  const chapterMonsters = first ? Object.values(mainIds) : chapterTwoMonsters;
+  const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters : chapterThreeMonsters;
   const count = state.found.filter(id => chapterMonsters.includes(id)).length;
   const content = [
     el('p',null,`Monsters discovered · ${count} of 4`),
@@ -575,7 +680,11 @@ function complete() {
     button('Return to Title',titleScreen),
   ];
   if (first) content.push(button('Next Chapter',beginChapterTwo));
-  openPanel(first ? 'CHAPTER ONE COMPLETE' : 'CHAPTER TWO COMPLETE',...content);
+  if (state.chapter === 2 && cemetery(state).hedge) content.push(button('Next Chapter',() => {
+    panel.close();
+    go('cathedral-exterior');
+  }));
+  openPanel(`CHAPTER ${chapters[state.chapter].number.toUpperCase()} COMPLETE`,...content);
 }
 function finishPrompt() {
   openPanel('The Cemetery Key',el('p',null,'You can keep exploring, or finish Chapter One and visit your friends in the Sanctuary.'),
@@ -598,6 +707,9 @@ function launch(progress, source) {
   $('game').hidden = false;
   if (panel.open) panel.close();
   render();
+  if (state.dialogue?.sceneEffect === 'chest-memory') {
+    openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
+  }
   if (!state.dialogue) $('room').focus({preventScroll:true});
 }
 function startTutorial() {
@@ -650,6 +762,9 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  clearTimeout(bubbleTimer);
+  clearTimeout(chestMoanTimer);
+  cathedralMoan.pause();
   stopAbilityAnimation();
   if (panel.open) panel.close();
   $('game').hidden = true;

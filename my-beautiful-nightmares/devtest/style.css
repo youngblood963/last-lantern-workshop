@@ -672,3 +672,60 @@ dialog.options-panel {
   35% { opacity: .75; }
   to { opacity: 0; transform: translateY(-32%) scale(1.16); }
 }
+
+.lake-bubbles { animation: lake-bubbles 2.8s ease-in-out infinite; }
+.siren-rise { animation: siren-rise 900ms ease-out both; }
+.siren-dive { animation: siren-rise 850ms ease-in reverse both; }
+.siren-tail { animation: siren-tail 1.25s ease-in-out 650ms both; }
+.flying-crow { animation: crow-crossing 9s linear infinite, crow-flap 480ms var(--flap-delay) steps(1) infinite; }
+.dropping-feather { animation: feather-drop 9s ease-in-out infinite; }
+.troll-laugh { animation: troll-laugh 150ms ease-in-out 6 alternate; }
+
+@keyframes lake-bubbles {
+  0%, 100% { opacity: .27; transform: scale(.83); }
+  45% { opacity: .8; transform: scale(1.04); }
+}
+@keyframes siren-rise {
+  from { clip-path: inset(100% 0 0); transform: translateY(18%); opacity: 0; }
+  to { clip-path: inset(0); transform: translateY(0); opacity: 1; }
+}
+@keyframes siren-tail {
+  0%, 100% { clip-path: inset(100% 0 0); transform: translateY(28%); opacity: 0; }
+  45% { clip-path: inset(0); transform: translateY(0); opacity: 1; }
+}
+@keyframes crow-crossing {
+  from { transform: translateX(-650%); }
+  to { transform: translate(815%, -105%); }
+}
+@keyframes crow-flap {
+  50% { content: url('./art/crow-down.webp'); }
+}
+@keyframes feather-drop {
+  0%, 46%, 100% { opacity: 0; visibility: hidden; transform: translate(-30%, -68%); }
+  47% { opacity: .8; visibility: visible; transform: translate(-30%, -68%); }
+  64% { transform: translate(32%, 10%) rotate(12deg); }
+  86% { transform: translate(-15%, 66%) rotate(-9deg); }
+  96% { opacity: 1; visibility: visible; transform: translate(18%, 84%); }
+}
+@keyframes troll-laugh { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
+.reduce .lake-bubbles, .reduce .siren-rise, .reduce .flying-crow,
+.reduce .dropping-feather, .reduce .troll-laugh { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lake-bubbles, .siren-rise, .flying-crow, .dropping-feather, .troll-laugh { animation: none; }
+}
+.tooth-tug { animation: tooth-tug 850ms ease-out both; }
+.tooth-rot { animation: tooth-rot 850ms ease-out both; }
+@keyframes tooth-tug {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  68% { opacity: 1; transform: translate(-390%, -115%) rotate(-140deg); }
+  100% { opacity: 0; transform: translate(-550%, 90%) rotate(-275deg); }
+}
+@keyframes tooth-rot {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(70%) scale(.2); filter: blur(2px); }
+}
+
+.balcony-brother { clip-path: inset(0 0 20% 0); }

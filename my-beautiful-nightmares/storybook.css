@@ -1,0 +1,151 @@
+body.midnight-workshop.nightmares-storybook {
+  background: #110e15;
+}
+.storybook {
+  --storybook-ivory: #eee7e1;
+  --storybook-silver: #cfc3ce;
+  --storybook-violet: #dfc6ec;
+  --storybook-serif: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  margin-inline: auto;
+  width: min(calc(100% - clamp(2rem, 6vw, 6rem)), 79rem);
+  padding-block: clamp(1.45rem, 4vw, 3rem) clamp(3rem, 8vw, 6rem);
+  color: var(--storybook-ivory);
+  font-family: var(--storybook-serif);
+}
+.storybook-opening {
+  width: min(100%, max(42rem, calc((100svh - 13rem) * 1.7778)));
+  margin-inline: auto;
+}
+.storybook figure { margin: 0; }
+.storybook img { display: block; width: 100%; height: auto; }
+.storybook-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.storybook-frame {
+  position: relative;
+  outline: 1px solid #99859b;
+  outline-offset: 2px;
+}
+.storybook-frame::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  border: clamp(1.65rem, 4vw, 3.6rem) solid transparent;
+  border-image: url("./devtest/art/filigree.webp") 62 stretch;
+}
+.storybook-invitation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.15rem 2.25rem;
+  padding: clamp(1.45rem, 4vw, 2.4rem) clamp(.2rem, 3vw, 2rem) 0;
+}
+.storybook-invitation p {
+  max-width: 39ch;
+  margin: 0;
+  font-size: clamp(1.3rem, 2.55vw, 2rem);
+  line-height: 1.32;
+  font-style: italic;
+}
+.storybook-section { margin-top: clamp(3.75rem, 9.5vw, 8rem); }
+.storybook .storybook-prose {
+  font-size: clamp(1.075rem, 1.65vw, 1.26rem);
+  line-height: 1.62;
+}
+.storybook-prose h2 {
+  margin: 0 0 .55em;
+  color: var(--storybook-ivory);
+  font-family: var(--storybook-serif);
+  font-size: clamp(2rem, 4.6vw, 3.75rem);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.storybook-prose p {
+  margin: 0 0 .85em;
+  color: var(--storybook-silver);
+}
+.storybook-prose p:last-child { margin-bottom: 0; }
+.storybook-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.8rem, 5vw, 5rem);
+  margin: clamp(2rem, 5vw, 4.25rem) auto 0;
+  max-width: 69rem;
+  padding-inline: clamp(.1rem, 2vw, 1.5rem);
+}
+.storybook-character img {
+  max-height: 28rem;
+  object-fit: contain;
+}
+.storybook-legends { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.storybook-legends .storybook-prose { grid-column: 2; }
+.storybook-legends .storybook-character { grid-area: 1 / 1; }
+.storybook-centered {
+  max-width: 38rem;
+  margin-inline: auto;
+  text-align: center;
+}
+.storybook img.storybook-mark {
+  width: 3.15rem;
+  height: 3.15rem;
+  margin: 0 auto .8rem;
+  transform: rotate(45deg);
+}
+.storybook-home .storybook-frame { margin-top: clamp(1.8rem, 4vw, 3.6rem); }
+.storybook-interlude {
+  padding: 1rem clamp(.4rem, 3vw, 2.2rem) 1.45rem;
+}
+.storybook-closing { background: #1b1320; }
+.storybook-closing .storybook-prose {
+  padding: clamp(1.85rem, 5vw, 3.6rem) clamp(.9rem, 4vw, 2rem);
+}
+.storybook .storybook-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 54px;
+  padding: .45rem clamp(.6rem, 2vw, 1.4rem);
+  border: 12px solid transparent;
+  border-image: url("/assets/workshop/button-frame.webp") 12 stretch;
+  background: #251b2d url("/assets/workshop/iron-texture.webp") center / 202px 120px repeat;
+  background-clip: padding-box;
+  color: var(--storybook-ivory);
+  font: 700 clamp(.83rem, 2.4vw, .97rem) / 1.25 var(--storybook-serif);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  transition: color .2s ease;
+}
+.storybook .storybook-button:hover { color: var(--storybook-violet); }
+.storybook .storybook-button:focus-visible { outline: 2px solid var(--storybook-violet); outline-offset: 5px; }
+.storybook .storybook-button[hidden] { display: none; }
+.storybook-closing .storybook-button,
+.storybook-interlude .storybook-button { margin-block: .65rem 1.2rem; }
+.storybook-prose .storybook-details,
+.storybook-prose .storybook-credit { font-size: .9rem; }
+.storybook-prose .storybook-credit { font-style: italic; }
+.storybook-prose .storybook-audio-status { font-size: .92rem; color: var(--storybook-violet); }
+@media (max-width: 700px) {
+  .storybook-invitation { justify-content: center; text-align: center; }
+  .storybook-spread { grid-template-columns: 1fr; gap: 1.3rem; }
+  .storybook-legends .storybook-prose,
+  .storybook-legends .storybook-character { grid-area: auto; }
+  .storybook-character { width: min(100%, 22rem); justify-self: center; }
+  .storybook-mumbles { max-width: 17rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .storybook .storybook-button { transition: none; }
+}

@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const create=require('./helpers/wo33_dom.cjs');
+const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'./helpers/wo33_dom.cjs');
 
 (async()=>{
  const {run,flush,ctx}=create();
@@ -43,7 +43,7 @@ const create=require('./helpers/wo33_dom.cjs');
  player.flags.newDominion={clearance:'permit'};
  Object.assign(lanternState(),{nodeId:'abandoned-motel',currentEdgeId:null,pending:false});
  Route127Motel.open('rani');`);await flush();
- assert(offered().includes('buy accessories'));
+ assert(offered().includes('sell items'));
  await action('mention syn, luna and forge');
  check("player.flags.stationNineBrief.startMove",10);
  await action('ask about the verification');
@@ -107,5 +107,24 @@ const create=require('./helpers/wo33_dom.cjs');
  await action('back');
  await action('leave station');
  check('stage','lanternNode');
- console.log('PASS DEVTEST Seaport lead, persisted verification, independent discovery, Station Nine encounters, depot purchases and navigation');
+ // A pre-expansion save with the original roadside coordinates and an
+ // unfinished tower must retain its progress and remain reachable.
+ run(`
+  delete player.flags.stationNineBrief;
+  player.flags.r18Station={edge:'works-junction--factory',step:3,restored:false,hunters:'negotiated',parts:{Wire:2}};
+  Object.assign(lanternState(),{nodeId:'works-junction',currentEdgeId:'works-junction--factory',stepIndex:3,direction:1,pending:false,encounterRegion:'east',questRoadClaim:null,markerContext:null});
+  stage='lanternRoad';snapshotReload();lanternRoadMenu();
+ `);await flush();
+ check("player.flags.r18Station.edge",'works-junction--factory');
+ check("player.flags.r18Station.step",3);
+ check("player.flags.r18Station.parts.Wire",2);
+ check("player.flags.r18Station.hunters",'negotiated');
+ assert(offered().includes('follow dirt path to station nine'));
+ await action('follow dirt path to station nine');
+ check('stage','stationNine');
+ assert(offered().includes('operations room'));
+ await action('visit communications tower');
+ assert(offered().includes('contribute wire'));
+ check("player.flags.r18Station.parts.Wire",2);
+ console.log('PASS '+run('ROUTE127_ENV.name')+' Seaport lead, persisted verification, independent discovery, Station Nine encounters, depot purchases and navigation');
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -19,6 +19,7 @@ function open(view='home'){
  if(dominion&&!dominion.canEnter())return dominion.showCheckpoint();
  if(view==='rear'&&dominion?.eligible())return dominion.showRear(true);
  if(view==='mail'&&!mailUnlocked())view='home';
+ if(view==='raniBackRoom'&&!globalThis.Route127StationNineStory?.verified())view='rani';
  if(room()!==view||stage!=='motel'+view[0].toUpperCase()+view.slice(1))narrativeBoundary();
  player.flags.motelVisited=true;player.flags.motelRoom=view;delete player.flags.motelSaleOrigin;
  stage='motel'+view[0].toUpperCase()+view.slice(1);
@@ -31,7 +32,10 @@ function render(){
  if(view==='privateRoom')return globalThis.Route127MotelLodging.render(choices);
  if(view==='home')return choices('ABANDONED MOTEL',['MOTEL VENDORS','THE LOUNGE','TALK TO JESSICA MERCER','THE DEEP END','BEHIND THE MOTEL',...(globalThis.Route127Dominion?.eligible()?['NEW DOMINION CHECKPOINT']:[]),...(mailUnlocked()?['MAIL ROOM']:[]),'BULLETIN BOARD',...(globalThis.Route127MotelLodging?.available()?[Route127MotelLodging.label()]:[]),'LEAVE MOTEL']);
  if(view==='vendors')return choices('MOTEL VENDORS',[...['GENERAL STORE','ARMORY','WORKSHOP','CLINIC','BANK'].map(label=>label+(portStaffState().assignments[label.toLowerCase()]?' — '+staffName(portStaffState().assignments[label.toLowerCase()]):'')),"RANI'S ACCESSORIES",'BACK']);
- if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',['TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','SELL ITEMS','BACK']);
+ if(view==='rani')return choices('RANI KAPOOR — ACCESSORIES',[
+  'TALK TO RANI KAPOOR','SMALL TALK','INSPECT RANI KAPOOR','SELL ITEMS',
+  ...(globalThis.Route127StationNineStory?.options()||[]),'BACK']);
+ if(view==='raniBackRoom')return choices('RANI’S BACK ROOM',['COMMUNICATE WITH SYN','BACK']);
  if(view==='rear')return choices('BEHIND THE MOTEL',['BACK']);
  if(view==='lounge')return choices('THE LOUNGE',['TALK TO BARTENDER','SMALL TALK','INSPECT BARTENDER','BUY DRINKS','SELL ITEMS','GAMBLE','BACK']);
  if(view==='jessica')return choices('JESSICA MERCER — SECURITY',['TALK TO JESSICA MERCER','SMALL TALK','BOUNTIES','INSPECT JESSICA MERCER','BACK']);
@@ -84,7 +88,12 @@ handleCommandCore=async function(raw){
    }else if(stage==='motelVendors'){
     if(cmd==="rani's accessories")return open('rani');
     if(Object.keys(portStaffRoleDefinitions()).includes(cmd)){narrativeBoundary();player.flags.motelRoom=cmd;return portStaffOpen(cmd);}
+   }else if(stage==='motelRaniBackRoom'){
+    if(['back','b'].includes(cmd))return open('rani');
+    if(cmd==='communicate with syn'&&globalThis.Route127StationNineStory?.verified())return Route127RaniTerminal.open();
    }else if(stage==='motelRani'){
+    if(cmd==='enter back room'&&globalThis.Route127StationNineStory?.verified())return open('raniBackRoom');
+    if(globalThis.Route127StationNineStory?.rani(cmd))return render();
     if(cmd==='sell items')return sell();
     if(['back','b'].includes(cmd))return vendors();
     if(cmd==='talk to rani kapoor')add('RANI KAPOOR > Looking for an accessory? Take a look around.','bright');

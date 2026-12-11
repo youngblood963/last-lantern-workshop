@@ -1,4 +1,4 @@
-/* DEVTEST finale. Use the game's terminal transcript, numbered choices, and saves. */
+/* PLAYTEST finale. Use the game's terminal transcript, numbered choices, and saves. */
 (()=>{
  'use strict';
  if(globalThis.ROUTE127_ENV?.name!=='PLAYTEST')return;
@@ -7,6 +7,9 @@
  const backRoom='port55TomorrowBackRoom';
  const terminal='port55TomorrowTerminal';
  const completion='port55TomorrowComplete';
+ const raniRoom='motelRaniBackRoom';
+ const motelTopic='NEW DOMINION ACTIVITY AT THE ABANDONED MOTEL';
+ const stationTopic='ASK SYN ABOUT STATION NINE';
  const networkAction='CONTACT TOMORROW PROJECT';
  const oldAction='tomorrow project terminal';
  const assets='../devtest/assets/';
@@ -54,16 +57,17 @@
  function menu(){
   stage=terminal;
   add('TOMORROW PROJECT // LIVE CONNECTION','place');
-  choices([...questions,'DISCONNECT']);
+  choices(terminalOrigin===raniRoom?[stationTopic,'DISCONNECT']:[...questions,...(terminalOrigin===backRoom&&!preview?[motelTopic]:[]),'DISCONNECT']);
  }
  function leaveTerminal(){
   stopAmbient();
   if(preview){resetConversation();return menu();}
   if(terminalOrigin==='factoryTerminal')return v49Terminal();
+  if(terminalOrigin===raniRoom)return Route127Motel.open('raniBackRoom');
   room();
  }
- async function connect(){
-  terminalOrigin=backRoom;
+ async function connect(origin=backRoom){
+  terminalOrigin=origin;
   stage=terminal;
   if(player.flags.tomorrowProjectConnected)return menu();
   startup=true;
@@ -101,6 +105,7 @@
    GraphicalUI.sync();
   }
  }
+ globalThis.Route127RaniTerminal=Object.freeze({open:()=>connect(raniRoom)});
  const answers0=[
   "SYN > We're a small resistance called the Tomorrow Project.",
   "SYN > We're trying to unite the towns and bring some kind of unity back to the wasteland."
@@ -216,6 +221,8 @@
    terminalOrigin='factoryTerminal';
    return menu();
   }
+  if(stage===raniRoom&&cmd==='communicate with syn'&&globalThis.Route127StationNineStory?.verified())
+   return connect(raniRoom);
   if(stage===completion&&['continue exploring','back','b'].includes(cmd)){
    stage='seaport';
    return port55Menu();
@@ -242,6 +249,14 @@
    }
    if(stage===terminal){
     if(['disconnect','back','b'].includes(cmd))return leaveTerminal();
+    if(terminalOrigin===raniRoom){
+     if(cmd===stationTopic.toLowerCase())globalThis.Route127StationNineStory?.contact();
+     return menu();
+    }
+    if(!preview&&terminalOrigin===backRoom&&cmd===motelTopic.toLowerCase()){
+     globalThis.Route127StationNineStory?.brief();
+     return choices([main]);
+    }
     if(cmd===greed.toLowerCase()&&historyAvailable){
      resetConversation();
      playAmbient();
@@ -334,12 +349,12 @@
  const originalModel=GraphicalUI.model;
  GraphicalUI.model=function(){
   const model=originalModel.apply(this,arguments);
-  if(stage===backRoom||stage===terminal||stage===completion){
+  if(stage===backRoom||stage===raniRoom||stage===terminal||stage===completion){
    model.layout='dialogue';
-   model.title=stage===backRoom?'The Rusty Anchor — Back Room':
+   model.title=stage===raniRoom?'Rani’s Back Room':stage===backRoom?'The Rusty Anchor — Back Room':
     stage===completion?'Route 127 — Demo Complete':
     startup?'Tomorrow Project — Acquiring Signal':'Tomorrow Project — Headquarters Live Feed';
-   const path=stage===backRoom?art.room:stage===terminal&&!startup?art.hub:'';
+   const path=[backRoom,raniRoom].includes(stage)?art.room:stage===terminal&&!startup?art.hub:'';
    model.art=path&&this.sceneArtworkReady(path)?path:'';
   }
   return model;
@@ -347,7 +362,7 @@
  const originalSync=GraphicalUI.sync;
  GraphicalUI.sync=function(){
   const result=originalSync.apply(this,arguments);
-  const roomView=stage===backRoom;
+  const roomView=[backRoom,raniRoom].includes(stage);
   const connectedView=stage===terminal&&!startup;
   if(!connectedView)stopAmbient();
   if(!roomView)activating=false;
@@ -362,7 +377,7 @@
   else if(!figure&&visual.parentNode!==layout.parentNode)layout.before(visual);
   visual.classList.toggle('tomorrow-overlay',!!figure);
   scene.view(connectedView?'hub':roomView?'room':'',
-   roomView?art.room:'',roomView?(repaired()?(activating?art.activation:art.on):art.off):'');
+   roomView?art.room:'',roomView?(stage===raniRoom?art.on:repaired()?(activating?art.activation:art.on):art.off):'');
   // Play the existing Workshop signal flicker once when the feed connects.
   visual.classList.toggle('tomorrow-signal-in',connectedView);
   return result;

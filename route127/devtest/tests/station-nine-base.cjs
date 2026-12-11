@@ -73,7 +73,20 @@ const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'
  run("Object.assign(lanternState(),{nodeId:'west-ridge',currentEdgeId:null,pending:false});lanternNodeMenu()");await flush();
  await action('follow dirt path to station nine');
  check('stage','stationNine');
- assert(!offered().includes('supply depot'));
+ const mainMenu=['inspect maintenance garage','visit communications tower','operations room','supply depot','leave station'];
+ assert.deepEqual(offered(),mainMenu);
+ await action('supply depot');
+ check("StationNine.state().area",'main');
+ check('stage','stationNine');
+ // Older saves may still point at rooms whose menu entries were removed.
+ for(const area of ['vehicle','storage','office','yard']){
+  run(`StationNine.state().area='${area}'; StationNine.state().storageSearched=true; snapshotReload();`);
+  await flush();
+  check('StationNine.state().area','main');
+  check('StationNine.state().storageSearched');
+  check('player.flags.r18Station.parts.Wire',2);
+  assert.deepEqual(offered(),mainMenu);
+ }
  await action('operations room');
  check("StationNine.state().area",'operations');
  await action('back');
@@ -91,6 +104,15 @@ const create=require(process.env.ROUTE127_RELEASE?'./helpers/release_menu.cjs':'
  for(const part of ['electronics','electronics','wire','scrap metal','scrap metal'])await action('contribute '+part);
  await action('restore tower');
  check('player.flags.r18Station.restored');
+ assert.deepEqual(offered(),['talk to evelyn cross','back','listen to restored transmissions']);
+ await action('supply depot');
+ check('stage','r18Station');
+ await action('talk to network trader');
+ check('stage','r18Station');
+ await action('listen to restored transmissions');
+ check('player.flags.r18Station.restoredTransmissionsHeard');
+ await action('back');
+ assert.deepEqual(offered(),mainMenu);
  await action('supply depot');
  check("StationNine.state().area",'depot');
  await action('talk to network trader');

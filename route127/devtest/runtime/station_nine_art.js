@@ -10,6 +10,7 @@ const artwork=file=>{
 };
 const backdrop={
  outpost:'outpost-crew',
+ garage:'maintenance-garage',
  operations:'operations-crew',
  evelyn:'evelyn-communications-mohawk',
  depot:'supply-depot',
@@ -29,6 +30,7 @@ function view(){
   case 'operations':return 'operations';
   case 'depot':return 'depot';
   case 'main':return 'outpost';
+  case 'garage':return 'garage';
   default:return null;
  }
 }
@@ -57,8 +59,8 @@ GraphicalUI.model=function(...args){
  }
  return model;
 };
-// Fit the full portrait inside the merchant layout, including short windows.
+// Keep the full portrait and garage composition visible in short windows.
 const style=document.createElement('style');
-style.textContent='body.full-graphics .gfx-frame figure.gfx-art > img.gfx-image[data-art-source$="/rivet-supply-depot.webp"]{object-fit:contain!important;object-position:center!important}';
+style.textContent='body.full-graphics .gfx-frame figure.gfx-art > img.gfx-image:is([data-art-source$="/rivet-supply-depot.webp"],[data-art-source$="/maintenance-garage.webp"]){object-fit:contain!important;object-position:center!important}';
 document.head.append(style);
 })();

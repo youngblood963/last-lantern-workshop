@@ -1,0 +1,36 @@
+name: Deliver approved My Beautiful Nightmares storybook artwork
+on:
+  push:
+    branches: [staging/mbn-storybook-art]
+    paths: [.github/workflows/mbn-storybook-art.yml]
+permissions:
+  contents: read
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/mbn-storybook-art
+      - name: Upload the reviewed WebP assets and verify public delivery
+        working-directory: .github/mbn-storybook-art
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_PAGER: ""
+        run: |
+          set -euo pipefail
+          sha256sum -c manifest.sha256
+          while read -r sha name; do
+            key="my-beautiful-nightmares/promo/$sha/$name"
+            aws s3api put-object --endpoint-url "${R2_ENDPOINT:?Missing R2 endpoint}" --region auto \
+              --bucket last-lantern-assets --key "$key" --body "$name" \
+              --content-type image/webp --cache-control 'public, max-age=31536000, immutable'
+            curl -fsS --retry 4 --retry-all-errors --max-time 20 \
+              -D response.headers "https://assets.lastlanternworkshop.com/$key" -o public.webp
+            echo "$sha  public.webp" | sha256sum -c -
+            grep -qi '^content-type: image/webp' response.headers
+          done < manifest.sha256

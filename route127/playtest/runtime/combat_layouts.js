@@ -561,9 +561,20 @@
   if(typeof value.flip!=='boolean')throw new Error('Invalid facing');
   return {...result,flip:value.flip};
  }
+ const mountedRoad={
+  'faction:courier':{title:'TOMORROW PROJECT COURIER',file:'tomorrow_courier_mounted.webp',height:55,phase:'approach'},
+  'faction:outrider':{title:'NEW DOMINION OUTRIDER',file:'dominion_outrider.webp',height:45,phase:'both'}
+ };
+ const mountedRoadX={CENTRAL:51,INDUSTRIAL:55,NORTH:47,EAST:54,WEST:54,LOWLANDS:55,SEAPORT:49,CAUSEWAY:50};
+ for(const [id,asset] of Object.entries(mountedRoad)){
+  const path=scenery(asset.file);
+  rows.set(id,{id,title:asset.title,name:asset.title,classification:'GLOBAL',regions:[],combat:asset.phase==='both',
+   variants:[{units:[path],phase:asset.phase,variant:'Mounted',background:null,composition:'regional'}]});
+  installed.set(asset.file,path);
+ }
  const hasRegionalArrowLayout=(id,phase)=>rows.get(id)?.title===paintedArrowsTitle&&phase==='approach';
  const sceneKey=(id,phase,device,region)=>[id,phase,device,
-  ...(hasRegionalArrowLayout(id,phase)&&Object.hasOwn(arrowPositions,region)?[region,arrowRevision]:[])].join('/');
+  ...(Object.hasOwn(arrowPositions,region)?hasRegionalArrowLayout(id,phase)?[region,arrowRevision]:Object.hasOwn(mountedRoad,id)?[region,'mounted-v1']:[]:[])].join('/');
  function read(raw){
   const doc=JSON.parse(raw);
   if(doc.version!==1||!doc.scenes||Array.isArray(doc.scenes)||typeof doc.scenes!=='object')throw new Error('Expected Route 127 layout JSON v1');
@@ -572,8 +583,8 @@
    const [id,phase,device,region,revision,...extra]=scene.split('/');
    const row=rows.get(id);
    if(!row||!['approach','combat'].includes(phase)||!['desktop','phone'].includes(device)||extra.length||
-      (region!==undefined&&(!hasRegionalArrowLayout(id,phase)||!Object.hasOwn(arrowPositions,region)))||
-      (revision!==undefined&&revision!==arrowRevision)||
+      (region!==undefined&&(!(hasRegionalArrowLayout(id,phase)||Object.hasOwn(mountedRoad,id))||!Object.hasOwn(arrowPositions,region)))||
+      (revision!==undefined&&revision!==(Object.hasOwn(mountedRoad,id)?'mounted-v1':arrowRevision))||
       !units||typeof units!=='object'||Array.isArray(units)||Object.keys(units).length>256)throw new Error('Invalid scene '+scene);
    const validCemeteryUnits=row.previewOnly?new Set([
     ...row.cemetery.backgrounds.map(path=>'background:'+assetName(path)),
@@ -663,6 +674,11 @@
     const [width,height]=arrowDimensions[index];
     layouts[unitKey(path,index)]??={x,y,width,height,scale:1,z:2,flip:false};
    });
+  }
+  const mounted=mountedRoad[id];
+  if(mounted){
+   const x=mountedRoadX[region]??mountedRoadX.CENTRAL;
+   layouts[unitKey(scenery(mounted.file),0)]??={x,y:88-mounted.height/2,width:48,height:mounted.height,scale:1,z:3,flip:false};
   }
   // The Causeway has a narrow paved centerline. Override old published/browser
   // layout coordinates for the Roach Nest while crossing it; preserve custom
@@ -771,6 +787,13 @@
   // The level-five Crazy Steve promotional menu is a standalone graphical stage.
   if(typeof stage!=='undefined'&&stage==='r127StevePromo')return {id:'scripted:crazy-steve',phase:'approach'};
   const c=typeof combatState==='undefined'?null:combatState;
+  const factions=globalThis.Route127FactionRoadside;
+  if(factions){
+   const region=route127CurrentRegion(lanternState());
+   if(!c&&stage==='wandererRoad'&&currentRoadWanderer===factions.courier)return {id:'faction:courier',phase:'approach',region};
+   if(c?.factionOutrider||stage==='encounter'&&currentEncounter()?.title===factions.outriderTitle)
+    return {id:'faction:outrider',phase:c?'combat':'approach',region};
+  }
   if(!c&&(stage==='wandererRoad'&&currentRoadWanderer==='Gideon Briggs'||
    stage==='port55Recruit'&&player.flags.portHireOffer?.name==='Gideon Briggs'&&
    player.flags.portHireOffer.origin==='wandererRoad'))return {id:gideon,phase:'approach'};
@@ -882,8 +905,9 @@
  .r127-layout-attachments{position:absolute;inset:0;z-index:5;pointer-events:none}
  .r127-layout-attachments img{object-fit:contain}
  .r127-layout-attachments img[data-road-paint]{opacity:.9}
- .gfx-art:not([data-load-state="loaded"]) img[data-road-paint],
+ .gfx-art:not([data-load-state="loaded"]) :is(img[data-road-paint],img[data-mounted-road]),
  .gfx-art:has(>.gfx-image[style*="visibility: hidden"]) img[data-road-paint]{visibility:hidden}
+ .r127-layout-attachments img[data-mounted-road]{object-position:center bottom}
  .gfx-frame.r127-factory-unit-ready .gfx-main>.gfx-combat{display:none!important}
  .r127-factory-unit>img{display:block;width:100%;height:100%;object-position:center bottom}
  .r127-factory-unit>.r127-road-hp{
@@ -960,6 +984,11 @@
    const key='attachment:'+assetName(path);
    if(!attachments.some(([id])=>id===key))attachments.push([key,layouts[unitKey(path,index)]]);
   });
+  const mounted=mountedRoad[scene.id];
+  if(mounted){
+   const path=scenery(mounted.file),key='attachment:'+mounted.file;
+   if(!attachments.some(([id])=>id===key))attachments.push([key,layouts[unitKey(path,0)]]);
+  }
   // The two crane enemies are individual sprites above the regional Lowlands
   // scenery; each is draggable through the Visual Testing tool and keeps its
   // own combat HP in the existing combat-status panel.
@@ -998,6 +1027,7 @@
      const path=installed.get(key.slice(11));
      const source=new URL(path,root);
      if(arrows&&paintedArrows.includes(path)){source.searchParams.set('v',arrowRevision);image.dataset.roadPaint='';}
+     if(mounted&&mounted.file===assetName(path))image.dataset.mountedRoad='';
      image.src=globalThis.LastLanternArtwork?.resolve(source.href,root)??source.href;
      image.alt='';
      if(key===factoryKey){

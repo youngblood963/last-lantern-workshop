@@ -43,7 +43,7 @@ function portStaffChoices(title,options){add(title,'place');v53Choices(options);
 // Staffing existing recruits and hiring new wanderers have separate gates.
 function portRecruitDestinations(){
  if(player.flags.seaport55?.freed!==true)return [];
- const motel=player.flags.motelVisited&&(!globalThis.Route127Dominion||Route127Dominion.cleared());
+ const motel=player.flags.motelVisited;
  return motel?['seaport','motel']:['seaport'];
 }
 const portHireDestinationNames={seaport:'Seaport',motel:'Abandoned Motel'};

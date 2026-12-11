@@ -129,8 +129,9 @@ function storyProgress(){
 function objective(){
  const f=player.flags,p=storyProgress();
  if(p.seaportLiberated){
-  if(f.chapterTwoTransmission)return globalThis.Route127Dominion?.eligible()&&!Route127Dominion.cleared()?
-   Route127Dominion.objective():'Continue exploring.';
+  if(globalThis.Route127Dominion?.eligible())return Route127Dominion.cleared()?
+   'Continue exploring.':Route127Dominion.objective();
+  if(f.chapterTwoTransmission)return 'Continue exploring.';
   if(f.tomorrowProjectChoice)return 'Check the Seaport terminal for a new transmission.';
   return portQuestObjective();
  }

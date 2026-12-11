@@ -19,6 +19,19 @@ const courierAvailable=()=>!player.flags.factionRoadside?.courierHired&&!player.
 const outriderAvailable=()=>!player.flags.factionRoadside?.outriderComplete&&!player.flags.newDominion?.clearance&&
  player.flags.newDominion?.permit?.authenticity!=='legitimate';
 const save=()=>{updateHud();lanternSave();};
+function unlockStationNine(){
+ if(player.flags.r18Station)return false;
+ const edge='house--west-ridge';
+ player.flags.r18Station={edge,step:LG_EDGES[edge].distanceTurns,parts:{},hunters:'active',restored:false};
+ add('STATION NINE DISCOVERED — Follow the dirt path from West Ridge Road.','reward');
+ return true;
+}
+const load=loadGame;
+loadGame=function(...args){
+ const result=load.apply(this,args);
+ if((player.wandererState?.[courier.name]?.met||player.flags.factionRoadside?.courierHired)&&unlockStationNine())save();
+ return result;
+};
 const visit=()=>{
  const q=state(),scene=lanternState()?.sceneId;
  if(q.visit?.scene!==scene||!q.visit)q.visit={scene,price:basePrice,page:'main'};
@@ -236,6 +249,7 @@ function mountCourier(){
  if(q.hire?.scene!==lanternState()?.sceneId)delete q.hire;
  stage='wandererRoad';currentRoadWanderer=courier.name;
  const st=ws(courier.name);st.met=true;st.lastSeen=wandererSerial++;
+ if(unlockStationNine())save();
  showWanderer(courier,'road');
 }
 const show=showEncounter;

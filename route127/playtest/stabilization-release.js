@@ -18,7 +18,6 @@ function r5Migrate(){
  r5Capacity();
 }
 function r5Capacity(){const f=player.flags,old=Number(f.r5MuleBonus)||0,bonus=f.equippedPet==='Pack Mule'?2:0;player.packMax=Math.max(0,(Number(player.packMax)||0)-old+bonus);f.r5MuleBonus=bonus;}
-const r5OldLoad=loadGame;loadGame=function(slot){r5CloseCredits();const value=r5OldLoad(slot);r5Migrate();updateHud();return value;};
 const r5OldInventory=showInventory;showInventory=function(){r5Migrate();r5OldInventory();if(packSlotsUsed()>player.packMax){add('OVER CAPACITY — items kept. Sell, store or discard items before taking anything new.','danger');const extra=player.pack.filter(v48Ordinary).slice(player.packMax);extra.forEach(i=>add(`${i.name} ×${i.qty} — USE ITEM NAME TO SELL/STORE`,'system'));}};
 const r5OldAddPack=addPack;
 addPack=function(name,type='material',qty=1,quietFull=false,stolen=false){
@@ -302,3 +301,6 @@ const r5OldCommand=handleCommand;handleCommand=async function(raw){await r5OldCo
 const {R5_DISCOVERIES, r18ScrapDuel, r18MaskMarket, r18Oil, r18Chapel, r18Armory, r18Furnace, r18Quicksand, r18ScrapDuelScene, r18ScrapDuelMenu, r18MaskMarketScene, r18MaskMarketPrice, r18OilRescue, r18ChapelScene, r18ChapelSpendAir, r18ChapelReward, r18ArmoryReward, r18FurnaceScene} = RoadScenarioRegistry.discoveries();
 const r5OldRetrieve=v48Retrieve;v48Retrieve=function(name){r5Capacity();if(packSlotsUsed()>player.packMax){add('OVER CAPACITY — nothing withdrawn. Sell or store excess first.','danger');return false;}return r5OldRetrieve(name);};
 const r5OldHouseTransfer=transferHouseItem;transferHouseItem=function(name,deposit){r5Capacity();if(!deposit&&packSlotsUsed()>player.packMax){add('OVER CAPACITY — nothing withdrawn. Sell or store excess first.','danger');return false;}return r5OldHouseTransfer(name,deposit);};
+
+// Publish the loader only after its credits state and all stabilization hooks are ready.
+const r5OldLoad=loadGame;loadGame=function(slot){r5CloseCredits();const value=r5OldLoad(slot);r5Migrate();updateHud();return value;};

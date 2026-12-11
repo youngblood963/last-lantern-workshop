@@ -18,7 +18,7 @@
  if(!dev&&!release)return;
 
  const adapter=document.createElement('script');
- const version=release?'online-archive-repair-1':dev&&document.getElementById?.('route127-cloud-login')?'dev-archive-repair-1':'direct-archive-repair-1';
+ const version=release?'online-archive-repair-1-credits-1':dev&&document.getElementById?.('route127-cloud-login')?'dev-archive-repair-1-credits-1':'direct-archive-repair-1-credits-1';
  adapter.src=new URL('../online-game/cloud-dev.js?v='+version,script.src).href;
  if(dev)adapter.dataset.route127Client='devtest';
  if(hostedDev)adapter.dataset.apiPrefix='/route127/devtest/api/';

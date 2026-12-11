@@ -238,11 +238,21 @@
   const captured=journals(s,character.id);
   return globalThis.Route127PvpSettlement?.decorate(captured)||captured;
  }
+ function validateCloudSnapshot(s,id,revision){
+  if(!s||s.version!==38||!s.player||s.player.characterId!==id||!s.player.flags||typeof s.stage!=='string'||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid cloud character. Local progress retained.');
+  const validate=(v,d=0)=>{if(d>40)throw Error('Cloud snapshot too deep');if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Unsafe cloud snapshot');validate(x,d+1);}};validate(s);
+ }
+ function loadCloudSnapshot(s){
+  // Runtime migrations may edit their input. Keep the journal and server response intact.
+  const copy=JSON.parse(JSON.stringify(s));
+  const priorReader=getSaveData;
+  getSaveData=slot=>slot==='auto'?{...copy,manualSlot:0,[Symbol.for('route127.cloudRestore')]:true}:priorReader(slot);
+  try{localLoad('auto');}finally{getSaveData=priorReader;}
+ }
  function restore(b,{device=false,baseline}={}){
   ready=false;character=b.character;revision=b.revision;
   const s=b.snapshot;
-  if(!s||s.version!==38||!s.player||s.player.characterId!==character.id||!s.player.flags||typeof s.stage!=='string'||!Number.isSafeInteger(revision)||revision<0)throw Error('Invalid cloud character. Local progress retained.');
-  const validate=(v,d=0)=>{if(d>40)throw Error('Cloud snapshot too deep');if(v&&typeof v==='object')for(const [k,x]of Object.entries(v)){if(['__proto__','constructor','prototype'].includes(k))throw Error('Unsafe cloud snapshot');validate(x,d+1);}};validate(s);
+  validateCloudSnapshot(s,character.id,revision);
   const bankBefore=storage.getItem(R7_ACCOUNTS_KEY);
   const bank=JSON.parse(bankBefore||'{"version":1,"accounts":{}}');
   if(s.devBankLedger)bank.accounts[character.id]=s.devBankLedger;else delete bank.accounts[character.id];
@@ -256,10 +266,8 @@
   }
   if(!quotaRepair||bankBefore!==null||s.devBankLedger)writeLocal(R7_ACCOUNTS_KEY,JSON.stringify(bank));
   for(const [key,value]of [['route127-r11-casino-'+character.id,s.devCasinoLedger],['route127-r7-casino-'+character.id+'-'+(s.player.flags.r6Game?.id||'none'),s.devRoundLedger]]){if(value)writeLocal(key,JSON.stringify(value));else storage.removeItem(key);}
-  // Feed the existing loader in memory: never replace the legacy autosave.
-  const priorReader=getSaveData;
-  getSaveData=function(slot){return slot==='auto'?{...s,manualSlot:0}:priorReader(slot);};
-  try{localLoad('auto');}finally{getSaveData=priorReader;}
+  // Validate the loader before enabling synchronization.
+  loadCloudSnapshot(s);
   if(globalThis.Route127PvpSettlement){
    document.body.classList.add('r127-cloud-game');
    globalThis.Route127PvpSettlement.restore(s,b.revision);
@@ -334,6 +342,17 @@
   if((pending&&!matches(pending.snapshot))||(entry&&!matches(entry.snapshot)))throw conflict();
   let cloud=await api('save');
   if(cloud.character?.id!==character.id)throw conflict();
+  // Rehearse recovery before sending any pending writes. A broken client must
+  // leave the current cloud revision and the device journals available for retry.
+  const checked=new Set();
+  const checkRecovery=(snapshot,base)=>{
+   validateCloudSnapshot(snapshot,character.id,base);
+   loadCloudSnapshot(snapshot);checked.add(normalize(snapshot));
+  };
+  if(pending?.revision===cloud.revision){
+   checkRecovery(pending.snapshot,pending.revision);
+   if(entry?.revision===cloud.revision&&!checked.has(normalize(entry.snapshot)))checkRecovery(entry.snapshot,entry.revision);
+  }
   if(pending){
    // An exact retry may acknowledge a write whose response was lost.
    const {writer:pendingWriter,...request}=pending;
@@ -350,6 +369,7 @@
   if(remaining){
    if(!matches(remaining.snapshot)||remaining.revision!==cloud.revision)throw conflict();
    if(normalize(remaining.snapshot)!==normalize(cloud.snapshot)){
+    if(!checked.has(normalize(remaining.snapshot)))checkRecovery(remaining.snapshot,remaining.revision);
     const request={revision:cloud.revision,requestId:crypto.randomUUID(),snapshot:remaining.snapshot};
     const raw=JSON.stringify({...request,writer:remaining.writer});
     if(storage.getItem(pendingKey()))throw conflict();

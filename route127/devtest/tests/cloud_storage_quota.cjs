@@ -10,7 +10,7 @@ const prefix='route127:devtest:local:v1:', journal='r127-dev-pending:acct';
 const archive='r127-before-cloud-load:', auto='factory-auto';
 const initial={version:38,stage:'mercy',player:{characterId:'traveler',handle:'QA',level:8,flags:{}}};
 const wait=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({seed={},fail=()=>false,online=true}={}){
+function fixture({seed={},fail=()=>false,online=true,loadError=()=>null}={}){
  const raw=new Map(Object.entries(seed)), writes=[], requests=[];
  let quota=Infinity, snapshot, cloud={snapshot:initial,character:{id:'traveler'},revision:8};
  let signedIn=online, used=()=>[...raw].reduce((sum,[k,v])=>sum+k.length+v.length,0);
@@ -41,7 +41,7 @@ function fixture({seed={},fail=()=>false,online=true}={}){
   TravelerPanels:{options(){}},GraphicalUI:{choices(){return [];}},add(){},handleCommand:async()=>{},titleScreen(){},
   R7_ACCOUNTS_KEY:'bank',FACTORY_AUTOSAVE_KEY:auto,activeSaveSlot:0,
   getSaveData:()=>null,saveSnapshot:()=>structuredClone(snapshot),
-  loadGame(slot){snapshot=ctx.getSaveData(slot);delete snapshot.manualSlot;},
+  loadGame(slot){const candidate=ctx.getSaveData(slot),error=loadError(candidate);if(error)throw error;snapshot=candidate;delete snapshot.manualSlot;},
   async fetch(url,options){
    const name=url.split('/').at(-1),data=options.body&&JSON.parse(options.body);
    requests.push([name,data]);
@@ -97,6 +97,26 @@ function fixture({seed={},fail=()=>false,online=true}={}){
  assert.equal(regular.snapshot.player.level,9);
  assert(!regular.dialog.open);
  assert.deepEqual([...regular.raw.keys()].filter(key=>key.startsWith(prefix+archive)),[prefix+archive+'latest']);
+
+ const pendingData={revision:8,requestId:'preflight',snapshot:{...initial,player:{...initial.player,level:9}}};
+ const pendingKey=prefix+journal;
+ let runtimeBroken=true;
+ const guarded=fixture({seed:{[prefix+auto]:'legacy autosave',[pendingKey]:JSON.stringify(pendingData)},online:false,
+  loadError:()=>runtimeBroken?new ReferenceError("Cannot access 'r5Credits' before initialization"):null});
+ await guarded.start();
+ await guarded.login();
+ assert.match(guarded.controls['cloud-status'].textContent,/Recovery paused.*r5Credits/);
+ assert.equal(guarded.journal(),JSON.stringify(pendingData));
+ assert.equal(guarded.raw.get(prefix+auto),'legacy autosave');
+ assert.equal(guarded.requests.filter(([name,data])=>name==='save'&&data).length,0);
+ runtimeBroken=false;
+ await guarded.login();
+ assert.equal(guarded.snapshot.player.level,9);
+ assert.equal(guarded.requests.filter(([name,data])=>name==='save'&&data).length,1);
+ assert.equal(guarded.journal(),null);
+ await guarded.login();
+ assert.equal(guarded.snapshot.player.level,9);
+ assert.equal(guarded.requests.filter(([name,data])=>name==='save'&&data).length,1);
 
  const pending={revision:7,requestId:'retained',snapshot:{...initial,player:{...initial.player,level:9}}};
  const fullConflict=fixture({seed:{...seeded,[prefix+journal]:JSON.stringify(pending)}});

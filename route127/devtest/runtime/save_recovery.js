@@ -17,6 +17,7 @@ loadGame=function(slot=activeSaveSlot){
  const snapshot=getSaveData(slot);
  try{return originalLoad(slot);}
  catch(error){
+  if(snapshot?.[Symbol.for('route127.cloudRestore')])throw error;
   console.error('[DEVTEST] Normal save load failed. Original save retained.',error);
   if(!snapshot?.player||!['encounter','between','turnComplete','questRoadComplete'].includes(snapshot.stage)||!snapshot.player.flags?.lanternTravel?.currentEdgeId){
    add('SAVE LOAD ERROR — '+String(error?.message||error),'danger');

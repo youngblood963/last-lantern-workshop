@@ -42,6 +42,7 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   act(s,'dog-bone');
   move(s,'farm-road','farm-barn');
   act(s,'wheelbarrow');
+  act(s,'work-gloves');
   move(s,'farm-road','farm-porch');
   assert.equal(travel(s,'farm-interior'),false);
   assert.match(act(s,'gracie',item('dog-bone'))[0],/don.t want to play with the bone/);
@@ -61,11 +62,14 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   act(s,'farm-window');
   assert.equal(farm(s).cabinet,undefined);
   act(s,'bonnet');
+  act(s,'worn-shoes');
   move(s,'farm-backyard');
   s = restore(s);
   assert.ok(farm(s).cellarUnlocked);
   move(s,'farm-basement','farm-interior','farm-porch','farm-road');
   act(s,'scarecrow',item('bonnet'));
+  act(s,'scarecrow',item('work-gloves'));
+  act(s,'scarecrow',item('worn-shoes'));
   assert.ok(s.found.includes('living-scarecrow'));
   move(s,'farm-porch','farm-backyard','farm-woods');
   assert.equal(travel(s,'farm-tower'),false);
@@ -244,4 +248,66 @@ test('Chapter Four abilities use dedicated icons and mandatory hints omit option
     './art/ability-scarecrow.webp','./art/ability-spider.webp','./art/ability-medusa.webp','./art/ability-witch.webp',
   ]);
   assert.doesNotMatch(hint(s),/mirror|spider|medusa|petrify|silk/i);
+});
+
+
+test('the three Scarecrow items can be delivered in any order with a save between each handoff', () => {
+  const ids = ['bonnet','work-gloves','worn-shoes'];
+  for (const first of ids) {
+    for (const second of ids.filter(id => id !== first)) {
+      const order = [first,second,ids.find(id => id !== first && id !== second)];
+      let s = at('farm-road',{},['troll'],ids);
+      for (const [index,id] of order.entries()) {
+        act(s,'scarecrow',item(id));
+        assert.ok(!s.inventory.includes(id));
+        assert.deepEqual(farm(s).scarecrowOutfit,order.slice(0,index+1));
+        assert.equal(loadoutEntries(s,'ability').some(entry => entry.id === 'living-scarecrow'),index === 2);
+        s = restore(s);
+        move(s,'farm-porch','farm-road');
+      }
+      assert.equal(interaction(s,'scarecrow','talk'),null);
+    }
+  }
+});
+
+test('the outfit can be examined and spoken to without pickup, and handed-over items cannot be submitted again', () => {
+  for (const [room,id] of [['farm-barn','work-gloves'],['farm-basement','worn-shoes']]) {
+    const s = at(room);
+    assert.ok(act(s,id,undefined,'eye').length);
+    assert.ok(act(s,id,undefined,'talk').length);
+    assert.ok(!s.inventory.includes(id));
+    act(s,id);
+    assert.ok(s.inventory.includes(id));
+    assert.equal(loadoutEntries(s,'item')[0].src,`./art/item-${id}.webp?v=illustrated`);
+    assert.equal(interaction(s,id,'hand'),null);
+    s.room = 'farm-road';
+    act(s,'scarecrow',item(id));
+    s.inventory.push(id); // Simulate a redundant item in an imported save.
+    assert.match(inspect(s,'scarecrow','hand',item(id)),/already gave/);
+    assert.deepEqual(farm(s).scarecrowOutfit,[id]);
+    assert.ok(!s.found.includes('living-scarecrow'));
+  }
+});
+
+test('existing Scarecrow recruits retain Crow Sight and an old in-flight handoff retains the bonnet', () => {
+  const recruited = restore(at('farm-barn',{},['troll','living-scarecrow']));
+  assert.equal(interaction(recruited,'work-gloves','hand'),null);
+  recruited.room = 'farm-basement';
+  assert.equal(interaction(recruited,'worn-shoes','hand'),null);
+  recruited.room = 'farm-woods';
+  farm(recruited).womanGone = true;
+  inspect(recruited,'distant-tower','hand',ability('living-scarecrow'));
+  assert.equal(recruited.dialogue.sceneEffect,'farm-crow-sight');
+
+  let pending = at('farm-road',{bonnetTaken:true},['troll'],['work-gloves','worn-shoes']);
+  pending.acquired.push('bonnet');
+  pending.dialogue = {after:'living-scarecrow',index:1,lines:[['Scarecrow','An old recruitment line.']]};
+  pending = restore(pending);
+  assert.equal(pending.dialogue,null);
+  assert.deepEqual(farm(pending).scarecrowOutfit,['bonnet']);
+  assert.ok(!pending.found.includes('living-scarecrow'));
+  act(pending,'scarecrow',item('work-gloves'));
+  assert.ok(!pending.found.includes('living-scarecrow'));
+  act(pending,'scarecrow',item('worn-shoes'));
+  assert.ok(pending.found.includes('living-scarecrow'));
 });

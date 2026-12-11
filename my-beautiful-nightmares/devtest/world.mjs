@@ -8,7 +8,7 @@ import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThr
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=little-sinners-2';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=farm-polish-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=scarecrow-outfit-1';
 
 export const rooms = {
   ...chapterFourRooms,

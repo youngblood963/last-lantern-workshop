@@ -16,7 +16,7 @@ export const chapterThreeExits = {
   'cathedral-interior':{'cathedral-exterior':['down',[41,88,18,12]],sacristy:['up',[34,43,12,20]],'cathedral-rooftop':['up',[85,10,10,25]]},
   sacristy:{'cathedral-interior':['right',[90,31,10,39]]},
   'cathedral-rooftop':{'cathedral-interior':['down',[20,87,12,13]]},
-  'moonlit-dock':{'cathedral-exterior':['left',[0,72,14,25]]},
+  'moonlit-dock':{'cathedral-exterior':['down',[41,80,18,18]]},
   'aerial-lake':{}, 'under-bridge':{},
 };
 
@@ -38,7 +38,7 @@ export const chapterThreeBios = {
 
 // Sprite and interaction bounds share the same artwork-relative coordinates.
 export const cathedralPlacement = {
-  sister:[49,54,19,40], brother:[64,54,13,38], bucket:[60,80,6,11], pole:[77,65,10,25],
+  sister:[49,54,19,40], brother:[62,48,15,46], bucket:[60,80,6,11], pole:[77,65,10,25],
   gargoyle:[32,49,28,48], fisher:[43,45,22,35], water:[72,54,18,13],
   siren:[65,28,33,36], tail:[71,37,22,27], troll:[23,35,30,59],
 };

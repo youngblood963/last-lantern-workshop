@@ -1,3 +1,4 @@
+import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=silhouette-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=lotties-theme-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=farm-polish-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=farm-polish-1';
@@ -241,32 +242,43 @@ function select(id,type) {
   render();
   if (!state.dialogue) openLoadout(type,focusId);
 }
-function hotspot(label, bounds, onClick, target, cursor, tooltip = true) {
+let activeHighlight;
+function clearHighlight() {
+  activeHighlight?.classList.remove('interaction-lit');
+  activeHighlight = null;
+}
+
+function hotspot(label, bounds, onClick, target, cue) {
   const node = pos(button('',onClick,'hotspot'),bounds);
-  node.setAttribute('aria-label',label);
+  node.setAttribute('aria-label',cue.secret ? 'Interact here' : label);
   node.dataset.target = target;
-  node.dataset.cursor = cursor;
-  const show = () => {
-    const [x,y,w,h] = bounds;
-    const tip = $('scene-tooltip');
-    tip.textContent = label;
-    tip.hidden = false;
-    const stageWidth = stage.clientWidth;
-    const preferred = (x + w / 2) * stageWidth / 100;
-    const half = tip.offsetWidth / 2 + 6;
-    tip.style.left = `${Math.max(half,Math.min(stageWidth-half,preferred))}px`;
-    tip.style.top = y < 20 ? `${y+h+2}%` : `${y}%`;
-    tip.classList.toggle('below',y < 20);
-  };
-  const hide = () => { $('scene-tooltip').hidden = true; };
-  if (tooltip) {
-    node.addEventListener('focus',() => { if (node.matches(':focus-visible')) show(); });
-    node.addEventListener('blur',hide);
-    node.addEventListener('pointerenter',event => { if (event.pointerType !== 'touch') show(); });
-    node.addEventListener('pointerleave',hide);
+  if (cue.secret) node.dataset.secret = '';
+  const visual = cue.highlight && (cue.mask
+    ? pos(image(`./art/highlights/${cue.mask}.png`,'interaction-mask'),highlightMasks[cue.mask])
+    : [...stage.querySelectorAll('[data-scene-art]')].find(candidate => cue.art.includes(candidate.dataset.sceneArt)));
+  if (visual) {
+    node.dataset.highlight = '';
+    if (cue.mask) stage.append(visual);
+    const light = () => {
+      clearHighlight();
+      visual.classList.add('interaction-lit');
+      activeHighlight = visual;
+    };
+    const unlight = () => { if (activeHighlight === visual) clearHighlight(); };
+    node.addEventListener('pointerenter',event => {
+      if (event.pointerType === 'mouse' || (event.pointerType === 'pen' && !event.buttons)) light();
+    });
+    node.addEventListener('pointerleave',unlight);
+    node.addEventListener('focus',() => {
+      if (node.matches(':focus-visible')) light();
+    });
+    node.addEventListener('blur',unlight);
   }
   stage.append(node);
 }
+stage.addEventListener('pointerdown',clearHighlight,{capture:true});
+stage.addEventListener('pointercancel',clearHighlight);
+window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds]) {
   const glyph = { left:'←', right:'→', up:'↑', down:'↓' }[direction];
   const node = pos(button('',() => go(destination),'exit-arrow'),bounds);
@@ -280,6 +292,7 @@ function navigationArrow(destination, [direction,bounds]) {
 }
 function sprite(name,bounds,style = '') {
   const node = pos(image(art(name),`sprite ${style}`),bounds);
+  node.dataset.sceneArt = name;
   stage.append(node);
   return node;
 }
@@ -288,7 +301,9 @@ function enlarged([x,y,w,h],factor = 1.25) {
     Math.max(0,Math.min(100-h*factor,y-h*(factor-1)/2)),w*factor,h*factor];
 }
 function prop(name,bounds) {
-  stage.append(pos(image(itemArt(name),state.tutorial ? 'prop tutorial-item' : 'prop'),enlarged(bounds)));
+  const node = pos(image(itemArt(name),state.tutorial ? 'prop tutorial-item' : 'prop'),enlarged(bounds));
+  node.dataset.sceneArt = name;
+  stage.append(node);
 }
 // The same purple departure animation applies to recruits in the farmhouse.
 const departureArt = {
@@ -302,13 +317,6 @@ function departingSprite(dialogue) {
   const artName = departureArt[dialogue?.after] ?? departureArt[dialogue?.sceneEffect];
   if (!artName || state.reduceMotion || reducedMotion.matches) return null;
   return stage.querySelector(`.sprite[src*="/${artName}.webp"]`)?.cloneNode() ?? null;
-}
-function eyes(points) {
-  for (const [x,y] of points) {
-    const dot = el('div','glow');
-    Object.assign(dot.style,{left:`${x}%`,top:`${y}%`});
-    stage.append(dot);
-  }
 }
 function finishDialogue() {
   const wasFinished = state.finished;
@@ -425,7 +433,6 @@ function renderCemetery(room,dialogue) {
   if (room === 'meadow' && q.wolf && !abilityPlayback && (!q.cured || dialogue?.sceneEffect === 'werewolf-recruit')) sprite(q.cured ? 'werewolf-well' : 'werewolf-itchy',q.cured ? [43,26,23,59] : [45,30,23,54]);
   if (room === 'meadow' && !q.wolf) {
     sprite('werewolf-itchy',[46,35,20,43],'silhouette');
-    eyes([[54,46],[56,46]]);
   }
 }
 
@@ -502,14 +509,15 @@ function renderCathedral(room, dialogue) {
       sky.append(crow);
     }
     if (!state.acquired.includes('crow-feather')) {
-      sky.append(pos(image(art('lake-feather'),'sprite dropping-feather'),[44,32,4,8]));
+      const feather = pos(image(art('lake-feather'),'sprite dropping-feather'),[44,32,4,8]);
+      feather.dataset.sceneArt = 'lake-feather';
+      sky.append(feather);
     }
     stage.append(sky);
   }
   if (room === 'under-bridge' && !state.found.includes('troll')) {
     const appearance = !q.trollRevealed ? 'silhouette' : dialogue?.sceneEffect === 'troll-laugh' ? 'troll-laugh' : '';
     sprite('troll',cathedralPlacement.troll,appearance);
-    if (!q.trollRevealed) eyes([[33.8,49],[37.1,49.4]]);
     if (dialogue?.index === 0 && ['tooth-tug','tooth-rot'].includes(dialogue.sceneEffect) &&
       !state.reduceMotion && !reducedMotion.matches) {
       const tooth = sprite('troll-tooth',[35,55,4,7],dialogue.sceneEffect);
@@ -530,17 +538,13 @@ function renderStage() {
   const chapterTwo = studyChapterTwo(room);
   const background = chapterFour ? farmBackground(state) : chapterTwo ? chapterTwoBackground(room,cemetery(state))
     : room === 'porch' && porchOpen(state) ? 'door' : room;
-  const tooltip = el('div','scene-tooltip');
-  tooltip.id = 'scene-tooltip';
-  tooltip.hidden = true;
-  tooltip.setAttribute('aria-hidden','true');
-  stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]),tooltip);
+  clearHighlight();
+  stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
   const environment = actionFor('environment');
   if (environment) {
     // Append before the object and exit buttons so they take pointer priority.
     const scenery = pos(button('',() => activate('environment'),'hotspot'),[0,0,100,100]);
     scenery.dataset.target = 'environment';
-    scenery.dataset.cursor = mode;
     scenery.setAttribute('aria-label',environment.label);
     stage.append(scenery);
   }
@@ -566,7 +570,6 @@ function renderStage() {
         sprite('bed-monster',[14,60,25,13],'silhouette under-bed');
         const skirt = image(art('bedroom'),'skirt');
         stage.append(skirt);
-        eyes([[24.4,65.3],[27.4,65.3]]);
       }
     }
   }
@@ -599,13 +602,19 @@ function renderStage() {
     : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
   const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
     : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening']) : null;
+  const revealed = {
+    wolfRevealed: room === 'meadow' && cemetery(state).wolf,
+    trollRevealed: room === 'under-bridge' && cathedral(state).trollRevealed,
+    dollRecruited: state.found.includes(mainIds.doll),
+  };
   for (const [target,bounds] of Object.entries(targets)) {
     const action = actionFor(target);
     const doorExit = !selection &&
       ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
     const towerExit = !selection && (target === 'distant-tower' || target === 'tower' && farm(state).towerAccess);
     if (action && !doorExit && !towerExit) {
-      hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,mode,action.tooltip);
+      hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,
+        interactionHighlight(state.tutorial ? 'study' : room,target,revealed));
       if (target === 'crow-feather') stage.lastElementChild.classList.add('dropping-feather');
     }
   }
@@ -705,7 +714,7 @@ function render() {
     const focus = tutorialHighlight(state,mode,selection);
     if (focus.control) document.querySelector(focus.control)?.classList.add('tutorial-focus');
     for (const id of focus.targets ?? [focus.target]) {
-      if (id) stage.querySelector(`[data-target="${id}"]`)?.classList.add('tutorial-focus');
+      if (id) stage.querySelector(`.exit-arrow[data-target="${id}"]`)?.classList.add('tutorial-focus');
     }
   }
 }

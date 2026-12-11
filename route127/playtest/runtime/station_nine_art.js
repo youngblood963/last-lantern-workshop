@@ -11,7 +11,7 @@ const artwork=file=>{
 const backdrop={
  outpost:'outpost-crew',
  operations:'operations-crew',
- evelyn:'evelyn-communications',
+ evelyn:'evelyn-communications-mohawk',
  depot:'supply-depot',
  trader:'rivet-supply-depot'
 };

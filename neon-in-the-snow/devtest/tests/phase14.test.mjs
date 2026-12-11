@@ -51,7 +51,7 @@ test('shared batteries and furniture maintain one stocked item and one price',()
 });
 
 test('regional generators remain available while Grand Fountain waterworks are a separate major project',()=>{
- let s={...fresh(),location:'docks'};
+ let s={...fresh(),inventory:[{id:'work-gloves',quantity:1}],location:'docks'};
  assert.match(scavenge(s),/5 Fuel/);assert.match(scavenge(s),/nothing left/);
  assert.equal(quantity(s,'fuel'),5);
  assert.equal(circuitFor('109'),'west1');assert.equal(circuitFor('120'),'east1');

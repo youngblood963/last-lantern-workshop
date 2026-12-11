@@ -125,6 +125,9 @@ test('a resolved midday shortage breaks the departure streak and a persistent fa
  assert.deepEqual(s.phase.results.departures,[]);
  nextDay(s);dayEnd(s);nextDay(s);
  s=reload(s);dayEnd(s);
+ assert.deepEqual(s.phase.results.departures,[]);
+ assert.ok(s.phase.notices.some(notice=>notice.message.startsWith('URGENT')));
+ nextDay(s);dayEnd(s);
  assert.deepEqual(s.phase.results.departures,['Margaret','Lucy']);
  assert.equal(s.phase.results.abandonment.causes.includes('happiness'),true);
  assert.equal(nextDay(s),false);

@@ -69,7 +69,7 @@ test('Atrium plumbing blocks safely and feeds the existing major-project prerequ
  assert.equal(quantity(s,'plumbing-kit'),4);
  s.phase.minute=rules.start;
  assert.match(startWork(s,'atrium','plumbing'),/complete/i);
- assert.equal(majorProjectProgress(s,'mall-accessibility').find(r=>r.id==='restored:atrium').complete,true);
+ assert.equal(majorProjectProgress(s,'grand-fountain').find(r=>r.id==='restored:atrium').complete,true);
  s=load({getItem:()=>serialize(s)});
  assert.equal(s.phase.workers.Frank.laborMinutes,360);
  assert.equal(s.phase.rooms.atrium.done.plumbing,true);

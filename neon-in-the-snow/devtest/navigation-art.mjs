@@ -42,7 +42,7 @@ both('balcony','exterior',{
 for(const [wing,lower,upper] of [['west',55,53],['east',33,61]]){
  const id=wing+'escalator';
  both(id,'exterior',{balcony:[lower,54,36,55,'↑'],atrium:[wing==='east'?79:17,80,26,22,'↓']});
- both(id,'upper',{atrium:[upper,66,37,45,'↓'],balcony:[wing==='east'?20:16,35,26,21,'↓']});
+ both(id,'upper',{atrium:[upper,66,37,45,'↓'],balcony:[wing==='east'?20:16,35,26,21,'↑']});
 }
 const storefrontCenters={
  'west1-0':[[11,31,51,70,89],[12,32,52,70,89]],

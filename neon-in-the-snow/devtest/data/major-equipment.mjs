@@ -35,5 +35,5 @@ const rows=[
  ['utility-sink','Utility Sink','106',5000,'Deep utility sink for washing and laundry use.'],
  ['commercial-laundry-detergent','Commercial Laundry Detergent','supermarket',900,'Bulk detergent for the community laundry.']
 ];
-export const majorEquipment=Object.fromEntries(rows.map(([id,name,shop,price,description])=>[id,{id,name,shop,price,category:'Project Equipment',description,art:null,purchaseClass:'consumable'}]));
+export const majorEquipment=Object.fromEntries(rows.map(([id,name,shop,price,description])=>[id,{id,name,shop,price,category:id==='heavy-duty-wiring'?'Electrical Supplies':'Project Equipment',description,art:null,purchaseClass:'consumable'}]));
 export const majorEquipmentStock=Object.groupBy(rows,([,name,shop])=>shop);

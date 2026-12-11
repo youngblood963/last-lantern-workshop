@@ -12,7 +12,7 @@ const retired={
 export const powerControlLocation=id=>/^(?:east|west)[12]-[01]$/.test(id)?id.slice(0,-2):id;
 export const activeLocation=id=>retired[id]??id;
 export const destinationName=id=>({
- eastescalator:'Escalators',restrooms1:'Food Court Restrooms',
+ eastescalator:'Escalators',balcony:'Upper Atrium',restrooms1:'Food Court Restrooms',
 
  west1:'West Concourse',east1:'East Concourse',west2:'West Concourse',east2:'East Concourse'
 })[id]??mall[id]?.name;

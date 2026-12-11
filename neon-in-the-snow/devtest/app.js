@@ -14,7 +14,7 @@ import {items,salvage,buyers,retailers,purchaseClasses} from './data/items.mjs?v
 import {receive,money,itemName,scavenge,starterFinds,scavengeStarterLoot,stock,purchasePrice,dailySpecial,sell,bulkSaleQuote,sellBulk,purchase,salvageListings,sellQuantity,alreadyOwned,uniqueRecreation} from './economy.mjs?v=pixel-prototype-1';
 import {rules,phase,formatTime,take,arrivals,cleaned,communityResources,memberNames} from './campaign.mjs?v=pixel-prototype-1';
 import {advanceClock,timed,usableStore,recordLegacy,startWork,repairComplete,restorationAvailable,manageGenerator,useMerchandise,autoPlaceCommunityGoods} from './work.mjs?v=pixel-prototype-1';
-import {panels,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
+import {panels,survivorArtId,survivorSpriteSource} from './community-ui.mjs?v=pixel-prototype-1';
 import {artworkSource,prepare,useArtwork} from './art.js?v=r2-direct-1';
 import {mall,opening} from './data/mall.mjs?v=pixel-prototype-1';
 import {completeMajorProjects,freeMovementUnlocked,locationCompleted,completedRepurposeArtwork,locationProjects,movementDuration} from './major-projects.mjs?v=self-sufficiency-1';
@@ -122,7 +122,7 @@ function save(){
 }
 function update(action){
  if(crossing)return;
- const hadFreeMovement=freeMovementUnlocked(state);
+ const hadFreeMovement=freeMovementUnlocked(state),locationBonus=phase(state).locationBonusRp;
  feedback='';
  const result=action();
  ensureAllocation(state);autoPlaceCommunityGoods(state);
@@ -130,7 +130,7 @@ function update(action){
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
  render();
- if(feedback&&!phase(state).results&&!( !hadFreeMovement&&freeMovementUnlocked(state))){
+ if(feedback&&!phase(state).results&&locationBonus===phase(state).locationBonusRp&&!(!hadFreeMovement&&freeMovementUnlocked(state))){
   const failure=/^(Missing|Action unavailable|There is not|This |That |Go inside|Requires|Finish|Choose|Complete the required|Already|Enter this)| needs an available bed/i.test(feedback);
   notify(feedback,failure?'failure':/complete|joined|returned|installed|updated|purchased|sold/i.test(feedback)?'success':'info');
  }
@@ -201,6 +201,7 @@ function placeSprite(layer,item,x,y,action){
   sprite.classList.add('furnishing-marker');
   sprite.textContent=items[item].name;
  }
+ if(action?.residentId)sprite.dataset.residentId=action.residentId;
  if(action?.image)sprite.style.backgroundImage='url("'+action.image+'")';
  sprite.style.zIndex=String(Math.round(y*100));
  if(spriteCells[item]){
@@ -227,23 +228,23 @@ function showRoomProps(id,enabled){
  });
  const residentRooms=Object.keys(mall).filter(roomId=>state.era==='future'&&!mall[roomId].eras.future.restricted&&(cleaned(state,roomId)||locationCompleted(state,roomId)));
  const names=Object.values(phase(state).workers).flatMap(memberNames);
- const residents=residentRooms.length?names.filter((name,index)=>{
-  let hash=state.day*31+index*17;
-  for(const char of name)hash=(hash*33+char.charCodeAt(0))>>>0;
+ const residents=residentRooms.length?names.map(name=>({name,id:survivorArtId(name)})).sort((a,b)=>a.id.localeCompare(b.id)).filter(resident=>{
+  let hash=state.day*31;
+  for(const char of resident.id)hash=(hash*33+char.charCodeAt(0))>>>0;
   return residentRooms[hash%residentRooms.length]===id;
  }):[];
  const [left,right,top]=placementBounds(id);
  const spots=[left,right,(left+right)/2].map(x=>({x,y:top})).filter(point=>!positionOccupied(list,point));
- residents.slice(0,spots.length).forEach((name,i)=>{
+ residents.slice(0,spots.length).forEach(({name,id},i)=>{
   const {x,y}=spots[i];
   placeSprite(layer,'resident',x,y,{
-   label:name,open:()=>community.community('Residents'),image:survivorSpriteSource(name)
+   label:name,residentId:id,open:()=>community.community('Residents'),image:survivorSpriteSource(name)
   });
  });
 }
 function notify(message,kind='info',queue=false){
  if(queue&&noticeTimer){
-  if(kind==='major-project'){
+  if(kind==='major-project'&&el('survivor-notice').dataset.kind!=='major-project'){
    clearTimeout(noticeTimer);noticeTimer=null;
    notify(message,kind);
   }else noticeQueue.push({message,kind});
@@ -270,21 +271,49 @@ function showNotices(){
   const id=state.day+':'+notice.id;
   if(shownNotices.has(id))continue;
   shownNotices.add(id);
-  const kind=notice.id.startsWith('major-project:')?'major-project':/needs|Clean the Loading Dock/.test(notice.message)?'warning':'info';
+  const kind=(notice.id.startsWith('major-project:')||notice.id.startsWith('location-completion:'))?'major-project':/needs|Clean the Loading Dock/.test(notice.message)?'warning':'info';
   notify(notice.message,kind,true);
  }
- current.notices=current.notices.filter(notice=>!notice.id.startsWith('job-')&&!notice.id.startsWith('major-project:'));
+ current.notices=current.notices.filter(notice=>!notice.id.startsWith('job-')&&!(notice.id.startsWith('major-project:')||notice.id.startsWith('location-completion:')));
  if(current.notices.length!==count)save();
 }
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
+const tutorialTopics=[
+ ['Mall navigation','Use scene hotspots or the navigation menu to move. Inspect a store entrance before entering. Locked routes open as you progress.'],
+ ['Restoration requirements','Open Restoration to see the materials, reusable tools and crew needed for each task. Cleaning generally unlocks repairs.'],
+ ['The portal and 1986 merchants','Reach the Hidden Room through the upper employee service area. Use the portal to shop in 1986 and return to the present to restore the mall.'],
+ ['Buying materials and tools','Use quantities and packs to buy the materials on your shopping list. A reusable tool serves the whole community. One pair of Heavy-Duty Work Gloves is required for janitorial work.'],
+ ['Community Chest and salvage','Check the Community Chest at the Loading Docks. You can sell salvage in bulk at the pawn shop in 1986.'],
+ ['Community needs','Open Resources to compare projected coverage for Food, Water, Bedding, Warmth, Security, Hygiene and Happiness.'],
+ ['Recruitment','Open Community to review survivor offers, their deadlines and who can work. Check your supply coverage before accepting.'],
+ ['Independent workforce','Use the workforce panel to allocate available workers. Jobs still need eligible workers, materials and tools.'],
+ ['Location priorities','Choose Prioritize Location in a restoration panel to put that location first for eligible crew work.'],
+ ['Major projects and RP','Review major projects from Major Projects, including their recipes while shopping. Escalator mechanical repairs unlock free movement. Location completion bonus RP counts toward the campaign score.'],
+ ['Daily progression and departures','Actions advance the clock after Day 1 starts. Check coverage before closing. A need short for two consecutive days triggers an urgent warning. On the third, affected residents and their families can leave.']
+];
+function tutorialHelp(step=null,intro=false){
+ const body=openPanel(intro?'Day 0 Tutorial':'Tutorial & Help');
+ if(step===null){
+  tutorialTopics.forEach(([topic],index)=>button(topic,()=>tutorialHelp(index),body));
+  button('Back to Options',()=>showPanel('Options'),body);
+  return;
+ }
+ const [topic,description]=tutorialTopics[step];
+ text(body,topic,'h3');
+ text(body,description);
+ if(step>0)button('Previous',()=>tutorialHelp(step-1,intro),body);
+ if(step<tutorialTopics.length-1)button('Next',()=>tutorialHelp(step+1,intro),body);
+ button(intro?(step===tutorialTopics.length-1?'Finish Tutorial':'Exit Tutorial'):'All Topics',()=>intro?confirmBeginDay():tutorialHelp(),body);
+}
 function confirmBeginDay(){
- const body=openPanel('Ready to Begin Day 1?');
- text(body,'Starting Day 1 activates the game clock and daily community requirements. Make sure you have finished your preparations.');
- button('Begin Day 1',()=>{
+ const body=openPanel('Day 0 · Preparation');
+ text(body,'Explore, shop and inspect requirements before the 30-day campaign begins. Restoration and expeditions unlock on Day 1.');
+ button('Start Day 1',()=>{
   panel.close();
   update(()=>{feedback=beginDay(state);});
  },body);
- button('Continue Preparing',()=>panel.close(),body).focus();
+ button('Prepare',()=>panel.close(),body).focus();
+ button('Tutorial',()=>tutorialHelp(0,true),body);
 }
 function passTime(){
  const body=openPanel('Pass Time');
@@ -326,6 +355,7 @@ function render(){
  const pixel=!atOpening&&futureInterior&&retailPrototype(room.id);
  const cleared=pixel&&localDone?.['clear-room'];
  lightingArtwork(viewport,lights?room.id:null,upperLanding,cleared);
+ viewport.dataset.navigationIndicators=String(state.settings.navigationIndicators!==false);
  viewport.toggleAttribute('data-pixel-cleared',Boolean(cleared));
  const treatment=el('retail-finishes');
  treatment.hidden=!cleared;
@@ -338,7 +368,7 @@ function render(){
  if(!pixel&&!atOpening&&futureInterior&&paint?.color)viewport.style.setProperty('--room-paint',paint.color);
  else viewport.style.removeProperty('--room-paint');
  el('art-viewport').dataset.preset=scene?.effects||(room.id==='storage'&&state.era==='future'?'portal':'none');
- el('status').textContent=(atOpening?(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':'DEVTEST'):(state.setupActive?'SETUP · Day 1 · 8:00 AM paused':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
+ el('status').textContent=(atOpening?(state.setupActive?'Day 0 · Preparation':'DEVTEST'):(state.setupActive?'Day 0 · Preparation':(state.era==='future'?'After the Fall':'1986')+' · Day '+String(state.day).padStart(2,'0')+' / '+rules.days+' — '+formatTime(phase(state).minute)))+' · '+money(state.cash)+' · '+state.points+' RP · DEVTEST';
  el('location').textContent=atOpening?scene.title:destinationName(room.id)+(state.inside?' · Interior':'');
  delete el('description').dataset.storefrontPreview;
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
@@ -373,7 +403,7 @@ function render(){
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const restorationShortcut=el('restoration-shortcut');
- restorationShortcut.hidden=atOpening||state.setupActive||state.era!=='future'||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
+ restorationShortcut.hidden=atOpening||state.era!=='future'||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
  const navigate=sceneNavigation({
   layer:el('scene-navigation'),fallback:el('offscreen-exits'),
@@ -391,7 +421,14 @@ function render(){
   const duration=movementDuration(state,key,rules);
   return add(label+(duration===0?' · Free':' · '+duration+'m'),()=>perform(duration,action));
  };
- if(!atOpening)showNotices();
+ if(!atOpening){
+  showNotices();
+  if(state.settings.tutorialHints!==false&&state.day<=3){
+   const topic=state.location==='eastescalator'?9:state.location==='docks'?4:state.era==='past'?3:state.location==='storage'?2:0;
+   const hint=button('Help: '+tutorialTopics[topic][0],()=>tutorialHelp(topic,state.setupActive),actions);
+   hint.title=tutorialTopics[topic][1];
+  }
+ }
  if(!atOpening&&phase(state).results){community.results();return;}
  if(atOpening){
   if(scene.extra)add(scene.extra,()=>{feedback=scene.response;});
@@ -403,12 +440,15 @@ function render(){
   return;
  }
  const finishActions=()=>{
-  if(state.era==='future'&&!state.setupActive&&(!restrooms(room.id)||state.inside)){
+  if(state.era==='future'&&(!restrooms(room.id)||state.inside)){
    for(const id of relatedRestoration(room.id)){
     if(/^(east|west)1$/.test(id)&&restorationAvailable(state,id))button('Concourse Restoration',()=>community.room(id),actions);
    }
   }
-  if(state.setupActive)button('Begin Day 1',confirmBeginDay,actions);
+  if(state.setupActive){
+   button('Begin Day 1',confirmBeginDay,actions);
+
+  }
  };
  if(restrooms(room.id)){
   if(!state.inside){
@@ -416,7 +456,7 @@ function render(){
    travel('back','Back','travel',()=>state.history.at(-1)===room.links[0]?back(state):move(state,room.links[0]),
     {destination:mall[room.links[0]].name});
   }else{
-   if(state.era==='future'&&!state.setupActive)button('Food Court Restroom Restoration',()=>openRestoration(room.id),actions);
+   if(state.era==='future')button('Food Court Restroom Restoration',()=>openRestoration(room.id),actions);
    if(completed)button(completedProject.title,()=>community.locationFunction(room.id),actions);
    else add('Inspect Bathroom',()=>{feedback=state.era==='future'?'You inspect the sinks, stalls and plumbing.':'The bathroom is open and in use.';});
    travel('exit','Exit Bathroom','entry',()=>{state.inside=false;});
@@ -425,12 +465,12 @@ function render(){
   return;
  }
 
- if(room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
+ if(!state.setupActive&&room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
  if(!state.setupActive&&completed){
   button(completedProject.title,()=>community.locationFunction(room.id),actions);
  }
- if(!state.setupActive&&state.era==='future'&&futureInterior){
+ if(state.era==='future'&&futureInterior){
   if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
   else if(restorationAvailable(state,room.id)){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
@@ -471,7 +511,7 @@ function render(){
    if(state.setupActive)add('Search for Supplies · Free',()=>{feedback=search();});
    else spend('Search for Supplies','salvage',search);
   }
-  if(state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
+  if(!state.setupActive&&state.era==='future'&&salvage[room.id]&&!state.salvaged[room.id])spend('Scavenge Store','salvage',()=>scavenge(state));
   if(/^\d+$/.test(room.id)||concourseFacilities[room.parent]?.includes(room.id)){
    travel('exit','Exit Store','entry',()=>back(state),{destination:destinationName(returnLocation(state))});
   }else{
@@ -807,7 +847,7 @@ function devtools(body,section){
  }
  if(category==='Survivor Testing'){
   tool('Trigger Next Arrival',()=>{
-   state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep);
+   state.points=Math.max(state.points,(phase(state).recruitment.cursor+1)*rules.arrivalStep+(phase(state).locationBonusRp||0));
    arrivals(state);
   });
   text(body,'Adds the next eligible survivor arrival for interface and assignment testing.');
@@ -860,6 +900,19 @@ function showPanel(name){
  if(name==='Inventory')showInventory(body);
 
  if(name==='Options'){
+  button('Tutorial & Help',()=>tutorialHelp(),body);
+  for(const [key,label] of [['tutorialHints','Tutorial Hints'],['navigationIndicators','Navigation Indicators']]){
+   const toggle=button('',()=>update(()=>{
+    state.settings[key]=state.settings[key]===false;
+    refreshToggle();
+   }),body);
+   function refreshToggle(){
+    const enabled=state.settings[key]!==false;
+    toggle.textContent=label+': '+(enabled?'ON':'OFF');
+    toggle.setAttribute('aria-pressed',String(enabled));
+   }
+   refreshToggle();
+  }
   const navigationLabel=text(body,'Navigation','label');
   const navigationSelect=document.createElement('select');
   navigationSelect.add(new Option('Point-and-Click Navigation','point'));

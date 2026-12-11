@@ -39,11 +39,14 @@ test('final departures end an established campaign and persist recorded causes',
  assert.equal(phase(s).results.final,false);
  assert.equal(nextDay(s),true);
  closeDay(s);
+ assert.equal(population(s),1);
+ assert.equal(nextDay(s),true);
+ closeDay(s);
  assert.equal(population(s),0);
  s=reload(s);
  const r=phase(s).results;
  assert.equal(r.final,true);
- assert.equal(r.abandonment.days,3);
+ assert.equal(r.abandonment.days,4);
  assert.equal(r.abandonment.points,50);
  assert.equal(r.abandonment.peakPopulation,1);
  assert.ok(r.abandonment.causes.includes('food'));
@@ -59,7 +62,7 @@ test('a departure with remaining residents leaves the campaign active',()=>{
  arrivals(state);
  recruit(state,'Frank',true);
  recruit(state,'Steve',true);
- phase(state).workers.Frank.shortages.Frank={food:1};
+ phase(state).workers.Frank.shortages.Frank={food:2};
  closeDay(state);
  assert.deepEqual(phase(state).results.departures,['Frank']);
  assert.equal(population(state),1);

@@ -68,6 +68,7 @@ test('first-floor passages restore without residential functions and the single 
   assert.match(startWork(s,id,'electrical',{devtest:true}),/complete/);
   assert.match(startWork(s,id,'facility:dormitory',{devtest:true}),/Unknown task/);
  }
+ receive(s,'work-gloves');
  s.location='service';assert.deepEqual(repairKeys(s.location),['electrical','bulb','plumbing','drinking-fountains','sinks','walls']);
  for(const k of cleanKeys){receive(s,'garbage-bag');receive(s,'remover');receive(s,'cleaning');assert.match(startWork(s,'service',k),/complete/);}
  assert.match(startWork(s,'service','electrical'),/Missing.*electrical kit/i);

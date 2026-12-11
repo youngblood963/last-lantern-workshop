@@ -10,7 +10,7 @@ import {requiresOvernightRest} from '../labor.mjs';
 import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 
-const room=location=>({...fresh(),location,inside:true});
+const room=location=>({...fresh(),inventory:[{id:'work-gloves',quantity:1}],location,inside:true});
 const worker=(name,fields={})=>({name,profession:'General laborer',shortages:{},...fields});
 const add=(state,...crew)=>crew.forEach(w=>state.phase.workers[w.name]=w);
 const preview=(state,id,key)=>workCrewPlan(state,id,task(state,id,key));

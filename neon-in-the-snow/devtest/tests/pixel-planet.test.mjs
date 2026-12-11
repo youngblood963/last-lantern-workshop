@@ -9,7 +9,7 @@ import {startWork,task,minutesFor,repairComplete,restorationAvailable,autoPlaceC
 import {powered} from '../utilities.mjs';
 
 const id='211';
-const setup=()=>({...fresh(),location:id,inside:true});
+const setup=()=>({...fresh(),inventory:[{id:'work-gloves',quantity:1}],location:id,inside:true});
 const clean=s=>{for(const key of cleaningKeys(id))roomState(s,id).done[key]=true;};
 const repair=s=>{clean(s);Object.assign(roomState(s,id).done,{bulb:true,electrical:true,lock:true,walls:true});};
 const supplies=(state,items)=>Object.entries(items).forEach(([item,count])=>receive(state,item,count));

@@ -6,18 +6,18 @@ import {utilityEquipment,gardenReady,kitchenReady,storageReady} from './room-equ
 import {destinationName} from './mall-routes.mjs';
 import {operatingGenerators,centralPowerActive,fountainActive,centralHeatingActive,powerCoverage} from './utilities.mjs?v=pixel-prototype-1';
 import {recreationCapacity} from './recreation.mjs?v=pixel-prototype-1';
-import {needsEntry,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
+import {escalatorRepair,needsEntry,restrooms,repairKeys,cleaningOnly,downstairsConcourse,publicStructure,retailPrototype,retailRestored,retailRepairs} from './infrastructure.mjs?v=pixel-prototype-1';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 import {items} from './data/items.mjs?v=pixel-prototype-1';
 import {money} from './economy.mjs?v=pixel-prototype-1';
-import {projectList,quantity,colors} from './restoration.mjs?v=pixel-prototype-1';
+import {projectList,quantity,toolQuantity,colors} from './restoration.mjs?v=pixel-prototype-1';
 import {rules,needs,phase,actionAllowed,assessment,waterRate,formatTime,recruit,bulkRecruitmentPlan,cleaned,cleaningKeys,communityCapacity,furnishings,communitySecurity,memberNames,nextDay,canFurnish,canPlaceBedding,population} from './campaign.mjs?v=pixel-prototype-1';
 import {cosmeticWorkPlan,workProjectShift,installUtilityEquipment,usableStore,task,problem,minutesFor,workCrewPlan,startWork,transferSupply,forecast,repairComplete,restorationAvailable,collectDockStorage,removeFurnishing,scheduleWorkforce,workforceOverview,assistWork,jobIdentity,personalFurnishing,finishPreference,chooseFinish} from './work.mjs?v=pixel-prototype-1';
 import {projectLabor,locationCompleted,locationProjects,majorProjects,majorProjectProgress,freeMovementUnlocked,projectDefinitions,projectById,projectMaterialProgress,projectRequirementsComplete,completeProject} from './major-projects.mjs?v=self-sufficiency-1';
 import {placements} from './placement.mjs?v=pixel-prototype-1';
 import {artworkSource} from './art.js?v=r2-direct-1';
 
-function survivorArtId(name){
+export function survivorArtId(name){
  return String(name).toLowerCase().replaceAll(' ','-');
 }
 export function survivorSpriteSource(name){
@@ -114,7 +114,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    const furnishingCrew=furnishingLabor[spec.item]?.[1];
    information.textContent=[plan?.blocked?'':minutes?minutes+' min':furnishing?'Instant':'Ongoing duty',furnishingCrew>1?'Crew '+furnishingCrew+' required':'',...requirements,issue].filter(Boolean).join(' · ');
    action.textContent=plan?.blocked?'Crew required':'Work personally · '+minutes+' min';
-   action.disabled=Boolean(issue);
+   action.disabled=Boolean(issue)||s.setupActive;
   }
   bulbs?.addEventListener('change',refresh);color?.addEventListener('change',refresh);refresh();
   button('Back',back,body);
@@ -125,31 +125,54 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(page>0)button('Previous',()=>show(page-1),body);
   if((page+1)*pageSize<entries.length)button('More',()=>show(page+1),body);
  }
+ function materialRows(body,rows){
+  text(body,'Required materials and tools','h3');
+  for(const {name,count,have,reserved=0,tool=false,additional=false} of rows){
+   text(body,name+' · '+count+' required · '+have+' owned · '+Math.max(0,count-have-reserved)+' missing'+
+    (reserved?' · '+reserved+' reserved':'')+(tool?' · reusable tool':'')+(additional?' · available after keeping one janitorial pair':''));
+  }
+ }
+ function projectMaterialRows(body,s,project){
+  const committed=Object.fromEntries((phase(s).installations?.[project.id]?.materials||[]).map(row=>[row.id,row.count]));
+  materialRows(body,projectMaterialProgress(s,project).map(row=>({...row,reserved:committed[row.id],tool:project.tools?.includes(row.id),additional:row.id==='work-gloves'})));
+ }
  function majorProjectDetails(body,project,back){
-  const completed=Boolean(phase(state()).majorProjects?.[project.id]?.completed);
+  const s=state(),p=phase(s);
+  const completed=Boolean(p.majorProjects?.[project.id]?.completed);
   text(body,(completed?'Completed · ':'Benefits · ')+project.benefit);
+  if(project.id==='mall-accessibility'){
+   const id='eastescalator',key='escalator-repair';
+   const spec=task(s,id,key),crew=workCrewPlan(s,id,spec);
+   const job=p.labor?.jobs?.[jobIdentity(id,spec)];
+   const legacy=Object.values(p.workers).find(worker=>worker.job?.room===id&&worker.job?.key===key)?.job;
+   const reserved=job?.spec.materials||Object.fromEntries(legacy?.materials||[]);
+   const repaired=Boolean(p.rooms[id]?.done[key]);
+   text(body,'Crew: '+crew.standardCrew+' required · Base labor: '+escalatorRepair.minutes/60+' hours'+
+    (crew.standardMinutes!==escalatorRepair.minutes?' · '+crew.standardMinutes+' min with the current Workshop bonus':''));
+   text(body,repaired?'Mechanical repairs complete':job?Math.floor(100*(job.total-job.remaining)/job.total)+'% complete · '+job.remaining+' crew-min remaining':legacy?legacy.left+' min remaining':'Mechanical repairs not started');
+   materialRows(body,[
+    ...Object.entries(spec.materials).map(([id,count])=>({name:items[id].name,count,have:quantity(s,id),reserved:repaired?count:reserved[id]})),
+    ...spec.tools.map(id=>({name:items[id].name,count:1,have:toolQuantity(s,id),tool:true}))
+   ]);
+   return;
+  }
   if(completed)return;
-  const running=phase(state()).labor?.jobs?.['major:'+project.id];
+  const running=p.labor?.jobs?.['major:'+project.id];
+  const plan=projectLabor(s,project.id);
+  projectMaterialRows(body,s,project);
   if(running){crewControls(body,running,back);return;}
-  const plan=projectLabor(state(),project.id);
+  const prerequisites=majorProjectProgress(s,project);
+  for(const row of prerequisites)text(body,(row.complete?'✓ ':'○ ')+row.label);
   if(plan){
    const {record,helpers,short}=plan;
    text(body,(record?'Paused · ':'Installation · ')+(record?.remaining??project.minutes)+' min remaining');
    text(body,'Crew '+(helpers.length+1)+'/'+project.crew+' · '+['You',...helpers.map(worker=>worker.name)].join(', '));
-   if(!record){
-    text(body,'Required materials','h3');
-    for(const row of projectMaterialProgress(state(),project))text(body,row.name+' · '+Math.min(row.have,row.count)+'/'+row.count+(row.reserve?' · retained/installed':' · consumed'));
-   }
-   const prerequisites=majorProjectProgress(state(),project);
-   for(const row of prerequisites)text(body,(row.complete?'✓ ':'○ ')+row.label);
-   const onSite=state().era==='future'&&state().location===project.location&&(!needsEntry(project.location)||state().inside);
+   const onSite=s.era==='future'&&s.location===project.location&&(!needsEntry(project.location)||s.inside);
    if(!onSite)text(body,'Visit the project site to work on installation.');
-   const shift=Math.min(record?.remaining??project.minutes,rules.end-phase(state()).minute);
-   const buttonText=record?'Resume installation':'Start installation';
-   const start=button(buttonText+' · '+shift+' min',()=>commit(()=>workProjectShift(state(),project.id),back),body);
-   start.disabled=short||!onSite||state().setupActive||shift<=0||!prerequisites.every(row=>row.complete)||(!record&&!projectRequirementsComplete(state(),project));
-  }else for(const row of majorProjectProgress(state(),project))text(body,(row.complete?'✓ ':'○ ')+row.label);
-
+   const shift=Math.min(record?.remaining??project.minutes,rules.end-p.minute);
+   const start=button((record?'Resume installation':'Start installation')+' · '+shift+' min',()=>commit(()=>workProjectShift(state(),project.id),back),body);
+   start.disabled=short||!onSite||s.setupActive||shift<=0||!prerequisites.every(row=>row.complete)||(!record&&!projectRequirementsComplete(s,project));
+  }
  }
  function cosmeticMenu(id,back){
   const s=state(),body=openPanel(roomName(id)+' · Optional improvements');
@@ -437,7 +460,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    let count=0;
    for(const person of summary.people)for(const [need,reason] of Object.entries(person.reasons)){
     const streak=p.workers[person.group]?.shortages[person.name]?.[need]||0;
-    text(body,person.name+' · '+reason+(streak?' '+streak+' consecutive day(s).':''));
+    text(body,person.name+' · '+reason+(streak?' '+streak+' consecutive day(s).'+(streak===rules.departure-1?' Urgent: this resident may leave at closing.':''):''));
     count++;
    }
    if(!count)text(body,'No current concerns.');
@@ -544,8 +567,11 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
    }
    text(body,'Completion Rewards','h3');
    text(body,'+'+project.rp+' RP');
-   text(body,project.benefit);
-   for(const row of projectMaterialProgress(s,project))text(body,row.name+' · '+Math.min(row.have,row.count)+'/'+row.count+(row.reserve?' · retained/installed':' · consumed'));
+   if(project.id==='mall-accessibility')majorProjectDetails(body,project,()=>majorProjectsPanel(back));
+   else{
+    text(body,project.benefit);
+    if(!done)projectMaterialRows(body,s,project);
+   }
    if(done)text(body,'Completed achievement · reward already claimed.');
   }
  }

@@ -42,7 +42,7 @@ test('one escalator has one lighting recipe and one 720-minute mandatory crew jo
  assert.equal(quantity(s,'hardware'),0);
  assert.equal(quantity(s,'tools'),1);
  assert.equal(s.phase.rooms[east].done[key],true);
- assert.equal(s.points,10);
+ assert.equal(s.points,110);
 });
 
 test('Workshop halves rehabilitation and Mall Accessibility still grants +100 RP once',()=>{
@@ -87,7 +87,7 @@ test('old west work migrates and an unfinished combined work order keeps its tim
  advanceClock(s,47);
  assert.equal(s.phase.rooms[east].done[key],true);
  assert.equal(s.phase.rooms[west],undefined);
- assert.equal(s.points,10);
+ assert.equal(s.points,110);
 });
 
 test('portable generator installation takes 30 minutes solo even with the Workshop',()=>{

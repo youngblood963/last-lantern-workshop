@@ -21,6 +21,7 @@ function restoreLocation(s,id){
  for(const key of repairKeys(id))roomState(s,id).done[key]=true;
 }
 function supplyProject(s,id){
+ if(id==='repurpose:arcade')receive(s,'work-gloves');
  const project=projectById[id];
  for(const row of project.materials)receive(s,row.id,row.count);
  for(const item of project.tools||[])if(!toolQuantity(s,item))receive(s,item,1);
@@ -55,12 +56,10 @@ test('the catalog contains four infrastructure projects and exactly nine repurpo
  for(const project of projectDefinitions)for(const id of project.tools||[])assert.ok(items[id],`${project.id} references missing reusable tool ${id}`);
 });
 
-test('Mall Accessibility unlocks from restored atrium and the consolidated escalator and awards its established 100 RP once',()=>{
+test('Mall Accessibility unlocks from mechanical repair alone and awards its established 100 RP once',()=>{
  const s=fresh();
  assert.deepEqual(completeMajorProjects(s),[]);
  roomState(s,'eastescalator').done['escalator-repair']=true;
- assert.deepEqual(completeMajorProjects(s),[]);
- setupCentralPower(s);restoreLocation(s,'atrium');
  const completed=completeMajorProjects(s);
  assert.equal(completed.length,1);
  assert.equal(completed[0].id,'mall-accessibility');

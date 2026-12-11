@@ -28,7 +28,8 @@ export const projectList=location=>Object.values(projects).filter(project=>proje
 export const quantity=(state,id)=>state.inventory.find(entry=>entry?.id===id)?.quantity||0;
 export function toolQuantity(state,id){
  const carried=state.inventory.reduce((total,entry)=>total+(entry?.id===id?entry.quantity:0),0);
- return Object.values(state.phase?.rooms||{}).reduce((total,room)=>total+(room.stock?.[id]||0),carried);
+ const total=Object.values(state.phase?.rooms||{}).reduce((sum,room)=>sum+(room.stock?.[id]||0),carried);
+ return Math.max(0,total-(id==='work-gloves'?(state.phase?.projectCommitted?.[id]||0):0));
 }
 export const completed=(state,project)=>state.projects[project.id];
 export function requirements(state,project,color){

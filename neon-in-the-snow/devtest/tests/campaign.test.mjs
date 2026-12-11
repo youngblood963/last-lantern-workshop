@@ -6,7 +6,7 @@ import {quantity,restore} from '../restoration.mjs';
 import {rules,phase,assessment,arrivals,recruit,capacity,communitySecurity,cleaned,nextDay,resolveDay,waterRate,roomState} from '../campaign.mjs?v=pixel-prototype-1';
 import {startWork,advanceClock,timed,removeFurnishing,recordLegacy,forecast,repairComplete,collectDockStorage} from '../work.mjs?v=pixel-prototype-1';
 
-const ready=(id='101')=>({...fresh(),intro:12,location:id,inside:true});
+const ready=(id='101')=>({...fresh(),inventory:[{id:'work-gloves',quantity:1}],intro:12,location:id,inside:true});
 const reload=s=>load({getItem:name=>name===key?JSON.stringify(s):null});
 function stock(s,resources){
  for(const [id,count] of Object.entries(resources))receive(s,id,count);
@@ -79,18 +79,18 @@ test('family recruitment, consecutive per-need shortages and departure survive r
  s.points=150;arrivals(s);
  assert.equal(recruit(s,'Margaret',true),true);
  assert.equal(assessment(s).needed,2);
- stock(s,{water:16,hygiene:8,'family-tent':1});
+ stock(s,{water:20,hygiene:10,'family-tent':1});
  startWork(s,'101','install:family-tent',{devtest:true});
  roomState(s,'101').done.lock=true;roomState(s,'102').done.lock=true;
- for(let day=1;day<=4;day++){
+ for(let day=1;day<=5;day++){
   phase(s).dailyHappiness=10;
   if(day===2)stock(s,{food:2});
   advanceClock(s,840);
   s=reload(s);
   const r=phase(s).results;
-  assert.equal(r.people.find(p=>p.name==='Lucy').streaks.food,day===2?undefined:day===4?2:1);
-  assert.deepEqual(r.departures,day===4?['Margaret','Lucy']:[]);
-  if(day<4)assert.equal(nextDay(s),true);
+  assert.equal(r.people.find(p=>p.name==='Lucy').streaks.food,day===2?undefined:day>=3?day-2:1);
+  assert.deepEqual(r.departures,day===5?['Margaret','Lucy']:[]);
+  if(day<5)assert.equal(nextDay(s),true);
  }
 });
 test('concurrent legacy work reserves materials and carries across days at standard durations',()=>{
@@ -236,7 +236,7 @@ test('all thirty days persist once, and daily production agrees with the dashboa
 });
 
 test('fresh campsite keeps its existing allowances and accepts furnishings before cleaning',()=>{
- const s=ready('food');
+ const s={...fresh(),intro:12,location:'food'};
  s.inside=false;
  const initial=assessment(s);
  assert.equal(initial.needed,0);

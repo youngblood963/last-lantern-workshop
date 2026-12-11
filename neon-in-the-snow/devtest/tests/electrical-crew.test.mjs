@@ -10,7 +10,7 @@ import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 import {requiresOvernightRest} from '../labor.mjs';
 
-const room=location=>({...fresh(),location,inside:true});
+const room=location=>({...fresh(),inventory:[{id:'work-gloves',quantity:1}],location,inside:true});
 function add(s,name,extra={}){s.phase.workers[name]={name,profession:'General laborer',shortages:{},...extra};}
 function clean(s,id){s.phase.rooms[id]={done:Object.fromEntries(cleaningKeys(id).map(key=>[key,true])),installed:{}};}
 function give(s,items){for(const [id,n] of Object.entries(items))receive(s,id,n);}

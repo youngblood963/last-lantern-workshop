@@ -12,7 +12,7 @@ import {items,rollSalvage} from './data/items.mjs?v=pixel-prototype-1';
 import {projectDefinitions,completeMajorProjects,locationRestored,locationCompleted,locationProjects,greenhouseActive,communalKitchenActive,communityShowersActive,communityLaundryActive} from './major-projects.mjs?v=self-sufficiency-1';
 
 export const rules={
- days:30,plannedPopulation:50,start:480,end:1320,cropDays:3,waterYield:4,departure:2,
+ days:30,plannedPopulation:50,start:480,end:1320,cropDays:3,waterYield:4,departure:3,
  duration:{travel:5,entry:5,portal:0,trade:0,salvage:15,bulb:5,bag:5,heater:10,furniture:15,generator:30,lock:30,debris:30,garbage:30,graffiti:30,sanitize:30,plant:30,harvest:30,cook:30,paint:60,walls:30,'clear-room':30,ceiling:30,flooring:30,plumbing:60,electrical:60,bed:120,bunk:180,facility:120,scout:210,'scout-fuel':210,study:90,'entrance-doors':60,'entrance-windows':45,'escalator-repair':escalatorRepair.minutes,...Object.fromEntries(Object.entries(restroomFixtures).map(([id,fixture])=>[id,fixture.minutes])),guard:0},
  arrivalStep:50,arrivalDays:2,
  foodYield:2,cookYield:4,harvestYield:3,farmMultiplier:2
@@ -219,15 +219,7 @@ export function migrateCampaign(state){
  const p=phase(state);
  p.dailyHappiness??=0;
  delete p.purchasedSecurity;
- if(p.communityBalanceRevision!==1){
-  for(const worker of Object.values(p.workers)){
-   for(const shortages of Object.values(worker.shortages||{})){
-    delete shortages.happiness;
-    delete shortages.hygiene;
-   }
-  }
-  p.communityBalanceRevision=1;
- }
+ p.communityBalanceRevision=1;
  cancelIneligibleCosmetics(state);
  consolidateEscalator(state);
  consolidateLaundry(state);
@@ -295,7 +287,7 @@ export function migrateCampaign(state){
     slots-=child?2:1;
    }
   }
-  p.recruitment={cursor:Math.floor(state.points/rules.arrivalStep),seen:[...seen]};
+  p.recruitment={cursor:Math.floor(recruitmentPoints(state)/rules.arrivalStep),seen:[...seen]};
   for(const [id,room] of Object.entries(p.rooms)){
    if(cleaned(state,id))p.accomplished[id+':cleaned']=true;
    if(repairKeys(id).every(key=>room.done?.[key]||(key==='paint'&&state.projects[id+'-paint'])))p.accomplished[id+':repaired']=true;
@@ -323,9 +315,10 @@ export function migrateCampaign(state){
  if(completeMajorProjects(state).length)arrivals(state);
  return state;
 }
+export const recruitmentPoints=state=>state.points-(phase(state).locationBonusRp||0);
 export function arrivals(state){
  const p=phase(state);
- const earned=Math.floor(state.points/rules.arrivalStep);
+ const earned=Math.floor(recruitmentPoints(state)/rules.arrivalStep);
  while(p.recruitment.cursor<earned){
   p.recruitment.cursor++;
   const entry=roster.find(([name])=>!p.recruitment.seen.includes(name));
@@ -539,7 +532,7 @@ export function resolveDay(state){
   w.shortages[person.name]=person.streaks;
   for(const [need,streak] of Object.entries(person.streaks)){
    if(streak>=rules.departure)departed.add(w.name);
-   else notice(state,person.name+'-'+need,person.name+' needs '+(need==='shelter'?'bedding':need)+'.');
+   else notice(state,person.name+'-'+need,(streak===rules.departure-1?'URGENT · ':'')+person.name+' needs '+(need==='shelter'?'bedding':need)+(streak===rules.departure-1?' and will leave tomorrow if the shortage continues.':'.'));
   }
  }
  const departures=[];

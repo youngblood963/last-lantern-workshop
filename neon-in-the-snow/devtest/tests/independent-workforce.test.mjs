@@ -10,7 +10,7 @@ import {receive} from '../economy.mjs';
 import {quantity} from '../restoration.mjs';
 
 function setup(n,allocation){
- const s={...fresh(),location:'101',inside:true,starterLoot:{}};
+ const s={...fresh(),inventory:[{id:'work-gloves',quantity:1}],location:'101',inside:true,starterLoot:{}};
  for(let i=0;i<n;i++)s.phase.workers['Crew '+i]={name:'Crew '+i,profession:'Laborer',shortages:{}};
  assert.equal(setAllocation(s,allocation),true);
  return s;

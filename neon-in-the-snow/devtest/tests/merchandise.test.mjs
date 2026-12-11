@@ -39,7 +39,7 @@ test('each project can buy its full recipe before that project is completed',()=
 
 test('stock groups the individual fluorescent tube next to its bulk pack',()=>{
  const lights=merchandiseCategories(stock(shop(newCampaign(),'110'))).find(([name])=>name==='Electrical')[1].map(item=>item.id);
- assert.equal(lights.indexOf('tube-pack'),lights.indexOf('tube')+1);
+ assert.deepEqual(lights.filter(id=>id.startsWith('tube')),['tube','tube-case','tube-pack']);
 });
 
 test('cosmetic packs can be bought before Pixel Planet and permanent tools stay visible as owned',()=>{

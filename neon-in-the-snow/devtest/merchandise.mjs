@@ -34,6 +34,7 @@ const restorationCategories={
 const categoryByItem=Object.fromEntries(Object.entries(restorationCategories).flatMap(
  ([category,ids])=>ids.map(id=>[id,category])));
 function category(item){
+ if(item.id==='heavy-duty-wiring')return 'Electrical Supplies';
  if(categoryByItem[item.id])return categoryByItem[item.id];
  if(['generator','fuel','fuel-can'].includes(item.id))return 'Generators & Accessories';
  if(item.category==='Project Equipment')return 'Industrial & Commercial Equipment';

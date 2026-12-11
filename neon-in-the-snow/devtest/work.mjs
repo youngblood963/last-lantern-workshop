@@ -28,7 +28,7 @@ const taskRows=[
  ['graffiti','Remove graffiti','Janitor',{remover:1}],['sanitize','Sanitize interior','Janitor',{cleaning:1}],
  ['bulb','Restore overhead lighting','Electrician',{tube:1}],['electrical','Repair electrical wiring','Electrician',{},['wire']],
  ['walls','Repair Walls','Carpenter',{'joint-compound':1},['tools']],
- ['clear-room','Clear Room','General laborer',{}],
+ ['clear-room','Clear Room','General laborer',{},['work-gloves']],
  ['ceiling','Replace Ceiling Tiles','Carpenter',{'ceiling-tile':1},['tools']],
  ['flooring','Install Flooring','Carpenter',{},['flooring-tools']],
  ['lock','Replace the door lock','Carpenter',{lockset:1}],['paint','Paint walls','Painter',{},['brush']],
@@ -41,7 +41,7 @@ const taskRows=[
  ['plant','Plant seeds','Farmer',{seeds:1}],['harvest','Harvest crop','Farmer',{}],['cook','Prepare food','Cook',{}],
  ['guard','Stand security watch','Security guard',{}],['scout','Scavenge outside the mall','General laborer',{}],['scout-fuel','Salvage Fuel outside the mall','General laborer',{}]
 ];
-const base=Object.fromEntries(taskRows.map(([key,label,profession,materials,tools=[]])=>[key,{key,label,profession,materials,tools,duration:key}]));
+const base=Object.fromEntries(taskRows.map(([key,label,profession,materials,tools=[]])=>[key,{key,label,profession,materials,tools:profession==='Janitor'?['work-gloves']:tools,duration:key}]));
 const legacyDuration={'food-debris':'debris','food-tables':'sanitize','food-graffiti':'graffiti','food-paint':'paint','pizza-graffiti':'graffiti','pizza-paint':'paint'};
 export function task(state,id,key,color,count=1){
  if(projects[key]?.location===id){
@@ -51,6 +51,7 @@ export function task(state,id,key,color,count=1){
   const profession=base[duration]?.profession||'Carpenter';
   const materials=Object.fromEntries(rows.filter(r=>r.consumed&&r.id).map(r=>[r.id,r.count]));
   const tools=rows.filter(r=>!r.consumed).map(r=>r.id);
+  if(profession==='Janitor')tools.push('work-gloves');
   return {key,label:project.name,profession,duration,project,color,materials,tools};
  }
  if(key.startsWith('study:')){
@@ -318,6 +319,17 @@ function finish(state,id,spec,worker){
    effects.push('Repairs complete.');
    logEvent(state,'Completed repairs at '+mall[id].name+'.');
   }
+  if((cleaningKeys(id).includes(spec.duration)||repairKeys(id).includes(key))&&id!=='restrooms2'&&restorable(id)&&(retailPrototype(id)?retailRestored(state,id):cleaned(state,id==='maintenance'?'service':id)&&repairComplete(state,id))){
+   const bonus=award(state,id+':location-completion',100);
+   if(bonus){
+    p.locationBonusRp=(p.locationBonusRp||0)+bonus;
+    rp+=bonus;
+    const message='LOCATION FULLY RESTORED — +100 RP · '+mall[id].name;
+    notice(state,'location-completion:'+id,message);
+    logEvent(state,message);
+    effects.push(message);
+   }
+  }
   for(const completed of completeMajorProjects(state)){
    rp+=completed.awardedRp;
    effects.push('MAJOR PROJECT COMPLETED · '+completed.title+' · +'+completed.awardedRp+' RP.');
@@ -510,6 +522,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
 }
 
 export function autoPlaceCommunityGoods(state){
+ if(state.setupActive)return;
  for(const entry of [...state.inventory]){
   const item=items[entry?.id];
   if(!item)continue;

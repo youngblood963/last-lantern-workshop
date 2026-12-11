@@ -120,12 +120,12 @@ test('public structures require entrance crews while enclosed service areas gain
   for(const name of (id==='entrance'?['Frank']:['Frank','Rosa']))state.phase.workers[name]={name,profession:'Carpenter',shortages:{}};
   assert.match(startWork(state,id,key),/complete/i);
   assert.equal(state.phase.minute-before,minutes);
-  assert.equal(state.points,10);
+  assert.equal(state.points,id==='eastescalator'?110:10);
   assert.equal(quantity(state,'tools'),1);
   for(const item of Object.keys(materials))assert.equal(quantity(state,item),0);
   assert.ok(reload(state).phase.rooms[id].done[key]);
  }
- const state={...fresh(),location:'balcony'};
+ const state={...fresh(),location:'balcony',inventory:[{id:'work-gloves',quantity:1}]};
  for(const id of ['balcony','service2','corridor2']){
   state.location=id;
   assert.deepEqual(repairKeys(id),id==='balcony'?[]:['walls']);

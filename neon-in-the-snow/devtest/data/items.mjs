@@ -41,15 +41,17 @@ catalog('Construction Supplies','106',[
 ]);
 catalog('Electrical Supplies','110',[
  ['bulb','Incandescent Light Bulb',1,'A standard incandescent bulb.'],
+ ['bulb-pack','Incandescent Bulbs — 4 Pack',4,'Four standard incandescent bulbs.',{product:'bulb',size:4}],
  ['colored-bulb','Colored Light Bulb',1.5,'A colored bulb for accent lighting.'],
  ['tube','Fluorescent Tube',3.5,'A replacement tube for an overhead fixture.'],
+ ['tube-case','Fluorescent Tubes — Commercial Case',85,'Thirty replacement fluorescent tubes.',{product:'tube',size:30}],
  ['tube-pack','Fluorescent Tubes — 10 Pack',30.5,'Ten replacement tubes for overhead lighting. Save $4.50 compared with buying ten individual tubes.',{product:'tube',size:10}],
  ['wire','Electrical Wire',5.5,'A coil of insulated wire.'],
  ['electrical-kit','Electrical Repair Kit',9.5,'Connectors and spare parts for basic repairs.'],
  ['extension','Extension Cord',9,'A grounded power cord.',{purchaseClass:'installable'}],
  ['generator','Portable Generator',350,'A portable source of temporary power.',{purchaseClass:'installable'}]
 ]);
-catalog('Furnishings','department',[['blanket','Blanket',10,'A warm blanket.']]);
+catalog('Furnishings','department',[['blanket','Blanket',10,'Material required for Residential Tent City.']]);
 catalog('Bedding Supplies','department',[
  ['sleeping-bag','Basic Sleeping Bag',17,'Place in any cleaned future location for +1 community Bedding.',{capacity:1}],
  ['insulated-bag','Insulated Sleeping Bag',26,'Place in a cleaned future location for +1 community Bedding.',{capacity:1}],
@@ -141,7 +143,6 @@ Object.assign(items['colored-bulb'],{happiness:1,description:'Install in a power
 items.tube.description='Overhead lighting material. Completed and powered overhead lighting adds +1 community Security.';
 items.lamp.description='Accepts an incandescent or colored bulb. Requires repaired wiring and a fueled regional generator.';
 items.generator.description='Install at a concourse or common-area generator point. Consumes 1 Fuel per operating day.';
-items.blanket.warmth=1;
 for(const [id,warmth,happiness] of [['sleeping-bag',0,0],['insulated-bag',0,0],['double-bag',0,0],['small-tent',1,0],['family-tent',2,0],['cot',0,1]]){
  Object.assign(items[id],{shop:'205',warmth,happiness});
 }
@@ -408,7 +409,7 @@ supply('106',[
  ['tool-cabinet','Tool Cabinet',85,'Storage for the Community Workshop.'],
  ['socket-wrench-set','Socket & Wrench Set',29.5,'Station equipment for the Community Workshop.'],
  ['fuel-can','Fuel Can',9,'Portable fuel container for scavenging operations.'],
- ['work-gloves','Heavy-Duty Work Gloves',5,'Work gloves for scavenging operations.'],
+ ['work-gloves','Heavy-Duty Work Gloves',5,'One reusable pair is required for janitorial work. The Scavenging Operations Center requires five additional pairs.'],
  ['storage-crate','Storage Crate',7.5,'Storage for recovered goods.'],
  ['hand-truck','Hand Truck',55,'Equipment for moving recovered goods.'],
  ['dryer-vent-kit','Dryer Vent Kit',9,'Replacement venting for the Community Laundry.']
@@ -452,3 +453,10 @@ additionalStock['205']=additionalStock['205'].filter(id=>id!=='insulated-bag');
 supply('205',[['thermal-blanket','Emergency Thermal Blanket',2.5,'Provides +1 community Warmth today.',{dailyResource:'warmth'}]]);
 supply('106',[['barricade-supplies','Barricade Supplies',4,'Provides +1 community Security today.',{dailyResource:'security'}]]);
 for(const shop of ['207','117','department'])additionalStock[shop]=[...(additionalStock[shop]||[]),'thermal-blanket'];
+
+items['battery-four-pack']={...items['battery-pack'],id:'battery-four-pack',name:'Batteries — 4 Pack',price:1200,product:'battery-pack',size:4};
+for(const ids of Object.values(additionalStock)){
+ if(ids.includes('battery-pack'))ids.push('battery-four-pack');
+ if(ids.includes('bulb'))ids.push('bulb-pack');
+ if(ids.includes('tube'))ids.push('tube-case');
+}

@@ -13,6 +13,7 @@ function restored(state,id){
  state.phase.rooms[id]={done,installed:{}};
 }
 function supplies(s,id){
+ if(id==='repurpose:arcade')receive(s,'work-gloves');
  for(const row of projectById[id].materials)receive(s,row.id,row.count);
  for(const tool of projectById[id].tools||[])receive(s,tool);
 }

@@ -48,6 +48,7 @@ export function scavengeStarterLoot(state){
  return 'Recovered: '+finds.map(id=>({food:'Canned Food',water:'Bottled Water',hygiene:'Bar of Soap'})[id]||items[id].name).join(' · ')+'.';
 }
 export function scavenge(state){
+ if(state.setupActive)return false;
  const source=salvage[state.location];
  if(state.location==='docks'&&state.era==='future'&&!state.salvaged.docks){
   state.salvaged.docks=true;receive(state,'fuel',5);return 'Recovered 5 Fuel at the loading docks.';

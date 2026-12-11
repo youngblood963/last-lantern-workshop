@@ -37,7 +37,7 @@ export function projectMaterialProgress(state,projectOrId){
  const project=typeof projectOrId==='string'?projectById[projectOrId]:projectOrId;
  if(!project)return [];
  const physicalCount=id=>quantity(state,id)+Object.values(phase(state).rooms||{}).reduce((n,room)=>n+(room.installed?.[id]||0)+(room.recreation?.[id]||0),0);
- const rows=project.materials.map(row=>({id:row.id,name:items[row.id]?.name||row.id,count:row.count,have:Math.max(0,row.reserve?physicalCount(row.id)-committed(state,row.id):Math.min(quantity(state,row.id),physicalCount(row.id)-committed(state,row.id))),reserve:row.reserve,consumed:!row.reserve}));
+ const rows=project.materials.map(row=>({id:row.id,name:items[row.id]?.name||row.id,count:row.count,have:Math.max(0,row.reserve?physicalCount(row.id)-committed(state,row.id)-Number(row.id==='work-gloves'):Math.min(quantity(state,row.id),physicalCount(row.id)-committed(state,row.id))),reserve:row.reserve,consumed:!row.reserve}));
  for(const id of project.tools||[])rows.push({id,name:items[id]?.name||id,count:1,have:toolQuantity(state,id),reserve:true,consumed:false});
  return rows;
 }
@@ -167,7 +167,10 @@ function finishProject(state,project){
   const record=p.majorProjects[id];record.startedDay=state.day;record.startedMinute=p.minute;
   p.scavengingProgressMinutes=0;
  }
- if(id==='mall-accessibility')p.freeMovement=true;
+ if(id==='mall-accessibility'){
+  p.freeMovement=true;
+  p.notices.push({id:'major-project:'+id,message:'MAJOR PROJECT COMPLETED · '+project.title+' · +'+awardedRp+' RP.'});
+ }
  if(id==='central-generator'){
   p.generators??={};p.generators.loadingDocks={enabled:true};
  }

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { advance, chapterLabel, hint, inspect, interaction, newGame, readProgress, travel } from '../world.mjs';
 import { closeCrowSight, farm, silkVisible, startChapterFour } from '../chapter-four.mjs';
 import { loadoutEntries } from '../loadout.mjs';
+import { renderFarm } from '../render-farm.mjs';
 
 const item = id => ({type:'item',id});
 const ability = id => ({type:'ability',id});
@@ -47,12 +48,13 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   assert.ok(s.inventory.includes('dog-bone'));
   move(s,'farm-backyard');
   assert.equal(travel(s,'farm-basement'),false);
+  assert.equal(travel(s,'farm-interior'),false);
   assert.match(act(s,'cellar')[0],/locked/);
   act(s,'stick');
   move(s,'farm-porch');
   act(s,'gracie',item('stick'));
   assert.ok(!s.inventory.includes('stick'));
-  move(s,'farm-interior');
+  move(s,'farm-backyard','farm-interior');
   act(s,'shawl');
   move(s,'farm-basement');
   assert.equal(interaction(s,'bust','hand'),null);
@@ -80,7 +82,9 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   closeCrowSight(s);
   assert.equal(s.dialogue,null);
   move(s,'farm-tower');
-  act(s,'tower',ability('troll'));
+  assert.match(act(s,'tower',ability('troll'))[0],/vines grow/);
+  s = restore(s);
+  assert.ok(farm(s).towerAccess && !farm(s).web);
   move(s,'farm-study','farm-tower','farm-woods','farm-backyard','farm-porch','farm-road','cornfield-road');
   move(s,'farm-road','farm-porch','farm-backyard','farm-woods','farm-tower','farm-study');
   assert.ok(s.inventory.includes('dog-bone'));
@@ -123,30 +127,79 @@ test('Helping Hand retrieves the bonnet once and optional cabinet openers work b
   }
 });
 
-test('each separate barn entry counts and the third remains valid until exit', () => {
-  for (const recruitedOn of [1,2,3,0]) {
-    let s = start();
-    move(s,'farm-road');
-    for (let visit = 1; visit <= 3; visit++) {
+test('barn encounters are spent separately and queue across visits and reloads', () => {
+  for (const recruitedOn of ['initial','wheelbarrow','tower',null]) {
+    let s = start(['troll'],['shawl']);
+    move(s,'farm-road','farm-barn');
+    act(s,'wheelbarrow');
+    s = restore(s);
+    assert.ok(silkVisible(s));
+    assert.equal(interaction(s,'silk','hand').tooltip,false);
+    if (recruitedOn === 'initial') act(s,'silk');
+    move(s,'farm-road','farm-barn');
+    assert.equal(silkVisible(s),false);
+    move(s,'farm-road','farm-porch','farm-backyard','farm-woods');
+    act(s,'woman',item('wheelbarrow'));
+    act(s,'woman',item('shawl'));
+    move(s,'farm-tower','farm-woods','farm-backyard','farm-porch','farm-road');
+    s = restore(s);
+    for (const opportunity of ['wheelbarrow','tower']) {
       move(s,'farm-barn');
       s = restore(s);
-      assert.equal(farm(s).barnVisits,visit);
-      assert.ok(silkVisible(farm(s)));
-      act(s,'silk',undefined,'eye');
-      assert.ok(!s.found.includes('spider-creature'));
-      if (visit === recruitedOn) {
-        act(s,'silk');
-        assert.ok(s.found.includes('spider-creature'));
-        assert.equal(interaction(s,'silk','hand'),null);
-        break;
-      }
+      assert.equal(silkVisible(s),!s.found.includes('spider-creature'));
+      if (silkVisible(s)) assert.equal(farm(s).spiderEncounters.active,opportunity);
+      if (recruitedOn === opportunity) act(s,'silk');
       move(s,'farm-road');
     }
-    if (!recruitedOn) {
-      move(s,'farm-barn');
-      assert.ok(farm(s).spiderMissed);
-      assert.equal(interaction(s,'silk','hand'),null);
-    }
+    move(s,'farm-barn');
+    assert.equal(interaction(s,'silk','hand'),null);
+    assert.equal(s.found.includes('spider-creature'),Boolean(recruitedOn));
+  }
+});
+
+test('wheelbarrow return can be used before reaching the tower, regardless of delivery order', () => {
+  for (const delivery of [['wheelbarrow','shawl'],['shawl','wheelbarrow']]) {
+    const s = start(['troll'],['shawl','wheelbarrow']);
+    move(s,'farm-road','farm-barn','farm-road','farm-porch','farm-backyard','farm-woods');
+    delivery.forEach(id => act(s,'woman',item(id)));
+    move(s,'farm-backyard','farm-porch','farm-road','farm-barn');
+    assert.equal(farm(s).spiderEncounters.active,'wheelbarrow');
+    move(s,'farm-road','farm-barn');
+    assert.equal(silkVisible(s),false);
+    move(s,'farm-road','farm-porch','farm-backyard','farm-woods','farm-tower',
+      'farm-woods','farm-backyard','farm-porch','farm-road','farm-barn');
+    assert.equal(farm(s).spiderEncounters.active,'tower');
+  }
+});
+
+test('Singing with partial delivery only unlocks the tower encounter, including legacy saves', () => {
+  let s = at('farm-woods',{barnVisits:3,spiderMissed:true},['troll','siren'],['wheelbarrow']);
+  act(s,'woman',item('wheelbarrow'));
+  act(s,'woman',ability('siren'));
+  move(s,'farm-tower');
+  s = restore(s);
+  move(s,'farm-woods','farm-backyard','farm-porch','farm-road','farm-barn');
+  assert.equal(farm(s).spiderEncounters.active,'tower');
+  move(s,'farm-road','farm-barn');
+  assert.equal(silkVisible(s),false);
+});
+
+test('finale draws exactly the recruited monsters for every combination', () => {
+  const cast = [
+    ['living-scarecrow','farm-scarecrow'],
+    ['spider-creature','farm-spider'],
+    ['medusa','farm-medusa'],
+    ['witch','farm-witch'],
+  ];
+  for (let mask = 0; mask < 16; mask++) {
+    const recruited = cast.filter((_,i) => mask & (1 << i));
+    const s = at('farm-study',{stew:true},recruited.map(([id]) => id));
+    s.reduceMotion = true;
+    const art = [];
+    renderFarm(s,id => art.push(id));
+    assert.deepEqual(art.filter(id => cast.some(([,sprite]) => sprite === id)).sort(),
+      recruited.map(([,id]) => id).sort());
+    assert.ok(art.includes('farm-lottie-stew') && art.includes('farm-stew-cauldron'));
   }
 });
 

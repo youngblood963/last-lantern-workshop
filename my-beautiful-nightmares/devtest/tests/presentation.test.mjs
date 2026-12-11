@@ -12,6 +12,9 @@ test('Every story route has a scene hotspot and its reverse route', () => {
     assert.deepEqual(Object.keys(arrows[room]).sort(), [...destinations].sort());
     for (const destination of destinations) {
       if (room === 'casket' || (room === 'cemetery-entrance' && destination === 'street')) continue;
+      // The barn shortcut exits to the porch. The backyard door enters the house.
+      if (room === 'farm-barn' && destination === 'farm-porch') continue;
+      if (room === 'farm-backyard' && destination === 'farm-interior') continue;
       assert.ok(arrows[destination][room], `${destination} → ${room}`);
     }
   }

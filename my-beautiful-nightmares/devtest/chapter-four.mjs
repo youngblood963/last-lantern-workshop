@@ -34,9 +34,9 @@ const locations = {
 export const farmExits = {
   'cornfield-road':{'farm-road':['up',[52,38,28,33]]},
   'farm-road':{'cornfield-road':['down',[34,88,32,12]],'farm-porch':['up',[42,22,15,20]],'farm-barn':['up',[65,28,14,20]]},
-  'farm-porch':{'farm-road':['down',[31,89,33,11]],'farm-interior':['up',[46,36,17,30]],'farm-backyard':['right',[82,57,18,27]],'farm-barn':['left',[0,61,16,24]]},
-  'farm-barn':{'farm-road':['down',[38,88,28,12]],'farm-porch':['left',[1,67,18,20]]},
-  'farm-backyard':{'farm-porch':['right',[85,53,15,31]],'farm-basement':['down',[16,50,39,36]],'farm-woods':['down',[51,86,26,14]]},
+  'farm-porch':{'farm-road':['down',[31,89,33,11]],'farm-interior':['up',[46,36,17,30]],'farm-backyard':['left',[0,61,16,24]]},
+  'farm-barn':{'farm-road':['up',[59,32,20,32]],'farm-porch':['left',[1,67,18,20]]},
+  'farm-backyard':{'farm-porch':['right',[85,53,15,31]],'farm-interior':['up',[62,25,12,38]],'farm-basement':['down',[16,50,39,36]],'farm-woods':['down',[51,86,26,14]]},
   'farm-interior':{'farm-porch':['down',[40,87,26,13]],'farm-basement':['down',[72,57,27,34]]},
   'farm-basement':{'farm-interior':['up',[76,40,24,46]],'farm-backyard':['up',[8,40,24,37]]},
   'farm-woods':{'farm-backyard':['down',[39,87,29,13]],'farm-tower':['up',[62,10,22,48]]},
@@ -50,7 +50,7 @@ export const farmTargets = {
   'cornfield-road':{'dog-bone':['Dog Bone',[57,71,12,10]]},
   'farm-road':{scarecrow:['Scarecrow',[7,26,27,53]]},
   'farm-porch':{gracie:['Gracie',[45,56,18,27]]},
-  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[26,28,13,46]]},
+  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]]},
   'farm-backyard':{stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
   'farm-interior':{shawl:['Shawl',[2,42,17,38]]},
   'farm-basement':{
@@ -58,11 +58,11 @@ export const farmTargets = {
     bonnet:['Bonnet',[54,62,14,10]],'farm-window':['Window',[52,42,16,13]],
   },
   'farm-woods':{
-    woman:['Elderly Woman',[44,48,13,38]],crow:['Crow',[18,17,11,13]],
-    'nest-mirror':['Mirror',[26,9,10,10]],'distant-tower':['Distant Tower',[62,10,22,48]],
+    woman:['Elderly Woman',[44,48,13,38]],crow:['Crow',[12,10,10,13]],
+    'nest-mirror':['Mirror',[23,10,6,8]],'distant-tower':['Distant Tower',[62,10,22,48]],
   },
   'farm-tower':{tower:['Tower',[30,5,45,79]]},
-  'farm-study':{witch:['Witch',[61,34,19,57]]},
+  'farm-study':{witch:['Witch',[55,34,19,57]]},
 };
 
 const lottie = (s,...lines) => speak(s,lines.map(line => ['Lottie',line]));
@@ -70,7 +70,24 @@ const say = (s,who,...lines) => speak(s,lines.map(line => [who,line]));
 const effect = (s,name) => { s.dialogue.sceneEffect = name; };
 const recruit = (s,id,lines) => speak(s,lines,id);
 const clearedWoods = q => q.womanGone;
-export const silkVisible = q => q.barnVisits > 0 && q.barnVisits <= 3 && !q.spiderMissed;
+function spiderEncounters(s) {
+  const q = farm(s);
+  // Older saves only counted barn entries. Carry forward the initial visit,
+  // its active encounter if any, and milestones evidenced by the save.
+  return q.spiderEncounters ??= {
+    used: q.barnVisits ? ['initial'] : [],
+    active: s.room === 'farm-barn' && q.barnVisits && !q.spiderMissed ? 'initial' : null,
+    towerReached: s.room === 'farm-tower' || s.room === 'farm-study' || Boolean(q.towerAccess),
+  };
+}
+
+export function restoreFarm(s) {
+  if (s.chapter === 4) spiderEncounters(s);
+}
+
+export function silkVisible(s) {
+  return s.room === 'farm-barn' && !s.found.includes('spider-creature') && Boolean(spiderEncounters(s).active);
+}
 export const meshBonnet = [65,72,8,10];
 
 export function startChapterFour(s) {
@@ -84,7 +101,7 @@ export function startChapterFour(s) {
 export function farmExitAllowed(s,destination) {
   if (s.chapter !== 4) return true;
   const q = farm(s);
-  if (destination === 'farm-interior' && s.room === 'farm-porch') return q.gracieGone;
+  if (destination === 'farm-interior' && ['farm-porch','farm-backyard'].includes(s.room)) return q.gracieGone;
   if (destination === 'farm-basement' && s.room === 'farm-backyard') return q.cellarUnlocked;
   if (destination === 'farm-tower' && s.room === 'farm-woods') return clearedWoods(q);
   if (destination === 'farm-study') return q.towerAccess;
@@ -93,8 +110,16 @@ export function farmExitAllowed(s,destination) {
 
 export function enterFarmRoom(s,room,previous) {
   const q = farm(s);
-  if (previous === 'farm-barn' && q.barnVisits === 3 && !s.found.includes('spider-creature')) q.spiderMissed = true;
-  if (room === 'farm-barn' && !s.found.includes('spider-creature') && !q.spiderMissed) q.barnVisits = (q.barnVisits ?? 0) + 1;
+  const encounters = spiderEncounters(s);
+  if (previous === 'farm-barn') encounters.active = null;
+  if (room === 'farm-tower') encounters.towerReached = true;
+  if (room === 'farm-barn' && !s.found.includes('spider-creature')) {
+    const eligible = ['initial'];
+    if (q.womanGone && q.wheelbarrow && q.shawl) eligible.push('wheelbarrow');
+    if (encounters.towerReached) eligible.push('tower');
+    encounters.active = eligible.find(id => !encounters.used.includes(id)) ?? null;
+    if (encounters.active) encounters.used.push(encounters.active);
+  }
   if (previous === 'farm-basement' && room === 'farm-backyard') q.cellarUnlocked = true;
   if (room === 'farm-study' && !q.metWitch) {
     q.metWitch = true;
@@ -127,7 +152,7 @@ export function farmTargetBounds(s,target) {
 function present(s,id) {
   const q = farm(s);
   if (['dog-bone','stick','shawl','wheelbarrow'].includes(id)) return !s.acquired.includes(id);
-  if (id === 'silk') return silkVisible(q) && !s.found.includes('spider-creature');
+  if (id === 'silk') return silkVisible(s);
   if (id === 'scarecrow') return !s.found.includes('living-scarecrow');
   if (id === 'gracie') return !q.gracieGone;
   if (id === 'cellar') return !q.cellarUnlocked;
@@ -145,17 +170,19 @@ export function farmInteraction(s,target,mode,selection) {
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${locations[s.room][0]}`} : null;
   const object = farmTargets[s.room][target];
   if (!object || !present(s,target)) return null;
-  const [name] = object;
+  const concealed = target === 'silk' || target === 'nest-mirror';
+  const [name] = concealed ? ['this spot'] : object;
+  const tooltip = !concealed;
   if (selection) {
     const opensCabinet = selection.type === 'item' && selection.id === 'crowbar' ||
       selection.type === 'ability' && selection.id === 'banshee';
     if (opensCabinet && ['bust','bonnet'].includes(target)) return null;
-    return mode === 'hand' ? {label:`Use on ${name}`} : null;
+    return mode === 'hand' ? {label:`Use on ${name}`,tooltip} : null;
   }
-  if (mode === 'eye') return {label:`Examine ${name}`};
-  if (mode === 'hand') return {label:`Interact with ${name}`};
-  if (mode === 'talk' && ['gracie','woman','witch','crow'].includes(target)) return {label:`Talk to ${name}`};
-  return {kind:'invalid',label:`Talk to ${name}`};
+  if (mode === 'eye') return {label:`Examine ${name}`,tooltip};
+  if (mode === 'hand') return {label:`Interact with ${name}`,tooltip};
+  if (mode === 'talk' && ['gracie','woman','witch','crow'].includes(target)) return {label:`Talk to ${name}`,tooltip};
+  return {kind:'invalid',label:`Talk to ${name}`,tooltip};
 }
 
 function request(s) {
@@ -238,7 +265,7 @@ export function inspectFarm(s,target,mode,selection) {
       if (q.towerAccess) return 'That doesn’t seem to work here.';
       q.web = ability('spider-creature');
       q.towerAccess = true;
-      lottie(s,q.web ? 'A ladder made of silk! I think it’ll hold.' : 'Ouch! These stones are sharp. The scratches are already healing. I can keep climbing!');
+      lottie(s,q.web ? 'A ladder made of silk! I think it’ll hold.' : 'Look at those vines grow! They reach right up to the window. I can climb them!');
       effect(s,'farm-climb');
     } else if (target === 'tower' && ability('gargoyle')) {
       lottie(s,"That window's awfully small! I don't think I could fly through it.");

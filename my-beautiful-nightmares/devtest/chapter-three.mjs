@@ -339,6 +339,7 @@ export function restoreCathedral(s) {
 export function hintChapterThree(s) {
   const q = cathedral(s);
   const steps = [
+    [!q.brotherGone || !q.fisherGone,'Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.'],
     [!q.bucketWorm,'The boy upstairs seems to think those worms are worth something.'],
     [!q.fisherGone,'He’s watching the water so closely he’s forgotten what’s behind him.'],
     [!q.brotherGone,'His sister might know what gets under his skin.'],

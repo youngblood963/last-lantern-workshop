@@ -1,6 +1,6 @@
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=scarecrow-outfit-1';
-import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-two-music-1';
+import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-three-music-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=scarecrow-outfit-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
@@ -12,7 +12,7 @@ import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters
   chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=teddy-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-3';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-4';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=scarecrow-outfit-1';

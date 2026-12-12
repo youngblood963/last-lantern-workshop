@@ -204,7 +204,7 @@ export function inspectChapterThree(s, target, mode, selection) {
           q.reunited = true;
           lines.push(
             ['Little Girl','Lottie! You came!'],
-            ['Lottie','Of course I did! I saw those rotten brothers of yours outside.'],
+            ['Lottie','Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too.'],
             ['Little Girl','Have they been causing trouble again?'],
             ['Lottie','When aren’t they?'],
             ['Little Girl','Hehehe! I’m glad you’re here.'],
@@ -339,6 +339,7 @@ export function restoreCathedral(s) {
 export function hintChapterThree(s) {
   const q = cathedral(s);
   const steps = [
+    [!q.brotherGone || !q.fisherGone,'Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.'],
     [!q.bucketWorm,'The boy upstairs seems to think those worms are worth something.'],
     [!q.fisherGone,'He’s watching the water so closely he’s forgotten what’s behind him.'],
     [!q.brotherGone,'His sister might know what gets under his skin.'],

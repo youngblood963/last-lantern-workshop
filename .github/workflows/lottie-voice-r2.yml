@@ -1,0 +1,50 @@
+name: Publish Lottie voice assets to R2
+on:
+  push:
+    branches: [release/lottie-voice-r2]
+    paths: ['.voice-release/**']
+permissions:
+  contents: read
+concurrency: lottie-voice-r2
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the audio package and upload immutable objects
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ""
+        run: |
+          set -euo pipefail
+          test -n "$AWS_ACCESS_KEY_ID" && test -n "$AWS_SECRET_ACCESS_KEY" && test -n "$R2_ENDPOINT"
+          cd .voice-release
+          cat audio.part-* > voice.tar
+          sha256sum -c package.sha256
+          mkdir extracted
+          tar --extract --file voice.tar --directory extracted
+          cd extracted
+          sha256sum -c audio.sha256
+          test "$(find . -maxdepth 1 -name 'lottie-*.mp3' -type f | wc -l)" -eq 222
+          test "$(wc -l < audio.sha256)" -eq 222
+          release="$(sha256sum audio.sha256 | cut -d' ' -f1)"
+          export release
+          upload_one() {
+            local expected="$1" file="$2"
+            [[ "$file" =~ ^lottie-[0-9a-f]{12}[.]mp3$ ]]
+            local key="my-beautiful-nightmares/voice/$release/$file"
+            aws s3 cp "$file" "s3://last-lantern-assets/$key" --endpoint-url "$R2_ENDPOINT" \
+              --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable' --only-show-errors
+            local got
+            got="$(curl --fail --silent --show-error --retry 3 "https://assets.lastlanternworkshop.com/$key" | sha256sum)"
+            test "${got%% *}" = "$expected"
+          }
+          export -f upload_one
+          xargs -n 2 -P 12 bash -e -o pipefail -c 'upload_one "$@"' bash < audio.sha256
+          echo "Verified all 222 objects under my-beautiful-nightmares/voice/$release/"

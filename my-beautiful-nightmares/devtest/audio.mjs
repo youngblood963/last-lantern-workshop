@@ -1,11 +1,12 @@
 const preferenceKey = 'llw-mbn-sound';
 const buttonEyedGirl = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/c4e05007934f03efd7ae2578d98a0468a1ea55295175dfb35bab82d2a128dc13/mbnintro.m4a';
 const houseThatFollowedUs = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/5efc3fd29d53b3a1283cab9c736f95a5f0c69bd392fe629522af1fe360d86506/the-house-that-followed-us.m4a';
+const moonlitCemeteryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/1358678d5562aaa56770f8de6032ccf7b5fad5994efdc27c0c87adc2a09751d9/moonlit-cemetery-waltz.m4a';
 const soundtrack = new Map([
   ['title', buttonEyedGirl],
   ['tutorial', buttonEyedGirl],
   [1, houseThatFollowedUs],
-  [2, buttonEyedGirl],
+  [2, moonlitCemeteryWaltz],
   [3, buttonEyedGirl],
   [4, buttonEyedGirl],
 ]);

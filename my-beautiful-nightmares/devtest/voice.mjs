@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=chapter-one-music-1';
+import { setMusicDucked } from './audio.mjs?v=chapter-two-music-1';
 import { voiceAssets } from './voice-assets.mjs';
 
 const preferenceKey = 'llw-mbn-voice';

@@ -1,5 +1,6 @@
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=scarecrow-outfit-1';
-import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=button-eyed-1';
+import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=lottie-production-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=scarecrow-outfit-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
@@ -319,6 +320,7 @@ function departingSprite(dialogue) {
   return stage.querySelector(`.sprite[src*="/${artName}.webp"]`)?.cloneNode() ?? null;
 }
 function finishDialogue() {
+  clearDialogueVoice();
   const wasFinished = state.finished;
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
   const descent = state.dialogue?.after === 'siren' && !state.reduceMotion && !reducedMotion.matches
@@ -679,6 +681,10 @@ function openLoadout(type, focusId) {
   panel.classList.add('loadout');
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
+function syncVisibleVoice() {
+  syncDialogueVoice(!$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
+}
+
 function render() {
   selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
@@ -694,6 +700,7 @@ function render() {
   $('options').disabled = Boolean(spriteTransition);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
+  syncVisibleVoice();
   scheduleCathedralEvents();
   const chapter = $('chapter-action');
   chapter.replaceChildren();
@@ -874,6 +881,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  clearDialogueVoice();
   selectSoundtrack('title');
   clearTimeout(bubbleTimer);
   clearTimeout(chestMoanTimer);
@@ -1005,7 +1013,15 @@ function options() {
     setSoundEnabled(!soundEnabled());
     sound.textContent = soundLabel();
   });
-  actions.append(sound);
+  const voiceLabel = () => voiceEnabled() ? 'Voice: ON' : 'Voice: OFF';
+  const voice = button(voiceLabel(), () => {
+    setVoiceEnabled(!voiceEnabled());
+    voice.textContent = voiceLabel();
+    voice.setAttribute('aria-pressed', String(voiceEnabled()));
+    syncVisibleVoice();
+  });
+  voice.setAttribute('aria-pressed', String(voiceEnabled()));
+  actions.append(sound, voice);
   if (state.tutorial) {
     actions.append(button('Replay Tutorial',startTutorial),button('Skip Tutorial',leaveTutorial));
   } else {

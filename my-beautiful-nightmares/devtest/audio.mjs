@@ -19,6 +19,7 @@ try {
 
 let context;
 let musicGain;
+let musicDucked = false;
 let desiredTrack = buttonEyedGirl;
 let currentTrack;
 let fadingTrack;
@@ -35,9 +36,23 @@ export function setSoundEnabled(value) {
   } catch {
     // The toggle still works for this session.
   }
-  if (musicGain) musicGain.gain.value = Number(value);
+  updateMusicGain();
   if (value) unlockSound();
   else for (const effect of effects) effect.pause();
+}
+
+export function setMusicDucked(value) {
+  if (musicDucked === value) return;
+  musicDucked = value;
+  updateMusicGain();
+}
+
+function updateMusicGain() {
+  if (!musicGain) return;
+  const now = context.currentTime;
+  musicGain.gain.cancelScheduledValues(now);
+  if (!enabled) musicGain.gain.setValueAtTime(0, now);
+  else musicGain.gain.setTargetAtTime(musicDucked ? 0.25 : 1, now, 0.04);
 }
 
 export function playEffect(effect) {
@@ -66,6 +81,7 @@ export function unlockSound() {
     context = new AudioContext();
     musicGain = context.createGain();
     musicGain.connect(context.destination);
+    updateMusicGain();
   }
   if (context.state !== 'running') context.resume().catch(() => {});
   syncTrack();

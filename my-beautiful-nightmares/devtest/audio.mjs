@@ -1,9 +1,10 @@
 const preferenceKey = 'llw-mbn-sound';
 const buttonEyedGirl = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/c4e05007934f03efd7ae2578d98a0468a1ea55295175dfb35bab82d2a128dc13/mbnintro.m4a';
+const houseThatFollowedUs = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/5efc3fd29d53b3a1283cab9c736f95a5f0c69bd392fe629522af1fe360d86506/the-house-that-followed-us.m4a';
 const soundtrack = new Map([
   ['title', buttonEyedGirl],
   ['tutorial', buttonEyedGirl],
-  [1, buttonEyedGirl],
+  [1, houseThatFollowedUs],
   [2, buttonEyedGirl],
   [3, buttonEyedGirl],
   [4, buttonEyedGirl],
@@ -108,7 +109,7 @@ async function loadTrack(url) {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Soundtrack HTTP ${response.status}`);
     const buffer = await context.decodeAudioData(await response.arrayBuffer());
-    if (url !== desiredTrack) return;
+    if (!enabled || url !== desiredTrack) return;
 
     const source = context.createBufferSource();
     const gain = context.createGain();

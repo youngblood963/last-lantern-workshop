@@ -1108,5 +1108,20 @@ export const voiceAssets = [
     "speaker": "Lottie",
     "text": "Didn’t Gracie drop a bone earlier?",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/507671ff93eb6ab17b8e3b632cf514edd9ace7d40b4cb68bc532d9c54d724400/lottie-531d5a16a3a1.mp3"
+  },
+  {
+    "speaker": "Neighbor",
+    "text": "LISTEN HERE, YOU LITTLE NUISANCE—",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ed16efc13c6a91525501302ba0f1ab743880b283e86fe0d2d6f2687a425d3f/neighbor-knock.mp3"
+  },
+  {
+    "speaker": "Neighbor",
+    "text": "Are you insane?! It's the middle of the night! SCRAM!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ed16efc13c6a91525501302ba0f1ab743880b283e86fe0d2d6f2687a425d3f/neighbor-cookies.mp3"
+  },
+  {
+    "speaker": "Neighbor",
+    "text": "What the damn hell?! I told you to get out of here!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ed16efc13c6a91525501302ba0f1ab743880b283e86fe0d2d6f2687a425d3f/neighbor-flashlight.mp3"
   }
 ];

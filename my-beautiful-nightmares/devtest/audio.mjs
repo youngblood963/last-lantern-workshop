@@ -1,12 +1,12 @@
 const preferenceKey = 'llw-mbn-sound';
-const lottiesTheme = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/1ab115c2806193094a9096e0debb0e6b7016ec98a755d7983118cb6136c9078d/lotties-theme.m4a';
+const buttonEyedGirl = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/c4e05007934f03efd7ae2578d98a0468a1ea55295175dfb35bab82d2a128dc13/mbnintro.m4a';
 const soundtrack = new Map([
-  ['title', lottiesTheme],
-  ['tutorial', lottiesTheme],
-  [1, lottiesTheme],
-  [2, lottiesTheme],
-  [3, lottiesTheme],
-  [4, lottiesTheme],
+  ['title', buttonEyedGirl],
+  ['tutorial', buttonEyedGirl],
+  [1, buttonEyedGirl],
+  [2, buttonEyedGirl],
+  [3, buttonEyedGirl],
+  [4, buttonEyedGirl],
 ]);
 const fadeSeconds = 1.5;
 const effects = new Set();
@@ -19,7 +19,7 @@ try {
 
 let context;
 let musicGain;
-let desiredTrack = lottiesTheme;
+let desiredTrack = buttonEyedGirl;
 let currentTrack;
 let fadingTrack;
 let pendingTrack;
@@ -72,7 +72,7 @@ export function unlockSound() {
 }
 
 export function selectSoundtrack(section) {
-  const track = soundtrack.get(section) ?? lottiesTheme;
+  const track = soundtrack.get(section) ?? buttonEyedGirl;
   if (track === desiredTrack) return;
   desiredTrack = track;
   syncTrack();

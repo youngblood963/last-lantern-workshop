@@ -1,5 +1,5 @@
-import { setMusicDucked } from './audio.mjs?v=chapter-two-music-1';
-import { voiceAssets } from './voice-assets.mjs';
+import { setMusicDucked } from './audio.mjs?v=chapter-four-music-1';
+import { voiceAssets } from './voice-assets.mjs?v=neighbor-voice-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const tracks = new Map();

@@ -204,7 +204,7 @@ export function inspectChapterThree(s, target, mode, selection) {
           q.reunited = true;
           lines.push(
             ['Little Girl','Lottie! You came!'],
-            ['Lottie','Of course I did! I saw those rotten brothers of yours outside.'],
+            ['Lottie','Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too.'],
             ['Little Girl','Have they been causing trouble again?'],
             ['Lottie','When aren’t they?'],
             ['Little Girl','Hehehe! I’m glad you’re here.'],

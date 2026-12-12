@@ -1,4 +1,4 @@
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=neighbor-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=scarecrow-outfit-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';

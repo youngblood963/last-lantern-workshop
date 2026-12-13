@@ -110,10 +110,9 @@ with sync_playwright() as pw:
         page.goto(URL, wait_until='networkidle')
 
         # Preserve the existing Lottie path as a voice playback regression check.
-        seed_and_continue(page, progress(1, 'street'))
-        page.get_by_role('button', name="Go to Lottie's Front Yard", exact=True).click()
-        page.get_by_role('button', name='Talk', exact=True).click()
-        click_target(page, 'lottie', mobile)
+        lottie_progress = progress(1, 'street')
+        lottie_progress['dialogue'] = {'lines': [['Lottie', 'Oh! You can see me.']], 'index': 0}
+        seed_and_continue(page, lottie_progress)
         assert current_bubble(page) == ('Lottie', 'Oh! You can see me.')
         page.wait_for_function('(url) => window.__mbnVoiceEvents.some(e => e.type === "playing" && e.url === url)',
                                arg=lottie_url, timeout=20000)

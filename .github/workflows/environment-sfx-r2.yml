@@ -50,7 +50,7 @@ jobs:
             [[ "$archive" == https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/sfx/archive/source/*.mp3 ]]
             original="$work/${id}-source.mp3"
             optimized="$work/${id}-production.mp3"
-            curl --fail --silent --show-error --location --retry 3 "$source" --output "$original"
+            curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 "$source" --output "$original"
             test -s "$original"
             ffmpeg -hide_banner -loglevel error -y -i "$original" \
               -af "loudnorm=I=-24:LRA=7:TP=-2" -ar 44100 -ac 1 -codec:a libmp3lame -b:a 96k "$optimized"
@@ -58,18 +58,18 @@ jobs:
 
             source_key="${archive#https://assets.lastlanternworkshop.com/}"
             production_key="${production#https://assets.lastlanternworkshop.com/}"
-            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto --cli-connect-timeout 20 --cli-read-timeout 60 \
               --bucket "$LLW_R2_BUCKET" --key "$source_key" --body "$original" \
               --content-type "audio/mpeg" --cache-control "public, max-age=31536000, immutable"
-            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto --cli-connect-timeout 20 --cli-read-timeout 60 \
               --bucket "$LLW_R2_BUCKET" --key "$production_key" --body "$optimized" \
               --content-type "audio/mpeg" --cache-control "public, max-age=31536000, immutable"
 
             for pair in "$archive:$original" "$production:$optimized"; do
-              url="${pair%%:*}"
-              local_file="${pair#*:}"
+              url="${pair%:*}"
+              local_file="${pair##*:}"
               downloaded="$work/verify-${id}-$(basename "$local_file")"
-              curl --fail --silent --show-error --location "$url" --output "$downloaded"
+              curl --fail --silent --show-error --location --connect-timeout 15 --max-time 60 "$url" --output "$downloaded"
               cmp --silent "$local_file" "$downloaded"
             done
             printf '%s | %s | source %s bytes | production %s bytes | %s | %s\n' \

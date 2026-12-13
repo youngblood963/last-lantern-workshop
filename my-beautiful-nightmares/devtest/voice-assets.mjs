@@ -1123,8 +1123,7 @@ export const voiceAssets = [
     "speaker": "Neighbor",
     "text": "What the damn hell?! I told you to get out of here!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ed16efc13c6a91525501302ba0f1ab743880b283e86fe0d2d6f2687a425d3f/neighbor-flashlight.mp3"
-  }
-,
+  },
   {
     "speaker": "Spider",
     "text": "Hey, Lottie! How've you been?",
@@ -1164,5 +1163,411 @@ export const voiceAssets = [
     "speaker": "Witch",
     "text": "Oh, sweetheart. You're probably better off not knowing.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4066a3872d13935e6572629593f41e1d0dab9d0f84f695042bdae82a125a131c/witch-stew-secret.mp3"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/04c2621ebcc6f46f3f75db2f8638c5052bb5246b9500e5d68e28e9dd449ed07a/undertaker-dm7ElAApFRK9gUZnzOL5.mp3",
+    "generationId": "dm7ElAApFRK9gUZnzOL5",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Any luck at the grave?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c4d71b693acb4240b285da8637890a61ca2d763092d80c5e8bc464d70a3fdb32/undertaker-caQC8LRJyhRj6osmTiol.mp3",
+    "generationId": "caQC8LRJyhRj6osmTiol",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "My shovel! Hang on. Things remember more than folks think.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0491d7b266c5d2f7852c94f3830605ea1ba89f7354e2581ea01e38d42968735c/undertaker-PvWYTxbrjBBn3wCn2PFv.mp3",
+    "generationId": "PvWYTxbrjBBn3wCn2PFv",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "For crying out loud! You just found it for me! Oh, alright...",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c7d46e5ba2ef9bf7c3c3380608147277237114d23587c5277458766d106f7663/undertaker-aWgoVqgFYfwjpylcCiU3.mp3",
+    "generationId": "aWgoVqgFYfwjpylcCiU3",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "A deal’s a deal. If another thing has a memory to tell, you know where to find me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7862bc62426e40baf9702cb2c8508f0cdd92677bedee0aab2204daa64e82d320/undertaker-0CVUnwDZ6J8sSdAAhbsz.mp3",
+    "generationId": "0CVUnwDZ6J8sSdAAhbsz",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "You found it! I suppose I owe you a favor.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/00cfaca3d36428323ed8aeec0cb91211720e044ba5eda1c156201fabb1091d2e/undertaker-faC0M6aRRTkTJIyzq6Ed.mp3",
+    "generationId": "faC0M6aRRTkTJIyzq6Ed",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/757ca652241c127bf2a9e15f8d4eeafb86efd3d2cbabdb0f2e3b63ecbbd89d24/undertaker-c6oCzHx9vcrduFfHUz3c.mp3",
+    "generationId": "c6oCzHx9vcrduFfHUz3c",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "You can tell a lot by what someone leaves behind.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a8790bdeb9886f45addf206e9af322fc4761da20d22ad631d49fba3ed1661175/undertaker-7G7TnAC9dqvEtJDV44jP.mp3",
+    "generationId": "7G7TnAC9dqvEtJDV44jP",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/df1bd17e546fd2696f15a433fcfce1bdf976b9b82f95d068406abb0499eef4e7/undertaker-4DprUNqQCFDjgfOu0xSk.mp3",
+    "generationId": "4DprUNqQCFDjgfOu0xSk",
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "Squeak that again. Wait, is that for me?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4b1cca67982d82276c78e0d4e69e39e587ac28b48d13209fd75fdbdb9f8d1d22/werewolf-70wEU3XDLodNlitTPxg2.mp3",
+    "generationId": "70wEU3XDLodNlitTPxg2",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "Agh! Put that light down before I eat it!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/397d1feef924e155318d815515b6873c717cfca908e35f05308133b6eeae6724/werewolf-pwgaN13B2z4mZxF0ifid.mp3",
+    "generationId": "pwgaN13B2z4mZxF0ifid",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "I can’t stop scratching. How am I supposed to scare anybody like this?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eae05f8ad1fd98ee0420feb8abaf80dcd46fc727900bda6e2376b30fcaeb99d9/werewolf-dwZ74W1yil1R9OOC2Ov9.mp3",
+    "generationId": "dwZ74W1yil1R9OOC2Ov9",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "I’m keeping that. Tell anyone and I’ll deny it.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dfdf66399f4d7726ee08361d4ab57058ccb4114a0c14fe08becef3d1bebc8bb1/werewolf-V3M4W2QhFXkiIMfC6jFo.mp3",
+    "generationId": "V3M4W2QhFXkiIMfC6jFo",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "They’re gone! I can stand still again. Need me to tear anything up?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b5efced795e3bad55f06c312267f00d8cdb4eceebda2a831a36bd0d06438b74e/werewolf-DDDW9t20zdPmDSm3WgpG.mp3",
+    "generationId": "DDDW9t20zdPmDSm3WgpG",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "It’s good to be able to think again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d0862ccae2c479d28cd4b8ef7c4d68bfb94f28c8e1a13e36ab81e39240b1e7c1/werewolf-7QFwr4bsRhyS2xUMSiGD.mp3",
+    "generationId": "7QFwr4bsRhyS2xUMSiGD",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "I’m still itching!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/71e30202c3e2f142705146404edbddc4c759b44adb97b3ef2b3a9c26180dc76e/werewolf-SJvTfEytywoD4RDKggd0.mp3",
+    "generationId": "SJvTfEytywoD4RDKggd0",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "Grrrr...",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a4a2bb301ed656440a49f4cd1fa971ace53fb3ee649146f4c05ec0088edc7ba9/werewolf-XoIduPKiWYFSHo2YSaRs.mp3",
+    "generationId": "XoIduPKiWYFSHo2YSaRs",
+    "voiceId": "cjdCKyWSv6Vo3jFbLRJo"
+  },
+  {
+    "speaker": "Skeleton",
+    "text": "There you are! I was starting to fall to pieces.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c807d7383b2430a1ce6f8a8c26806a81ab669ca8b2696cc461ae6f19adde470a/skeleton-DX34ESMtF8JojCtUUAsq.mp3",
+    "generationId": "DX34ESMtF8JojCtUUAsq",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Zombie",
+    "text": "Air. Finally.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/622cdec75aefc9bd14738d17331dc6bdfbc5cdb13f2729b5444b6ca2900175bb/zombie-gu5LabwZh5R1jRa3uD20.mp3",
+    "generationId": "gu5LabwZh5R1jRa3uD20",
+    "voiceId": "ov5qU3aqs0H5P7x0EBK2"
+  },
+  {
+    "speaker": "Troll",
+    "text": "WHO DARES DISTURB MY—HAHAHAHA! STOP THAT!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3b0affa5943618b67353986c4c192fbe81e867bb11fa3a19eb21d47deb8ca0c8/troll-bTOkSb4kioCxL3BNTxVN.mp3",
+    "generationId": "bTOkSb4kioCxL3BNTxVN",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Troll",
+    "text": "MY TOOTH! IT’S GONE!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c2489e7d8182ee783f15469946ced99fdbddbf56b04b91768a81a091eaf548c8/troll-Bk61tTWqK9ikczgdxqjf.mp3",
+    "generationId": "Bk61tTWqK9ikczgdxqjf",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Troll",
+    "text": "Wait… it doesn’t hurt anymore! I owe you one.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/46550caa72b236d0b6a9b2538eb1385a5f9f6b4b07ba55d3cb2ea7739ce51ade/troll-MDL0ucWXRsg4HIcH36wZ.mp3",
+    "generationId": "MDL0ucWXRsg4HIcH36wZ",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Troll",
+    "text": "You heading up the road? Say hi to Gracy for me!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/17a87fa75e1431515a4cc133284be40f4e27f145750aa429029da0241e9035b4/troll-E3JaiAMwvC3gFlUC5Lyf.mp3",
+    "generationId": "E3JaiAMwvC3gFlUC5Lyf",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Troll",
+    "text": "It’s this dreadful tooth. I can’t even eat my supper.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/136577a726b08b8a5e5aa17deead94a270cdc6b8f9de80392b57a4ac81f58c67/troll-UzJcNxcHFhCMfu0ERjbF.mp3",
+    "generationId": "UzJcNxcHFhCMfu0ERjbF",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Troll",
+    "text": "Grrrr. Go away.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2ac4d0da7ad57bbdbffa20b1490c1d7727347c91fd1c5df480fce62c520ab606/troll-nA7U2zo4xa11sa7FKBDq.mp3",
+    "generationId": "nA7U2zo4xa11sa7FKBDq",
+    "voiceId": "Zx2fJ1hbMUNLbpP9E6ro"
+  },
+  {
+    "speaker": "Banshee",
+    "text": "Oh, thank goodness! I was looking for my headband and somehow locked myself inside!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b3e4e802abde963f13a7326d5b0f13c7bb8df1423899cf17ba1d6aa2ecf83ab2/banshee-dzygrA8THr5aX0DGH49W.mp3",
+    "generationId": "dzygrA8THr5aX0DGH49W",
+    "voiceId": "Kq0K76jXqAjqML1vPxdJ"
+  },
+  {
+    "speaker": "Banshee",
+    "text": "I’m a BANSHEE!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eba9ef35355a647b5e42ffbfb00d258dc9e26a2fc0d0cc309a2b8316da856b0c/banshee-Nzd7khK5HHUTluAeBUjj.mp3",
+    "generationId": "Nzd7khK5HHUTluAeBUjj",
+    "voiceId": "Kq0K76jXqAjqML1vPxdJ"
+  },
+  {
+    "speaker": "Banshee",
+    "text": "That’s beside the point!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b45f4170b2354e07e49ad22022bb66f4a99468272876f5148683e4f8a21ba136/banshee-HMjt3XUxWRKARomz0pWz.mp3",
+    "generationId": "HMjt3XUxWRKARomz0pWz",
+    "voiceId": "Kq0K76jXqAjqML1vPxdJ"
+  },
+  {
+    "speaker": "Banshee",
+    "text": "Thank you. If you ever need a good scream, you know who to ask.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/152c0bac61fa92b163b204ee781a9d1894c23197fc94bdf9f90f6c881c5aeff7/banshee-HxgJlw6Y95LYhkKkfQtb.mp3",
+    "generationId": "HxgJlw6Y95LYhkKkfQtb",
+    "voiceId": "Kq0K76jXqAjqML1vPxdJ"
+  },
+  {
+    "speaker": "Siren",
+    "text": "Really? A worm? I eat fish, not worms! What were you thinking?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d199c1df976fb9f335f7fbcf0debdd943668578cd0f06bb9a8171ae9270ae928/siren-9fqCj4nhCGBcwIjlaggm.mp3",
+    "generationId": "9fqCj4nhCGBcwIjlaggm",
+    "voiceId": "XuzOrJS6hAeuk1AamK7w"
+  },
+  {
+    "speaker": "Siren",
+    "text": "Well, it worked. Call me if you ever need a song. Or if you bring a fish.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3c164c7f05e3a0ad6d7f7872a7f75e6934e893c37196f6e0ff9c97b1a75d2047/siren-CZ9XsDFz28MzBg6tNJPD.mp3",
+    "generationId": "CZ9XsDFz28MzBg6tNJPD",
+    "voiceId": "XuzOrJS6hAeuk1AamK7w"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Man, I never thought those kids would ever leave!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d2d5d7bab70b198f02fbf5aea90b3a841f1f02cf128d98e065e2e29f33b8faef/gargoyle-xj1IURNZkorZPPgXbO3o.mp3",
+    "generationId": "xj1IURNZkorZPPgXbO3o",
+    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "I looked down once. That was plenty.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/42768e8bb8da8e321ef5c15e53e9efae73e516e9164afdded2ffcb50db26af67/gargoyle-jqhJzz1JvVbRNXqeKghF.mp3",
+    "generationId": "jqhJzz1JvVbRNXqeKghF",
+    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "A BUS TICKET?! You mean I never have to fly anywhere again?! You’re my new best friend!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a6fff47a3aff43ae45876cb7de926402caaa383401b272ef4314e6c6b59429b7/gargoyle-RYvpBcvQ1YZRhUDttEBA.mp3",
+    "generationId": "RYvpBcvQ1YZRhUDttEBA",
+    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
+  },
+  {
+    "speaker": "Scarecrow",
+    "text": "Hey! What the heck? I can wiggle my toes!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/202ff96d0bc61cef732c428a56ca0fca2e7679cfc1b410e43ab3b2eb6daec666/scarecrow-cb7ojoLfBfsqCOXFvi7t.mp3",
+    "generationId": "cb7ojoLfBfsqCOXFvi7t",
+    "voiceId": "qvlCcJ0IAQ7806KiZEXv"
+  },
+  {
+    "speaker": "Scarecrow",
+    "text": "And this hat… I must admit, it's kind of growing on me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a5999b53e0d6b9b37bc857d714d7f0ee82f15d8402b86454b81a9396c0038380/scarecrow-QwrtUNSANonxu0f6krO1.mp3",
+    "generationId": "QwrtUNSANonxu0f6krO1",
+    "voiceId": "qvlCcJ0IAQ7806KiZEXv"
+  },
+  {
+    "speaker": "Medusa",
+    "text": "Oh my goodness! Thank you! I accidentally looked at myself in the mirror and turned myself to stone!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/20e542db0471d40e3bbc3f8ea2e405682f645e46183cbc3e7f0237c68211eebd/medusa-WTiAD9z62I3YoJUnuPiR.mp3",
+    "generationId": "WTiAD9z62I3YoJUnuPiR",
+    "voiceId": "HmSZBVE8p9CrhrmAQIHS"
+  },
+  {
+    "speaker": "Medusa",
+    "text": "Apparently! Thankfully, looking into the mirror a second time turns me back.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/76928001c82013f2bc67c74ce9715552f40d9bb9355ec917173df1bd9116cb52/medusa-c8t9PYhFdLxvwYFxYpUH.mp3",
+    "generationId": "c8t9PYhFdLxvwYFxYpUH",
+    "voiceId": "HmSZBVE8p9CrhrmAQIHS"
+  },
+  {
+    "speaker": "Medusa",
+    "text": "That old woman thought I was a decoration! She put a ridiculous bonnet on my head and locked me in here!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/836e8099f479a3b79c73eec11c16bf4ae61e1930fa9472c780f4ce4f78a3b0eb/medusa-BtTHbIinV6cAsfC6XARl.mp3",
+    "generationId": "BtTHbIinV6cAsfC6XARl",
+    "voiceId": "HmSZBVE8p9CrhrmAQIHS"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Lottie! You came!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/95a2f319c0c6397c6978f1a91b3940c471eb060a4d68300fdd58f8235103759c/little-girl-ErrVfrTRRscMzxhIyobz.mp3",
+    "generationId": "ErrVfrTRRscMzxhIyobz",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Have they been causing trouble again?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e215e6ecbf80b15e91ef167fcabe9129ded9bc7553f69b2a005440a17242ed50/little-girl-jzOdzL623VcfWMtmikds.mp3",
+    "generationId": "jzOdzL623VcfWMtmikds",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Hehehe! I’m glad you’re here.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3e5248b540d6de4cfeedb4ffa016817efd4ba7dfca4c82dd68f9c01d4d69867/little-girl-nqLqL4iy5lyr8DGHkXQA.mp3",
+    "generationId": "nqLqL4iy5lyr8DGHkXQA",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Oh no! They’ve left me here all alone! I’d better get home. Bye, Lottie!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/db43bc11d9d49f12cab8090c4e7e9e2f3557ab2fc63248b874b7ea95185c08cc/little-girl-0AtOvaZRmozEy7mjvGBJ.mp3",
+    "generationId": "0AtOvaZRmozEy7mjvGBJ",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "My brother acts so brave, but he’s absolutely terrified of spiders!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2fdeab834bf773b1d9d1cc78253819083ea377a2311409b57b81eb12e8c3ca99/little-girl-9fyVka4E5YtILgDofdAT.mp3",
+    "generationId": "9fyVka4E5YtILgDofdAT",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "I believe you about your monster friends. I’d be scared to meet one, though. Can you tell them I said hello?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7237067b13b5288bc1e5933cf4bb4d228b0e88569074f7d724dd62c7dd281d7b/little-girl-2IAQc7wMBSbUULGHvUMP.mp3",
+    "generationId": "2IAQc7wMBSbUULGHvUMP",
+    "voiceId": "yJEJjfS7aHS8iWTYB16i"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "A whole coin? Fine, you can have one worm.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/61d18e397ab0f9a74764ff0504b80adaec1ffe8e8007d3926569a4992b21f99a/boy-on-balcony-R1GGI98GmjJqt9zkV3lb.mp3",
+    "generationId": "R1GGI98GmjJqt9zkV3lb",
+    "voiceId": "ahJhBRdakOwz4PnCKKv4"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "A SPIDER! That’s it. I’m going HOME!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ec1b89fa0b4448666a537136898755d53d7fb074f571521942b1de63bd8c4ea7/boy-on-balcony-dVoFx19Adtvquy2CDLbj.mp3",
+    "generationId": "dVoFx19Adtvquy2CDLbj",
+    "voiceId": "ahJhBRdakOwz4PnCKKv4"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "Already? Wait for me!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e6718e1da73d5e7451203d49a8d1209bd163a0787a6be8c7891a25bffa7fdc05/boy-on-balcony-9n4gI9krPZVKQUCFtd9v.mp3",
+    "generationId": "9n4gI9krPZVKQUCFtd9v",
+    "voiceId": "ahJhBRdakOwz4PnCKKv4"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "What are you looking at?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e8471360ddf39a02263bcf3c375f1165b1ab92d38fd8899a8dc76b6aaa62f25d/boy-on-balcony-46BugHZcYyj8DHvk7neT.mp3",
+    "generationId": "46BugHZcYyj8DHvk7neT",
+    "voiceId": "ahJhBRdakOwz4PnCKKv4"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "These are my worms. I don’t give them away.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/41e2e81ae42abe840e10d367dabe351e69349611e9c74ef1f418663cbce8b587/boy-on-balcony-IleUNjbtXA1J3WqXvN1M.mp3",
+    "generationId": "IleUNjbtXA1J3WqXvN1M",
+    "voiceId": "ahJhBRdakOwz4PnCKKv4"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "Oh, look! A fish!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1faf27f656f4f58cde215c1b0a9741e9e582c6fc4cce63c77b8ed523fc4f075a/dock-boy-SKK9a9EmhS8jpBTq9VGC.mp3",
+    "generationId": "SKK9a9EmhS8jpBTq9VGC",
+    "voiceId": "Kju0yydaRZUBnl1GYfKY"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "GET IT OFF! I wanted a fish on my line, not a worm down my shirt!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e27b48e046d4ec48e68219790ed146b4bb0c77b5ac706c977669f997aad0c963/dock-boy-YAHKsrv30XT8gXFEJozj.mp3",
+    "generationId": "YAHKsrv30XT8gXFEJozj",
+    "voiceId": "Kju0yydaRZUBnl1GYfKY"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "Go away, Lottie. You’re scaring the fish.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/03512881017938be4436d8c4d2979e79db80c75818b5cb70b6574befb3b66b8e/dock-boy-tXHnHOYgC6a7rW90PkRD.mp3",
+    "generationId": "tXHnHOYgC6a7rW90PkRD",
+    "voiceId": "Kju0yydaRZUBnl1GYfKY"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "Mom’s yelling! We better get home!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d61a2953a42afc6c6e89bf3fc3144e763039cada44d89e3b23ee1cd3a3ac7cef/dock-boy-qifzbl8P2JhvKGrn9E0y.mp3",
+    "generationId": "qifzbl8P2JhvKGrn9E0y",
+    "voiceId": "Kju0yydaRZUBnl1GYfKY"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Would you fetch my shawl and my wheelbarrow, dear? The shawl’s on the rocking chair. I left the wheelbarrow in the barn.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5aac7bf95c499524b4eea11d2770ad75497e4f2fc4c30624ea8bba590a19cfd2/elderly-woman-lQqOor4PeMQjWWXbx1GL.mp3",
+    "generationId": "lQqOor4PeMQjWWXbx1GL",
+    "voiceId": "xIzR6egd3S3LJZbVW0c1"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Thank you, dear. Could you bring me my wheelbarrow as well?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bd9585546b63f2921811e40a265a7b74287d1655ccd0b6e16353a2cfa161f07a/elderly-woman-L74rACH3pZyR0js62d7Q.mp3",
+    "generationId": "L74rACH3pZyR0js62d7Q",
+    "voiceId": "xIzR6egd3S3LJZbVW0c1"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Thank you, dear. I still need my shawl from the rocking chair.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/85c01abde6d64c478ea7e1895c34228614875f5cb329859b4cd37ceb3c6fb265/elderly-woman-C91l9jxu92SUyrGj1IS9.mp3",
+    "generationId": "C91l9jxu92SUyrGj1IS9",
+    "voiceId": "xIzR6egd3S3LJZbVW0c1"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "That’s everything. Thank you for helping an old woman. I’ll be on my way now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1401918e8af1fa5a4a0ca9345ff947637a0a55cc7f4d28562dd39e3129567b5b/elderly-woman-Y91XUNhnvxWLMsuxo2gR.mp3",
+    "generationId": "Y91XUNhnvxWLMsuxo2gR",
+    "voiceId": "xIzR6egd3S3LJZbVW0c1"
   }
 ];

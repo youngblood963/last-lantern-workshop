@@ -1569,5 +1569,54 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1401918e8af1fa5a4a0ca9345ff947637a0a55cc7f4d28562dd39e3129567b5b/elderly-woman-Y91XUNhnvxWLMsuxo2gR.mp3",
     "generationId": "Y91XUNhnvxWLMsuxo2gR",
     "voiceId": "xIzR6egd3S3LJZbVW0c1"
+  },
+  {
+    "speaker": "Skeleton",
+    "text": "Hey! That's mine!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1b538ff3061e74ffbf6e211288465d7158b46241bfb2bbfeb04eada63f8b36fa/skeleton-cuwsv6cJ3McwNLE8EMSi.mp3",
+    "generationId": "cuwsv6cJ3McwNLE8EMSi",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "You missed a note.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c867a35bcefd56cda795f0ebc6c8528efb2b023313435d4bcbf212e290c3fcb4/living-doll-QkJX9UYw6k0HvC7fO8Tb.mp3",
+    "generationId": "QkJX9UYw6k0HvC7fO8Tb",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "And apparently you can't sing.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eb03039714d3fa15a996a5c6ed249b951dd9ca209817fa4e5af504bdeb9bdb73/living-doll-Lmjz6041fuvFnd0o5ifi.mp3",
+    "generationId": "Lmjz6041fuvFnd0o5ifi",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "Oh, that dreadful child. I adore her.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/658808880090b5ffcb573c348d4b69ffc677116abdc7c428a0713a950c2ed08f/living-doll-N005jWw3z3AEgCxFVFeb.mp3",
+    "generationId": "N005jWw3z3AEgCxFVFeb",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "If you need something from a small space, you only have to ask.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/65cddbceeafeeadf21476869078ca00fb1c021cfd37691a57228d1a06b123dd4/living-doll-0L2b04nwsK3pMg4BdwLx.mp3",
+    "generationId": "0L2b04nwsK3pMg4BdwLx",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3ab6f1bb7b7efc53298d411584bd48966ab923b61ab4004782caf5a6902d6af8/living-doll-OlZVMGVynGzQ3I4hOMIT.mp3",
+    "generationId": "OlZVMGVynGzQ3I4hOMIT",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "Here’s the shovel. It’s bigger than it looked.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/01e3d281abd6b051a071a47c4cd38b00b3b5c380492d5fff155015eb3aaf1972/living-doll-OwVr54uqp6AAnI2elkrk.mp3",
+    "generationId": "OwVr54uqp6AAnI2elkrk",
+    "voiceId": "eop1tLw71o2ojlEL3RF8"
   }
 ];

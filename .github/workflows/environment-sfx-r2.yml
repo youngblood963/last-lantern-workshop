@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: llw-r2-environment-sfx
+  group: llw-r2-environment-sfx-v2
   cancel-in-progress: false
 
 jobs:

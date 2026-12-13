@@ -1,0 +1,9 @@
+path,sha256,bytes,content_type
+my-beautiful-nightmares/devtest/art/voices/spider-hello.mp3,9700c68ea188be579098e254a15a454342e11cd9cd578b766b77c080a47329be,30450,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/spider-mausoleum.mp3,96ff5846341f88c24d5944e43686b52424ae51ef851781456f2e5a012bc08901,54587,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/spider-debt.mp3,b25de105e381644136f325b05582589f7a59802daadd69cf973afece1ed2d7de,24808,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/witch-welcome.mp3,c8c4458afa2885289f3d833ca047c81986b3ee72de6f9689f01ad1ce9eb8313d,50826,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/witch-stew-request.mp3,7e90919366269456b014b2a2131e4f8a47e4f387ebefa5624c4e5007394ce9aa,56468,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/witch-stew-repeat.mp3,0c05de5a917d12ef0e279cea861c2e2aa14c264d0c6763761fe1a385e39b879c,30450,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/witch-stew-ready.mp3,adc81ff48c440f8fbe189603a7f5886c07e74c5504dd48bae26b799940f6d2e6,49885,audio/mpeg
+my-beautiful-nightmares/devtest/art/voices/witch-stew-secret.mp3,4066a3872d13935e6572629593f41e1d0dab9d0f84f695042bdae82a125a131c,49885,audio/mpeg

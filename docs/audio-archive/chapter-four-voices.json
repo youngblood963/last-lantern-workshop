@@ -1,0 +1,213 @@
+{
+  "title": "My Beautiful Nightmares — Chapter Four Spider & Witch voice archive",
+  "created_at": "2026-12-13",
+  "voices": {
+    "Spider": {
+      "name": "Spider",
+      "voice_id": "UMQ70QEuSA8o9qxlBWIk",
+      "description": "Owner-approved male voice with New Jersey accent and expressive comedic delivery.",
+      "model_id": "eleven_v4",
+      "voice_parameter_overrides": {},
+      "takes_per_line": 1
+    },
+    "Witch": {
+      "name": "Witch jen",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "description": "Owner-approved custom clone of Jen's voice. Source cloning samples remain private in ElevenLabs and are not included in this archive or game assets.",
+      "model_id": "eleven_v4",
+      "voice_parameter_overrides": {},
+      "takes_per_line": 1
+    }
+  },
+  "generation": {
+    "output_format": "MP3, mono, 44.1 kHz, 128 kbps",
+    "generation_count": 8,
+    "credits_consumed": 356.5,
+    "cost_cents": 713,
+    "settings": "eleven_v4; one take per line; no voice parameter overrides; delivery direction is bracketed in the generation prompt; original generation files archived unchanged."
+  },
+  "production": {
+    "format": "MP3, mono, 44.1 kHz, 96 kbps",
+    "loudness_target_lufs": -21,
+    "true_peak_ceiling_dbfs": -1.5,
+    "optimization": "FFmpeg loudness normalization; one immutable R2 object per file."
+  },
+  "recordings": [
+    {
+      "index": 1,
+      "name": "spider-hey-lottie",
+      "speaker": "Spider",
+      "voice_id": "UMQ70QEuSA8o9qxlBWIk",
+      "text": "Hey, Lottie! How've you been?",
+      "delivery_prompt": "[friendly, playful, casually expressive] Hey, Lottie! How've you been?",
+      "trigger_context": "Spider recruitment — first greeting",
+      "generation_id": "pQydclIDD5D7yyU0K7X1",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/spider-hey-lottie.original.mp3",
+        "sha256": "51896fe02de8a616a684c708b44fb5b566512751b0ffdcacd8e51bdc7c545758",
+        "bytes": 57711
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/spider-hello.mp3",
+        "sha256": "9700c68ea188be579098e254a15a454342e11cd9cd578b766b77c080a47329be",
+        "bytes": 30450,
+        "duration_seconds": 2.508,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9700c68ea188be579098e254a15a454342e11cd9cd578b766b77c080a47329be/spider-hello.mp3"
+      }
+    },
+    {
+      "index": 2,
+      "name": "spider-larry-mausoleum",
+      "speaker": "Spider",
+      "voice_id": "UMQ70QEuSA8o9qxlBWIk",
+      "text": "Did you go through the cemetery? My cousin Larry lives in the mausoleum.",
+      "delivery_prompt": "[conversational, curious, with a dry comic edge] Did you go through the cemetery? My cousin Larry lives in the mausoleum.",
+      "trigger_context": "Spider recruitment — cemetery and Larry",
+      "generation_id": "KB9yRSuOMCFvIiJ9VquW",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/spider-larry-mausoleum.original.mp3",
+        "sha256": "f21ebb9c6cd6aec07df74b79993652658096ea264657548552813be196f7226a",
+        "bytes": 89893
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/spider-mausoleum.mp3",
+        "sha256": "96ff5846341f88c24d5944e43686b52424ae51ef851781456f2e5a012bc08901",
+        "bytes": 54587,
+        "duration_seconds": 4.519,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/96ff5846341f88c24d5944e43686b52424ae51ef851781456f2e5a012bc08901/spider-mausoleum.mp3"
+      }
+    },
+    {
+      "index": 3,
+      "name": "spider-larry-debt",
+      "speaker": "Spider",
+      "voice_id": "UMQ70QEuSA8o9qxlBWIk",
+      "text": "That guy owes me money!",
+      "delivery_prompt": "[dryly amused, punchline delivered with light emphasis] That guy owes me money!",
+      "trigger_context": "Spider recruitment — punchline",
+      "generation_id": "1fZOUwQyOmvtlMZqNVRq",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/spider-larry-debt.original.mp3",
+        "sha256": "37964a3d5b5ee29a8892b1d943aee08e165b08d8bc2a3a4c5db06d8234ee6248",
+        "bytes": 50187
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/spider-debt.mp3",
+        "sha256": "b25de105e381644136f325b05582589f7a59802daadd69cf973afece1ed2d7de",
+        "bytes": 24808,
+        "duration_seconds": 2.038,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b25de105e381644136f325b05582589f7a59802daadd69cf973afece1ed2d7de/spider-debt.mp3"
+      }
+    },
+    {
+      "index": 4,
+      "name": "witch-welcome",
+      "speaker": "Witch",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "text": "Oh! I have company! What a lovely surprise!",
+      "delivery_prompt": "[warmly surprised, kindly and inviting] Oh! I have company! What a lovely surprise!",
+      "trigger_context": "Witch first arrival — greeting",
+      "generation_id": "iSRsIV4zQiHFPi0TLEfT",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/witch-welcome.original.mp3",
+        "sha256": "07ddbe3f8342e2612f0537a82abf27a709e070b15e9517b792ef70a129ba024a",
+        "bytes": 84878
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/witch-welcome.mp3",
+        "sha256": "c8c4458afa2885289f3d833ca047c81986b3ee72de6f9689f01ad1ce9eb8313d",
+        "bytes": 50826,
+        "duration_seconds": 4.206,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c8c4458afa2885289f3d833ca047c81986b3ee72de6f9689f01ad1ce9eb8313d/witch-welcome.mp3"
+      }
+    },
+    {
+      "index": 5,
+      "name": "witch-stew-request",
+      "speaker": "Witch",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "text": "I was just making a stew. You wouldn't happen to have a bone, would you, dear?",
+      "delivery_prompt": "[gentle, chatty, cozy, inviting] I was just making a stew. You wouldn't happen to have a bone, would you, dear?",
+      "trigger_context": "Witch first arrival — stew and request",
+      "generation_id": "aYaKPc6ZqmGVa1TO2XFT",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/witch-stew-request.original.mp3",
+        "sha256": "d945e8a5ebb847935a479af88a099f806b14df2e777816061e96e8e5e5dd0ecc",
+        "bytes": 92401
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/witch-stew-request.mp3",
+        "sha256": "7e90919366269456b014b2a2131e4f8a47e4f387ebefa5624c4e5007394ce9aa",
+        "bytes": 56468,
+        "duration_seconds": 4.676,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7e90919366269456b014b2a2131e4f8a47e4f387ebefa5624c4e5007394ce9aa/witch-stew-request.mp3"
+      }
+    },
+    {
+      "index": 6,
+      "name": "witch-stew-repeat",
+      "speaker": "Witch",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "text": "Do you have a bone for the stew, dear?",
+      "delivery_prompt": "[kindly, gently reminding] Do you have a bone for the stew, dear?",
+      "trigger_context": "Witch repeat interaction — repeated bone request",
+      "generation_id": "qMJtWOw9uTmO30Nxzcj0",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/witch-stew-repeat.original.mp3",
+        "sha256": "8f803330eaa30c424833bb072c5016007d13234539803fcaf07ab53141ad2894",
+        "bytes": 57711
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/witch-stew-repeat.mp3",
+        "sha256": "0c05de5a917d12ef0e279cea861c2e2aa14c264d0c6763761fe1a385e39b879c",
+        "bytes": 30450,
+        "duration_seconds": 2.508,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0c05de5a917d12ef0e279cea861c2e2aa14c264d0c6763761fe1a385e39b879c/witch-stew-repeat.mp3"
+      }
+    },
+    {
+      "index": 7,
+      "name": "witch-stew-ready",
+      "speaker": "Witch",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "text": "Wonderful! That's exactly what my stew was missing!",
+      "delivery_prompt": "[pleased, warmly satisfied] Wonderful! That's exactly what my stew was missing!",
+      "trigger_context": "Witch recruitment — accepts the bone",
+      "generation_id": "KXvSL6mfo5CbGZJA382v",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/witch-stew-ready.original.mp3",
+        "sha256": "f6dd4beeeb16f40b55189dad8e61b8d1152d331902f120bcee0f0a9d0de24931",
+        "bytes": 83624
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/witch-stew-ready.mp3",
+        "sha256": "adc81ff48c440f8fbe189603a7f5886c07e74c5504dd48bae26b799940f6d2e6",
+        "bytes": 49885,
+        "duration_seconds": 4.127,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/adc81ff48c440f8fbe189603a7f5886c07e74c5504dd48bae26b799940f6d2e6/witch-stew-ready.mp3"
+      }
+    },
+    {
+      "index": 8,
+      "name": "witch-stew-secret",
+      "speaker": "Witch",
+      "voice_id": "nlgEVIHd24NFtUSiqbrX",
+      "text": "Oh, sweetheart. You're probably better off not knowing.",
+      "delivery_prompt": "[softly playful, affectionate, a hint of mystery] Oh, sweetheart. You're probably better off not knowing.",
+      "trigger_context": "Witch recruitment — mysterious stew reply",
+      "generation_id": "IispzTGP5OaCIlxdp7Qo",
+      "original": {
+        "path": "docs/audio-archive/chapter-four-voices/witch-stew-secret.original.mp3",
+        "sha256": "7c85abee3c321890ad4cf587c3778d618adc2b42d1fccf43687504d89d0f0cc6",
+        "bytes": 83624
+      },
+      "production": {
+        "path": "my-beautiful-nightmares/devtest/art/voices/witch-stew-secret.mp3",
+        "sha256": "4066a3872d13935e6572629593f41e1d0dab9d0f84f695042bdae82a125a131c",
+        "bytes": 49885,
+        "duration_seconds": 4.127,
+        "r2_url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4066a3872d13935e6572629593f41e1d0dab9d0f84f695042bdae82a125a131c/witch-stew-secret.mp3"
+      }
+    }
+  ]
+}

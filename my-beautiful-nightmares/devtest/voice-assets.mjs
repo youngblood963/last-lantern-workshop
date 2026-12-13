@@ -1124,4 +1124,45 @@ export const voiceAssets = [
     "text": "What the damn hell?! I told you to get out of here!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ed16efc13c6a91525501302ba0f1ab743880b283e86fe0d2d6f2687a425d3f/neighbor-flashlight.mp3"
   }
+,
+  {
+    "speaker": "Spider",
+    "text": "Hey, Lottie! How've you been?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9700c68ea188be579098e254a15a454342e11cd9cd578b766b77c080a47329be/spider-hello.mp3"
+  },
+  {
+    "speaker": "Spider",
+    "text": "Did you go through the cemetery? My cousin Larry lives in the mausoleum.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/96ff5846341f88c24d5944e43686b52424ae51ef851781456f2e5a012bc08901/spider-mausoleum.mp3"
+  },
+  {
+    "speaker": "Spider",
+    "text": "That guy owes me money!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b25de105e381644136f325b05582589f7a59802daadd69cf973afece1ed2d7de/spider-debt.mp3"
+  },
+  {
+    "speaker": "Witch",
+    "text": "Oh! I have company! What a lovely surprise!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c8c4458afa2885289f3d833ca047c81986b3ee72de6f9689f01ad1ce9eb8313d/witch-welcome.mp3"
+  },
+  {
+    "speaker": "Witch",
+    "text": "I was just making a stew. You wouldn't happen to have a bone, would you, dear?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7e90919366269456b014b2a2131e4f8a47e4f387ebefa5624c4e5007394ce9aa/witch-stew-request.mp3"
+  },
+  {
+    "speaker": "Witch",
+    "text": "Do you have a bone for the stew, dear?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0c05de5a917d12ef0e279cea861c2e2aa14c264d0c6763761fe1a385e39b879c/witch-stew-repeat.mp3"
+  },
+  {
+    "speaker": "Witch",
+    "text": "Wonderful! That's exactly what my stew was missing!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/adc81ff48c440f8fbe189603a7f5886c07e74c5504dd48bae26b799940f6d2e6/witch-stew-ready.mp3"
+  },
+  {
+    "speaker": "Witch",
+    "text": "Oh, sweetheart. You're probably better off not knowing.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4066a3872d13935e6572629593f41e1d0dab9d0f84f695042bdae82a125a131c/witch-stew-secret.mp3"
+  }
 ];

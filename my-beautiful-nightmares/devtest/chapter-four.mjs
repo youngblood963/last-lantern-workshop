@@ -351,8 +351,12 @@ export function inspectFarm(s,target,mode,selection) {
     lottie(s,descriptions[target] ?? `I take a closer look at the ${farmTargets[s.room][target][0].toLowerCase()}.`);
   } else if (target === 'woman') request(s);
   else if (target === 'gracie') {
-    lottie(s,mode === 'talk' ? 'Oh, Gracie! I heard you!' : 'Careful, Gracie! You’ll knock me over!');
+    if (mode === 'talk') lottie(s,'Oh, Gracie! I heard you!');
+    else speak(s,[['Gracie','Bark!'],['Lottie','Careful, Gracie! You’ll knock me over!']]);
     effect(s,'farm-gracie-play');
+  } else if (target === 'crow' && mode === 'hand' && !selection) {
+    say(s,'Crow','Caw!');
+    effect(s,'crow-caw');
   } else if (target === 'cellar') lottie(s,"It's locked! Maybe we can open it from the inside.");
   else if (target === 'witch') say(s,'Witch','Do you have a bone for the stew, dear?');
   else if (target === 'silk' && mode === 'hand') recruit(s,'spider-creature',[

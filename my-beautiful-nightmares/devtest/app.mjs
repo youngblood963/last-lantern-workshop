@@ -9,13 +9,13 @@ import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=teddy-1';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=teddy-touch-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=little-sinners-4';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=scarecrow-outfit-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=animal-touch-1';
 import { farmBackground, renderFarm } from './render-farm.mjs?v=scarecrow-outfit-1';
 
 const $ = id => document.getElementById(id);
@@ -179,8 +179,10 @@ function activate(target) {
   }
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
-    playEffect(teddyPurr);
+    playAnimalEffect(teddyPurr);
   }
+  if (effect === 'farm-gracie-play' && mode === 'hand') playAnimalEffect(gracieTouchBark);
+  if (effect === 'crow-caw') playAnimalEffect(crowCaw);
   playAbilityAnimation(effect);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
@@ -439,7 +441,18 @@ function renderCemetery(room,dialogue) {
 }
 
 // Cat Purring wav by Belhene (CC0): https://freesound.org/people/Belhene/sounds/157837/
-const teddyPurr = new Audio('./art/teddy-purr.mp3');
+const teddyPurr = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/69d436681ea5497f6e0d95f57937528b19e6c42b65fa8ae0b22d788bca0108be/teddy-purr.mp3');
+const gracieTouchBark = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/d6114c12f6f64e85692774fc11b23412b14fcf63a26396f5fb689032c597c289/gracie-bark.mp3');
+gracieTouchBark.volume = 0.4;
+const crowCaw = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/4e3155aa2547e66a6577782d303e3155eb40df05e802531fad78c34b1340327f/crow-caw.mp3');
+crowCaw.volume = 0.6;
+const activeAnimalEffects = new Set([teddyPurr, gracieTouchBark, crowCaw]);
+const farmEffectInstances = new Map();
+function playAnimalEffect(effect) {
+  for (const active of activeAnimalEffects) if (active !== effect) active.pause();
+  if (!activeAnimalEffects.has(effect)) activeAnimalEffects.add(effect);
+  playEffect(effect);
+}
 
 const cathedralMoan = new Audio('./art/sacristy-moan.wav');
 cathedralMoan.volume = 0.13;
@@ -631,7 +644,8 @@ function renderStage() {
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
-      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7] };
+      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
+      'Teddy':[78,7], 'Gracie':[48,7], 'Crow':room === 'farm-woods' ? [7,3] : [39,2] };
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
@@ -752,9 +766,14 @@ function showCrowSight() {
 }
 // CC0 field recordings: kwahmah_02, Freesound 277058; newagesoup, Freesound 335976.
 function playFarmSound(name) {
-  const audio = new Audio(`./art/${name}.mp3`);
-  audio.volume = 0.4;
-  playEffect(audio);
+  let audio = farmEffectInstances.get(name);
+  if (!audio) {
+    audio = new Audio(`./art/${name}.mp3`);
+    audio.volume = 0.4;
+    farmEffectInstances.set(name,audio);
+  }
+  if (name === 'farm-dog-bark') playAnimalEffect(audio);
+  else playEffect(audio);
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;

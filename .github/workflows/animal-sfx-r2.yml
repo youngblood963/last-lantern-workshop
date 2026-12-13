@@ -1,0 +1,59 @@
+name: Upload animal touch effects to R2
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/animal-sfx-r2.yml
+      - docs/audio-hosting/animal-sfx.csv
+      - my-beautiful-nightmares/devtest/art/gracie-bark.mp3
+      - my-beautiful-nightmares/devtest/art/teddy-purr.mp3
+      - my-beautiful-nightmares/devtest/art/crow-caw.mp3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llw-r2-animal-sfx
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload immutable animal sound effects and verify public delivery
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          manifest="docs/audio-hosting/animal-sfx.csv"
+          tail -n +2 "$manifest" | while IFS=, read -r path sha bytes content_type; do
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/(gracie-bark|teddy-purr|crow-caw)\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            key="my-beautiful-nightmares/audio/$sha/${path##*/}"
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+              --content-type "$content_type" --cache-control "public, max-age=31536000, immutable"
+            url="https://assets.lastlanternworkshop.com/$key"
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error "$url" --output "$tmp"
+            [[ "$(stat -c %s "$tmp")" == "$bytes" ]]
+            echo "$sha  $tmp" | sha256sum --check --status
+            rm -f "$tmp"
+            echo "Published and checksum-verified $url"
+          done

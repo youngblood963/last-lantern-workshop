@@ -52,7 +52,7 @@ export const chapterThreeTargets = {
     'roof-flight':['Open Sky',[80,7,16,22]],
   },
   'moonlit-dock':{fisher:['Fishing Boy',cathedralPlacement.fisher], 'dock-water':['Ripples',cathedralPlacement.water], 'dock-steps':['Stone Steps',[13,58,21,29]]},
-  'aerial-lake':{ 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[48,58,17,16]], 'return-roof':['Cathedral Rooftop',[7,7,12,23]]},
+  'aerial-lake':{ crow:['Crow',[31,7,29,19]], 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[48,58,17,16]], 'return-roof':['Cathedral Rooftop',[7,7,12,23]]},
   'under-bridge':{troll:['Troll',cathedralPlacement.troll], 'bridge-flight':['Open Sky',[61,31,17,17]]},
 };
 export const bubblesActive = q => Boolean(q.bubblesUntil > Date.now() && !q.siren);
@@ -285,6 +285,9 @@ export function inspectChapterThree(s, target, mode, selection) {
       break;
     case 'bridge':
       if (hand) { changeRoom(s,'under-bridge'); return ''; }
+      break;
+    case 'crow':
+      if (hand) { say(s,'Crow','Caw!'); s.dialogue.sceneEffect = 'crow-caw'; return ''; }
       break;
     case 'crow-feather':
       if (hand) { take(s,'crow-feather'); return ''; }

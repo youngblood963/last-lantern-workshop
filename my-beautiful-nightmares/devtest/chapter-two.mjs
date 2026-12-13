@@ -213,11 +213,15 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (!selection && target === 'teddy' && mode === 'hand') {
     if (!q.teddyPetted) {
       q.teddyPetted = true;
-      lottie(s,'Good kitty.');
+      speak(s,[['Teddy','Purrrrrr...'],['Lottie','Good kitty.']]);
       effect('teddy-purr');
     } else if (!q.teddyWarned) {
       q.teddyWarned = true;
-      line(s,'Undertaker',"Oh, I'd be careful around Teddy. I think he might have fleas again.");
+      speak(s,[['Teddy','Purrrrrr...'],['Undertaker',"Oh, I'd be careful around Teddy. I think he might have fleas again."]]);
+      effect('teddy-purr');
+    } else {
+      line(s,'Teddy','Purrrrrr...');
+      effect('teddy-purr');
     }
   } else if (!selection && target === 'teddy' && mode === 'eye') {
     line(s,'You','What a fluffy little cat! He looks quite comfortable.');

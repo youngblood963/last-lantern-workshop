@@ -2,7 +2,9 @@ name: Recover approved MBN voices to R2
 
 on:
   push:
-    branches: [fix/mbn-lottie-voice-20261213]
+    branches:
+      - fix/mbn-lottie-voice-20261213
+      - fix/mbn-ch1-voices-20261213
     paths:
       - '.github/workflows/voice-recovery-r2.yml'
       - 'docs/audio-hosting/voice-recovery-r2.tsv'

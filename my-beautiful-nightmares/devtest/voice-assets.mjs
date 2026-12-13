@@ -1625,5 +1625,77 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/03f127f73876e85a0ff4e0d5220c8f24ae336e7c0b9a3adb13d464a0b72f58e5/lottie-39HgcgV93k7V5L6W3RSA.mp3",
     "generationId": "39HgcgV93k7V5L6W3RSA",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Monster Under the Bed",
+    "text": "Finally. Someone with manners.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1d57c4f24b0dbc6c832b5d482208831432df77315a6f85b2bfd00e8aec56ec2f/monster-under-bed-finally.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Monster Under the Bed",
+    "text": "Deal. Let me know if you need anything dug up.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dedad02d8ffd142830d586cb5d6a72dab13e0df097d9a0e1791b5fcb028bad2c/monster-under-bed-deal.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Monster Under the Bed",
+    "text": "Is that chocolate chip?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7f85fb28ba6795ef951e97644809d00a9edc1975cc4f324b19fe09a731c7f431/monster-under-bed-chocolate.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Shadow Creature",
+    "text": "HEY! STOP THAT! How would YOU like someone shining a light in your face?!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bf0973261abc9782f9680c5dcc5d338e6059fe9ab483e2293a0fee91acd556e8/shadow-creature-stop-light.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Shadow Creature",
+    "text": "I was hiding. There’s a difference. Friends?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/34aee6939ce0b1b10aee50ae633922ce8154bdb2064a22a2741a395e66506753/shadow-creature-hiding.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Shadow Creature",
+    "text": "Good. I know how to get through a locked door.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d22603c905db4424ae50302c1ce823643919eaede08bc7f9fe7094bb69be04d2/shadow-creature-good.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Doppelgänger",
+    "text": "OUCH!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2880732e99487f2b8a8b661c85263420eaf69891dcaa5ceb823652bfe4a95a29/doppelganger-ouch.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Doppelgänger",
+    "text": "OW! How did you know?!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c3bd3838710236bd5f8337644963e233adbe3483ab615bc2957baf1c452a914d/doppelganger-how-did-you-know.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Doppelgänger",
+    "text": "Three hours practicing that old man’s voice. Three hours!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2850f12516ecabf10b920410fdeede330093a5fb2517e580f4705aa3a8afa8a5/doppelganger-three-hours.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Mumbles",
+    "text": "My favorite bell broke. I miss its little ring. It always made the dark feel less quiet.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bbae5c2776f8f8dad0936f84d8254751c81f033b29d80ae7139d9aeab5dc09e1/mumbles-bell.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Mumbles",
+    "text": "It rings again! Thank you. I can Shrink to fit into very small places. Would you like me to come along?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ee8d64de4053073150763ed84ec4f0bca5d4a8d4580e6f742d5e3f57d3436668/mumbles-recruit.mp3",
+    "generationId": ""
+  },
+  {
+    "speaker": "Mumbles",
+    "text": "I found a key! Being very small is rather handy.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/cb153393a6f03f04119003a9d4acea8599e10a0405ea8ba4c710b2aa69e4d9c5/mumbles-study-key.mp3",
+    "generationId": ""
   }
 ];

@@ -142,7 +142,7 @@ with sync_playwright() as pw:
 
         # Battery discovery and the Chapter Two shovel interaction.
         page.close()
-        page = seed_and_continue(browser, width, height, mobile, progress(1, 'living-room', found=['living-doll']), errors)
+        page = seed_and_continue(browser, width, height, mobile, progress(1, 'living', found=['living-doll']), errors)
         choose(page, 'ability', 'living-doll')
         line = "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."
         click_target(page, 'couch', mobile)

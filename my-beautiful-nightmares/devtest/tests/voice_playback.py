@@ -35,14 +35,30 @@ def progress(chapter, room, inventory=(), acquired=(), found=()):
     }
 
 
-def seed_and_continue(page, saved_progress):
+def seed_and_continue(browser, width, height, mobile, saved_progress, errors):
     record = {'version': 1, 'name': 'Voice playback check', 'timestamp': None,
               'progress': saved_progress}
-    page.evaluate('(save) => sessionStorage.setItem("mbn-voice-test-seed", JSON.stringify(save))', record)
-    page.evaluate('localStorage.setItem("llw-mbn-voice", "on")')
-    page.reload(wait_until='networkidle')
+    context = browser.new_context(viewport={'width': width, 'height': height}, device_scale_factor=1,
+                                  has_touch=mobile, is_mobile=mobile)
+    page = context.new_page()
+    page.add_init_script(f"localStorage.setItem('llw-mbn-saves-v1:auto', {json.dumps(json.dumps(record))}); localStorage.setItem('llw-mbn-voice','on');")
+    page.add_init_script("""(() => {
+      const play = HTMLMediaElement.prototype.play;
+      window.__mbnVoiceEvents = [];
+      HTMLMediaElement.prototype.play = function(...args) {
+        const url = this.currentSrc || this.src;
+        if (url.includes('/my-beautiful-nightmares/voice/')) {
+          this.addEventListener('playing', () => window.__mbnVoiceEvents.push({type:'playing',url,duration:this.duration}), {once:true});
+          this.addEventListener('ended', () => window.__mbnVoiceEvents.push({type:'ended',url}), {once:true});
+        }
+        return play.apply(this, args);
+      };
+    })();""")
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(URL, wait_until='networkidle')
     page.get_by_role('button', name='Continue', exact=True).click()
     expect(page.locator('#game')).to_be_visible()
+    return page
 
 
 def choose(page, category, choice):
@@ -88,35 +104,12 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,
                                  args=['--no-sandbox', '--autoplay-policy=no-user-gesture-required'])
     for label, width, height, mobile in [('desktop', 1440, 1000, False), ('mobile', 390, 844, True)]:
-        page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1,
-                                has_touch=mobile, is_mobile=mobile)
-        page.add_init_script("""(() => {
-          const next = sessionStorage.getItem('mbn-voice-test-seed');
-          if (next) {
-            localStorage.setItem('llw-mbn-saves-v1:auto', next);
-            sessionStorage.removeItem('mbn-voice-test-seed');
-          }
-        })();""")
-        page.add_init_script("""(() => {
-          const play = HTMLMediaElement.prototype.play;
-          window.__mbnVoiceEvents = [];
-          HTMLMediaElement.prototype.play = function(...args) {
-            const url = this.currentSrc || this.src;
-            if (url.includes('/my-beautiful-nightmares/voice/')) {
-              this.addEventListener('playing', () => window.__mbnVoiceEvents.push({type:'playing',url,duration:this.duration}), {once:true});
-              this.addEventListener('ended', () => window.__mbnVoiceEvents.push({type:'ended',url}), {once:true});
-            }
-            return play.apply(this, args);
-          };
-        })();""")
         errors = []
-        page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(URL, wait_until='networkidle')
 
         # Preserve the existing Lottie path as a voice playback regression check.
         lottie_progress = progress(1, 'street')
         lottie_progress['dialogue'] = {'lines': [['Lottie', 'Oh! You can see me.']], 'index': 0}
-        seed_and_continue(page, lottie_progress)
+        page = seed_and_continue(browser, width, height, mobile, lottie_progress, errors)
         assert current_bubble(page) == ('Lottie', 'Oh! You can see me.')
         page.wait_for_function('(url) => window.__mbnVoiceEvents.some(e => e.type === "playing" && e.url === url)',
                                arg=lottie_url, timeout=20000)
@@ -124,7 +117,8 @@ with sync_playwright() as pw:
         assert lottie_audio and lottie_audio['duration'] > 0, 'existing Lottie clip did not decode'
 
         # Real sheet-music scene: five recorded Living Doll lines and text-only player lines.
-        seed_and_continue(page, progress(1, 'bedroom', ['music'], ['music']))
+        page.close()
+        page = seed_and_continue(browser, width, height, mobile, progress(1, 'bedroom', ['music'], ['music']), errors)
         choose(page, 'item', 'music')
         click_target(page, 'shelf', mobile)
         doll_exchange = [
@@ -147,13 +141,15 @@ with sync_playwright() as pw:
         expect(page.locator('.bubble')).to_have_count(0)
 
         # Battery discovery and the Chapter Two shovel interaction.
-        seed_and_continue(page, progress(1, 'living-room', found=['living-doll']))
+        page.close()
+        page = seed_and_continue(browser, width, height, mobile, progress(1, 'living-room', found=['living-doll']), errors)
         choose(page, 'ability', 'living-doll')
         line = "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."
         click_target(page, 'couch', mobile)
         assert_voice(page, 'Living Doll', line)
 
-        seed_and_continue(page, progress(2, 'cottage-front', ['light'], ['light'], ['living-doll']))
+        page.close()
+        page = seed_and_continue(browser, width, height, mobile, progress(2, 'cottage-front', ['light'], ['light'], ['living-doll']), errors)
         choose(page, 'item', 'light')
         click_target(page, 'porch', mobile)
         ensure_text_only(page, 'You', 'The beam picks out a shovel tucked under the porch.')
@@ -164,7 +160,8 @@ with sync_playwright() as pw:
         assert_voice(page, 'Living Doll', 'Here’s the shovel. It’s bigger than it looked.')
 
         # Chapter Four Skeleton interaction.
-        seed_and_continue(page, progress(4, 'farm-basement', found=['skeleton']))
+        page.close()
+        page = seed_and_continue(browser, width, height, mobile, progress(4, 'farm-basement', found=['skeleton']), errors)
         choose(page, 'ability', 'skeleton')
         click_target(page, 'bonnet', mobile)
         assert_voice(page, 'Skeleton', "Hey! That's mine!")

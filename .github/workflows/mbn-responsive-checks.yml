@@ -45,5 +45,6 @@ jobs:
           done
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ \
             python my-beautiful-nightmares/devtest/tests/responsive_interface.py
+          echo "Running speaker mapped dialogue audio playback checks"
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ \
             python my-beautiful-nightmares/devtest/tests/voice_playback.py

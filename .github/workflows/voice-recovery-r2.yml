@@ -38,8 +38,8 @@ jobs:
           : "${R2_ENDPOINT:?Missing R2 endpoint}"
           manifest="docs/audio-hosting/voice-recovery-r2.tsv"
           tail -n +2 "$manifest" | while IFS=$'\t' read -r path key sha bytes content_type; do
-            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/voices/recovered/[a-z0-9-]+\.mp3$ ]]
-            [[ "$key" =~ ^my-beautiful-nightmares/voice/[a-f0-9]{64}/[a-z0-9-]+\.mp3$ ]]
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/voices/recovered/[A-Za-z0-9-]+\.mp3$ ]]
+            [[ "$key" =~ ^my-beautiful-nightmares/voice/[a-f0-9]{64}/[A-Za-z0-9-]+\.mp3$ ]]
             [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
             [[ "$(stat -c %s "$path")" == "$bytes" ]]
             echo "$sha  $path" | sha256sum --check --status

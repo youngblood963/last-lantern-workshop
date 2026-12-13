@@ -66,14 +66,14 @@ def current_bubble(page):
     return bubble.locator('strong').inner_text(), bubble.locator('span').inner_text()
 
 
-def assert_voice(page, speaker, text, responses):
+def assert_voice(page, speaker, text):
     assert current_bubble(page) == (speaker, text), (speaker, text, current_bubble(page))
     url = clips[(speaker, text)]
     page.wait_for_function('(url) => window.__mbnVoiceEvents.some(e => e.type === "playing" && e.url === url)',
                            arg=url, timeout=20000)
     assert page.locator('.bubble span').inner_text() == text, 'voice began with a different dialogue bubble'
-    expect_response = next((status for response_url, status in responses if response_url == url), None)
-    assert expect_response == 200, f'R2 response for {text!r}: {expect_response}'
+    decoded = page.evaluate('(url) => window.__mbnVoiceEvents.find(e => e.type === "playing" && e.url === url)', url)
+    assert decoded and decoded['duration'] > 0, f'R2 audio did not decode: {text!r}'
 
 
 def ensure_text_only(page, speaker, text):
@@ -96,15 +96,12 @@ with sync_playwright() as pw:
           HTMLMediaElement.prototype.play = function(...args) {
             const url = this.currentSrc || this.src;
             if (url.includes('/my-beautiful-nightmares/voice/')) {
-              this.addEventListener('playing', () => window.__mbnVoiceEvents.push({type:'playing',url}), {once:true});
+              this.addEventListener('playing', () => window.__mbnVoiceEvents.push({type:'playing',url,duration:this.duration}), {once:true});
               this.addEventListener('ended', () => window.__mbnVoiceEvents.push({type:'ended',url}), {once:true});
             }
             return play.apply(this, args);
           };
         })();""")
-        responses = []
-        page.on('response', lambda response, output=responses: output.append((response.url, response.status))
-                if '/my-beautiful-nightmares/voice/' in response.url else None)
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(URL, wait_until='networkidle')
@@ -116,7 +113,8 @@ with sync_playwright() as pw:
         assert current_bubble(page) == ('Lottie', 'Oh! You can see me.')
         page.wait_for_function('(url) => window.__mbnVoiceEvents.some(e => e.type === "playing" && e.url === url)',
                                arg=lottie_url, timeout=20000)
-        assert any(response_url == lottie_url and status == 200 for response_url, status in responses)
+        lottie_audio = page.evaluate('(url) => window.__mbnVoiceEvents.find(e => e.type === "playing" && e.url === url)', lottie_url)
+        assert lottie_audio and lottie_audio['duration'] > 0, 'existing Lottie clip did not decode'
 
         # Real sheet-music scene: five recorded Living Doll lines and text-only player lines.
         seed_and_continue(page, progress(1, 'bedroom', ['music'], ['music']))
@@ -135,7 +133,7 @@ with sync_playwright() as pw:
             if speaker == 'You':
                 ensure_text_only(page, speaker, text)
             else:
-                assert_voice(page, speaker, text, responses)
+                assert_voice(page, speaker, text)
             if index < len(doll_exchange) - 1:
                 page.locator('.bubble').press('Enter')
         page.locator('.bubble').press('Enter')
@@ -146,7 +144,7 @@ with sync_playwright() as pw:
         choose(page, 'ability', 'living-doll')
         line = "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."
         click_target(page, 'couch', mobile)
-        assert_voice(page, 'Living Doll', line, responses)
+        assert_voice(page, 'Living Doll', line)
 
         seed_and_continue(page, progress(2, 'cottage-front', ['light'], ['light'], ['living-doll']))
         choose(page, 'item', 'light')
@@ -156,13 +154,13 @@ with sync_playwright() as pw:
         expect(page.locator('.bubble')).to_have_count(0)
         choose(page, 'ability', 'living-doll')
         click_target(page, 'porch', mobile)
-        assert_voice(page, 'Living Doll', 'Here’s the shovel. It’s bigger than it looked.', responses)
+        assert_voice(page, 'Living Doll', 'Here’s the shovel. It’s bigger than it looked.')
 
         # Chapter Four Skeleton interaction.
         seed_and_continue(page, progress(4, 'farm-basement', found=['skeleton']))
         choose(page, 'ability', 'skeleton')
         click_target(page, 'bonnet', mobile)
-        assert_voice(page, 'Skeleton', "Hey! That's mine!", responses)
+        assert_voice(page, 'Skeleton', "Hey! That's mine!")
         assert not errors, f'{label} browser errors: {errors}'
         print(f'{label} {width}x{height}: existing Lottie voice plus all seven new clips played from public R2 in matching gameplay bubbles; You lines stayed silent.')
         page.close()

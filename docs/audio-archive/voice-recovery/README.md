@@ -1,6 +1,6 @@
 # Recovered My Beautiful Nightmares Voice Assets
 
-This archive contains the original MP3 payloads recovered from 58 completed ElevenLabs generation histories and seven owner-authorized new recordings, plus optimized production copies. Source audio is MP3; no lossless PCM/WAV output was generated.
+This archive contains the original MP3 payloads recovered from 58 completed ElevenLabs generation histories and eight owner-authorized new recordings, plus optimized production copies. Source audio is MP3; no lossless PCM/WAV output was generated.
 
 - Dialogue inventory and exact speaker/text mapping: `dialogue-inventory.json`
 - Automated source/manifest audit: `tools/audit-voice-coverage.mjs`

@@ -1618,5 +1618,12 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/01e3d281abd6b051a071a47c4cd38b00b3b5c380492d5fff155015eb3aaf1972/living-doll-OwVr54uqp6AAnI2elkrk.mp3",
     "generationId": "OwVr54uqp6AAnI2elkrk",
     "voiceId": "eop1tLw71o2ojlEL3RF8"
+  },
+{
+    "speaker": "Lottie",
+    "text": "Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/03f127f73876e85a0ff4e0d5220c8f24ae336e7c0b9a3adb13d464a0b72f58e5/lottie-39HgcgV93k7V5L6W3RSA.mp3",
+    "generationId": "39HgcgV93k7V5L6W3RSA",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
   }
 ];

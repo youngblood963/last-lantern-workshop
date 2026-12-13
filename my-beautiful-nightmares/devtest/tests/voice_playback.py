@@ -17,12 +17,14 @@ new_lines = {
     ('Living Doll', "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."),
     ('Living Doll', 'Here’s the shovel. It’s bigger than it looked.'),
     ('Skeleton', "Hey! That's mine!"),
+    ('Lottie', "Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too."),
 }
 clips = {(entry['speaker'], entry['text']): entry['file'] for entry in manifest
          if (entry['speaker'], entry['text']) in new_lines}
 assert set(clips) == new_lines, f'new lines missing from manifest: {new_lines - set(clips)}'
 lottie_url = next(entry['file'] for entry in manifest
                   if entry['speaker'] == 'Lottie' and entry['text'] == 'Oh! You can see me.')
+chapter_three_lottie_line = "Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too."
 
 
 def progress(chapter, room, inventory=(), acquired=(), found=()):
@@ -119,6 +121,13 @@ with sync_playwright() as pw:
         lottie_audio = page.evaluate('(url) => window.__mbnVoiceEvents.find(e => e.type === "playing" && e.url === url)', lottie_url)
         assert lottie_audio and lottie_audio['duration'] > 0, 'existing Lottie clip did not decode'
 
+        # Chapter Three: the corrected friend-reunion line uses its exact text mapping.
+        page.close()
+        chapter_three_progress = progress(3, 'cathedral-interior')
+        chapter_three_progress['dialogue'] = {'lines': [['Lottie', chapter_three_lottie_line]], 'index': 0}
+        page = seed_and_continue(browser, width, height, mobile, chapter_three_progress, errors)
+        assert_voice(page, 'Lottie', chapter_three_lottie_line)
+
         # Real sheet-music scene: five recorded Living Doll lines and text-only player lines.
         page.close()
         page = seed_and_continue(browser, width, height, mobile, progress(1, 'bedroom', ['music'], ['music']), errors)
@@ -172,6 +181,6 @@ with sync_playwright() as pw:
         click_target(page, 'bonnet', mobile)
         assert_voice(page, 'Skeleton', "Hey! That's mine!")
         assert not errors, f'{label} browser errors: {errors}'
-        print(f'{label} {width}x{height}: existing Lottie voice plus all seven new clips played from public R2 in matching gameplay bubbles; You lines stayed silent.')
+        print(f'{label} {width}x{height}: existing Lottie voice, corrected Chapter Three line, and all seven character clips played from public R2 in matching bubbles; You lines stayed silent.')
         page.close()
     browser.close()

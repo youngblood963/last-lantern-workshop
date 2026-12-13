@@ -10,7 +10,7 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
   const manifestText=fs.readFileSync(path.join(root,'my-beautiful-nightmares/devtest/voice-assets.mjs'),'utf8');
   const manifest=JSON.parse(manifestText.slice(manifestText.indexOf('['),manifestText.lastIndexOf(';')).trim());
   const map=new Map(manifest.map(x=>[`${x.speaker}\0${x.text}`,x]));
-  assert.equal(inv.recovered.length,65);
+  assert.equal(inv.recovered.length,66);
   assert.equal(inv.unrecovered.length,9);
   for(const x of inv.recovered) {
     const a=map.get(`${x.speaker}\0${x.text}`);

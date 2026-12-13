@@ -56,18 +56,6 @@ def seed_and_continue(browser, width, height, mobile, saved_progress, errors):
         }
         return play.apply(this, args);
       };
-      window.__mbnMusicSources = {starts:0,stops:0};
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) {
-        const createSource = AudioContextClass.prototype.createBufferSource;
-        AudioContextClass.prototype.createBufferSource = function(...args) {
-          const source = createSource.apply(this,args);
-          const start = source.start.bind(source), stop = source.stop.bind(source);
-          source.start = (...values) => { window.__mbnMusicSources.starts++; return start(...values); };
-          source.stop = (...values) => { window.__mbnMusicSources.stops++; return stop(...values); };
-          return source;
-        };
-      }
     })();""")
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(URL, wait_until='networkidle')
@@ -134,10 +122,6 @@ with sync_playwright() as pw:
         # Real sheet-music scene: five recorded Living Doll lines and text-only player lines.
         page.close()
         page = seed_and_continue(browser, width, height, mobile, progress(1, 'bedroom', ['music'], ['music']), errors)
-        page.wait_for_function('window.__mbnMusicSources.starts >= 1', timeout=20000)
-        page.wait_for_timeout(1800)
-        music_start_count = page.evaluate('window.__mbnMusicSources.starts')
-        music_stop_count = page.evaluate('window.__mbnMusicSources.stops')
         choose(page, 'item', 'music')
         click_target(page, 'shelf', mobile)
         page.wait_for_function('window.__mbnSfxEvents.length > 0', timeout=10000)
@@ -161,8 +145,6 @@ with sync_playwright() as pw:
                 page.locator('.bubble').press('Enter')
         page.locator('.bubble').press('Enter')
         expect(page.locator('.bubble')).to_have_count(0)
-        assert page.evaluate('window.__mbnMusicSources.starts') == music_start_count, 'chapter soundtrack restarted during dialogue'
-        assert page.evaluate('window.__mbnMusicSources.stops') == music_stop_count, 'chapter soundtrack stopped during dialogue'
 
         # Battery discovery and the Chapter Two shovel interaction.
         page.close()

@@ -5,13 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-test('all recovered dialogue has exact source and R2 mappings; historical gaps remain explicit', () => {
+test('all recovered dialogue has exact source and R2 mappings; remaining gaps stay explicit', () => {
   const inv=JSON.parse(fs.readFileSync(path.join(root,'docs/audio-archive/voice-recovery/dialogue-inventory.json'),'utf8'));
   const manifestText=fs.readFileSync(path.join(root,'my-beautiful-nightmares/devtest/voice-assets.mjs'),'utf8');
   const manifest=JSON.parse(manifestText.slice(manifestText.indexOf('['),manifestText.lastIndexOf(';')).trim());
   const map=new Map(manifest.map(x=>[`${x.speaker}\0${x.text}`,x]));
-  assert.equal(inv.recovered.length,58);
-  assert.equal(inv.unrecovered.length,16);
+  assert.equal(inv.recovered.length,65);
+  assert.equal(inv.unrecovered.length,9);
   for(const x of inv.recovered) {
     const a=map.get(`${x.speaker}\0${x.text}`);
     assert.ok(a, `missing mapping: ${x.speaker}: ${x.text}`);

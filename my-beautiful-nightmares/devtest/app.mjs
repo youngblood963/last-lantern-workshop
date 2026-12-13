@@ -2,7 +2,7 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=scarecrow-outfit-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=scarecrow-outfit-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=player-hum-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
@@ -183,6 +183,7 @@ function activate(target) {
   }
   if (effect === 'farm-gracie-play' && mode === 'hand') playAnimalEffect(gracieTouchBark);
   if (effect === 'crow-caw') playAnimalEffect(crowCaw);
+  if (effect === 'player-humming') playEffect(playerHum);
   playAbilityAnimation(effect);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
@@ -328,6 +329,7 @@ function finishDialogue() {
   const descent = state.dialogue?.after === 'siren' && !state.reduceMotion && !reducedMotion.matches
     ? stage.querySelector('.sprite.siren-rise')?.cloneNode() : null;
   const departure = departingSprite(state.dialogue);
+  if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
   if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
@@ -446,6 +448,8 @@ const gracieTouchBark = new Audio('https://assets.lastlanternworkshop.com/my-bea
 gracieTouchBark.volume = 0.4;
 const crowCaw = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/4e3155aa2547e66a6577782d303e3155eb40df05e802531fad78c34b1340327f/crow-caw.mp3');
 crowCaw.volume = 0.6;
+const playerHum = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/fc247e02a1137a4c4ebd35ac98ae5a48a86b739702758cd75ecbcf818259570f/player-hum.mp3');
+playerHum.volume = 0.42;
 const activeAnimalEffects = new Set([teddyPurr, gracieTouchBark, crowCaw]);
 const farmEffectInstances = new Map();
 function playAnimalEffect(effect) {

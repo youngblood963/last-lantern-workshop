@@ -46,3 +46,17 @@ This archive records the approved optional animal touch effects. Production MP3s
 | Hand-touch crow(s) | Crow: “Caw!” | `crow-caw.mp3` |
 
 Lottie’s existing “Good kitty.” line and the Undertaker’s flea warning remain in their Teddy interactions after Teddy’s purr line. Gracie’s existing touch line remains after Gracie’s bark line. Existing Gracie Talk bark, all puzzle items, crow-feather pickup, and Scarecrow crow-sight ability remain intact. The newly added animal effects use the existing sound toggle and effect playback system; repeated animal effects share one audio instance to avoid duplicates.
+
+
+## Player — doll humming effect
+
+- Trigger: successful use of the sheet music at the Living Doll’s shelf, where the existing player dialogue remains “♪ …”.
+- Source asset: SFXFree, “Steady Human Hum” by finestship.
+- Source page: https://sfxfree.com/sound/fs-178109-steady-human-hum
+- License: CC0 1.0 Universal (public domain dedication); the source page lists CC0 and no attribution requirement.
+- Source notes: a person holds a steady, slightly wavering hum without lyrics, instruments, or an identifiable melody. The downloaded source is 16.039 seconds and contains four short hums separated by silence.
+- Original source file archived: `docs/audio-archive/player-hum-original.mp3` (SHA-256 `23d6fb81f03917bcb0e70745435032fb278b8d279a5dc18c67741aa5dae9d82f`; 392,075 bytes).
+- Production derivative: `my-beautiful-nightmares/devtest/art/player-hum.mp3`, trimmed to one 4.05-second phrase with short fade-in/out, mono 44.1 kHz, 80 kbps (SHA-256 `fc247e02a1137a4c4ebd35ac98ae5a48a86b739702758cd75ecbcf818259570f`; 40,795 bytes).
+- R2 production URL: https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/fc247e02a1137a4c4ebd35ac98ae5a48a86b739702758cd75ecbcf818259570f/player-hum.mp3
+- Playback uses the existing sound-effects toggle and a single audio instance; advancing the existing doll dialogue stops it.
+- No ElevenLabs credits used. The character voice recordings and all dialogue text are unchanged.

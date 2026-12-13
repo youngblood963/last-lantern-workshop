@@ -332,6 +332,7 @@ export function inspect(s,target,cursor,selection) {
       speak(s,[['You','♪ …'], ...exchange('Living Doll','You missed a note.','You can talk?!',
         "And apparently you can't sing.",'Lottie sent me.','Oh, that dreadful child. I adore her.'),
         ['Living Doll','If you need something from a small space, you only have to ask.']],mainIds.doll);
+      s.dialogue.sceneEffect = 'player-humming';
     } else if (target === 'bed' && type === 'item' && id === 'light' && !discovered(s,'bed')) {
       s.story.bedSeen = true;
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');

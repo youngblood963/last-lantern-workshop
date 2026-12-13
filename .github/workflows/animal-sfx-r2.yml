@@ -9,6 +9,7 @@ on:
       - my-beautiful-nightmares/devtest/art/gracie-bark.mp3
       - my-beautiful-nightmares/devtest/art/teddy-purr.mp3
       - my-beautiful-nightmares/devtest/art/crow-caw.mp3
+      - my-beautiful-nightmares/devtest/art/player-hum.mp3
   workflow_dispatch:
 
 permissions:
@@ -41,7 +42,7 @@ jobs:
           : "${R2_ENDPOINT:?Missing R2 endpoint}"
           manifest="docs/audio-hosting/animal-sfx.csv"
           tail -n +2 "$manifest" | while IFS=, read -r path sha bytes content_type; do
-            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/(gracie-bark|teddy-purr|crow-caw)\.mp3$ ]]
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/(gracie-bark|teddy-purr|crow-caw|player-hum)\.mp3$ ]]
             [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
             [[ "$(stat -c %s "$path")" == "$bytes" ]]
             echo "$sha  $path" | sha256sum --check --status

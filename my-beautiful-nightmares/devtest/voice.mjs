@@ -1,11 +1,33 @@
 import { setMusicDucked } from './audio.mjs?v=chapter-four-music-1';
-import { voiceAssets } from './voice-assets.mjs?v=chapter-four-voices-1';
+import { voiceAssets } from './voice-assets.mjs?v=voice-recovery-mapping-1';
 
 const preferenceKey = 'llw-mbn-voice';
+const approvedSpeakers = new Set([
+  'Lottie','Neighbor','Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger',
+  'Werewolf','Undertaker','Skeleton','Zombie','Troll','Banshee','Siren','Gargoyle',
+  'Little Girl','Upstairs Brother','Fishing Boy','Scarecrow','Medusa','Elderly Woman','Spider','Witch',
+]);
+const development = typeof location !== 'undefined'
+  && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const tracks = new Map();
+function diagnostic(message, details) {
+  if (development) console.warn(`[MBN voice] ${message}`, details ?? '');
+}
 for (const {speaker, text, file} of voiceAssets) {
+  let url;
+  try {
+    url = new URL(file, import.meta.url);
+    if (!['http:','https:'].includes(url.protocol)) throw new TypeError(`Unsupported protocol: ${url.protocol}`);
+  } catch (error) {
+    diagnostic('invalid audio URL', {speaker,text,file,error});
+    continue;
+  }
   if (!tracks.has(speaker)) tracks.set(speaker, new Map());
-  tracks.get(speaker).set(text, new URL(file, import.meta.url).href);
+  if (tracks.get(speaker).has(text)) {
+    diagnostic('duplicate speaker and dialogue mapping', {speaker,text});
+    continue;
+  }
+  tracks.get(speaker).set(text, url.href);
 }
 
 let enabled = true;
@@ -61,13 +83,21 @@ export function syncDialogueVoice(dialogue) {
   visitedDialogue = dialogue;
   visitedIndex = index;
   if (!enabled) return;
-  const [speaker, text] = dialogue.lines[index];
+  const line = dialogue.lines?.[index];
+  if (!Array.isArray(line) || line.length < 2) {
+    diagnostic('dialogue event is missing a speaker/text pair', {index,dialogue});
+    return;
+  }
+  const [speaker, text] = line;
   const url = tracks.get(speaker)?.get(text);
-  if (!url) return;
+  if (!url) {
+    if (approvedSpeakers.has(speaker)) diagnostic('missing character/dialogue recording mapping', {speaker,text,index});
+    return; // "You" and intentionally text-only or unapproved dialogue remain silent.
+  }
 
   const clip = new Audio(url);
   const events = new AbortController();
-  current = {clip, events};
+  current = {clip, events, speaker, text, url};
   const options = {signal: events.signal};
   clip.addEventListener('playing', () => {
     if (current?.clip === clip) setMusicDucked(true);
@@ -78,6 +108,14 @@ export function syncDialogueVoice(dialogue) {
   function finish() {
     if (current?.clip === clip) stopVoice();
   }
-  for (const event of ['ended','error','pause']) clip.addEventListener(event, finish, options);
-  clip.play().catch(finish);
+  clip.addEventListener('error', () => {
+    diagnostic('audio loading or decoding failed', {speaker,text,url,mediaError:clip.error?.code});
+    finish();
+  }, options);
+  clip.addEventListener('ended', finish, options);
+  clip.addEventListener('pause', finish, options);
+  clip.play().catch(error => {
+    diagnostic('audio playback failed', {speaker,text,url,error});
+    finish();
+  });
 }

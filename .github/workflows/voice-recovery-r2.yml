@@ -1,0 +1,56 @@
+name: Recover approved MBN voices to R2
+
+on:
+  push:
+    branches: [fix/voice-recovery-dialogue-mapping]
+    paths:
+      - '.github/workflows/voice-recovery-r2.yml'
+      - 'docs/audio-hosting/voice-recovery-r2.tsv'
+      - 'my-beautiful-nightmares/devtest/art/voices/recovered/*.mp3'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llw-mbn-voice-recovery-r2
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Upload existing recovered recordings and verify public delivery
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          manifest="docs/audio-hosting/voice-recovery-r2.tsv"
+          tail -n +2 "$manifest" | while IFS=$'\t' read -r path key sha bytes content_type; do
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/voices/recovered/[A-Za-z0-9-]+\.mp3$ ]]
+            [[ "$key" =~ ^my-beautiful-nightmares/voice/[a-f0-9]{64}/[A-Za-z0-9-]+\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+              --content-type "$content_type" --cache-control "public, max-age=31536000, immutable"
+            url="https://assets.lastlanternworkshop.com/$key"
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error "$url" --output "$tmp"
+            [[ "$(stat -c %s "$tmp")" == "$bytes" ]]
+            echo "$sha  $tmp" | sha256sum --check --status
+            rm -f "$tmp"
+            echo "Published and checksum-verified $url"
+          done

@@ -17,6 +17,8 @@ jobs:
         with:
           sparse-checkout: |
             my-beautiful-nightmares/devtest
+            docs/audio-archive/voice-recovery
+            tools
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4
         with:
@@ -24,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Audit recovered voice dialogue coverage
+        run: node tools/audit-voice-coverage.mjs
       - name: Run Chapter One logic and presentation tests
         run: node --test my-beautiful-nightmares/devtest/tests/*.test.mjs
       - name: Install Chromium for real viewport checks

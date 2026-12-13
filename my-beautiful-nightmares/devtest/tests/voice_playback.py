@@ -111,6 +111,7 @@ with sync_playwright() as pw:
 
         # Preserve the existing Lottie path as a voice playback regression check.
         seed_and_continue(page, progress(1, 'street'))
+        page.get_by_role('button', name="Go to Lottie's Front Yard", exact=True).click()
         page.get_by_role('button', name='Talk', exact=True).click()
         click_target(page, 'lottie', mobile)
         assert current_bubble(page) == ('Lottie', 'Oh! You can see me.')

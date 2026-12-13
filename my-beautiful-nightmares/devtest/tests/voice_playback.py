@@ -38,7 +38,7 @@ def progress(chapter, room, inventory=(), acquired=(), found=()):
 def seed_and_continue(page, saved_progress):
     record = {'version': 1, 'name': 'Voice playback check', 'timestamp': None,
               'progress': saved_progress}
-    page.evaluate('(save) => localStorage.setItem("llw-mbn-saves-v1:auto", JSON.stringify(save))', record)
+    page.evaluate('(save) => sessionStorage.setItem("mbn-voice-test-seed", JSON.stringify(save))', record)
     page.evaluate('localStorage.setItem("llw-mbn-voice", "on")')
     page.reload(wait_until='networkidle')
     page.get_by_role('button', name='Continue', exact=True).click()
@@ -90,6 +90,13 @@ with sync_playwright() as pw:
     for label, width, height, mobile in [('desktop', 1440, 1000, False), ('mobile', 390, 844, True)]:
         page = browser.new_page(viewport={'width': width, 'height': height}, device_scale_factor=1,
                                 has_touch=mobile, is_mobile=mobile)
+        page.add_init_script("""(() => {
+          const next = sessionStorage.getItem('mbn-voice-test-seed');
+          if (next) {
+            localStorage.setItem('llw-mbn-saves-v1:auto', next);
+            sessionStorage.removeItem('mbn-voice-test-seed');
+          }
+        })();""")
         page.add_init_script("""(() => {
           const play = HTMLMediaElement.prototype.play;
           window.__mbnVoiceEvents = [];

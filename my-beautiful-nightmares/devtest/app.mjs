@@ -5,7 +5,7 @@ import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=monster-under-bed-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
+import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-five-devtest-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-five-devtest-1';
@@ -809,7 +809,7 @@ function render() {
     speak(state,opening,'intro');
   }
   const openingLocked = state.dialogue?.after === 'intro';
-  selectSoundtrack(state.tutorial ? 'tutorial' : Math.min(4,state.chapter));
+  selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);

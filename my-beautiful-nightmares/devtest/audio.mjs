@@ -4,6 +4,9 @@ const houseThatFollowedUs = 'https://assets.lastlanternworkshop.com/my-beautiful
 const moonlitCemeteryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/1358678d5562aaa56770f8de6032ccf7b5fad5994efdc27c0c87adc2a09751d9/moonlit-cemetery-waltz.m4a';
 const navesSecretGame = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/534949d30bae63dcea6ce3d4ebca708727fb7e1a7e09d344fa75af97159e0c49/The%20Nave%27s%20Secret%20Game.m4a';
 const scarecrowsWatch = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/093438682c0b52a6a8a51eac26c339c35ad69a611b7e7805bb8a8297db7fdec9/The%20Scarecrow%27s%20Watch.m4a';
+const toyFactoryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/08814bfeb98d863b19fcd463ea466ab7e87068af52be7f61b3549370864fabe6/the-toy-factory-waltz.mp3';
+// Playback gain matches the earlier chapter scores while preserving the supplied MP3.
+const toyFactoryLevel = 10 ** (-1.5 / 20);
 const soundtrack = new Map([
   ['title', buttonEyedGirl],
   ['tutorial', buttonEyedGirl],
@@ -11,6 +14,7 @@ const soundtrack = new Map([
   [2, moonlitCemeteryWaltz],
   [3, navesSecretGame],
   [4, scarecrowsWatch],
+  [5, toyFactoryWaltz],
 ]);
 const fadeSeconds = 1.5;
 const effects = new Set();
@@ -117,6 +121,7 @@ async function loadTrack(url) {
     const source = context.createBufferSource();
     const gain = context.createGain();
     const now = context.currentTime;
+    const level = url === toyFactoryWaltz ? toyFactoryLevel : 1;
     source.buffer = buffer;
     source.loop = true;
     source.connect(gain).connect(musicGain);
@@ -129,17 +134,17 @@ async function loadTrack(url) {
     if (currentTrack) {
       fadingTrack?.source.stop(now);
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(1, now + fadeSeconds);
+      gain.gain.linearRampToValueAtTime(level, now + fadeSeconds);
       const previous = currentTrack;
-      const previousLevel = Math.min(1, (now - previous.startedAt) / fadeSeconds);
+      const previousLevel = previous.level * Math.min(1, (now - previous.startedAt) / fadeSeconds);
       previous.gain.gain.cancelScheduledValues(now);
       previous.gain.gain.setValueAtTime(previousLevel, now);
       previous.gain.gain.linearRampToValueAtTime(0, now + fadeSeconds);
       previous.source.stop(now + fadeSeconds);
       fadingTrack = previous;
-    }
+    } else gain.gain.setValueAtTime(level, now);
     source.start(now);
-    currentTrack = {url, source, gain, startedAt: currentTrack ? now : now - fadeSeconds};
+    currentTrack = {url, source, gain, level, startedAt: currentTrack ? now : now - fadeSeconds};
   } catch (error) {
     console.warn('My Beautiful Nightmares soundtrack could not load.', error);
   }

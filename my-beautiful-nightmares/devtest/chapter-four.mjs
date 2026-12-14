@@ -120,6 +120,7 @@ export function restoreFarm(s) {
   const q = farm(s);
   // A legacy save inside the study has already completed the climb.
   if (s.room === 'farm-study') q.towerAccess = true;
+  if (q.complete || s.finished) s.inventory = ['light'];
   // Older versions consumed the bonnet before the old recruitment dialogue.
   // Keep that handoff if the save was made mid-conversation.
   if (!q.scarecrowOutfit && s.dialogue?.after === 'living-scarecrow' && !s.found.includes('living-scarecrow')) {
@@ -182,6 +183,7 @@ export function finishFarmDialogue(s,after) {
     effect(s,'farm-stew');
     s.dialogue.after = 'farm-complete';
   } else if (after === 'farm-complete') {
+    s.inventory = ['light'];
     q.complete = true;
     s.finished = true;
   }

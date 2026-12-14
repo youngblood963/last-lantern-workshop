@@ -57,4 +57,23 @@ test('legacy saves migrate independently and chapter snapshots remain isolated',
   assert.deepEqual(tutorial.found,[]);
   assert.equal(putSave(10,'Tutorial',tutorial),false);
   assert.deepEqual(getSave(10).progress,later);
+  const farmSave = {
+    ...newGame(), chapter:4, room:'farm-study', finished:true,
+    story:{farm:{towerAccess:true,complete:true,spiderEncounters:{used:[],active:null,towerReached:true}}},
+    inventory:['light','crowbar','worm'], acquired:['light','crowbar','worm'],
+    found:['troll','living-scarecrow','witch','medusa'],
+  };
+  const farmRecord = {version:1,name:'Farm finished',timestamp:'2026-12-01T12:00:00Z',progress:farmSave};
+  const expectedFarmRecord = {...farmRecord,progress:{...farmSave,inventory:['light']}};
+  for (const slot of ['auto',8]) {
+    const key = `llw-mbn-saves-v1:${slot}`;
+    data.set(key,JSON.stringify(farmRecord));
+    assert.deepEqual(getSave(slot),expectedFarmRecord);
+    assert.deepEqual(JSON.parse(data.get(key)),expectedFarmRecord);
+    assert.deepEqual(getSave(slot),expectedFarmRecord);
+  }
+  const inProgress = {...farmSave, finished:false, story:{farm:{...farmSave.story.farm,complete:false}}};
+  assert.ok(putSave(9,'Farm in progress',inProgress));
+  assert.deepEqual(getSave(9).progress,inProgress);
+
 });

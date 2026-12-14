@@ -352,3 +352,20 @@ test('existing Scarecrow recruits retain Crow Sight and an old in-flight handoff
   act(pending,'scarecrow',item('worn-shoes'));
   assert.ok(pending.found.includes('living-scarecrow'));
 });
+
+test('the final dialogue keeps only the working flashlight and preserves progress', () => {
+  const s = at('farm-study',{towerAccess:true,sawTower:true},['troll','living-scarecrow','medusa'],
+    ['light','crowbar','worm','dog-bone']);
+  assert.equal(inspect(s,'witch','hand',item('dog-bone')),'');
+  while (s.dialogue.after === 'witch') advance(s);
+  assert.deepEqual(s.inventory,['light','crowbar','worm']);
+  assert.deepEqual(restore(s).inventory,s.inventory);
+  const acquired = [...s.acquired];
+  const found = [...s.found];
+  finish(s);
+  assert.deepEqual(s.inventory,['light']);
+  assert.deepEqual(s.acquired,acquired);
+  assert.deepEqual(s.found,found);
+  assert.ok(s.finished && farm(s).complete && farm(s).towerAccess && farm(s).sawTower);
+  assert.match(loadoutEntries(s,'item')[0].name,/Working Flashlight/);
+});

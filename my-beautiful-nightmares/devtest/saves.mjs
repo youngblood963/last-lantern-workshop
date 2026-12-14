@@ -1,14 +1,20 @@
-import { localKey, readProgress } from './world.mjs?v=crow-sight-gate-2';
+import { localKey, readProgress } from './world.mjs?v=chapter-four-inventory-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';
 const slotKey = slot => `${prefix}:${slot}`;
 
-function decode(raw) {
+function decode(raw, slot) {
   const record = JSON.parse(raw);
   if (record?.version !== 1 || typeof record.name !== 'string') return null;
   const progress = readProgress(JSON.stringify(record.progress));
-  return progress ? { ...record, progress } : null;
+  if (!progress) return null;
+  if (progress.chapter === 4 && (progress.finished || progress.story.farm?.complete)
+      && (record.progress.inventory.length !== 1 || record.progress.inventory[0] !== 'light')) {
+    // Migrate only the inventory, preserving the save's timestamp and other fields.
+    write(slot,{ ...record, progress:{ ...record.progress, inventory:progress.inventory } });
+  }
+  return { ...record, progress };
 }
 
 function write(slot, record) {
@@ -23,7 +29,7 @@ function write(slot, record) {
 export function getSave(slot) {
   try {
     const raw = localStorage.getItem(slotKey(slot));
-    if (raw !== null) return decode(raw);
+    if (raw !== null) return decode(raw, slot);
     const legacyKey = slot === 'auto' ? localKey : slot === 1 ? `${localKey}-manual` : null;
     if (!legacyKey) return null;
     const progress = readProgress(localStorage.getItem(legacyKey));

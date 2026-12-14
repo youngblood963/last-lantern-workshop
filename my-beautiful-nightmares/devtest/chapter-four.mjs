@@ -52,7 +52,7 @@ export const farmTargets = {
   'cornfield-road':{'dog-bone':['Dog Bone',[57,71,12,10]]},
   'farm-road':{scarecrow:['Scarecrow',[7,26,27,53]]},
   'farm-porch':{gracie:['Gracie',[45,56,18,27]]},
-  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]],'work-gloves':['Work Gloves',[31,77,8,7]]},
+  'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]],'gloves-box':['Small Box',[31,77,8,9]]},
   'farm-backyard':{stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
   'farm-interior':{shawl:['Shawl',[2,42,17,38]]},
   'farm-basement':{
@@ -197,6 +197,7 @@ export function farmTargetBounds(s,target) {
 function present(s,id) {
   const q = farm(s);
   if (['dog-bone','stick','shawl','wheelbarrow'].includes(id)) return !s.acquired.includes(id);
+  if (id === 'gloves-box') return scarecrowPickupVisible(s,'work-gloves') && !s.acquired.includes(id);
   if (Object.hasOwn(outfitPickups,id)) return scarecrowPickupVisible(s,id);
   if (id === 'silk') return silkVisible(s);
   if (id === 'scarecrow') return !s.found.includes('living-scarecrow');
@@ -333,6 +334,11 @@ export function inspectFarm(s,target,mode,selection) {
         ['Witch',"Oh, sweetheart. You're probably better off not knowing."],
       ]);
     } else return 'That doesn’t seem to work here.';
+    return '';
+  }
+  if (target === 'gloves-box') {
+    if (mode === 'hand') give(s,target);
+    lottie(s,'A little box. Something soft rustles inside.');
     return '';
   }
   if (Object.hasOwn(outfitPickups,target)) {

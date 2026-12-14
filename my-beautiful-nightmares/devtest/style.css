@@ -848,3 +848,43 @@ dialog.options-panel {
 @keyframes farm-crow-landing { from { opacity:0; } }
 @keyframes farm-bonnet-gust { from { transform:translate(-100%,-95%) rotate(-28deg); } }
 @keyframes farm-crow-fetch { 43% { transform:translate(136%,-35%) scale(.88); } 100% { transform:translate(104%,325%) scale(1.22); opacity:0; } }
+
+/* Chapter Five environment states */
+.five-inactive,.five-stone {filter:grayscale(1)}
+.five-winding {animation:five-ratchet .16s linear infinite}
+.five-awakening {animation:five-awaken .75s ease-out both}
+.five-ooze {transform-origin:center bottom;animation:five-ooze 1.45s ease-in-out infinite alternate}
+.five-ooze-paused {animation-play-state:paused}
+.five-hidden-wendigo {filter:brightness(.11);opacity:.35}
+.five-crow-drop {animation:five-crow-drop .7s ease-in-out both}
+.five-memory {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.five-memory img {width:100%;height:clamp(90px,27vw,300px);object-fit:contain;filter:grayscale(1)}
+.five-panorama {position:relative;overflow:hidden}
+.five-panorama img:first-child {display:block;width:100%}
+.five-panorama .five-distant-wendigo {position:absolute;width:10%;bottom:36%;left:39%;animation:five-wendigo-pass 3s ease-in-out both;filter:brightness(.65)}
+@keyframes five-awaken {from{filter:grayscale(1)}to{filter:grayscale(0)}}
+@keyframes five-ratchet {50%{transform:translateX(1.5px) rotate(.4deg)}}
+@keyframes five-ooze {from{transform:scale(.97,1.04)}to{transform:scale(1.13,.88)}}
+@keyframes five-crow-drop {from{transform:translateY(-40%)}to{transform:translateY(35%)}}
+@keyframes five-wendigo-pass {0%{transform:translateX(-45%);opacity:0}20%,65%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+.reduce .five-winding,.reduce .five-awakening,.reduce .five-ooze,.reduce .five-crow-drop,.reduce .five-distant-wendigo {animation:none}
+@media(prefers-reduced-motion:reduce) {
+ .five-winding,.five-awakening,.five-ooze,.five-crow-drop,.five-distant-wendigo {animation:none}
+}
+.five-open-door {object-fit:fill;clip-path:inset(0 round 20% 20% 0 0)}
+.five-board-fall,.five-growth-fall {animation:five-fall .8s ease-in both}
+@keyframes five-fall {to{transform:translateY(16%) rotate(5deg);opacity:0}}
+.five-memory-play {position:relative;aspect-ratio:16/9;width:min(68vw,540px);background:radial-gradient(ellipse,#333,#101010);overflow:hidden}
+.five-memory-play img {position:absolute;object-fit:contain;filter:grayscale(1)}
+.five-memory-boy {width:39%;height:94%;left:22%;bottom:0;animation:five-memory-step 2.4s ease-in-out both}
+.five-memory-intact,.five-memory-broken {width:30%;height:42%;left:53%;bottom:3%}
+.five-memory-intact {animation:five-memory-break 2.4s step-end both}
+.five-memory-broken {animation:five-memory-reveal 2.4s step-end both}
+@keyframes five-memory-step {0%{transform:translateX(-35%)}45%{transform:translateX(4%)}60%,100%{transform:translateX(23%)}}
+@keyframes five-memory-break {0%{opacity:1}59%,100%{opacity:0}}
+@keyframes five-memory-reveal {0%{opacity:0}59%,100%{opacity:1}}
+.reduce .five-memory-intact {display:none}
+@media(prefers-reduced-motion:reduce) {
+ .five-memory-intact{display:none}
+ .five-memory-boy,.five-memory-broken,.five-board-fall,.five-growth-fall{animation:none}
+}

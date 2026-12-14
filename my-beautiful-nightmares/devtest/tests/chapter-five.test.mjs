@@ -1,0 +1,167 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, readProgress, travel, inspect, advance, combine } from '../world.mjs';
+import { applyWorkshopInventoryAbility, advanceSlime, openWorkshopContainer, startChapterFive, workshop } from '../chapter-five.mjs';
+
+const main = ['living-doll','monster-under-the-bed','undertaker','werewolf','gargoyle','troll','living-scarecrow','witch'];
+const item = id => ({type:'item',id});
+const ability = id => ({type:'ability',id});
+const quiet = s => {while(s.dialogue) advance(s);};
+const move = (s,...rooms) => {for(const room of rooms){assert.ok(travel(s,room),room);quiet(s);}};
+const act = (s,id,selection,mode='hand') => {assert.equal(inspect(s,id,mode,selection),'',id);quiet(s);};
+const cast = (s,id,name) => act(s,id,ability(name));
+const save = s => readProgress(JSON.stringify(s));
+
+function openGame(extras=[]) {
+  const s = {...newGame(),chapter:4,finished:true,room:'farm-study',found:[...main,...extras],
+    inventory:['light','crowbar'],acquired:['light','crowbar'],story:{farm:{complete:true,sawTower:true}}};
+  startChapterFive(s);
+  quiet(s);
+  assert.deepEqual(s.inventory,['light']);
+  return s;
+}
+
+for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full ${variant} route survives reload`,()=>{
+  const alt = variant === 'optional';
+  let s = openGame(alt ? ['spider-creature','zombie','medusa','siren','skeleton','banshee'] : []);
+  move(s,'factory-gate');
+  assert.equal(travel(s,'factory-front'),false);
+  cast(s,'fence',alt?'spider-creature':'troll');
+  move(s,'factory-front');
+  if(alt) cast(s,'boards','zombie');
+  move(s,'factory-rear');
+  if(!alt) cast(s,'overgrowth','werewolf');
+  if(variant === 'bottle') act(s,'empty-bottle');
+  if(alt) move(s,'factory-front');
+  move(s,'factory-interior');
+  assert.equal(workshop(s).brotherLeft,true);
+  cast(s,'cog','living-scarecrow');
+  act(s,'cog');
+  assert.ok(applyWorkshopInventoryAbility(s,'witch','wooden-cogwheel'));
+  quiet(s);
+  move(s,alt?'factory-front':'factory-rear');
+  if(alt) move(s,'factory-rear');
+  move(s,'factory-parking');
+  if(alt){
+    cast(s,'slime','medusa');
+    assert.equal(workshop(s).slime.status,'stone');
+    move(s,'factory-rear','factory-parking');
+    s=save(s);
+    act(s,'slime');
+    assert.ok(s.found.includes('living-slime'));
+    assert.ok(!s.acquired.includes('empty-bottle'));
+  }
+  move(s,'carnival-midway','ferris-wheel');
+  if(alt) cast(s,'wheel','gargoyle');
+  act(s,'toolbox');
+  assert.ok(openWorkshopContainer(s,'toolbox'));
+  move(s,'carnival-midway','marionette-stage');
+  for(const id of ['stage-teddy','prop-chain','winding-crank']) act(s,id);
+  assert.ok(applyWorkshopInventoryAbility(s,'witch','prop-chain'));
+  quiet(s);
+  move(s,'carnival-midway','funhouse');
+  act(s,'children',undefined,'talk');
+  assert.ok(!workshop(s).childrenGone);
+  move(s,'carnival-midway','factory-parking','factory-rear');
+  if(alt) {
+    move(s,'factory-front','factory-gate','factory-woods');
+    cast(s,'wendigo','siren');
+    act(s,'wendigo',item('stage-teddy'));
+    move(s,'factory-gate','factory-front','factory-interior');
+  } else move(s,'factory-interior');
+  act(s,'machine',item('screwdriver'));
+  act(s,'machine');
+  assert.ok(!workshop(s).awake);
+  for(const id of alt?['winding-crank','drive-chain','metal-cogwheel']:['metal-cogwheel','drive-chain','winding-crank']) act(s,'machine',item(id));
+  assert.ok(!workshop(s).awake);
+  s=save(s);
+  act(s,'machine');
+  assert.ok(workshop(s).awake && workshop(s).witnessed && s.found.includes('living-machine'));
+  if(!alt){
+    act(s,'cabinet',item('screwdriver'));
+    act(s,'glue');
+  }
+  move(s,alt?'factory-front':'factory-rear');
+  if(alt) move(s,'factory-rear');
+  move(s,'factory-parking');
+  if(variant === 'bottle'){
+    act(s,'slime',item('empty-bottle'));
+    s=save(s);
+    assert.ok(s.inventory.includes('captured-slime'));
+    assert.ok(openWorkshopContainer(s,'captured-slime'));
+    quiet(s);
+    assert.ok(s.found.includes('living-slime'));
+  }
+  move(s,'carnival-midway','carousel','carousel-rear');
+  cast(s,'puppet','undertaker');
+  assert.ok(!workshop(s).memory);
+  act(s,'puppet',undefined,'eye');
+  cast(s,'puppet','undertaker');
+  act(s,'puppet');
+  if(alt){
+    assert.equal(combine(s,'wire','broken-marionette'),'restrung-marionette');
+    assert.ok(applyWorkshopInventoryAbility(s,'living-slime','restrung-marionette'));
+    quiet(s);
+  }else{
+    assert.equal(combine(s,'glue','broken-marionette'),'bonded-marionette');
+    assert.equal(combine(s,'wire','bonded-marionette'),'repaired-marionette');
+  }
+  move(s,'carousel','carnival-midway','funhouse');
+  act(s,'children',undefined,'talk');
+  assert.ok(!workshop(s).funhouseReentered);
+  move(s,'carnival-midway','funhouse');
+  act(s,'marionettist',undefined,'talk');
+  assert.ok(workshop(s).dollCompany);
+  act(s,'marionettist',item('repaired-marionette'));
+  assert.ok(s.finished && s.found.includes('marionettist') && !workshop(s).dollCompany);
+  if(alt) assert.ok(s.found.includes('the-hollow-stag'));
+  if(variant === 'main-only') assert.deepEqual(s.found,[...main,'living-machine','marionettist']);
+  assert.ok(save(s).finished);
+});
+
+test('slime spends only live travel time and each milestone gives one opportunity',()=>{
+  const s=openGame();
+  s.room='factory-rear';
+  move(s,'factory-parking');
+  inspect(s,'slime','hand');
+  advanceSlime(s,4000,false);
+  assert.equal(workshop(s).slime.elapsed,0);
+  quiet(s);
+  advanceSlime(s,6000,true);
+  advanceSlime(s,2999,false);
+  assert.equal(workshop(s).slime.elapsed,0);
+  advanceSlime(s,101,false);
+  assert.equal(workshop(s).slime.elapsed,100);
+  move(s,'factory-rear','factory-parking');
+  assert.deepEqual(workshop(s).slime.used,['initial']);
+  s.found.push('living-machine');
+  move(s,'factory-rear','factory-parking');
+  advanceSlime(s,24000,false);
+  assert.equal(workshop(s).slime.status,'waiting');
+  workshop(s).memory=true;
+  move(s,'factory-rear','factory-parking');
+  advanceSlime(s,24000,false);
+  move(s,'factory-rear','factory-parking');
+  assert.deepEqual(workshop(s).slime.used,['initial','machine','memory']);
+  assert.equal(workshop(s).slime.status,'waiting');
+});
+
+test('cabinet alternatives and flashlight reveal preserve their shared gates',()=>{
+  for (const [id,itemType] of [['screwdriver',item],['banshee',ability],['skeleton',ability]]) {
+    const s=openGame(['banshee','skeleton']);
+    s.room='factory-interior';
+    s.inventory.push('screwdriver');
+    act(s,'cabinet',itemType(id));
+    if(id !== 'skeleton') act(s,'glue');
+    assert.ok(s.inventory.includes('glue'));
+  }
+  const s=openGame();
+  s.room='factory-woods';
+  s.inventory.push('stage-teddy');
+  act(s,'wendigo',item('light'));
+  assert.ok(!workshop(s).wendigoRevealed);
+  workshop(s).wendigoSeen=true;
+  act(s,'wendigo',item('light'));
+  act(s,'wendigo',item('stage-teddy'));
+  assert.ok(s.found.includes('the-hollow-stag'));
+});

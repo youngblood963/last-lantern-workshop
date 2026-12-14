@@ -1,3 +1,4 @@
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
@@ -8,9 +9,10 @@ import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThr
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=little-sinners-2';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=chapter-four-inventory-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=chapter-five-devtest-1';
 
 export const rooms = {
+  ...chapterFiveRooms,
   ...chapterFourRooms,
   ...chapterThreeRooms,
   ...chapterTwoRooms,
@@ -38,7 +40,7 @@ export const itemClass = {
 };
 
 export const itemDefinitions = {
-  ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems}).map(([id,[name]]) => [id,{
+  ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems,...chapterFiveItems}).map(([id,[name]]) => [id,{
     name, classification:itemClass.consumableQuest,
   }])),
   ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[name]]) => [id,{
@@ -72,6 +74,7 @@ export const mainIds = { doll:'living-doll', bed:'monster-under-the-bed', shadow
 export const bios = {
   ...chapterTwoBios,
   ...chapterThreeBios,
+  ...chapterFiveBios,
   ...chapterFourBios,
   mumbles: ['Mumbles','mumbles','Shrink','Becomes small enough to retrieve objects through tiny openings.','A shy little monster who always feels braver when his favorite bell rings.','Soft bells','Sudden noises','The Study','I can be even littler than this.'],
   [mainIds.doll]: ['Living Doll','doll','Small Spaces','Crawls into narrow spaces to retrieve objects.','She waited on a shelf for someone to remember her lullaby.','Lullabies','Off-key singing','Bedroom shelf','You missed a note.'],
@@ -87,6 +90,7 @@ export const chapters = {
   2: { number: 'Two', title: 'Playing With Dead Things' },
   3: { number: 'Three', title: 'Little Sinners' },
   4: { number: 'Four', title: 'Something Wicked This Way Grows' },
+  5: { number: 'Five', title: 'Some Assembly Required' },
 };
 export const chapterLabel = ({ chapter }) => {
   const { number, title } = chapters[chapter];
@@ -152,7 +156,7 @@ export function consumeQuestItem(state, id) {
 
 export function combinationPlan(state, parts) {
   if (state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
-  return chapterTwoRecipes.find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
+  return (state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
 }
 
 export function combine(state, ...parts) {
@@ -174,6 +178,7 @@ export function advance(state) {
   if (!dialogue || ++dialogue.index < dialogue.lines.length) return;
   state.dialogue = null;
   if (state.chapter === 3) finishChapterThreeDialogue(state,dialogue.after);
+  if (state.chapter === 5) finishWorkshopDialogue(state,dialogue.after);
   if (state.chapter === 4) finishFarmDialogue(state,dialogue.after);
   if (Object.hasOwn(bios,dialogue.after)) {
     if (!state.found.includes(dialogue.after)) state.found.push(dialogue.after);
@@ -191,7 +196,7 @@ export function advance(state) {
 
 export function travel(state, room) {
   const link = rooms[state.room][2].includes(room) || (state.room === 'street' && room === 'cemetery-entrance');
-  if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room)) return false;
+  if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room) || !workshopExitAllowed(state,room)) return false;
   if (state.room === 'porch') {
     if (state.found.includes(mainIds.double)) state.story.doubleDeparted = true;
     if (state.knocks < 4 || state.story.doubleDeparted) state.door = false;
@@ -201,8 +206,9 @@ export function travel(state, room) {
   if (state.chapter === 3 || Object.hasOwn(chapterThreeRooms,room)) enterChapterThreeRoom(state,room);
   const previous = state.room;
   state.room = room;
-  state.chapter = Object.hasOwn(chapterFourRooms,room) ? 4 : Object.hasOwn(chapterThreeRooms,room) ? 3 : Object.hasOwn(chapterTwoRooms,room) ? 2 : 1;
+  state.chapter = Object.hasOwn(chapterFiveRooms,room) ? 5 : Object.hasOwn(chapterFourRooms,room) ? 4 : Object.hasOwn(chapterThreeRooms,room) ? 3 : Object.hasOwn(chapterTwoRooms,room) ? 2 : 1;
   if (state.chapter === 2) enterChapterTwoRoom(state,room);
+  if (state.chapter === 5) enterWorkshopRoom(state,room,previous);
   if (state.chapter === 4) enterFarmRoom(state,room,previous);
   return true;
 }
@@ -256,6 +262,7 @@ const handLabels = {
 };
 
 export function interaction(s,target,cursor,selection) {
+  if (Object.hasOwn(chapterFiveRooms,s.room)) return workshopInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFourRooms,s.room)) return farmInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return chapterThreeInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterTwoRooms,s.room)) return chapterTwoInteraction(s,target,cursor,selection);
@@ -294,6 +301,7 @@ const abilityPuzzles = {
 };
 
 export function inspect(s,target,cursor,selection) {
+  if (Object.hasOwn(chapterFiveRooms,s.room)) return inspectWorkshop(s,target,cursor,selection);
   if (Object.hasOwn(chapterFourRooms,s.room)) return inspectFarm(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return inspectChapterThree(s,target,cursor,selection);
   if (Object.hasOwn(chapterTwoRooms,s.room)) return inspectChapterTwo(s,target,cursor,selection);
@@ -391,6 +399,7 @@ function askNeighbor(s) {
 
 export function hint(s,cursor = 'talk') {
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
+  if (Object.hasOwn(chapterFiveRooms,s.room)) return hintWorkshop(s);
   if (Object.hasOwn(chapterFourRooms,s.room)) return hintFarm(s);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return hintChapterThree(s);
   if (Object.hasOwn(chapterTwoRooms,s.room) || s.story.cemetery?.introduced) return hintChapterTwo(s);

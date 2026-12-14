@@ -1,11 +1,15 @@
+import { advanceSlime, applyWorkshopInventoryAbility, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
+  startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
+  workshopTargets } from './chapter-five.mjs';
+import { renderWorkshop } from './render-workshop.mjs';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=monster-under-bed-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-four-inventory-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-four-inventory-1';
-import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-five-devtest-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-five-devtest-1';
+import { showCollection } from './sanctuary.mjs?v=chapter-five-devtest-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-five-devtest-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
@@ -16,8 +20,8 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=chapter-four-inventory-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=scarecrow-outfit-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=chapter-five-devtest-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=chapter-five-devtest-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -207,7 +211,7 @@ function activate(target) {
   else {
     const before = mode === 'hand' ? environmentalCue(target) : null;
     const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
-    if ((selection || state.chapter === 4) && message) failedInteraction(message);
+    if ((selection || state.chapter >= 4) && message) failedInteraction(message);
     else feedback = selection ? '' : message;
     if (mode === 'hand' && !message) {
       const after = environmentalCue(target);
@@ -239,6 +243,28 @@ function activate(target) {
       setTimeout(() => { if (state.dialogue === vision) showCrowSight(); },750);
     }
   }
+  if (effect === 'five-awakening') {
+    playEnvironmentalEffect('chest-open');
+    if (!state.reduceMotion && !reducedMotion.matches) {
+      const awakening = state.dialogue;
+      spriteTransition = true;
+      setTimeout(() => {
+        spriteTransition = false;
+        if (state.dialogue === awakening) {
+          render();
+        }
+      },1140);
+    }
+  }
+  if (effect === 'five-crow-startle' || effect === 'five-cog-drop') playAnimalEffect(crowCaw);
+  if (effect === 'five-glass') playFarmSound('farm-metal-break');
+  if (effect === 'five-cabinet-open' || effect === 'five-rot' || effect === 'five-clear-growth' || effect === 'five-puppet-memory') playEnvironmentalEffect('chest-open');
+  if (effect === 'five-puppet-memory') showPuppetMemory();
+  if (effect === 'five-woodland-view') {
+    const view = el('div','five-panorama');
+    view.append(image(art('five-woods'),null,'The woods below'),image(art('five-wendigo'),'five-distant-wendigo','A figure slips through the trees'));
+    openPanel('Above the Ferris Wheel',view);
+  }
   if (effect === 'chest-memory') {
     openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
   }
@@ -257,6 +283,13 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished) return;
+  if (type === 'item' && (openWorkshopContainer(state,id) ||
+      (selection?.type === 'ability' && applyWorkshopInventoryAbility(state,selection.id,id)))) {
+    selection = null;
+    if (panel.open) panel.close();
+    render();
+    return;
+  }
   let focusId = id;
   if (type === 'item' && selection?.type === 'item' && selection.id !== id) {
     const parts = [...(selection.parts ?? [selection.id]),id];
@@ -395,7 +428,7 @@ function finishDialogue() {
     const tail = sprite('siren-tail',cathedralPlacement.tail,'siren-tail');
     tail.addEventListener('animationend',() => tail.remove(),{once:true});
   }
-  if (!wasFinished && state.chapter === 4 && state.finished) {
+  if (!wasFinished && state.chapter >= 4 && state.finished) {
     if (state.reduceMotion || reducedMotion.matches) complete();
     else {
       const completedGame = state;
@@ -594,10 +627,11 @@ function renderStage() {
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
   const pending = state.pending;
+  const chapterFive = Object.hasOwn(chapterFiveRooms,room);
   const chapterFour = Object.hasOwn(chapterFourRooms,room);
   const chapterThree = Object.hasOwn(chapterThreeRooms,room);
   const chapterTwo = studyChapterTwo(room);
-  const background = chapterFour ? farmBackground(state) : chapterTwo ? chapterTwoBackground(room,cemetery(state))
+  const background = chapterFive ? workshopLocations[room].art : chapterFour ? farmBackground(state) : chapterTwo ? chapterTwoBackground(room,cemetery(state))
     : room === 'porch' && porchOpen(state) ? 'door' : room;
   clearHighlight();
   stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
@@ -615,6 +649,10 @@ function renderStage() {
   if (state.tutorial) renderStudy(dialogue);
   if (chapterTwo) renderCemetery(room,dialogue);
   if (chapterThree) renderCathedral(room,dialogue);
+  if (chapterFive) {
+    renderWorkshop(state,sprite,prop,spriteTransition);
+    if (state.finished) stage.append(el('div','farm-fade-to-black'));
+  }
   if (chapterFour) {
     renderFarm(state,sprite);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
@@ -642,7 +680,7 @@ function renderStage() {
   if (room === 'backyard' && dialogue?.after === 'ending' && !abilityPlayback) sprite('lottie',[59,25,22,69]);
   if (room === 'backyard' && pending === mainIds.shadow) {
     sprite('shadow',[43,31,23,63],line === 0 ? 'shadow-appear' : '');
-  } else if (!state.tutorial && !chapterTwo && !chapterThree && !chapterFour && visibleTarget(state,'shadow')) {
+  } else if (!state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'shadow')) {
     stage.append(pos(el('div','concealed-shadow'),shadows[room]));
   }
   if (room === 'porch' && porchOpen(state) && !state.found.includes(mainIds.double)) {
@@ -651,20 +689,22 @@ function renderStage() {
       pending === mainIds.double && line === 0 ? 'flicker' : pending === mainIds.double && line === 1 ? 'reveal' : '');
   }
   if (!state.tutorial && !dialogue && !state.finished) {
-    const links = chapterFour ? farmExits[room] : chapterThree ? chapterThreeExits[room] : chapterTwo ? chapterTwoExits[room] : exits[room];
+    const links = chapterFive ? workshopExits[room] : chapterFour ? farmExits[room] : chapterThree ? chapterThreeExits[room] : chapterTwo ? chapterTwoExits[room] : exits[room];
     for (const [destination,exit] of Object.entries(links)) {
-      if (chapterTwoExitAllowed(state,destination) && farmExitAllowed(state,destination)) navigationArrow(destination,exit);
+      if (chapterTwoExitAllowed(state,destination) && farmExitAllowed(state,destination) && workshopExitAllowed(state,destination)) navigationArrow(destination,exit);
     }
     if (cottageSideExits[room]) navigationArrow(...cottageSideExits[room]);
     if (room === 'street' && canEnterChapterTwo(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
-  const targets = chapterFour ? Object.fromEntries(Object.keys(farmTargets[room]).map(id => [id,farmTargetBounds(state,id)]))
+  const targets = chapterFive ? Object.fromEntries(Object.keys(workshopTargets[room] ?? {}).map(id => [id,workshopBounds(state,id)]))
+    : chapterFour ? Object.fromEntries(Object.keys(farmTargets[room]).map(id => [id,farmTargetBounds(state,id)]))
     : chapterThree || chapterTwo ? Object.fromEntries(
     Object.entries(chapterThree ? chapterThreeTargets[room] : chapterTwoTargets(room)).map(([id,[,bounds]]) => [id,bounds]))
     : state.tutorial ? studyTargets : {...actions,shadow:shadows[room]};
   const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
     : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening'])
-    : chapterFour ? new Set(['work-gloves','worn-shoes']) : null;
+    : chapterFour ? new Set(['gloves-box','worn-shoes']) : null;
+  if (chapterFive && state.room === 'factory-interior' && workshop(state).cogDropped) targets.cog = [69,72,10,15];
   const revealed = {
     wolfRevealed: room === 'meadow' && cemetery(state).wolf,
     trollRevealed: room === 'under-bridge' && cathedral(state).trollRevealed,
@@ -685,8 +725,8 @@ function renderStage() {
     stage.append(abilityPlayback.node);
     return;
   }
-  const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && visibleTarget(state,'elbow');
-  if (dialogue && dialogue.sceneEffect !== 'farm-crow-sight') {
+  const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'elbow');
+  if (dialogue && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
@@ -752,7 +792,7 @@ function render() {
     speak(state,opening,'intro');
   }
   const openingLocked = state.dialogue?.after === 'intro';
-  selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
+  selectSoundtrack(state.tutorial ? 'tutorial' : Math.min(4,state.chapter));
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
@@ -809,6 +849,15 @@ function openPanel(title,...children) {
   if (!panel.open) panel.showModal();
   header.querySelector('button').focus();
 }
+function showPuppetMemory() {
+  const memory = el('div','five-memory-play');
+  memory.append(
+    image(art('five-brother'),'five-memory-boy','A boy steps on the marionette'),
+    image(art('item-repaired-marionette'),'five-memory-intact','The marionette before it broke'),
+    image(art('item-broken-marionette'),'five-memory-broken','The damaged marionette')
+  );
+  openPanel('Last Memory',memory);
+}
 function showCrowSight() {
   const vision = el('div','farm-crow-vision');
   vision.append(image(art('farm-study'),'farm-vision-scene','A candle burns beside the desk in the tower study.'),
@@ -852,11 +901,11 @@ function beginChapterTwo() {
 function complete() {
   const first = state.chapter === 1;
   const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters
-    : state.chapter === 3 ? chapterThreeMonsters : chapterFourMonsters;
+    : state.chapter === 3 ? chapterThreeMonsters : state.chapter === 4 ? chapterFourMonsters : chapterFiveMonsters;
   const count = state.found.filter(id => chapterMonsters.includes(id)).length;
   const content = [
     el('p',null,`Monsters discovered · ${count} of 4`),
-    ...(state.chapter < 4 ? [button('Continue Exploring',() => { state.finished = false; panel.close(); render(); })] : [el('p',null,chapters[4].title)]),
+    ...(state.chapter < 4 ? [button('Continue Exploring',() => { state.finished = false; panel.close(); render(); })] : [el('p',null,chapterLabel(state))]),
     button('Open Sanctuary',() => sanctuary(0)),
     button('Return to Title',titleScreen),
   ];
@@ -869,6 +918,12 @@ function complete() {
     panel.close();
     selection = null;
     startChapterFour(state);
+    render();
+  }));
+  if (state.chapter === 4 && (state.finished || farm(state).complete)) content.push(button('Next Chapter',() => {
+    panel.close();
+    selection = null;
+    startChapterFive(state);
     render();
   }));
   const title = state.chapter === 3 ? `${chapterLabel(state)} Complete` : `CHAPTER ${chapters[state.chapter].number.toUpperCase()} COMPLETE`;
@@ -899,6 +954,7 @@ function launch(progress, source) {
   if (state.dialogue?.sceneEffect === 'chest-memory') {
     openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
   }
+  if (state.dialogue?.sceneEffect === 'five-puppet-memory') showPuppetMemory();
   if (state.chapter >= 3 && state.finished) complete();
   else if (state.dialogue?.sceneEffect === 'farm-crow-sight') showCrowSight();
   if (!state.dialogue && !panel.open) $('room').focus({preventScroll:true});
@@ -1150,3 +1206,29 @@ panel.addEventListener('close',() => {
   stage.querySelector('.bubble')?.focus({preventScroll:true});
 });
 titleScreen();
+
+// Keep motion tied to the live scene clock, never to time outside the game.
+let previousWorkshopFrame = performance.now();
+let workshopAutosave = previousWorkshopFrame;
+function animateWorkshop(now) {
+  const delta = Math.min(now - previousWorkshopFrame,100);
+  previousWorkshopFrame = now;
+  if (state.chapter === 5 && state.room === 'factory-parking' && !$('game').hidden) {
+    const moving = workshop(state).slime?.status === 'moving';
+    advanceSlime(state,delta,panel.open || document.hidden);
+    if (moving && workshop(state).slime.status !== 'moving') render();
+    if (workshop(state).slime?.status === 'moving') {
+      const bounds = workshopBounds(state,'slime');
+      for (const node of stage.querySelectorAll('[data-target="slime"],[data-scene-art="five-slime"]')) pos(node,bounds);
+      stage.querySelector('[data-scene-art="five-slime"]')?.classList.toggle('five-ooze-paused',
+        panel.open || Boolean(state.dialogue) || workshop(state).slime.hold > 0);
+      if (now - workshopAutosave > 1000) {
+        workshopAutosave = now;
+        autosave();
+      }
+    }
+  }
+  requestAnimationFrame(animateWorkshop);
+}
+requestAnimationFrame(animateWorkshop);
+window.addEventListener('pagehide',() => { if (state.chapter === 5 && !$('game').hidden) autosave(); });

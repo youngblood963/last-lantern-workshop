@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=scarecrow-outfit-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=chapter-five-devtest-1';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -37,7 +37,7 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-barn') {
     if (!acquired.includes('wheelbarrow')) object('wheelbarrow');
-    if (scarecrowPickupVisible(state,'work-gloves')) object('work-gloves');
+    if (scarecrowPickupVisible(state,'work-gloves') && !acquired.includes('gloves-box')) object('gloves-box','item-gloves-box','five-inactive');
     if (silkVisible(state) && after !== 'spider-creature') {
       sprite('farm-silk',[32,26,.83,12.65],'farm-silk');
     }

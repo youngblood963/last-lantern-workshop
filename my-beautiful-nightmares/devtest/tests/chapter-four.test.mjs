@@ -1,3 +1,4 @@
+import { openWorkshopContainer } from '../chapter-five.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, chapterLabel, hint, inspect, interaction, newGame, readProgress, travel } from '../world.mjs';
@@ -42,7 +43,8 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   act(s,'dog-bone');
   move(s,'farm-road','farm-barn');
   act(s,'wheelbarrow');
-  act(s,'work-gloves');
+  act(s,'gloves-box');
+  assert.ok(openWorkshopContainer(s,'gloves-box'));
   move(s,'farm-road','farm-porch');
   assert.equal(travel(s,'farm-interior'),false);
   assert.match(act(s,'gracie',item('dog-bone'))[0],/don.t want to play with the bone/);
@@ -312,7 +314,7 @@ test('the three Scarecrow items can be delivered in any order with a save betwee
 });
 
 test('the outfit can be examined and spoken to without pickup, and handed-over items cannot be submitted again', () => {
-  for (const [room,id] of [['farm-barn','work-gloves'],['farm-basement','worn-shoes']]) {
+  for (const [room,id] of [['farm-barn','gloves-box'],['farm-basement','worn-shoes']]) {
     const s = at(room);
     assert.ok(act(s,id,undefined,'eye').length);
     assert.ok(act(s,id,undefined,'talk').length);
@@ -321,18 +323,20 @@ test('the outfit can be examined and spoken to without pickup, and handed-over i
     assert.ok(s.inventory.includes(id));
     assert.equal(loadoutEntries(s,'item')[0].src,`./art/item-${id}.webp?v=illustrated`);
     assert.equal(interaction(s,id,'hand'),null);
+    const outfit = id === 'gloves-box' ? 'work-gloves' : id;
+    if (id === 'gloves-box') assert.ok(openWorkshopContainer(s,id));
     s.room = 'farm-road';
-    act(s,'scarecrow',item(id));
-    s.inventory.push(id); // Simulate a redundant item in an imported save.
-    assert.match(inspect(s,'scarecrow','hand',item(id)),/already gave/);
-    assert.deepEqual(farm(s).scarecrowOutfit,[id]);
+    act(s,'scarecrow',item(outfit));
+    s.inventory.push(outfit); // Simulate a redundant item in an imported save.
+    assert.match(inspect(s,'scarecrow','hand',item(outfit)),/already gave/);
+    assert.deepEqual(farm(s).scarecrowOutfit,[outfit]);
     assert.ok(!s.found.includes('living-scarecrow'));
   }
 });
 
 test('existing Scarecrow recruits retain Crow Sight and an old in-flight handoff retains the bonnet', () => {
   const recruited = restore(at('farm-barn',{},['troll','living-scarecrow']));
-  assert.equal(interaction(recruited,'work-gloves','hand'),null);
+  assert.equal(interaction(recruited,'gloves-box','hand'),null);
   recruited.room = 'farm-basement';
   assert.equal(interaction(recruited,'worn-shoes','hand'),null);
   recruited.room = 'farm-woods';

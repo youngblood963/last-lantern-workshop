@@ -412,7 +412,8 @@ export function hintFarm(s) {
   else if (!q.gracieGone && ['farm-porch','farm-backyard'].includes(s.room)) text = has('stick') || has('toy') ? 'Let’s give Gracie something to play with!' : q.offeredBone ? 'Gracie doesn’t want her bone. Maybe we could find something else for her to play with!' : 'Maybe there’s something Gracie would like to fetch out back.';
   else if (!found('living-scarecrow')) text = scarecrowClue(s);
   else if (!q.womanGone) text = 'Let’s follow the path from the backyard.';
-  else if (!q.complete) text = 'Let’s see who’s living in the tower.';
+  else if (!q.complete) text = q.sawTower || q.towerAccess
+    ? 'Let’s see who’s living in the tower.' : 'I wonder if that crow knows anything interesting.';
   else text = 'I wonder who’ll be waiting for us at the factory.';
   lottie(s,text);
   s.dialogue.hint = true;

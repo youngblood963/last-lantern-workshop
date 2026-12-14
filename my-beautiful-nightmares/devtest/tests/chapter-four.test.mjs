@@ -226,6 +226,8 @@ test('mirror recruits Medusa in all cabinet states and gets consumed', () => {
 });
 
 test('both climbing solutions require a completed Crow Sight vision', () => {
+  const atBarn = at('farm-barn',{womanGone:true},['living-scarecrow','troll']);
+  assert.match(hint(atBarn),/crow/i);
   for (const abilityId of ['troll','spider-creature']) {
     let s = at('farm-woods',{womanGone:true},['living-scarecrow',abilityId]);
     move(s,'farm-tower');

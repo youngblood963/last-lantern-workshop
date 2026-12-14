@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=crow-sight-gate-1';
+import { localKey, readProgress } from './world.mjs?v=crow-sight-gate-2';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

@@ -338,7 +338,7 @@ export function inspect(s,target,cursor,selection) {
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');
     } else if (target === 'bed' && type === 'item' && id === 'cookie' && !discovered(s,'bed')) {
       if (!s.story.bedSeen) {
-        tell("You can't see what's hiding under the bed.");
+        speak(s,talk('Lottie','It’s too dark to see who’s under there.'));
         return '';
       }
       consumeQuestItem(s,'cookie');

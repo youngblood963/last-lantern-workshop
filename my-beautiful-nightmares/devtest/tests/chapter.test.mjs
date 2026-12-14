@@ -39,7 +39,7 @@ function main(s,reverse = false) {
   use(s,'jar');
   visit(s,'living','bedroom');
   assert.equal(inspect(s,'bed','hand',item('cookie')),'');
-  assert.deepEqual(s.dialogue.lines,[['You',"You can't see what's hiding under the bed."]]);
+  assert.deepEqual(s.dialogue.lines,[['Lottie','It’s too dark to see who’s under there.']]);
   assert.equal(s.pending,null);
   settle(s);
   assert.equal(s.found.length,1);

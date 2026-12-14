@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=chapter-four-music-1';
-import { voiceAssets } from './voice-assets.mjs?v=voice-recovery-mapping-2-ch1';
+import { voiceAssets } from './voice-assets.mjs?v=voice-recovery-mapping-3-mumbles-final';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([

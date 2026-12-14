@@ -856,7 +856,14 @@ dialog.options-panel {
 .five-ooze {transform-origin:center bottom;animation:five-ooze 1.45s ease-in-out infinite alternate}
 .five-ooze-paused {animation-play-state:paused}
 .five-hidden-wendigo {filter:brightness(.11);opacity:.35}
+ .five-natural {filter:grayscale(1)}
+.five-crow-startle {animation:five-crow-startle .8s ease-out both}
 .five-crow-drop {animation:five-crow-drop .7s ease-in-out both}
+.five-crow-startle.five-wing-up,.five-crow-drop.five-wing-up {animation-name:five-crow-startle,farm-wings;animation-duration:.8s,.18s;animation-iteration-count:1,4}
+.five-crow-drop.five-wing-up {animation-name:five-crow-drop,farm-wings}
+.five-crow-startle.five-wing-down,.five-crow-drop.five-wing-down {animation-name:five-crow-startle,farm-wings;animation-duration:.8s,.18s;animation-iteration-count:1,4;animation-delay:0s,.09s}
+.five-crow-drop.five-wing-down {animation-name:five-crow-drop,farm-wings}
+@keyframes five-crow-startle {50%{transform:translate(90%,-36%)}to{transform:translate(185%,0)}}
 .five-memory {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
 .five-memory img {width:100%;height:clamp(90px,27vw,300px);object-fit:contain;filter:grayscale(1)}
 .five-panorama {position:relative;overflow:hidden}
@@ -865,7 +872,7 @@ dialog.options-panel {
 @keyframes five-awaken {from{filter:grayscale(1)}to{filter:grayscale(0)}}
 @keyframes five-ratchet {50%{transform:translateX(1.5px) rotate(.4deg)}}
 @keyframes five-ooze {from{transform:scale(.97,1.04)}to{transform:scale(1.13,.88)}}
-@keyframes five-crow-drop {from{transform:translateY(-40%)}to{transform:translateY(35%)}}
+@keyframes five-crow-drop {45%{transform:translate(-35%,35%)}to{transform:translate(-47%,330%);opacity:0}}
 @keyframes five-wendigo-pass {0%{transform:translateX(-45%);opacity:0}20%,65%{opacity:1}100%{transform:translateX(100%);opacity:0}}
 .reduce .five-winding,.reduce .five-awakening,.reduce .five-ooze,.reduce .five-crow-drop,.reduce .five-distant-wendigo {animation:none}
 @media(prefers-reduced-motion:reduce) {

@@ -275,6 +275,7 @@ function go(room) {
   if (spriteTransition) return;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   stopEnvironmentalEffect();
+  if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
   if (room !== 'sacristy') cathedralMoan.pause();
   if (state.tutorial === lessons.complete) unlockMumbles();
@@ -705,7 +706,6 @@ function renderStage() {
   const enlargedTargets = chapterTwo ? new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment'])
     : state.tutorial ? new Set(['chest-key','broken-bell','clapper','study-opening'])
     : chapterFour ? new Set(['gloves-box','worn-shoes']) : null;
-  if (chapterFive && state.room === 'factory-interior' && workshop(state).cogDropped) targets.cog = [69,72,10,15];
   const revealed = {
     wolfRevealed: room === 'meadow' && cemetery(state).wolf,
     trollRevealed: room === 'under-bridge' && cathedral(state).trollRevealed,

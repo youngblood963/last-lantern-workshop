@@ -8,7 +8,8 @@ export const workshopLocations = {
   'factory-gate':location('Factory Gate','five-gate',['factory-woods','factory-front']),
   'factory-front':location('Factory Front','five-front',['factory-gate','factory-rear','factory-interior']),
   'factory-rear':location('Factory Rear','five-rear',['factory-front','factory-parking','factory-interior']),
-  'factory-interior':location('Factory Interior','five-interior',['factory-front','factory-rear']),
+  'factory-interior':location('Factory Interior','five-factory-floor',['factory-front','factory-rear','factory-basement']),
+  'factory-basement':location('Factory Basement','five-interior',['factory-interior']),
   'factory-parking':location('Factory Parking Lot','five-parking',['factory-rear','carnival-midway']),
   'carnival-midway':location('Carnival Midway','five-midway',['factory-parking','ferris-wheel','carousel','marionette-stage','funhouse']),
   'ferris-wheel':location('Ferris Wheel','five-wheel',['carnival-midway']),
@@ -19,21 +20,20 @@ export const workshopLocations = {
 };
 export const chapterFiveRooms = Object.fromEntries(Object.entries(workshopLocations).map(([id,{name,neighbors}]) =>
   [id,[name,16/9,neighbors,`I look around the ${name.toLowerCase()}.`]]));
-const left = ['left',[0,43,13,36]], right = ['right',[87,43,13,36]];
-const up = ['up',[44,19,12,20]], down = ['down',[42,85,16,15]];
 export const workshopExits = {
-  'factory-woods':{'factory-gate':up},
-  'factory-gate':{'factory-woods':down,'factory-front':up},
-  'factory-front':{'factory-gate':down,'factory-rear':right,'factory-interior':['up',[49,47,11,19]]},
-  'factory-rear':{'factory-front':left,'factory-parking':right,'factory-interior':['up',[62,34,24,37]]},
-  'factory-interior':{'factory-front':left,'factory-rear':right},
-  'factory-parking':{'factory-rear':left,'carnival-midway':up},
-  'carnival-midway':{'factory-parking':down,'ferris-wheel':left,carousel:right,'marionette-stage':['up',[18,31,13,23]],funhouse:['up',[70,31,13,23]]},
-  'ferris-wheel':{'carnival-midway':down},
-  carousel:{'carnival-midway':down,'carousel-rear':right},
-  'carousel-rear':{carousel:down},
-  'marionette-stage':{'carnival-midway':down},
-  funhouse:{'carnival-midway':down},
+  'factory-woods':{'factory-gate':['up',[52,52,16,21]]},
+  'factory-gate':{'factory-woods':['down',[35,83,22,17]],'factory-front':['up',[47,53,17,25]]},
+  'factory-front':{'factory-gate':['down',[41,80,18,20]],'factory-rear':['left',[7,46,16,24]],'factory-interior':['up',[49,47,11,19]]},
+  'factory-rear':{'factory-front':['right',[76,78,20,21]],'factory-parking':['up',[23,57,19,24]],'factory-interior':['up',[62,34,24,37]]},
+  'factory-interior':{'factory-front':['down',[49,82,24,18]],'factory-rear':['up',[68,45,17,21]],'factory-basement':['down',[17,68,20,19]]},
+  'factory-basement':{'factory-interior':['up',[2,17,20,35]]},
+  'factory-parking':{'factory-rear':['left',[10,61,19,26]],'carnival-midway':['up',[51,47,22,21]]},
+  'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],carousel:['right',[80,46,18,25]],'marionette-stage':['right',[67,62,13,24]],funhouse:['left',[3,41,19,30]]},
+  'ferris-wheel':{'carnival-midway':['down',[37,83,26,17]]},
+  carousel:{'carnival-midway':['down',[43,81,21,19]],'carousel-rear':['right',[83,57,17,27]]},
+  'carousel-rear':{carousel:['left',[8,54,19,26]]},
+  'marionette-stage':{'carnival-midway':['down',[39,85,22,15]]},
+  funhouse:{'carnival-midway':['down',[35,82,26,18]]},
 };
 export const chapterFiveItems = {
   'gloves-box':['Small Box','Something soft rustles inside.'],
@@ -55,7 +55,7 @@ export const chapterFiveItems = {
   glue:['Glue','It should hold the broken wooden parts together.'],
 };
 export const chapterFiveBios = {
-  'living-machine':['Living Machine','five-machine','Mechanize','Activates functional but dormant mechanical devices.','Wound back to life in the old factory.','Clockwork','Missing pieces','Factory Interior','What a lovely noise.'],
+  'living-machine':['Living Machine','five-machine','Mechanize','Activates functional but dormant mechanical devices.','Wound back to life in the old factory.','Clockwork','Missing pieces','Factory Basement','What a lovely noise.'],
   marionettist:['Marionettist','five-marionettist','Pulling Strings','Manipulates objects remotely using supernatural strings.','A puppeteer reunited with his favorite companion.','His marionette','Broken strings','Funhouse','I know every knot.'],
   'the-hollow-stag':['Wendigo','five-wendigo','Heightened Senses','Reveals concealed tracks, scents and environmental traces.','A shy creature who found comfort in a little bear.','Soft toys','Sudden noises','Factory Woods','May I hold him?'],
   'living-slime':['Living Slime','five-slime','Adhesion','Bonds broken objects together using a sticky substance.','A cheerful pink creature with a talent for sticking things together.','Company','Drains','Factory Parking Lot','I stick around.'],
@@ -63,13 +63,13 @@ export const chapterFiveBios = {
 const target = (name,bounds,art) => ({name,bounds,art});
 export const workshopTargets = {
   'factory-woods':{wendigo:target('Dark shape',[17,25,31,63],'five-wendigo')},
-  'factory-gate':{fence:target('Fence',[28,28,45,44])},
+  'factory-gate':{fence:target('Factory gate',[7,33,91,50])},
   'factory-front':{friend:target('Little Girl',[29,50,13,39],'five-sister'),boards:target('Boarded entrance',[49,47,11,19])},
   'factory-rear':{overgrowth:target('Overgrowth',[60,26,29,46],'five-overgrowth'),'empty-bottle':target('Empty Bottle',[30,75,7,12],'item-empty-bottle')},
   'factory-parking':{slime:target('Living Slime',[12,70,15,23],'five-slime')},
-  'factory-interior':{machine:target('Living Machine',[10,38,36,57],'five-machine'),
-    cog:target('Wooden Cogwheel',[69,22,10,15],'item-wooden-cogwheel'),
-    cabinet:target('Jammed cabinet',[78,43,17,30],'five-cabinet'),glue:target('Glue',[80,58,9,14],'item-glue')},
+  'factory-interior':{cog:target('Wooden Cogwheel',[70,31,7,11],'item-wooden-cogwheel')},
+  'factory-basement':{machine:target('Living Machine',[61,38,36,57],'five-machine'),
+    cabinet:target('Jammed cabinet',[49,30,12,20],'five-cabinet'),glue:target('Glue',[54,40,6,10],'item-glue')},
   'ferris-wheel':{wheel:target('Top of the Ferris wheel',[38,13,23,27]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
   'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[89,58,7,13],'item-stage-teddy'),
     'prop-chain':target('Papier-Mâché Chain',[29,54,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,51,8,10],'item-winding-crank')},
@@ -84,16 +84,26 @@ export function startChapterFive(s) {
   s.room = 'factory-woods';
   s.inventory = ['light'];
   s.finished = false;
-  workshop(s);
+  workshop(s).factoryLayout = 2;
   lottie(s,'Look, the factory is just through those trees!');
 }
+export function restoreWorkshop(s) {
+  if (s.chapter !== 5) return;
+  const q = workshop(s);
+  if (q.factoryLayout === 2) return;
+  if (s.room === 'factory-interior' && !['five-crow-startle','five-cog-drop'].includes(s.dialogue?.sceneEffect)) {
+    s.room = 'factory-basement';
+  }
+  q.factoryLayout = 2;
+}
+
 export function workshopExitAllowed(s,destination) {
   if (s.chapter !== 5) return true;
   const q = workshop(s);
   if (s.room === 'factory-gate' && destination === 'factory-front') return Boolean(q.crossing);
   if (s.room === 'factory-front' && !q.companion && ['factory-interior','factory-rear'].includes(destination)) return false;
-  if (destination === 'factory-interior') return s.room === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
-  if (s.room === 'factory-interior') return destination === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
+  if (destination === 'factory-interior' && s.room !== 'factory-basement') return s.room === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
+  if (s.room === 'factory-interior' && destination !== 'factory-basement') return destination === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
   return true;
 }
 const slimeDuration = 24000;
@@ -128,6 +138,7 @@ export function advanceSlime(s,ms,paused) {
   if (slime.elapsed >= slimeDuration) slime.status = 'waiting';
 }
 export function workshopBounds(s,id) {
+  if (id === 'cog' && workshop(s).cogDropped) return [65,71,9,13];
   if (id === 'slime') {
     const progress = Math.min(1,slimeEncounter(s).elapsed / slimeDuration);
     return [12 + progress * 88,70 - progress * 10,15,23];
@@ -138,6 +149,7 @@ const pickups = new Set(['empty-bottle','toolbox','stage-teddy','prop-chain','wi
 export function workshopTargetVisible(s,id) {
   const q = workshop(s);
   if (id === 'friend') return !q.companion;
+  if (id === 'fence') return !q.crossing;
   if (pickups.has(id)) return !s.acquired.includes(id);
   if (id === 'wendigo') return q.wendigoSeen && !s.found.includes('the-hollow-stag');
   if (id === 'slime') return ['moving','stone','restoring'].includes(slimeEncounter(s).status);
@@ -327,6 +339,8 @@ export function hintWorkshop(s) {
   if (!q.crossing) return lottie(s,'Could we grow something to climb over that fence?');
   if (s.room === 'factory-front' && !q.companion) return lottie(s,'There’s my friend. I should see what’s wrong.');
   if (!q.opening && !q.boards) return lottie(s,'Those vines at the side of the factory are hiding something.');
+  if (s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) return lottie(s,q.cogDropped ? 'The cogwheel landed on the floor.' : 'I bet the crow could bring that cogwheel down.');
+  if (!q.awake && s.room === 'factory-interior') return lottie(s,'Those stairs on the left go down into the basement.');
   if (!q.awake) return lottie(s,'The machine needs working clockwork. Look around the carnival and up in the factory rafters.');
   if (!q.childrenGone) return lottie(s,'My friend can talk her brothers into going home.');
   if (!q.funhouseReentered) return lottie(s,'Let’s leave the funhouse for a moment and see what changes.');

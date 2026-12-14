@@ -1,4 +1,4 @@
-import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs';
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
@@ -132,6 +132,7 @@ export function readProgress(raw) {
       if (state.dialogue?.temporary) state.dialogue = null;
       restoreCathedral(state);
       restoreFarm(state);
+      restoreWorkshop(state);
       const effect = state.dialogue?.sceneEffect;
       if (state.room === 'mausoleum' && effect === 'sarcophagus-rattle') state.dialogue = null;
       if (state.room === 'casket' && effect === 'skeleton-reveal') state.room = 'graveyard';

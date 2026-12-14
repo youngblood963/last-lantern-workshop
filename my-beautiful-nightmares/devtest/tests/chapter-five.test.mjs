@@ -74,6 +74,9 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
     act(s,'wendigo',item('stage-teddy'));
     move(s,'factory-gate','factory-front','factory-interior');
   } else move(s,'factory-interior');
+  move(s,'factory-basement');
+  assert.equal(travel(s,'factory-front'),false);
+  assert.equal(travel(s,'factory-rear'),false);
   act(s,'machine',item('screwdriver'));
   act(s,'machine');
   assert.ok(!workshop(s).awake);
@@ -86,7 +89,7 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
     act(s,'cabinet',item('screwdriver'));
     act(s,'glue');
   }
-  move(s,alt?'factory-front':'factory-rear');
+  move(s,'factory-interior',alt?'factory-front':'factory-rear');
   if(alt) move(s,'factory-rear');
   move(s,'factory-parking');
   if(variant === 'bottle'){
@@ -154,7 +157,7 @@ test('slime spends only live travel time and each milestone gives one opportunit
 test('cabinet alternatives and flashlight reveal preserve their shared gates',()=>{
   for (const [id,itemType] of [['screwdriver',item],['banshee',ability],['skeleton',ability]]) {
     const s=openGame(['banshee','skeleton']);
-    s.room='factory-interior';
+    s.room='factory-basement';
     s.inventory.push('screwdriver');
     act(s,'cabinet',itemType(id));
     if(id !== 'skeleton') act(s,'glue');
@@ -169,4 +172,19 @@ test('cabinet alternatives and flashlight reveal preserve their shared gates',()
   act(s,'wendigo',item('light'));
   act(s,'wendigo',item('stage-teddy'));
   assert.ok(s.found.includes('the-hollow-stag'));
+});
+
+test('existing factory saves keep parts, recruited monsters and crow progress',()=>{
+  const s = openGame();
+  s.room = 'factory-interior';
+  Object.assign(workshop(s),{factoryLayout:undefined,brotherLeft:true,opening:true,cogDropped:true,panel:true,machineParts:['drive-chain']});
+  const restored = save(s);
+  assert.equal(restored.room,'factory-basement');
+  assert.deepEqual(restored.found,s.found);
+  assert.deepEqual(workshop(restored).machineParts,['drive-chain']);
+  assert.ok(workshop(restored).cogDropped);
+  assert.equal(travel(restored,'factory-rear'),false);
+  move(restored,'factory-interior','factory-rear');
+  const inCrowScene = {...s,dialogue:{lines:[['Little Girl','Wait!']],index:0,after:'five-brother-left',sceneEffect:'five-crow-startle'}};
+  assert.equal(save(inCrowScene).room,'factory-interior');
 });

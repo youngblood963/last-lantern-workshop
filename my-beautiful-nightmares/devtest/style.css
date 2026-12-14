@@ -511,7 +511,16 @@ dialog.options-panel {
 .bio { display: grid; grid-template-columns: minmax(4rem,12rem) 1fr; gap: .85rem; }
 .bio img { max-width: 100%; max-height: 15rem; object-fit: contain; align-self: start; }
 .prop { object-fit: contain; filter: grayscale(1); }
-.under-bed { clip-path: inset(13% 0 14% 0); }
+.under-bed {
+  mask-image: linear-gradient(transparent 13%, #000 38% 76%, transparent 86%);
+}
+.bed-eye {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  background: #ffc671;
+  box-shadow: 0 0 .65rem .16rem #ed9e39;
+}
 .skirt { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; clip-path: polygon(10% 58%,39% 58%,39% 69%,33% 68%,29% 63%,23% 63%,19% 68%,10% 69%); }
 .reduce * { animation: none !important; transition: none !important; }
 

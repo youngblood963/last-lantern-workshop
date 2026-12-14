@@ -593,6 +593,7 @@ function renderStage() {
         sprite('bed-monster',[14,60,25,13],'silhouette under-bed');
         const skirt = image(art('bedroom'),'skirt');
         stage.append(skirt);
+        for (const x of [24.4,27.4]) stage.append(pos(el('div','bed-eye'),[x,65.3,1.5,2.6]));
       }
     }
   }

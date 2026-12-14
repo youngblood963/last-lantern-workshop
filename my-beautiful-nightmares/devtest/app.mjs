@@ -1,6 +1,7 @@
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=monster-under-bed-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=bed-cookie-lottie-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
@@ -58,9 +59,16 @@ function stopAbilityAnimation() {
   abilityPlayback = null;
 }
 
-function playAbilityAnimation(effect) {
+function playAbilityAnimation(effect, cue) {
   const animation = abilityAnimations[effect];
-  if (!animation || state.reduceMotion || reducedMotion.matches) return;
+  const playCue = () => {
+    if (cue) playEnvironmentalEffect(cue);
+    cue = null;
+  };
+  if (!animation || state.reduceMotion || reducedMotion.matches) {
+    playCue();
+    return;
+  }
   const node = pos(el('div',`sprite ability-animation ${effect}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
   const gif = el('img');
   gif.alt = '';
@@ -74,6 +82,7 @@ function playAbilityAnimation(effect) {
   abilityPlayback = playback;
   const finish = () => {
     if (abilityPlayback !== playback) return;
+    playCue();
     stopAbilityAnimation();
     render();
   };
@@ -84,6 +93,7 @@ function playAbilityAnimation(effect) {
     clearTimeout(playback.timer);
     node.style.setProperty('--ability-duration',`${animation.duration}ms`);
     node.classList.add('playing');
+    playCue();
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
@@ -154,6 +164,27 @@ function failedInteraction(context) {
   },1800);
 }
 
+function environmentalCue(target) {
+  switch (target) {
+    case 'study-chest':
+      return state.tutorial === lessons.gather ? 'chest-open' : null;
+    case 'gate':
+      return cemetery(state).gate ? 'cemetery-gate' : null;
+    case 'farm-window':
+      return farm(state).windowOpen ? 'basement-window' : null;
+    case 'couch':
+      return state.dialogue?.sceneEffect === 'doll-crawl' ? 'doll-crawl' : null;
+    case 'soil':
+      return state.dialogue?.sceneEffect === 'bed-dig' ? 'dig-earth' : null;
+    case 'grave':
+      return cemetery(state).excavated ? 'dig-earth' : null;
+    case 'sacristy-chest':
+      return state.dialogue?.after === 'banshee' ? 'chest-open' : null;
+    default:
+      return null;
+  }
+}
+
 function activate(target) {
   if (spriteTransition) return;
   if ((state.dialogue && target !== 'elbow') || state.finished) return;
@@ -170,12 +201,18 @@ function activate(target) {
     return;
   }
   const action = actionFor(target);
+  let cue;
   if (!selection && !action) return;
   if (action?.kind === 'invalid' || (selection && (!action || selection.parts))) failedInteraction();
   else {
+    const before = mode === 'hand' ? environmentalCue(target) : null;
     const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
     if ((selection || state.chapter === 4) && message) failedInteraction(message);
     else feedback = selection ? '' : message;
+    if (mode === 'hand' && !message) {
+      const after = environmentalCue(target);
+      if (after !== before) cue = after;
+    }
   }
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
@@ -184,7 +221,7 @@ function activate(target) {
   if (effect === 'farm-gracie-play' && mode === 'hand') playAnimalEffect(gracieTouchBark);
   if (effect === 'crow-caw') playAnimalEffect(crowCaw);
   if (effect === 'player-humming') playEffect(playerHum);
-  playAbilityAnimation(effect);
+  playAbilityAnimation(effect,cue);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   }
@@ -210,6 +247,7 @@ function activate(target) {
 function go(room) {
   if (spriteTransition) return;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
+  stopEnvironmentalEffect();
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
   if (room !== 'sacristy') cathedralMoan.pause();
   if (state.tutorial === lessons.complete) unlockMumbles();
@@ -842,6 +880,7 @@ function finishPrompt() {
     button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; render(); complete(); }));
 }
 function launch(progress, source) {
+  stopEnvironmentalEffect();
   stopAbilityAnimation();
   mausoleumRattle = null;
   state = progress;
@@ -878,6 +917,7 @@ function leaveTutorial() {
     titleScreen();
     return;
   }
+  stopEnvironmentalEffect();
   ({ state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked } = adventure);
   adventure = null;
   applyTutorialReward(state);
@@ -914,6 +954,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  stopEnvironmentalEffect();
   clearDialogueVoice();
   selectSoundtrack('title');
   clearTimeout(bubbleTimer);

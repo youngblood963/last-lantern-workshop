@@ -38,7 +38,11 @@ def key_for(row):
     return (path.parent / row['sha256'] / path.name).as_posix()
 
 def asset_url(row):
-    return ASSET_ORIGIN + '/' + quote(key_for(row), safe='/')
+    url = ASSET_ORIGIN + '/' + quote(key_for(row), safe='/')
+    # The first verification pass populated negative cache entries on these keys.
+    if row['project'] == 'My Beautiful Nightmares' and row['path'].startswith('my-beautiful-nightmares/devtest/art/'):
+        return url + '?delivery=chapter-five'
+    return url
 
 def checked_artwork(root, rows):
     known = {path.as_posix() for path in tracked(root)}

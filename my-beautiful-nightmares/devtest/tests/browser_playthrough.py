@@ -82,9 +82,8 @@ with sync_playwright() as pw:
   if width!=390:
    lottie.hover()
    expect(page.locator('#scene-tooltip')).to_have_count(0)
-   expect(page.locator('[data-scene-art=lottie]')).to_have_class('sprite interaction-lit')
-   page.mouse.move(0,0)
    expect(page.locator('.interaction-lit')).to_have_count(0)
+   page.mouse.move(0,0)
    assert lottie.evaluate("(el) => {const s=getComputedStyle(el);return s.backgroundColor==='rgba(0, 0, 0, 0)' && s.borderWidth==='0px' && s.outlineStyle==='none' && s.boxShadow==='none'}")
   b('Options').click();b('Return to Title').click()
   b('New Game').click();expect(page.locator('#panel')).to_contain_text('replaces your autosaved progress')

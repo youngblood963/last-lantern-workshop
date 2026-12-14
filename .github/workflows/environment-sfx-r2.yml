@@ -2,11 +2,11 @@ name: Upload licensed environmental SFX to R2
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/mbn-environment-sfx]
     paths:
       - .github/workflows/environment-sfx-r2.yml
       - docs/audio-hosting/environment-sfx.tsv
-      - docs/audio-hosting/environment-sfx-sources.md
+      - docs/audio-hosting/environment-sfx/*.mp3
   workflow_dispatch:
 
 permissions:
@@ -19,16 +19,12 @@ concurrency:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install audio optimizer
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends ffmpeg
-      - name: Upload source archive and optimized production files
+      - name: Upload licensed audio and verify public delivery
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -41,37 +37,20 @@ jobs:
           : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
           : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
           : "${R2_ENDPOINT:?Missing R2 endpoint}"
-          work="${RUNNER_TEMP}/environment-sfx"
-          mkdir -p "$work"
-          tail -n +2 docs/audio-hosting/environment-sfx.tsv | while IFS='|' read -r id page source source_filename production archive license trigger; do
-            [[ "$id" =~ ^[a-z0-9-]+$ ]]
-            [[ "$source" == https://sfxmint.com/dl/*.mp3 ]]
-            [[ "$production" == https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/sfx/*.mp3 ]]
-            [[ "$archive" == https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/sfx/archive/source/*.mp3 ]]
-            original="$work/${id}-source.mp3"
-            optimized="$work/${id}-production.mp3"
-            curl --fail --silent --show-error --location --retry 3 --connect-timeout 15 --max-time 60 "$source" --output "$original"
-            test -s "$original"
-            ffmpeg -hide_banner -loglevel error -y -i "$original" \
-              -af "loudnorm=I=-24:LRA=7:TP=-2" -ar 44100 -ac 1 -codec:a libmp3lame -b:a 96k "$optimized"
-            test -s "$optimized"
-
-            source_key="${archive#https://assets.lastlanternworkshop.com/}"
-            production_key="${production#https://assets.lastlanternworkshop.com/}"
-            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto --cli-connect-timeout 20 --cli-read-timeout 60 \
-              --bucket "$LLW_R2_BUCKET" --key "$source_key" --body "$original" \
-              --content-type "audio/mpeg" --cache-control "public, max-age=31536000, immutable"
-            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto --cli-connect-timeout 20 --cli-read-timeout 60 \
-              --bucket "$LLW_R2_BUCKET" --key "$production_key" --body "$optimized" \
-              --content-type "audio/mpeg" --cache-control "public, max-age=31536000, immutable"
-
-            for pair in "$archive:$original" "$production:$optimized"; do
-              url="${pair%:*}"
-              local_file="${pair##*:}"
-              downloaded="$work/verify-${id}-$(basename "$local_file")"
-              curl --fail --silent --show-error --location --connect-timeout 15 --max-time 60 "$url" --output "$downloaded"
-              cmp --silent "$local_file" "$downloaded"
-            done
-            printf '%s | %s | source %s bytes | production %s bytes | %s | %s\n' \
-              "$id" "$license" "$(stat -c %s "$original")" "$(stat -c %s "$optimized")" "$page" "$trigger"
+          downloaded=$(mktemp)
+          trap 'rm -f "$downloaded"' EXIT
+          tail -n +2 docs/audio-hosting/environment-sfx.tsv |
+          while IFS=$'\t' read -r path key sha bytes; do
+            [[ "$path" =~ ^docs/audio-hosting/environment-sfx/[a-z0-9-]+\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ ]]
+            [[ "$key" == "my-beautiful-nightmares/audio/sfx/$sha/${path##*/}" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --cli-connect-timeout 20 --cli-read-timeout 40 \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+              --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+            curl --fail --silent --show-error --retry 2 --max-time 30 \
+              "https://assets.lastlanternworkshop.com/$key" --output "$downloaded"
+            cmp "$path" "$downloaded"
           done

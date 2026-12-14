@@ -127,6 +127,8 @@ with sync_playwright() as pw:
         assert page.evaluate('Object.keys(localStorage)') == ['llw-mbn-mumbles-unlocked']
         click(b('Begin Adventure'))
         expect(page.locator('#room')).to_have_text('Street')
+        expect(page.locator('.bubble')).to_contain_text('Oh! You can see me.')
+        done()
         inventory()
         click(b('Abilities'))
         expect(page.locator('[data-choice=mumbles]')).to_have_text('Shrink')

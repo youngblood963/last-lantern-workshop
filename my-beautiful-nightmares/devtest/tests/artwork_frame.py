@@ -71,6 +71,8 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='Start Game',exact=True).click()
         check_frame(page,'#stage')
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
+        while page.locator('.bubble').count():
+            page.locator('.bubble').press('Enter')
         page.get_by_role("button",name="Go to Lottie's Front Yard",exact=True).and_(page.locator(".exit-arrow")).click()
         page.get_by_role("button",name="Go to Living Room",exact=True).and_(page.locator(".exit-arrow")).click()
         page.get_by_role("button",name="Go to Bedroom",exact=True).and_(page.locator(".exit-arrow")).click()

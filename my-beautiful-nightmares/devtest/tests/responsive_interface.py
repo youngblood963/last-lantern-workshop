@@ -38,6 +38,10 @@ with sync_playwright() as pw:
         page.goto(URL, wait_until='networkidle')
         page.get_by_role('button', name='Start Game', exact=True).click()
 
+        assert 'Oh! You can see me.' in page.locator('.bubble').inner_text()
+        assert page.locator('.exit-arrow, #stage .hotspot').count() == 0
+        finish_dialogue(page)
+
         controls = page.locator('#cursors button, .rail-right button')
         measurements = controls.evaluate_all("""nodes => nodes.map(node => {
           const rect = node.getBoundingClientRect();
@@ -97,18 +101,14 @@ with sync_playwright() as pw:
         guide = page.get_by_role('button', name='Ask Lottie for a hint')
         assert guide.is_enabled()
         guide.click()
-        assert page.locator('.bubble').inner_text().lower().find('looking for my friends') >= 0
+        assert page.locator('.bubble').inner_text().lower().find('forgotten things tend to end up downstairs') >= 0
         assert hand.get_attribute('aria-pressed') == 'true'
         finish_dialogue(page)
         mode = {'desktop':'Hand', 'portrait':'Talk', 'landscape':'Eye'}[label]
         control = page.get_by_role('button', name=mode, exact=True)
         control.click()
-        lottie = page.locator('[data-target="lottie"]')
-        lottie.tap() if mobile else lottie.click()
-        assert 'Oh! You can see me.' in page.locator('.bubble').inner_text()
-        finish_dialogue(page)
         assert control.get_attribute('aria-pressed') == 'true'
-        assert lottie.count() == 0
+        assert page.locator('[data-target="lottie"]').count() == 0
 
         page.get_by_role('button', name='Eye', exact=True).click()
         scenery = page.get_by_role('button', name='Examine Street', exact=True)

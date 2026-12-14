@@ -2,7 +2,7 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=bed-cookie-lottie-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=bed-cookie-lottie-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
@@ -709,6 +709,11 @@ function syncVisibleVoice() {
 }
 
 function render() {
+  if (!state.tutorial && state.chapter === 1 && state.room === 'street' &&
+      !state.intro && !state.finished && !state.dialogue) {
+    speak(state,opening,'intro');
+  }
+  const openingLocked = state.dialogue?.after === 'intro';
   selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
@@ -717,10 +722,10 @@ function render() {
   $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
-  $('inventory-button').disabled = Boolean(abilityPlayback || spriteTransition);
-  $('abilities-button').disabled = Boolean(abilityPlayback || spriteTransition);
-  $('sanctuary').disabled = Boolean(spriteTransition);
-  $('options').disabled = Boolean(spriteTransition);
+  $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
+  $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
+  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition);
+  $('options').disabled = Boolean(openingLocked || spriteTransition);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   syncVisibleVoice();

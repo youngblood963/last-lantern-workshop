@@ -1692,22 +1692,22 @@ export const voiceAssets = [
   {
     "speaker": "Mumbles",
     "text": "My favorite bell broke. I miss its little ring. It always made the dark feel less quiet.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eafe2597a5344da29f9b828be1033b8d218edf5d6e8aad67b4c22f5c72e20f71/mumbles-bell.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b148ef8b62dbf306c9c4f34d19d85934689decd0140af16622a3fead14f9d92c/mumbles-bell.mp3",
+    "generationId": "XNol2LL2cjWI6PRVNaoy",
+    "voiceId": "NaFfS1vYcgPlabHVX6bY"
   },
   {
     "speaker": "Mumbles",
     "text": "It rings again! Thank you. I can Shrink to fit into very small places. Would you like me to come along?",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/37f94011388871294383b6c00da7c46e01e19797a955fa911c590d2590f95732/mumbles-recruit.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/cc9ac71f19261d267702db7fe3c2840a9eb638f42f34a3cdccc4f463cd479baa/mumbles-recruit.mp3",
+    "generationId": "qKstz6S5fYbeoHLP4u8j",
+    "voiceId": "NaFfS1vYcgPlabHVX6bY"
   },
   {
     "speaker": "Mumbles",
     "text": "I found a key! Being very small is rather handy.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1a35854dba64047f24eaf94bf2421e569d954c91f7a1db93f32facc12c12a9df/mumbles-study-key.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d01f8d18b9a0036c9cf059011b56fe30954e60a9e14d82d27c9801b7763b4161/mumbles-study-key.mp3",
+    "generationId": "N98zASI5rDcmxzAFfIHE",
+    "voiceId": "NaFfS1vYcgPlabHVX6bY"
   }
 ];

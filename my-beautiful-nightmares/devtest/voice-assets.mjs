@@ -1678,16 +1678,16 @@ export const voiceAssets = [
   {
     "speaker": "Doppelgänger",
     "text": "OW! How did you know?!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a057a8763d7c7739ec1f54ef5f8cdbbd6b2ff3df5090f6189acb3dceab618c6f/doppelganger-how-did-you-know.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4859775da4dcb5b434c1ce23eefa2d2fa13e86b0f0dbe98ab30a7bb78a9f47a5/doppelganger-three-hours.mp3",
     "generationId": null,
     "voiceId": null
   },
   {
     "speaker": "Doppelgänger",
     "text": "Three hours practicing that old man’s voice. Three hours!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4859775da4dcb5b434c1ce23eefa2d2fa13e86b0f0dbe98ab30a7bb78a9f47a5/doppelganger-three-hours.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9cef23932e4c62ce1d4028676c19a08123ae505b23cb7f00ada7a8f62a3d7f4b/doppelganger-three-hours.mp3",
+    "generationId": "MoTNhUXzAeobIE5pzHMc",
+    "voiceId": "0luPAj5RsdhmnkZaiYcb"
   },
   {
     "speaker": "Mumbles",

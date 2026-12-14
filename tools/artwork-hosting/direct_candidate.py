@@ -52,6 +52,12 @@ def selected(root):
             if row['project'] == 'veiled-moon' or row['path'].startswith('veiled-moon/'):
                 raise ValueError('Veiled Moon offline artwork must remain local.')
             verified[row['path']] = row
+    chapter_five = docs / 'mbn-chapter-five-artwork.csv'
+    if chapter_five.exists():
+        for row in manifest(chapter_five):
+            if not row['path'].startswith('my-beautiful-nightmares/devtest/art/') or row['path'] in verified:
+                raise ValueError(f"Unexpected Chapter Five artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):

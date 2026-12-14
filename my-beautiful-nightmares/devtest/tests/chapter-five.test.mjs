@@ -16,6 +16,7 @@ function openGame(extras=[]) {
   const s = {...newGame(),chapter:4,finished:true,room:'farm-study',found:[...main,...extras],
     inventory:['light','crowbar'],acquired:['light','crowbar'],story:{farm:{complete:true,sawTower:true}}};
   startChapterFive(s);
+  assert.ok(s.dialogue.lines.every(([speaker]) => speaker === 'Lottie'));
   quiet(s);
   assert.deepEqual(s.inventory,['light']);
   return s;
@@ -28,6 +29,10 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   assert.equal(travel(s,'factory-front'),false);
   cast(s,'fence',alt?'spider-creature':'troll');
   move(s,'factory-front');
+  assert.ok(!s.dialogue && !workshop(s).companion);
+  assert.equal(travel(s,'factory-rear'),false);
+  act(s,'friend',undefined,'talk');
+  assert.equal(save(s).story.workshop.companion,true);
   if(alt) cast(s,'boards','zombie');
   move(s,'factory-rear');
   if(!alt) cast(s,'overgrowth','werewolf');

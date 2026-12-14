@@ -136,7 +136,8 @@ def publish_artwork_references(output, rows):
         if path.suffix.lower() == '.html':
             rewritten = SOURCE_ATTRIBUTE.sub(lambda match: replace_reference(match, directory, urls, version), rewritten)
             if (path.parts[0] == 'route127' and len(path.parts)>2
-                    and path.parts[1] in ('devtest', 'playtest')) or path.as_posix() == 'neon-in-the-snow/devtest/index.html':
+                    and path.parts[1] in ('devtest', 'playtest')) or path.as_posix() in (
+                        'neon-in-the-snow/devtest/index.html', 'my-beautiful-nightmares/devtest/index.html'):
                 tag = f'<script src="/artwork-hosting.js?v={version}"></script>'
                 rewritten, count = HEAD.subn(lambda match: match[0] + tag, rewritten, count=1)
                 if not count:

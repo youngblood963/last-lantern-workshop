@@ -64,7 +64,7 @@ const target = (name,bounds,art) => ({name,bounds,art});
 export const workshopTargets = {
   'factory-woods':{wendigo:target('Dark shape',[17,25,31,63],'five-wendigo')},
   'factory-gate':{fence:target('Fence',[28,28,45,44])},
-  'factory-front':{boards:target('Boarded entrance',[49,47,11,19])},
+  'factory-front':{friend:target('Little Girl',[29,50,13,39],'five-sister'),boards:target('Boarded entrance',[49,47,11,19])},
   'factory-rear':{overgrowth:target('Overgrowth',[60,26,29,46],'five-overgrowth'),'empty-bottle':target('Empty Bottle',[30,75,7,12],'item-empty-bottle')},
   'factory-parking':{slime:target('Living Slime',[12,70,15,23],'five-slime')},
   'factory-interior':{machine:target('Living Machine',[10,38,36,57],'five-machine'),
@@ -85,14 +85,13 @@ export function startChapterFive(s) {
   s.inventory = ['light'];
   s.finished = false;
   workshop(s);
-  speak(s,[['Lottie','Look, the factory is just through those trees!'],
-    ['Little Girl','Lottie! Wait for me. My brothers went this way.'],
-    ['Lottie','Come on. We’ll find them.']]);
+  lottie(s,'Look, the factory is just through those trees!');
 }
 export function workshopExitAllowed(s,destination) {
   if (s.chapter !== 5) return true;
   const q = workshop(s);
   if (s.room === 'factory-gate' && destination === 'factory-front') return Boolean(q.crossing);
+  if (s.room === 'factory-front' && !q.companion && ['factory-interior','factory-rear'].includes(destination)) return false;
   if (destination === 'factory-interior') return s.room === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
   if (s.room === 'factory-interior') return destination === 'factory-front' ? Boolean(q.boards) : Boolean(q.opening);
   return true;
@@ -138,6 +137,7 @@ export function workshopBounds(s,id) {
 const pickups = new Set(['empty-bottle','toolbox','stage-teddy','prop-chain','winding-crank']);
 export function workshopTargetVisible(s,id) {
   const q = workshop(s);
+  if (id === 'friend') return !q.companion;
   if (pickups.has(id)) return !s.acquired.includes(id);
   if (id === 'wendigo') return q.wendigoSeen && !s.found.includes('the-hollow-stag');
   if (id === 'slime') return ['moving','stone','restoring'].includes(slimeEncounter(s).status);
@@ -241,7 +241,12 @@ export function inspectWorkshop(s,id,mode,selection) {
     } else lottie(s,slime.status === 'stone' ? 'I can pick him up now.' : 'He’s too slippery to pick up!');
     return '';
   }
-  if (id === 'fence' && (ability('troll') || ability('spider-creature')) && !q.crossing) {
+  if (id === 'friend' && !selection && (hand || mode === 'talk')) {
+    speak(s,[['Lottie','Hey! What are you doing here?'],
+      ['Little Girl',"My brothers came in here to play. We're not supposed to be here. I'm scared we're going to get in trouble."],
+      ['Lottie',"You can come with me! We'll find them together."],
+      ['Little Girl',"Okay. But don't leave me alone!"]], 'five-companion');
+  } else if (id === 'fence' && (ability('troll') || ability('spider-creature')) && !q.crossing) {
     q.crossing = ability('troll') ? 'vines' : 'web';
     lottie(s,q.crossing === 'vines' ? 'Those vines should hold.' : 'A silk ladder!');
   } else if (id === 'overgrowth' && ability('werewolf')) {
@@ -299,6 +304,7 @@ export function inspectWorkshop(s,id,mode,selection) {
 }
 export function finishWorkshopDialogue(s,after) {
   const q = workshop(s);
+  if (after === 'five-companion') q.companion = true;
   if (after === 'five-brother-left') q.brotherLeft = true;
   if (after === 'five-memory') q.memory = true;
   if (after === 'living-machine') q.witnessed = true;
@@ -319,6 +325,7 @@ export function hintWorkshop(s) {
   if (s.dialogue || s.finished) return;
   const q = workshop(s);
   if (!q.crossing) return lottie(s,'Could we grow something to climb over that fence?');
+  if (s.room === 'factory-front' && !q.companion) return lottie(s,'There’s my friend. I should see what’s wrong.');
   if (!q.opening && !q.boards) return lottie(s,'Those vines at the side of the factory are hiding something.');
   if (!q.awake) return lottie(s,'The machine needs working clockwork. Look around the carnival and up in the factory rafters.');
   if (!q.childrenGone) return lottie(s,'My friend can talk her brothers into going home.');

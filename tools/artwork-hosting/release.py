@@ -47,7 +47,8 @@ def checked_artwork(root, rows):
         path = Path(row['path'])
         if (row['path'] not in known or row['path'] in seen
                 or (len(path.parts)>1 and path.parts[0] not in
-                    ('route127', 'neon-in-the-snow', 'veiled-moon', 'metalkeep', 'assets'))
+                    ('route127', 'neon-in-the-snow', 'veiled-moon', 'metalkeep', 'assets')
+                    and path.parts[:3] != ('my-beautiful-nightmares', 'devtest', 'art'))
                 or 'private-playtest' in path.parts
                 or any(part.casefold() in ('docs', 'tests', 'development_archive') for part in path.parts)):
             raise ValueError(f'Path is not eligible for this public artwork manifest: {path}')

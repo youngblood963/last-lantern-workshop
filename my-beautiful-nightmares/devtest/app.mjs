@@ -1,6 +1,7 @@
 import { advanceSlime, applyWorkshopInventoryAbility, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs';
+import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=monster-under-bed-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
@@ -26,7 +27,7 @@ import { farmBackground, renderFarm } from './render-farm.mjs?v=chapter-five-dev
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const panel = $('panel');
-const art = name => `./art/${name}.webp`;
+const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
 let mode = 'hand';
 let selection = null;
@@ -783,7 +784,7 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function syncVisibleVoice() {
-  syncDialogueVoice(!$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
+  syncDialogueVoice(state.chapter !== 5 && !$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
 }
 
 function render() {

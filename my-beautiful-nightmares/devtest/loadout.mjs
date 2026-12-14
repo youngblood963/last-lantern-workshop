@@ -1,3 +1,4 @@
+import { assetPath } from './asset-path.mjs';
 import { chapterFiveItems } from './chapter-five.mjs';
 import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
 import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
@@ -22,9 +23,9 @@ export const itemDescriptions = {
   key: 'An antique key marked with the emblem of a cemetery gate.',
 };
 
-export const itemArt = id => `./art/item-${id}.webp?v=illustrated`;
+export const itemArt = id => assetPath(`./art/item-${id}.webp?v=illustrated`);
 const abilityIconIds = { 'living-scarecrow':'scarecrow', 'spider-creature':'spider' };
-export const abilityArt = id => `./art/ability-${abilityIconIds[id] ?? id}.webp`;
+export const abilityArt = id => assetPath(`./art/ability-${abilityIconIds[id] ?? id}.webp`);
 
 export function loadoutEntries(state, type) {
   if (type === 'item') return [...new Set(state.inventory)].filter(id => Object.hasOwn(items,id)).map(id => ({

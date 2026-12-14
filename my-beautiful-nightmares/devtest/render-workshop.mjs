@@ -47,6 +47,6 @@ export function renderWorkshop(s,sprite,prop,transitioning) {
     sprite('five-fisher',[50,39,15,53]);
     sprite('five-sister',[64,45,13,44]);
   }
-  if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl' && s.room !== 'funhouse') sprite('five-sister',[65,44,15,49]);
+  if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl' && s.room !== 'funhouse' && (s.room !== 'factory-front' || q.companion)) sprite('five-sister',[65,44,15,49]);
   if (effect === 'five-slime-restore' && s.room !== 'factory-parking') sprite('five-slime',[28,52,35,38]);
 }

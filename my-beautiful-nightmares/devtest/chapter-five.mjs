@@ -232,11 +232,11 @@ function machineAction(s,use,hand) {
     if (use('winding-crank')) return lottie(s,'The gearbox needs both parts before the crank goes on.');
     if (hand && machineParts.every(id => q.machineParts.includes(id))) {
       q.awake = true;
-      speak(s,[['Living Machine','Click. Clack. Is that me?'],
+      speak(s,[['Living Machine','Well, hello there! Thanks for fixing me up.'],
         ['You','Um... is that your voice?'], ['Living Machine','Yeah. I was born with it. Why?'],
         ['You','No, nothing. Just curious.'], ['Lottie',"You're asking some awfully silly questions today."],
         ['Little Girl','Lottie, your toy can talk!'],
-        ['Living Machine','I haven’t heard my own gears in years.'],['Lottie','See? I told you he was friendly.'],
+        ['Living Machine',"I haven't heard my own gears in years. It feels good to be moving again."],['Lottie','See? I told you he was friendly.'],
         ['Living Machine','If you find another machine asleep, I know how to wake it.']], 'living-machine');
       scene(s,'five-awakening');
       return;

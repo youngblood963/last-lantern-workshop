@@ -328,6 +328,7 @@ dialog header, dialog nav {
 }
 .exit-arrow-glyph {
   font: 1.25rem/1 Georgia,serif;
+  -webkit-text-stroke: .15px currentColor;
   opacity: 0;
   pointer-events: none;
   text-shadow: 0 0 .28rem #d5a1f1, 0 0 .55rem #935bb7;

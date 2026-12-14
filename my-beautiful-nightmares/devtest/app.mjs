@@ -9,7 +9,7 @@ import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=teddy-touch-1';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=porch-puzzle-clues-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
@@ -414,7 +414,6 @@ function renderCemetery(room,dialogue) {
   }
   if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
   if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
-  if (room === 'cottage-front' && q.shovelLit && !state.acquired.includes('shovel')) prop('shovel',[47,70,17,8]);
   if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
   if (room === 'cottage-interior') {
     if (teddyAtCottage(state) || dialogue?.sceneEffect === 'undertaker-reveal') sprite('teddy',teddyBounds);

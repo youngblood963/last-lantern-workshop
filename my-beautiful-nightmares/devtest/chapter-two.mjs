@@ -96,7 +96,7 @@ export const teddyAtCottage = s => !s.found.includes('undertaker');
 const objects = {
   'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,77,6,7]]},
   graveyard:{grave:['Grave',[49,55,24,31]]},
-  'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[41,71,27,12]]},
+  'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[35,66,39,20]]},
   'cottage-rear':{rib:['Rib',[25,65,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
   mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[9,62,7,12]],coffin:['Sarcophagus',[37,50,37,26]]},
@@ -121,6 +121,7 @@ export function chapterTwoInteraction(s,target,mode,selection) {
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterTwoRooms[s.room][0]}`} : null;
   const object = chapterTwoTargets(s.room)[target];
   if (target === 'dark-floor' && selection?.id === 'light' && mode === 'hand' && object) return {label:'Shine Flashlight Under the Bench'};
+  if (target === 'porch' && cemetery(s).shovelLit && mode === 'hand' && !selection && object) return {label:'Reach Under the Porch'};
   if (!object || !available(s,target)) return null;
   const name = target === 'wolf' && cemetery(s).wolf ? 'Werewolf' : object[0];
   if (selection && mode === 'hand') return {label:`Use on ${name}`};
@@ -162,10 +163,12 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'dark-floor' && use('light') && !q.door) {
     q.keyLit = true; line(s,'You','Something metal catches the beam beneath the bench.');
   } else if (target === 'porch' && use('light')) {
-    q.shovelLit = true; line(s,'You','The beam picks out a shovel tucked under the porch.');
+    q.shovelLit = true; line(s,'Lottie',"There's something under there! I can't quite reach it, though.");
   } else if (target === 'porch' && q.shovelLit && (use('living-doll','ability') || use('mumbles','ability')) && give(s,'shovel')) {
     line(s,selection.id === 'mumbles' ? 'Mumbles' : 'Living Doll','Here’s the shovel. It’s bigger than it looked.');
     effect(selection.id === 'mumbles' ? 'mumbles-porch' : 'doll-porch');
+  } else if (target === 'porch' && q.shovelLit && mode === 'hand' && !selection) {
+    line(s,'Lottie',"Maybe someone really small could fit under there...");
   } else if (target === 'undertaker' && use('shovel') && !q.memory) {
     q.memory = true; q.borrowed = true;
     speak(s,[['Undertaker','My shovel! Hang on. Things remember more than folks think.'],['You','Can I borrow it?'],

@@ -1650,23 +1650,23 @@ export const voiceAssets = [
   {
     "speaker": "Shadow Creature",
     "text": "HEY! STOP THAT! How would YOU like someone shining a light in your face?!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a92e6ad1b1511b67cf4e22020df5d8b1e5484cdd4e272d42c484374a565a7573/shadow-creature-stop-light.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b1c4a3162f18511910d0f0d11ff10674a31849d673d92054340517ca0ebb2df5/shadow-creature-stop-light.mp3",
+    "generationId": "yv4PjRWBwAdJnGEQVMQE",
+    "voiceId": "aVyzGpbDW20EtparQ5N3"
   },
   {
     "speaker": "Shadow Creature",
     "text": "I was hiding. There’s a difference. Friends?",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7c4ff8639683c5766fcf4cce7dcbc4fda1754d5817a2ab8edbb486fdb1521ab8/shadow-creature-hiding.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ecb84a8b4f2aafe8ba702b09fcfafdd29dca05c65131ac234a0ad2f4659bf353/shadow-creature-hiding.mp3",
+    "generationId": "uqhbqjYraYPh5DwPutya",
+    "voiceId": "aVyzGpbDW20EtparQ5N3"
   },
   {
     "speaker": "Shadow Creature",
     "text": "Good. I know how to get through a locked door.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a6a8e89eb17fce4c88443210a084552babd817adc713041467db66bb88f9c656/shadow-creature-good.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9a186ca3f2e6bf29af2f3b27e19435cc4a1c72ce1b9d9503718439a7b9e4adb8/shadow-creature-good.mp3",
+    "generationId": "nKChYyvQJ8mY4ELfvm6g",
+    "voiceId": "aVyzGpbDW20EtparQ5N3"
   },
   {
     "speaker": "Doppelgänger",

@@ -5,7 +5,7 @@ import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorial
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=player-hum-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
-import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=little-sinners-3';
+import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=little-sinners-3';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
@@ -284,13 +284,18 @@ stage.addEventListener('pointerdown',clearHighlight,{capture:true});
 stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds]) {
-  const glyph = { left:'←', right:'→', up:'↑', down:'↓' }[direction];
   const node = pos(button('',() => go(destination),'exit-arrow'),bounds);
   node.dataset.direction = direction;
   node.dataset.target = destination;
   node.setAttribute('aria-label',state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`);
-  const arrow = el('span','exit-arrow-glyph',glyph);
+  const arrow = el('span','exit-arrow-glyph');
   arrow.setAttribute('aria-hidden','true');
+  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icon.setAttribute('viewBox','0 0 14.5 14.5');
+  const path = document.createElementNS(icon.namespaceURI,'path');
+  path.setAttribute('d','M .975 7.25 H 13.525 M 9.525 3.25 L 13.525 7.25 L 9.525 11.25');
+  icon.append(path);
+  arrow.append(icon);
   node.append(arrow);
   stage.append(node);
 }

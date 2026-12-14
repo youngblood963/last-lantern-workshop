@@ -21,7 +21,7 @@ export const actions = {
 export const exits = {
   street: {
     yard: ['left',[0,15,27,59]],
-    porch: ['right',[79,18,21,39]],
+    porch: ['right',[76,19,18,37]],
   },
   yard: {
     street: ['down',[36,81,33,19]],

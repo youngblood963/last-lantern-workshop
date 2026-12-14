@@ -854,7 +854,14 @@ function openPanel(title,...children) {
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
-  header.append(heading,button('Close',() => panel.close()));
+  header.append(heading,button('Close',() => {
+    if (gearboxInspection && panel.classList.contains('loadout')) {
+      showGearbox();
+      return;
+    }
+    if (gearboxInspection) leaveGearbox();
+    panel.close();
+  }));
   panel.setAttribute('aria-labelledby',heading.id);
   const [actions] = children;
   if (actions?.classList.contains('options-actions')) {
@@ -865,6 +872,11 @@ function openPanel(title,...children) {
   } else panel.replaceChildren(header,...children);
   if (!panel.open) panel.showModal();
   header.querySelector('button').focus();
+}
+function leaveGearbox() {
+  gearboxInspection = false;
+  selection = null;
+  render();
 }
 function showGearbox(message = '') {
   gearboxInspection = true;
@@ -1243,9 +1255,7 @@ document.addEventListener('keydown',event => {
 panel.addEventListener('close',() => {
   if (gearboxInspection && !panel.open) {
     if (panel.classList.contains('loadout')) { showGearbox(); return; }
-    gearboxInspection = false;
-    selection = null;
-    render();
+    leaveGearbox();
   }
   if (state.dialogue?.sceneEffect === 'farm-crow-sight' && !panel.open && panel.querySelector('.farm-crow-vision')) {
     closeCrowSight(state);

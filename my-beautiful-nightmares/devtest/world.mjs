@@ -336,7 +336,11 @@ export function inspect(s,target,cursor,selection) {
     } else if (target === 'bed' && type === 'item' && id === 'light' && !discovered(s,'bed')) {
       s.story.bedSeen = true;
       tell('Two amber eyes flare under the bed. Something retreats into the dark.');
-    } else if (target === 'bed' && type === 'item' && id === 'cookie' && s.story.bedSeen && !discovered(s,'bed')) {
+    } else if (target === 'bed' && type === 'item' && id === 'cookie' && !discovered(s,'bed')) {
+      if (!s.story.bedSeen) {
+        tell("You can't see what's hiding under the bed.");
+        return '';
+      }
       consumeQuestItem(s,'cookie');
       s.pending = mainIds.bed;
       speak(s,exchange('Monster Under the Bed','Is that chocolate chip?','Yes.',
@@ -352,8 +356,7 @@ export function inspect(s,target,cursor,selection) {
           'Fair point. I thought you were lost.', 'I was hiding. There’s a difference. Friends?',
           'Friends.', 'Good. I know how to get through a locked door.'),mainIds.shadow);
       } else tell('The shadow vanishes.');
-    } else if (target === 'bed' && id === 'cookie' && !s.story.bedSeen) return 'It’s too dark to see who’s under there.';
-    else return 'That doesn’t seem to work here.';
+    } else return 'That doesn’t seem to work here.';
     return '';
   }
   if (pickups[target]) {

@@ -38,7 +38,10 @@ function main(s,reverse = false) {
   visit(s,'kitchen');
   use(s,'jar');
   visit(s,'living','bedroom');
-  assert.ok(use(s,'bed',item('cookie')));
+  assert.equal(inspect(s,'bed','hand',item('cookie')),'');
+  assert.deepEqual(s.dialogue.lines,[['You',"You can't see what's hiding under the bed."]]);
+  assert.equal(s.pending,null);
+  settle(s);
   assert.equal(s.found.length,1);
   assert.deepEqual(s.inventory,['light','cookie']);
   use(s,'bed',item('light'));

@@ -1629,23 +1629,23 @@ export const voiceAssets = [
   {
     "speaker": "Monster Under the Bed",
     "text": "Finally. Someone with manners.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/df10dd8d521289c75211d1e7ad346ffb98fbfe2b25b81f3075b589a93a5c5059/monster-under-bed-finally.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/965b3e5beb70e94efd090b5df04a7d83f9fe458197bc746d49393a9fd30d7f7c/monster-under-bed-finally.mp3",
+    "generationId": "dDwVgYFbQZxIklN5Uil6",
+    "voiceId": "dp960kH7zF8JmmuV5nQY"
   },
   {
     "speaker": "Monster Under the Bed",
     "text": "Deal. Let me know if you need anything dug up.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/35c87295b66b85677e00c965e09d3d12437be778688412b55cf48d36b220160f/monster-under-bed-deal.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c7365012979a979580726c83562d7463cc7f9faaaacf34a3367e8aaba433c46f/monster-under-bed-deal.mp3",
+    "generationId": "awV4ioOubci0SZAZkNSy",
+    "voiceId": "dp960kH7zF8JmmuV5nQY"
   },
   {
     "speaker": "Monster Under the Bed",
     "text": "Is that chocolate chip?",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e96d1ec712aab71343a041726127976a8df944c99c0d36f2253fdc408db391d5/monster-under-bed-chocolate.mp3",
-    "generationId": null,
-    "voiceId": null
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/32584d5e086801adafda0fc6c0bea2287f2496e34ec634ec6bf88372a801a22b/monster-under-bed-chocolate.mp3",
+    "generationId": "Ows1A7NEXS46mojCNI6x",
+    "voiceId": "dp960kH7zF8JmmuV5nQY"
   },
   {
     "speaker": "Shadow Creature",

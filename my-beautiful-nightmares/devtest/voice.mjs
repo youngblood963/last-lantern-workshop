@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=chapter-four-music-1';
-import { voiceAssets } from './voice-assets.mjs?v=shadow-creature-voice-1';
+import { voiceAssets } from './voice-assets.mjs?v=monster-under-bed-voice-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([

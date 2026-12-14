@@ -225,8 +225,47 @@ test('mirror recruits Medusa in all cabinet states and gets consumed', () => {
   }
 });
 
+test('both climbing solutions require a completed Crow Sight vision', () => {
+  for (const abilityId of ['troll','spider-creature']) {
+    let s = at('farm-woods',{womanGone:true},['living-scarecrow',abilityId]);
+    move(s,'farm-tower');
+    assert.match(hint(s),/crow/i);
+    finish(s);
+    assert.match(inspect(s,'tower','hand',ability(abilityId)),/crow/i);
+    assert.equal(farm(s).towerAccess,undefined);
+    assert.equal(farm(s).web,undefined);
+    assert.equal(travel(s,'farm-study'),false);
+    closeCrowSight(s);
+    assert.equal(farm(s).sawTower,undefined);
+    move(s,'farm-woods');
+    inspect(s,'distant-tower','hand',ability('living-scarecrow'));
+    assert.equal(farm(s).sawTower,undefined);
+    s = restore(s);
+    closeCrowSight(s);
+    assert.match(s.dialogue.lines[0][1],/Somebody actually lives/);
+    finish(s);
+    move(s,'farm-tower');
+    assert.match(hint(s),/hurt our hands/);
+    finish(s);
+    assert.match(act(s,'tower',ability(abilityId))[0],abilityId === 'troll' ? /vines grow/ : /ladder made of silk/);
+    assert.equal(farm(s).web,abilityId === 'spider-creature');
+    move(s,'farm-study');
+  }
+});
+
+test('legacy study access survives loading without Crow Sight', () => {
+  for (const [room, flags] of [['farm-study',{}],['farm-tower',{towerAccess:true}]]) {
+    const s = restore(at(room,flags,['troll','living-scarecrow'],['dog-bone']));
+    assert.equal(farm(s).sawTower,undefined);
+    if (room === 'farm-study') move(s,'farm-tower');
+    move(s,'farm-study');
+    act(s,'witch',item('dog-bone'));
+    assert.ok(s.finished);
+  }
+});
+
 test('Flight does not climb, Create Web persists, and Witch requires both bone and Scarecrow', () => {
-  let s = at('farm-tower',{},['troll','gargoyle','spider-creature'],['dog-bone']);
+  let s = at('farm-tower',{sawTower:true},['troll','gargoyle','spider-creature'],['dog-bone']);
   assert.match(act(s,'tower',ability('gargoyle'))[0],/window.s awfully small/);
   assert.equal(travel(s,'farm-study'),false);
   act(s,'tower',ability('spider-creature'));

@@ -118,6 +118,8 @@ export function restoreFarm(s) {
   if (s.chapter !== 4) return;
   spiderEncounters(s);
   const q = farm(s);
+  // A legacy save inside the study has already completed the climb.
+  if (s.room === 'farm-study') q.towerAccess = true;
   // Older versions consumed the bonnet before the old recruitment dialogue.
   // Keep that handoff if the save was made mid-conversation.
   if (!q.scarecrowOutfit && s.dialogue?.after === 'living-scarecrow' && !s.found.includes('living-scarecrow')) {
@@ -310,6 +312,7 @@ export function inspectFarm(s,target,mode,selection) {
       if (breaksOut) effect(s,'farm-medusa-breakout');
     } else if (target === 'tower' && (ability('troll') || ability('spider-creature'))) {
       if (q.towerAccess) return 'That doesn’t seem to work here.';
+      if (!q.sawTower) return 'I wonder if that crow knows anything interesting.';
       q.web = ability('spider-creature');
       q.towerAccess = true;
       lottie(s,q.web ? 'A ladder made of silk! I think it’ll hold.' : 'Look at those vines grow! They reach right up to the window. I can climb them!');
@@ -382,6 +385,7 @@ export function inspectFarm(s,target,mode,selection) {
 }
 
 export function closeCrowSight(s) {
+  if (s.dialogue?.sceneEffect !== 'farm-crow-sight') return;
   const q = farm(s);
   s.dialogue = null;
   if (q.sawTower) return;
@@ -397,6 +401,8 @@ export function hintFarm(s) {
   if (s.room === 'farm-study' && !q.complete) text = !has('dog-bone') ? 'Didn’t Gracie drop a bone earlier?'
     : !found('living-scarecrow') ? 'Let’s go back for the scarecrow before we have supper.'
     : 'The Witch needs a bone for her stew. We have just the thing!';
+  else if (s.room === 'farm-tower' && !q.towerAccess && !q.sawTower) text = found('living-scarecrow')
+    ? 'I wonder if that crow knows anything interesting.' : scarecrowClue(s);
   else if (s.room === 'farm-tower' && !q.towerAccess) text = 'Climbing those rough stones might hurt our hands. Haven’t we got something that could help with that?';
   else if (s.room === 'farm-woods' && q.womanGone && !found('living-scarecrow')) text = scarecrowClue(s);
   else if (s.room === 'farm-woods' && q.womanGone) text = q.sawTower ? 'We should go see who’s living in that old tower!' : 'I wonder if that crow knows anything interesting.';

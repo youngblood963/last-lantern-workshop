@@ -2,8 +2,8 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-four-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=scarecrow-outfit-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=bed-cookie-lottie-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=crow-sight-gate-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=crow-sight-gate-1';
 import { showCollection } from './sanctuary.mjs?v=scarecrow-outfit-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=scarecrow-outfit-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
@@ -16,7 +16,7 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=animal-touch-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=crow-sight-gate-1';
 import { farmBackground, renderFarm } from './render-farm.mjs?v=scarecrow-outfit-1';
 
 const $ = id => document.getElementById(id);
@@ -1143,7 +1143,7 @@ document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !panel.open && selection) clear();
 });
 panel.addEventListener('close',() => {
-  if (state.dialogue?.sceneEffect === 'farm-crow-sight' && !panel.open) {
+  if (state.dialogue?.sceneEffect === 'farm-crow-sight' && !panel.open && panel.querySelector('.farm-crow-vision')) {
     closeCrowSight(state);
     render();
   }

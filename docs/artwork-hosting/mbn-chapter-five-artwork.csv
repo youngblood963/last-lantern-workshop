@@ -1,4 +1,8 @@
 path,project,environment,bytes,sha256,content_type
+my-beautiful-nightmares/devtest/art/ability-five-0.webp,My Beautiful Nightmares,devtest,12060,c10f5de372f094d29ad73412f0d9acc8387e5f2232810a41687aaa0cee7f6c0a,image/webp
+my-beautiful-nightmares/devtest/art/ability-five-1.webp,My Beautiful Nightmares,devtest,12378,999d355c84a98dbaa8c9c4899b96dfe321b9f022a00ba8296ab9dcb205280651,image/webp
+my-beautiful-nightmares/devtest/art/ability-five-2.webp,My Beautiful Nightmares,devtest,12842,8399dcd0b5f17e544c244e416c27349d3e978aa14cc154b4d0def8a7c35646f1,image/webp
+my-beautiful-nightmares/devtest/art/ability-five-3.webp,My Beautiful Nightmares,devtest,8504,73b3b9406f8ac99550b5793fdd630323b60e7ed858b1ceb6f2656cb32c60af3f,image/webp
 my-beautiful-nightmares/devtest/art/ability-living-machine.webp,My Beautiful Nightmares,devtest,78426,6e9cc67cd00294af97da786dee8176520474ac13fe1d534b7437c4cb92c4b5ae,image/webp
 my-beautiful-nightmares/devtest/art/ability-living-slime.webp,My Beautiful Nightmares,devtest,65104,bbf6ea511cf1a7aeecab90b57fe816d5eebc8cf965c69f4587e82c6e09ce5f17,image/webp
 my-beautiful-nightmares/devtest/art/ability-marionettist.webp,My Beautiful Nightmares,devtest,68242,5f0e06cdf3389e75c5eaede19af54da58f52baecdad238b168a52d4b6c7baf90,image/webp
@@ -15,20 +19,27 @@ my-beautiful-nightmares/devtest/art/five-front-open.webp,My Beautiful Nightmares
 my-beautiful-nightmares/devtest/art/five-front.webp,My Beautiful Nightmares,devtest,289012,124a2aa3ae0aeb24e0a56f40f59eb69cd56b734c6bd5515021673c37a4b5ddd7,image/webp
 my-beautiful-nightmares/devtest/art/five-funhouse.webp,My Beautiful Nightmares,devtest,264998,7eac0a16ef078b19a03c373315b3cf2464ce6f5e4f673926c82b814a2ed08c8e,image/webp
 my-beautiful-nightmares/devtest/art/five-gate.webp,My Beautiful Nightmares,devtest,334408,aef1d978e2f855944a498b5721c28b4165c7f7c458064d5b5c75a569b8fb2cad,image/webp
+my-beautiful-nightmares/devtest/art/five-gearbox-complete.webp,My Beautiful Nightmares,devtest,220312,f14cb7991d264ba5a5e523f5a26fa29bca2b43b5b5d01a056f408a1a8cf1fad3,image/webp
+my-beautiful-nightmares/devtest/art/five-gearbox-empty.webp,My Beautiful Nightmares,devtest,169722,16bdef5ef768178d1448fd76af4a3ea35156d9ac5944df1b02d77dd4b5a311b3,image/webp
 my-beautiful-nightmares/devtest/art/five-interior.webp,My Beautiful Nightmares,devtest,233286,43fdbda3befe47fcf2161368e47ac91e4c98563c62cd6bf04b226fc5acc81f27,image/webp
 my-beautiful-nightmares/devtest/art/five-machine-panel.webp,My Beautiful Nightmares,devtest,71434,065e2c387f9781c6549ca48a66463811dcd809f960d39f882bf8d69fa674d789,image/webp
 my-beautiful-nightmares/devtest/art/five-machine.webp,My Beautiful Nightmares,devtest,141546,ddc6e578cb60e3ce366b349fc12cef28a03a5d88bd700e5972c1ba9699d81e60,image/webp
+my-beautiful-nightmares/devtest/art/five-marionette-memory.webp,My Beautiful Nightmares,devtest,296380,597590999db23d3e5d21c4246fc9e07fd49b28d6c6db50f5741035aa94a05692,image/webp
+my-beautiful-nightmares/devtest/art/five-marionettist-grief.webp,My Beautiful Nightmares,devtest,129918,79b3817fcd8f6dce6474c3b3d839e8d45c17ad88cb0f6a9be7d0694150f26e87,image/webp
 my-beautiful-nightmares/devtest/art/five-marionettist.webp,My Beautiful Nightmares,devtest,251600,6bcde9e922a91f672272e95598a70c57f503982a4229abcde721cacb957a831a,image/webp
 my-beautiful-nightmares/devtest/art/five-midway.webp,My Beautiful Nightmares,devtest,344874,562199d74a4c7a96a728ede662107b5ad1e77e472da4cf04c6e299ba1760d789,image/webp
 my-beautiful-nightmares/devtest/art/five-overgrowth.webp,My Beautiful Nightmares,devtest,71864,51e99c609d6063879656458e0396a5ddb2f1e6bf94ea572433078fd334969c99,image/webp
 my-beautiful-nightmares/devtest/art/five-parking.webp,My Beautiful Nightmares,devtest,307096,b8f8b0bd8a6043768e2869b6769b3b9b478d219662705d663f68003780077fc8,image/webp
 my-beautiful-nightmares/devtest/art/five-rear.webp,My Beautiful Nightmares,devtest,335184,1974a4f9d67cac028a6b61ae7918fe351e2ac94c25509445a305658f702e94d6,image/webp
+my-beautiful-nightmares/devtest/art/five-sister-surprised.webp,My Beautiful Nightmares,devtest,36380,a22be98193060c7822ab8ddf8704517b07fa37518130e37bb080876b53828319,image/webp
+my-beautiful-nightmares/devtest/art/five-sister-worried.webp,My Beautiful Nightmares,devtest,34150,d455186e9b51701e5654d4e1042ddf3eda685eefd30b41e956c47e427220dd17,image/webp
 my-beautiful-nightmares/devtest/art/five-sister.webp,My Beautiful Nightmares,devtest,49720,3ca71e88c62fef5af0e741a6fbef5769779bc3c8abfdbe8e49c05d6a2a614744,image/webp
 my-beautiful-nightmares/devtest/art/five-slime-stone.webp,My Beautiful Nightmares,devtest,54882,801da42aa27e767b377dab0ff9531bfa395f51509c24183507a1ab827f9bfed7,image/webp
 my-beautiful-nightmares/devtest/art/five-slime.webp,My Beautiful Nightmares,devtest,80926,43aac0c7561e5b1e50e9d94337c8046859439ca4bc78e4598858aad232380c22,image/webp
 my-beautiful-nightmares/devtest/art/five-stage.webp,My Beautiful Nightmares,devtest,327518,a3cb538aef15037764f65ce324f3b42061cc43a7c5b7606884fb7fdbff16d3bc,image/webp
 my-beautiful-nightmares/devtest/art/five-wall-opening.webp,My Beautiful Nightmares,devtest,42192,03bb1b78b03bc05a5a6842846690cb15ac4955c39ef95a010c6b442acdb13664,image/webp
 my-beautiful-nightmares/devtest/art/five-web.webp,My Beautiful Nightmares,devtest,68232,85c14ac4594b40ea04773520b252226f7950720c667432ebb85bf5b85c2d4541,image/webp
+my-beautiful-nightmares/devtest/art/five-wendigo-cuddle.webp,My Beautiful Nightmares,devtest,205268,4280a74b9d2e756e0d60fb92b6e90af620d16d45bde63238bbe271b4924220fb,image/webp
 my-beautiful-nightmares/devtest/art/five-wendigo.webp,My Beautiful Nightmares,devtest,195954,7846e4bfa2d1c34065cbcbe242d5a1e533228a8a3874b7cf720740b27ecebd71,image/webp
 my-beautiful-nightmares/devtest/art/five-wheel.webp,My Beautiful Nightmares,devtest,298638,0db640745b7d1172a80d72ba636a197a83d7ab39d15ead25c9bb8e97f5d92476,image/webp
 my-beautiful-nightmares/devtest/art/five-woods.webp,My Beautiful Nightmares,devtest,299362,f31383f28b60e54d0d2831ac5242351ff004d837ad0e8eaaf0f7e1a44f87fdaa,image/webp

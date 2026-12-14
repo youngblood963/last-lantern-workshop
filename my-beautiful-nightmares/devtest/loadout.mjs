@@ -24,7 +24,7 @@ export const itemDescriptions = {
 };
 
 export const itemArt = id => assetPath(`./art/item-${id}.webp?v=illustrated`);
-const abilityIconIds = { 'living-scarecrow':'scarecrow', 'spider-creature':'spider' };
+const abilityIconIds = { 'living-scarecrow':'scarecrow', 'spider-creature':'spider', 'living-machine':'five-0', marionettist:'five-1', 'the-hollow-stag':'five-2', 'living-slime':'five-3' };
 export const abilityArt = id => assetPath(`./art/ability-${abilityIconIds[id] ?? id}.webp`);
 
 export function loadoutEntries(state, type) {

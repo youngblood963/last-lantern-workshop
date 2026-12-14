@@ -895,3 +895,20 @@ dialog.options-panel {
  .five-memory-intact{display:none}
  .five-memory-boy,.five-memory-broken,.five-board-fall,.five-growth-fall{animation:none}
 }
+
+/* Chapter Five prop and inspection states */
+.five-doll-mirror {transform:scaleX(-1)}
+.five-panorama .five-distant-wendigo {width:7%;filter:brightness(0);bottom:42%}
+.five-flight-target {background:radial-gradient(ellipse,rgba(157,91,224,.32),transparent 70%)}
+.five-cog-drop {animation:five-cog-landing .8s ease-in both}
+@keyframes five-cog-landing {to {transform:translate(-120%,860%) rotate(100deg)}}
+.five-girl-portrait {width:2.6rem;height:2.6rem;object-fit:cover;object-position:top;float:left;margin-right:.55rem}
+.five-memory-still {width:min(84vw,850px);max-height:67vh;object-fit:contain;animation:none}
+.five-gearbox {width:min(82vw,780px);max-width:100%}
+.five-gearbox-image {position:relative}
+.five-gearbox-image img {width:100%;display:block}
+.five-gearbox-image .five-gearbox-missing {position:absolute;inset:0;pointer-events:none}
+.five-gearbox-slot-0 {clip-path:inset(0 50% 0 0)}
+.five-gearbox-slot-1 {clip-path:inset(0 0 0 50%)}
+.five-gearbox-target {position:absolute;background:transparent;border:0;box-shadow:none;cursor:pointer}
+.five-gearbox-target:hover,.five-gearbox-target:focus-visible {background:#8236b82a;outline:1px solid #d1a1ff}

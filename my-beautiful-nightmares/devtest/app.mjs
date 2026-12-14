@@ -1,4 +1,4 @@
-import { advanceSlime, applyWorkshopInventoryAbility, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
+import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs';
 import { assetPath } from './asset-path.mjs';
@@ -190,6 +190,7 @@ function environmentalCue(target) {
   }
 }
 
+let gearboxInspection = false;
 function activate(target) {
   if (spriteTransition) return;
   if ((state.dialogue && target !== 'elbow') || state.finished) return;
@@ -219,6 +220,8 @@ function activate(target) {
       if (after !== before) cue = after;
     }
   }
+  const opensGearbox = state.room === 'factory-basement' && target === 'machine' &&
+    selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
@@ -260,6 +263,7 @@ function activate(target) {
   if (effect === 'five-crow-startle' || effect === 'five-cog-drop') playAnimalEffect(crowCaw);
   if (effect === 'five-glass') playFarmSound('farm-metal-break');
   if (effect === 'five-cabinet-open' || effect === 'five-rot' || effect === 'five-clear-growth' || effect === 'five-puppet-memory') playEnvironmentalEffect('chest-open');
+  if (opensGearbox) showGearbox();
   if (effect === 'five-puppet-memory') showPuppetMemory();
   if (effect === 'five-woodland-view') {
     const view = el('div','five-panorama');
@@ -285,9 +289,17 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished) return;
+  if (type === 'item' && (id === 'toolbox' || id === 'gloves-box') && openWorkshopContainer(state,id)) {
+    selection = null;
+    feedback = id === 'toolbox' ? 'The toolbox contained Wire and a Screwdriver.' : 'The box contained Work Gloves.';
+    render();
+    openLoadout('item',id === 'toolbox' ? 'wire' : 'work-gloves');
+    return;
+  }
   if (type === 'item' && (openWorkshopContainer(state,id) ||
       (selection?.type === 'ability' && applyWorkshopInventoryAbility(state,selection.id,id)))) {
     selection = null;
+    gearboxInspection = false;
     if (panel.open) panel.close();
     render();
     return;
@@ -393,6 +405,7 @@ const departureArt = {
   'living-doll':'doll','monster-under-the-bed':'bed-monster','shadow-creature':'shadow',
   doppelganger:'double','skeleton-reveal':'skeleton','undertaker-reveal':'undertaker-true',
   gargoyle:'gargoyle', banshee:'banshee', troll:'troll',
+  'living-machine':'five-machine','the-hollow-stag':'five-wendigo-cuddle',marionettist:'five-marionettist',
   'zombie-reveal':'zombie','werewolf-recruit':'werewolf-well','mumbles-recruit':'mumbles',
 };
 function departingSprite(dialogue) {
@@ -406,7 +419,8 @@ function finishDialogue() {
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
   const descent = state.dialogue?.after === 'siren' && !state.reduceMotion && !reducedMotion.matches
     ? stage.querySelector('.sprite.siren-rise')?.cloneNode() : null;
-  const departure = departingSprite(state.dialogue);
+  const isLastLine = state.dialogue && state.dialogue.index + 1 === state.dialogue.lines.length;
+  const departure = isLastLine ? departingSprite(state.dialogue) : null;
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
@@ -418,7 +432,7 @@ function finishDialogue() {
     finishPrompt();
   }
   render();
-  if (!state.dialogue && departure) {
+  if (departure && (!state.dialogue || state.chapter === 5)) {
     departure.className = 'sprite encounter-departure';
     stage.append(departure);
     departure.addEventListener('animationend',() => departure.remove(),{once:true});
@@ -652,7 +666,7 @@ function renderStage() {
   if (chapterTwo) renderCemetery(room,dialogue);
   if (chapterThree) renderCathedral(room,dialogue);
   if (chapterFive) {
-    renderWorkshop(state,sprite,prop,spriteTransition);
+    renderWorkshop(state,sprite,spriteTransition);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (chapterFour) {
@@ -719,6 +733,7 @@ function renderStage() {
     if (action && !doorExit && !towerExit) {
       hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,
         interactionHighlight(state.tutorial ? 'study' : room,target,revealed));
+      if (chapterFive && target === 'wheel' && selection?.type === 'ability' && selection.id === 'gargoyle') stage.lastElementChild.classList.add('five-flight-target');
       if (target === 'crow-feather') stage.lastElementChild.classList.add('dropping-feather');
     }
   }
@@ -727,7 +742,7 @@ function renderStage() {
     return;
   }
   const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'elbow');
-  if (dialogue && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
+  if (dialogue?.lines.length && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
@@ -737,6 +752,7 @@ function renderStage() {
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
+    if (chapterFive && speaker === 'Little Girl') bubble.append(image(art('sister-talk'),'five-girl-portrait',''));
     bubble.append(el('strong',null,speaker),el('span',null,lineText));
     if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
     stage.append(bubble);
@@ -778,7 +794,7 @@ function openLoadout(type, focusId) {
   message.setAttribute('role','status');
   const foot = el('div','loadout-actions');
   if (selection) foot.append(button('Clear selection',() => { clear(); openLoadout(type); }));
-  foot.append(button('Return to Scene',() => panel.close()));
+  foot.append(button(gearboxInspection ? 'Return to Gearbox' : 'Return to Scene',() => gearboxInspection ? showGearbox() : panel.close()));
   openPanel(title,grid,details,message,foot);
   panel.classList.add('loadout');
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
@@ -850,14 +866,39 @@ function openPanel(title,...children) {
   if (!panel.open) panel.showModal();
   header.querySelector('button').focus();
 }
+function showGearbox(message = '') {
+  gearboxInspection = true;
+  const parts = workshop(state).machineParts ?? [];
+  const body = el('div','five-gearbox');
+  const diagram = el('div','five-gearbox-image');
+  diagram.append(image(art('five-gearbox-complete'),null,'Living Machine gearbox'));
+  const locations = [[11,20,37,64],[63,15,19,71]];
+  for (const [index,part] of gearboxParts.entries()) {
+    if (parts.includes(part)) continue;
+    diagram.append(image(art('five-gearbox-empty'),`five-gearbox-missing five-gearbox-slot-${index}`,''));
+    const install = pos(button('',() => {
+      if (!installGearboxPart(state,part,selection?.type === 'item' ? selection.id : null)) {
+        showGearbox(`Select the ${items[part]} from Inventory, then use it here.`);
+        return;
+      }
+      selection = null;
+      render();
+      showGearbox(`${items[part]} installed.`);
+    },'five-gearbox-target'),locations[index]);
+    install.dataset.gearboxPart = part;
+    install.setAttribute('aria-label',`Install ${items[part]}`);
+    diagram.append(install);
+  }
+  const status = el('p',null,message || (selection?.type === 'item' ? `Selected: ${items[selection.id]}`
+    : gearboxParts.every(part => parts.includes(part)) ? 'Gearbox repaired. Return to the basement to attach the crank.'
+    : 'Select a part from Inventory, then click its mounting position.'));
+  status.setAttribute('role','status');
+  body.append(diagram,status,button('Inventory',() => openLoadout('item')));
+  openPanel('Living Machine Gearbox',body);
+}
 function showPuppetMemory() {
-  const memory = el('div','five-memory-play');
-  memory.append(
-    image(art('five-brother'),'five-memory-boy','A boy steps on the marionette'),
-    image(art('item-repaired-marionette'),'five-memory-intact','The marionette before it broke'),
-    image(art('item-broken-marionette'),'five-memory-broken','The damaged marionette')
-  );
-  openPanel('Last Memory',memory);
+  openPanel('Last Memory',image(art('five-marionette-memory'),'memory-art five-memory-still',
+    'In the generator area, a boy steps on and breaks the marionette.'));
 }
 function showCrowSight() {
   const vision = el('div','farm-crow-vision');
@@ -1200,8 +1241,18 @@ document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !panel.open && selection) clear();
 });
 panel.addEventListener('close',() => {
+  if (gearboxInspection && !panel.open) {
+    if (panel.classList.contains('loadout')) { showGearbox(); return; }
+    gearboxInspection = false;
+    selection = null;
+    render();
+  }
   if (state.dialogue?.sceneEffect === 'farm-crow-sight' && !panel.open && panel.querySelector('.farm-crow-vision')) {
     closeCrowSight(state);
+    render();
+  }
+  if (state.dialogue?.after === 'five-memory' && !panel.open && panel.querySelector('.five-memory-still')) {
+    advance(state);
     render();
   }
   stage.querySelector('.bubble')?.focus({preventScroll:true});

@@ -119,6 +119,7 @@ const ending = [
 export function readProgress(raw) {
   try {
     const state = JSON.parse(raw);
+    if (state?.chapter === 5 && state.room === 'carousel') state.room = 'marionette-stage';
     if (state?.version === 1 && !state.tutorial && Object.hasOwn(rooms,state.room)
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
       && state.story && state.hints) {

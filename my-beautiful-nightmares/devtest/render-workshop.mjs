@@ -1,6 +1,6 @@
 import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs';
 
-export function renderWorkshop(s,sprite,prop,transitioning) {
+export function renderWorkshop(s,sprite,transitioning) {
   const q = workshop(s);
   const effect = s.dialogue?.sceneEffect;
   for (const [id,{art}] of Object.entries(workshopTargets[s.room] ?? {})) {
@@ -14,16 +14,24 @@ export function renderWorkshop(s,sprite,prop,transitioning) {
       if (q.slime.status === 'stone') sprite('five-slime-stone',bounds,'five-stone');
       else sprite(art,bounds,'five-ooze');
     } else if (id === 'wendigo') {
-      sprite(art,bounds,q.wendigoRevealed ? '' : 'five-hidden-wendigo');
-      if (s.dialogue?.after === 'the-hollow-stag') sprite('item-stage-teddy',[34,67,9,14]);
+      sprite(s.dialogue?.after === 'the-hollow-stag' ? 'five-wendigo-cuddle' : art,bounds,q.wendigoRevealed ? '' : 'five-hidden-wendigo');
     } else if (id === 'marionettist') {
-      sprite(art,bounds);
-      if (q.dollCompany) sprite('doll',[65,58,10,31]);
+      sprite(s.dialogue?.after === 'marionettist' ? art : 'five-marionettist-grief',bounds);
+      if (q.dollCompany && s.dialogue?.after !== 'marionettist') sprite('doll',[65,58,10,31],'five-doll-mirror');
     } else if (id === 'cog') {
-      prop('wooden-cogwheel',bounds);
+      const cog = q.cogDropped ? [68,78,3,5] : [72,35,3,5];
+      if (effect === 'five-cog-drop') sprite('item-wooden-cogwheel',[72,35,3,5],'five-natural five-cog-drop');
+      else sprite('item-wooden-cogwheel',cog,'five-natural');
     } else if (id === 'cabinet') {
       sprite(q.cabinet ? `five-cabinet-${q.cabinet}` : art,bounds,'five-natural');
-    } else if (art.startsWith('item-')) prop(art.slice(5),bounds);
+    } else if (id === 'friend') sprite('five-sister-worried',bounds);
+    else if (art.startsWith('item-')) {
+      const placement = {
+        'empty-bottle':[32,82,2.5,6],toolbox:[71,77,6,6],'stage-teddy':[91,65,4,8],
+        'prop-chain':[33,57,5,4],'winding-crank':[47,55,4,4],puppet:[56,75,8,9],glue:[56,45,2.5,5],
+      };
+      sprite(art,placement[id] ?? bounds,'five-natural');
+    }
     else sprite(art,bounds,id === 'overgrowth' ? 'five-natural' : '');
   }
   if (s.room === 'factory-front' && q.boards) {
@@ -44,18 +52,17 @@ export function renderWorkshop(s,sprite,prop,transitioning) {
     }
     if (!q.brotherLeft) sprite('five-fisher',[55,41,14,45]);
   }
-  if (s.room === 'factory-basement') {
-    if (q.panel && !q.awake) {
-      sprite('five-machine-panel',[76,48,11,15],'five-inactive');
-      const positions = {'metal-cogwheel':[77,50,4,6],'drive-chain':[81,52,4,6],'winding-crank':[83,58,4,6]};
-      for (const part of q.machineParts ?? []) sprite(`item-${part}`,positions[part],'five-inactive');
-    }
+  if (s.room === 'factory-basement' && !q.awake) {
+    if (q.panel) sprite('five-machine-panel',[76,48,11,15],'five-inactive');
+    if (q.machineParts?.includes('winding-crank')) sprite('item-winding-crank',[84,57,5,8],'five-inactive');
   }
   if (s.room === 'funhouse' && !q.childrenGone) {
     sprite('five-brother',[34,37,15,55]);
     sprite('five-fisher',[50,39,15,53]);
-    sprite('five-sister',[64,45,13,44]);
   }
-  if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl' && s.room !== 'funhouse' && (s.room !== 'factory-front' || q.companion)) sprite('five-sister',s.room === 'factory-basement' ? [43,45,14,48] : [65,44,15,49]);
+  if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl') {
+    if (effect === 'five-crow-startle') sprite('five-sister',[65,44,15,49]);
+    if (effect === 'five-awakening') sprite('five-sister-surprised',[43,45,14,48]);
+  }
   if (effect === 'five-slime-restore' && s.room !== 'factory-parking') sprite('five-slime',[28,52,35,38]);
 }

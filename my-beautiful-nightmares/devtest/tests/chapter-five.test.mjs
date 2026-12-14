@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, readProgress, travel, inspect, advance, combine } from '../world.mjs';
-import { applyWorkshopInventoryAbility, advanceSlime, openWorkshopContainer, startChapterFive, workshop } from '../chapter-five.mjs';
+import { applyWorkshopInventoryAbility, advanceSlime, installGearboxPart, openWorkshopContainer, startChapterFive, workshop } from '../chapter-five.mjs';
 
 const main = ['living-doll','monster-under-the-bed','undertaker','werewolf','gargoyle','troll','living-scarecrow','witch'];
 const item = id => ({type:'item',id});
@@ -80,7 +80,18 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   act(s,'machine',item('screwdriver'));
   act(s,'machine');
   assert.ok(!workshop(s).awake);
-  for(const id of alt?['winding-crank','drive-chain','metal-cogwheel']:['metal-cogwheel','drive-chain','winding-crank']) act(s,'machine',item(id));
+  const [first,second] = alt ? ['drive-chain','metal-cogwheel'] : ['metal-cogwheel','drive-chain'];
+  act(s,'machine',item('winding-crank'));
+  act(s,'machine',item(first));
+  assert.deepEqual(workshop(s).machineParts,[]);
+  assert.equal(installGearboxPart(s,first,second),false);
+  assert.equal(installGearboxPart(s,first,first),true);
+  assert.ok(!s.inventory.includes(first));
+  s=save(s);
+  assert.deepEqual(workshop(s).machineParts,[first]);
+  assert.equal(installGearboxPart(s,second,second),true);
+  assert.ok(!s.inventory.includes(second));
+  act(s,'machine',item('winding-crank'));
   assert.ok(!workshop(s).awake);
   s=save(s);
   act(s,'machine');
@@ -100,11 +111,14 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
     quiet(s);
     assert.ok(s.found.includes('living-slime'));
   }
-  move(s,'carnival-midway','carousel','carousel-rear');
-  cast(s,'puppet','undertaker');
+  move(s,'carnival-midway','marionette-stage','carousel-rear');
+  act(s,'puppet');
+  assert.ok(!s.inventory.includes('broken-marionette'));
+  assert.equal(inspect(s,'puppet','hand',ability('undertaker')),'');
+  assert.equal(s.dialogue.after,'five-memory');
   assert.ok(!workshop(s).memory);
-  act(s,'puppet',undefined,'eye');
-  cast(s,'puppet','undertaker');
+  quiet(s);
+  assert.ok(workshop(s).memory);
   act(s,'puppet');
   if(alt){
     assert.equal(combine(s,'wire','broken-marionette'),'restrung-marionette');
@@ -114,7 +128,7 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
     assert.equal(combine(s,'glue','broken-marionette'),'bonded-marionette');
     assert.equal(combine(s,'wire','bonded-marionette'),'repaired-marionette');
   }
-  move(s,'carousel','carnival-midway','funhouse');
+  move(s,'marionette-stage','carnival-midway','funhouse');
   act(s,'children',undefined,'talk');
   assert.ok(!workshop(s).funhouseReentered);
   move(s,'carnival-midway','funhouse');
@@ -187,4 +201,23 @@ test('existing factory saves keep parts, recruited monsters and crow progress',(
   move(restored,'factory-interior','factory-rear');
   const inCrowScene = {...s,dialogue:{lines:[['Little Girl','Wait!']],index:0,after:'five-brother-left',sceneEffect:'five-crow-startle'}};
   assert.equal(save(inCrowScene).room,'factory-interior');
+});
+
+test('parking connection cannot bypass a factory entrance',()=>{
+  const s = openGame();
+  move(s,'factory-gate');
+  cast(s,'fence','troll');
+  move(s,'factory-front');
+  act(s,'friend',undefined,'talk');
+  move(s,'factory-rear','factory-parking');
+  assert.equal(travel(s,'factory-interior'),false);
+  move(s,'factory-rear');
+  cast(s,'overgrowth','werewolf');
+  move(s,'factory-parking','factory-interior','factory-parking');
+});
+
+test('the retired carousel location reloads at the retained Marionette Stage',()=>{
+  const s = openGame();
+  s.room='carousel';
+  assert.equal(save(s).room,'marionette-stage');
 });

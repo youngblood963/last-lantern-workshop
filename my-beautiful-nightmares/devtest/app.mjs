@@ -2,7 +2,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=portable-black-goo-2';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=portable-black-goo-2';
+import { renderWorkshop } from './render-workshop.mjs?v=living-machine-chest-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';

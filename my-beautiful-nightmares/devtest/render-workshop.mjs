@@ -60,7 +60,6 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     if (!q.brotherLeft) sprite('five-fisher',[55,41,14,45]);
   }
   if (s.room === 'factory-basement' && !q.awake) {
-    if (q.panel) sprite('five-machine-panel',[76,48,11,15],'five-inactive');
     if (q.machineParts?.includes('winding-crank')) sprite('item-winding-crank',[84,57,5,8],'five-inactive');
   }
   if (s.room === 'funhouse' && !q.childrenGone) {

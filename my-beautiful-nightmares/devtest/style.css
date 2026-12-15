@@ -974,3 +974,22 @@ dialog.options-panel {
 
 @media(prefers-reduced-motion:reduce){.castle-recruit-color{animation:none}}
 .reduce .castle-recruit-color{animation:none}
+.castle-gear{animation:castle-gear 1.5s linear 1;transform-origin:center}
+.castle-gear-reverse{animation-direction:reverse}
+.castle-gear-chain{animation:castle-chain 1.1s ease-in-out alternate 2}
+.castle-cinematic.six-mechanical{animation-delay:1.2s}
+.castle-rubble{animation:castle-rubble 1s ease-out both}
+.castle-spiders{animation:castle-crawl .8s ease-in both}
+.castle-crawl,.castle-shadow{animation:castle-crawl 1.3s ease-in both}
+.castle-tear{animation:castle-tear .9s ease-out both}
+@keyframes castle-gear{to{transform:rotate(360deg)}}
+@keyframes castle-chain{to{transform:translateY(8px)}}
+@keyframes castle-rubble{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes castle-crawl{to{transform:translate(20px,-8px) scale(.25);opacity:0}}
+@keyframes castle-tear{to{transform:translateY(40px) rotate(12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.castle-gear,.castle-gear-chain,.castle-spiders,.castle-shadow,.castle-crawl,.castle-tear,.castle-rubble{animation:none}}
+.reduce :is(.castle-gear,.castle-gear-chain,.castle-spiders,.castle-shadow,.castle-crawl,.castle-tear,.castle-rubble){animation:none}
+.castle-memory{position:absolute;left:20%;top:7%;width:60%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 12px #fff7);animation:castle-memory 1s ease-out both}
+@keyframes castle-memory{from{opacity:0}to{opacity:1}}
+.reduce .castle-memory{animation:none}
+@media(prefers-reduced-motion:reduce){.castle-memory{animation:none}}

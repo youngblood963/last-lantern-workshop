@@ -245,7 +245,10 @@ function activate(target) {
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
-  if(['six-mechanical','six-stone','six-masonry'].includes(effect))playEnvironmentalEffect('chest-open');
+  if(['six-mechanical','six-stone'].includes(effect))playEnvironmentalEffect('chest-open');
+  if(effect==='six-dig')playEnvironmentalEffect('dig-earth');
+  if(effect==='six-crawl')playEnvironmentalEffect('doll-crawl');
+  if(['six-masonry','six-tear'].includes(effect))playFarmSound('farm-metal-break');
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
   }
@@ -712,7 +715,19 @@ function renderStage() {
     }
     const effect=state.dialogue?.sceneEffect;
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
-    if(['six-mechanical','six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
+    if(effect==='six-mechanical'){
+      const gear1=sprite('item-metal-cogwheel',[61.4,31,7.8,14],'castle-grayscale castle-gear');
+      const gear2=sprite('item-metal-cogwheel',[75,19,6,11],'castle-grayscale castle-gear castle-gear-reverse');
+      sprite('item-drive-chain',[67,31,10,19],'castle-grayscale castle-gear-chain');
+      const cinematic=el('div','castle-cinematic six-mechanical');stage.append(cinematic);
+    }
+    if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
+    if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
+    if(effect==='six-spiders')for(let i=0;i<3;i++)sprite('farm-spider',[73+i*3,60,3.5,5.5],'castle-grayscale castle-spiders');
+    if(effect==='six-crawl'||effect==='six-shrink')sprite(effect==='six-shrink'?'mumbles':'doll',[69,56,10,18],'castle-crawl');
+    if(effect==='six-shadow')sprite('shadow',[17,55,10,18],'castle-shadow');
+    if(effect==='six-tear')sprite('six-prop-tapestry',[67,12,17,33],'castle-tear');
+    if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
     if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
     
     if(castle(state).homecoming){stage.append(el('div','castle-homecoming'));return;}

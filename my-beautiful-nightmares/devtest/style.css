@@ -853,6 +853,12 @@ dialog.options-panel {
 .five-inactive {filter:grayscale(1)}
 .five-winding {animation:five-ratchet .16s linear infinite}
 .five-awakening {animation:five-awaken .75s ease-out both}
+.five-marionettist-grieving {filter:grayscale(1)}
+.five-marionettist-reunion {animation:five-awaken 1.1s ease-in-out both}
+.reduce .five-marionettist-reunion {animation:none}
+@media (prefers-reduced-motion:reduce) {
+  .five-marionettist-reunion {animation:none}
+}
 /* Keep the pool at pavement level inside the unchanged interaction bounds. */
 .five-ooze-pool {
   --ooze-fill:#101011;

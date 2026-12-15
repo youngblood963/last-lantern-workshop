@@ -110,3 +110,48 @@ test('castle entrance and tower arrows align with the double doors and bricked p
  assert.equal(castleTravel('six-caretaker','six-tower'),'six-tower');
  assert.equal(castleTravel('six-tower','six-rooftop'),'six-rooftop');
 });
+
+
+import { castleCharacters,castleCharacterSprites } from '../chapter-six.mjs';
+test('castle characters have the approved initial locations and hidden monsters are not rendered or interactive',()=>{
+ const s=completedFive();startChapterSix(s);
+ const expected={'six-kitchen':['housekeeper','german-shepherd'],'six-study':['caretaker'],'six-tower':['ghost']};
+ for(const room of Object.keys(castleLocations)){
+  s.room=room;
+  assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),expected[room]??[]);
+  for(const id of Object.keys(castleCharacters)){
+   assert.equal(visibleTarget(s,id),false);
+   assert.equal(interaction(s,id,'eye'),null);
+   assert.equal(interaction(s,id,'hand'),null);
+   assert.equal(interaction(s,id,'talk'),null);
+  }
+ }
+ for(const id of ['abomination','hellhound','vampire']) assert.equal(castleCharacters[id].initial.visible,false);
+ assert.equal(castleCharacters.abomination.ability,'Strength');
+ assert.equal(castleCharacters.hellhound.ability,'Fire Breath');
+ assert.equal(castleCharacters.vampire.ability,'Rejuvenation');
+ assert.equal(castleCharacters.ghost.ability,'Invisibility / Phase');
+ assert(castleCharacters.ghost.initial.grayscale);
+});
+
+test('future sleeping placements are exclusive and inert until explicitly selected, with valid scene bounds',()=>{
+ const s=completedFive();startChapterSix(s);
+ for(const room of ['six-caretaker','six-housekeeper']){
+  s.room=room;assert.deepEqual(castleCharacterSprites(s),[]);
+ }
+ s.story.castle={characters:{caretaker:'sleeping',housekeeper:'sleeping','german-shepherd':'bedroom'}};
+ for(const room of ['six-kitchen','six-study']){s.room=room;assert.deepEqual(castleCharacterSprites(s),[]);}
+ s.room='six-caretaker';assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),['caretaker']);
+ s.room='six-housekeeper';assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),['housekeeper','german-shepherd']);
+ assert.deepEqual(castleCharacterSprites(readProgress(JSON.stringify(s))),castleCharacterSprites(s));
+ s.story.castle.characters.caretaker='invalid';s.room='six-study';assert.equal(castleCharacterSprites(s)[0].id,'caretaker');
+ for(const c of Object.values(castleCharacters)){
+  for(const p of [c.initial,...Object.values(c.alternate??{})]){
+   assert(Object.hasOwn(castleLocations,p.room));
+   const [x,y,w,h]=p.bounds;assert(x>=0&&y>=0&&x+w<=100&&y+h<=100&&w>0&&h>0);
+   for(const [,[a,b,c,d]] of Object.values(castleLocations[p.room].exits)){
+    if(p.visible) assert(x+w<=a||a+c<=x||y+h<=b||b+d<=y,'sprite avoids navigation hotspot');
+   }
+  }
+ }
+});

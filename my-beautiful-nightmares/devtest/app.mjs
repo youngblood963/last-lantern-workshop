@@ -1,4 +1,4 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=castle-navigation-2';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites } from './chapter-six.mjs?v=castle-characters-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
@@ -702,6 +702,11 @@ function renderStage() {
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
+    for (const pose of castleCharacterSprites(state)) {
+      const node=sprite(pose.art,pose.bounds,pose.grayscale ? 'castle-character castle-grayscale' : 'castle-character');
+      node.dataset.castleCharacter=pose.id;
+      node.alt=pose.name;
+    }
     if (room === 'six-boiler') sprite('six-forge-plaque',[22.7,44.1,5.7,6.8]);
     if (state.dialogue?.lines.length) {
       renderDialogueBubble(state.dialogue,room);

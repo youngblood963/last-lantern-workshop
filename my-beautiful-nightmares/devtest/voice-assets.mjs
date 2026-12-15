@@ -1969,5 +1969,10 @@ export const voiceAssets = [
     "speaker": "Lottie",
     "text": "He needs his strings fixed and his little body put back together.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/051edbc20a032bcfb23e2c4c14e1edd867a6c49c8159eef8395f977e2ebd64aa/chapter-five-52-lottie.mp3"
+  },
+  {
+    "speaker": "Werewolf",
+    "text": "Ach, that was nothing, lass! Much easier than scratching those blasted fleas!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fbf38ed22283014c2d180e54d350ed096150f6af97f5933a6e8d87e88d18b1a2/chapter-five-werewolf-cameo.mp3"
   }
 ];

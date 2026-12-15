@@ -674,5 +674,18 @@
     "sha256": "3cd0a9c16a6c9510ade87edf199405cad2afa8fb919f8a06d50dcbe87e145728",
     "bytes": 63144,
     "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3cd0a9c16a6c9510ade87edf199405cad2afa8fb919f8a06d50dcbe87e145728/chapter-five-09-lottie.mp3"
+  },
+  {
+    "id": "werewolf-cameo",
+    "speaker": "Werewolf",
+    "text": "Ach, that was nothing, lass! Much easier than scratching those blasted fleas!",
+    "voice_id": "cjdCKyWSv6Vo3jFbLRJo",
+    "generationId": "V30y9DSQR4WGLiwZTdW1",
+    "duration": 5.877551,
+    "credits": 38,
+    "file": "chapter-five-werewolf-cameo.mp3",
+    "sha256": "fbf38ed22283014c2d180e54d350ed096150f6af97f5933a6e8d87e88d18b1a2",
+    "bytes": 111627,
+    "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fbf38ed22283014c2d180e54d350ed096150f6af97f5933a6e8d87e88d18b1a2/chapter-five-werewolf-cameo.mp3"
   }
 ]

@@ -58,6 +58,12 @@ def selected(root):
             if not row['path'].startswith('my-beautiful-nightmares/devtest/art/') or row['path'] in verified:
                 raise ValueError(f"Unexpected Chapter Five artwork path: {row['path']}")
             verified[row['path']] = row
+    chapter_six = docs / 'mbn-chapter-six-artwork.csv'
+    if chapter_six.exists():
+        for row in manifest(chapter_six):
+            if not row['path'].startswith('my-beautiful-nightmares/devtest/art/six-') or row['path'] in verified:
+                raise ValueError(f"Unexpected Chapter Six artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):

@@ -1,3 +1,4 @@
+import { castleLocations, castleStart, castleTitle, castleTravel } from './chapter-six.mjs?v=castle-art-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=factory-rear-south-1';
@@ -391,11 +392,11 @@ function hotspot(label, bounds, onClick, target, cue) {
 stage.addEventListener('pointerdown',clearHighlight,{capture:true});
 stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
-function navigationArrow(destination, [direction,bounds]) {
-  const node = pos(button('',() => go(destination),'exit-arrow'),bounds);
+function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
+  const node = pos(button('',() => navigate(destination),'exit-arrow'),bounds);
   node.dataset.direction = direction;
   node.dataset.target = destination;
-  node.setAttribute('aria-label',state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`);
+  node.setAttribute('aria-label',label ?? (state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`));
   const arrow = el('span','exit-arrow-glyph');
   arrow.setAttribute('aria-hidden','true');
   const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -1308,7 +1309,32 @@ panel.addEventListener('close',() => {
   }
   stage.querySelector('.bubble')?.focus({preventScroll:true});
 });
+function exploreCastle() {
+  let room=castleStart;
+  $('title-screen').hidden=true;
+  $('game').hidden=false;
+  const controls=[...$('cursors').querySelectorAll('button'), ...['guide','inventory-button','abilities-button','sanctuary','options'].map($)];
+  controls.forEach(control=>{control.disabled=true;});
+  $('cancel').hidden=true;
+  $('chapter-title').textContent=castleTitle;
+  $('status').textContent='Artwork exploration — no progress is saved.';
+  $('scene-layout').style.setProperty('--ratio',1672/941);
+  $('chapter-action').replaceChildren(button('Return to Title',()=>{
+    const url=new URL(location.href);url.searchParams.delete('castle');location.assign(url.href);
+  }));
+  stage.dataset.cursor='hand';
+  function draw() {
+    const scene=castleLocations[room];
+    $('room').textContent=scene.name;
+    stage.replaceChildren(image(art(scene.art),'scene',scene.name));
+    for(const [destination,exit] of Object.entries(scene.exits)){
+      navigationArrow(destination,exit,next=>{room=castleTravel(room,next);draw();},`Go to ${castleLocations[destination].name}`);
+    }
+  }
+  draw();
+}
 titleScreen();
+if(new URLSearchParams(location.search).get('castle')==='explore') exploreCastle();
 
 // Keep motion tied to the live scene clock, never to time outside the game.
 let previousWorkshopFrame = performance.now();
@@ -1335,3 +1361,4 @@ function animateWorkshop(now) {
 }
 requestAnimationFrame(animateWorkshop);
 window.addEventListener('pagehide',() => { if (state.chapter === 5 && !$('game').hidden) autosave(); });
+

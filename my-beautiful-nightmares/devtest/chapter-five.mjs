@@ -17,8 +17,38 @@ export const workshopLocations = {
   'marionette-stage':location('Marionette Stage','five-stage',['carnival-midway','carousel-rear']),
   funhouse:location('Funhouse','five-funhouse',['carnival-midway']),
 };
+const roomDescriptions = {
+  "factory-woods": "Twisted branches crowd the moonlit path. Beyond them, the factory rises above the trees.",
+  "factory-gate": "A chain-link fence cuts across the path. The old brick factory looms on the other side.",
+  "factory-front": "Tall arched windows stare across a yard full of rainwater.",
+  "factory-rear": "Roots and ivy have crept right up to the dark brick walls.",
+  "factory-interior": "Bare lamps shine over idle machinery. Iron stairs and catwalks line the walls.",
+  "factory-basement": "Pipes run along the low ceiling. The damp floor catches the light from the workbench.",
+  "factory-parking": "Puddles cover the old lot. Beyond the factory wall, carnival lights glimmer in the distance.",
+  "carnival-midway": "Strings of lights reflect in the puddles between the funhouse and the rides.",
+  "ferris-wheel": "The wheel towers over the midway, its gondolas outlined in lights against the night sky.",
+  "carousel-rear": "An old generator sits behind the rides, out of sight of the midway.",
+  "marionette-stage": "Moon and star decorations hang above a little stage framed by curtains.",
+  "funhouse": "Painted grins and spirals line the passage. Their reflections ripple across the wet floor."
+};
+const objectDescriptions = {
+  "wendigo": "Something unusually large is hiding among the trees.",
+  "fence": "The old gate blocks the entrance to the factory grounds.",
+  "friend": "It's Lottie's friend. She looks worried about something.",
+  "boards": "Wooden boards have been fastened across the entrance.",
+  "overgrowth": "Thick, tangled vegetation conceals whatever lies behind it.",
+  "empty-bottle": "An empty bottle. It might come in handy.",
+  "cog": "A wooden cogwheel. It resembles a real mechanical component.",
+  "glue": "A container of glue that could be useful for repairs.",
+  "wheel": "The highest gondola offers a clear view of the surrounding area.",
+  "toolbox": "An old toolbox left behind by a maintenance worker.",
+  "stage-teddy": "A little stuffed bear that could use a new friend.",
+  "prop-chain": "A decorative chain made from papier-mâché.",
+  "winding-crank": "A removable crank designed to wind a mechanical device.",
+  "marionettist": "A melancholy puppeteer who seems to be missing something dear to him."
+};
 export const chapterFiveRooms = Object.fromEntries(Object.entries(workshopLocations).map(([id,{name,neighbors}]) =>
-  [id,[name,16/9,neighbors,`I look around the ${name.toLowerCase()}.`]]));
+  [id,[name,16/9,neighbors,roomDescriptions[id]]]));
 export const workshopExits = {
   'factory-woods':{'factory-gate':['up',[52,52,16,21]]},
   'factory-gate':{'factory-woods':['down',[35,83,22,17]],'factory-front':['up',[47,53,17,25]]},
@@ -54,7 +84,7 @@ export const chapterFiveItems = {
 };
 export const chapterFiveBios = {
   'living-machine':['Living Machine','five-machine','Mechanize','Activates functional but dormant mechanical devices.','Wound back to life in the old factory.','Clockwork','Missing pieces','Factory Basement','What a lovely noise.'],
-  marionettist:['Marionettist','five-marionettist','Pulling Strings','Manipulates objects remotely using supernatural strings.','A puppeteer reunited with his favorite companion.','His marionette','Broken strings','Funhouse','I know every knot.'],
+  marionettist:['Marionettist','five-marionettist','Pulling Strings','Uses supernatural strings to control another creature’s physical movements until it completes the designated action.','A puppeteer reunited with his favorite companion.','His marionette','Broken strings','Funhouse','I know every knot.'],
   'the-hollow-stag':['Wendigo','five-wendigo','Heightened Senses','Reveals concealed tracks, scents and environmental traces.','A shy creature who found comfort in a little bear.','Soft toys','Sudden noises','Factory Woods','May I hold him?'],
   'living-slime':['Living Slime','five-slime','Adhesion','Bonds broken objects together using a sticky substance.','A cheerful pink creature with a talent for sticking things together.','Company','Drains','Factory Parking Lot','I stick around.'],
 };
@@ -74,6 +104,7 @@ export const workshopTargets = {
   'carousel-rear':{puppet:target('Damaged marionette',[50,66,17,22],'item-broken-marionette')},
   funhouse:{children:target('Talk to Balcony Boy',[33,34,16,54]),fishingChild:target('Talk to Fishing Boy',[50,38,16,54]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };
+const narrate = (s,text) => speak(s,[['You',text]]);
 const lottie = (s,text,after) => speak(s,[['Lottie',text]],after);
 function scene(s,effect) {s.dialogue.sceneEffect = effect;}
 
@@ -83,7 +114,7 @@ export function startChapterFive(s) {
   s.inventory = ['light'];
   s.finished = false;
   workshop(s).factoryLayout = 2;
-  lottie(s,'Look, the factory is just through those trees!');
+  lottie(s,"Look! The old toy factory is just through those trees! Imagine all the wonderful toys they used to make there. I wonder if any of them are still waiting for someone to play with. Come on! Let's go find out!");
 }
 export function restoreWorkshop(s) {
   if (s.chapter !== 5) return;
@@ -122,8 +153,8 @@ export function enterWorkshopRoom(s,room,previous) {
   }
   if (room === 'factory-interior' && !q.brotherLeft) {
     speak(s,[['Fishing Boy','Bet I can make that crow move.'],
-      ['Little Girl','Put that stone down! I’m telling Mom.'],
-      ['Fishing Boy','Fine. I’m going to find my brother.']], 'five-brother-left');
+      ['Little Girl',"Put that stone down! I'm telling Mom."],
+      ['Fishing Boy',"Fine. I'm going to find my brother."]], 'five-brother-left');
     scene(s,'five-crow-startle');
   }
   if (room === 'funhouse' && q.childrenGone && previous !== 'funhouse') q.funhouseReentered = true;
@@ -184,14 +215,20 @@ export function applyWorkshopInventoryAbility(s,ability,id) {
     : ability === 'living-slime' ? bond[id] : undefined;
   if (!result || !give(s,result)) return false;
   consume(s,id);
-  lottie(s,ability === 'witch' ? 'There. Metal, right down to the teeth and links.' : 'It’s holding together!');
+  lottie(s,ability === 'witch' ? "It's real metal now!" : "It's holding together!");
   return true;
 }
 function releaseSlime(s) {
   slimeEncounter(s).status = 'restoring';
-  speak(s,[['Lottie','Hello again, little squish.'],['Living Slime','Oh! I can wiggle again!'],
-    ['Living Slime','Did I get all over your hands? Sorry.'],
-    ['Living Slime','If something breaks, I can stick it back together.']], 'living-slime');
+  speak(s,[
+      ["Lottie", "Hello again, little squish!"],
+      ["Living Slime", "Ah, magnifique! It feels wonderful to be myself again!"],
+      ["Living Slime", "Oh, forgive me, mademoiselle. I have a tendency to leave a lasting impression."],
+      ["Living Slime", "Should you find yourself in a sticky situation, I would be delighted to assist. Broken things are something of a specialty of mine."],
+      ["Lottie", "Would you like to come with us?"],
+      ["Living Slime", "But of course! I do tend to stick around."],
+      ["You", "Oh, great. Another comedian."],
+    ], 'living-slime');
   scene(s,'five-slime-restore');
 }
 export function openWorkshopContainer(s,id) {
@@ -226,23 +263,31 @@ function machineAction(s,use,hand) {
     if (use('winding-crank') && machineGearboxReady(s) && !q.machineParts.includes('winding-crank')) {
       consume(s,'winding-crank');
       q.machineParts.push('winding-crank');
-      return lottie(s,'The crank is attached.');
+      return narrate(s,"The winding crank is securely attached.");
     }
-    if (gearboxParts.some(id => use(id))) return lottie(s,'Open the gearbox with the screwdriver to install that.');
-    if (use('winding-crank')) return lottie(s,'The gearbox needs both parts before the crank goes on.');
+    if (gearboxParts.some(id => use(id))) return narrate(s,"I need to open the gearbox first.");
+    if (use('winding-crank')) return narrate(s,"Both parts need to be installed before attaching the crank.");
     if (hand && machineParts.every(id => q.machineParts.includes(id))) {
       q.awake = true;
-      speak(s,[['Living Machine','Click. Clack. Is that me?'],
-        ['You','Um... is that your voice?'], ['Living Machine','Yeah. I was born with it. Why?'],
-        ['You','No, nothing. Just curious.'], ['Lottie',"You're asking some awfully silly questions today."],
-        ['Little Girl','Lottie, your toy can talk!'],
-        ['Living Machine','I haven’t heard my own gears in years.'],['Lottie','See? I told you he was friendly.'],
-        ['Living Machine','If you find another machine asleep, I know how to wake it.']], 'living-machine');
+      speak(s,[
+        ["Living Machine", "Well, hello there! Thanks for fixing me up."],
+        ["You", "Um... is that your voice?"],
+        ["Living Machine", "Yeah. I was born with it. Why?"],
+        ["You", "No, nothing. Just curious."],
+        ["Lottie", "You're asking some awfully silly questions today."],
+        ["Little Girl", "Oh my gosh, Lottie! I believed you, but I've never actually seen a monster before. He's a little scary!"],
+        ["Lottie", "Don't be scared! Just because someone looks scary doesn't mean they're bad."],
+        ["Living Machine", "I haven't heard my own gears in years. It feels good to be moving again."],
+        ["Lottie", "See? I told you he was friendly."],
+        ["Little Girl", "He actually seems quite nice!"],
+        ["Living Machine", "If you find another machine asleep, I know how to wake it."],
+      ], 'living-machine');
       scene(s,'five-awakening');
       return;
     }
   }
-  return lottie(s,q.panel ? 'The clockwork still needs its missing parts.' : 'There’s an access panel held on by screws.');
+  if (q.panel) return lottie(s,"He's missing some of his insides!");
+  return narrate(s,'The access panel is held in place by screws.');
 }
 export function inspectWorkshop(s,id,mode,selection) {
   if (!workshopInteraction(s,id,mode,selection)) return '';
@@ -263,8 +308,9 @@ export function inspectWorkshop(s,id,mode,selection) {
       lottie(s,'Got you!');
     } else if (slime.status === 'moving' && ability('medusa')) {
       slime.status = 'stone';
-      lottie(s,'Hold still a second. We’ll get you moving again.');
-    } else lottie(s,slime.status === 'stone' ? 'I can pick him up now.' : 'He’s too slippery to pick up!');
+      lottie(s,"Hold still a second. We'll get you moving again.");
+    } else if (slime.status === 'stone') narrate(s,'I can pick him up now.');
+    else lottie(s,"He's too slippery! It's like trying to catch jelly!");
     return '';
   }
   if (id === 'friend' && !selection && (hand || mode === 'talk')) {
@@ -274,62 +320,66 @@ export function inspectWorkshop(s,id,mode,selection) {
       ['Little Girl',"Okay. But don't leave me alone!"]], 'five-companion');
   } else if (id === 'fence' && (ability('troll') || ability('spider-creature')) && !q.crossing) {
     q.crossing = ability('troll') ? 'vines' : 'web';
-    lottie(s,q.crossing === 'vines' ? 'Those vines should hold.' : 'A silk ladder!');
+    lottie(s,q.crossing === 'vines' ? "Look! We can climb up those vines!" : 'A silk ladder!');
   } else if (id === 'overgrowth' && ability('werewolf')) {
-    q.opening = true; lottie(s,'There’s a hole behind the vines.'); scene(s,'five-clear-growth');
+    q.opening = true; narrate(s,"The overgrowth has been cleared."); scene(s,'five-clear-growth');
   } else if (id === 'boards' && ability('zombie')) {
-    q.boards = true; lottie(s,'The old wood is coming apart.'); scene(s,'five-rot');
+    q.boards = true; narrate(s,"The rotten boards crumble away."); scene(s,'five-rot');
   } else if (id === 'cog' && ability('living-scarecrow') && !q.cogDropped) {
-    q.cogDropped = true; lottie(s,'Down here, please!'); scene(s,'five-cog-drop');
+    q.cogDropped = true; lottie(s,"Thank you, Mr. Crow!"); scene(s,'five-cog-drop');
   } else if (id === 'cog' && hand && q.cogDropped) {
-    give(s,'wooden-cogwheel'); lottie(s,'A wooden gear.');
+    give(s,'wooden-cogwheel'); narrate(s,"I picked up the wooden cogwheel.");
   } else if (id === 'machine') machineAction(s,use,hand);
   else if (pickups.has(id) && hand) {
-    give(s,id); lottie(s,`I’ll take the ${chapterFiveItems[id][0].toLowerCase()}.`);
+    give(s,id); narrate(s,`I picked up the ${chapterFiveItems[id][0].toLowerCase()}.`);
   } else if (id === 'wheel' && ability('gargoyle') && !q.wendigoSeen) {
     q.wendigoSeen = true;
-    lottie(s,'Something moved down there in the trees.');
+    lottie(s,"Wait! Something moved down there in the trees!");
     scene(s,'five-woodland-view');
   } else if (id === 'wendigo' && !q.wendigoRevealed && (use('light') || ability('siren'))) {
     q.wendigoRevealed = true;
-    speak(s,[['Wendigo',"Don't hurt me! I'm just a baby!"],['Lottie','I won’t. Are you all right?']]);
+    speak(s,[['Wendigo',"Don't hurt me! I'm just a baby!"],['Lottie',"I won't hurt you, silly! Are you all right?"]]);
   } else if (id === 'wendigo' && q.wendigoRevealed && use('stage-teddy')) {
     consume(s,'stage-teddy');
-    speak(s,[['Wendigo','May I hold him?'],['Wendigo','He feels like an old friend.'],
-      ['Wendigo','If you lose your way, I can find traces you can’t see.']], 'the-hollow-stag');
+    speak(s,[['Wendigo',"A teddy bear! Can I cuddle him?"],['Wendigo',"He's so soft! I'm gonna love him forever!"],
+      ['Wendigo',"I'm really good at finding things! I can smell things you can't even see!"]], 'the-hollow-stag');
   } else if (id === 'puppet' && mode === 'eye') {
-    q.puppetInspected = true; lottie(s,'The strings are snapped. The wood is broken, too.');
+    q.puppetInspected = true; narrate(s,"Its strings have snapped, and the wooden body is damaged.");
   } else if (id === 'puppet' && ability('undertaker') && !q.memory) {
     speak(s,[], 'five-memory'); scene(s,'five-puppet-memory');
   } else if (id === 'puppet' && hand && q.memory) {
-    give(s,'broken-marionette'); lottie(s,'We can fix this.');
+    give(s,'broken-marionette'); lottie(s,"Don't worry. We'll fix you up.");
   } else if (id === 'cabinet' && !q.cabinet && (use('screwdriver') || ability('banshee'))) {
     q.cabinet = ability('banshee') ? 'shattered' : 'open';
-    lottie(s,'There’s glue inside.'); scene(s,q.cabinet === 'shattered' ? 'five-glass' : 'five-cabinet-open');
+    narrate(s,"The cabinet is now open."); scene(s,q.cabinet === 'shattered' ? 'five-glass' : 'five-cabinet-open');
   } else if ((id === 'cabinet' && !s.acquired.includes('glue') && ability('skeleton')) || (id === 'glue' && hand)) {
-    give(s,'glue'); lottie(s,'Got the glue.');
+    give(s,'glue'); narrate(s,"I picked up the glue.");
   } else if ((id === 'children' || id === 'fishingChild') && mode === 'talk' && s.found.includes('living-machine') && q.witnessed) {
-    speak(s,[['Little Girl','Come on. It’s late.'],['Upstairs Brother','We just got here!'],
-      ['Little Girl','Then I’ll tell Mom where you got to.'],['Fishing Boy','All right, we’re coming.'],
-      ['Little Girl','Bye, Lottie. See you soon.']], 'five-children-gone');
+    speak(s,[['Little Girl',"Come on. It's late."],['Upstairs Brother','We just got here!'],
+      ['Little Girl',"Then I'll tell Mom where you got to."],['Fishing Boy',"All right, we're coming."],
+      ['Little Girl',"Thanks for helping me find them, Lottie. I hope we can play again soon!"]], 'five-children-gone');
   } else if (id === 'marionettist' && mode === 'talk' && !q.dollCompany) {
     q.dollCompany = true;
-    speak(s,[['Marionettist','They broke my marionette. I don’t know how to fix him.'],
-      ['Lottie','My friend can sit with you while I try.'],['Living Doll','I don’t mind waiting.']]);
+    speak(s,[['Marionettist',"My poor little marionette! They broke him, and these old hands cannot put him back together."],
+      ['Lottie',"My friend can keep you company while I try to fix him."],['Living Doll',"Now, you're not putting any strings on me, thank you very much! But I suppose I can keep you company for a little while."]]);
   } else if (id === 'marionettist' && q.dollCompany && use('repaired-marionette')) {
     consume(s,'repaired-marionette');
-    speak(s,[['Marionettist','You fixed his hands! Look at them move.'],
-      ['Marionettist','Thank you. I haven’t seen him dance in so long.'],
-      ['Marionettist','If you ever need to move something out of reach, I can lend you my strings.']], 'marionettist');
-  } else if (id === 'children' || id === 'fishingChild') lottie(s,'Let’s find my friend at the factory first.');
-  else if (id === 'puppet') lottie(s,'I want to know what happened here.');
-  else if (id === 'cabinet') lottie(s,'The door is jammed. There’s a gap at the edge of the glass.');
-  else if (mode === 'eye') lottie(s,`I look at the ${workshopTargets[s.room][id].name.toLowerCase()}.`);
+    speak(s,[['Living Doll','Oh, thank goodness! Just in the nick of time. He was getting rather clingy!']], 'five-doll-return');
+  } else if (id === 'children' || id === 'fishingChild') lottie(s,"Let's find my friend at the factory first.");
+  else if (id === 'puppet') lottie(s,"I wonder what happened to him.");
+  else if (id === 'cabinet') narrate(s,"The cabinet door is jammed. There is a small gap beside the glass.");
+  else if (mode === 'eye' && objectDescriptions[id]) narrate(s,objectDescriptions[id]);
   else return 'That doesn’t seem to work here.';
   return '';
 }
 export function finishWorkshopDialogue(s,after) {
   const q = workshop(s);
+  if (after === 'five-doll-return') {
+    q.dollCompany = false;
+    speak(s,[['Marionettist',"His hands! Look! They move again! Ah, magnificent!"],
+      ['Marionettist',"Thank you, my little friend. It has been so long since I last saw him dance."],
+      ['Marionettist',"You see, my little friend, everything has strings. Most just cannot see them. Should someone stand in your way, allow me to pull a few."]], 'marionettist');
+  }
   if (after === 'five-companion') q.companion = true;
   if (after === 'five-brother-left') q.brotherLeft = true;
   if (after === 'five-memory') q.memory = true;
@@ -338,27 +388,27 @@ export function finishWorkshopDialogue(s,after) {
   if (after === 'five-children-gone') q.childrenGone = true;
   if (after === 'marionettist') {
     q.dollCompany = false;
-    speak(s,[['Marionettist','Beyond the woods stands an enormous old castle. They say it’s filled with frightening monsters.'],
-      ['Lottie','New monsters?! I can’t wait to meet new friends!'],
+    speak(s,[['Marionettist',"Beyond these woods stands a magnificent old castle. But be warned, my little friend. They say it is home to some truly frightening monsters."],
+      ['Lottie',"New monsters?! I can't wait to meet new friends!"],
       ['You','Lottie, are you sure? It could be dangerous.'],
-      ['Lottie','Oh, come on! Name one evil monster we’ve met.'],
-      ['You','Well… you haven’t met these monsters yet.'],
-      ['Lottie','Exactly! That’s why we have to go!']], 'five-complete');
+      ['Lottie',"Oh, come on! Name one evil monster we've met."],
+      ['You',"Well… you haven't met these monsters yet."],
+      ['Lottie',"Exactly! That's why we have to go!"]], 'five-complete');
   }
   if (after === 'five-complete') { q.complete = true; s.finished = true; }
 }
 export function hintWorkshop(s) {
   if (s.dialogue || s.finished) return;
   const q = workshop(s);
-  if (!q.crossing) return lottie(s,'Could we grow something to climb over that fence?');
-  if (s.room === 'factory-front' && !q.companion) return lottie(s,'There’s my friend. I should see what’s wrong.');
-  if (!q.opening && !q.boards) return lottie(s,'Those vines at the side of the factory are hiding something.');
-  if (s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) return lottie(s,q.cogDropped ? 'The cogwheel landed on the floor.' : 'I bet the crow could bring that cogwheel down.');
-  if (!q.awake && s.room === 'factory-interior') return lottie(s,'Those stairs on the left go down into the basement.');
-  if (!q.awake) return lottie(s,'The machine needs working clockwork. Look around the carnival and up in the factory rafters.');
-  if (!q.childrenGone) return lottie(s,'My friend can talk her brothers into going home.');
-  if (!q.funhouseReentered) return lottie(s,'Let’s leave the funhouse for a moment and see what changes.');
-  if (!q.dollCompany) return lottie(s,'I think the Marionettist wants someone to talk to.');
-  if (!q.memory) return lottie(s,'The broken marionette might remember what happened.');
-  return lottie(s,'We need to fix both the wooden body and its strings before we take it back.');
+  if (!q.crossing) return lottie(s,"I bet we could grow something to climb over that fence!");
+  if (s.room === 'factory-front' && !q.companion) return lottie(s,"Hey! That's my friend over there. Let's see what's wrong.");
+  if (!q.opening && !q.boards) return lottie(s,"I wonder what's hiding behind all those vines.");
+  if (s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) return lottie(s,q.cogDropped ? "Look down there! That's where the cogwheel fell." : "Maybe Mr. Crow could help us get that cogwheel down.");
+  if (!q.awake && s.room === 'factory-interior') return lottie(s,"Have we looked down those stairs yet?");
+  if (!q.awake) return lottie(s,"Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.");
+  if (!q.childrenGone) return lottie(s,"I bet my friend can convince her brothers to go home.");
+  if (!q.funhouseReentered) return lottie(s,"Let's give them a little privacy. We can come back in a minute.");
+  if (!q.dollCompany) return lottie(s,"He looks lonely. Maybe one of our friends could keep him company.");
+  if (!q.memory) return lottie(s,"I wonder if the little marionette remembers what happened to him.");
+  return lottie(s,"He needs his strings fixed and his little body put back together.");
 }

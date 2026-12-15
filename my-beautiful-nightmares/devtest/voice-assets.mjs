@@ -1709,5 +1709,265 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d01f8d18b9a0036c9cf059011b56fe30954e60a9e14d82d27c9801b7763b4161/mumbles-study-key.mp3",
     "generationId": "N98zASI5rDcmxzAFfIHE",
     "voiceId": "NaFfS1vYcgPlabHVX6bY"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "Bet I can make that crow move.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e6a32fe87aade94e2c46fe69464a9c4d055d9d18f676c39eea2d75fad12c19e4/chapter-five-01-fishing-boy.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Put that stone down! I'm telling Mom.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7d21dc557c69452755d28b55b6062ce9b48835770c6593c6e2581908e9a42a7d/chapter-five-02-little-girl.mp3"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "Fine. I'm going to find my brother.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5f35bbf2de9d3a4514b8d0a6f2a6cb4ada9da11ff127e85395cf3e37dc949b79/chapter-five-03-fishing-boy.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hello again, little squish!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7c273858752c8478d35b30803e2fd4479e8bcba4e828e9218aaee2ef76f29bce/chapter-five-04-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Would you like to come with us?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ff84112956ee818062b2527f1397997ed60e663b7c946fe351619ff5b7c48267/chapter-five-05-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You're asking some awfully silly questions today.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6754e69a0d7d5ab17ff1de4e376e233616b200e359a8855e6ef78b877fdb236c/chapter-five-06-lottie.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Oh my gosh, Lottie! I believed you, but I've never actually seen a monster before. He's a little scary!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d0a553957fd7a8c5c97be41a8dfe9a40311f6af4fb85821820b0c2af32e56e18/chapter-five-07-little-girl.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Don't be scared! Just because someone looks scary doesn't mean they're bad.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/834d0b4573b8f6e3349f2a9fb500b6c2da10ef2f5cb3a07725d1969585ba29e9/chapter-five-08-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "See? I told you he was friendly.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3cd0a9c16a6c9510ade87edf199405cad2afa8fb919f8a06d50dcbe87e145728/chapter-five-09-lottie.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "He actually seems quite nice!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5db7b63c5d259b6d5a50a0888c0bbeea4c7e2d5e866540bc82732e8bf4bbd041/chapter-five-10-little-girl.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hey! What are you doing here?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c783569542cd92d033755c0086d2bf38224a48b76e266b157d85404132cdda3d/chapter-five-11-lottie.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "My brothers came in here to play. We're not supposed to be here. I'm scared we're going to get in trouble.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/688d368d52186b6b39950fda9729059a065c82da68e32565faa34b88443507ab/chapter-five-12-little-girl.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You can come with me! We'll find them together.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c073ab009acf7ce3e3137507c41ff285867e92fdeb0b8d54c50f523fbb43fb7c/chapter-five-13-lottie.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Okay. But don't leave me alone!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a0cdb5bd33eddb5b85c8f5ab39233c6fd123c094a662e3dd4c96b16ce0784f47/chapter-five-14-little-girl.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I won't hurt you, silly! Are you all right?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bea9525216c0be8561e30bd14a2b2db1c4631fe75b306a2f6c856f92e8ad3ead/chapter-five-15-lottie.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Come on. It's late.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0146a015b8bcdd51e19a50bf2b393e94c00f165661a139c01d988478c404b0c8/chapter-five-16-little-girl.mp3"
+  },
+  {
+    "speaker": "Upstairs Brother",
+    "text": "We just got here!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/92cfd203a09b6ae564ad0b88775a845005f740ac36f21de7463f8afb066b8efb/chapter-five-17-upstairs-brother.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Then I'll tell Mom where you got to.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1483d7a7d11602371d31060850409c502a667a93a151bb5b71c7783958979a06/chapter-five-18-little-girl.mp3"
+  },
+  {
+    "speaker": "Fishing Boy",
+    "text": "All right, we're coming.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/76678551e19866e0074926a405de9b07320454d03220cf417748e781bbd2170f/chapter-five-19-fishing-boy.mp3"
+  },
+  {
+    "speaker": "Little Girl",
+    "text": "Thanks for helping me find them, Lottie. I hope we can play again soon!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/02245bbecd221aa723d8e510c7c292308ea279cb8532980b4878da2b8ab7d225/chapter-five-20-little-girl.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "My friend can keep you company while I try to fix him.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/cdf860f618148465943538c35676db247964074b6722e700c27d91c3ab512669/chapter-five-21-lottie.mp3"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "Now, you're not putting any strings on me, thank you very much! But I suppose I can keep you company for a little while.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d500d733905623350d3ce2810f3202b0e0a423a302addbde76f7da9c3983d817/chapter-five-22-living-doll.mp3"
+  },
+  {
+    "speaker": "Living Doll",
+    "text": "Oh, thank goodness! Just in the nick of time. He was getting rather clingy!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0e5df8c0ca8279a56991b657ca03425c50c8fdebac2c754d056f67022a08866b/chapter-five-23-living-doll.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "New monsters?! I can't wait to meet new friends!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/cfc29bef48b735d6dd4a3cbf6abc26cb4c4a2fe01e37264147a86bd3757be5a5/chapter-five-24-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh, come on! Name one evil monster we've met.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/079df4c2f32a55634fab8db86f7b7cd2cabecf522d9a28739d825cab7eea7a85/chapter-five-25-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Exactly! That's why we have to go!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9cedcbdeaa50cb019f04c56874983dcc229a8a4f06f1ecc2dcdcac1456fabec2/chapter-five-26-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look! The old toy factory is just through those trees! Imagine all the wonderful toys they used to make there. I wonder if any of them are still waiting for someone to play with. Come on! Let's go find out!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4cc5cef23e877566f0eb6b3999ef252cac2520dce48cce58a569eb54c426290d/chapter-five-27-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's real metal now!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1e6bf352406b5e3724addef16aa1b6ca62ec44a83d2beb6dccb185985aa71454/chapter-five-28-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's holding together!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/54118bfcb51ea8bda5868c7cf1b3e8364bf17eb8400eba53a3dfe22760b8ae73/chapter-five-29-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's missing some of his insides!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7695b5b104b1daf0e0a43511610a88b11b82044c69ad8c9c8d11b6745a949115/chapter-five-30-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Got you!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d459c7df8f9f03e50c1990dbfc40f1ea159b84ad7dd20cc5b6de8cba13464894/chapter-five-31-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hold still a second. We'll get you moving again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/238adcedb97981228e2c98244aea4e61876eeb39888b2773dd616ee18fd0e3a2/chapter-five-32-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's too slippery! It's like trying to catch jelly!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d6b1dc415b7c0bc2cea578f1a1566424231134b180961623d47ae55ba3f92319/chapter-five-33-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look! We can climb up those vines!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/aff1b0e4614775826c35e506c6f0665eeeeaa48e3330be3f9684e69eb5192be6/chapter-five-34-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A silk ladder!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/feece42cfc635be5882924bf0728ac85c8377a71163bc936ea002906d52a4cfa/chapter-five-35-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Thank you, Mr. Crow!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/29609ca7f621744be19ac9941a6e2bc0902d90b16fa443847759bd1156ca7a0b/chapter-five-36-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Wait! Something moved down there in the trees!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/65e3f6bc0e776e768b6e057309ccf54a6995052b24ae28e2fa4272c927e607fb/chapter-five-37-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Don't worry. We'll fix you up.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5b4aaba7c0d33873f28d17a99329f881c98738b36b7b1050c3d78e836748d6ab/chapter-five-38-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let's find my friend at the factory first.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a9803321081f8c9fca40437d4b11934e1640efa7f7a78b149496badcbbb6d5e4/chapter-five-39-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder what happened to him.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8860c17838aefcb1509451dc6942e5ecb00d9fdc216b5044d89d4f04076b6bb3/chapter-five-40-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I bet we could grow something to climb over that fence!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/00421258704101f7cd11582307d57b5259b481c3a10dc71781a4b9cd9ea0691a/chapter-five-41-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hey! That's my friend over there. Let's see what's wrong.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ba18722a87bbee6b3016f1552afaf278eee5bad07583d07f17e893612caf887c/chapter-five-42-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder what's hiding behind all those vines.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/75c06649bc199485a92caf302259a2ab9c771cd82c8b2c96bd7e286a581d52c0/chapter-five-43-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look down there! That's where the cogwheel fell.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bcfc57b225eec9c02eca99aaddffea4e9369c7d7e4aa5a25e0520486f2834d4e/chapter-five-44-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe Mr. Crow could help us get that cogwheel down.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5dde28a0a55e84c153d55664e5d23ae57bcc1a2f5eae995ec8117e33f7044c02/chapter-five-45-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Have we looked down those stairs yet?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3feafe3b95aa3a17981c905c0d9a832c1c4eff58c5134e5a10e6f01aa4cd92d5/chapter-five-46-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7c73fc34d0978d067e3f34861b3f2a6392ee903e8118870e906576757b121b7c/chapter-five-47-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I bet my friend can convince her brothers to go home.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8ca61edbc54c7e456c937c2a9fc6780965dd24a000958937d50fb240e52029c7/chapter-five-48-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let's give them a little privacy. We can come back in a minute.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e999493d5f6ec227a6b038bdfdae25e62ad893cbfa98e6c408786fdcf76a04b9/chapter-five-49-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He looks lonely. Maybe one of our friends could keep him company.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/95e25880e8fa09a0f3f1e6581a1e5bf371b400f89ff074add04998bff44af2ff/chapter-five-50-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder if the little marionette remembers what happened to him.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5482e25f11ba38c10d1ab33379133d6a8b01e5b48b010e64f2c0ae5a746382a9/chapter-five-51-lottie.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He needs his strings fixed and his little body put back together.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/051edbc20a032bcfb23e2c4c14e1edd867a6c49c8159eef8395f977e2ebd64aa/chapter-five-52-lottie.mp3"
   }
 ];

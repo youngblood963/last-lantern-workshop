@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, readProgress, travel, inspect, advance, combine } from '../world.mjs';
-import { applyWorkshopInventoryAbility, advanceSlime, installGearboxPart, openWorkshopContainer, startChapterFive, workshop } from '../chapter-five.mjs';
+import { applyWorkshopInventoryAbility, advanceSlime, chapterFiveRooms, installGearboxPart, openWorkshopContainer, startChapterFive, workshop } from '../chapter-five.mjs';
 
 const main = ['living-doll','monster-under-the-bed','undertaker','werewolf','gargoyle','troll','living-scarecrow','witch'];
 const item = id => ({type:'item',id});
@@ -94,7 +94,15 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   act(s,'machine',item('winding-crank'));
   assert.ok(!workshop(s).awake);
   s=save(s);
-  act(s,'machine');
+  assert.equal(inspect(s,'machine','hand'),'');
+  assert.deepEqual(s.dialogue.lines.slice(0,5),[
+    ['Living Machine','Well, hello there! Thanks for fixing me up.'],
+    ['You','Um... is that your voice?'],
+    ['Living Machine','Yeah. I was born with it. Why?'],
+    ['You','No, nothing. Just curious.'],
+    ['Lottie',"You're asking some awfully silly questions today."],
+  ]);
+  quiet(s);
   assert.ok(workshop(s).awake && workshop(s).witnessed && s.found.includes('living-machine'));
   if(!alt){
     act(s,'cabinet',item('screwdriver'));
@@ -134,7 +142,13 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   move(s,'carnival-midway','funhouse');
   act(s,'marionettist',undefined,'talk');
   assert.ok(workshop(s).dollCompany);
-  act(s,'marionettist',item('repaired-marionette'));
+  assert.equal(inspect(s,'marionettist','hand',item('repaired-marionette')),'');
+  assert.equal(s.dialogue.lines[0][0],'Living Doll');
+  s=save(s);
+  advance(s);
+  assert.equal(workshop(s).dollCompany,false);
+  assert.equal(s.dialogue.lines[0][0],'Marionettist');
+  quiet(s);
   assert.ok(s.finished && s.found.includes('marionettist') && !workshop(s).dollCompany);
   if(alt) assert.ok(s.found.includes('the-hollow-stag'));
   if(variant === 'main-only') assert.deepEqual(s.found,[...main,'living-machine','marionettist']);
@@ -220,4 +234,34 @@ test('the retired carousel location reloads at the retained Marionette Stage',()
   const s = openGame();
   s.room='carousel';
   assert.equal(save(s).room,'marionette-stage');
+});
+
+test('Chapter Five scene descriptions are unique text-only lines',()=>{
+  const s = openGame();
+  const descriptions = new Set();
+  for (const room of Object.keys(chapterFiveRooms)) {
+    s.room = room;
+    assert.equal(inspect(s,'environment','eye'),'');
+    const [[speaker,text]] = s.dialogue.lines;
+    assert.equal(speaker,'You');
+    assert.ok(!text.startsWith('I look around'));
+    descriptions.add(text);
+    quiet(s);
+  }
+  assert.equal(descriptions.size,12);
+});
+
+test('both Wendigo discovery methods share the revised reveal and recruitment',()=>{
+  for (const selection of [item('light'),ability('siren')]) {
+    const s = openGame(['siren']);
+    workshop(s).wendigoSeen = true;
+    s.inventory.push('stage-teddy');
+    assert.equal(inspect(s,'wendigo','hand',selection),'');
+    assert.deepEqual(s.dialogue.lines[0],['Wendigo',"Don't hurt me! I'm just a baby!"]);
+    quiet(s);
+    assert.equal(inspect(s,'wendigo','hand',item('stage-teddy')),'');
+    assert.deepEqual(s.dialogue.lines[0],['Wendigo','A teddy bear! Can I cuddle him?']);
+    quiet(s);
+    assert.ok(s.found.includes('the-hollow-stag'));
+  }
 });

@@ -3,7 +3,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=monster-under-bed-voice-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-voices-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
@@ -800,7 +800,7 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function syncVisibleVoice() {
-  syncDialogueVoice(state.chapter !== 5 && !$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
+  syncDialogueVoice(!$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
 }
 
 function render() {

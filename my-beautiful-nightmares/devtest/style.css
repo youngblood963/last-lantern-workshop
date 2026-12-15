@@ -950,3 +950,6 @@ dialog.options-panel {
 .five-gearbox-slot-1 {clip-path:inset(0 0 0 50%)}
 .five-gearbox-target {position:absolute;background:transparent;border:0;box-shadow:none;cursor:pointer}
 .five-gearbox-target:hover,.five-gearbox-target:focus-visible {background:#8236b82a;outline:1px solid #d1a1ff}
+
+/* Chapter Six characters remain passive scene sprites, with no interaction targets. */
+.castle-grayscale { filter: grayscale(1); }

@@ -854,7 +854,13 @@ dialog.options-panel {
 .five-winding {animation:five-ratchet .16s linear infinite}
 .five-awakening {animation:five-awaken .75s ease-out both}
 /* Keep the pool at pavement level inside the unchanged interaction bounds. */
-.five-ooze-pool {--ooze-fill:#101011;--ooze-edge:#070708;filter:drop-shadow(0 1px 2px #0008)}
+.five-ooze-pool {
+  --ooze-fill:#101011;
+  --ooze-edge:#070708;
+  scale:.7;
+  transform-origin:center 88%;
+  filter:drop-shadow(0 1px 2px #0008);
+}
 .five-ooze-pool::before,.five-ooze-pool::after {content:"";position:absolute;background:var(--ooze-edge)}
 .five-ooze-pool::before {
   inset:75% 5% 6% 4%;
@@ -868,7 +874,7 @@ dialog.options-panel {
   transform:rotate(7deg);
 }
 .five-ooze-stone {--ooze-fill:#777;--ooze-edge:#3d3d3d}
-.five-ooze {transform-origin:center 88%;animation:five-ooze 2.8s ease-in-out infinite alternate}
+.five-ooze {animation:five-ooze 2.8s ease-in-out infinite alternate}
 .five-slime-reveal {animation-delay:.45s}
 .five-ooze-paused {animation-play-state:paused}
 .five-hidden-wendigo {filter:brightness(.11);opacity:.35}

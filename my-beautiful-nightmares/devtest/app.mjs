@@ -3,7 +3,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-werewolf-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';

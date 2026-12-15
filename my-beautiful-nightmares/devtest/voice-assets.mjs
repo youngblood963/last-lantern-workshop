@@ -1974,5 +1974,90 @@ export const voiceAssets = [
     "speaker": "Werewolf",
     "text": "Ach, that was nothing, lass! Much easier than scratching those blasted fleas!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fbf38ed22283014c2d180e54d350ed096150f6af97f5933a6e8d87e88d18b1a2/chapter-five-werewolf-cameo.mp3"
+  },
+  {
+    "speaker": "Living Machine",
+    "text": "Well, hello there! Thanks for fixing me up.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9a9743c7d9dff0699d45d9bceb6f196ce953c09a788eea30b2cbe6ddf74aa7d4/chapter-five-living-machine-1.mp3"
+  },
+  {
+    "speaker": "Living Machine",
+    "text": "Yeah. I was born with it. Why?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5e1e31d71153752a0bce6f6e558c3c26e101045341f865e5d4fc10a7cce810dc/chapter-five-living-machine-2.mp3"
+  },
+  {
+    "speaker": "Living Machine",
+    "text": "I haven't heard my own gears in years. It feels good to be moving again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8dbad570334dd99ecedeeba6a09b3345a44df4d8b06a67fa52f5d79d38b3a41a/chapter-five-living-machine-3.mp3"
+  },
+  {
+    "speaker": "Living Machine",
+    "text": "If you find another machine asleep, I know how to wake it.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5b7e2c98b69394bcf697d0e3041b60d1090cc4e03622e8d9b90f4b2befbadb44/chapter-five-living-machine-4.mp3"
+  },
+  {
+    "speaker": "Marionettist",
+    "text": "My poor little marionette! They broke him, and these old hands cannot put him back together.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d51378632b0809327544b953ba51236aca260c15a6e02320b23f96b22f79faa6/chapter-five-marionettist-1.mp3"
+  },
+  {
+    "speaker": "Marionettist",
+    "text": "His hands! Look! They move again! Ah, magnificent!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8650522ebbd2c7c83c115ba34dad13d4a8144e28a5847ccacddbe6af7f5ad9c6/chapter-five-marionettist-2.mp3"
+  },
+  {
+    "speaker": "Marionettist",
+    "text": "Thank you, my little friend. It has been so long since I last saw him dance.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/022587397b2eabbb38712ec45e8887c4a323807f4554b37b6121a89e3598b12a/chapter-five-marionettist-3.mp3"
+  },
+  {
+    "speaker": "Marionettist",
+    "text": "You see, my little friend, everything has strings. Most just cannot see them. Should someone stand in your way, allow me to pull a few.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d3181e026299da13a8771cd6b31d4caa427bbd2f58703ae78e969f2a06e978ac/chapter-five-marionettist-4.mp3"
+  },
+  {
+    "speaker": "Marionettist",
+    "text": "Beyond these woods stands a magnificent old castle. But be warned, my little friend. They say it is home to some truly frightening monsters.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/cfec4388ea5ec5a87a532bba1d761e4b35c3c536ad418bf5f976f63b0b9185a9/chapter-five-marionettist-5.mp3"
+  },
+  {
+    "speaker": "Living Slime",
+    "text": "Ah, magnifique! It feels wonderful to be myself again!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5dd599b17ac7d8fdf9bbb213c268e62894baa4d2d5b3191bc74507c7446e033e/chapter-five-living-slime-1.mp3"
+  },
+  {
+    "speaker": "Living Slime",
+    "text": "Oh, forgive me, mademoiselle. I have a tendency to leave a lasting impression.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e7074bd4242eb72e3159014642240b912099147f3495fef39b7f0b27a50d9ebe/chapter-five-living-slime-2.mp3"
+  },
+  {
+    "speaker": "Living Slime",
+    "text": "Should you find yourself in a sticky situation, I would be delighted to assist. Broken things are something of a specialty of mine.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7cde0e78b3fdd51560e718e2aeb1528f51a2671edf409026480eaf5497845da2/chapter-five-living-slime-3.mp3"
+  },
+  {
+    "speaker": "Living Slime",
+    "text": "But of course! I do tend to stick around.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fb564777e3c6cbeca58ce7fa7bc7b2c6799a3b4ad492be4355851f1b70e09fbd/chapter-five-living-slime-4.mp3"
+  },
+  {
+    "speaker": "Wendigo",
+    "text": "Don't hurt me! I'm just a baby!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ed67fe1cc09bdf28853194523858af4552134636362687b4aeaa59e5c8962bd6/chapter-five-wendigo-1.mp3"
+  },
+  {
+    "speaker": "Wendigo",
+    "text": "A teddy bear! Can I cuddle him?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9308528ac2c44033be8877e034e01ce6566b2df7dc4cf79c05d99b610fb5f083/chapter-five-wendigo-2.mp3"
+  },
+  {
+    "speaker": "Wendigo",
+    "text": "He's so soft! I'm gonna love him forever!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1934521fef5489ad8e0ab2a42891ba8d96ecb357fc173d4b991880c3e3fc68d4/chapter-five-wendigo-3.mp3"
+  },
+  {
+    "speaker": "Wendigo",
+    "text": "I'm really good at finding things! I can smell things you can't even see!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ca6e5406d570e278a6fd7af08833830cc2c6cdc7fa79aaa3c6db6eb1c29c6e23/chapter-five-wendigo-4.mp3"
   }
 ];

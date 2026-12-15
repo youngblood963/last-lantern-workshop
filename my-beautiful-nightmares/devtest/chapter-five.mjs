@@ -86,7 +86,7 @@ export const chapterFiveBios = {
   'living-machine':['Living Machine','five-machine','Mechanize','Activates functional but dormant mechanical devices.','Wound back to life in the old factory.','Clockwork','Missing pieces','Factory Basement','What a lovely noise.'],
   marionettist:['Marionettist','five-marionettist','Pulling Strings','Uses supernatural strings to control another creature’s physical movements until it completes the designated action.','A puppeteer reunited with his favorite companion.','His marionette','Broken strings','Funhouse','I know every knot.'],
   'the-hollow-stag':['Wendigo','five-wendigo','Heightened Senses','Reveals concealed tracks, scents and environmental traces.','A shy creature who found comfort in a little bear.','Soft toys','Sudden noises','Factory Woods','May I hold him?'],
-  'living-slime':['Living Slime','five-slime','Adhesion','Bonds broken objects together using a sticky substance.','A cheerful pink creature with a talent for sticking things together.','Company','Drains','Factory Parking Lot','I stick around.'],
+  'living-slime':['Living Slime','five-slime','Adhesion','Bonds broken objects together using a sticky substance.','An eloquent woman who takes pride in sticking broken things back together.','Company','Drains','Factory Parking Lot','I stick around.'],
 };
 const target = (name,bounds,art) => ({name,bounds,art});
 export const workshopTargets = {
@@ -309,7 +309,7 @@ export function inspectWorkshop(s,id,mode,selection) {
     } else if (slime.status === 'moving' && ability('medusa')) {
       slime.status = 'stone';
       lottie(s,"Hold still a second. We'll get you moving again.");
-    } else if (slime.status === 'stone') narrate(s,'I can pick him up now.');
+    } else if (slime.status === 'stone') narrate(s,'I can pick her up now.');
     else lottie(s,"He's too slippery! It's like trying to catch jelly!");
     return '';
   }

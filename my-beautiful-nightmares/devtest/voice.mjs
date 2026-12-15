@@ -1,11 +1,12 @@
 import { setMusicDucked } from './audio.mjs?v=chapter-five-music-1';
-import { voiceAssets } from './voice-assets.mjs?v=chapter-five-werewolf-1';
+import { voiceAssets } from './voice-assets.mjs?v=chapter-five-monsters-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([
   'Lottie','Neighbor','Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger',
   'Werewolf','Undertaker','Skeleton','Zombie','Troll','Banshee','Siren','Gargoyle',
   'Little Girl','Upstairs Brother','Fishing Boy','Scarecrow','Medusa','Elderly Woman','Spider','Witch','Mumbles',
+  'Living Machine','Marionettist','Living Slime','Wendigo',
 ]);
 const development = typeof location !== 'undefined'
   && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);

@@ -16,7 +16,7 @@ export const chapterFourItems = {
 
 export const chapterFourBios = {
   'living-scarecrow':['Scarecrow','farm-scarecrow','Talk to Crows','Ask crows for help or see through their eyes.','He’s grown quite fond of his bonnet.','Bonnet ribbons','Being left out in the rain','Farm Road','It’s kind of growing on me.'],
-  'spider-creature':['Spider','farm-spider','Create Web','Spin a climbable web across a suitable surface.','His cousin Larry lives in the mausoleum.','Fresh silk','Unpaid debts','Barn','That guy owes me money!'],
+  'spider-creature':['Spider','farm-spider','Spidercraft','Create strong silken webs and command an army of tiny spiders.','His cousin Larry lives in the mausoleum.','Fresh silk','Unpaid debts','Barn','That guy owes me money!'],
   medusa:['Medusa','farm-medusa','Petrify','Turn a suitable target to stone.','She had her own reasons for avoiding mirrors.','Quiet company','Being mistaken for decoration','Farmhouse Basement','Apparently!'],
   witch:['Witch','farm-witch','Transmutation','Change the form of a suitable object.','She always makes enough stew for company.','Visitors','An empty pantry','Tower Study','You’re probably better off not knowing.'],
 };

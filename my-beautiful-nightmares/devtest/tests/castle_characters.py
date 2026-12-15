@@ -6,7 +6,7 @@ URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/d
 VIEWPORTS = (('desktop',1440,1000),('portrait',390,844),('landscape',844,390))
 CASES = (
  ('six-kitchen',['housekeeper','german-shepherd'],False),
- ('six-study',['caretaker'],False),
+ ('six-den',['caretaker'],False),
  ('six-tower',['ghost'],False),
  ('six-garden',[],False),
  ('six-tapestry',[],False),
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
             for sprite in sprites.all():
                 sprite.evaluate('e => e.decode()')
                 assert sprite.evaluate('e => getComputedStyle(e).pointerEvents') == 'none'
-                assert sprite.evaluate('e => getComputedStyle(e).filter') == 'grayscale(1)'
+                assert sprite.evaluate('e => getComputedStyle(e).filter') == ('none' if sprite.get_attribute('data-castle-character')=='ghost' else 'grayscale(1)')
                 assert sprite.evaluate("""e => {
                     const a=e.getBoundingClientRect(), b=e.parentElement.getBoundingClientRect();
                     return a.left>=b.left-.5&&a.top>=b.top-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5;
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         page.evaluate("""async () => {
             const {abominationDialogue}=await import('./chapter-six.mjs');
             const progress={version:1,chapter:6,room:'six-garden',inventory:[],acquired:[],found:['ghost','troll'],
-                 story:{castle:{gameplayVersion:1,dug:true,bloom:true,garden:true}},hints:{},shadow:0,knocks:0,door:false,intro:false,
+                 story:{castle:{gameplayVersion:2,dug:true,bloom:true,offered:true,garden:true}},hints:{},shadow:0,knocks:0,door:false,intro:false,
                  finished:false,dialogue:{lines:abominationDialogue,index:2,after:'abomination',sceneEffect:'six-flower-cinematic'},pending:null,reduceMotion:true};
             localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Flower fixture',progress}));
         }""")
@@ -71,7 +71,7 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='Continue',exact=True).click()
         flower=page.locator('#stage .castle-character[data-castle-character=abomination]')
         flower.evaluate('e=>e.decode()')
-        assert 'flower-worried' in flower.get_attribute('src')
+        assert 'six-abomination.webp' in flower.get_attribute('src')
         assert "Everything I touch breaks" in page.locator('#stage .bubble').inner_text()
         page.locator('#stage .bubble').click()
         page.locator('#stage .bubble').click()
@@ -82,7 +82,29 @@ with sync_playwright() as pw:
         flower.evaluate('e=>e.decode()')
         assert 'castle-recruit-color' in flower.get_attribute('class')
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
+        page.evaluate("""async () => {
+            const {bios}=await import('./world.mjs');
+            const record=JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto'));
+            record.progress.found=Object.keys(bios);
+            record.progress.dialogue=null;
+            localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify(record));
+        }""")
+        page.reload(wait_until='domcontentloaded')
+        page.get_by_role('button',name='Continue',exact=True).click()
+        page.locator('#abilities-button').click()
+        panel=page.locator('#panel .loadout-content')
+        strength=panel.locator('[data-choice=abomination]')
+        assert strength.count()==1
+        strength.scroll_into_view_if_needed()
+        assert panel.evaluate("""e => {
+          const a=e.getBoundingClientRect(), b=e.querySelector('[data-choice=abomination]').getBoundingClientRect();
+          return b.top>=a.top-.5 && b.bottom<=a.bottom+.5;
+        }""")
+        if not mobile:
+            assert panel.locator('.loadout-grid').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 5
+        panel.locator('.loadout-actions').scroll_into_view_if_needed()
+        assert panel.locator('.loadout-actions').is_visible()
         context.close()
-        print(f'{label}: initial/alternate sprites, navigation and Abomination cinematic verified.')
+        print(f'{label}: initial/alternate sprites, navigation, Abomination cinematic and full abilities panel verified.')
     browser.close()
 

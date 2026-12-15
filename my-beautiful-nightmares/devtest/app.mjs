@@ -91,6 +91,7 @@ function playAbilityAnimation(effect, cue) {
     playCue();
     if (animation.settle && !playback.clearing) {
       playback.clearing = true;
+      playback.node.remove();
       playback.timer = setTimeout(finish,animation.settle);
       render();
       return;

@@ -1,6 +1,6 @@
 import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs';
 
-export function renderWorkshop(s,sprite,transitioning) {
+export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);
   const effect = s.dialogue?.sceneEffect;
   for (const [id,{art}] of Object.entries(workshopTargets[s.room] ?? {})) {
@@ -38,7 +38,12 @@ export function renderWorkshop(s,sprite,transitioning) {
     sprite('five-front-open',[48,44,13,24],'five-open-door');
     if (effect === 'five-rot') sprite('five-boards',[48,44,13,24],'five-board-fall');
   }
-  if (s.room === 'factory-rear' && effect === 'five-clear-growth') sprite('five-overgrowth',[60,26,29,46],'five-growth-fall five-natural');
+  if (s.room === 'factory-rear' && effect === 'five-clear-growth') {
+    if (foliagePhase) {
+      sprite('five-overgrowth',[60,26,29,46],foliagePhase === 'falling' ? 'five-growth-fall five-natural' : 'five-natural');
+    }
+    if (s.dialogue.lines[0]?.[0] === 'Werewolf') sprite('werewolf-well',[45,48,17,38]);
+  }
   if (s.room === 'factory-gate' && q.crossing) sprite(q.crossing === 'web' ? 'five-web' : 'five-overgrowth',[38,25,23,64]);
   if (s.room === 'factory-interior') {
     const flight = effect === 'five-crow-startle' ? 'five-crow-startle' : effect === 'five-cog-drop' ? 'five-crow-drop' : '';

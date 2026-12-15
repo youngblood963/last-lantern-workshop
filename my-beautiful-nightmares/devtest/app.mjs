@@ -1,15 +1,15 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=forge-plaque-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=home-before-midnight-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=marionette-boy-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=home-before-midnight-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
-import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=forge-plaque-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=forge-plaque-1';
+import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=home-before-midnight-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=home-before-midnight-1';
 import { showCollection } from './sanctuary.mjs?v=funhouse-brothers-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=funhouse-brothers-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
@@ -904,7 +904,7 @@ function render() {
     chapter.append(button('Tutorial Complete',tutorialComplete));
     if (!panel.open) tutorialComplete();
   } else if (canStartChapterSix(state)) {
-    chapter.append(button('Continue to Chapter Six',beginChapterSix));
+    chapter.append(button(`Continue to ${chapterLabel({chapter:6})}`,beginChapterSix));
     chapter.append(button('Chapter Five Complete',complete));
   } else if (!state.tutorial && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
   else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
@@ -1066,7 +1066,7 @@ function complete() {
     startChapterFive(state);
     render();
   }));
-  if (canStartChapterSix(state)) content.push(button('Continue to Chapter Six',beginChapterSix));
+  if (canStartChapterSix(state)) content.push(button(`Continue to ${chapterLabel({chapter:6})}`,beginChapterSix));
   const title = state.chapter === 3 ? `${chapterLabel(state)} Complete` : `CHAPTER ${chapters[state.chapter].number.toUpperCase()} COMPLETE`;
   openPanel(title,...content);
 }

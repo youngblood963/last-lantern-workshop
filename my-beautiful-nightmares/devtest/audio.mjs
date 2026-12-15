@@ -5,6 +5,7 @@ const moonlitCemeteryWaltz = 'https://assets.lastlanternworkshop.com/my-beautifu
 const navesSecretGame = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/534949d30bae63dcea6ce3d4ebca708727fb7e1a7e09d344fa75af97159e0c49/The%20Nave%27s%20Secret%20Game.m4a';
 const scarecrowsWatch = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/093438682c0b52a6a8a51eac26c339c35ad69a611b7e7805bb8a8297db7fdec9/The%20Scarecrow%27s%20Watch.m4a';
 const toyFactoryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/08814bfeb98d863b19fcd463ea466ab7e87068af52be7f61b3549370864fabe6/the-toy-factory-waltz.mp3';
+const keepsLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/0ed99fcce7820d4f9ba6ddc78253cfca032dc592d65772cdfb83013f97ee2e4c/the-keeps-lullaby.mp3';
 // Playback gain matches the earlier chapter scores while preserving the supplied MP3.
 const toyFactoryLevel = 10 ** (-1.5 / 20);
 const soundtrack = new Map([
@@ -15,6 +16,7 @@ const soundtrack = new Map([
   [3, navesSecretGame],
   [4, scarecrowsWatch],
   [5, toyFactoryWaltz],
+  [6, keepsLullaby],
 ]);
 const fadeSeconds = 1.5;
 const effects = new Set();
@@ -98,6 +100,15 @@ export function unlockSound() {
 export function selectSoundtrack(section) {
   const track = soundtrack.get(section) ?? buttonEyedGirl;
   if (track === desiredTrack) return;
+  // The castle has a clean musical boundary: no intro/earlier score under its scenes.
+  // Also make leaving Chapter Six a clean cut, while preserving earlier crossfades.
+  if (context && (track === keepsLullaby || desiredTrack === keepsLullaby)) {
+    const now = context.currentTime;
+    fadingTrack?.source.stop(now);
+    currentTrack?.source.stop(now);
+    fadingTrack = undefined;
+    currentTrack = undefined;
+  }
   desiredTrack = track;
   syncTrack();
 }
@@ -121,7 +132,7 @@ async function loadTrack(url) {
     const source = context.createBufferSource();
     const gain = context.createGain();
     const now = context.currentTime;
-    const level = url === toyFactoryWaltz ? toyFactoryLevel : 1;
+    const level = url === toyFactoryWaltz || url === keepsLullaby ? toyFactoryLevel : 1;
     source.buffer = buffer;
     source.loop = true;
     source.connect(gain).connect(musicGain);
@@ -149,3 +160,4 @@ async function loadTrack(url) {
     console.warn('My Beautiful Nightmares soundtrack could not load.', error);
   }
 }
+

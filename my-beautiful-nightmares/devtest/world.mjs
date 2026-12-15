@@ -1,4 +1,4 @@
-import { chapterSixRooms, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=forge-plaque-1';
+import { chapterSixRooms, castleChapterName, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=home-before-midnight-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
@@ -93,7 +93,7 @@ export const chapters = {
   3: { number: 'Three', title: 'Little Sinners' },
   4: { number: 'Four', title: 'Something Wicked This Way Grows' },
   5: { number: 'Five', title: 'Some Assembly Required' },
-  6: { number: 'Six', title: 'Gothic Castle' },
+  6: { number: 'Six', title: castleChapterName },
 };
 export const chapterLabel = ({ chapter }) => {
   const { number, title } = chapters[chapter];

@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=chapter-five-music-1';
+import { setMusicDucked } from './audio.mjs?v=home-before-midnight-1';
 import { voiceAssets } from './voice-assets.mjs?v=chapter-five-monsters-1';
 
 const preferenceKey = 'llw-mbn-voice';
@@ -120,3 +120,4 @@ export function syncDialogueVoice(dialogue) {
     finish();
   });
 }
+

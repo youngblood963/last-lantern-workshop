@@ -22,7 +22,8 @@ export const castleLocations={
  'six-rooftop':r('Rooftop Battlements','six-rooftop-battlements',{'six-tower':e('down',[42,78,16,21])})
 };
 export const castleStart='six-bridge';
-export const castleTitle='Chapter Six — Gothic Castle';
+export const castleChapterName='Home Before Midnight';
+export const castleTitle=`Chapter Six — ${castleChapterName}`;
 export const chapterSixRooms=Object.fromEntries(Object.entries(castleLocations).map(([id,{name,exits}])=>[id,[name,1672/941,Object.keys(exits),'']]));
 export function castleTravel(room,destination){
  return Object.hasOwn(castleLocations[room]?.exits ?? {},destination)?destination:room;

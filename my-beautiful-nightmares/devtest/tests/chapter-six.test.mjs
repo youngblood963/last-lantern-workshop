@@ -33,7 +33,7 @@ test('existing Chapter Five completion saves unlock Chapter Six, without replay 
   assert.equal(loaded.finished,false);assert.equal(loaded.dialogue,null);assert.equal(loaded.story.workshop.complete,true);
   assert.deepEqual(loaded.inventory,inventory);assert.deepEqual(loaded.found,found);assert.deepEqual(loaded.acquired,acquired);assert.deepEqual(loaded.hints,hints);
   assert(!canStartChapterSix(loaded));assert(!startChapterSix(loaded));
-  assert.equal(chapterLabel(loaded),'Chapter Six — Gothic Castle');
+  assert.equal(chapterLabel(loaded),'Chapter Six — Home Before Midnight');
  }
  const unfinished=completedFive(false,false);const before=structuredClone(unfinished);
  assert(!startChapterSix(unfinished));assert.deepEqual(unfinished,before);

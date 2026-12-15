@@ -104,7 +104,27 @@ with sync_playwright() as pw:
             assert panel.locator('.loadout-grid').evaluate("e=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 5
         panel.locator('.loadout-actions').scroll_into_view_if_needed()
         assert panel.locator('.loadout-actions').is_visible()
+        page.get_by_role('button',name='Close',exact=True).click()
+        page.evaluate("""() => {
+            const record=JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto'));
+            Object.assign(record.progress,{room:'six-upper',dialogue:null,inventory:['six-dog-ball'],acquired:['six-dog-ball'],
+                story:{castle:{gameplayVersion:2,retired:true,window:3}}});
+            localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify(record));
+        }""")
+        page.reload(wait_until='domcontentloaded')
+        page.get_by_role('button',name='Continue',exact=True).click()
+        assert 'six-upper-hallway-open' in page.locator('#stage .scene').get_attribute('src')
+        page.locator('#inventory-button').click()
+        page.locator('[data-choice=six-dog-ball]').click()
+        page.get_by_role('button',name='Return to Scene',exact=True).click()
+        door=page.locator('#stage .hotspot[data-target=housekeeper-door]')
+        door.click()
+        page.locator('#stage .bubble').click()
+        door.click()
+        page.locator('#stage .bubble').click()
+        assert 'six-upper-hallway.webp' in page.locator('#stage .scene').get_attribute('src')
+        assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.story.castle.dogSecured")
         context.close()
-        print(f'{label}: initial/alternate sprites, navigation, Abomination cinematic and full abilities panel verified.')
+        print(f'{label}: initial/alternate sprites, navigation, cinematic, full abilities panel and manual bedroom door verified.')
     browser.close()
 

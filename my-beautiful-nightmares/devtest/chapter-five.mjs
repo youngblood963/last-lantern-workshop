@@ -55,7 +55,7 @@ export const workshopExits = {
   'factory-woods':{'factory-gate':['up',[52,52,16,21]]},
   'factory-gate':{'factory-woods':['down',[35,83,22,17]],'factory-front':['up',[47,53,17,25]]},
   'factory-front':{'factory-gate':['down',[41,80,18,20]],'factory-rear':['left',[7,46,16,24]],'factory-interior':['up',[49,47,11,19]]},
-  'factory-rear':{'factory-front':['down',[71,78,20,21]],'factory-parking':['up',[23,57,19,24]],'factory-interior':['up',[62,34,24,37]]},
+  'factory-rear':{'factory-front':['down',[56,78,20,21]],'factory-parking':['up',[23,57,19,24]],'factory-interior':['up',[62,34,24,37]]},
   'factory-interior':{'factory-front':['down',[49,82,24,18]],'factory-rear':['up',[68,45,17,21]],'factory-basement':['down',[17,68,20,19]],'factory-parking':['right',[86,65,13,21]]},
   'factory-basement':{'factory-interior':['up',[2,17,20,35]]},
   'factory-parking':{'factory-rear':['left',[10,61,19,26]],'factory-interior':['down',[47,81,18,19]],'carnival-midway':['up',[51,47,22,21]]},

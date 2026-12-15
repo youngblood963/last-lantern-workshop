@@ -25,7 +25,7 @@ function opening(s,alt=false){
 function ghost(s,alt=false,optional=false){
  if(optional)item(s,'hellhound','six-dog-ball');assert(s.inventory.includes('six-dog-ball'));
  move(s,'six-upper');if(optional)ability(s,'dog','hellhound');else item(s,'dog','six-dog-ball');
- act(s,'housekeeper-door');assert(s.story.castle.dogSecured);move(s,'six-bathroom');act(s,'six-empty-glass');move(s,'six-upper');move(s,'six-study');
+ assert(castleExitAllowed(s,'six-housekeeper'));move(s,'six-housekeeper');move(s,'six-upper');act(s,'housekeeper-door');assert(s.story.castle.dogSecured);assert(!castleExitAllowed(s,'six-housekeeper'));move(s,'six-bathroom');act(s,'six-empty-glass');move(s,'six-upper');move(s,'six-study');
  if(alt)ability(s,'contraption','living-machine');else{ability(s,'crow','living-scarecrow');act(s,'contraption');}
  move(s,'six-observatory');act(s,'telescope');if(optional){assert.equal(combine(s,'six-grapes','six-empty-glass'),'six-grape-juice');drain(s);item(s,'table','six-grape-juice');assert(s.found.includes('vampire'));}
  move(s,'six-upper');

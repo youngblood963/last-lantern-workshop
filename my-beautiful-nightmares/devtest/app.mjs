@@ -734,7 +734,7 @@ function renderStage() {
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker'].includes(target.id),secret:false,art:[target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
-      for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination))navigationArrow(destination,exit);
+      for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination))navigationArrow(destination,room==='six-upper'&&destination==='six-housekeeper'&&castle(state).dogIn?['left',[3,23,12,27]]:exit);
     }
     return;
   }

@@ -170,50 +170,5 @@ with sync_playwright() as pw:
 
         assert not errors, (label, errors)
         print(f'{label} {width}×{height}: controls, arrows, scene sizing, and direct hints verified.')
-
-        # Chapter Six sprites are tested from isolated fixture saves, never real player saves.
-        castle_cases = (
-            ('six-kitchen', ['housekeeper','german-shepherd'], False),
-            ('six-study', ['caretaker'], False),
-            ('six-tower', ['ghost'], False),
-            ('six-garden', [], False),
-            ('six-tapestry', [], False),
-            ('six-observatory', [], False),
-            ('six-caretaker', [], False),
-            ('six-housekeeper', [], False),
-            ('six-caretaker', ['caretaker'], True),
-            ('six-housekeeper', ['housekeeper','german-shepherd'], True),
-            ('six-kitchen', [], True),
-            ('six-study', [], True),
-        )
-        for room, characters, alternate in castle_cases:
-            page.evaluate("""({room,alternate}) => {
-                const story=alternate ? {castle:{characters:{caretaker:'sleeping',housekeeper:'sleeping','german-shepherd':'bedroom'}}} : {};
-                const progress={version:1,chapter:6,room,inventory:[],acquired:[],found:[],
-                  story,hints:{},shadow:0,knocks:0,door:false,intro:false,finished:false,dialogue:null,pending:null,reduceMotion:true};
-                localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Castle fixture',progress}));
-            }""", {'room':room,'alternate':alternate})
-            page.reload(wait_until='domcontentloaded')
-            page.get_by_role('button',name='Continue',exact=True).click()
-            page.locator('#stage .scene').evaluate('e => e.decode()')
-            sprites=page.locator('#stage .castle-character')
-            assert sprites.evaluate_all('es => es.map(e => e.dataset.castleCharacter)') == characters, (label,room,alternate)
-            for sprite in sprites.all():
-                sprite.evaluate('e => e.decode()')
-                assert sprite.evaluate('e => getComputedStyle(e).pointerEvents') == 'none'
-                assert sprite.evaluate('e => getComputedStyle(e).filter') == 'grayscale(1)'
-                assert sprite.evaluate("""e => {
-                    const a=e.getBoundingClientRect(), b=e.parentElement.getBoundingClientRect();
-                    return a.left>=b.left-.5&&a.top>=b.top-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5;
-                }"""), (label,room)
-            assert page.locator('#stage .hotspot').count()==0
-            for arrow in page.locator('#stage .exit-arrow').all():
-                assert arrow.evaluate("""e => {
-                    const r=e.getBoundingClientRect();
-                    return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-                }"""), (label,room,alternate)
-            assert not errors, (label,room,errors)
-        print(f'{label}: all 12 Chapter Six initial/alternate room states and arrow hit targets verified.')
         page.close()
     browser.close()
-

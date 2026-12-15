@@ -79,7 +79,7 @@ export function startChapterSix(s) {
  s.finished=false;
  s.dialogue=null;
  s.pending=null;
- castle(s);
+ castle(s).gameplayVersion=1;
  return true;
 }
 
@@ -163,6 +163,13 @@ export function finishCastleDialogue(s,after){
   lines(s,[['Lottie',after==='abomination'?"Thank you, my friend.":'A new friend!']],null,'six-recruited-'+after);
  }
  if(after==='six-homecoming')q.homecoming=true;
+}
+export function restoreCastleProgress(s){
+ const q=castle(s);
+ if(q.gameplayVersion===1)return;
+ // The earlier castle was an unrestricted exploration preview. Start the new puzzles from the bridge, preserving earlier chapters and inventory.
+ if(!Object.keys(q).some(key=>!['characters','gameplayVersion'].includes(key))){s.story.castle={gameplayVersion:1};s.room=castleStart;s.dialogue=null;}
+ else q.gameplayVersion=1;
 }
 export function restoreCastleDialogue(s){
  const d=s.dialogue;

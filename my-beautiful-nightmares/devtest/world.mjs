@@ -1,4 +1,4 @@
-import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=castle-gameplay-1';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=castle-gameplay-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
@@ -135,6 +135,7 @@ export function readProgress(raw) {
       if (state.chapter === 6 || castleRoom) {
         if (state.chapter !== 6 || !castleRoom) return null;
         state.finished = false;
+        restoreCastleProgress(state);
         state.dialogue = restoreCastleDialogue(state);
         state.pending = null;
         return state;

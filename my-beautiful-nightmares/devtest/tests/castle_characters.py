@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             page.on('pageerror',lambda error: errors.append(str(error)))
             page.goto(URL,wait_until='domcontentloaded')
             page.evaluate("""({room,alternate}) => {
-                const story=alternate ? {castle:{retired:true,bathDone:true,dogIn:true,dogSecured:true}} : {};
+                const story=alternate ? {castle:{gameplayVersion:1,retired:true,bathDone:true,dogIn:true,dogSecured:true}} : {castle:{gameplayVersion:1}};
                 const progress={version:1,chapter:6,room,inventory:[],acquired:[],found:[],
                   story,hints:{},shadow:0,knocks:0,door:false,intro:false,finished:false,dialogue:null,pending:null,reduceMotion:true};
                 localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Castle fixture',progress}));
@@ -63,7 +63,7 @@ with sync_playwright() as pw:
         page.evaluate("""async () => {
             const {abominationDialogue}=await import('./chapter-six.mjs');
             const progress={version:1,chapter:6,room:'six-garden',inventory:[],acquired:[],found:['ghost','troll'],
-                 story:{castle:{dug:true,bloom:true,garden:true}},hints:{},shadow:0,knocks:0,door:false,intro:false,
+                 story:{castle:{gameplayVersion:1,dug:true,bloom:true,garden:true}},hints:{},shadow:0,knocks:0,door:false,intro:false,
                  finished:false,dialogue:{lines:abominationDialogue,index:2,after:'abomination',sceneEffect:'six-flower-cinematic'},pending:null,reduceMotion:true};
             localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Flower fixture',progress}));
         }""")

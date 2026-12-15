@@ -59,7 +59,7 @@ export const workshopExits = {
   'factory-interior':{'factory-front':['down',[49,82,24,18]],'factory-rear':['up',[68,45,17,21]],'factory-basement':['down',[17,68,20,19]],'factory-parking':['right',[86,65,13,21]]},
   'factory-basement':{'factory-interior':['up',[2,17,20,35]]},
   'factory-parking':{'factory-rear':['left',[10,61,19,26]],'factory-interior':['down',[47,81,18,19]],'carnival-midway':['up',[51,47,22,21]]},
-  'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],'marionette-stage':['right',[67,62,13,24]],funhouse:['left',[3,41,19,30]]},
+  'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],'marionette-stage':['right',[58,69,12,14]],funhouse:['left',[3,41,19,30]]},
   'ferris-wheel':{'carnival-midway':['down',[37,83,26,17]]},
   'carousel-rear':{'marionette-stage':['down',[30,80,19,20]]},
   'marionette-stage':{'carnival-midway':['down',[39,85,22,15]],'carousel-rear':['right',[82,45,17,27]]},

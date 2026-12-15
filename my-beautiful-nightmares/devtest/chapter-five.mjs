@@ -45,6 +45,8 @@ const objectDescriptions = {
   "stage-teddy": "A little stuffed bear that could use a new friend.",
   "prop-chain": "A decorative chain made from papier-mâché.",
   "winding-crank": "A removable crank designed to wind a mechanical device.",
+  "children": "I recognize the boy from the church balcony.",
+  "fishingChild": "I recognize the boy who was fishing at the dock.",
   "marionettist": "A melancholy puppeteer who seems to be missing something dear to him."
 };
 export const chapterFiveRooms = Object.fromEntries(Object.entries(workshopLocations).map(([id,{name,neighbors}]) =>
@@ -106,6 +108,7 @@ export const workshopTargets = {
 };
 const narrate = (s,text) => speak(s,[['You',text]]);
 const lottie = (s,text,after) => speak(s,[['Lottie',text]],after);
+const childrenDepartureHint = 'I bet my friend can convince her brothers to go home.';
 function scene(s,effect) {s.dialogue.sceneEffect = effect;}
 
 export function startChapterFive(s) {
@@ -362,10 +365,16 @@ export function inspectWorkshop(s,id,mode,selection) {
     narrate(s,"The cabinet is now open."); scene(s,q.cabinet === 'shattered' ? 'five-glass' : 'five-cabinet-open');
   } else if ((id === 'cabinet' && !s.acquired.includes('glue') && ability('skeleton')) || (id === 'glue' && hand)) {
     give(s,'glue'); narrate(s,"I picked up the glue.");
-  } else if ((id === 'children' || id === 'fishingChild') && mode === 'talk' && s.found.includes('living-machine') && q.witnessed) {
-    speak(s,[['Little Girl',"Come on. It's late."],['Upstairs Brother','We just got here!'],
-      ['Little Girl',"Then I'll tell Mom where you got to."],['Fishing Boy',"All right, we're coming."],
-      ['Little Girl',"Thanks for helping me find them, Lottie. I hope we can play again soon!"]], 'five-children-gone');
+  } else if (id === 'children' || id === 'fishingChild') {
+    if (!s.found.includes('living-machine') || !q.witnessed) {
+      lottie(s,"Let's find my friend at the factory first.");
+    } else if (mode === 'talk') {
+      speak(s,[['Little Girl',"Come on. It's late."],['Upstairs Brother','We just got here!'],
+        ['Little Girl',"Then I'll tell Mom where you got to."],['Fishing Boy',"All right, we're coming."],
+        ['Little Girl',"Thanks for helping me find them, Lottie. I hope we can play again soon!"]], 'five-children-gone');
+    } else if (mode === 'eye') narrate(s,objectDescriptions[id]);
+    else if (hand) lottie(s,childrenDepartureHint);
+    else return 'That doesn’t seem to work here.';
   } else if (id === 'marionettist' && mode === 'talk' && !q.dollCompany) {
     q.dollCompany = true;
     speak(s,[['Marionettist',"My poor little marionette! They broke him, and these old hands cannot put him back together."],
@@ -373,8 +382,7 @@ export function inspectWorkshop(s,id,mode,selection) {
   } else if (id === 'marionettist' && q.dollCompany && use('repaired-marionette')) {
     consume(s,'repaired-marionette');
     speak(s,[['Living Doll','Oh, thank goodness! Just in the nick of time. He was getting rather clingy!']], 'five-doll-return');
-  } else if (id === 'children' || id === 'fishingChild') lottie(s,"Let's find my friend at the factory first.");
-  else if (id === 'puppet') lottie(s,"I wonder what happened to him.");
+  } else if (id === 'puppet') lottie(s,"I wonder what happened to him.");
   else if (id === 'cabinet') narrate(s,"The cabinet door is jammed. There is a small gap beside the glass.");
   else if (mode === 'eye' && objectDescriptions[id]) narrate(s,objectDescriptions[id]);
   else return 'That doesn’t seem to work here.';
@@ -414,7 +422,7 @@ export function hintWorkshop(s) {
   if (s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) return lottie(s,q.cogDropped ? "Look down there! That's where the cogwheel fell." : "Maybe Mr. Crow could help us get that cogwheel down.");
   if (!q.awake && s.room === 'factory-interior') return lottie(s,"Have we looked down those stairs yet?");
   if (!q.awake) return lottie(s,"Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.");
-  if (!q.childrenGone) return lottie(s,"I bet my friend can convince her brothers to go home.");
+  if (!q.childrenGone) return lottie(s,childrenDepartureHint);
   if (!q.funhouseReentered) return lottie(s,"Let's give them a little privacy. We can come back in a minute.");
   if (!q.dollCompany) return lottie(s,"He looks lonely. Maybe one of our friends could keep him company.");
   if (!q.memory) return lottie(s,"I wonder if the little marionette remembers what happened to him.");

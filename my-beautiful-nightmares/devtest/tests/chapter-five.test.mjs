@@ -307,3 +307,30 @@ test('Razor Claws clears the factory overgrowth and starts the Werewolf cameo on
   assert.equal(restored.dialogue,null);
   move(restored,'factory-interior');
 });
+
+test('both brothers use the appropriate Funhouse response before and after Machine recruitment',()=>{
+  for (const target of ['children','fishingChild']) {
+    const s = openGame();
+    s.room = 'funhouse';
+    assert.equal(inspect(s,target,'talk'),'');
+    assert.deepEqual(s.dialogue.lines,[['Lottie',"Let's find my friend at the factory first."]]);
+    quiet(s);
+
+    s.found.push('living-machine');
+    workshop(s).witnessed = true;
+    assert.equal(inspect(s,target,'hand'),'');
+    assert.deepEqual(s.dialogue.lines,[['Lottie','I bet my friend can convince her brothers to go home.']]);
+    assert.ok(!workshop(s).childrenGone);
+    quiet(s);
+    assert.equal(inspect(s,target,'eye'),'');
+    assert.equal(s.dialogue.lines[0][0],'You');
+    assert.ok(!workshop(s).childrenGone);
+    quiet(s);
+    assert.equal(inspect(s,target,'talk'),'');
+    assert.equal(s.dialogue.after,'five-children-gone');
+    quiet(s);
+    assert.ok(workshop(s).childrenGone);
+    assert.equal(inspect(s,target,'hand'),'');
+    assert.equal(s.dialogue,null);
+  }
+});

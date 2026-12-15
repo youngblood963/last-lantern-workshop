@@ -11,8 +11,8 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
       sprite(art,bounds,q.awake && !transitioning ? effect === 'five-awakening' ? 'five-awakening' : ''
         : transitioning ? 'five-inactive five-winding' : 'five-inactive');
     } else if (id === 'slime') {
-      if (q.slime.status === 'stone') sprite('five-slime-stone',bounds,'five-stone');
-      else sprite(art,bounds,'five-ooze');
+      const appearance = q.slime.status === 'stone' ? 'five-ooze-stone' : q.slime.status === 'moving' ? 'five-ooze' : '';
+      sprite(null,bounds,`five-ooze-pool ${appearance}`);
     } else if (id === 'wendigo') {
       sprite(s.dialogue?.after === 'the-hollow-stag' ? 'five-wendigo-cuddle' : art,bounds,q.wendigoRevealed ? '' : 'five-hidden-wendigo');
     } else if (id === 'marionettist') {
@@ -69,5 +69,5 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     if (effect === 'five-crow-startle') sprite('five-sister',[65,44,15,49]);
     if (effect === 'five-awakening') sprite('five-sister-surprised',[43,45,14,48]);
   }
-  if (effect === 'five-slime-restore' && s.room !== 'factory-parking') sprite('five-slime',[28,52,35,38]);
+  if (effect === 'five-slime-restore' && s.room !== 'factory-parking') sprite(null,[35,67,17,25],'five-ooze-pool');
 }

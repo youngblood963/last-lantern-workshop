@@ -94,7 +94,7 @@ export const workshopTargets = {
   'factory-gate':{fence:target('Factory gate',[7,33,91,50])},
   'factory-front':{friend:target('Little Girl',[29,50,13,39],'five-sister'),boards:target('Boarded entrance',[49,47,11,19])},
   'factory-rear':{overgrowth:target('Overgrowth',[60,26,29,46],'five-overgrowth'),'empty-bottle':target('Empty Bottle',[30,75,7,12],'item-empty-bottle')},
-  'factory-parking':{slime:target('Living Slime',[12,70,15,23],'five-slime')},
+  'factory-parking':{slime:target('Dark ooze',[12,70,15,23],'five-slime')},
   'factory-interior':{cog:target('Wooden Cogwheel',[70,31,7,11],'item-wooden-cogwheel')},
   'factory-basement':{machine:target('Living Machine',[61,38,36,57],'five-machine'),
     cabinet:target('Jammed cabinet',[49,30,12,20],'five-cabinet'),glue:target('Glue',[54,40,6,10],'item-glue')},

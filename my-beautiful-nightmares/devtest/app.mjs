@@ -393,8 +393,9 @@ function navigationArrow(destination, [direction,bounds]) {
   stage.append(node);
 }
 function sprite(name,bounds,style = '') {
-  const node = pos(image(art(name),`sprite ${style}`),bounds);
-  node.dataset.sceneArt = name;
+  const node = pos(name ? image(art(name),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
+  if (name) node.dataset.sceneArt = name;
+  else node.setAttribute('aria-hidden','true');
   stage.append(node);
   return node;
 }
@@ -429,6 +430,7 @@ function finishDialogue() {
     ? stage.querySelector('.sprite.siren-rise')?.cloneNode() : null;
   const isLastLine = state.dialogue && state.dialogue.index + 1 === state.dialogue.lines.length;
   const departure = isLastLine ? departingSprite(state.dialogue) : null;
+  const slimeRecruitment = isLastLine && state.dialogue.after === 'living-slime';
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
@@ -444,6 +446,10 @@ function finishDialogue() {
     departure.className = 'sprite encounter-departure';
     stage.append(departure);
     departure.addEventListener('animationend',() => departure.remove(),{once:true});
+  }
+  if (slimeRecruitment && state.found.includes('living-slime')) {
+    const reveal = sprite('five-slime',[35,51,27,40],state.reduceMotion || reducedMotion.matches ? '' : 'five-slime-reveal encounter-departure');
+    setTimeout(() => reveal.remove(),1350);
   }
   if (!state.dialogue && descent) {
     descent.className = 'sprite siren-dive';
@@ -1290,8 +1296,8 @@ function animateWorkshop(now) {
     if (moving && workshop(state).slime.status !== 'moving') render();
     if (workshop(state).slime?.status === 'moving') {
       const bounds = workshopBounds(state,'slime');
-      for (const node of stage.querySelectorAll('[data-target="slime"],[data-scene-art="five-slime"]')) pos(node,bounds);
-      stage.querySelector('[data-scene-art="five-slime"]')?.classList.toggle('five-ooze-paused',
+      for (const node of stage.querySelectorAll('[data-target="slime"],.five-ooze')) pos(node,bounds);
+      stage.querySelector('.five-ooze')?.classList.toggle('five-ooze-paused',
         panel.open || Boolean(state.dialogue) || workshop(state).slime.hold > 0);
       if (now - workshopAutosave > 1000) {
         workshopAutosave = now;

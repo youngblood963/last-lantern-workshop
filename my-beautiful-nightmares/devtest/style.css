@@ -850,10 +850,26 @@ dialog.options-panel {
 @keyframes farm-crow-fetch { 43% { transform:translate(136%,-35%) scale(.88); } 100% { transform:translate(104%,325%) scale(1.22); opacity:0; } }
 
 /* Chapter Five environment states */
-.five-inactive,.five-stone {filter:grayscale(1)}
+.five-inactive {filter:grayscale(1)}
 .five-winding {animation:five-ratchet .16s linear infinite}
 .five-awakening {animation:five-awaken .75s ease-out both}
-.five-ooze {transform-origin:center bottom;animation:five-ooze 1.45s ease-in-out infinite alternate}
+/* Keep the pool at pavement level inside the unchanged interaction bounds. */
+.five-ooze-pool {--ooze-fill:#101011;--ooze-edge:#070708;filter:drop-shadow(0 1px 2px #0008)}
+.five-ooze-pool::before,.five-ooze-pool::after {content:"";position:absolute;background:var(--ooze-edge)}
+.five-ooze-pool::before {
+  inset:75% 5% 6% 4%;
+  border-radius:47% 37% 46% 34% / 53% 44% 56% 47%;
+  background:linear-gradient(164deg,var(--ooze-fill),var(--ooze-edge) 70%);
+  transform:rotate(-3deg);
+}
+.five-ooze-pool::after {
+  inset:79% 63% 4% 0;
+  border-radius:58% 32% 60% 37% / 58% 43% 59% 41%;
+  transform:rotate(7deg);
+}
+.five-ooze-stone {--ooze-fill:#777;--ooze-edge:#3d3d3d}
+.five-ooze {transform-origin:center 88%;animation:five-ooze 2.8s ease-in-out infinite alternate}
+.five-slime-reveal {animation-delay:.45s}
 .five-ooze-paused {animation-play-state:paused}
 .five-hidden-wendigo {filter:brightness(.11);opacity:.35}
  .five-natural {filter:grayscale(1)}
@@ -871,7 +887,7 @@ dialog.options-panel {
 .five-panorama .five-distant-wendigo {position:absolute;width:10%;bottom:36%;left:39%;animation:five-wendigo-pass 3s ease-in-out both;filter:brightness(.65)}
 @keyframes five-awaken {from{filter:grayscale(1)}to{filter:grayscale(0)}}
 @keyframes five-ratchet {50%{transform:translateX(1.5px) rotate(.4deg)}}
-@keyframes five-ooze {from{transform:scale(.97,1.04)}to{transform:scale(1.13,.88)}}
+@keyframes five-ooze {from{transform:scale(.99,1.04)}to{transform:scale(1.07,.91)}}
 @keyframes five-crow-drop {45%{transform:translate(-35%,35%)}to{transform:translate(-47%,330%);opacity:0}}
 @keyframes five-wendigo-pass {0%{transform:translateX(-45%);opacity:0}20%,65%{opacity:1}100%{transform:translateX(100%);opacity:0}}
 .reduce .five-winding,.reduce .five-awakening,.reduce .five-ooze,.reduce .five-crow-drop,.reduce .five-distant-wendigo {animation:none}

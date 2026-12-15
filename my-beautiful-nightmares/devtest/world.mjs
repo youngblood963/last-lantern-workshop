@@ -1,4 +1,4 @@
-import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=portable-black-goo-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
@@ -180,7 +180,7 @@ export function advance(state) {
   if (!dialogue || ++dialogue.index < dialogue.lines.length) return;
   state.dialogue = null;
   if (state.chapter === 3) finishChapterThreeDialogue(state,dialogue.after);
-  if (state.chapter === 5) finishWorkshopDialogue(state,dialogue.after);
+  if (state.chapter === 5 || dialogue.after === 'living-slime') finishWorkshopDialogue(state,dialogue.after);
   if (state.chapter === 4) finishFarmDialogue(state,dialogue.after);
   if (Object.hasOwn(bios,dialogue.after)) {
     if (!state.found.includes(dialogue.after)) state.found.push(dialogue.after);

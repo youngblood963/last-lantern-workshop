@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=portable-black-goo-1';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);
@@ -11,6 +11,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
       sprite(art,bounds,q.awake && !transitioning ? effect === 'five-awakening' ? 'five-awakening' : ''
         : transitioning ? 'five-inactive five-winding' : 'five-inactive');
     } else if (id === 'slime') {
+      if (q.slime.status === 'restoring') continue;
       const appearance = q.slime.status === 'stone' ? 'five-ooze-stone' : q.slime.status === 'moving' ? 'five-ooze' : '';
       sprite(null,bounds,`five-ooze-pool ${appearance}`);
     } else if (id === 'wendigo') {
@@ -69,5 +70,4 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     if (effect === 'five-crow-startle') sprite('five-sister',[65,44,15,49]);
     if (effect === 'five-awakening') sprite('five-sister-surprised',[43,45,14,48]);
   }
-  if (effect === 'five-slime-restore' && s.room !== 'factory-parking') sprite(null,[35,67,17,25],'five-ooze-pool');
 }

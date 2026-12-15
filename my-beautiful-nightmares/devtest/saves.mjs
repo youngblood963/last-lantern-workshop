@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=chapter-five-slime-ooze-2';
+import { localKey, readProgress } from './world.mjs?v=portable-black-goo-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

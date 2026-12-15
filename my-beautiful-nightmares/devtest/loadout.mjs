@@ -1,9 +1,9 @@
 import { assetPath } from './asset-path.mjs';
-import { chapterFiveItems } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
+import { chapterFiveItems } from './chapter-five.mjs?v=portable-black-goo-1';
 import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
 import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
 import { chapterFourItems } from './chapter-four.mjs?v=chapter-five-devtest-1';
-import { items, bios } from './world.mjs?v=chapter-five-slime-ooze-2';
+import { items, bios } from './world.mjs?v=portable-black-goo-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems,...chapterFiveItems}).map(([id,[,description]]) => [id,description])),
@@ -23,7 +23,7 @@ export const itemDescriptions = {
   key: 'An antique key marked with the emblem of a cemetery gate.',
 };
 
-export const itemArt = id => assetPath(`./art/item-${id}.webp?v=illustrated`);
+export const itemArt = id => assetPath(`./art/item-${id === 'captured-slime' ? 'bottle-black-goo' : id}.webp?v=illustrated`);
 const abilityIconIds = { 'living-scarecrow':'scarecrow', 'spider-creature':'spider', 'living-machine':'five-0', marionettist:'five-1', 'the-hollow-stag':'five-2', 'living-slime':'five-3' };
 export const abilityArt = id => assetPath(`./art/ability-${abilityIconIds[id] ?? id}.webp`);
 

@@ -22,7 +22,7 @@ function openGame(extras=[]) {
   return s;
 }
 
-for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full ${variant} route survives reload`,()=>{
+for(const variant of ['main-only','bottle','optional','deferred-bottle']) test(`Chapter Five full ${variant} route survives reload`,()=>{
   const alt = variant === 'optional';
   let s = openGame(alt ? ['spider-creature','zombie','medusa','siren','skeleton','banshee'] : []);
   move(s,'factory-gate');
@@ -36,7 +36,7 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   if(alt) cast(s,'boards','zombie');
   move(s,'factory-rear');
   if(!alt) cast(s,'overgrowth','werewolf');
-  if(variant === 'bottle') act(s,'empty-bottle');
+  if(variant === 'bottle' || variant === 'deferred-bottle') act(s,'empty-bottle');
   if(alt) move(s,'factory-front');
   move(s,'factory-interior');
   assert.equal(workshop(s).brotherLeft,true);
@@ -111,13 +111,18 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   move(s,'factory-interior',alt?'factory-front':'factory-rear');
   if(alt) move(s,'factory-rear');
   move(s,'factory-parking');
-  if(variant === 'bottle'){
+  if(variant === 'bottle' || variant === 'deferred-bottle'){
     act(s,'slime',item('empty-bottle'));
+    move(s,'carnival-midway');
     s=save(s);
     assert.ok(s.inventory.includes('captured-slime'));
-    assert.ok(openWorkshopContainer(s,'captured-slime'));
-    quiet(s);
-    assert.ok(s.found.includes('living-slime'));
+    if(variant === 'bottle'){
+      assert.ok(openWorkshopContainer(s,'captured-slime'));
+      assert.equal(s.room,'carnival-midway');
+      quiet(s);
+      assert.ok(s.found.includes('living-slime'));
+    }
+    move(s,'factory-parking');
   }
   move(s,'carnival-midway','marionette-stage','carousel-rear');
   act(s,'puppet');
@@ -153,6 +158,25 @@ for(const variant of ['main-only','bottle','optional']) test(`Chapter Five full 
   if(alt) assert.ok(s.found.includes('the-hollow-stag'));
   if(variant === 'main-only') assert.deepEqual(s.found,[...main,'living-machine','marionettist']);
   assert.ok(save(s).finished);
+  if(variant === 'deferred-bottle'){
+    const carried = save(s);
+    assert.ok(carried.inventory.includes('captured-slime'));
+    assert.ok(!carried.found.includes('living-slime'));
+    assert.equal(openWorkshopContainer(carried,'captured-slime'),false);
+
+    // Model the shared state after a future chapter transition, without adding a room.
+    carried.chapter = 6;
+    carried.finished = false;
+    const room = carried.room;
+    assert.ok(openWorkshopContainer(carried,'captured-slime'));
+    assert.equal(carried.room,room);
+    assert.equal(carried.dialogue.slimeRelease,'bottle');
+    assert.equal(openWorkshopContainer(carried,'captured-slime'),false);
+    quiet(carried);
+    assert.equal(carried.story.workshop.slime.status,'recruited');
+    assert.equal(carried.found.filter(id=>id === 'living-slime').length,1);
+    assert.ok(!carried.inventory.includes('captured-slime'));
+  }
 });
 
 test('slime spends only live travel time and each milestone gives one opportunity',()=>{

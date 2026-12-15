@@ -1,19 +1,19 @@
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
+  workshopTargets } from './chapter-five.mjs?v=portable-black-goo-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=chapter-five-slime-ooze-2';
+import { renderWorkshop } from './render-workshop.mjs?v=portable-black-goo-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-five-slime-ooze-2';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-five-slime-ooze-2';
-import { showCollection } from './sanctuary.mjs?v=chapter-five-slime-ooze-2';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-five-slime-ooze-2';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=portable-black-goo-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=portable-black-goo-1';
+import { showCollection } from './sanctuary.mjs?v=portable-black-goo-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=portable-black-goo-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=chapter-five-slime-ooze-2';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=portable-black-goo-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=porch-puzzle-clues-1';
 
@@ -199,6 +199,18 @@ function environmentalCue(target) {
 }
 
 let gearboxInspection = false;
+let slimePresentation;
+function playSlimePresentation(phase,duration,complete = render) {
+  if (state.reduceMotion || reducedMotion.matches) return false;
+  const presentation = {dialogue:state.dialogue,phase};
+  slimePresentation = presentation;
+  setTimeout(() => {
+    if (slimePresentation !== presentation) return;
+    slimePresentation = null;
+    if (state.dialogue === presentation.dialogue) complete();
+  },duration);
+  return true;
+}
 function activate(target) {
   if (spriteTransition) return;
   if ((state.dialogue && target !== 'elbow') || state.finished) return;
@@ -231,6 +243,7 @@ function activate(target) {
   const opensGearbox = state.room === 'factory-basement' && target === 'machine' &&
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
+  if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
   }
@@ -296,7 +309,8 @@ function go(room) {
   $('room').focus();
 }
 function select(id,type) {
-  if (state.dialogue || state.finished) return;
+  if (state.dialogue || state.finished || spriteTransition || abilityPlayback) return;
+  if (id === 'captured-slime' && gearboxInspection) return;
   if (type === 'item' && (id === 'toolbox' || id === 'gloves-box') && openWorkshopContainer(state,id)) {
     selection = null;
     feedback = id === 'toolbox' ? 'The toolbox contained Wire and a Screwdriver.' : 'The box contained Work Gloves.';
@@ -309,6 +323,7 @@ function select(id,type) {
     selection = null;
     gearboxInspection = false;
     if (panel.open) panel.close();
+    if (state.dialogue?.sceneEffect === 'five-slime-restore') playSlimePresentation('reveal',720);
     render();
     return;
   }
@@ -422,7 +437,7 @@ function departingSprite(dialogue) {
   if (!artName || state.reduceMotion || reducedMotion.matches) return null;
   return stage.querySelector(`.sprite[src*="/${artName}.webp"]`)?.cloneNode() ?? null;
 }
-function finishDialogue() {
+function finishDialogue(slimeFadeComplete = false) {
   clearDialogueVoice();
   const wasFinished = state.finished;
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
@@ -430,7 +445,11 @@ function finishDialogue() {
     ? stage.querySelector('.sprite.siren-rise')?.cloneNode() : null;
   const isLastLine = state.dialogue && state.dialogue.index + 1 === state.dialogue.lines.length;
   const departure = isLastLine ? departingSprite(state.dialogue) : null;
-  const slimeRecruitment = isLastLine && state.dialogue.after === 'living-slime';
+  if (isLastLine && state.dialogue.after === 'living-slime' && slimeFadeComplete !== true &&
+      playSlimePresentation('departing',900,() => finishDialogue(true))) {
+    render();
+    return;
+  }
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
@@ -446,10 +465,6 @@ function finishDialogue() {
     departure.className = 'sprite encounter-departure';
     stage.append(departure);
     departure.addEventListener('animationend',() => departure.remove(),{once:true});
-  }
-  if (slimeRecruitment && state.found.includes('living-slime')) {
-    const reveal = sprite('five-slime',[35,51,27,40],state.reduceMotion || reducedMotion.matches ? '' : 'five-slime-reveal encounter-departure');
-    setTimeout(() => reveal.remove(),1350);
   }
   if (!state.dialogue && descent) {
     descent.className = 'sprite siren-dive';
@@ -656,6 +671,7 @@ function renderStage() {
   const room = state.room;
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
+  const slimePhase = slimePresentation?.dialogue === dialogue ? slimePresentation?.phase : null;
   const pending = state.pending;
   const chapterFive = Object.hasOwn(chapterFiveRooms,room);
   const chapterFour = Object.hasOwn(chapterFourRooms,room);
@@ -683,6 +699,16 @@ function renderStage() {
     const foliagePhase = abilityPlayback ? (abilityPlayback.clearing ? 'falling' : 'cutting') : null;
     renderWorkshop(state,sprite,spriteTransition,foliagePhase);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
+  }
+  if (dialogue?.sceneEffect === 'five-slime-restore') {
+    const fromStone = dialogue.slimeRelease === 'stone';
+    const bounds = fromStone ? workshopBounds(state,'slime') : [39,55,22,36];
+    if (slimePhase === 'reveal') {
+      sprite(null,bounds,`five-ooze-pool five-slime-spill ${fromStone ? 'five-ooze-stone' : ''}`);
+    }
+    const appearance = slimePhase === 'reveal' ? 'five-slime-emerge'
+      : slimePhase === 'departing' ? 'encounter-departure' : '';
+    sprite('five-slime',bounds,appearance);
   }
   if (chapterFour) {
     renderFarm(state,sprite);
@@ -757,7 +783,7 @@ function renderStage() {
     return;
   }
   const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'elbow');
-  if (dialogue?.lines.length && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
+  if (!slimePhase && dialogue?.lines.length && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
     const [speaker,lineText] = dialogue.lines[line];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
@@ -794,7 +820,7 @@ function openLoadout(type, focusId) {
     card.prepend(image(entry.src));
     card.dataset.choice = entry.id;
     if (cards?.includes(entry.id)) card.classList.add('tutorial-focus');
-    card.disabled = Boolean(state.dialogue || state.finished);
+    card.disabled = Boolean(state.dialogue || state.finished || (gearboxInspection && entry.id === 'captured-slime'));
     card.setAttribute('aria-pressed',String(selection?.id === entry.id || Boolean(selection?.parts?.includes(entry.id))));
     card.setAttribute('aria-describedby',details.id);
     card.addEventListener('pointerenter',() => describe(entry));
@@ -834,8 +860,9 @@ function render() {
   $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
-  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition);
-  $('options').disabled = Boolean(openingLocked || spriteTransition);
+  const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
+  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
+  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   syncVisibleVoice();

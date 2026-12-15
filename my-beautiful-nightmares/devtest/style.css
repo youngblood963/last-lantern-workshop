@@ -875,7 +875,18 @@ dialog.options-panel {
 }
 .five-ooze-stone {--ooze-fill:#777;--ooze-edge:#3d3d3d}
 .five-ooze {animation:five-ooze 2.8s ease-in-out infinite alternate}
-.five-slime-reveal {animation-delay:.45s}
+.five-slime-spill {animation:five-slime-spill .72s ease-in-out both}
+.five-slime-emerge {animation:five-slime-emerge .46s .26s ease-out both}
+@keyframes five-slime-spill {
+  from {opacity:0;transform:scale(.35,.8)}
+  34% {opacity:1;transform:scale(1.2,.88)}
+  60% {opacity:1;transform:scale(1,.96)}
+  to {opacity:0;transform:scale(.88,1.1)}
+}
+@keyframes five-slime-emerge {
+  from {opacity:0;transform:translateY(7%) scaleY(.88)}
+  to {opacity:1;transform:none}
+}
 .five-ooze-paused {animation-play-state:paused}
 .five-hidden-wendigo {filter:brightness(.11);opacity:.35}
  .five-natural {filter:grayscale(1)}

@@ -66,7 +66,7 @@ export const workshopExits = {
 export const chapterFiveItems = {
   'gloves-box':['Small Box','Something soft rustles inside.'],
   'empty-bottle':['Empty Bottle','A glass bottle with a stopper.'],
-  'captured-slime':['Captured Slime','Two eyes peer out. Click to open the bottle.'],
+  'captured-slime':['Bottle of Black Goo','A bottle containing a strange, thick black substance.'],
   toolbox:['Maintenance Toolbox','Click to open it.'],
   wire:['Wire','Thin enough for marionette controls.'],
   screwdriver:['Screwdriver','Its flat tip fits screws and narrow gaps.'],
@@ -218,7 +218,7 @@ export function applyWorkshopInventoryAbility(s,ability,id) {
   lottie(s,ability === 'witch' ? "It's real metal now!" : "It's holding together!");
   return true;
 }
-function releaseSlime(s) {
+function releaseSlime(s,source) {
   slimeEncounter(s).status = 'restoring';
   speak(s,[
       ["Lottie", "Hello again, little squish!"],
@@ -230,14 +230,20 @@ function releaseSlime(s) {
       ["You", "Oh, great. Another comedian."],
     ], 'living-slime');
   scene(s,'five-slime-restore');
+  s.dialogue.slimeRelease = source;
 }
 export function openWorkshopContainer(s,id) {
-  if (s.dialogue || s.finished || !s.inventory.includes(id)) return false;
-  const contents = {'gloves-box':['work-gloves'],toolbox:['wire','screwdriver'],'captured-slime':[]}[id];
+  if (s.tutorial || s.dialogue || s.finished || !s.inventory.includes(id)) return false;
+  if (id === 'captured-slime') {
+    if (![5,6].includes(s.chapter) || s.found.includes('living-slime')) return false;
+    consume(s,id);
+    releaseSlime(s,'bottle');
+    return true;
+  }
+  const contents = {'gloves-box':['work-gloves'],toolbox:['wire','screwdriver']}[id];
   if (!contents) return false;
   consume(s,id);
   for (const item of contents) give(s,item);
-  if (id === 'captured-slime') releaseSlime(s);
   return true;
 }
 export const gearboxParts = ['metal-cogwheel','drive-chain'];
@@ -300,7 +306,7 @@ export function inspectWorkshop(s,id,mode,selection) {
   if (id === 'slime') {
     const slime = slimeEncounter(s);
     slime.hold = 3000;
-    if (slime.status === 'stone' && hand) releaseSlime(s);
+    if (slime.status === 'stone' && hand) releaseSlime(s,'stone');
     else if (slime.status === 'moving' && use('empty-bottle')) {
       consume(s,'empty-bottle');
       give(s,'captured-slime');

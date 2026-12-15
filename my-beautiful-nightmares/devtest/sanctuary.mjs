@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=portable-black-goo-1';
+import { bios } from './world.mjs?v=portable-black-goo-2';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

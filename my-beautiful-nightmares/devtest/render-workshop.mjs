@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=portable-black-goo-1';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=portable-black-goo-2';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);
@@ -26,10 +26,11 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     } else if (id === 'cabinet') {
       sprite(q.cabinet ? `five-cabinet-${q.cabinet}` : art,bounds,'five-natural');
     } else if (id === 'friend') sprite('five-sister-worried',bounds);
+    else if (id === 'puppet') sprite(art,bounds,'five-natural');
     else if (art.startsWith('item-')) {
       const placement = {
         'empty-bottle':[32,82,2.5,6],toolbox:[71,77,6,6],'stage-teddy':[91,65,4,8],
-        'prop-chain':[33,57,5,4],'winding-crank':[47,55,4,4],puppet:[56,75,8,9],glue:[56,45,2.5,5],
+        'prop-chain':[33,57,5,4],'winding-crank':[47,55,4,4],glue:[56,45,2.5,5],
       };
       sprite(art,placement[id] ?? bounds,'five-natural');
     }

@@ -59,7 +59,7 @@ export const workshopExits = {
   'factory-parking':{'factory-rear':['left',[10,61,19,26]],'factory-interior':['down',[47,81,18,19]],'carnival-midway':['up',[51,47,22,21]]},
   'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],'marionette-stage':['right',[67,62,13,24]],funhouse:['left',[3,41,19,30]]},
   'ferris-wheel':{'carnival-midway':['down',[37,83,26,17]]},
-  'carousel-rear':{'marionette-stage':['down',[43,80,19,20]]},
+  'carousel-rear':{'marionette-stage':['down',[30,80,19,20]]},
   'marionette-stage':{'carnival-midway':['down',[39,85,22,15]],'carousel-rear':['right',[82,45,17,27]]},
   funhouse:{'carnival-midway':['down',[35,82,26,18]]},
 };
@@ -101,7 +101,7 @@ export const workshopTargets = {
   'ferris-wheel':{wheel:target('Top gondola',[43,2,14,18]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
   'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[89,58,7,13],'item-stage-teddy'),
     'prop-chain':target('Papier-Mâché Chain',[29,54,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,51,8,10],'item-winding-crank')},
-  'carousel-rear':{puppet:target('Damaged marionette',[50,66,17,22],'item-broken-marionette')},
+  'carousel-rear':{puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
   funhouse:{children:target('Talk to Balcony Boy',[33,34,16,54]),fishingChild:target('Talk to Fishing Boy',[50,38,16,54]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };
 const narrate = (s,text) => speak(s,[['You',text]]);

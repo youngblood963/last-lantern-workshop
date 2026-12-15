@@ -1,4 +1,4 @@
-import { castleLocations, canStartChapterSix, startChapterSix } from './chapter-six.mjs?v=castle-progression-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=forge-plaque-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
@@ -8,8 +8,8 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-progression-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-progression-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=forge-plaque-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=forge-plaque-1';
 import { showCollection } from './sanctuary.mjs?v=funhouse-brothers-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=funhouse-brothers-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
@@ -676,6 +676,22 @@ function renderCathedral(room, dialogue) {
   }
 }
 
+function renderDialogueBubble(dialogue,room,canPinch = false) {
+    const [speaker,lineText] = dialogue.lines[dialogue.index ?? 0];
+    const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
+    const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
+      'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
+      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
+      'Teddy':[78,7], 'Gracie':[48,7], 'Crow':room === 'farm-woods' ? [7,3] : [39,2] };
+    const [left,top] = anchors[speaker] ?? [50,8];
+    bubble.style.setProperty('--left',`${left}%`);
+    bubble.style.setProperty('--top',`${top}%`);
+    bubble.append(el('strong',null,speaker),el('span',null,lineText));
+    if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
+    stage.append(bubble);
+    if (!panel.open) bubble.focus({preventScroll:true});
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
@@ -686,7 +702,14 @@ function renderStage() {
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
-    for (const [destination,exit] of Object.entries(scene.exits)) navigationArrow(destination,exit);
+    if (room === 'six-boiler') sprite('six-forge-plaque',[22.7,44.1,5.7,6.8]);
+    if (state.dialogue?.lines.length) {
+      renderDialogueBubble(state.dialogue,room);
+    } else {
+      const plaque = actionFor('forge-plaque');
+      if (plaque) hotspot(plaque.label,forgePlaqueBounds,() => activate('forge-plaque'),'forge-plaque',{highlight:true,secret:false,art:['six-forge-plaque']});
+      for (const [destination,exit] of Object.entries(scene.exits)) navigationArrow(destination,exit);
+    }
     return;
   }
   const dialogue = state.dialogue;
@@ -804,19 +827,7 @@ function renderStage() {
   }
   const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'elbow');
   if (!slimePhase && dialogue?.lines.length && dialogue.sceneEffect !== 'farm-crow-sight' && !(spriteTransition && dialogue.sceneEffect === 'five-awakening')) {
-    const [speaker,lineText] = dialogue.lines[line];
-    const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
-    const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
-      'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
-      'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
-      'Teddy':[78,7], 'Gracie':[48,7], 'Crow':room === 'farm-woods' ? [7,3] : [39,2] };
-    const [left,top] = anchors[speaker] ?? [50,8];
-    bubble.style.setProperty('--left',`${left}%`);
-    bubble.style.setProperty('--top',`${top}%`);
-    bubble.append(el('strong',null,speaker),el('span',null,lineText));
-    if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
-    stage.append(bubble);
-    if (!panel.open) bubble.focus({preventScroll:true});
+    renderDialogueBubble(dialogue,room,canPinch);
   }
 }
 

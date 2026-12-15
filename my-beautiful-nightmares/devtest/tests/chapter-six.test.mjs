@@ -71,3 +71,33 @@ test('autosave and manual slots load Chapter Six with the saved room and retaine
  assert.equal(readProgress(JSON.stringify({...s,room:'street'})),null);
  assert.equal(readProgress(JSON.stringify({...s,chapter:5})),null);
 });
+
+import { forgePlaqueBounds, forgePlaqueDialogue, forgeCreditsTribute } from '../chapter-six.mjs';
+import { advance, visibleTarget } from '../world.mjs';
+test('Forge plaque is optional, Eye-only, repeatable and grants no progression or inventory',()=>{
+ const s=completedFive(); startChapterSix(s);
+ assert.equal(interaction(s,'forge-plaque','eye'),null);
+ s.room='six-boiler';
+ assert(visibleTarget(s,'forge-plaque'));
+ for(const mode of ['hand','talk']) assert.equal(interaction(s,'forge-plaque',mode),null);
+ for(const selection of [{type:'item',id:'light'},{type:'ability',id:'mumbles'}])
+  assert.equal(interaction(s,'forge-plaque','eye',selection),null);
+ const before=structuredClone(s);
+ assert.equal(interaction(s,'forge-plaque','eye').kind,'examine');
+ assert.equal(inspect(s,'forge-plaque','eye'),'');
+ assert.deepEqual(s.dialogue.lines,[['You','Installed by Forge. Never serviced.'],['Lottie',"Well, I hope he knows what he's doing!"]]);
+ assert.deepEqual(s.dialogue.lines,forgePlaqueDialogue);
+ assert.equal(s.dialogue.after,null);
+ assert.equal(travel(s,'six-kitchen'),false);
+ advance(s);
+ assert.deepEqual(readProgress(JSON.stringify(s)),s);
+ advance(s);
+ assert.deepEqual(s,before);
+ inspect(s,'forge-plaque','eye');advance(s);advance(s);
+ assert.deepEqual(s,before);
+ assert(travel(s,'six-kitchen'));
+ assert.equal(interaction(s,'forge-plaque','eye'),null);
+ assert.equal(forgeCreditsTribute,'In recognition of Forge — who built the worlds we dreamed up.');
+ const [x,y,w,h]=forgePlaqueBounds;
+ assert(x>=0&&y>=0&&w>=8&&h>=8&&x+w<58&&y+h<=100);
+});

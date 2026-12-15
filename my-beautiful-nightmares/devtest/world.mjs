@@ -1,4 +1,4 @@
-import { chapterSixRooms, castleTravel } from './chapter-six.mjs?v=castle-progression-1';
+import { chapterSixRooms, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=forge-plaque-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
@@ -133,7 +133,7 @@ export function readProgress(raw) {
       if (state.chapter === 6 || castleRoom) {
         if (state.chapter !== 6 || !castleRoom) return null;
         state.finished = false;
-        state.dialogue = null;
+        state.dialogue = restoreCastleDialogue(state);
         state.pending = null;
         return state;
       }
@@ -250,7 +250,7 @@ const pickups = { book:['music-right','You find a torn half of some sheet music 
 const discovered = (s,id) => s.found.includes(mainIds[id]);
 export const porchOpen = state => state.door && !state.story.doubleDeparted;
 export function visibleTarget(s,target) {
-  if (s.chapter === 6) return false;
+  if (s.chapter === 6) return castleTargetVisible(s,target);
   if (target === 'environment') return Boolean(rooms[s.room][3]);
   if (!targets[s.room].includes(target)) return false;
   if (target === 'shadow') return s.inventory.includes('light') && shadowRooms[s.shadow] === s.room;
@@ -283,7 +283,7 @@ const handLabels = {
 };
 
 export function interaction(s,target,cursor,selection) {
-  if (s.chapter === 6) return null;
+  if (s.chapter === 6) return castleInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return workshopInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFourRooms,s.room)) return farmInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return chapterThreeInteraction(s,target,cursor,selection);
@@ -323,6 +323,7 @@ const abilityPuzzles = {
 };
 
 export function inspect(s,target,cursor,selection) {
+  if (s.chapter === 6) return castleInspect(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return inspectWorkshop(s,target,cursor,selection);
   if (Object.hasOwn(chapterFourRooms,s.room)) return inspectFarm(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return inspectChapterThree(s,target,cursor,selection);

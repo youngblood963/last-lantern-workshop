@@ -1,4 +1,5 @@
 // Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
+import { speak } from "./progress.mjs";
 const r=(name,art,exits)=>({name,art,exits});
 const e=(direction,bounds)=>[direction,bounds];
 export const castleLocations={
@@ -42,4 +43,35 @@ export function startChapterSix(s) {
  s.dialogue=null;
  s.pending=null;
  return true;
+}
+
+// Optional, repeatable retirement tribute. It grants nothing and changes no story flags.
+export const forgePlaqueBounds = [20,40,13,14];
+export const forgePlaqueDialogue = [
+ ['You','Installed by Forge. Never serviced.'],
+ ['Lottie',"Well, I hope he knows what he's doing!"]
+];
+export const forgeCreditsTribute = 'In recognition of Forge — who built the worlds we dreamed up.';
+export function castleTargetVisible(s,target) {
+ return s.chapter===6 && s.room==='six-boiler' && target==='forge-plaque';
+}
+export function castleInteraction(s,target,cursor,selection) {
+ return castleTargetVisible(s,target) && !s.dialogue && !s.finished && cursor==='eye' && !selection
+   ? {kind:'examine',label:"Inspect Manufacturer's Plaque"} : null;
+}
+export function castleInspect(s,target,cursor,selection) {
+ if (castleInteraction(s,target,cursor,selection)) {
+   speak(s,forgePlaqueDialogue.map(line=>[...line]));
+   s.dialogue.sceneEffect='six-forge-plaque';
+ }
+ return '';
+}
+export function restoreCastleDialogue(s) {
+ const d=s.dialogue;
+ if (s.room==='six-boiler' && d?.sceneEffect==='six-forge-plaque' &&
+     Number.isInteger(d.index) && d.index>=0 && d.index<forgePlaqueDialogue.length &&
+     JSON.stringify(d.lines)===JSON.stringify(forgePlaqueDialogue)) {
+   return {lines:forgePlaqueDialogue.map(line=>[...line]),index:d.index,after:null,sceneEffect:'six-forge-plaque'};
+ }
+ return null;
 }

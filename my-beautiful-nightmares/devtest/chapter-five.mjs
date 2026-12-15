@@ -322,7 +322,9 @@ export function inspectWorkshop(s,id,mode,selection) {
     q.crossing = ability('troll') ? 'vines' : 'web';
     lottie(s,q.crossing === 'vines' ? "Look! We can climb up those vines!" : 'A silk ladder!');
   } else if (id === 'overgrowth' && ability('werewolf')) {
-    q.opening = true; narrate(s,"The overgrowth has been cleared."); scene(s,'five-clear-growth');
+    q.opening = true;
+    speak(s,[['Werewolf','Ach, that was nothing, lass! Much easier than scratching those blasted fleas!']]);
+    scene(s,'five-clear-growth');
   } else if (id === 'boards' && ability('zombie')) {
     q.boards = true; narrate(s,"The rotten boards crumble away."); scene(s,'five-rot');
   } else if (id === 'cog' && ability('living-scarecrow') && !q.cogDropped) {

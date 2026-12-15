@@ -1,4 +1,4 @@
-import { chapterSixRooms, castleChapterName, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=castle-navigation-2';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=castle-gameplay-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
@@ -42,6 +42,7 @@ export const itemClass = {
 };
 
 export const itemDefinitions = {
+  ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[name]])=>[id,{name,classification:id==='six-dog-ball'?itemClass.reusableTool:itemClass.consumableQuest}])),
   ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems,...chapterFiveItems}).map(([id,[name]]) => [id,{
     name, classification:itemClass.consumableQuest,
   }])),
@@ -74,6 +75,7 @@ export const roster = [
 ];
 export const mainIds = { doll:'living-doll', bed:'monster-under-the-bed', shadow:'shadow-creature', double:'doppelganger' };
 export const bios = {
+  ...chapterSixBios,
   ...chapterTwoBios,
   ...chapterThreeBios,
   ...chapterFiveBios,
@@ -133,6 +135,7 @@ export function readProgress(raw) {
       if (state.chapter === 6 || castleRoom) {
         if (state.chapter !== 6 || !castleRoom) return null;
         state.finished = false;
+        restoreCastleProgress(state);
         state.dialogue = restoreCastleDialogue(state);
         state.pending = null;
         return state;
@@ -170,12 +173,12 @@ export function consumeQuestItem(state, id) {
 }
 
 export function combinationPlan(state, parts) {
-  if (state.chapter === 6 || state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
-  return (state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
+  if (state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
+  return (state.chapter === 6 ? castleRecipes : state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
 }
 
 export function combine(state, ...parts) {
-  if (state.chapter === 6 || new Set(parts).size !== parts.length || !parts.every(id => state.inventory.includes(id))) return null;
+  if (new Set(parts).size !== parts.length || !parts.every(id => state.inventory.includes(id))) return null;
   const recipe = state.tutorial
     ? { 'broken-bell+clapper':'repaired-bell' }
     : { 'music-left+music-right':'music', 'battery+flashlight':'light' };
@@ -185,6 +188,7 @@ export function combine(state, ...parts) {
   if (!result || state.acquired.includes(result)) return null;
   consume(state,...parts);
   give(state,result);
+  if(state.chapter===6) speak(state,[['Lottie',result==='six-grape-juice' ? 'A little squeezing and... homemade grape juice!' : 'There! Now I can blow it up again.']]);
   return result;
 }
 
@@ -192,6 +196,7 @@ export function advance(state) {
   const dialogue = state.dialogue;
   if (!dialogue || ++dialogue.index < dialogue.lines.length) return;
   state.dialogue = null;
+  if (state.chapter === 6) finishCastleDialogue(state,dialogue.after);
   if (state.chapter === 3) finishChapterThreeDialogue(state,dialogue.after);
   if (state.chapter === 5 || dialogue.after === 'living-slime') finishWorkshopDialogue(state,dialogue.after);
   if (state.chapter === 4) finishFarmDialogue(state,dialogue.after);
@@ -211,9 +216,8 @@ export function advance(state) {
 
 export function travel(state, room) {
   if (state.chapter === 6) {
-    if (state.dialogue || state.finished || castleTravel(state.room,room) !== room || state.room === room) return false;
-    state.room = room;
-    return true;
+    if (state.dialogue || state.finished || state.room === room) return false;
+    return enterCastleRoom(state,room);
   }
   const link = rooms[state.room][2].includes(room) || (state.room === 'street' && room === 'cemetery-entrance');
   if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room) || !workshopExitAllowed(state,room)) return false;
@@ -421,7 +425,7 @@ function askNeighbor(s) {
 }
 
 export function hint(s,cursor = 'talk') {
-  if (s.chapter === 6) return;
+  if (s.chapter === 6) return hintCastle(s);
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
   if (Object.hasOwn(chapterFiveRooms,s.room)) return hintWorkshop(s);
   if (Object.hasOwn(chapterFourRooms,s.room)) return hintFarm(s);

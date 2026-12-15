@@ -953,3 +953,43 @@ dialog.options-panel {
 
 /* Chapter Six characters remain passive scene sprites, with no interaction targets. */
 .castle-grayscale { filter: grayscale(1); }
+
+/* Chapter Six — non-interactive cinematic layers */
+.castle-snow,.castle-cinematic,.castle-homecoming{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.castle-snow i{position:absolute;left:var(--x);top:-5%;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:castle-snow var(--duration) var(--delay) linear infinite}
+@keyframes castle-snow{0%{transform:translate(0,0);opacity:0}15%{opacity:.55}100%{transform:translate(32px,65vh);opacity:.12}}
+.castle-silhouette{filter:none!important}
+.castle-silhouette::after{content:''}
+.castle-cinematic{background:#000;animation:castle-transition 1.5s both}
+@keyframes castle-transition{0%,100%{opacity:0}40%,60%{opacity:.92}}
+.castle-telescope{position:absolute;left:17%;top:2%;width:66%;height:94%;object-fit:cover;clip-path:circle(44%);box-shadow:0 0 0 100vmax #000;pointer-events:none}
+.castle-footprints{position:absolute;right:20%;bottom:24%;font-size:5vw;color:#eee;letter-spacing:1vw;transform:rotate(-28deg);pointer-events:none}
+.castle-homecoming{background:#000;animation:castle-ending 2.5s forwards}
+@keyframes castle-ending{from{opacity:0}to{opacity:1}}
+.reduce .castle-cinematic,.reduce .castle-snow{display:none}
+@media(prefers-reduced-motion:reduce){.castle-cinematic,.castle-snow{display:none}.castle-homecoming{animation:none}}
+
+.castle-recruit-color{animation:castle-color 1.8s ease-out both}
+@keyframes castle-color{from{filter:grayscale(1)}to{filter:grayscale(0)}}
+
+@media(prefers-reduced-motion:reduce){.castle-recruit-color{animation:none}}
+.reduce .castle-recruit-color{animation:none}
+.castle-gear{animation:castle-gear 1.5s linear 1;transform-origin:center}
+.castle-gear-reverse{animation-direction:reverse}
+.castle-gear-chain{animation:castle-chain 1.1s ease-in-out alternate 2}
+.castle-cinematic.six-mechanical{animation-delay:1.2s}
+.castle-rubble{animation:castle-rubble 1s ease-out both}
+.castle-spiders{animation:castle-crawl .8s ease-in both}
+.castle-crawl,.castle-shadow{animation:castle-crawl 1.3s ease-in both}
+.castle-tear{animation:castle-tear .9s ease-out both}
+@keyframes castle-gear{to{transform:rotate(360deg)}}
+@keyframes castle-chain{to{transform:translateY(8px)}}
+@keyframes castle-rubble{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes castle-crawl{to{transform:translate(20px,-8px) scale(.25);opacity:0}}
+@keyframes castle-tear{to{transform:translateY(40px) rotate(12deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.castle-gear,.castle-gear-chain,.castle-spiders,.castle-shadow,.castle-crawl,.castle-tear,.castle-rubble{animation:none}}
+.reduce :is(.castle-gear,.castle-gear-chain,.castle-spiders,.castle-shadow,.castle-crawl,.castle-tear,.castle-rubble){animation:none}
+.castle-memory{position:absolute;left:20%;top:7%;width:60%;height:86%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 12px #fff7);animation:castle-memory 1s ease-out both}
+@keyframes castle-memory{from{opacity:0}to{opacity:1}}
+.reduce .castle-memory{animation:none}
+@media(prefers-reduced-motion:reduce){.castle-memory{animation:none}}

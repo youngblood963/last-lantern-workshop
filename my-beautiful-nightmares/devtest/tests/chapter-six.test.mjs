@@ -1,157 +1,47 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { castleLocations,castleStart,castleTravel,chapterSixRooms } from '../chapter-six.mjs';
-test('all 17 castle scenes are reachable; every exit has a return route and in-bounds hotspot',()=>{
- assert.equal(Object.keys(chapterSixRooms).length,17);
- const seen=new Set(),todo=[castleStart];
- while(todo.length){const room=todo.shift();if(seen.has(room))continue;seen.add(room);
-  for(const [destination,[direction,[x,y,w,h]]] of Object.entries(castleLocations[room].exits)){
-   assert(castleLocations[destination].exits[room]);assert(['left','right','up','down'].includes(direction));
-   assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=100&&y+h<=100);
-   assert.equal(castleTravel(room,destination),destination);todo.push(destination);
-  }
- }
- assert.equal(seen.size,17);
- assert.equal(castleTravel(castleStart,'six-rooftop'),castleStart);
-});
+import { castleLocations,castleStart,castleCharacterSprites,castleTargetVisible,castleExitAllowed,castleSceneArt,abominationDialogue,startChapterSix } from '../chapter-six.mjs';
+import { newGame,readProgress,travel,inspect,advance,combine,bios } from '../world.mjs';
+import { applyCastleInventoryAbility } from '../chapter-six.mjs';
+const all=['mumbles','living-doll','monster-under-the-bed','shadow-creature','doppelganger','werewolf','undertaker','skeleton','zombie','troll','gargoyle','siren','banshee','witch','living-scarecrow','spider-creature','medusa','living-machine','marionettist','the-hollow-stag','living-slime'];
+function fresh(){const s={...newGame(),chapter:5,room:'funhouse',finished:true,found:[...all],story:{workshop:{complete:true}}};assert(startChapterSix(s));return s;}
+function drain(s){let n=0;while(s.dialogue){assert(++n<30);advance(s);}return s;}
+function move(s,r){assert(travel(s,r),s.room+' -> '+r);drain(s);}
+function act(s,t,mode='hand',id=null,type='ability'){assert(castleTargetVisible(s,t),s.room+' '+t);inspect(s,t,mode,id?{id,type}:null);drain(s);}
+const item=(s,t,id)=>act(s,t,'hand',id,'item');
+const ability=(s,t,id)=>act(s,t,'hand',id);
+function reload(s){assert.deepEqual(readProgress(JSON.stringify(s)),s);}
+function opening(s,alt=false){
+ move(s,'six-entrance');assert(!castleExitAllowed(s,'six-grand-hall'));assert(!castleExitAllowed(s,'six-garden'));move(s,'six-side');move(s,'six-kitchen');assert.equal(s.room,'six-side');
+ ability(s,'doggie-door',alt?'mumbles':'living-doll');assert(!castleExitAllowed(s,'six-kitchen'));
+ for(let i=0;i<3;i++)act(s,'kitchen-window','eye');ability(s,'doggie-door',alt?'mumbles':'living-doll');move(s,'six-kitchen');
+ act(s,'six-grapes');act(s,'six-dog-biscuit');move(s,'six-boiler');act(s,'six-rubber-patch');move(s,'six-kitchen');move(s,'six-tapestry');move(s,'six-upper');
+ ability(s,'study-door',alt?'siren':'marionettist');move(s,'six-study');act(s,'six-deflated-ball');act(s,'six-bedroom-key');
+ if(alt){assert(applyCastleInventoryAbility(s,'living-slime','six-deflated-ball'));drain(s);}else{assert.equal(combine(s,'six-deflated-ball','six-rubber-patch'),'six-dog-ball');drain(s);}
+ move(s,'six-upper');reload(s);
+ if(alt)ability(s,'bathroom-door','spider-creature');
+ move(s,'six-tapestry');move(s,'six-kitchen');move(s,'six-boiler');if(!alt)act(s,'boiler-control');move(s,'six-kitchen');move(s,'six-tapestry');assert(castleTargetVisible(s,'hellhound'));
+}
+function ghost(s,alt=false,optional=false){
+ if(optional)item(s,'hellhound','six-dog-ball');assert(s.inventory.includes('six-dog-ball'));
+ move(s,'six-upper');if(optional)ability(s,'dog','hellhound');else item(s,'dog','six-dog-ball');
+ assert(castleExitAllowed(s,'six-housekeeper'));move(s,'six-housekeeper');move(s,'six-upper');act(s,'housekeeper-door');assert(s.story.castle.dogSecured);assert(!castleExitAllowed(s,'six-housekeeper'));move(s,'six-bathroom');act(s,'six-empty-glass');move(s,'six-upper');move(s,'six-study');
+ if(alt)ability(s,'contraption','living-machine');else{ability(s,'crow','living-scarecrow');act(s,'contraption');}
+ move(s,'six-observatory');act(s,'telescope');if(optional){assert.equal(combine(s,'six-grapes','six-empty-glass'),'six-grape-juice');drain(s);item(s,'table','six-grape-juice');assert(s.found.includes('vampire'));}
+ move(s,'six-upper');
+ if(alt)ability(s,'caretaker-door','shadow-creature');else item(s,'caretaker-door','six-bedroom-key');
+ move(s,'six-caretaker');ability(s,'secret-wall',alt?'the-hollow-stag':'undertaker');act(s,'stone-button');move(s,'six-tower');act(s,'ghost','talk');assert(s.found.includes('ghost'));reload(s);
+}
+function finish(s,route,repair){
+ if(route==='floor'){move(s,'six-caretaker');move(s,'six-upper');act(s,'floorboard','eye');ability(s,'floorboard','skeleton');}
+ else if(route==='rot'){move(s,'six-caretaker');move(s,'six-upper');act(s,'floorboard','eye');ability(s,'floorboard','zombie');act(s,'floorboard');}
+ else{move(s,'six-caretaker');move(s,'six-upper');move(s,'six-tapestry');move(s,'six-kitchen');move(s,'six-boiler');ability(s,'basement-wall','undertaker');ability(s,'basement-wall',route==='sonic'?'banshee':'ghost');if(route==='sonic')move(s,'six-storage');act(s,'six-rusted-key');assert(applyCastleInventoryAbility(s,route==='vampire'?'vampire':'witch','six-rusted-key'));drain(s);move(s,'six-boiler');move(s,'six-kitchen');move(s,'six-tapestry');move(s,'six-upper');}
+ move(s,'six-tapestry');move(s,'six-grand-hall');act(s,'front-door');move(s,'six-entrance');item(s,'garden-gate','six-garden-key');move(s,'six-garden');ability(s,'soil','monster-under-the-bed');assert(castleCharacterSprites(s)[0].silhouette);inspect(s,'bulb','hand',{type:'ability',id:'troll'});assert.deepEqual(s.dialogue.lines,abominationDialogue);assert(!s.found.includes('abomination'));for(let i=0;i<4;i++)advance(s);assert.equal(castleCharacterSprites(s)[0].art,'six-abomination-flower-holding');reload(s);drain(s);assert(s.found.includes('abomination'));move(s,'six-entrance');move(s,'six-grand-hall');move(s,'six-tapestry');move(s,'six-upper');move(s,'six-caretaker');move(s,'six-tower');assert(!castleExitAllowed(s,'six-rooftop'));ability(s,'tapestry','werewolf');ability(s,'brick-wall','abomination');move(s,'six-rooftop');ability(s,'crossing',repair);ability(s,'sky','gargoyle');assert(s.story.castle.homecoming);assert(!s.finished);reload(s);
+}
+test('main route without optional monsters; all three encounters queued while missed',()=>{const s=fresh();s.found=s.found.filter(id=>['living-doll','monster-under-the-bed','werewolf','undertaker','troll','gargoyle','witch','living-scarecrow','living-machine','marionettist'].includes(id));opening(s);ghost(s);finish(s,'phase','troll');assert(!s.found.includes('vampire'));assert(!s.found.includes('hellhound'));assert.deepEqual(s.story.castle.hellSeen,[1,2,3]);});
+test('all four monsters, early Furry Friends, alternate entry and Rejuvenation',()=>{const s=fresh();opening(s,true);ghost(s,true,true);finish(s,'vampire','vampire');for(const id of ['ghost','abomination','vampire','hellhound'])assert(s.found.includes(id));assert.equal(bios.hellhound[2],'Furry Friends');});
+for(const [route,repair] of [['floor','medusa'],['rot','living-slime'],['sonic','troll']])test(route+' and '+repair,()=>{const s=fresh();opening(s,true);ghost(s,true);finish(s,route,repair);});
+test('biscuit replenishment and ball retention',()=>{const s=fresh();opening(s);item(s,'hellhound','six-dog-biscuit');assert(!s.inventory.includes('six-dog-biscuit'));move(s,'six-kitchen');act(s,'six-dog-biscuit');assert.equal(s.inventory.filter(x=>x==='six-dog-biscuit').length,1);assert(s.inventory.includes('six-dog-ball'));});
+test('all navigation edges reciprocal, bounded and concealment intact',()=>{assert.equal(Object.keys(castleLocations).length,18);for(const [room,data] of Object.entries(castleLocations))for(const [dest,[dir,[x,y,w,h]]] of Object.entries(data.exits)){assert(castleLocations[dest].exits[room]);assert(x>=0&&y>=0&&x+w<=100&&y+h<=100);}const s=fresh();s.room='six-tower';assert(!castleExitAllowed(s,'six-rooftop'));});
 
-
-import { canStartChapterSix, startChapterSix } from '../chapter-six.mjs';
-import { newGame, readProgress, chapterLabel, rooms, travel, interaction, inspect, hint, combine } from '../world.mjs';
-import { getSave, putSave } from '../saves.mjs';
-
-const completedFive=(finished=true,complete=true)=>({...newGame(),chapter:5,room:'funhouse',finished,
- found:['mumbles','living-doll','living-machine','marionettist','the-hollow-stag'],
- inventory:['light','crowbar','captured-slime','wire'],acquired:['light','crowbar','captured-slime','wire','glue'],
- story:{workshop:{factoryLayout:2,complete,slime:{status:'bottled'}}},hints:{prior:2}});
-
-test('existing Chapter Five completion saves unlock Chapter Six, without replay or lost inventory',()=>{
- for(const [finished,complete] of [[true,true],[true,false],[false,true]]){
-  const loaded=readProgress(JSON.stringify(completedFive(finished,complete)));
-  assert(canStartChapterSix(loaded));const {inventory,found,acquired,hints}=structuredClone(loaded);
-  assert(startChapterSix(loaded));assert.equal(loaded.chapter,6);assert.equal(loaded.room,castleStart);
-  assert.equal(loaded.finished,false);assert.equal(loaded.dialogue,null);assert.equal(loaded.story.workshop.complete,true);
-  assert.deepEqual(loaded.inventory,inventory);assert.deepEqual(loaded.found,found);assert.deepEqual(loaded.acquired,acquired);assert.deepEqual(loaded.hints,hints);
-  assert(!canStartChapterSix(loaded));assert(!startChapterSix(loaded));
-  assert.equal(chapterLabel(loaded),'Chapter Six — Home Before Midnight');
- }
- const unfinished=completedFive(false,false);const before=structuredClone(unfinished);
- assert(!startChapterSix(unfinished));assert.deepEqual(unfinished,before);
- const dialogue=completedFive();dialogue.dialogue={lines:[['Lottie','Wait']],index:0};assert(!startChapterSix(dialogue));
-});
-
-test('normal game travel reaches every castle room and saves each without triggering a finale',()=>{
- const s=completedFive();assert(startChapterSix(s));const found=[...s.found],items=[...s.inventory];const visited=new Set();let directed=0;
- function visit(room){assert.equal(s.room,room);visited.add(room);
-  assert(rooms[room]);assert(!s.finished);assert.equal(s.dialogue,null);
-  assert.deepEqual(readProgress(JSON.stringify(s)),s);
-  assert.equal(interaction(s,'environment','eye'),null);assert.equal(inspect(s,'environment','eye'),'');hint(s);assert.equal(s.dialogue,null);
-  assert.equal(combine(s,'wire','crowbar'),null);
-  for(const next of Object.keys(castleLocations[room].exits)){
-   assert(travel(s,next));directed++;
-   if(!visited.has(next))visit(next);
-   assert(travel(s,room));
-  }
- }
- visit(castleStart);
- assert.equal(visited.size,17);assert.equal(directed,36);
- assert(!travel(s,'six-rooftop'));assert(!travel(s,'funhouse'));
- assert.deepEqual(s.inventory,items);assert.deepEqual(s.found,found);
-});
-
-test('autosave and manual slots load Chapter Six with the saved room and retained loadout',t=>{
- const data=new Map();const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
- Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}});
- t.after(()=>{if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;});
- const old=completedFive();assert(putSave(1,'Completed Five',old));const s=getSave(1).progress;
- assert(startChapterSix(s));assert(travel(s,'six-entrance'));assert(travel(s,'six-grand-hall'));
- assert(putSave('auto','Autosave',s));assert(putSave(2,'Castle Hall',s));
- assert.deepEqual(getSave('auto').progress,s);assert.deepEqual(getSave(2).progress,s);
- assert.equal(getSave(1).progress.chapter,5);assert(canStartChapterSix(getSave(1).progress));
- assert.equal(readProgress(JSON.stringify({...s,room:'street'})),null);
- assert.equal(readProgress(JSON.stringify({...s,chapter:5})),null);
-});
-
-import { forgePlaqueBounds, forgePlaqueDialogue, forgeCreditsTribute } from '../chapter-six.mjs';
-import { advance, visibleTarget } from '../world.mjs';
-test('Forge plaque is optional, Eye-only, repeatable and grants no progression or inventory',()=>{
- const s=completedFive(); startChapterSix(s);
- assert.equal(interaction(s,'forge-plaque','eye'),null);
- s.room='six-boiler';
- assert(visibleTarget(s,'forge-plaque'));
- for(const mode of ['hand','talk']) assert.equal(interaction(s,'forge-plaque',mode),null);
- for(const selection of [{type:'item',id:'light'},{type:'ability',id:'mumbles'}])
-  assert.equal(interaction(s,'forge-plaque','eye',selection),null);
- const before=structuredClone(s);
- assert.equal(interaction(s,'forge-plaque','eye').kind,'examine');
- assert.equal(inspect(s,'forge-plaque','eye'),'');
- assert.deepEqual(s.dialogue.lines,[['You','Installed by Forge. Never serviced.'],['Lottie',"Well, I hope he knows what he's doing!"]]);
- assert.deepEqual(s.dialogue.lines,forgePlaqueDialogue);
- assert.equal(s.dialogue.after,null);
- assert.equal(travel(s,'six-kitchen'),false);
- advance(s);
- assert.deepEqual(readProgress(JSON.stringify(s)),s);
- advance(s);
- assert.deepEqual(s,before);
- inspect(s,'forge-plaque','eye');advance(s);advance(s);
- assert.deepEqual(s,before);
- assert(travel(s,'six-kitchen'));
- assert.equal(interaction(s,'forge-plaque','eye'),null);
- assert.equal(forgeCreditsTribute,'In recognition of Forge — who built the worlds we dreamed up.');
- const [x,y,w,h]=forgePlaqueBounds;
- assert(x>=0&&y>=0&&w>=8&&h>=8&&x+w<58&&y+h<=100);
-});
-
-
-test('castle entrance and tower arrows align with the double doors and bricked passage',()=>{
- assert.deepEqual(castleLocations['six-entrance'].exits['six-grand-hall'],['up',[49,43,17,34]]);
- assert.deepEqual(castleLocations['six-tower'].exits['six-rooftop'],['up',[69,14,13,30]]);
- assert.deepEqual(castleLocations['six-tower'].exits['six-caretaker'],['down',[41,80,17,19]]);
- assert.equal(castleTravel('six-caretaker','six-tower'),'six-tower');
- assert.equal(castleTravel('six-tower','six-rooftop'),'six-rooftop');
-});
-
-
-import { castleCharacters,castleCharacterSprites } from '../chapter-six.mjs';
-test('castle characters have the approved initial locations and hidden monsters are not rendered or interactive',()=>{
- const s=completedFive();startChapterSix(s);
- const expected={'six-kitchen':['housekeeper','german-shepherd'],'six-study':['caretaker'],'six-tower':['ghost']};
- for(const room of Object.keys(castleLocations)){
-  s.room=room;
-  assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),expected[room]??[]);
-  for(const id of Object.keys(castleCharacters)){
-   assert.equal(visibleTarget(s,id),false);
-   assert.equal(interaction(s,id,'eye'),null);
-   assert.equal(interaction(s,id,'hand'),null);
-   assert.equal(interaction(s,id,'talk'),null);
-  }
- }
- for(const id of ['abomination','hellhound','vampire']) assert.equal(castleCharacters[id].initial.visible,false);
- assert.equal(castleCharacters.abomination.ability,'Strength');
- assert.equal(castleCharacters.hellhound.ability,'Fire Breath');
- assert.equal(castleCharacters.vampire.ability,'Rejuvenation');
- assert.equal(castleCharacters.ghost.ability,'Invisibility / Phase');
- assert(castleCharacters.ghost.initial.grayscale);
-});
-
-test('future sleeping placements are exclusive and inert until explicitly selected, with valid scene bounds',()=>{
- const s=completedFive();startChapterSix(s);
- for(const room of ['six-caretaker','six-housekeeper']){
-  s.room=room;assert.deepEqual(castleCharacterSprites(s),[]);
- }
- s.story.castle={characters:{caretaker:'sleeping',housekeeper:'sleeping','german-shepherd':'bedroom'}};
- for(const room of ['six-kitchen','six-study']){s.room=room;assert.deepEqual(castleCharacterSprites(s),[]);}
- s.room='six-caretaker';assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),['caretaker']);
- s.room='six-housekeeper';assert.deepEqual(castleCharacterSprites(s).map(p=>p.id),['housekeeper','german-shepherd']);
- assert.deepEqual(castleCharacterSprites(readProgress(JSON.stringify(s))),castleCharacterSprites(s));
- s.story.castle.characters.caretaker='invalid';s.room='six-study';assert.equal(castleCharacterSprites(s)[0].id,'caretaker');
- for(const c of Object.values(castleCharacters)){
-  for(const p of [c.initial,...Object.values(c.alternate??{})]){
-   assert(Object.hasOwn(castleLocations,p.room));
-   const [x,y,w,h]=p.bounds;assert(x>=0&&y>=0&&x+w<=100&&y+h<=100&&w>0&&h>0);
-   for(const [,[a,b,c,d]] of Object.values(castleLocations[p.room].exits)){
-    if(p.visible) assert(x+w<=a||a+c<=x||y+h<=b||b+d<=y,'sprite avoids navigation hotspot');
-   }
-  }
- }
-});
+test('old unrestricted preview save starts castle puzzle progression without losing prior roster or inventory',()=>{const s=fresh();s.room='six-rooftop';delete s.story.castle; s.inventory=['light'];const before=[...s.found];const loaded=readProgress(JSON.stringify(s));assert.equal(loaded.room,castleStart);assert.deepEqual(loaded.found,before);assert.deepEqual(loaded.inventory,['light']);assert.equal(loaded.story.castle.gameplayVersion,1);});

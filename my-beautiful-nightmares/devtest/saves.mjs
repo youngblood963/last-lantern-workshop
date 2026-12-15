@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=home-before-midnight-1';
+import { localKey, readProgress } from './world.mjs?v=castle-gameplay-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

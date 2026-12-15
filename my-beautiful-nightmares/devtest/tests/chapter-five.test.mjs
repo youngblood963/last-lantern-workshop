@@ -265,3 +265,21 @@ test('both Wendigo discovery methods share the revised reveal and recruitment',(
     assert.ok(s.found.includes('the-hollow-stag'));
   }
 });
+
+test('Razor Claws clears the factory overgrowth and starts the Werewolf cameo only once',()=>{
+  const s = openGame();
+  s.room = 'factory-rear';
+  assert.equal(inspect(s,'overgrowth','hand',ability('troll')),'That doesn’t seem to work here.');
+  assert.ok(!workshop(s).opening && !s.dialogue);
+  assert.equal(inspect(s,'overgrowth','hand',ability('werewolf')),'');
+  assert.ok(workshop(s).opening);
+  assert.equal(s.dialogue.sceneEffect,'five-clear-growth');
+  assert.deepEqual(s.dialogue.lines,[
+    ['Werewolf','Ach, that was nothing, lass! Much easier than scratching those blasted fleas!'],
+  ]);
+  const restored = save(s);
+  quiet(restored);
+  assert.equal(inspect(restored,'overgrowth','hand',ability('werewolf')),'');
+  assert.equal(restored.dialogue,null);
+  move(restored,'factory-interior');
+});

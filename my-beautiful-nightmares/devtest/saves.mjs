@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=funhouse-brothers-1';
+import { localKey, readProgress } from './world.mjs?v=castle-progression-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';
@@ -69,3 +69,4 @@ export function applyTutorialReward(progress) {
   try { unlocked ||= localStorage.getItem(mumblesRewardKey) === '1'; } catch {}
   if (unlocked) progress.found.push('mumbles');
 }
+

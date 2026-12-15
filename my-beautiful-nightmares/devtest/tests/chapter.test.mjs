@@ -99,7 +99,7 @@ function double(s) {
   return s;
 }
 test('canonical roster and return routes',() => {
-  assert.equal(Object.keys(rooms).length,45);
+  assert.equal(Object.keys(rooms).length,62);
   assert.equal(new Set(roster.flat()).size,24);
   for (const [room,[,,neighbors]] of Object.entries(rooms))
     for (const neighbor of neighbors) {
@@ -284,6 +284,12 @@ test('Doppelgänger departs only after recruitment and exit, including legacy sa
 test('All rooms offer unique, repeatable Eye scenery examinations', () => {
   const descriptions = new Set();
   for (const [room,[label,,,description]] of Object.entries(rooms)) {
+    // Chapter Six currently provides unrestricted navigation, not scenery dialogue.
+    if (room.startsWith('six-')) {
+      const state = {...newGame(),chapter:6,room};
+      assert.equal(interaction(state,'environment','eye'),null);
+      continue;
+    }
     const state = {...newGame(),room};
     const original = structuredClone(state);
     assert.ok(description && !descriptions.has(description));
@@ -352,3 +358,4 @@ test('Mumbles can retrieve the battery before the Living Doll is recruited', () 
   assert.deepEqual(state.found,['mumbles',mainIds.doll]);
   assert.deepEqual(state.inventory,['flashlight','battery']);
 });
+

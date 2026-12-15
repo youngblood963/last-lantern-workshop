@@ -30,8 +30,8 @@ jobs:
           npm ci --prefix tools/artwork-hosting --ignore-scripts --no-audit --no-fund
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
-      - name: Test Chapter Six exploration graph
-        run: node --test my-beautiful-nightmares/devtest/tests/chapter-six.test.mjs
+      - name: Test game progression, navigation and saves
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,hints.test,loadout.test,presentation.test,saves.test}.mjs
       - name: Upload and verify Chapter Six castle artwork
         if: github.ref == 'refs/heads/main'
         env:

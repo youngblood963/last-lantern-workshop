@@ -14,3 +14,60 @@ test('all 17 castle scenes are reachable; every exit has a return route and in-b
  assert.equal(seen.size,17);
  assert.equal(castleTravel(castleStart,'six-rooftop'),castleStart);
 });
+
+
+import { canStartChapterSix, startChapterSix } from '../chapter-six.mjs';
+import { newGame, readProgress, chapterLabel, rooms, travel, interaction, inspect, hint, combine } from '../world.mjs';
+import { getSave, putSave } from '../saves.mjs';
+
+const completedFive=(finished=true,complete=true)=>({...newGame(),chapter:5,room:'funhouse',finished,
+ found:['mumbles','living-doll','living-machine','marionettist','the-hollow-stag'],
+ inventory:['light','crowbar','captured-slime','wire'],acquired:['light','crowbar','captured-slime','wire','glue'],
+ story:{workshop:{factoryLayout:2,complete,slime:{status:'bottled'}}},hints:{prior:2}});
+
+test('existing Chapter Five completion saves unlock Chapter Six, without replay or lost inventory',()=>{
+ for(const [finished,complete] of [[true,true],[true,false],[false,true]]){
+  const loaded=readProgress(JSON.stringify(completedFive(finished,complete)));
+  assert(canStartChapterSix(loaded));const {inventory,found,acquired,hints}=structuredClone(loaded);
+  assert(startChapterSix(loaded));assert.equal(loaded.chapter,6);assert.equal(loaded.room,castleStart);
+  assert.equal(loaded.finished,false);assert.equal(loaded.dialogue,null);assert.equal(loaded.story.workshop.complete,true);
+  assert.deepEqual(loaded.inventory,inventory);assert.deepEqual(loaded.found,found);assert.deepEqual(loaded.acquired,acquired);assert.deepEqual(loaded.hints,hints);
+  assert(!canStartChapterSix(loaded));assert(!startChapterSix(loaded));
+  assert.equal(chapterLabel(loaded),'Chapter Six — Gothic Castle');
+ }
+ const unfinished=completedFive(false,false);const before=structuredClone(unfinished);
+ assert(!startChapterSix(unfinished));assert.deepEqual(unfinished,before);
+ const dialogue=completedFive();dialogue.dialogue={lines:[['Lottie','Wait']],index:0};assert(!startChapterSix(dialogue));
+});
+
+test('normal game travel reaches every castle room and saves each without triggering a finale',()=>{
+ const s=completedFive();assert(startChapterSix(s));const found=[...s.found],items=[...s.inventory];const visited=new Set();let directed=0;
+ function visit(room){assert.equal(s.room,room);visited.add(room);
+  assert(rooms[room]);assert(!s.finished);assert.equal(s.dialogue,null);
+  assert.deepEqual(readProgress(JSON.stringify(s)),s);
+  assert.equal(interaction(s,'environment','eye'),null);assert.equal(inspect(s,'environment','eye'),'');hint(s);assert.equal(s.dialogue,null);
+  assert.equal(combine(s,'wire','crowbar'),null);
+  for(const next of Object.keys(castleLocations[room].exits)){
+   assert(travel(s,next));directed++;
+   if(!visited.has(next))visit(next);
+   assert(travel(s,room));
+  }
+ }
+ visit(castleStart);
+ assert.equal(visited.size,17);assert.equal(directed,36);
+ assert(!travel(s,'six-rooftop'));assert(!travel(s,'funhouse'));
+ assert.deepEqual(s.inventory,items);assert.deepEqual(s.found,found);
+});
+
+test('autosave and manual slots load Chapter Six with the saved room and retained loadout',t=>{
+ const data=new Map();const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}});
+ t.after(()=>{if(previous)Object.defineProperty(globalThis,'localStorage',previous);else delete globalThis.localStorage;});
+ const old=completedFive();assert(putSave(1,'Completed Five',old));const s=getSave(1).progress;
+ assert(startChapterSix(s));assert(travel(s,'six-entrance'));assert(travel(s,'six-grand-hall'));
+ assert(putSave('auto','Autosave',s));assert(putSave(2,'Castle Hall',s));
+ assert.deepEqual(getSave('auto').progress,s);assert.deepEqual(getSave(2).progress,s);
+ assert.equal(getSave(1).progress.chapter,5);assert(canStartChapterSix(getSave(1).progress));
+ assert.equal(readProgress(JSON.stringify({...s,room:'street'})),null);
+ assert.equal(readProgress(JSON.stringify({...s,chapter:5})),null);
+});

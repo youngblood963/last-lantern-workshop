@@ -1,4 +1,4 @@
-import { castleLocations, castleStart, castleTitle, castleTravel } from './chapter-six.mjs?v=castle-art-1';
+import { castleLocations, canStartChapterSix, startChapterSix } from './chapter-six.mjs?v=castle-progression-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
@@ -8,8 +8,8 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=funhouse-brothers-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=midway-opening-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-progression-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-progression-1';
 import { showCollection } from './sanctuary.mjs?v=funhouse-brothers-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=funhouse-brothers-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
@@ -311,6 +311,15 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished || spriteTransition || abilityPlayback) return;
+  if (state.chapter === 6) {
+    // Examine/select retained items and abilities without consuming or applying them.
+    selection = selection?.id === id && selection?.type === type ? null : {id,type};
+    feedback = selection ? 'Castle interactions are not available yet.' : '';
+    if (selection) mode = 'hand';
+    render();
+    openLoadout(type,id);
+    return;
+  }
   if (id === 'captured-slime' && gearboxInspection) return;
   if (type === 'item' && (id === 'toolbox' || id === 'gloves-box') && openWorkshopContainer(state,id)) {
     selection = null;
@@ -670,6 +679,16 @@ function renderCathedral(room, dialogue) {
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
+  if (state.chapter === 6 && !state.tutorial) {
+    const scene = castleLocations[room];
+    clearHighlight();
+    stage.replaceChildren(image(art(scene.art),'scene',scene.name));
+    stage.dataset.cursor = mode;
+    stage.classList.remove('tutorial-study');
+    $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
+    for (const [destination,exit] of Object.entries(scene.exits)) navigationArrow(destination,exit);
+    return;
+  }
   const dialogue = state.dialogue;
   const line = dialogue?.index ?? 0;
   const slimePhase = slimePresentation?.dialogue === dialogue ? slimePresentation?.phase : null;
@@ -857,7 +876,7 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
-  $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
+  $('guide').disabled = Boolean(state.chapter === 6 || state.dialogue || state.finished || spriteTransition);
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
@@ -873,7 +892,10 @@ function render() {
   if (state.tutorial === lessons.complete && !state.dialogue) {
     chapter.append(button('Tutorial Complete',tutorialComplete));
     if (!panel.open) tutorialComplete();
-  } else if (!state.tutorial && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
+  } else if (canStartChapterSix(state)) {
+    chapter.append(button('Continue to Chapter Six',beginChapterSix));
+    chapter.append(button('Chapter Five Complete',complete));
+  } else if (!state.tutorial && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
   else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished || spriteTransition);
@@ -994,7 +1016,18 @@ function beginChapterTwo() {
   if (panel.open) panel.close();
   render();
 }
+function beginChapterSix() {
+  if (!startChapterSix(state)) return;
+  selection = null;
+  feedback = '';
+  mode = 'hand';
+  gearboxInspection = false;
+  if (panel.open) panel.close();
+  render();
+  $('room').focus({preventScroll:true});
+}
 function complete() {
+  if (state.chapter === 6) return;
   const first = state.chapter === 1;
   const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters
     : state.chapter === 3 ? chapterThreeMonsters : state.chapter === 4 ? chapterFourMonsters : chapterFiveMonsters;
@@ -1022,6 +1055,7 @@ function complete() {
     startChapterFive(state);
     render();
   }));
+  if (canStartChapterSix(state)) content.push(button('Continue to Chapter Six',beginChapterSix));
   const title = state.chapter === 3 ? `${chapterLabel(state)} Complete` : `CHAPTER ${chapters[state.chapter].number.toUpperCase()} COMPLETE`;
   openPanel(title,...content);
 }
@@ -1051,7 +1085,7 @@ function launch(progress, source) {
     openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
   }
   if (state.dialogue?.sceneEffect === 'five-puppet-memory') showPuppetMemory();
-  if (state.chapter >= 3 && state.finished) complete();
+  if (canStartChapterSix(state) || (state.chapter >= 3 && state.chapter < 6 && state.finished)) complete();
   else if (state.dialogue?.sceneEffect === 'farm-crow-sight') showCrowSight();
   if (!state.dialogue && !panel.open) $('room').focus({preventScroll:true});
 }
@@ -1309,32 +1343,7 @@ panel.addEventListener('close',() => {
   }
   stage.querySelector('.bubble')?.focus({preventScroll:true});
 });
-function exploreCastle() {
-  let room=castleStart;
-  $('title-screen').hidden=true;
-  $('game').hidden=false;
-  const controls=[...$('cursors').querySelectorAll('button'), ...['guide','inventory-button','abilities-button','sanctuary','options'].map($)];
-  controls.forEach(control=>{control.disabled=true;});
-  $('cancel').hidden=true;
-  $('chapter-title').textContent=castleTitle;
-  $('status').textContent='Artwork exploration — no progress is saved.';
-  $('scene-layout').style.setProperty('--ratio',1672/941);
-  $('chapter-action').replaceChildren(button('Return to Title',()=>{
-    const url=new URL(location.href);url.searchParams.delete('castle');location.assign(url.href);
-  }));
-  stage.dataset.cursor='hand';
-  function draw() {
-    const scene=castleLocations[room];
-    $('room').textContent=scene.name;
-    stage.replaceChildren(image(art(scene.art),'scene',scene.name));
-    for(const [destination,exit] of Object.entries(scene.exits)){
-      navigationArrow(destination,exit,next=>{room=castleTravel(room,next);draw();},`Go to ${castleLocations[destination].name}`);
-    }
-  }
-  draw();
-}
 titleScreen();
-if(new URLSearchParams(location.search).get('castle')==='explore') exploreCastle();
 
 // Keep motion tied to the live scene clock, never to time outside the game.
 let previousWorkshopFrame = performance.now();
@@ -1360,5 +1369,6 @@ function animateWorkshop(now) {
   requestAnimationFrame(animateWorkshop);
 }
 requestAnimationFrame(animateWorkshop);
-window.addEventListener('pagehide',() => { if (state.chapter === 5 && !$('game').hidden) autosave(); });
+window.addEventListener('pagehide',() => { if ([5,6].includes(state.chapter) && !$('game').hidden) autosave(); });
+
 

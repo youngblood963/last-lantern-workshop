@@ -1,3 +1,4 @@
+import { castleLocations } from '../chapter-six.mjs';
 import { workshopExits } from '../chapter-five.mjs';
 import { farmExits } from '../chapter-four.mjs';
 import { chapterThreeExits } from '../chapter-three.mjs';
@@ -8,7 +9,7 @@ import { actions, dollShelf, exits, shadows } from '../scene-layout.mjs';
 import { localKey, newGame, readProgress, restore, rooms, targets } from '../world.mjs';
 
 test('Every story route has a scene hotspot and its reverse route', () => {
-  const arrows = {...exits,...chapterTwoExits,...chapterThreeExits,...farmExits,...workshopExits};
+  const arrows = {...exits,...chapterTwoExits,...chapterThreeExits,...farmExits,...workshopExits, ...Object.fromEntries(Object.entries(castleLocations).map(([room,scene])=>[room,scene.exits]))};
   for (const [room,[,,destinations]] of Object.entries(rooms)) {
     assert.deepEqual(Object.keys(arrows[room]).sort(), [...destinations].sort());
     for (const destination of destinations) {
@@ -68,3 +69,4 @@ test('The doll sprites and the puzzle target share the lower bedroom shelf', () 
   assert.equal(actions.shelf,dollShelf.hotspot);
   assert.ok(x >= left && x+w <= left+width && y >= top && y+h <= top+height);
 });
+

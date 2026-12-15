@@ -1,4 +1,4 @@
-// Chapter Six artwork exploration only. Progression and save-state are intentionally not involved.
+// Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
 const r=(name,art,exits)=>({name,art,exits});
 const e=(direction,bounds)=>[direction,bounds];
 export const castleLocations={
@@ -25,4 +25,21 @@ export const castleTitle='Chapter Six — Gothic Castle';
 export const chapterSixRooms=Object.fromEntries(Object.entries(castleLocations).map(([id,{name,exits}])=>[id,[name,1672/941,Object.keys(exits),'']]));
 export function castleTravel(room,destination){
  return Object.hasOwn(castleLocations[room]?.exits ?? {},destination)?destination:room;
+}
+
+
+// Both completion representations are accepted for saves made before Chapter Six existed.
+export function canStartChapterSix(s) {
+ return !s.tutorial && s.chapter===5 && !s.dialogue &&
+   Boolean(s.finished || s.story?.workshop?.complete);
+}
+export function startChapterSix(s) {
+ if (!canStartChapterSix(s)) return false;
+ (s.story.workshop ??= {}).complete=true;
+ s.chapter=6;
+ s.room=castleStart;
+ s.finished=false;
+ s.dialogue=null;
+ s.pending=null;
+ return true;
 }

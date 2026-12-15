@@ -1,3 +1,4 @@
+import { chapterSixRooms, castleTravel } from './chapter-six.mjs?v=castle-progression-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
@@ -12,6 +13,7 @@ import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, e
   farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=chapter-five-devtest-1';
 
 export const rooms = {
+  ...chapterSixRooms,
   ...chapterFiveRooms,
   ...chapterFourRooms,
   ...chapterThreeRooms,
@@ -91,6 +93,7 @@ export const chapters = {
   3: { number: 'Three', title: 'Little Sinners' },
   4: { number: 'Four', title: 'Something Wicked This Way Grows' },
   5: { number: 'Five', title: 'Some Assembly Required' },
+  6: { number: 'Six', title: 'Gothic Castle' },
 };
 export const chapterLabel = ({ chapter }) => {
   const { number, title } = chapters[chapter];
@@ -125,6 +128,16 @@ export function readProgress(raw) {
       && state.story && state.hints) {
       state.chapter ??= 1;
       if (!Object.hasOwn(chapters,state.chapter)) return null;
+      // Castle progress is a normal save. Do not run earlier-chapter inventory migrations here.
+      const castleRoom = Object.hasOwn(chapterSixRooms,state.room);
+      if (state.chapter === 6 || castleRoom) {
+        if (state.chapter !== 6 || !castleRoom) return null;
+        state.finished = false;
+        state.dialogue = null;
+        state.pending = null;
+        return state;
+      }
+      if (state.chapter === 5 && !state.dialogue && state.story.workshop?.complete) state.finished = true;
       if (state.finished && state.chapter === 1 && canEnterChapterTwo(state)) state.story.chapterOneComplete = true;
       if (state.room !== 'porch' && state.found.includes(mainIds.double)) {
         state.story.doubleDeparted = true;
@@ -157,12 +170,12 @@ export function consumeQuestItem(state, id) {
 }
 
 export function combinationPlan(state, parts) {
-  if (state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
+  if (state.chapter === 6 || state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
   return (state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
 }
 
 export function combine(state, ...parts) {
-  if (new Set(parts).size !== parts.length || !parts.every(id => state.inventory.includes(id))) return null;
+  if (state.chapter === 6 || new Set(parts).size !== parts.length || !parts.every(id => state.inventory.includes(id))) return null;
   const recipe = state.tutorial
     ? { 'broken-bell+clapper':'repaired-bell' }
     : { 'music-left+music-right':'music', 'battery+flashlight':'light' };
@@ -197,6 +210,11 @@ export function advance(state) {
 }
 
 export function travel(state, room) {
+  if (state.chapter === 6) {
+    if (state.dialogue || state.finished || castleTravel(state.room,room) !== room || state.room === room) return false;
+    state.room = room;
+    return true;
+  }
   const link = rooms[state.room][2].includes(room) || (state.room === 'street' && room === 'cemetery-entrance');
   if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room) || !workshopExitAllowed(state,room)) return false;
   if (state.room === 'porch') {
@@ -232,6 +250,7 @@ const pickups = { book:['music-right','You find a torn half of some sheet music 
 const discovered = (s,id) => s.found.includes(mainIds[id]);
 export const porchOpen = state => state.door && !state.story.doubleDeparted;
 export function visibleTarget(s,target) {
+  if (s.chapter === 6) return false;
   if (target === 'environment') return Boolean(rooms[s.room][3]);
   if (!targets[s.room].includes(target)) return false;
   if (target === 'shadow') return s.inventory.includes('light') && shadowRooms[s.shadow] === s.room;
@@ -264,6 +283,7 @@ const handLabels = {
 };
 
 export function interaction(s,target,cursor,selection) {
+  if (s.chapter === 6) return null;
   if (Object.hasOwn(chapterFiveRooms,s.room)) return workshopInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFourRooms,s.room)) return farmInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return chapterThreeInteraction(s,target,cursor,selection);
@@ -400,6 +420,7 @@ function askNeighbor(s) {
 }
 
 export function hint(s,cursor = 'talk') {
+  if (s.chapter === 6) return;
   if (cursor !== 'talk' || s.dialogue || s.finished) return;
   if (Object.hasOwn(chapterFiveRooms,s.room)) return hintWorkshop(s);
   if (Object.hasOwn(chapterFourRooms,s.room)) return hintFarm(s);
@@ -439,3 +460,4 @@ export function hint(s,cursor = 'talk') {
   speak(s,talk('Lottie',message),null);
   s.dialogue.hint = true;
 }
+

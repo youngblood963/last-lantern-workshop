@@ -25,7 +25,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
       else sprite('item-wooden-cogwheel',cog,'five-natural');
     } else if (id === 'cabinet') {
       sprite(q.cabinet ? `five-cabinet-${q.cabinet}` : art,bounds,'five-natural');
-    } else if (id === 'friend') sprite('five-sister-worried',bounds);
+    } else if (id === 'friend') sprite('five-sister-ribbon-worried',bounds);
     else if (id === 'puppet') sprite(art,bounds,'five-natural');
     else if (art.startsWith('item-')) {
       const placement = {
@@ -67,7 +67,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     sprite('five-fisher',[50,39,15,53]);
   }
   if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl') {
-    if (effect === 'five-crow-startle') sprite('five-sister',[65,44,15,49]);
-    if (effect === 'five-awakening') sprite('five-sister-surprised',[43,45,14,48]);
+    if (effect === 'five-crow-startle') sprite('five-sister-ribbon-pointing',[65,44,15,49]);
+    if (effect === 'five-awakening') sprite('five-sister-ribbon-surprised',[43,45,14,48]);
   }
 }

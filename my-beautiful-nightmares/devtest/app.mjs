@@ -2,7 +2,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=portable-black-goo-2';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=living-machine-chest-1';
+import { renderWorkshop } from './render-workshop.mjs?v=chapter-five-red-ribbon-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
@@ -793,7 +793,6 @@ function renderStage() {
     const [left,top] = anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
-    if (chapterFive && speaker === 'Little Girl') bubble.append(image(art('sister-talk'),'five-girl-portrait',''));
     bubble.append(el('strong',null,speaker),el('span',null,lineText));
     if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
     stage.append(bubble);

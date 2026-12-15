@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);

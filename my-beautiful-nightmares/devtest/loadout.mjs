@@ -1,9 +1,9 @@
 import { assetPath } from './asset-path.mjs';
-import { chapterFiveItems } from './chapter-five.mjs';
+import { chapterFiveItems } from './chapter-five.mjs?v=chapter-five-slime-ooze-2';
 import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
 import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
 import { chapterFourItems } from './chapter-four.mjs?v=chapter-five-devtest-1';
-import { items, bios } from './world.mjs?v=chapter-five-devtest-1';
+import { items, bios } from './world.mjs?v=chapter-five-slime-ooze-2';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems,...chapterFiveItems}).map(([id,[,description]]) => [id,description])),

@@ -101,3 +101,12 @@ test('Forge plaque is optional, Eye-only, repeatable and grants no progression o
  const [x,y,w,h]=forgePlaqueBounds;
  assert(x>=0&&y>=0&&w>=8&&h>=8&&x+w<58&&y+h<=100);
 });
+
+
+test('castle entrance and tower arrows align with the double doors and bricked passage',()=>{
+ assert.deepEqual(castleLocations['six-entrance'].exits['six-grand-hall'],['up',[49,43,17,34]]);
+ assert.deepEqual(castleLocations['six-tower'].exits['six-rooftop'],['up',[69,14,13,30]]);
+ assert.deepEqual(castleLocations['six-tower'].exits['six-caretaker'],['down',[41,80,17,19]]);
+ assert.equal(castleTravel('six-caretaker','six-tower'),'six-tower');
+ assert.equal(castleTravel('six-tower','six-rooftop'),'six-rooftop');
+});

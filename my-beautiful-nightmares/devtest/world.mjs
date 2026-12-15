@@ -1,4 +1,4 @@
-import { chapterSixRooms, castleChapterName, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=home-before-midnight-1';
+import { chapterSixRooms, castleChapterName, castleTravel, castleTargetVisible, castleInteraction, castleInspect, restoreCastleDialogue } from './chapter-six.mjs?v=castle-navigation-2';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=midway-opening-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };

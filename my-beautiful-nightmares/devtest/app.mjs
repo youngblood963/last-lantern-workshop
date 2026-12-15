@@ -1,4 +1,4 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=home-before-midnight-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds } from './chapter-six.mjs?v=castle-navigation-2';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
@@ -9,7 +9,7 @@ import { interactionHighlight, highlightMasks } from './interaction-highlights.m
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=home-before-midnight-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=home-before-midnight-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-navigation-2';
 import { showCollection } from './sanctuary.mjs?v=funhouse-brothers-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=funhouse-brothers-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';

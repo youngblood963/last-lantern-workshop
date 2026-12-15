@@ -20,7 +20,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
       const reuniting = s.dialogue?.after === 'five-doll-return';
       const reunited = s.dialogue?.after === 'marionettist';
       const appearance = reuniting ? 'five-marionettist-reunion' : reunited ? '' : 'five-marionettist-grieving';
-      sprite(reuniting || reunited ? art : 'five-marionettist-grief',bounds,appearance);
+      sprite(reuniting || reunited ? 'five-marionettist-boy' : 'five-marionettist-grief',bounds,appearance);
       if (q.dollCompany && s.dialogue?.after !== 'marionettist') sprite('doll',[65,58,10,31],'five-doll-mirror');
     } else if (id === 'cog') {
       const cog = q.cogDropped ? [68,78,3,5] : [72,35,3,5];

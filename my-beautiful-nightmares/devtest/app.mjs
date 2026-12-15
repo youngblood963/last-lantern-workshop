@@ -2,7 +2,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=funhouse-brothers-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=marionettist-reunion-1';
+import { renderWorkshop } from './render-workshop.mjs?v=marionette-boy-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-monsters-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
@@ -429,7 +429,7 @@ const departureArt = {
   'living-doll':'doll','monster-under-the-bed':'bed-monster','shadow-creature':'shadow',
   doppelganger:'double','skeleton-reveal':'skeleton','undertaker-reveal':'undertaker-true',
   gargoyle:'gargoyle', banshee:'banshee', troll:'troll',
-  'living-machine':'five-machine','the-hollow-stag':'five-wendigo-cuddle',marionettist:'five-marionettist',
+  'living-machine':'five-machine','the-hollow-stag':'five-wendigo-cuddle',marionettist:'five-marionettist-boy',
   'zombie-reveal':'zombie','werewolf-recruit':'werewolf-well','mumbles-recruit':'mumbles',
 };
 function departingSprite(dialogue) {

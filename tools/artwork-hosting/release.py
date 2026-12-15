@@ -92,7 +92,16 @@ def verify_remote(row, *, metadata_only=False):
                 raise
         time.sleep(delay)
 
-def upload(root, row, bucket, endpoint):
+def upload(root, row, bucket, endpoint, *, skip_existing=False):
+    if skip_existing:
+        # Check R2 directly so a missing object never warms the public CDN's 404 cache.
+        existing = subprocess.run([
+            'aws', 's3api', 'head-object', '--endpoint-url', endpoint,
+            '--region', 'auto', '--bucket', bucket, '--key', key_for(row),
+        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if existing.returncode == 0:
+            verify_remote(row)
+            return
     subprocess.run([
         'aws', 's3api', 'put-object', '--endpoint-url',
         endpoint, '--region', 'auto',
@@ -111,7 +120,7 @@ def upload(root, row, bucket, endpoint):
                 raise
         time.sleep(delay)
 
-def verify(root, rows, receipt, put, jobs=1):
+def verify(root, rows, receipt, put, jobs=1, *, skip_existing=False):
     files = list(checked_artwork(root, rows))
     if not files:
         raise ValueError('The reviewed upload manifest is empty.')
@@ -120,7 +129,7 @@ def verify(root, rows, receipt, put, jobs=1):
     def check(row):
         try:
             if put:
-                upload(root, row, os.environ['LLW_R2_BUCKET'], r2_endpoint())
+                upload(root, row, os.environ['LLW_R2_BUCKET'], r2_endpoint(), skip_existing=skip_existing)
             else:
                 verify_remote(row)
         except subprocess.CalledProcessError as error:
@@ -215,6 +224,8 @@ def main():
         if action != 'plan':
             cmd.add_argument('receipt', type=Path)
             cmd.add_argument('--jobs', type=int, choices=range(1, 17), default=1)
+        if action == 'upload':
+            cmd.add_argument('--skip-existing', action='store_true')
     candidate = sub.add_parser('stage')
     candidate.add_argument('receipt', type=Path)
     candidate.add_argument('omissions', type=Path)
@@ -239,7 +250,8 @@ def main():
                 parser.error('Set R2_ENDPOINT or LLW_R2_ACCOUNT_ID, and LLW_R2_BUCKET.')
             if not shutil.which('aws'):
                 parser.error('Install AWS CLI v2 in the authenticated environment.')
-        verify(args.root, manifest(args.manifest), args.receipt, args.command == 'upload', args.jobs)
+        verify(args.root, manifest(args.manifest), args.receipt, args.command == 'upload', args.jobs,
+               skip_existing=getattr(args, 'skip_existing', False))
 
 if __name__ == '__main__':
     main()

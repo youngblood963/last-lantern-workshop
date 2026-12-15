@@ -993,3 +993,12 @@ dialog.options-panel {
 @keyframes castle-memory{from{opacity:0}to{opacity:1}}
 .reduce .castle-memory{animation:none}
 @media(prefers-reduced-motion:reduce){.castle-memory{animation:none}}
+
+/* Keep the ornamental border fixed outside the scrolling modal content. */
+dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:visible; }
+.loadout-content { box-sizing:border-box; max-height:calc(91dvh - 2px); padding:clamp(.85rem,3vw,1.4rem); overflow:auto; }
+@media(min-width:761px){.loadout-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.castle-bedroom-return {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:castle-bedroom-in 1.4s 3.7s forwards;pointer-events:none}
+@keyframes castle-bedroom-in{to{opacity:1}}
+.reduce .castle-bedroom-return{opacity:1}
+@media(prefers-reduced-motion:reduce){.castle-bedroom-return{opacity:1;animation:none}}

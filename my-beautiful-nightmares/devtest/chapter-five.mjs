@@ -295,7 +295,7 @@ function machineAction(s,use,hand) {
       return;
     }
   }
-  if (q.panel) return lottie(s,"He's missing some of his insides!");
+  if (q.panel) return lottie(s,machineGearboxReady(s) ? (q.machineParts.includes("winding-crank") ? "Now I can wind him up." : "I think he needs winding up, but I don't see a crank anywhere.") : "He's missing some of his insides!");
   return narrate(s,'The access panel is held in place by screws.');
 }
 export function inspectWorkshop(s,id,mode,selection) {
@@ -350,6 +350,8 @@ export function inspectWorkshop(s,id,mode,selection) {
   } else if (id === 'wendigo' && !q.wendigoRevealed && (use('light') || ability('siren'))) {
     q.wendigoRevealed = true;
     speak(s,[['Wendigo',"Don't hurt me! I'm just a baby!"],['Lottie',"I won't hurt you, silly! Are you all right?"]]);
+  } else if (id === 'wendigo' && !q.wendigoRevealed) {
+    lottie(s,"I saw something move!");
   } else if (id === 'wendigo' && q.wendigoRevealed && use('stage-teddy')) {
     consume(s,'stage-teddy');
     speak(s,[['Wendigo',"A teddy bear! Can I cuddle him?"],['Wendigo',"He's so soft! I'm gonna love him forever!"],

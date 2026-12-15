@@ -1,17 +1,17 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=castle-gameplay-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=castle-polish-2';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
+  workshopTargets } from './chapter-five.mjs?v=castle-polish-2';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=marionette-boy-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=home-before-midnight-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-gameplay-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-gameplay-1';
-import { showCollection } from './sanctuary.mjs?v=castle-gameplay-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=castle-gameplay-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-polish-2';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-polish-2';
+import { showCollection } from './sanctuary.mjs?v=castle-polish-2';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=castle-polish-2';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=funhouse-brothers-1';
@@ -22,7 +22,7 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=chapter-five-devtest-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=castle-polish-2';
 import { farmBackground, renderFarm } from './render-farm.mjs?v=chapter-five-devtest-1';
 
 const $ = id => document.getElementById(id);
@@ -245,7 +245,7 @@ function activate(target) {
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
-  if(['six-mechanical','six-stone'].includes(effect))playEnvironmentalEffect('chest-open');
+  if(['six-mechanical','six-stone','six-door-close'].includes(effect))playEnvironmentalEffect('chest-open');
   if(effect==='six-dig')playEnvironmentalEffect('dig-earth');
   if(effect==='six-crawl')playEnvironmentalEffect('doll-crawl');
   if(['six-masonry','six-tear'].includes(effect))playFarmSound('farm-metal-break');
@@ -706,7 +706,7 @@ function renderStage() {
       const node=sprite(pose.art,pose.bounds,pose.grayscale ? 'castle-character castle-grayscale' : 'castle-character');
       node.dataset.castleCharacter=pose.id;
       node.alt=pose.name;
-      if(state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
+      if(['abomination','hellhound'].includes(pose.id)&&state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
       if(pose.silhouette)node.classList.add('castle-silhouette');
     }
     for(const prop of castleSceneProps(state))sprite(prop.art,prop.bounds,prop.style);
@@ -730,11 +730,11 @@ function renderStage() {
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
     if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
     
-    if(castle(state).homecoming){stage.append(el('div','castle-homecoming'));return;}
+    if(castle(state).homecoming){stage.append(el('div','castle-homecoming'),image(art('bedroom'),'castle-bedroom-return','Lottie’s original bedroom'));return;}
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
-      for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker'].includes(target.id),secret:false,art:[target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
-      for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination))navigationArrow(destination,room==='six-upper'&&destination==='six-housekeeper'&&castle(state).dogIn?['left',[3,23,12,27]]:exit);
+      for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
+      for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination)&&!(room==='six-upper'&&destination==='six-housekeeper'&&(selection||castle(state).dogIn&&mode==='hand')))navigationArrow(destination,exit);
     }
     return;
   }
@@ -894,6 +894,7 @@ function openLoadout(type, focusId) {
   foot.append(button(gearboxInspection ? 'Return to Gearbox' : 'Return to Scene',() => gearboxInspection ? showGearbox() : panel.close()));
   openPanel(title,grid,details,message,foot);
   panel.classList.add('loadout');
+ const content=el('div','loadout-content');content.append(...panel.childNodes);panel.append(content);
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function syncVisibleVoice() {
@@ -911,7 +912,7 @@ function render() {
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
-  $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
+  $('room').textContent = state.tutorial ? study.name : state.chapter===6&&castle(state).homecoming?'Lottie’s Bedroom':rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
@@ -951,7 +952,7 @@ function render() {
   }
 }
 function openPanel(title,...children) {
-  panel.classList.remove('loadout','options-panel');
+  panel.classList.remove('loadout','options-panel','sanctuary-panel');
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
@@ -970,6 +971,8 @@ function openPanel(title,...children) {
     content.append(header,actions);
     panel.classList.add('options-panel');
     panel.replaceChildren(content);
+  } else if(title==='Sanctuary'||children[0]?.classList.contains('bio')) {
+    const content=el('div','loadout-content');content.append(header,...children);panel.classList.add('sanctuary-panel');panel.replaceChildren(content);
   } else panel.replaceChildren(header,...children);
   if (!panel.open) panel.showModal();
   header.querySelector('button').focus();

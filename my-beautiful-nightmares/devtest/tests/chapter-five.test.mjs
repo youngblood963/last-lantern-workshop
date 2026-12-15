@@ -334,3 +334,14 @@ test('both brothers use the appropriate Funhouse response before and after Machi
     assert.equal(s.dialogue,null);
   }
 });
+
+test('machine conditional clue follows gearbox installation and hidden Wendigo clue is not a reveal',()=>{
+ const s=openGame();
+ s.room='factory-basement';
+ Object.assign(workshop(s),{brotherLeft:true,panel:true,machineParts:['drive-chain']});
+ inspect(s,'machine','hand');assert.equal(s.dialogue.lines[0][1],"He's missing some of his insides!");quiet(s);
+ workshop(s).machineParts=['drive-chain','metal-cogwheel'];
+ inspect(s,'machine','hand');assert.equal(s.dialogue.lines[0][1],"I think he needs winding up, but I don't see a crank anywhere.");quiet(s);
+ s.room='factory-woods';workshop(s).wendigoSeen=true;
+ inspect(s,'wendigo','hand');assert.equal(s.dialogue.lines[0][1],"I saw something move!");assert(!workshop(s).wendigoRevealed);
+});

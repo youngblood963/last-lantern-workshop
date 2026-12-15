@@ -953,3 +953,24 @@ dialog.options-panel {
 
 /* Chapter Six characters remain passive scene sprites, with no interaction targets. */
 .castle-grayscale { filter: grayscale(1); }
+
+/* Chapter Six — non-interactive cinematic layers */
+.castle-snow,.castle-cinematic,.castle-homecoming{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.castle-snow i{position:absolute;left:var(--x);top:-5%;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:castle-snow var(--duration) var(--delay) linear infinite}
+@keyframes castle-snow{0%{transform:translate(0,0);opacity:0}15%{opacity:.55}100%{transform:translate(32px,65vh);opacity:.12}}
+.castle-silhouette{filter:none!important}
+.castle-silhouette::after{content:''}
+.castle-cinematic{background:#000;animation:castle-transition 1.5s both}
+@keyframes castle-transition{0%,100%{opacity:0}40%,60%{opacity:.92}}
+.castle-telescope{position:absolute;left:17%;top:2%;width:66%;height:94%;object-fit:cover;clip-path:circle(44%);box-shadow:0 0 0 100vmax #000;pointer-events:none}
+.castle-footprints{position:absolute;right:20%;bottom:24%;font-size:5vw;color:#eee;letter-spacing:1vw;transform:rotate(-28deg);pointer-events:none}
+.castle-homecoming{background:#000;animation:castle-ending 2.5s forwards}
+@keyframes castle-ending{from{opacity:0}to{opacity:1}}
+.reduce .castle-cinematic,.reduce .castle-snow{display:none}
+@media(prefers-reduced-motion:reduce){.castle-cinematic,.castle-snow{display:none}.castle-homecoming{animation:none}}
+
+.castle-recruit-color{animation:castle-color 1.8s ease-out both}
+@keyframes castle-color{from{filter:grayscale(1)}to{filter:grayscale(0)}}
+
+@media(prefers-reduced-motion:reduce){.castle-recruit-color{animation:none}}
+.reduce .castle-recruit-color{animation:none}

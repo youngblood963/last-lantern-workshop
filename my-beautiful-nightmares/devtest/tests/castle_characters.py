@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             page.on('pageerror',lambda error: errors.append(str(error)))
             page.goto(URL,wait_until='domcontentloaded')
             page.evaluate("""({room,alternate}) => {
-                const story=alternate ? {castle:{characters:{caretaker:'sleeping',housekeeper:'sleeping','german-shepherd':'bedroom'}}} : {};
+                const story=alternate ? {castle:{retired:true,bathDone:true,dogIn:true,dogSecured:true}} : {};
                 const progress={version:1,chapter:6,room,inventory:[],acquired:[],found:[],
                   story,hints:{},shadow:0,knocks:0,door:false,intro:false,finished:false,dialogue:null,pending:null,reduceMotion:true};
                 localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Castle fixture',progress}));
@@ -48,7 +48,8 @@ with sync_playwright() as pw:
                     const a=e.getBoundingClientRect(), b=e.parentElement.getBoundingClientRect();
                     return a.left>=b.left-.5&&a.top>=b.top-.5&&a.right<=b.right+.5&&a.bottom<=b.bottom+.5;
                 }"""), (label,room)
-            assert page.locator('#stage .hotspot').count()==0
+            for hidden in ('abomination','vampire','hellhound'):
+                assert page.locator(f'#stage .hotspot[data-target={hidden}]').count()==0
             for arrow in page.locator('#stage .exit-arrow').all():
                 assert arrow.evaluate("""e => {
                     const r=e.getBoundingClientRect();
@@ -56,5 +57,32 @@ with sync_playwright() as pw:
                 }"""), (label,room,alternate)
             assert not errors, (label,room,errors)
             context.close()
-        print(f'{label}: all 12 Chapter Six initial/alternate room states and arrow hit targets verified.')
+        context=browser.new_context(viewport={'width':width,'height':height},has_touch=mobile,is_mobile=mobile,reduced_motion='reduce')
+        page=context.new_page()
+        page.goto(URL,wait_until='domcontentloaded')
+        page.evaluate("""async () => {
+            const {abominationDialogue}=await import('./chapter-six.mjs');
+            const progress={version:1,chapter:6,room:'six-garden',inventory:[],acquired:[],found:['ghost','troll'],
+                 story:{castle:{dug:true,bloom:true,garden:true}},hints:{},shadow:0,knocks:0,door:false,intro:false,
+                 finished:false,dialogue:{lines:abominationDialogue,index:2,after:'abomination',sceneEffect:'six-flower-cinematic'},pending:null,reduceMotion:true};
+            localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Flower fixture',progress}));
+        }""")
+        page.reload(wait_until='domcontentloaded')
+        page.get_by_role('button',name='Continue',exact=True).click()
+        flower=page.locator('#stage .castle-character[data-castle-character=abomination]')
+        flower.evaluate('e=>e.decode()')
+        assert 'flower-worried' in flower.get_attribute('src')
+        assert "Everything I touch breaks" in page.locator('#stage .bubble').inner_text()
+        page.locator('#stage .bubble').click()
+        page.locator('#stage .bubble').click()
+        flower.evaluate('e=>e.decode()')
+        assert 'flower-holding' in flower.get_attribute('src')
+        assert 'carefully places' in page.locator('#stage .bubble').inner_text()
+        for _ in range(4): page.locator('#stage .bubble').click()
+        flower.evaluate('e=>e.decode()')
+        assert 'castle-recruit-color' in flower.get_attribute('class')
+        assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
+        context.close()
+        print(f'{label}: initial/alternate sprites, navigation and Abomination cinematic verified.')
     browser.close()
+

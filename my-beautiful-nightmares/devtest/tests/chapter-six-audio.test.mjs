@@ -47,13 +47,13 @@ test('chapter soundtrack is a single looping source across all 17 rooms, with a 
  assert.match(requests[2],/0ed99fcce7820d4f9ba6ddc78253cfca032dc592d65772cdfb83013f97ee2e4c\/the-keeps-lullaby\.mp3$/);
  assert.equal(sources[2].loop,true);
  assert.equal(sources[2].started,clock);
- const s={...newGame(),chapter:6,room:'six-bridge'};
+ const s={...newGame(),chapter:6,room:'six-bridge',story:{castle:{front:true,garden:true,kitchenVisited:true,kitchenOpen:true,retired:true,caretakerOpen:true,bathDone:true,observatory:true,tower:true,roof:true,storageOpen:true}}};
  const seen=new Set();
  function visit(){const room=s.room;seen.add(room);audio.selectSoundtrack(s.chapter);clock+=1;
   for(const next of Object.keys(castleLocations[room].exits)){if(seen.has(next))continue;assert(travel(s,next));visit();assert(travel(s,room));audio.selectSoundtrack(s.chapter);}
  }
  visit();await settle();
- assert.equal(seen.size,17);assert.equal(requests.length,3);assert.equal(sources.length,3);assert.equal(sources[2].stopped,undefined);
+ assert.equal(seen.size,18);assert.equal(requests.length,3);assert.equal(sources.length,3);assert.equal(sources[2].stopped,undefined);
  audio.setMusicDucked(true);assert.equal(gains[0].gain.value,0.25);
  audio.setSoundEnabled(false);assert.equal(gains[0].gain.value,0);assert.equal(prefs.get('llw-mbn-sound'),'off');
  audio.setSoundEnabled(true);assert.equal(gains[0].gain.value,0.25);

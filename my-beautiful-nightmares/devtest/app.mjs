@@ -1,4 +1,4 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites } from './chapter-six.mjs?v=castle-characters-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=castle-gameplay-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=midway-opening-1';
@@ -8,10 +8,10 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=home-before-midnight-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-navigation-2';
-import { showCollection } from './sanctuary.mjs?v=funhouse-brothers-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=funhouse-brothers-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-gameplay-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-gameplay-1';
+import { showCollection } from './sanctuary.mjs?v=castle-gameplay-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=castle-gameplay-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=funhouse-brothers-1';
@@ -245,6 +245,7 @@ function activate(target) {
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
+  if(['six-mechanical','six-stone','six-masonry'].includes(effect))playEnvironmentalEffect('chest-open');
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
   }
@@ -311,14 +312,8 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished || spriteTransition || abilityPlayback) return;
-  if (state.chapter === 6) {
-    // Examine/select retained items and abilities without consuming or applying them.
-    selection = selection?.id === id && selection?.type === type ? null : {id,type};
-    feedback = selection ? 'Castle interactions are not available yet.' : '';
-    if (selection) mode = 'hand';
-    render();
-    openLoadout(type,id);
-    return;
+  if(state.chapter===6 && type==='item' && selection?.type==='ability' && applyCastleInventoryAbility(state,selection.id,id)){
+    selection=null;if(panel.open)panel.close();render();return;
   }
   if (id === 'captured-slime' && gearboxInspection) return;
   if (type === 'item' && (id === 'toolbox' || id === 'gloves-box') && openWorkshopContainer(state,id)) {
@@ -346,6 +341,7 @@ function select(id,type) {
       selection = null;
       feedback = `Combined into ${items[result]}.`;
       focusId = result;
+      if(state.chapter===6 && state.dialogue && panel.open) panel.close();
       if (state.tutorial) {
         bellCombined(state);
         if (state.dialogue) panel.close();
@@ -463,6 +459,7 @@ function finishDialogue(slimeFadeComplete = false) {
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
+  if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
   if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
   if (finishedHedge && !state.dialogue) complete();
 
@@ -698,7 +695,7 @@ function renderStage() {
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
     clearHighlight();
-    stage.replaceChildren(image(art(scene.art),'scene',scene.name));
+    stage.replaceChildren(image(art(castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -706,14 +703,23 @@ function renderStage() {
       const node=sprite(pose.art,pose.bounds,pose.grayscale ? 'castle-character castle-grayscale' : 'castle-character');
       node.dataset.castleCharacter=pose.id;
       node.alt=pose.name;
+      if(state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
+      if(pose.silhouette)node.classList.add('castle-silhouette');
     }
-    if (room === 'six-boiler') sprite('six-forge-plaque',[22.7,44.1,5.7,6.8]);
-    if (state.dialogue?.lines.length) {
-      renderDialogueBubble(state.dialogue,room);
-    } else {
-      const plaque = actionFor('forge-plaque');
-      if (plaque) hotspot(plaque.label,forgePlaqueBounds,() => activate('forge-plaque'),'forge-plaque',{highlight:true,secret:false,art:['six-forge-plaque']});
-      for (const [destination,exit] of Object.entries(scene.exits)) navigationArrow(destination,exit);
+    for(const prop of castleSceneProps(state))sprite(prop.art,prop.bounds,prop.style);
+    if(['six-bridge','six-entrance','six-side','six-garden','six-rooftop'].includes(room)&&!state.reduceMotion){
+      const snow=el('div','castle-snow');snow.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){let f=el('i');f.style.setProperty('--x',((i*37)%100)+'%');f.style.setProperty('--delay',(-i*1.3)+'s');f.style.setProperty('--duration',(7+i%5)+'s');snow.append(f);}stage.append(snow);
+    }
+    const effect=state.dialogue?.sceneEffect;
+    if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
+    if(['six-mechanical','six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
+    if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
+    
+    if(castle(state).homecoming){stage.append(el('div','castle-homecoming'));return;}
+    if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
+    else {
+      for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker'].includes(target.id),secret:false,art:[target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
+      for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination))navigationArrow(destination,exit);
     }
     return;
   }
@@ -892,7 +898,7 @@ function render() {
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.tutorial ? study.name : rooms[state.room][0];
   $('room').tabIndex = -1;
-  $('guide').disabled = Boolean(state.chapter === 6 || state.dialogue || state.finished || spriteTransition);
+  $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;

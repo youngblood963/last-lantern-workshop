@@ -1,11 +1,13 @@
+import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=castle-gameplay-1';
 import { assetPath } from './asset-path.mjs';
 import { chapterFiveItems } from './chapter-five.mjs?v=funhouse-brothers-1';
 import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
 import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
 import { chapterFourItems } from './chapter-four.mjs?v=chapter-five-devtest-1';
-import { items, bios } from './world.mjs?v=funhouse-brothers-1';
+import { items, bios } from './world.mjs?v=castle-gameplay-1';
 
 export const itemDescriptions = {
+  ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),
   ...Object.fromEntries(Object.entries({...chapterThreeItems,...chapterFourItems,...chapterFiveItems}).map(([id,[,description]]) => [id,description])),
   ...Object.fromEntries(Object.entries(chapterTwoItems).map(([id,[,description]]) => [id,description])),
   'chest-key': 'An antique key with a bow shaped like the lock on the study chest.',
@@ -23,9 +25,9 @@ export const itemDescriptions = {
   key: 'An antique key marked with the emblem of a cemetery gate.',
 };
 
-export const itemArt = id => assetPath(`./art/item-${id === 'captured-slime' ? 'bottle-black-goo' : id}.webp?v=illustrated`);
+export const itemArt = id => assetPath(id.startsWith('six-') ? `./art/six-item-${id.slice(4)}.webp` : `./art/item-${id === 'captured-slime' ? 'bottle-black-goo' : id}.webp?v=illustrated`);
 const abilityIconIds = { 'living-scarecrow':'scarecrow', 'spider-creature':'spider', 'living-machine':'five-0', marionettist:'five-1', 'the-hollow-stag':'five-2', 'living-slime':'five-3' };
-export const abilityArt = id => assetPath(`./art/ability-${abilityIconIds[id] ?? id}.webp`);
+export const abilityArt = id => assetPath(Object.hasOwn(chapterSixBios,id)?`./art/six-ability-${id}.webp`:`./art/ability-${abilityIconIds[id] ?? id}.webp`);
 
 export function loadoutEntries(state, type) {
   if (type === 'item') return [...new Set(state.inventory)].filter(id => Object.hasOwn(items,id)).map(id => ({

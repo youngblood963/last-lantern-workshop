@@ -1,5 +1,5 @@
 // Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
-import { speak } from "./progress.mjs";
+import { speak, give, consume } from "./progress.mjs";
 const r=(name,art,exits)=>({name,art,exits});
 const e=(direction,bounds)=>[direction,bounds];
 export const castleLocations={
@@ -10,7 +10,8 @@ export const castleLocations={
  'six-tapestry':r('Tapestry Hallway','six-tapestry-hallway',{'six-den':e('left',[1,29,15,40]),'six-kitchen':e('right',[74,28,12,40]),'six-upper':e('up',[38,37,22,29]),'six-grand-hall':e('up',[62,28,12,37])}),
  'six-den':r('Den','six-den',{'six-tapestry':e('right',[81,21,18,51])}),
  'six-grand-hall':r('Grand Entrance Hall','six-grand-entrance-hall',{'six-entrance':e('down',[42,30,17,43]),'six-tapestry':e('right',[71,24,22,49])}),
- 'six-boiler':r('Basement and Boiler Room','six-basement-boiler-room',{'six-kitchen':e('up',[58,31,29,37])}),
+ 'six-boiler':r('Basement and Boiler Room','six-basement-boiler-room',{'six-kitchen':e('up',[58,31,29,37]),'six-storage':e('right',[88,23,11,48])}),
+ 'six-storage':r('Hidden Basement Storage','six-storage',{'six-boiler':e('down',[42,78,16,21])}),
  'six-upper':r('Upper Hallway','six-upper-hallway',{'six-housekeeper':e('left',[3,23,12,46]),'six-caretaker':e('up',[19,29,11,38]),'six-tapestry':e('down',[33,48,21,18]),'six-study':e('up',[57,29,11,38]),'six-bathroom':e('right',[70,23,12,44]),'six-observatory':e('right',[84,27,15,39])}),
  'six-caretaker':r("Caretaker’s Bedroom",'six-caretakers-bedroom',{'six-upper':e('right',[83,26,12,43]),'six-tower':e('up',[67,29,13,30])}),
  'six-housekeeper':r("Housekeeper’s Bedroom",'six-housekeepers-bedroom',{'six-upper':e('right',[83,26,12,43])}),
@@ -25,27 +26,37 @@ export const castleLocations={
 // Bounds use the same scene-relative percentages as the existing navigation sprites.
 const placement=(room,art,bounds,visible=true,grayscale=true)=>({room,art,bounds,visible,grayscale});
 export const castleCharacters={
- abomination:{name:'Abomination',mandatory:true,ability:'Strength',initial:placement('six-garden','six-abomination',[39,39,31,54],false,false)},
+ abomination:{name:'Abomination',mandatory:true,ability:'Supernatural Strength',initial:placement('six-garden','six-abomination',[39,39,31,54],false,false)},
  housekeeper:{name:'Housekeeper',initial:placement('six-kitchen','six-housekeeper-standing',[51,21,20,55]),alternate:{sleeping:placement('six-housekeeper','six-housekeeper-sleeping',[9,45.5,17.5,11.5])}},
  caretaker:{name:'Caretaker',initial:placement('six-study','six-caretaker-reading',[15.5,34,22,45]),alternate:{sleeping:placement('six-caretaker','six-caretaker-sleeping',[14,48,20,13.5])}},
  'german-shepherd':{name:'German Shepherd',initial:placement('six-kitchen','six-german-shepherd',[63,69,21,19]),alternate:{bedroom:placement('six-housekeeper','six-german-shepherd',[36,69,20,18])}},
- hellhound:{name:'Hellhound',mandatory:false,missable:true,ability:'Fire Breath',initial:placement('six-tapestry','six-hellhound',[46,63,24,34],false,false)},
+ hellhound:{name:'Hellhound',mandatory:false,missable:true,ability:'Furry Friends',initial:placement('six-tapestry','six-hellhound',[46,63,24,34],false,false)},
  vampire:{name:'Vampire',mandatory:false,missable:true,ability:'Rejuvenation',initial:placement('six-observatory','six-vampire',[56,26,19,53],false,false)},
- ghost:{name:'Ghost',mandatory:true,ability:'Invisibility / Phase',initial:placement('six-tower','six-ghost',[17,19,29,57])}
+ ghost:{name:'Ghost',mandatory:true,ability:'Phase Walk',initial:placement('six-tower','six-ghost',[17,19,29,57])}
 };
-// Future owner-defined puzzles may explicitly select one alternate state per character.
-// Missing or unknown state keys always fall back to the initial placement.
 export function castleCharacterSprites(s) {
  if(s.chapter!==6 || s.tutorial) return [];
- const selected=s.story?.castle?.characters;
- return Object.entries(castleCharacters).flatMap(([id,character])=>{
-  const key=selected?.[id];
-  const pose=character.alternate && Object.hasOwn(character.alternate,key)
-   ? character.alternate[key] : character.initial;
-  return pose.visible && pose.room===s.room ? [{id,name:character.name,...pose}] : [];
- });
+ const q=castle(s), d=s.dialogue;
+ const poses=[];
+ function add(id,p){if(p.room===s.room && p.visible) poses.push({id,name:castleCharacters[id].name,...p});}
+ for(const [id,c] of Object.entries(castleCharacters)){
+ let p={...c.initial};
+ if(id==='caretaker'&&q.retired) p={...c.alternate.sleeping,...(d?.sceneEffect==='six-stone'&&d.index===0?{art:'six-caretaker-startled'}:{})};
+ if(id==='housekeeper') p=q.bathDone?c.alternate.sleeping:q.retired?{...p,visible:false}:q.window>=3?placement('six-study',p.art,[43,35,17,46]):p;
+ if(id==='german-shepherd') p=q.dogIn?c.alternate.bedroom:q.retired?placement('six-upper','six-dog-awake',[69,58,15,29]):q.window>=3?placement('six-study',p.art,[37,71,19,17]):p;
+ if(id==='hellhound') p={...p,visible:!!q.hellActive&&!s.found.includes(id),grayscale:true,...(d?.sceneEffect==='six-hellhound-play'?{art:'six-hellhound-play'}:{})};
+ if(id==='vampire') p={...p,visible:d?.after===id,grayscale:true};
+ if(id==='ghost') p={...p,visible:!s.found.includes(id)};
+ if(id==='abomination') {
+  p={...p,visible:!!q.dug&&!s.found.includes(id),grayscale:true};
+  if(!q.bloom) p={...p,art:'six-abomination-silhouette',silhouette:true,grayscale:false};
+  if(d?.after===id) p={...p,art:d.index>=4?'six-abomination-flower-holding':'six-abomination-flower-worried',bounds:[26,15,47,76]};
+ }
+ if(d?.sceneEffect==='six-recruited-'+id) p={...c.initial,visible:true,grayscale:false,...(id==='abomination'?{art:'six-abomination-flower-holding',bounds:[26,15,47,76]}:{})};
+ add(id,p);
+ }
+ return poses;
 }
-
 export const castleStart='six-bridge';
 export const castleChapterName='Home Before Midnight';
 export const castleTitle=`Chapter Six — ${castleChapterName}`;
@@ -68,6 +79,7 @@ export function startChapterSix(s) {
  s.finished=false;
  s.dialogue=null;
  s.pending=null;
+ castle(s);
  return true;
 }
 
@@ -78,26 +90,228 @@ export const forgePlaqueDialogue = [
  ['Lottie',"Well, I hope he knows what he's doing!"]
 ];
 export const forgeCreditsTribute = 'In recognition of Forge — who built the worlds we dreamed up.';
-export function castleTargetVisible(s,target) {
- return s.chapter===6 && s.room==='six-boiler' && target==='forge-plaque';
+export const castle = s => (s.story.castle ??= {});
+export const chapterSixItems={
+ 'six-deflated-ball':['Deflated Dog Ball','A punctured ball in need of repair.'],
+ 'six-rubber-patch':['Rubber Patch','A patch for a small hole.'],
+ 'six-dog-ball':['Dog Ball','A repaired, reusable ball.'],
+ 'six-dog-biscuit':['Dog Biscuit','A treat for a canine friend.'],
+ 'six-grapes':['Bunch of Grapes','Fresh grapes from the kitchen.'],
+ 'six-empty-glass':['Empty Glass','A clean drinking glass.'],
+ 'six-grape-juice':['Glass of Grape Juice','Freshly squeezed grape juice.'],
+ 'six-bedroom-key':["Caretaker’s Bedroom Key",'Fits the caretaker’s door.'],
+ 'six-rusted-key':['Old Rusted Key','Too rusty to turn.'],
+ 'six-garden-key':['Garden Key','Opens the garden gate.']
+};
+export const chapterSixBios={
+ ghost:['Ghost','six-ghost','Phase Walk','Pass through solid walls.','A courteous, cheerful ghost.','Visitors','Screaming','Tower Staircase','Some of us have manners.'],
+ abomination:['Abomination','six-abomination','Supernatural Strength','Move massive obstacles.','A gentle gardener with enormous hands.','Flowers','Breaking things','Castle Garden','It’s… still alive.'],
+ vampire:['Vampire','six-vampire','Rejuvenation','Restore old objects to their former condition.','A vegetarian aristocrat.','Grape juice','Blood','Hidden Observatory','How delightful!'],
+ hellhound:['Hellhound','six-hellhound','Furry Friends','Befriend and distract animals.','A playful canine with a fiery coat.','Fetch','Loneliness','Tapestry Hallway','Woof!']
+};
+export const castleRecipes=[{parts:['six-deflated-ball','six-rubber-patch'],result:'six-dog-ball'},{parts:['six-grapes','six-empty-glass'],result:'six-grape-juice'}];
+export function applyCastleInventoryAbility(s,ability,item){
+ if(s.chapter!==6||!s.found.includes(ability)||!s.inventory.includes(item)) return false;
+ if(ability==='living-slime'&&item==='six-deflated-ball'){consume(s,item);give(s,'six-dog-ball');say(s,"There! Now I can blow it up again.");return true;}
+ if(['witch','vampire'].includes(ability)&&item==='six-rusted-key'){consume(s,item);gardenKey(s);say(s,"Good as new!");return true;}
+ return false;
 }
-export function castleInteraction(s,target,cursor,selection) {
- return castleTargetVisible(s,target) && !s.dialogue && !s.finished && cursor==='eye' && !selection
-   ? {kind:'examine',label:"Inspect Manufacturer's Plaque"} : null;
+const say=(s,line,after=null)=>speak(s,[['Lottie',line]],after);
+const lines=(s,rows,after=null,effect=null)=>{speak(s,rows,after);if(effect)s.dialogue.sceneEffect=effect;};
+const has=(s,id)=>s.found.includes(id);
+function gardenKey(s){if(!castle(s).garden&&!s.acquired.includes('six-garden-key'))give(s,'six-garden-key');}
+function queueHell(s,n){let q=castle(s);q.hellSeen??=[];q.hellQueue??=[];if(!has(s,'hellhound')&&!q.hellSeen.includes(n)&&!q.hellQueue.includes(n))q.hellQueue.push(n);}
+export function castleExitAllowed(s,d){
+ const q=castle(s), r=s.room;
+ if(!castleLocations[r]?.exits[d]||q.homecoming)return false;
+ if(d==='six-grand-hall'&&r==='six-entrance')return !!q.front;
+ if(d==='six-entrance'&&r==='six-grand-hall')return !!q.front;
+ if(d==='six-garden')return !!q.garden;
+ if(d==='six-kitchen'&&r==='six-side')return !q.kitchenLocked||!!q.kitchenOpen;
+ if(d==='six-study'&&r==='six-upper')return !!q.retired;
+ if(d==='six-caretaker'&&r==='six-upper')return !!q.caretakerOpen;
+ if(d==='six-housekeeper')return !!q.bathDone&&!q.dogIn&&!q.dogSecured;
+ if(d==='six-bathroom')return !!q.bathDone;
+ if(d==='six-observatory')return !!q.observatory;
+ if(d==='six-tower'&&r==='six-caretaker')return !!q.tower;
+ if(d==='six-rooftop')return !!q.roof;
+ if(d==='six-storage')return !!q.storageOpen;
+ return true;
 }
-export function castleInspect(s,target,cursor,selection) {
- if (castleInteraction(s,target,cursor,selection)) {
-   speak(s,forgePlaqueDialogue.map(line=>[...line]));
-   s.dialogue.sceneEffect='six-forge-plaque';
+export function enterCastleRoom(s,d){
+ if(!castleExitAllowed(s,d))return false;
+ const q=castle(s),prev=s.room;
+ if(prev==='six-tapestry'&&q.hellActive){q.hellActive=false;}
+ s.room=d;
+ if(d==='six-kitchen'&&!q.kitchenVisited){q.kitchenVisited=true;lines(s,[['Housekeeper',"Hey! You're not allowed in here! Get out!"]],'six-kitchen-eject');}
+ if(prev==='six-boiler'&&q.bathDone)queueHell(s,1);
+ if(d==='six-tapestry'&&q.bathDone&&q.retired&&!has(s,'hellhound')&&q.hellQueue?.length){
+  q.hellSeen.push(q.hellQueue.shift());q.hellActive=true;
+ }
+ return true;
+}
+export function finishCastleDialogue(s,after){
+ const q=castle(s);
+ if(after==='six-kitchen-eject'){s.room='six-side';q.kitchenLocked=true;}
+ if(after==='six-retire'){q.retired=true;q.window=3;}
+ if(after==='six-bath'){q.bathDone=true;}
+ if(after==='six-tower'){q.tower=true;}
+ if(after==='ghost')queueHell(s,3);
+ if(after==='hellhound'){q.hellActive=false;q.hellQueue=[];}
+ if(Object.hasOwn(chapterSixBios,after)){
+  if(!has(s,after))s.found.push(after);
+  lines(s,[['Lottie',after==='abomination'?"Thank you, my friend.":'A new friend!']],null,'six-recruited-'+after);
+ }
+ if(after==='six-homecoming')q.homecoming=true;
+}
+export function restoreCastleDialogue(s){
+ const d=s.dialogue;
+ if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length)return d;
+ return null;
+}
+export function castleSceneArt(s){
+ const q=castle(s);
+ switch(s.room){
+ case 'six-caretaker':return q.tower?'six-caretaker-open':'six-caretaker-wall';
+ case 'six-study':return q.observatory?'six-study-open':q.dogSecured?'six-study-window':'six-study';
+ case 'six-boiler':return q.storageOpen?'six-basement-open':'six-basement-boiler-room';
+ case 'six-tower':return q.roof?'six-tower-open':'six-tower-staircase';
+ case 'six-rooftop':return q.crossing?'six-roof-repaired':'six-roof-damaged';
+ default:return castleLocations[s.room].art;
+ }
+}
+const specs={
+ 'six-side':{'kitchen-window':[[41,29,19,29],'Kitchen Window'],'kitchen-door':[[76,25,17,34],'Kitchen Door'],'doggie-door':[[80,50,7,12],'Doggie Door']},
+ 'six-entrance':{'front-door':[[49,43,17,34],'Front Door'],'garden-gate':[[11,35,19,34],'Garden Gate']},
+ 'six-grand-hall':{'front-door':[[42,30,17,43],'Front Door']},
+ 'six-upper':{'study-door':[[57,29,11,38],'Study Door'],'caretaker-door':[[19,29,11,38],"Caretaker’s Door"],'housekeeper-door':[[3,23,12,46],"Housekeeper’s Door"],'bathroom-door':[[70,23,12,44],'Bathroom Door'],'dog':[[69,58,15,29],'German Shepherd'],'floorboard':[[72,84,16,10],'Loose Floorboard']},
+ 'six-kitchen':{'six-grapes':[[62,47,8,9],'Bunch of Grapes'],'six-dog-biscuit':[[24,49,7,9],'Dog Biscuit']},
+ 'six-study':{'six-deflated-ball':[[28,65,8,9],'Deflated Dog Ball'],'six-bedroom-key':[[40,54,5,7],"Caretaker’s Bedroom Key"],'study-window':[[30,14,26,41],'Window'],'crow':[[42,41,9,13],'Crow'],'contraption':[[61,9,25,54],'Contraption']},
+ 'six-boiler':{'forge-plaque':[forgePlaqueBounds,"Manufacturer’s Plaque"],'six-rubber-patch':[[87,50,7,8],'Rubber Patch'],'boiler-control':[[12,34,16,21],'Boiler Control'],'basement-wall':[[83,13,15,36],'Stone Wall']},
+ 'six-bathroom':{'six-empty-glass':[[59,49,5,8],'Empty Glass']},
+ 'six-caretaker':{'caretaker':[[14,48,20,13.5],'Caretaker'],'secret-wall':[[64,18,15,46],'Stone Wall'],'stone-button':[[68,40,5,7],'Stone Button']},
+ 'six-observatory':{'telescope':[[31,20,42,48],'Telescope'],'table':[[67,50,13,18],'Table']},
+ 'six-tower':{'ghost':[[17,19,29,57],'Ghost'],'tapestry':[[67,12,17,33],'Tapestry'],'brick-wall':[[67,12,17,33],'Bricked-up Archway']},
+ 'six-storage':{'six-rusted-key':[[62,45,7,9],'Old Rusted Key']},
+ 'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'bulb':[[62,59,8,12],'Flower Bulb']},
+ 'six-tapestry':{'hellhound':[[46,63,24,34],'Hellhound']},
+ 'six-rooftop':{'crossing':[[18,49,65,30],'Damaged Crossing'],'sky':[[25,0,50,40],'Open Night Sky']}
+};
+export function castleTargetVisible(s,t){
+ const q=castle(s);
+ if(s.chapter!==6||!specs[s.room]?.[t]||q.homecoming)return false;
+ if(Object.hasOwn(chapterSixItems,t))return t==='six-dog-biscuit'?!s.inventory.includes(t):!s.acquired.includes(t)&&(t!=='six-rusted-key'||!s.acquired.includes('six-garden-key'));
+ switch(t){
+ case 'kitchen-window':case 'doggie-door':return !!q.kitchenLocked&&!q.kitchenOpen;
+ case 'kitchen-door':return !!q.kitchenLocked&&!q.kitchenOpen;
+ case 'front-door':return !q.front;
+ case 'garden-gate':return !q.garden;
+ case 'study-door':return !q.retired;
+ case 'caretaker-door':return !q.caretakerOpen;
+ case 'bathroom-door':return !q.bathDone;
+ case 'housekeeper-door':return !q.bathDone||!!q.dogIn;
+ case 'dog':return !!q.retired&&!q.dogIn;
+ case 'floorboard':return has(s,'ghost')&&!s.acquired.includes('six-garden-key')&&!q.garden;
+ case 'boiler-control':return !!q.retired&&!q.bathDone;
+ case 'basement-wall':return has(s,'ghost')&&!q.storageOpen;
+ case 'secret-wall':return !q.tower&&!q.button;
+ case 'stone-button':return !!q.button&&!q.tower;
+ case 'crow':return !!q.dogSecured&&!q.observatory;
+ case 'contraption':return !q.observatory;
+ case 'table':return !has(s,'vampire');
+ case 'ghost':return !has(s,'ghost');
+ case 'tapestry':return !q.torn;
+ case 'brick-wall':return !!q.torn&&!q.roof;
+ case 'soil':return !q.dug;
+ case 'bulb':return !!q.dug&&!q.bloom;
+ case 'hellhound':return !!q.hellActive&&!has(s,'hellhound');
+ case 'crossing':return !q.crossing;
+ case 'sky':return !!q.crossing;
+ default:return true;
+ }
+}
+export function castleTargetSpecs(s){return Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds,label}));}
+export function castleSceneProps(s){
+ const q=castle(s),out=[];
+ const put=(art,bounds,style='castle-grayscale')=>out.push({art,bounds,style});
+ for(const {id,bounds} of castleTargetSpecs(s)){
+  if(Object.hasOwn(chapterSixItems,id))put('six-item-'+id.slice(4),bounds);
+  if(id==='tapestry')put('six-prop-tapestry',bounds);
+  if(id==='bulb')put('six-prop-bulb',bounds);
+  if(id==='stone-button')put('six-prop-button',bounds);
+  if(id==='floorboard'&&q.floorRot)put('six-prop-floorboard',bounds);
+ }
+ if(s.room==='six-garden'&&q.bloom)put('six-prop-flower',[62,59,8,12]);
+ if(s.room==='six-boiler')put('six-forge-plaque',[22.7,44.1,5.7,6.8]);
+ return out;
+}
+export function castleInteraction(s,t,cursor,selection){
+ if(!castleTargetVisible(s,t)||s.dialogue||s.finished)return null;
+ if(selection&&cursor!=='hand')return null;
+ if(selection&&!(selection.type==='ability'?has(s,selection.id):s.inventory.includes(selection.id)))return null;
+ if(t==='forge-plaque'&&(cursor!=='eye'||selection))return null;
+ return {kind:selection?'use':cursor==='eye'?'examine':'interact',label:specs[s.room][t][1]};
+}
+const retireLines={
+ marionettist:[['Caretaker','I suddenly feel rather tired.'],['Housekeeper',"You know, so do I. I think I'll turn in for the night."],['Caretaker','Goodnight, then.']],
+ doppelganger:[['Gardener',"Evening! Just stopped by to gather a few things for tomorrow's work in the garden."],['Caretaker','Tomorrow? Good heavens, look at the time!'],['Housekeeper',"Oh, dear! I hadn't realized it was so late."],['Caretaker',"We'd best be getting to bed."]],
+ siren:[['Caretaker','That is a lovely melody. I can scarcely keep my eyes open.'],['Housekeeper',"I think I'll turn in for the night."],['Caretaker','Goodnight.']]
+};
+export const abominationDialogue=[
+ ['Abomination','You made it bloom.'],
+ ['Lottie','Would you like to hold it?'],
+ ['Abomination',"Everything I touch breaks. These hands weren't made for beautiful things."],
+ ['Lottie','Maybe nobody ever showed you how to be gentle.'],
+ ['','Lottie carefully places the little flower in the Abomination’s enormous hands.'],
+ ['Abomination',"It's… still alive."],
+ ['Lottie','See? You can be gentle too!'],
+ ['Abomination','Thank you, little one. If you ever need my strength, I would be happy to help.']
+];
+export function castleInspect(s,t,cursor,selection){
+ if(!castleInteraction(s,t,cursor,selection))return '';
+ const q=castle(s), a=selection?.type==='ability'?selection.id:null, i=selection?.type==='item'?selection.id:null, hand=cursor==='hand'&&!selection, eye=cursor==='eye'&&!selection,talk=cursor==='talk'&&!selection;
+ const fail=()=>say(s,"I don't think that will help.");
+ if(t==='forge-plaque'){lines(s,forgePlaqueDialogue,null,'six-forge-plaque');return '';}
+ if(Object.hasOwn(chapterSixItems,t)&&hand){
+  if(t==='six-dog-biscuit'){if(!s.inventory.includes(t))s.inventory.push(t);if(!s.acquired.includes(t))s.acquired.push(t);}else give(s,t);
+  say(s,t==='six-deflated-ball'?"It's got a little hole in it. No wonder he's not playing with it.":'I might need this.');return '';
+ }
+ switch(t){
+ case 'kitchen-window':if(eye){q.window=Math.min(3,(q.window??0)+1);say(s,["I can see the housekeeper. She's making bread.","She's washing the dishes now.","The housekeeper's gone! And so is the dog!"][q.window-1]);}else fail();break;
+ case 'doggie-door':if(['living-doll','mumbles'].includes(a)){if(q.window>=3){q.kitchenOpen=true;say(s,"The kitchen door is unlocked!");}else say(s,"We'd better wait until nobody's looking.");}else say(s,"It's much too small for me.");break;
+ case 'kitchen-door':say(s,"She's locked it!");break;
+ case 'front-door':if(s.room==='six-grand-hall'&&hand){q.front=true;say(s,'There! Unlocked.');}else say(s,"It's locked from the inside.");break;
+ case 'garden-gate':if(i==='six-garden-key'){q.garden=true;consume(s,i);say(s,'It fits!');}else say(s,i==='six-rusted-key'?"It's so rusty! I don't think it'll turn.":"It's locked. I need a key.");break;
+ case 'study-door':if(retireLines[a]&&q.window>=3)lines(s,retireLines[a],'six-retire');else say(s,"They're all in there. I need to convince them it's time for bed.");break;
+ case 'bathroom-door':if(a==='spider-creature'&&q.retired)lines(s,[['Housekeeper',"Spiders! Oh, absolutely not! I'm going to bed!"]],'six-bath','six-spiders');else say(s,"It's occupied.");break;
+ case 'boiler-control':if(hand)lines(s,[['Housekeeper',"Oh, wonderful! The hot water's gone again. I suppose I'll just go to bed."]],'six-bath','six-boiler');else say(s,"That controls the hot water.");break;
+ case 'caretaker-door':if(q.retired&&(i==='six-bedroom-key'||a==='shadow-creature')){q.caretakerOpen=true;if(i)consume(s,i);say(s,"It's unlocked.");}else say(s,"It's locked.");break;
+ case 'housekeeper-door':if(q.dogSecured)say(s,"Better leave them sleeping. I don't want to wake the dog!");else if(q.dogIn&&hand){q.dogSecured=true;say(s,"There. They're both asleep.");}else say(s,"It's locked.");break;
+ case 'dog':if(q.bathDone&&(i==='six-dog-ball'||i==='six-dog-biscuit'||a==='hellhound')){q.dogIn=true;if(i==='six-dog-biscuit')consume(s,i);say(s,"I'd better close the door. Dogs can hear everything!");}else say(s,"He's waiting for the housekeeper.");break;
+ case 'study-window':say(s,q.dogSecured?'The window is open.':"I'd better not do that. Someone might notice.");break;
+ case 'crow':if(a==='living-scarecrow'){q.crow=true;say(s,"He's watched them use this machine before! I think I know how it works now.");}else say(s,"A crow!");break;
+ case 'contraption':if(q.dogSecured&&(a==='living-machine'||hand&&q.crow)){q.observatory=true;queueHell(s,2);lines(s,[['Lottie','Look! The bookcase is moving!']],null,'six-mechanical');}else say(s,"I wonder how it works.");break;
+ case 'telescope':if(hand)lines(s,[['Lottie','I can see the balcony high above the castle.']],null,'six-telescope');else say(s,'An old telescope.');break;
+ case 'table':if(i==='six-grape-juice'){consume(s,i);lines(s,[['Vampire','Is that grape juice?'],['Lottie','Yes. Why?'],['Vampire','Oh, I absolutely love grape juice!'],['Lottie','I thought vampires drank blood?'],['Vampire',"Well, I'm a vegetarian."],['Lottie','Would you like some?'],['Vampire',"How delightful! Thank you, my dear. Should you ever need something rejuvenated, I'd be happy to lend a hand."]],'vampire');}else say(s,'A little table beside the telescope.');break;
+ case 'caretaker':say(s,talk?"He's fast asleep. I'd better leave him alone.":"I wouldn't do that. It might wake him up.");break;
+ case 'secret-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,'Just ordinary stonework.');break;
+ case 'stone-button':if(hand)lines(s,[['Caretaker','Huh? What was that? ...Blasted old castle.'],['Lottie','Phew! That was close.']],'six-tower','six-stone');else say(s,'A concealed stone button.');break;
+ case 'ghost':if(talk)lines(s,[['Ghost',"Oh! A visitor! I don't get many of those up here."],['Lottie',"You're a ghost! I met someone a little like you at an old church."],['Ghost','Let me guess. Screamed a lot?'],['Lottie','Yes!'],['Ghost',"That's my cousin. Lovely girl, but absolutely dreadful at family gatherings."],['Lottie','Do all ghosts scream like that?'],['Ghost','Goodness, no. Some of us have manners.'],['Ghost',q.torn?'See that bricked-up doorway? It used to lead to the balcony.':"See that old tapestry? There's a bricked-up doorway behind it. It used to lead to the balcony."],['Lottie','How am I supposed to get through a brick wall?'],['Ghost',"There's a rather large fellow who spends his time in the garden. Terribly strong, surprisingly gentle. Perhaps he could help."],['Lottie',"I'll go look for him!"],['Ghost',"And should you ever need to pass through something solid, I'd be delighted to help."]],'ghost');else say(s,'A ghost!');break;
+ case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;say(s,'The wall has broken open!');}else say(s,'Old stonework.');break;
+ case 'floorboard':if(eye){q.floorFound=true;say(s,"There's something underneath that loose floorboard!");}else if(hand){if(q.floorRot){gardenKey(s);say(s,'A garden key!');}else{q.floorFound=true;say(s,"I can't reach it. The opening is too narrow.");}}else if(q.floorFound&&a==='zombie'){q.floorRot=true;say(s,'Now I can reach it.');}else if(q.floorFound&&a==='skeleton'){gardenKey(s);say(s,'A garden key!');}else fail();break;
+ case 'soil':if(a==='monster-under-the-bed'){q.dug=true;say(s,'A little flower bulb! Wait... what was that?');}else say(s,'Something might be buried here.');break;
+ case 'bulb':if(a==='troll'){q.bloom=true;lines(s,abominationDialogue,'abomination','six-flower-cinematic');}else say(s,'A little bulb waiting to grow.');break;
+ case 'hellhound':if(i==='six-dog-ball'||i==='six-dog-biscuit'){if(i==='six-dog-biscuit')consume(s,i);lines(s,[['Lottie',"You don't look nearly as scary as I thought."],['Hellhound','Woof!'],['Lottie',"You're just a big puppy, aren't you?"],['Hellhound','Woof! Woof!'],['Lottie','Maybe you could help me make friends with other animals!']],'hellhound','six-hellhound-play');}else say(s,'He looks like he wants to play.');break;
+ case 'tapestry':if(a==='werewolf'){q.torn=true;say(s,'There is a bricked-up arch behind it!');}else say(s,'An old dusty tapestry.');break;
+ case 'brick-wall':if(a==='abomination'){q.roof=true;lines(s,[['Lottie','You did it! The way is clear.']],null,'six-masonry');}else say(s,'These bricks are too heavy for me.');break;
+ case 'crossing':if(['troll','medusa','vampire','living-slime'].includes(a)){q.crossing=a;say(s,'The crossing is safe now.');}else say(s,"Those boards won't hold me.");break;
+ case 'sky':if(a==='gargoyle'){lines(s,[['Lottie',"Time to go home."]],'six-homecoming','six-flight');}else say(s,'The night sky stretches all the way home.');break;
+ default:if(eye)say(s,specs[s.room][t][1]+'.');else fail();
  }
  return '';
 }
-export function restoreCastleDialogue(s) {
- const d=s.dialogue;
- if (s.room==='six-boiler' && d?.sceneEffect==='six-forge-plaque' &&
-     Number.isInteger(d.index) && d.index>=0 && d.index<forgePlaqueDialogue.length &&
-     JSON.stringify(d.lines)===JSON.stringify(forgePlaqueDialogue)) {
-   return {lines:forgePlaqueDialogue.map(line=>[...line]),index:d.index,after:null,sceneEffect:'six-forge-plaque'};
- }
- return null;
+export function hintCastle(s){
+ const q=castle(s);
+ let message=!q.kitchenOpen?'Perhaps I can get into the kitchen without being noticed.':!q.retired?'The people in the study need to go to bed.':!q.bathDone?'Could I interrupt the bath?':!q.dogSecured?'I need the dog to settle down somewhere quiet.':!q.caretakerOpen?'There must be a way into the caretaker’s room.':!q.tower?'Something is strange about that stone wall.':!has(s,'ghost')?'I should talk to the ghost.':!q.garden?'I need to find a garden key.':!has(s,'abomination')?'Something in the garden might need help growing.':!q.torn?'What is behind that tapestry?':!q.roof?'I know someone strong enough to move those bricks.':!q.crossing?'The rooftop boards need repairing.':'I know someone who can fly.';
+ say(s,message);
 }

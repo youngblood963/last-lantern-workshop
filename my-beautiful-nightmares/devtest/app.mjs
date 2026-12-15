@@ -3,7 +3,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-voices-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=chapter-five-werewolf-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=chapter-five-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=environment-actions-1';
@@ -47,6 +47,7 @@ const abilityAnimations = {
   'mumbles-porch': {bounds:[56,72,14,17],duration:3200,porch:true},
   'cemetery-dig': {bounds:[47,54,23,28],duration:3800},
   'razor-claws': {bounds:[55,21,29,49],duration:3200},
+  'five-clear-growth': {bounds:[55,30,33,48],duration:3200,asset:'razor-claws',settle:800},
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
   'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
@@ -88,6 +89,12 @@ function playAbilityAnimation(effect, cue) {
   const finish = () => {
     if (abilityPlayback !== playback) return;
     playCue();
+    if (animation.settle && !playback.clearing) {
+      playback.clearing = true;
+      playback.timer = setTimeout(finish,animation.settle);
+      render();
+      return;
+    }
     stopAbilityAnimation();
     render();
   };
@@ -102,7 +109,7 @@ function playAbilityAnimation(effect, cue) {
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
-  const asset = {'cemetery-dig':'bed-dig'}[effect] ?? effect;
+  const asset = animation.asset ?? ({'cemetery-dig':'bed-dig'}[effect] ?? effect);
   gif.src = `./art/${asset}.gif?v=phase-one`;
 }
 
@@ -666,7 +673,8 @@ function renderStage() {
   if (chapterTwo) renderCemetery(room,dialogue);
   if (chapterThree) renderCathedral(room,dialogue);
   if (chapterFive) {
-    renderWorkshop(state,sprite,spriteTransition);
+    const foliagePhase = abilityPlayback ? (abilityPlayback.clearing ? 'falling' : 'cutting') : null;
+    renderWorkshop(state,sprite,spriteTransition,foliagePhase);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (chapterFour) {
@@ -738,7 +746,7 @@ function renderStage() {
     }
   }
   if (abilityPlayback) {
-    stage.append(abilityPlayback.node);
+    if (!abilityPlayback.clearing) stage.append(abilityPlayback.node);
     return;
   }
   const canPinch = !state.tutorial && !chapterTwo && !chapterThree && !chapterFour && !chapterFive && visibleTarget(state,'elbow');

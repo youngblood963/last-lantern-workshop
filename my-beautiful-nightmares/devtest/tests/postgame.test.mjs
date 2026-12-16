@@ -53,7 +53,7 @@ test('curtain call is one looping source, with sequential fade and ending silenc
  const audio=await import('../audio.mjs?curtain-test');const settle=()=>new Promise(r=>setImmediate(r));
  audio.unlockSound();await settle();now=2;audio.selectSoundtrack('epilogue');await settle();
  now=5;audio.selectSoundtrack('epilogue-title');assert.equal(sources[1].stopped,7.6);
- now=9;audio.selectSoundtrack('credits');await settle();assert.equal(sources[2].loop,true);assert.ok(sources[2].started>=7.6);
+ now=6;audio.selectSoundtrack('credits');await settle();assert.equal(sources[2].loop,true);assert.equal(sources[1].stopped,7.6);assert.ok(sources[2].started>=7.6);
  for(let i=0;i<25;i++){now++;audio.selectSoundtrack('credits');}await settle();
  assert.equal(requests.filter(url=>url.includes('curtain-call')).length,1);
  audio.selectSoundtrack('credits-end');assert.equal(sources[2].stopped,now+2.6);

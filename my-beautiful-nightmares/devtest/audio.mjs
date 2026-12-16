@@ -148,6 +148,7 @@ function fadeToSilence(now, seconds) {
   previous.gain.gain.setValueAtTime(previousLevel,now);
   previous.gain.gain.linearRampToValueAtTime(0,now+seconds);
   previous.source.stop(now+seconds);
+  previous.fadeEndsAt=now+seconds;
   fadingTrack=previous;
   currentTrack=undefined;
   return now+seconds;
@@ -158,7 +159,9 @@ export function selectSoundtrack(section) {
   if(context){
     const now=context.currentTime;
     if(track===curtainCall){
-      epilogueStartAt=fadeToSilence(now,fadeSeconds);
+      // A player can continue during the closing title fade on reduced motion.
+      // Respect the existing scheduled stop instead of cutting it off.
+      epilogueStartAt=!currentTrack&&fadingTrack?.fadeEndsAt>now?fadingTrack.fadeEndsAt:fadeToSilence(now,fadeSeconds);
     }else if(track===finalLullaby){
       // The departing score reaches zero and stops BEFORE the finale starts.
       epilogueStartAt=fadeToSilence(now,fadeSeconds);

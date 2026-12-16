@@ -24,7 +24,11 @@ function sourceContains(file, text) {
 for (const item of inventory.recovered) {
   const key = `${item.speaker}\0${item.text}`;
   const asset = mapping.get(key);
-  if (!sourceContains(item.sourceFile, item.text)) errors.push(`source line changed or missing: ${item.speaker}: ${item.text}`);
+  // Owner-approved subtitle spelling correction; the archived recording and its exact
+  // registry key remain unchanged. The narrative regression verifies the live alias.
+  const displayText = item.speaker === 'Troll' && item.text === 'You heading up the road? Say hi to Gracy for me!'
+    ? 'You heading up the road? Say hi to Gracie for me!' : item.text;
+  if (!sourceContains(item.sourceFile, displayText)) errors.push(`source line changed or missing: ${item.speaker}: ${displayText}`);
   if (!asset) errors.push(`recovered line is unregistered: ${item.speaker}: ${item.text}`);
   else {
     if (asset.generationId !== item.generationId || asset.voiceId !== item.voiceId) errors.push(`history/voice mismatch: ${item.speaker}: ${item.text}`);

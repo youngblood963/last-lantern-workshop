@@ -98,12 +98,29 @@ with sync_playwright() as p:
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
  page=browser.new_page(viewport={'width':1440,'height':900})
- page.goto(URL,wait_until='domcontentloaded');seed(page,25)
+ # Serve the exact release candidate under the production page origin: R2's
+ # production CORS is verified independently in the upload step. Audio itself
+ # is fetched directly from R2, not intercepted or mocked.
+ from urllib.parse import urlsplit
+ candidate=urlsplit(URL)
+ origin='https://lastlanternworkshop.com'
+ def candidate_request(route):
+  u=urlsplit(route.request.url)
+  response=page.request.get(candidate.scheme+'://'+candidate.netloc+u.path+('?' + u.query if u.query else ''))
+  route.fulfill(response=response)
+ page.route(origin+'/**',candidate_request)
+ page.on('console',lambda msg: print('Soundtrack browser:',msg.text,flush=True) if msg.type in ('warning','error') else None)
+ page.on('requestfailed',lambda req: print('Soundtrack request failure:',req.url,req.failure,flush=True))
+ page.goto(origin+candidate.path,wait_until='domcontentloaded');seed(page,25)
  page.evaluate("localStorage.setItem('llw-mbn-sound','on');localStorage.setItem('llw-mbn-music-volume','0.45')")
  page.reload(wait_until='domcontentloaded')
  page.evaluate("""()=>{window.hideAudio={fetch:[],starts:[],stops:0};const orig=window.fetch;window.fetch=function(...a){if(String(a[0]).includes('Come%20Out'))hideAudio.fetch.push(String(a[0]));return orig.apply(this,a)};const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){hideAudio.starts.push({loop:this.loop,duration:this.buffer?.duration});return start.apply(this,args)};AudioBufferSourceNode.prototype.stop=function(...args){hideAudio.stops++;return stop.apply(this,args)};}""")
  game_entry(page,False)
- page.wait_for_function("hideAudio.fetch.length===1 && hideAudio.starts.some(s=>s.loop&&Math.abs(s.duration-129.36)<1)",timeout=30000)
+ try:
+  page.wait_for_function("hideAudio.fetch.length===1 && hideAudio.starts.some(s=>s.loop&&Math.abs(s.duration-129.36)<1)",timeout=30000)
+ except Exception:
+  print('Track instrumentation:',page.evaluate('hideAudio'),flush=True)
+  raise
  # Allow the actual encoded MP3 to finish decoding, not merely the request.
  page.wait_for_timeout(1800)
  initial=page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")

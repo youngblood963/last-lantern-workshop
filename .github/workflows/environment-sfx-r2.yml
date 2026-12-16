@@ -2,7 +2,7 @@ name: Upload licensed environmental SFX to R2
 
 on:
   push:
-    branches: [main, fix/mbn-environment-sfx]
+    branches: [main, fix/mbn-environment-sfx, vesper/late-environment-sfx]
     paths:
       - .github/workflows/environment-sfx-r2.yml
       - docs/audio-hosting/environment-sfx.tsv
@@ -46,6 +46,11 @@ jobs:
             [[ "$key" == "my-beautiful-nightmares/audio/sfx/$sha/${path##*/}" ]]
             [[ "$(stat -c %s "$path")" == "$bytes" ]]
             echo "$sha  $path" | sha256sum --check --status
+            # Reuse an already verified immutable file instead of rewriting it.
+            if curl --fail --silent --show-error --max-time 20 "https://assets.lastlanternworkshop.com/$key" --output "$downloaded" && cmp -s "$path" "$downloaded"; then
+              echo "Verified existing $key"
+              continue
+            fi
             aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
               --cli-connect-timeout 20 --cli-read-timeout 40 \
               --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \

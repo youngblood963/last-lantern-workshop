@@ -14,7 +14,7 @@ import { renderWorkshop } from './render-workshop.mjs?v=narrative-corrections-1'
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
-import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
+import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=narrative-corrections-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=narrative-corrections-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
@@ -456,22 +456,20 @@ function activate(target) {
   if (action?.kind === 'invalid' || (selection && (!action || selection.parts))) failedInteraction();
   else {
     const before = mode === 'hand' ? environmentalCue(target) : null;
+    const lateBefore = mode === 'hand' ? lateCueSnapshot(state,target) : null;
     const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
     if ((selection || state.chapter >= 4) && message) failedInteraction(message);
     else feedback = selection ? '' : message;
     if (mode === 'hand' && !message) {
       const after = environmentalCue(target);
       if (after !== before) cue = after;
+      cue = lateInteractionCue(state,target,lateBefore,selection) ?? cue;
     }
   }
   const opensGearbox = state.room === 'factory-basement' && target === 'machine' &&
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = state.dialogue?.sceneEffect;
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
-  if(['six-mechanical','six-stone','six-door-close'].includes(effect))playEnvironmentalEffect('chest-open');
-  if(effect==='six-dig')playEnvironmentalEffect('dig-earth');
-  if(effect==='six-crawl')playEnvironmentalEffect('doll-crawl');
-  if(['six-masonry','six-tear'].includes(effect))playFarmSound('farm-metal-break');
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
   }
@@ -497,7 +495,6 @@ function activate(target) {
     }
   }
   if (effect === 'five-awakening') {
-    playEnvironmentalEffect('chest-open');
     if (!state.reduceMotion && !reducedMotion.matches) {
       const awakening = state.dialogue;
       spriteTransition = true;
@@ -510,8 +507,6 @@ function activate(target) {
     }
   }
   if (effect === 'five-crow-startle' || effect === 'five-cog-drop') playAnimalEffect(crowCaw);
-  if (effect === 'five-glass') playFarmSound('farm-metal-break');
-  if (effect === 'five-cabinet-open' || effect === 'five-rot' || effect === 'five-clear-growth' || effect === 'five-puppet-memory') playEnvironmentalEffect('chest-open');
   if (opensGearbox) showGearbox();
   if (effect === 'five-puppet-memory') showPuppetMemory();
   if (effect === 'five-woodland-view') {
@@ -1356,6 +1351,7 @@ function showGearbox(message = '') {
         showGearbox(`Select the ${items[part]} from Inventory, then use it here.`);
         return;
       }
+      playEnvironmentalEffect('ratchet');
       selection = null;
       render();
       showGearbox(`${items[part]} installed.`);

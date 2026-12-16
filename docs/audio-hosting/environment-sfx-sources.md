@@ -24,3 +24,27 @@ Cues were high-pass filtered, level-matched and peak-limited, then encoded as mo
 | Chapter Four | Open the farmhouse basement window | One latch and wind cue, whether or not the bonnet is still in place |
 
 The cues play on the successful action. They do not replay when dialogue advances or a save loads. Existing creature sounds and music use their original triggers. No ambient loops were introduced.
+
+## Chapters Five and Six — Vesper extension, December 16, 2026
+
+The same Freesound CC0 (https://creativecommons.org/publicdomain/zero/1.0/) source and public preview workflow are used; no purchases or voice generation. Each production cue is cropped, mono, high-pass filtered, gently compressed, level-adjusted and faded, then encoded as an 80 kbps MP3. Gain is kept conservative in the game. Each source page explicitly lists CC0, allowing commercial use, modification and redistribution.
+
+| Cue | Source page / creator | Downloaded public preview | Trim, seconds | Production peak |
+|---|---|---|---|---|
+| key-turn | [Locking Door with Key.wav — baidonovan](https://freesound.org/people/baidonovan/sounds/187352/) | [MP3](https://cdn.freesound.org/previews/187/187352_3297044-hq.mp3) | 0.35–0.83 | -6.1 dBFS |
+| ratchet | [Ratchet strap-7 — nikerk](https://freesound.org/people/nikerk/sounds/812057/) | [MP3](https://cdn.freesound.org/previews/812/812057_2039537-hq.mp3) | 0–0.4 | -7.0 dBFS |
+| mechanism | [Mechanism Activation Sequence — qubodup](https://freesound.org/people/qubodup/sounds/752067/) | [MP3](https://cdn.freesound.org/previews/752/752067_71257-hq.mp3) | 0–2.02 | -6.1 dBFS |
+| cloth-tear | [Tearing fabric — melle_teich](https://freesound.org/people/melle_teich/sounds/565970/) | [MP3](https://cdn.freesound.org/previews/565/565970_12013381-hq.mp3) | 0–0.76 | -7.7 dBFS |
+| branches | [few small branches snapping — Bini_trns](https://freesound.org/people/Bini_trns/sounds/354103/) | [MP3](https://cdn.freesound.org/previews/354/354103_6544544-hq.mp3) | 0.29–2.58 | -5.7 dBFS |
+| glass-shatter | [Glass Shatter 2.wav — Greg_Surr](https://freesound.org/people/Greg_Surr/sounds/554564/) | [MP3](https://cdn.freesound.org/previews/554/554564_8198141-hq.mp3) | 0–1.45 | -7.9 dBFS |
+| door-close | [Slow gentle close of squeaky wooden door.wav — CastIronCarousel](https://freesound.org/people/CastIronCarousel/sounds/216877/) | [MP3](https://cdn.freesound.org/previews/216/216877_4049088-hq.mp3) | 0.69–2.95 | -6.4 dBFS |
+| masonry | [RockFall1b.wav — AlanCat](https://freesound.org/people/AlanCat/sounds/381645/) | [MP3](https://cdn.freesound.org/previews/381/381645_5486695-hq.mp3) | 0.24–3.42 | -6.4 dBFS |
+| stone-slide | [Scraping Stone — dslrguide](https://freesound.org/people/dslrguide/sounds/321488/) | [MP3](https://cdn.freesound.org/previews/321/321488_5485024-hq.mp3) | 0–2.37 | -9.5 dBFS |
+
+### Interaction assignments
+
+- Chapter Five: overgrowth cutting (synchronized to the existing Razor Claws animation), rotten boards opening, cabinet catch or glass, first opening the gearbox panel, successfully installing either gearbox part, attaching the crank, awakening the Living Machine.
+- Chapter Six: doggie-door crawl reuses the existing fabric rustle; Mumbles' alternate unlock uses a latch click; interior front-door latch, garden-key turn, caretaker bedroom-key turn, quietly shutting the housekeeper's door, boiler control, observatory contraption, revealed stone button, successful masonry destruction/clearance, tapestry removal, and existing garden excavation reuse.
+- Earlier chapter cues, crow calls, Hellhound bark and existing music/voice ducking are unchanged. No sound is assigned to unsuccessful actions, mere navigation, unsupported secret discoveries, item pickup, or ordinary Eye/Hand responses.
+- The factory gate is climbed, not opened; no fabricated gate sound. The garden gate is unlocked (no gate-swing animation), so a key-turn cue is more precise than a moving gate. The marionette memory is a still image; the reunion is a recolor/character moment, so no generic chest-opening sound or distracting mechanical loop. Reserve additional puppet, rooftop restoration and wind effects for animation/feedback review. The observatory cue is reusable when the mechanism animation is expanded.
+- New effects share the existing sound toggle, single environmental one-shot channel, stopping on travel/load/title, and original soundtrack/voice engine. No changes to puzzle flags, animations, art or dialogue.

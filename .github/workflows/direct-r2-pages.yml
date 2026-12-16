@@ -31,7 +31,21 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,lottie-clue-voice.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test}.mjs
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,lottie-clue-voice.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test}.mjs
+      - name: Install Chromium for post-game viewport checks
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Verify achievement gallery against tracked artwork before remote inventory checks
+        run: |
+          python3 -m http.server 8878 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/achievement-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
+            sleep 1
+          done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ACHIEVEMENT_SCREENSHOTS="$RUNNER_TEMP/mbn-achievements" python3 my-beautiful-nightmares/devtest/tests/achievements_browser.py
       - name: Upload and verify Chapter Six castle artwork
         if: github.ref == 'refs/heads/main'
         env:
@@ -554,12 +568,8 @@ jobs:
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Verify artwork inventory and build the current source
         run: |
-          python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --jobs 16
+          python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --jobs 8
           python3 -B tools/artwork-hosting/validate_pages.py "$RUNNER_TEMP/site"
-      - name: Install Chromium for post-game viewport checks
-        run: |
-          python3 -m pip install playwright
-          python3 -m playwright install --with-deps chromium
       - name: Verify completed credits, save-safe replay and soundtrack library
         env:
           MBN_CURTAIN_AUDIO: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
@@ -572,6 +582,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
             sleep 1
           done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ACHIEVEMENT_SCREENSHOTS="$RUNNER_TEMP/mbn-achievements" python3 my-beautiful-nightmares/devtest/tests/achievements_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/curtain_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sanctuary_signature_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/chapter_illustrations_browser.py
@@ -579,6 +590,11 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/late_environment_sfx.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sprite_placement_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbn-achievement-screenshots
+          path: ${{ runner.temp }}/mbn-achievements
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/site

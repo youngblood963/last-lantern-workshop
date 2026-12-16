@@ -1,3 +1,4 @@
+import {achievements,futureAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=achievements-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
@@ -40,9 +41,89 @@ const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
 let profile=readProfile();
 let replay=null;
+let achievementProfile=readAchievements(),replaySeed=new Set();
+const achievementQueue=[];
+let achievementToast=null,achievementElapsed=0,achievementTick=0;
+function awardAchievements(evidence={},quiet=false){
+  const result=mergeAchievements(achievementProfile,evidence,rosterIds);
+  achievementProfile=result.profile;
+  if(!quiet)achievementQueue.push(...result.newly);
+}
+function trackAchievements(quiet=false){
+  if(replay===8)return;
+  const found=state.found.filter(id=>replay===null||!replaySeed.has(id));
+  awardAchievements({found,earned:completionEvidence(state,{replay}),
+    recruited:Boolean(state.tutorial&&state.found.includes('mumbles'))},quiet);
+}
+function backfillAchievements(){
+  const earned=profile.unlocked?['chapter-1','chapter-2','chapter-3','chapter-4','chapter-5','chapter-6','epilogue']:[];
+  const ids=[...profile.found];
+  let recruited=false;
+  for(const slot of ['auto',...Array.from({length:manualSlots},(_,i)=>i+1)]){
+    const saved=getSave(slot)?.progress;
+    if(!saved)continue;
+    ids.push(...saved.found);
+    earned.push(...completionEvidence(saved,{legacy:true}));
+    recruited ||= Boolean(saved.tutorial&&saved.found.includes('mumbles'));
+  }
+  awardAchievements({found:ids,earned,recruited},true);
+}
+function achievementArtwork(a){
+  const frame=el('div','achievement-art');
+  if(a.art){
+    const img=image(art(a.art),'achievement-image','');
+    img.style.objectPosition=a.position;img.loading='lazy';if(a.art.startsWith('item-'))frame.classList.add('achievement-item');frame.append(img);
+    if(a.icon){const icon=image(art(a.icon),'achievement-image achievement-emblem','');icon.loading='lazy';frame.classList.add('achievement-composed');frame.append(icon);}
+  }else frame.append(el('span','achievement-mystery','?'));
+  return frame;
+}
+function showAchievements(){
+  const fromTitle=$('game').hidden;
+  const list=el('div','achievement-gallery');
+  const total=achievements.length;
+  const count=achievements.filter(a=>achievementProfile.earned.includes(a.id)).length;
+  const summary=el('div','achievement-summary');
+  const meter=el('progress');meter.max=total;meter.value=count;meter.setAttribute('aria-label','Achievement completion');
+  summary.append(el('p',null,count+' / '+total+' unlocked · '+Math.round(100*count/total)+'%'),meter);
+  for(const a of [...achievements,futureAchievements[0]]){
+    const available=a.id!=='hide-unlock',unlocked=achievementProfile.earned.includes(a.id);
+    const card=el('article','achievement-card '+(unlocked?'earned':'locked'));
+    card.dataset.achievement=a.id;
+    const copy=el('div','achievement-copy');
+    copy.append(el('h3',null,a.title));
+    if(a.description)copy.append(el('p',null,a.description));
+    copy.append(el('small','achievement-status',available?(unlocked?'Unlocked':'Locked'):'Locked'));
+    card.append(achievementArtwork(a),copy);list.append(card);
+  }
+  openPanel('Achievements',summary,list,button(fromTitle?'Back to Main Menu':'Back to Options',fromTitle?()=>panel.close():options));
+  panel.classList.add('achievement-panel');
+}
+function safeAchievementNotification(){
+  return !document.hidden&&!panel.open&&!campaignHandoff&&
+    (!$('title-screen').hidden||(!$('game').hidden&&!state.dialogue&&!abilityPlayback&&!spriteTransition&&!state.finished&&!state.story.castle?.homecoming&&!(state.chapter===1&&state.story.endingReady)&&!selection&&completionTimer===null&&!stage.querySelector('.encounter-departure,.siren-dive,.farm-fade-to-black')));
+}
+function tickAchievements(){
+  const now=performance.now(),delta=Math.min(250,now-achievementTick);achievementTick=now;
+  const safe=safeAchievementNotification();
+  if(!safe){if(achievementToast)achievementToast.hidden=true;return;}
+  if(achievementToast){
+    achievementToast.hidden=false;achievementElapsed+=delta;
+    if(achievementElapsed>=3600){achievementToast.remove();achievementToast=null;}
+    else achievementToast.classList.toggle('achievement-fade',achievementElapsed>=3250);
+    return;
+  }
+  const id=achievementQueue.shift();if(!id)return;
+  const a=achievements.find(a=>a.id===id);if(!a)return;
+  const toast=el('aside','achievement-toast');
+  toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
+  const copy=el('div');copy.append(el('small',null,'Achievement Unlocked'),el('strong',null,a.title));
+  toast.append(achievementArtwork(a),copy);document.body.append(toast);
+  achievementToast=toast;achievementElapsed=0;
+}
+
 let libraryAudio=null;
 let curtainTimer,curtainKey=null,curtainState=null;
-function registerDiscoveries(){profile=mergeProfile(profile,state.found);}
+function registerDiscoveries(){profile=mergeProfile(profile,state.found.filter(id=>replay===null||!replaySeed.has(id)));}
 function updateProfileFromSaves(){
   const ids=[];
   for(const slot of ['auto',...Array.from({length:manualSlots},(_,i)=>i+1)])ids.push(...(getSave(slot)?.progress.found??[]));
@@ -80,7 +161,8 @@ function startReplay(n){
   if(!profile.unlocked)return;
   replay=n;clearCurtain();
   const motion=getSave('auto')?.progress.reduceMotion??false;
-  launch(makeReplay(n,profile,motion),'replay');
+  const initial=makeReplay(n,profile,motion);replaySeed=new Set(initial.found);
+  launch(initial,'replay');
   if(n===8)beginCurtain();
 }
 function showMusicLibrary(){
@@ -210,7 +292,7 @@ function showCampaignCard(n,actions){
 function startCampaignHandoff(next){
   if(!next||campaignHandoff||replay!==null)return;
   clearTimeout(completionTimer);completionTimer=null;
-  registerDiscoveries();
+  registerDiscoveries();trackAchievements();
   profile=mergeProfile(profile,next.found);
   if(state.tutorial||next.chapter===1)unlockMumbles();
   // Commit the next starting state before any fade, navigation, or refresh.
@@ -450,6 +532,7 @@ function activate(target) {
     },320);
     return;
   }
+  const alternative=alternateProbe(state,target,selection);
   const action = actionFor(target);
   let cue;
   if (!selection && !action) return;
@@ -458,6 +541,7 @@ function activate(target) {
     const before = mode === 'hand' ? environmentalCue(target) : null;
     const lateBefore = mode === 'hand' ? lateCueSnapshot(state,target) : null;
     const message = state.tutorial ? examineTutorial(state,target,mode,selection) : inspect(state,target,mode,selection);
+    if(alternative())awardAchievements({earned:['alternate']});
     if ((selection || state.chapter >= 4) && message) failedInteraction(message);
     else feedback = selection ? '' : message;
     if (mode === 'hand' && !message) {
@@ -538,6 +622,7 @@ function go(room) {
 function select(id,type) {
   if (state.dialogue || state.finished || spriteTransition || abilityPlayback) return;
   if(state.chapter===6 && type==='item' && selection?.type==='ability' && applyCastleInventoryAbility(state,selection.id,id)){
+    if(alternateInventory(state.chapter,selection.id,id))awardAchievements({earned:['alternate']});
     selection=null;if(panel.open)panel.close();render();return;
   }
   if (id === 'captured-slime' && gearboxInspection) return;
@@ -550,6 +635,7 @@ function select(id,type) {
   }
   if (type === 'item' && (openWorkshopContainer(state,id) ||
       (selection?.type === 'ability' && applyWorkshopInventoryAbility(state,selection.id,id)))) {
+    if(selection?.type==='ability'&&alternateInventory(state.chapter,selection.id,id)&&!state.inventory.includes(id))awardAchievements({earned:['alternate']});
     selection = null;
     gearboxInspection = false;
     if (panel.open) panel.close();
@@ -718,6 +804,7 @@ function finishDialogue(slimeFadeComplete = false) {
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   advance(state);
+  if(alternateDialogue(state,d))awardAchievements({earned:['alternate']});
   if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
   if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
   if (replay!==null && finishedHedge && !state.dialogue) complete();
@@ -1236,7 +1323,7 @@ function syncVisibleVoice() {
 
 function render() {
   if(campaignHandoff)return;
-  registerDiscoveries();
+  registerDiscoveries();trackAchievements();
   if (!state.tutorial && state.chapter === 1 && state.room === 'street' &&
       !state.intro && !state.finished && !state.dialogue) {
     speak(state,opening,'intro');
@@ -1305,7 +1392,7 @@ function openPanel(title,...children) {
   clearHighlight();
   if(title==='Sanctuary'||children[0]?.classList.contains('bio'))suspendVoiceForSanctuary();
   else stopSignatureVoice();
-  panel.classList.remove('loadout','options-panel','sanctuary-panel');
+  panel.classList.remove('loadout','options-panel','sanctuary-panel','achievement-panel');
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
@@ -1408,6 +1495,7 @@ function complete() {
     return;
   }
   if(state.chapter===1){state.story.chapterOneComplete=true;state.finished=true;}
+  trackAchievements();
   if(replay!==null){
     openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
   }
@@ -1422,7 +1510,7 @@ function finishPrompt(attempt=false) {
 }
 function launch(progress, source) {
   clearCampaignPresentation();
-  if(source!=='replay')replay=null;
+  if(source!=='replay'){replay=null;replaySeed=new Set();}
   stopLibrary();clearCurtain();clearEpiloguePresentation();
   stopEnvironmentalEffect();
   stopAbilityAnimation();
@@ -1458,7 +1546,7 @@ function continueGame() {
 }
 
 function updateTitleActions() {
-  updateProfileFromSaves();
+  updateProfileFromSaves();backfillAchievements();
   $('chapter-select').hidden=$('music-library').hidden=!profile.unlocked;
   const autosave = getSave('auto');
   const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index + 1)).some(Boolean);
@@ -1468,7 +1556,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
-  registerDiscoveries();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
+  registerDiscoveries();trackAchievements();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
   clearEpiloguePresentation();
   stopEnvironmentalEffect();
   clearDialogueVoice();
@@ -1620,7 +1708,7 @@ function options() {
     highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
   });
   highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
-  actions.append(sound, voice, highlightOption);
+  actions.append(sound, voice, highlightOption,button('Achievements',showAchievements));
   if (replay!==null){actions.append(button('Return to Main Menu',titleScreen));}
   else if (state.tutorial) {
     actions.append(button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(state.reduceMotion))),button('Return to Title',()=>{if(hasUnsavedProgress())confirmAction('Return to title?','Your unsaved progress will be lost.','Return to Title',titleScreen,options);else titleScreen();}));
@@ -1639,6 +1727,7 @@ function unlockOnGesture(event) {
 }
 document.addEventListener('click',unlockOnGesture,{capture:true});
 document.addEventListener('touchend',unlockOnGesture,{capture:true,passive:true});
+$('achievements').addEventListener('click',showAchievements);
 $('chapter-select').addEventListener('click',chapterSelection);
 $('music-library').addEventListener('click',showMusicLibrary);
 $('start').addEventListener('click',startNewGame);
@@ -1688,6 +1777,7 @@ panel.addEventListener('close',() => {
   stage.querySelector('.bubble')?.focus({preventScroll:true});
 });
 titleScreen();
+setInterval(tickAchievements,100);
 
 // Keep motion tied to the live scene clock, never to time outside the game.
 let previousWorkshopFrame = performance.now();

@@ -87,7 +87,9 @@ def verify_remote(row, *, metadata_only=False):
         except HTTPError as error:
             if not delay or error.code not in {429, 500, 502, 503, 504}:
                 raise
-        except URLError:
+        # A TLS response/read timeout may surface directly rather than as URLError.
+        # Retain the existing bounded retry policy and every metadata/hash check.
+        except (URLError, TimeoutError, ConnectionError):
             if not delay:
                 raise
         time.sleep(delay)

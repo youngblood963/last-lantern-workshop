@@ -188,7 +188,8 @@ with sync_playwright() as pw:
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth
                                   && node.scrollHeight === node.clientHeight"""), label
         game_actions = options.get_by_role('navigation', name='Game options')
-        assert game_actions.get_by_role('button').count() == 7
+        assert game_actions.get_by_role('button').count() == 8
+        assert game_actions.get_by_role('button',name='Achievements',exact=True).is_visible()
         highlight = game_actions.get_by_role('button', name='Interaction Highlights: OFF', exact=True)
         assert highlight.get_attribute('aria-pressed') == 'false'
         assert not page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")

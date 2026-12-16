@@ -60,7 +60,8 @@ with sync_playwright() as pw:
               return play.apply(this,args);
             };""")
         page.goto(URL, wait_until='domcontentloaded')
-        page.get_by_role('button', name='Tutorial', exact=True).click()
+        page.get_by_role('button', name='New Game', exact=True).click()
+        page.get_by_role('button', name='Begin Adventure', exact=True).click()
         target(page, 'study-lottie')
         drain(page)
         page.get_by_role('button',name='Eye',exact=True).click()

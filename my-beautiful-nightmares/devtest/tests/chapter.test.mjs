@@ -350,7 +350,7 @@ test('Mumbles can retrieve the battery before the Living Doll is recruited', () 
   const state = {...newGame(),room:'living',intro:true,found:['mumbles'],
     inventory:['flashlight','music'],acquired:['flashlight','music'],hints:{couch:true}};
   hint(state);
-  assert.match(state.dialogue.lines[0][1],/Mumbles’ Shrink.*couch/);
+  assert.match(state.dialogue.lines[0][1],/favorite tune/);
   settle(state);
   use(state,'couch',ability('mumbles'));
   visit(state,'bedroom');

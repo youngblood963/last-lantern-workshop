@@ -1,6 +1,6 @@
 // Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
 import { startEpilogue, nextEpiloguePage, restoreEpilogue } from "./epilogue.mjs?v=look-closer-1";
-import { speak, give, consume } from "./progress.mjs";
+import { speak, give, consume, progressiveClue } from "./progress.mjs?v=clue-corrections-1";
 const r=(name,art,exits)=>({name,art,exits});
 const e=(direction,bounds)=>[direction,bounds];
 export const castleLocations={
@@ -109,7 +109,7 @@ export const chapterSixItems={
  'six-bedroom-key':["Caretaker’s Bedroom Key",'Fits the caretaker’s door.'],
  'six-rusted-key':['Old Rusted Key','Too rusty to turn.'],
  'six-garden-key':['Garden Key','Opens the garden gate.'],
- 'six-flower-bulb':['Flower Bulb','A living bulb that needs a little help growing.'],
+ 'six-flower-bulb':['Flower Bulb','A living bulb. Regeneration can encourage living plants to grow; select the ability, then the bulb in Inventory.'],
  'six-flower':['Flower','A delicate blooming flower.']
 };
 export const chapterSixBios={
@@ -168,7 +168,7 @@ export function enterCastleRoom(s,d){
 }
 export function finishCastleDialogue(s,after){
  const q=castle(s);
- if(after==='six-kitchen-eject'){s.room='six-side';q.kitchenLocked=true;}
+ if(after==='six-kitchen-eject'){s.room='six-side';q.kitchenLocked=true;say(s,"I wonder if she's still in there. Maybe we should peek through the window.");}
  if(after==='six-retire'){q.retired=true;q.window=3;}
  if(after==='six-bath'){q.bathDone=true;}
  if(after==='six-tower'){q.tower=true;}
@@ -352,42 +352,79 @@ export function castleInspect(s,t,cursor,selection){
   say(s,t==='six-flower-bulb'?"It's still alive. It just needs a little help growing.":t==='six-deflated-ball'?"It's got a little hole in it. No wonder he's not playing with it.":'I might need this.');return '';
  }
  switch(t){
- case 'kitchen-window':if(eye){q.window=Math.min(3,(q.window??0)+1);say(s,["I can see the housekeeper. She's making bread.","She's washing the dishes now.","The housekeeper's gone! And so is the dog!"][q.window-1]);}else fail();break;
- case 'doggie-door':if(['living-doll','mumbles'].includes(a)){if(q.window>=3){q.kitchenOpen=true;lines(s,[['Lottie','The kitchen door is unlocked!']],null,a==='mumbles'?'six-shrink':'six-crawl');}else say(s,"We'd better wait until nobody's looking.");}else say(s,"It's much too small for me.");break;
- case 'kitchen-door':say(s,"She's locked it!");break;
+ case 'kitchen-window':if(eye){
+  q.window=Math.min(3,(q.window??0)+1);
+  const observation=["I can see the housekeeper. She's making bread.","She's washing the dishes now.","The housekeeper's gone! And so is the dog!"][q.window-1];
+  say(s,observation);
+  if(q.window===1)s.dialogue.lines.push(['Lottie',"Maybe we should check again in a little while."]);
+ }else fail();break;
+ case 'doggie-door':if(['living-doll','mumbles'].includes(a)){if(q.window>=3){q.kitchenOpen=true;lines(s,[['Lottie','The kitchen door is unlocked!']],null,a==='mumbles'?'six-shrink':'six-crawl');}else say(s,"We'd better wait until nobody's looking.");}else say(s,q.window>=3?"Maybe someone really small could fit under there...":"It's much too small for me.");break;
+ case 'kitchen-door':say(s,q.window>=3?"Maybe someone really small could fit under there...":q.window?"Maybe we should check again in a little while.":"I wonder if she's still in there. Maybe we should peek through the window.");break;
  case 'front-door':if(s.room==='six-grand-hall'&&hand){q.front=true;say(s,'There! Unlocked.');}else say(s,"It's locked from the inside.");break;
  case 'garden-gate':if(i==='six-garden-key'){q.garden=true;consume(s,i);say(s,'It fits!');}else say(s,i==='six-rusted-key'?"It's so rusty! I don't think it'll turn.":"It's locked. I need a key.");break;
  case 'den-door':if(retireLines[a]&&q.window>=3)lines(s,retireLines[a],'six-retire');else say(s,"They're all in there. I need to convince them it's time for bed.");break;
- case 'bathroom-door':if(a==='spider-creature'&&q.retired&&q.dogSecured)lines(s,[['Housekeeper',"Spiders! Oh, absolutely not! I'm going to bed!"]],'six-bath','six-spiders');else say(s,q.dogSecured?"It's occupied.":"I'd better settle the dog first.");break;
+ case 'bathroom-door':if(a==='spider-creature'&&q.retired&&q.dogSecured)lines(s,[['Housekeeper',"Spiders! Oh, absolutely not! I'm going to bed!"]],'six-bath','six-spiders');else say(s,q.dogSecured?"I don't think she'll stay in there very long if the water gets cold.":"I'd better settle the dog first.");break;
  case 'boiler-control':if(hand&&q.dogSecured)lines(s,[['Housekeeper',"Oh, wonderful! The hot water's gone again. I suppose I'll just go to bed."]],'six-bath','six-boiler');else say(s,q.dogSecured?"That controls the hot water.":"I'd better settle the dog first.");break;
  case 'caretaker-door':if(q.retired&&(i==='six-bedroom-key'||a==='shadow-creature')){q.caretakerOpen=true;if(i)consume(s,i);lines(s,[['Lottie',"It's unlocked."]],null,a==='shadow-creature'?'six-shadow':null);}else say(s,"It's locked.");break;
  case 'housekeeper-door':if(q.dogSecured)say(s,"Better leave the dog alone. I don't want to wake him!");else if(q.retired&&q.dogIn&&hand){q.dogSecured=true;lines(s,[['Lottie',"There. He can settle down now."]],null,'six-door-close');}else if(q.retired&&!q.dogIn&&(i==='six-dog-ball'||i==='six-dog-biscuit'||a==='hellhound')){q.dogIn=true;if(i==='six-dog-biscuit')consume(s,i);say(s,"I'd better close the door. Dogs can hear everything!");}else say(s,q.retired?"The bedroom is empty.":"It's locked.");break;
- case 'dog':say(s,"He's waiting for the housekeeper.");break;
+ case 'dog':say(s,q.retired&&!q.dogIn&&['six-dog-biscuit','six-dog-ball'].includes(i)?"He's interested! Maybe we can get him to follow us into the bedroom.":"He's waiting for the housekeeper.");break;
  case 'study-window':say(s,q.dogSecured&&q.bathDone?'The window is open.':"I'd better not do that. Someone might notice.");break;
  
- case 'contraption':if(q.dogSecured&&q.bathDone&&(['living-machine','living-scarecrow'].includes(a)||hand&&q.crow)){q.observatory=true;queueHell(s,2);lines(s,[['Lottie','Look! The bookcase is moving!']],null,'six-mechanical');}else say(s,"I wonder how it works.");break;
+ case 'contraption':if(q.dogSecured&&q.bathDone&&(['living-machine','living-scarecrow'].includes(a)||hand&&q.crow)){q.observatory=true;queueHell(s,2);lines(s,[['Lottie','Look! The bookcase is moving!']],null,'six-mechanical');}else say(s,eye?"It looks like some of these gears run behind the bookcase.":"I wonder how it works.");break;
  case 'telescope':if(hand||eye)lines(s,[['Lottie','I can see the balcony high above the castle.']],null,'six-telescope');else say(s,'An old telescope.');break;
  case 'table':if(i==='six-grape-juice'){consume(s,i);lines(s,[['Vampire','Is that grape juice?'],['Lottie','Yes. Why?'],['Vampire','Oh, I absolutely love grape juice!'],['Lottie','I thought vampires drank blood?'],['Vampire',"Well, I'm a vegetarian."],['Lottie','Would you like some?'],['Vampire',"How delightful! Thank you, my dear. Should you ever need something rejuvenated, I'd be happy to lend a hand."]],'vampire');}else say(s,'A little table beside the telescope.');break;
  case 'caretaker':say(s,talk?"He's fast asleep. I'd better leave him alone.":"I wouldn't do that. It might wake him up.");break;
- case 'secret-wall':if(!(q.dogSecured&&q.bathDone)&&['undertaker','the-hollow-stag'].includes(a)){say(s,"I'd better settle the dog first. He might hear me.");}else if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,'Just ordinary stonework.');break;
+ case 'secret-wall':if(!(q.dogSecured&&q.bathDone)&&['undertaker','the-hollow-stag'].includes(a)){say(s,!q.dogSecured?"I'd better settle the dog first. He might hear me.":"She might hear us from the bathroom. Let’s wait until she's gone to bed.");}else if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,q.dogSecured&&q.bathDone?"That stone looks a little more worn than the others. I wonder why.":'Just ordinary stonework.');break;
  case 'stone-button':if(hand)lines(s,[['Caretaker','Huh? What was that? ...Blasted old castle.'],['Lottie','Phew! That was close.']],'six-tower','six-stone');else say(s,'A concealed stone button.');break;
  case 'ghost':if(talk)lines(s,ghostDialogue,'ghost');else say(s,'A ghost!');break;
- case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else say(s,'Old stonework.');break;
+ case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else say(s,q.storageFound?"There's something behind this wall! But how am I supposed to get in there?":"These stones don't quite match the others. I wonder if something used to be here.");break;
  case 'floorboard':if(eye){q.floorFound=true;say(s,"There's something underneath that loose floorboard!");}else if(hand){if(q.floorRot){gardenKey(s);say(s,'A garden key!');}else{q.floorFound=true;say(s,"I can't reach it. The opening is too narrow.");}}else if(q.floorFound&&a==='zombie'){q.floorRot=true;say(s,'Now I can reach it.');}else if(q.floorFound&&a==='skeleton'){gardenKey(s);say(s,'A garden key!');}else fail();break;
  case 'soil':if(a==='monster-under-the-bed'){q.dug=true;lines(s,[['Lottie','Oh! A little flower bulb!'],['Lottie',"Something's watching me... but it doesn't seem angry."]],null,'six-dig');}else say(s,"The soil looks different here. I wonder if something's buried underneath.");break;
  case 'six-flower-bulb':say(s,"It's still alive. It just needs a little help growing.");break;
  case 'abomination':if(i==='six-flower'){consume(s,i);q.offered=true;lines(s,abominationDialogue,'abomination','six-flower-cinematic');}else say(s,'He seems interested in what I found.');break;
  case 'hellhound':if(i==='six-dog-ball'||i==='six-dog-biscuit'){if(i==='six-dog-biscuit')consume(s,i);lines(s,[['Lottie',"You don't look nearly as scary as I thought."],['Hellhound','Woof!'],['Lottie',"You're just a big puppy, aren't you?"],['Hellhound','Woof! Woof!'],['Lottie','Maybe you could help me make friends with other animals!']],'hellhound','six-hellhound-play');}else say(s,'He looks like he wants to play.');break;
- case 'tapestry':if(a==='werewolf'){q.torn=true;lines(s,[['Lottie','There is a bricked-up arch behind it!']],null,'six-tear');}else say(s,'An old dusty tapestry.');break;
+ case 'tapestry':if(a==='werewolf'){q.torn=true;lines(s,[['Lottie','There is a bricked-up arch behind it!']],null,'six-tear');}else say(s,"The edges are all frayed. I wonder what's hiding behind it.");break;
  case 'brick-wall':if(a==='abomination'){q.roof=true;lines(s,[['Lottie','You did it! The way is clear.']],null,'six-masonry');}else say(s,'These bricks are too heavy for me.');break;
- case 'crossing':if(['troll','medusa','vampire','living-slime','spider-creature'].includes(a)){q.crossing=a;say(s,'The crossing is safe now.');}else say(s,"Those boards won't hold me.");break;
+ case 'crossing':if(['troll','medusa','vampire','living-slime','spider-creature'].includes(a)){q.crossing=a;say(s,'The crossing is safe now.');}else say(s,"The wood is all split and broken. I wonder if one of our friends could make it whole again.");break;
  case 'sky':if(a==='gargoyle'){lines(s,[['You','Well, Lottie. Where to now?'],['Lottie',"It's getting really late, and I'm getting tired. I think we should head home. It's almost midnight!"]],'six-homecoming');}else say(s,'The night sky stretches all the way home.');break;
  default:if(eye)say(s,specs[s.room][t][1]+'.');else fail();
  }
  return '';
 }
 export function hintCastle(s){
- const q=castle(s);
- let message=!q.kitchenOpen?'Perhaps I can get into the kitchen without being noticed.':!q.retired?'The people in the Den need to go to bed.':!q.dogSecured?'I need the dog to settle down somewhere quiet.':!q.bathDone?'Could I interrupt the bath?':!q.caretakerOpen?'There must be a way into the caretaker’s room.':!q.tower?'Something is strange about that stone wall.':!has(s,'ghost')?'I should talk to the ghost.':!q.garden?'I need to find a garden key.':!has(s,'abomination')?'Something in the garden might need help growing.':!q.torn?'What is behind that tapestry?':!q.roof?'I know someone strong enough to move those bricks.':!q.crossing?'The rooftop boards need repairing.':'I know someone who can fly.';
+ if(s.dialogue||s.finished)return;
+ const q=castle(s),bag=id=>s.inventory.includes(id);
+ const clue=(id,first,next)=>progressiveClue(s,'six-'+id,first,next);
+ let message;
+ if(!q.kitchenOpen){
+  if(!q.kitchenLocked)message='Perhaps I can get into the kitchen without being noticed.';
+  else if(!q.window)message="I wonder if she's still in there. Maybe we should peek through the window.";
+  else if(q.window<3)message="Maybe we should check again in a little while.";
+  else message="Maybe someone really small could fit under there...";
+ }else if(!q.retired)message=clue('den','The people in the Den need to go to bed.',"One of our friends can make people move where he wants them to.");
+ else if(!q.dogSecured){
+  if(q.dogIn)message="I'd better close the door. Dogs can hear everything!";
+  else if(bag('six-dog-biscuit')||bag('six-dog-ball'))message="He's interested! Maybe we can get him to follow us into the bedroom.";
+  else message=clue('dog','I need the dog to settle down somewhere quiet.',"There might be a little treat for him in the kitchen.");
+ }else if(!q.bathDone)message=clue('bath','Could I interrupt the bath?', "I don't think she'll stay in there very long if the water gets cold.");
+ else if(!q.caretakerOpen)message=bag('six-bedroom-key')?"The caretaker's key should fit his bedroom door.":'There must be a way into the caretaker’s room.';
+ else if(!q.tower)message=q.button?"There's a secret passage! That stone must be some sort of button.":clue('passage',"That stone looks a little more worn than the others. I wonder why.","Last Memory might show us what used to happen here.");
+ else if(!has(s,'ghost'))message='I should talk to the ghost.';
+ else if(!q.garden){
+  if(bag('six-garden-key'))message='I need to open the garden gate.';
+  else if(bag('six-rusted-key'))message=clue('rust',"It looks like the right key. If only we could do something about all that rust.","Maybe Transmutation could change that rusty key.");
+  else if(s.room==='six-storage'||q.storageOpen)message='I need to find a garden key.';
+  else if(q.storageFound)message=clue('storage-entry',"There's something behind this wall! But how am I supposed to get in there?","Our ghost friend can walk through solid walls.");
+  else message=clue('storage',"These stones don't quite match the others. I wonder if something used to be here.","Last Memory might tell us what's behind the basement wall.");
+ }else if(!has(s,'abomination')){
+  if(bag('six-flower')||q.bloom)message="He seems interested in what I found.";
+  else if(bag('six-flower-bulb'))message=clue('bulb',"It's still alive. It just needs a little help growing.","Regeneration can encourage living things to grow.");
+  else if(q.dug)message="Oh! A little flower bulb!";
+  else message="The soil looks different here. I wonder if something's buried underneath.";
+ }else if(!q.torn)message=clue('tapestry',"The edges are all frayed. I wonder what's hiding behind it.","Razor Claws can cut more than just brambles.");
+ else if(!q.roof)message='I know someone strong enough to move those bricks.';
+ else if(!q.crossing)message=clue('roof',"The wood is all split and broken. I wonder if one of our friends could make it whole again.","Regeneration might make those wooden boards whole again.");
+ else message='I know someone who can fly.';
  say(s,message);
+ s.dialogue.hint=true;
 }

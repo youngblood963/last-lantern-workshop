@@ -237,7 +237,8 @@ test('both climbing solutions require a completed Crow Sight vision', () => {
     move(s,'farm-tower');
     assert.match(hint(s),/crow/i);
     finish(s);
-    assert.match(inspect(s,'tower','hand',ability(abilityId)),/crow/i);
+    assert.equal(inspect(s,'tower','hand',ability(abilityId)),'');
+    assert.match(s.dialogue.lines[0][1],/crow/i); finish(s);
     assert.equal(farm(s).towerAccess,undefined);
     assert.equal(farm(s).web,undefined);
     assert.equal(travel(s,'farm-study'),false);
@@ -251,7 +252,7 @@ test('both climbing solutions require a completed Crow Sight vision', () => {
     assert.match(s.dialogue.lines[0][1],/Somebody actually lives/);
     finish(s);
     move(s,'farm-tower');
-    assert.match(hint(s),/hurt our hands/);
+    assert.match(hint(s),/vines.*window/);
     finish(s);
     assert.match(act(s,'tower',ability(abilityId))[0],abilityId === 'troll' ? /vines grow/ : /ladder made of silk/);
     assert.equal(farm(s).web,abilityId === 'spider-creature');

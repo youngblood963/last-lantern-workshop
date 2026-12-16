@@ -1,16 +1,16 @@
-import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=playtest-polish-1';
-import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=missable-reliability-1';
-import { give, consume, speak } from './progress.mjs';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=clue-corrections-1';
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=clue-corrections-1';
+import { give, consume, speak } from './progress.mjs?v=clue-corrections-1';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=playtest-polish-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=mandatory-doll-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
-  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=missable-reliability-1';
+  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=clue-corrections-1';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=missable-reliability-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=clue-corrections-1';
 
 export const rooms = {
   ...chapterSixRooms,
@@ -141,7 +141,13 @@ export function readProgress(raw) {
         return state;
       }
       if (state.chapter === 5 && !state.dialogue && state.story.workshop?.complete) state.finished = true;
-      if (state.finished && state.chapter === 1 && canEnterChapterTwo(state)) state.story.chapterOneComplete = true;
+      if (state.chapter === 1 && chapterOneDepartureReady(state) && !hasChapterOneRecruits(state)) {
+        // A campaign save from the short-lived bypass release stays in Chapter One.
+        // Reopen exploration without removing items, discoveries or the cemetery key.
+        state.finished = false;
+        state.story.endingReady = true;
+        delete state.story.chapterOneComplete;
+      } else if (state.finished && state.chapter === 1 && canEnterChapterTwo(state)) state.story.chapterOneComplete = true;
       if (state.room !== 'porch' && state.found.includes(mainIds.double)) {
         state.story.doubleDeparted = true;
         state.door = false;
@@ -224,6 +230,7 @@ export function travel(state, room) {
     if (state.dialogue || state.finished || state.room === room) return false;
     return enterCastleRoom(state,room);
   }
+  if (state.chapter === 1 && state.room === 'street' && room === 'cemetery-entrance' && !requestChapterOneDeparture(state)) return false;
   const link = rooms[state.room][2].includes(room) || (state.room === 'street' && room === 'cemetery-entrance');
   if (state.dialogue || state.finished || !link || !chapterTwoExitAllowed(state,room) || !farmExitAllowed(state,room) || !workshopExitAllowed(state,room)) return false;
   if (state.room === 'porch') {
@@ -436,14 +443,14 @@ export function hint(s,cursor = 'talk') {
   if (Object.hasOwn(chapterFourRooms,s.room)) return hintFarm(s);
   if (Object.hasOwn(chapterThreeRooms,s.room)) return hintChapterThree(s);
   if (Object.hasOwn(chapterTwoRooms,s.room) || s.story.cemetery?.introduced) return hintChapterTwo(s);
-  if (s.story.chapterOneComplete) {
+  if (s.story.chapterOneComplete && hasChapterOneRecruits(s)) {
     speak(s,talk('Lottie','That mark on your key looks like the cemetery gate. It’s up the street.'));
     s.dialogue.hint = true;
     return;
   }
   const has = id => s.acquired.includes(id);
   const mumbles = s.found.includes('mumbles');
-  const needsDoll = !mumbles && !has('battery') && !has('light') && !discovered(s,'doll');
+  const needsDoll = !discovered(s,'doll');
   const batteryHint = mumbles
     ? discovered(s,'doll')
       ? 'Shrink or the Living Doll’s Small Spaces might come in handy by the living-room couch.'

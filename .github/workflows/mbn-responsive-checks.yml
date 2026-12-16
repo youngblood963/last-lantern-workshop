@@ -24,6 +24,8 @@ jobs:
             docs/audio-archive/chapter-six-caretaker
             docs/audio-archive/chapter-six-vampire
             docs/audio-archive/chapter-six-ghost
+            docs/audio-archive/lottie-audit-corrections
+            docs/audio-archive/lottie-clue-corrections
             tools
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4

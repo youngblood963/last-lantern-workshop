@@ -1,4 +1,4 @@
-import { consume, give, speak } from './progress.mjs';
+import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const farm = state => state.story.farm ??= {};
 export const chapterFourMonsters = ['living-scarecrow','spider-creature','medusa','witch'];
@@ -298,6 +298,8 @@ export function inspectFarm(s,target,mode,selection) {
       give(s,'mirror');
       lottie(s,'Thank you! I’ll look after it.');
       effect(s,'farm-crow-retrieve');
+    } else if (target === 'crow' && ability('living-scarecrow') && !q.sawTower) {
+      lottie(s,"That crow must have a much better view of the tower than I do.");
     } else if (target === 'distant-tower' && ability('living-scarecrow')) {
       speak(s,[['Lottie','Let’s see what the crow can see.']],'farm-crow-sight');
       effect(s,'farm-crow-sight');
@@ -315,7 +317,7 @@ export function inspectFarm(s,target,mode,selection) {
       if (breaksOut) effect(s,'farm-medusa-breakout');
     } else if (target === 'tower' && (ability('troll') || ability('spider-creature'))) {
       if (q.towerAccess) return 'That doesn’t seem to work here.';
-      if (!q.sawTower) return 'I wonder if that crow knows anything interesting.';
+      if (!q.sawTower) { lottie(s,"That crow must have a much better view of the tower than I do."); return ''; }
       q.web = ability('spider-creature');
       q.towerAccess = true;
       lottie(s,q.web ? 'A ladder made of silk! I think it’ll hold.' : 'Look at those vines grow! They reach right up to the window. I can climb them!');
@@ -358,6 +360,9 @@ export function inspectFarm(s,target,mode,selection) {
       'farm-window':"That little window opens right beside the cabinet. I bet it gets awfully drafty down here!",
       bust:'Eek! Now I know why that old lady put a bonnet on it!',
       silk:'A thread quivers in the draft.',
+      crow:q.sawTower ? 'I wonder if that crow knows anything interesting.' : "That crow must have a much better view of the tower than I do.",
+      'distant-tower':"That crow must have a much better view of the tower than I do.",
+      tower:q.towerAccess ? 'Let’s see who’s living in the tower.' : "Those vines don't reach the window yet.",
     };
     lottie(s,descriptions[target] ?? `I take a closer look at the ${farmTargets[s.room][target][0].toLowerCase()}.`);
   } else if (target === 'woman') request(s);
@@ -406,22 +411,24 @@ export function hintFarm(s) {
   const has = id => s.inventory.includes(id);
   const found = id => s.found.includes(id);
   let text;
+  const crowClue=()=>progressiveClue(s,'four-crow','I wonder if that crow knows anything interesting.',"That crow must have a much better view of the tower than I do.");
   if (s.room === 'farm-study' && !q.complete) text = !has('dog-bone') ? 'Didn’t Gracie drop a bone earlier?'
     : !found('living-scarecrow') ? 'Let’s go back for the scarecrow before we have supper.'
     : 'The Witch needs a bone for her stew. We have just the thing!';
   else if (s.room === 'farm-tower' && !q.towerAccess && !q.sawTower) text = found('living-scarecrow')
-    ? 'I wonder if that crow knows anything interesting.' : scarecrowClue(s);
-  else if (s.room === 'farm-tower' && !q.towerAccess) text = 'Climbing those rough stones might hurt our hands. Haven’t we got something that could help with that?';
+    ? crowClue() : scarecrowClue(s);
+  else if (s.room === 'farm-tower' && !q.towerAccess) text = progressiveClue(s,'four-climb',"Those vines don't reach the window yet.","Regeneration might help those vines grow a little taller.");
   else if (s.room === 'farm-woods' && q.womanGone && !found('living-scarecrow')) text = scarecrowClue(s);
-  else if (s.room === 'farm-woods' && q.womanGone) text = q.sawTower ? 'We should go see who’s living in that old tower!' : 'I wonder if that crow knows anything interesting.';
+  else if (s.room === 'farm-woods' && q.womanGone) text = q.sawTower ? 'We should go see who’s living in that old tower!' : crowClue();
   else if (s.room === 'farm-woods') text = !q.shawl ? has('shawl') ? 'We have her shawl. Let’s give it to her!' : 'Maybe we should find her shawl in the farmhouse.' : has('wheelbarrow') ? 'Let’s bring her the wheelbarrow.' : 'We still need to find her wheelbarrow in the barn!';
   else if (s.room === 'farm-basement' && !q.bonnetTaken) text = q.windowOpen ? 'Try the bonnet against the cabinet wire.' : 'That little window is awfully close to the cabinet…';
+  else if (has('gloves-box') && !found('living-scarecrow')) text = 'A little box. Something soft rustles inside.';
   else if (s.room === 'farm-road' && !found('living-scarecrow')) text = has('bonnet') ? 'Should we see how that bonnet fits on the scarecrow?' : 'I still think that scarecrow is missing something.';
   else if (!q.gracieGone && ['farm-porch','farm-backyard'].includes(s.room)) text = has('stick') || has('toy') ? 'Let’s give Gracie something to play with!' : q.offeredBone ? 'Gracie doesn’t want her bone. Maybe we could find something else for her to play with!' : 'Maybe there’s something Gracie would like to fetch out back.';
   else if (!found('living-scarecrow')) text = scarecrowClue(s);
   else if (!q.womanGone) text = 'Let’s follow the path from the backyard.';
   else if (!q.complete) text = q.sawTower || q.towerAccess
-    ? 'Let’s see who’s living in the tower.' : 'I wonder if that crow knows anything interesting.';
+    ? 'Let’s see who’s living in the tower.' : crowClue();
   else text = 'I wonder who’ll be waiting for us at the factory.';
   lottie(s,text);
   s.dialogue.hint = true;

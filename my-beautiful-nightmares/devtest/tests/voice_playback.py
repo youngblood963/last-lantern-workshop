@@ -16,6 +16,7 @@ new_lines = {
     ('Living Doll', 'If you need something from a small space, you only have to ask.'),
     ('Living Doll', "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."),
     ('Living Doll', 'Here’s the shovel. It’s bigger than it looked.'),
+    ('Lottie', "There's something under there! I can't quite reach it, though."),
     ('Skeleton', "Hey! That's mine!"),
     ('Lottie', "Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too."),
 }
@@ -167,7 +168,7 @@ with sync_playwright() as pw:
         page = seed_and_continue(browser, width, height, mobile, progress(2, 'cottage-front', ['light'], ['light'], ['living-doll']), errors)
         choose(page, 'item', 'light')
         click_target(page, 'porch', mobile)
-        ensure_text_only(page, 'You', 'The beam picks out a shovel tucked under the porch.')
+        assert_voice(page, 'Lottie', "There's something under there! I can't quite reach it, though.")
         page.locator('.bubble').press('Enter')
         expect(page.locator('.bubble')).to_have_count(0)
         choose(page, 'ability', 'living-doll')
@@ -181,6 +182,6 @@ with sync_playwright() as pw:
         click_target(page, 'bonnet', mobile)
         assert_voice(page, 'Skeleton', "Hey! That's mine!")
         assert not errors, f'{label} browser errors: {errors}'
-        print(f'{label} {width}x{height}: existing Lottie voice, corrected Chapter Three line, and all seven character clips played from public R2 in matching bubbles; You lines stayed silent.')
+        print(f'{label} {width}x{height}: existing Lottie voice, corrected Chapter Three line, and all recorded character clips played from public R2 in matching bubbles; You lines stayed silent.')
         page.close()
     browser.close()

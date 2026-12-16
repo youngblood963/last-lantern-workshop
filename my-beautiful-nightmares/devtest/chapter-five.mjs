@@ -1,4 +1,4 @@
-import { consume, give, speak } from './progress.mjs';
+import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const chapterFiveMonsters = ['living-machine','marionettist','the-hollow-stag','living-slime'];
 export const workshop = s => s.story.workshop ??= {};
@@ -66,7 +66,7 @@ export const workshopExits = {
   funhouse:{'carnival-midway':['down',[35,82,26,18]]},
 };
 export const chapterFiveItems = {
-  'gloves-box':['Small Box','Something soft rustles inside.'],
+  'gloves-box':['Small Box','Something soft rustles inside. Select the box in Inventory to open it.'],
   'empty-bottle':['Empty Bottle','A glass bottle with a stopper.'],
   'captured-slime':['Bottle of Black Goo','A bottle containing a strange, thick black substance.'],
   toolbox:['Maintenance Toolbox','Click to open it.'],
@@ -375,7 +375,8 @@ export function inspectWorkshop(s,id,mode,selection) {
     speak(s,[['Wendigo',"A teddy bear! Can I cuddle him?"],['Wendigo',"He's so soft! I'm gonna love him forever!"],
       ['Wendigo',"I'm really good at finding things! I can smell things you can't even see!"]], 'the-hollow-stag');
   } else if (id === 'puppet' && mode === 'eye') {
-    q.puppetInspected = true; narrate(s,"Its strings have snapped, and the wooden body is damaged.");
+    q.puppetInspected = true;
+    lottie(s,q.memory ? "Now that we've seen what happened, we can pick him up." : "I wonder if the little marionette remembers what happened to him.");
   } else if (id === 'puppet' && ability('undertaker') && !q.memory) {
     speak(s,[], 'five-memory'); scene(s,'five-puppet-memory');
   } else if (id === 'puppet' && hand && q.memory) {
@@ -403,7 +404,7 @@ export function inspectWorkshop(s,id,mode,selection) {
     consume(s,'repaired-marionette');
     speak(s,[['Living Doll','Oh, thank goodness! Just in the nick of time. He was getting rather clingy!']], 'five-doll-return');
   } else if (id === 'puppet') lottie(s,"I wonder what happened to him.");
-  else if (id === 'cabinet') narrate(s,"The cabinet door is jammed. There is a small gap beside the glass.");
+  else if (id === 'cabinet') lottie(s,"The catch is jammed. Something thin and flat might ease it open.");
   else if (mode === 'eye' && objectDescriptions[id]) narrate(s,objectDescriptions[id]);
   else return 'That doesn’t seem to work here.';
   return '';
@@ -418,10 +419,10 @@ export function finishWorkshopDialogue(s,after) {
   }
   if (after === 'five-companion') q.companion = true;
   if (after === 'five-brother-left') q.brotherLeft = true;
-  if (after === 'five-memory') q.memory = true;
+  if (after === 'five-memory') { q.memory = true; lottie(s,"Now that we've seen what happened, we can pick him up."); }
   if (after === 'living-machine') q.witnessed = true;
   if (after === 'living-slime') slimeEncounter(s).status = 'recruited';
-  if (after === 'five-children-gone') q.childrenGone = true;
+  if (after === 'five-children-gone') { q.childrenGone = true; lottie(s,"Let's give them a little privacy. We can come back in a minute."); }
   if (after === 'marionettist') {
     q.dollCompany = false;
     speak(s,[['Marionettist',"Beyond these woods stands a magnificent old castle. But be warned, my little friend. They say it is home to some truly frightening monsters."],
@@ -435,16 +436,27 @@ export function finishWorkshopDialogue(s,after) {
 }
 export function hintWorkshop(s) {
   if (s.dialogue || s.finished) return;
-  const q = workshop(s);
-  if (!q.crossing) return lottie(s,"I bet we could grow something to climb over that fence!");
-  if (s.room === 'factory-front' && !q.companion) return lottie(s,"Hey! That's my friend over there. Let's see what's wrong.");
-  if (!q.opening && !q.boards) return lottie(s,"I wonder what's hiding behind all those vines.");
-  if (s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) return lottie(s,q.cogDropped ? "Look down there! That's where the cogwheel fell." : "Maybe Mr. Crow could help us get that cogwheel down.");
-  if (!q.awake && s.room === 'factory-interior') return lottie(s,"Have we looked down those stairs yet?");
-  if (!q.awake) return lottie(s,"Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.");
-  if (!q.childrenGone) return lottie(s,childrenDepartureHint);
-  if (!q.funhouseReentered) return lottie(s,"Let's give them a little privacy. We can come back in a minute.");
-  if (!q.dollCompany) return lottie(s,"He looks lonely. Maybe one of our friends could keep him company.");
-  if (!q.memory) return lottie(s,"I wonder if the little marionette remembers what happened to him.");
-  return lottie(s,"He needs his strings fixed and his little body put back together.");
+  const q = workshop(s), bag=id=>s.inventory.includes(id);
+  const clue=(id,first,next)=>progressiveClue(s,'five-'+id,first,next);
+  let text;
+  if (s.room==='carousel-rear' && !s.acquired.includes('broken-marionette'))
+    text=q.memory ? "Now that we've seen what happened, we can pick him up." : clue('puppet',"I wonder if the little marionette remembers what happened to him.","Last Memory might show us what happened to him.");
+  else if (!q.crossing) text="I bet we could grow something to climb over that fence!";
+  else if (s.room === 'factory-front' && !q.companion) text="Hey! That's my friend over there. Let's see what's wrong.";
+  else if (!q.opening && !q.boards) text="I wonder what's hiding behind all those vines.";
+  else if (!q.awake && (bag('wooden-cogwheel') || bag('prop-chain'))) text=clue('metal',"These look like the right pieces, but they're not made of metal. I wonder if one of our friends could change that.","Try Transmutation on the pieces in Inventory.");
+  else if (!q.awake && s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) text=q.cogDropped ? "Look down there! That's where the cogwheel fell." : "Maybe Mr. Crow could help us get that cogwheel down.";
+  else if (!q.awake && s.room === 'factory-interior') text="Have we looked down those stairs yet?";
+  else if (!q.awake && s.room==='factory-basement' && q.panel && machineGearboxReady(s)) text=q.machineParts.includes('winding-crank') ? "Now I can wind him up." : "I think he needs winding up, but I don't see a crank anywhere.";
+  else if (!q.awake) text="Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.";
+  else if (!q.childrenGone) text=childrenDepartureHint;
+  else if (!q.funhouseReentered) text="Let's give them a little privacy. We can come back in a minute.";
+  else if (!q.dollCompany) text="He looks lonely. Maybe one of our friends could keep him company.";
+  else if (!q.memory) text=clue('puppet',"I wonder if the little marionette remembers what happened to him.","Last Memory might show us what happened to him.");
+  else if (!s.acquired.includes('broken-marionette')) text="Now that we've seen what happened, we can pick him up.";
+  else if (!s.acquired.includes('glue') && !q.cabinet) text="The catch is jammed. Something thin and flat might ease it open.";
+  else if (bag('repaired-marionette')) text="Let's bring him back to his friend.";
+  else text="He needs his strings fixed and his little body put back together.";
+  lottie(s,text);
+  s.dialogue.hint=true;
 }

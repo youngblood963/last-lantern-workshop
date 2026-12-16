@@ -31,7 +31,7 @@ def verify(page,id,name):
  pic=page.locator('.bio-portrait img');pic.evaluate('e=>e.decode()')
  p=player.bounding_box();r=pic.bounding_box()
  assert p['width']>=44 and p['height']>=44 and p['y']>=r['y']+r['height']-1,(name,p,r)
- rec=page.evaluate("""async id=>(await import('./voice.mjs?v=campaign-flow-1')).signatureRecording(id)""",id)
+ rec=page.evaluate("""async id=>(await import('./voice.mjs?v=clue-corrections-1')).signatureRecording(id)""",id)
  player.click()
  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
  assert player.get_attribute('aria-pressed')=='true'
@@ -74,3 +74,4 @@ with sync_playwright() as pw:
  assert page.locator('.sanctuary-speaker').is_disabled()
  print('discovery/voice setting/replay verification passed',flush=True)
  ctx.close();browser.close()
+

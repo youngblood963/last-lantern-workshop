@@ -1,4 +1,4 @@
-import { speak, give, consume } from './progress.mjs';
+import { speak, give, consume, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const chapterThreeMonsters = ['gargoyle','troll','banshee','siren'];
 export const cathedral = state => state.story.cathedral ??= {};
@@ -31,7 +31,7 @@ export const chapterThreeItems = {
 };
 export const chapterThreeBios = {
   gargoyle:['Gargoyle','gargoyle','Flight','Take to the air from an open perch.','He likes his wings best when they’re folded.','Bus rides','Heights','Cathedral Rooftop','Is there a seat by the aisle?'],
-  troll:['Troll','troll','Regeneration','Regrows damaged tissue.','Under the growl, he’s quite good company.','Quiet evenings','Toothaches','Under the Bridge','I can eat crunchy things again!'],
+  troll:['Troll','troll','Regeneration','Encourages plant growth and restores suitable damaged organic material, including wood.','Under the growl, he’s quite good company.','Quiet evenings','Toothaches','Under the Bridge','I can eat crunchy things again!'],
   banshee:['Banshee','banshee','Destructive Scream','Shatters brittle obstacles with a scream.','She likes to make an entrance, even from inside a chest.','Her headband','Being called a ghost','Sacristy','That’s beside the point!'],
   siren:['Siren','siren','Hypnotic Singing','Mesmerizes listeners with a song.','The lake is her stage.','Fresh fish','Worms','Moonlit Dock','Bring a fish next time.'],
 };
@@ -186,7 +186,7 @@ export function inspectChapterThree(s, target, mode, selection) {
         return '';
       }
       if (use('spider') || ability('doppelganger')) {
-        if (!q.bucketWorm) return 'I don’t think he’s ready to go anywhere yet.';
+        if (!q.bucketWorm) { say(s,'Lottie',"He's still fussing over that bucket."); return ''; }
         if (use('spider')) {
           consume(s,'spider');
           speak(s,[['Upstairs Brother','A SPIDER! That’s it. I’m going HOME!']], 'brother-gone');
@@ -236,10 +236,12 @@ export function inspectChapterThree(s, target, mode, selection) {
       if (hand) { take(s,'sacristy-coin'); return ''; }
       break;
     case 'robes':
+      if (mode==='eye' && !selection && !s.acquired.includes('bus-ticket')) { say(s,'Lottie',"Something paper is peeking out of a pocket."); return ''; }
       if (hand) { take(s,'bus-ticket'); return ''; }
       break;
     case 'web':
       if (hand && q.spiderClue) { take(s,'spider'); return ''; }
+      if (hand) { say(s,'Lottie',"I'd rather leave that little fellow alone for now."); return ''; }
       break;
     case 'dock-steps':
       if (hand && q.chestMemory) { take(s,'sacristy-key'); return ''; }
@@ -288,6 +290,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       break;
     case 'roof-flight':
     case 'bridge-flight':
+      if (mode==='eye' && !selection && s.found.includes('gargoyle')) { say(s,'Lottie',"Look at the lake and that old bridge down there!"); return ''; }
       if (ability('gargoyle')) { changeRoom(s,'aerial-lake'); return ''; }
       break;
     case 'return-roof':
@@ -303,6 +306,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       if (hand) { take(s,'crow-feather'); return ''; }
       break;
     case 'troll':
+      if (mode==='eye' && !selection && !q.trollRevealed) { say(s,'Lottie',"Something furry is moving in the dark. I wonder if it's ticklish."); return ''; }
       if (!q.trollRevealed && use('crow-feather')) {
         q.trollRevealed = true;
         speak(s,[['Troll','WHO DARES DISTURB MY—HAHAHAHA! STOP THAT!'],['Lottie','Well, somebody’s ticklish!']]);
@@ -363,18 +367,32 @@ export function restoreCathedral(s) {
 }
 
 export function hintChapterThree(s) {
-  const q = cathedral(s);
-  const steps = [
-    [!q.brotherGone || !q.fisherGone,'Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.'],
-    [!q.bucketWorm,'The boy upstairs seems to think those worms are worth something.'],
-    [!q.fisherGone,'He’s watching the water so closely he’s forgotten what’s behind him.'],
-    [!q.brotherGone,'His sister might know what gets under his skin.'],
-    [!q.sisterGone,'Let’s say goodbye to our friend inside the cathedral.'],
-    [!s.found.includes('gargoyle'),q.metGargoyle ? 'Perhaps there’s another way for him to travel.' : 'It’s gotten awfully quiet up on the roof.'],
-    [!q.trollRevealed,'Look at those crows. Do you suppose they ever drop anything?'],
-    [!q.toothResolved,'That tooth looks loose. Something thin and strong might help.'],
-    [true,'I hope we get to see Gracy soon!'],
-  ];
-  say(s,'Lottie',steps.find(([needed]) => needed)[1]);
+  if (s.dialogue || s.finished) return;
+  const q = cathedral(s), bag=id=>s.inventory.includes(id), found=id=>s.found.includes(id);
+  let text;
+  const clue=(id,first,next)=>progressiveClue(s,'three-'+id,first,next);
+  if ((!q.brotherGone || !q.fisherGone) && !s.hints?.['clue:three-children']) {
+    text=clue('children','Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.');
+  } else if (!q.fisherGone && bag('worm') && s.room==='moonlit-dock') {
+    text='He’s watching the water so closely he’s forgotten what’s behind him.';
+  } else if (!q.bucketWorm) {
+    text=clue('bucket','The boy upstairs seems to think those worms are worth something.',"Maybe one of our little friends could reach the bucket.");
+  } else if (!q.fisherGone && bag('worm')) {
+    text='He’s watching the water so closely he’s forgotten what’s behind him.';
+  } else if (!q.brotherGone && !q.spiderClue) {
+    text='His sister might know what gets under his skin.';
+  } else if (!q.brotherGone) {
+    text=bag('spider') ? "He doesn't look quite so brave now, does he?" : "There was a little web in the sacristy.";
+  } else if (!q.fisherGone) {
+    text=clue('fisher','He’s watching the water so closely he’s forgotten what’s behind him.',"I wonder if there's another worm in the soil outside.");
+  } else if (!q.sisterGone) text='Let’s say goodbye to our friend inside the cathedral.';
+  else if (!found('gargoyle')) text=q.metGargoyle ? 'Perhaps there’s another way for him to travel.' : 'It’s gotten awfully quiet up on the roof.';
+  else if (!q.trollRevealed && !bag('crow-feather') && !['aerial-lake','under-bridge'].includes(s.room)) {
+    text=clue('flight',"Look at the lake and that old bridge down there!","Our friend can fly from an open perch.");
+  } else if (!q.trollRevealed && !bag('crow-feather')) text='Look at those crows. Do you suppose they ever drop anything?';
+  else if (!q.trollRevealed) text=clue('tickle',"Something furry is moving in the dark. I wonder if it's ticklish.","That feather looks awfully ticklish.");
+  else if (!q.toothResolved) text='That tooth looks loose. Something thin and strong might help.';
+  else text='I hope we get to see Gracy soon!';
+  say(s,'Lottie',text);
   s.dialogue.hint = true;
 }

@@ -38,7 +38,8 @@ with sync_playwright() as pw:
     tap(page.locator('.bubble'))
    raise AssertionError('dialogue did not finish')
   def pick(id,menu='Inventory'):
-   tap(button(menu));tap(page.locator(f'[data-choice="{id}"]'))
+   panel_menu=page.locator('#panel[open]').get_by_role('button',name=menu,exact=True)
+   tap(panel_menu if panel_menu.is_visible() else button(menu));tap(page.locator(f'[data-choice="{id}"]'))
    if button('Return to Gearbox').is_visible():tap(button('Return to Gearbox'))
    elif button('Return to Scene').is_visible():tap(button('Return to Scene'))
   def sounds():return page.evaluate('sfxEvents.map(e=>e.file)')

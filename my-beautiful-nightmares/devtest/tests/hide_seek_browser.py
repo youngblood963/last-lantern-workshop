@@ -1,6 +1,7 @@
 """Rendered desktop, mobile portrait and mobile landscape checks; isolated saves."""
 import os
 from pathlib import Path
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright, expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_HIDE_SCREENSHOTS','/tmp/mbn-hide-seek'));OUT.mkdir(parents=True,exist_ok=True)
@@ -42,7 +43,10 @@ with sync_playwright() as p:
     assert page.locator('.music-tracks button').count()==1
     assert page.locator('.music-library h3').inner_text()=='Come Out, Come Out'
     assert page.locator('.music-library audio').get_attribute('src').endswith('Come%20Out%2C%20Come%20Out.mp3')
-    assert page.locator('.music-cover').get_attribute('src').endswith('hide-title.webp')
+    cover=page.locator('.music-cover')
+    cover_src=cover.get_attribute('src')
+    assert urlsplit(cover_src).path.endswith('/hide-title.webp'),cover_src
+    assert cover.evaluate('async e=>{await e.decode();return e.naturalWidth===1440&&e.naturalHeight===810}'),cover_src
     assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).best") is None
     click(page,page.get_by_role('button',name='Back to Main Menu'),touch)
     assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
@@ -124,7 +128,6 @@ with sync_playwright() as p:
  # Serve the exact release candidate under the production page origin: R2's
  # production CORS is verified independently in the upload step. Audio itself
  # is fetched directly from R2, not intercepted or mocked.
- from urllib.parse import urlsplit
  candidate=urlsplit(URL)
  origin='https://lastlanternworkshop.com'
  def candidate_request(route):

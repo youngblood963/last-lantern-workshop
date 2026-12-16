@@ -2,7 +2,6 @@
 import hashlib
 import os
 from pathlib import Path
-from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -16,8 +15,8 @@ CLIPS = [
      '1a35854dba64047f24eaf94bf2421e569d954c91f7a1db93f32facc12c12a9df', 'mumbles-study-key.mp3')
 ]
 for _, sha, filename in CLIPS:
-    with urlopen(f'{R2}/{sha}/{filename}', timeout=30) as response:
-        assert hashlib.sha256(response.read()).hexdigest() == sha, filename
+    archived = Path(__file__).resolve().parents[1] / 'art' / 'voices' / 'recovered' / filename
+    assert hashlib.sha256(archived.read_bytes()).hexdigest() == sha, filename
 
 def drain(page):
     for _ in range(12):

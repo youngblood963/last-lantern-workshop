@@ -16,9 +16,13 @@ with sync_playwright() as pw:
         context=browser.new_context(viewport={'width':w,'height':h},has_touch=label!='desktop',is_mobile=label!='desktop',reduced_motion='reduce')
         # Serve the exact archive bytes at the candidate's R2 URLs. Production
         # publication independently verifies the public response against them.
+        def serve_archive(track):
+            def handle(route):
+                route.fulfill(path=ARCHIVE/track,content_type='audio/mpeg',
+                              headers={'Access-Control-Allow-Origin':'*'})
+            return handle
         for track in (FINAL,KEEP):
-            context.route('**/'+track,lambda route,track=track:route.fulfill(
-                path=ARCHIVE/track,content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
+            context.route('**/'+track,serve_archive(track))
         context.add_init_script("""(() => {
           localStorage.setItem('llw-mbn-sound','on');
           const bytes=new WeakMap(),buffers=new WeakMap(),params=new WeakMap();

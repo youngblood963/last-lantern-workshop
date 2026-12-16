@@ -1167,3 +1167,4 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .achievement-composed{position:relative}
 .achievement-composed .achievement-image:first-child{position:absolute;inset:0;opacity:.70}
 .achievement-composed .achievement-emblem{position:absolute;inset:13%;width:74%;height:74%;object-fit:contain;transform:none;filter:drop-shadow(0 1px 3px #000)}
+\n.reduce .achievement-toast{animation:none;transition:none}\n

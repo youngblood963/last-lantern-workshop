@@ -100,7 +100,7 @@ function showAchievements(){
 }
 function safeAchievementNotification(){
   return !document.hidden&&!panel.open&&!campaignHandoff&&
-    (!$('title-screen').hidden||(!$('game').hidden&&!state.dialogue&&!abilityPlayback&&!spriteTransition&&!state.finished&&!state.story.castle?.homecoming&&!(state.chapter===1&&state.story.endingReady)&&!selection&&completionTimer===null));
+    (!$('title-screen').hidden||(!$('game').hidden&&!state.dialogue&&!abilityPlayback&&!spriteTransition&&!state.finished&&!state.story.castle?.homecoming&&!(state.chapter===1&&state.story.endingReady)&&!selection&&completionTimer===null&&!stage.querySelector('.encounter-departure,.siren-dive,.farm-fade-to-black')));
 }
 function tickAchievements(){
   const now=performance.now(),delta=Math.min(250,now-achievementTick);achievementTick=now;
@@ -123,7 +123,7 @@ function tickAchievements(){
 
 let libraryAudio=null;
 let curtainTimer,curtainKey=null,curtainState=null;
-function registerDiscoveries(){profile=mergeProfile(profile,state.found);}
+function registerDiscoveries(){profile=mergeProfile(profile,state.found.filter(id=>replay===null||!replaySeed.has(id)));}
 function updateProfileFromSaves(){
   const ids=[];
   for(const slot of ['auto',...Array.from({length:manualSlots},(_,i)=>i+1)])ids.push(...(getSave(slot)?.progress.found??[]));

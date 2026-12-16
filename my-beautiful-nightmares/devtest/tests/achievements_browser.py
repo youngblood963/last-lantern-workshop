@@ -8,16 +8,21 @@ OUTPUT.mkdir(parents=True,exist_ok=True)
 KEY='llw-mbn-achievements-v1'
 def earned(page):
  return page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-achievements-v1')).earned")
-def gallery(page, expected):
+def gallery(page, expected, secret=False):
  b=page.get_by_role('button',name='Achievements',exact=True)
  if page.viewport_size['width']<1440:b.tap()
  else:b.click()
  expect(page.locator('#panel h2')).to_have_text('Achievements')
- expect(page.locator('.achievement-card')).to_have_count(18)
- expect(page.locator('.achievement-summary p')).to_contain_text(f'{expected} / 17 unlocked')
- assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='????'
- assert page.locator('[data-achievement="hide-unlock"] img').count()==0
- assert page.locator('[data-achievement="hide-round"],[data-achievement="hide-best"]').count()==0
+ expect(page.locator('.achievement-card')).to_have_count(20 if secret else 18)
+ expect(page.locator('.achievement-summary p')).to_contain_text(f'{expected} / {20 if secret else 17} unlocked')
+ if secret:
+  assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='Come Out, Come Out'
+  assert page.locator('[data-achievement="hide-unlock"].earned').count()==1
+  assert page.locator('[data-achievement="hide-round"].locked,[data-achievement="hide-best"].locked').count()==2
+ else:
+  assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='????'
+  assert page.locator('[data-achievement="hide-unlock"] img').count()==0
+  assert page.locator('[data-achievement="hide-round"],[data-achievement="hide-best"]').count()==0
  # Dialog scrollWidth includes its ornamental border, even when the decoration is clipped.
  # Validate the actual scrollable gallery and all card content against the usable client rect.
  bounds=page.evaluate("""()=>{const p=document.querySelector('#panel'), g=p.querySelector('.achievement-gallery'), r=p.getBoundingClientRect(), left=r.left+p.clientLeft, right=left+p.clientWidth;
@@ -80,10 +85,11 @@ with sync_playwright() as pw:
   page.reload(wait_until='domcontentloaded')
   assert {'friends-5','optional-first'}<=set(earned(page))
   assert page.locator('.achievement-toast').count()==0
-  # Completing the collection retroactively does not award unavailable achievements.
+  # Completing the collection reveals the secret achievements but cannot award a round or improved best.
   page.evaluate("""async()=>{const {rosterIds}=await import('./postgame.mjs');localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found:rosterIds}));localStorage.setItem('llw-mbn-achievements-v1',JSON.stringify({earned:['chapter-0','alternate'],found:[]}));}""")
-  page.reload(wait_until='domcontentloaded');gallery(page,17)
-  assert '100%' in page.locator('.achievement-summary').inner_text()
+  page.reload(wait_until='domcontentloaded');gallery(page,18,secret=True)
+  assert '90%' in page.locator('.achievement-summary').inner_text()
+  assert {'hide-unlock'}<=set(earned(page)) and not {'hide-round','hide-best'}&set(earned(page))
   assert page.locator('.achievement-toast').count()==0
   if width in (1440,390):page.screenshot(path=str(OUTPUT/f'gallery-complete-{width}.png'))
   page.get_by_role('button',name='Close',exact=True).click()
@@ -91,8 +97,9 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Start over',exact=True).click()
   page.get_by_role('button',name='Skip Tutorial',exact=True).click()
   expect(page.get_by_role('button',name='Continue to Next Chapter',exact=True)).to_be_visible(timeout=10000)
-  assert len(earned(page))==17
+  assert len(earned(page))==18
   assert not errors,errors
   context.close()
-  print(f'{width}x{height}: gallery, real recruitment, queued notifications, Options, persistence, 100%, secret protection passed',flush=True)
+  print(f'{width}x{height}: gallery, real recruitment, queued notifications, Options, persistence, secret unlock, and secret protection passed',flush=True)
  browser.close()
+

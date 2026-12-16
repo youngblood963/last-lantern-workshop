@@ -16,6 +16,12 @@ ROUTE_PREFIXES = ('route127/devtest/', 'route127/playtest/')
 LOCAL_STENCIL = 'route127/playtest/assets/ui/stencil-wear.svg'
 # Owner-approved illustrated curtain call assets; no other manifest paths are permitted.
 MBN_CURTAIN_ART = frozenset({
+    'my-beautiful-nightmares/devtest/art/curtain-spider-twitch.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-medusa-tongue.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-machine-furnace.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-doll-blink.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-bed-claws.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-abomination-blink.webp',
     'my-beautiful-nightmares/devtest/art/curtain-banshee-motion.webp',
     'my-beautiful-nightmares/devtest/art/curtain-double-motion.webp',
     'my-beautiful-nightmares/devtest/art/curtain-farm-scarecrow-motion.webp',

@@ -1,7 +1,7 @@
 name: MBN playtest visual release candidate
 on:
   push:
-    branches: [mbn-playtest-polish]
+    branches: [mbn-playtest-polish, mbn-curtain-six-idles]
 permissions:
   contents: read
 jobs:
@@ -25,6 +25,8 @@ jobs:
           python3 -m http.server 8941 >/tmp/mbn-server.log 2>&1 &
           MBN_TEST_URL=http://127.0.0.1:8941/ python3 tests/curtain_browser.py
           MBN_TEST_URL=http://127.0.0.1:8941/ python3 tests/playtest_visual.py
+          python3 tests/six_curtain_assets.py
+          MBN_TEST_URL=http://127.0.0.1:8941/ MBN_VISUAL_OUT=visual python3 tests/six_curtain_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

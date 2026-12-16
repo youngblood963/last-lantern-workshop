@@ -89,6 +89,17 @@ def selected(root):
                     and row['path'] not in MBN_CURTAIN_ART) or row['path'] in verified:
                 raise ValueError(f"Unexpected Chapter Six artwork path: {row['path']}")
             verified[row['path']] = row
+    title_art = docs / 'mbn-chapter-title-artwork.csv'
+    if title_art.exists():
+        expected = {f'my-beautiful-nightmares/devtest/art/chapter-title-{name}.webp'
+                    for name in ('tutorial','one','two','three','four','five','six')}
+        rows = manifest(title_art)
+        if len(rows) != 7 or {row['path'] for row in rows} != expected:
+            raise ValueError('Chapter title manifest must contain exactly the seven official illustrations.')
+        for row in rows:
+            if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
+                raise ValueError(f"Unexpected Chapter Title artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):

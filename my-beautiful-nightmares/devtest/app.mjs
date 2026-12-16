@@ -1,3 +1,4 @@
+import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=playtest-polish-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=playtest-polish-1';
@@ -45,12 +46,29 @@ function updateProfileFromSaves(){
 }
 function clearCurtain(){clearTimeout(curtainTimer);curtainTimer=null;curtainKey=null;curtainState=null;}
 function stopLibrary(){if(!libraryAudio)return;libraryAudio.pause();libraryAudio.removeAttribute('src');libraryAudio.load();libraryAudio=null;selectSoundtrack('title');}
+function illustratedChapter(n, label, selectable=false){
+  const figure=el(selectable?'span':'figure','chapter-illustration');
+  const img=image(art(chapterIllustration(n)),'chapter-illustration-image','');
+  img.width=1600;img.height=900;img.decoding='async';
+  const caption=el(selectable?'span':'figcaption','chapter-illustration-caption',label);
+  figure.append(img,caption);
+  return figure;
+}
 function chapterSelection(){
   if(!profile.unlocked)return;
   const list=el('div','replay-list');
   replayOptions.forEach((name,n)=>{
     const label=n<=6?name+' · '+chapterCount(profile,n)+' / '+groups[n].length:name;
-    list.append(button(label,()=>startReplay(n)));
+    const choice=button(label,()=>startReplay(n),n<=6?'chapter-select-card':null);
+    if(n<=6){
+      choice.textContent='';
+      choice.setAttribute('aria-label',label);
+      const card=illustratedChapter(n,name,true);
+      card.firstChild.loading='lazy';
+      card.lastChild.append(el('small','chapter-discovery-count',chapterCount(profile,n)+' / '+groups[n].length));
+      choice.append(card);
+    }
+    list.append(choice);
   });
   openPanel('Chapter Selection',list,button('Back to Main Menu',titleScreen));
 }
@@ -65,7 +83,7 @@ function showMusicLibrary(){
   if(!profile.unlocked)return;
   stopLibrary();enterMusicLibrary();
   const layout=el('div','music-library');
-  const cover=image(art(musicLibraryTracks[0][1]),'music-cover',musicLibraryTracks[0][0]);
+  const cover=image(art(musicIllustration(0,musicLibraryTracks[0][1])),'music-cover',musicLibraryTracks[0][0]);
   const heading=el('h3',null,musicLibraryTracks[0][0]);
   const player=el('audio');player.controls=true;player.preload='metadata';player.volume=musicVolume();player.muted=!soundEnabled();libraryAudio=player;
   const volumeLabel=el('label',null,'Music volume');
@@ -74,7 +92,7 @@ function showMusicLibrary(){
   player.addEventListener('volumechange',()=>{if(libraryAudio!==player)return;if(player.volume!==musicVolume()){setMusicVolume(player.volume);slider.value=musicVolume();}});
   const sound=button(soundEnabled()?'Sound: ON':'Sound: OFF',()=>{setSoundEnabled(!soundEnabled());player.muted=!soundEnabled();sound.textContent=soundEnabled()?'Sound: ON':'Sound: OFF';});
   const tracks=el('div','music-tracks');let active=0;
-  const choose=(i,play)=>{const [name,artId,url]=musicLibraryTracks[i];active=i;cover.src=art(artId);cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
+  const choose=(i,play)=>{const [name,artId,url]=musicLibraryTracks[i];active=i;cover.src=art(musicIllustration(i,artId));cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
   musicLibraryTracks.forEach(([name],i)=>tracks.append(button(name,()=>choose(i,true))));
   layout.append(cover,heading,player,volumeLabel,sound,tracks);
   choose(active,false);openPanel('Music Library',layout,button('Back to Main Menu',titleScreen));
@@ -1109,7 +1127,15 @@ function render() {
   selectSoundtrack(storybook ? (Number.isInteger(storybook.curtainIndex) ? (curtainCards(storybook.curtainFound??[])[storybook.curtainIndex]?.type==='secret'?'credits-end':'credits') : epiloguePages[storybook.page]?.title ? 'epilogue-title' : 'epilogue') : state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
-  $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
+  const chapterHeading=$('chapter-title');
+  const chapterNameText=state.tutorial ? tutorialTitle : chapterLabel(state);
+  if(storybook)chapterHeading.textContent=chapterNameText;
+  else {
+    const currentTitle=button(chapterNameText,()=>openPanel(chapterNameText,illustratedChapter(state.tutorial?0:state.chapter,chapterNameText),button('Return to Scene',()=>panel.close())),'chapter-title-trigger');
+    currentTitle.disabled=Boolean(state.dialogue||spriteTransition||abilityPlayback);
+    currentTitle.setAttribute('aria-label',chapterNameText+' — view chapter illustration');
+    chapterHeading.replaceChildren(currentTitle);
+  }
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('room').textContent = state.tutorial ? study.name : storybook?(storybook.page===4?'My Beautiful Nightmares':storybook.complete?'':'Lottie’s Bedroom'):rooms[state.room][0];
   $('room').tabIndex = -1;
@@ -1273,13 +1299,14 @@ function beginChapterSix() {
 function complete() {
   if (state.chapter === 6) return;
   if(replay!==null){
-    openPanel(chapterLabel(state)+' Complete',button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
+    openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
   }
   const first = state.chapter === 1;
   const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters
     : state.chapter === 3 ? chapterThreeMonsters : state.chapter === 4 ? chapterFourMonsters : chapterFiveMonsters;
   const count = state.found.filter(id => chapterMonsters.includes(id)).length;
   const content = [
+    illustratedChapter(state.chapter,chapterLabel(state)),
     el('p',null,`Monsters discovered · ${count} of 4`),
     ...(state.chapter < 4 ? [button('Continue Exploring',() => { state.finished = false; panel.close(); render(); })] : [el('p',null,chapterLabel(state))]),
     button('Open Sanctuary',() => sanctuary(0)),
@@ -1362,10 +1389,10 @@ function leaveTutorial() {
 }
 
 function tutorialComplete() {
-  if(replay!==null){openPanel(tutorialTitle,el('p',null,'Mumbles and Shrink are unlocked in your adventure.'),button('Return to Main Menu',titleScreen));return;}
+  if(replay!==null){openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),el('p',null,'Mumbles and Shrink are unlocked in your adventure.'),button('Return to Main Menu',titleScreen));return;}
   const reward = el('p',null,'Mumbles and Shrink are unlocked in your adventure.');
   if (adventure) {
-    openPanel(tutorialTitle,reward,button('Return to Adventure',leaveTutorial));
+    openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),reward,button('Return to Adventure',leaveTutorial));
     return;
   }
   const autosave = getSave('auto');
@@ -1373,7 +1400,7 @@ function tutorialComplete() {
   const actions = [button('Return to Title',leaveTutorial)];
   if (!hasSaves) actions.unshift(button('Begin Adventure',() => launch(newGame())));
   else if (autosave) actions.unshift(button('Continue Adventure',continueGame));
-  openPanel(tutorialTitle,reward,...actions);
+  openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),reward,...actions);
 }
 
 function continueGame() {
@@ -1631,6 +1658,7 @@ function animateWorkshop(now) {
 }
 requestAnimationFrame(animateWorkshop);
 window.addEventListener('pagehide',() => { if ([5,6].includes(state.chapter) && !$('game').hidden) autosave(); });
+
 
 
 

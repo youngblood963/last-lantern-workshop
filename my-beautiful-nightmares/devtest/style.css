@@ -1098,3 +1098,20 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .sanctuary-speaker svg { width:22px; height:22px; pointer-events:none; }
 .sanctuary-speaker:hover,.sanctuary-speaker[aria-pressed=true] { background:#3d2652; border-color:var(--lavender); box-shadow:0 0 9px #b38de07d; }
 .sanctuary-speaker:disabled { opacity:.45; box-shadow:none; cursor:not-allowed; }
+
+
+/* Official chapter artwork: one shared 16:9 asset, titles remain real text. */
+.chapter-illustration{display:block;position:relative;margin:0 auto .6rem;width:min(100%,54rem);overflow:hidden;border:1px solid #a48c76;box-shadow:inset 0 0 0 2px #251c2b;background:#0e0b12}
+.chapter-illustration-image{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.chapter-illustration-caption{position:absolute;inset:auto 0 0;text-align:center;text-wrap:balance;color:#f5ebdf;font-size:clamp(.9rem,2.6vw,1.7rem);font-weight:600;line-height:1.15;padding:1.6rem .6rem .7rem;background:linear-gradient(transparent,#0e0b12f5 63%);text-shadow:0 2px 4px #000}
+.chapter-discovery-count{display:block;font-size:.76em;font-weight:400;margin-top:.35rem;color:#d9c7ed}
+.replay-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.replay-list .chapter-select-card{padding:.25rem;min-width:0;background:#17111d;border-color:#907d71}
+.chapter-select-card .chapter-illustration{width:100%;margin:0}
+.chapter-select-card:hover,.chapter-select-card:focus-visible{border-color:#c39af3;box-shadow:0 0 .6rem #9161c38c}
+.chapter-select-card .chapter-illustration-caption{font-size:clamp(.86rem,1.9vw,1.18rem)}
+.chapter-title-trigger{font:inherit;color:inherit;background:none;border:0;box-shadow:none;padding:.15em .25em;text-align:inherit;white-space:normal}
+.chapter-title-trigger:not(:disabled):hover,.chapter-title-trigger:focus-visible{color:#e9cef9;text-shadow:0 0 .5em #8e61bc}
+.chapter-title-trigger:disabled{opacity:1;color:inherit;cursor:default}
+.music-cover{max-height:320px;aspect-ratio:16/9}
+@media(max-width:520px){.replay-list{grid-template-columns:1fr}.chapter-select-card .chapter-illustration-caption{font-size:1rem}.music-cover{max-height:none}}

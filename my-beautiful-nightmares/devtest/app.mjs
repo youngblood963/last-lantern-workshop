@@ -1,38 +1,38 @@
 import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
 import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
 import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
-import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
+import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=independent-flight-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=save-integrity-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=independent-playtest-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=save-integrity-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=independent-playtest-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ability-visuals-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=independent-flight-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=ability-visuals-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=sprite-placement-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=independent-audio-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=hide-seek-music-1';
-import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=save-integrity-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=save-integrity-1';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=independent-audio-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=independent-audio-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=independent-playtest-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=independent-playtest-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=save-integrity-1';
+import { showCollection } from './sanctuary.mjs?v=independent-playtest-1';
 import { unlockHideSeek } from './hide-seek.mjs';
 import { openHideSeek } from './hide-seek-ui.mjs';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=save-integrity-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=independent-playtest-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=save-integrity-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=independent-playtest-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=sprite-placement-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=ability-visuals-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=independent-flight-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=environmental-1';
@@ -181,12 +181,12 @@ function showMusicLibrary(){
   const layout=el('div','music-library');
   const cover=image(art(coverFor(0)),'music-cover',libraryTracks[0][0]);
   const heading=el('h3',null,libraryTracks[0][0]);
-  const player=el('audio');player.controls=true;player.preload='metadata';player.volume=musicVolume();player.muted=!soundEnabled();libraryAudio=player;
+  const player=el('audio');player.controls=true;player.preload='metadata';player.volume=musicVolume();player.muted=!musicEnabled();libraryAudio=player;
   const volumeLabel=el('label',null,'Music volume');
   const slider=el('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value=musicVolume();volumeLabel.append(slider);
   slider.addEventListener('input',()=>{setMusicVolume(slider.value);player.volume=musicVolume();});
-  player.addEventListener('volumechange',()=>{if(libraryAudio!==player)return;if(player.volume!==musicVolume()){setMusicVolume(player.volume);slider.value=musicVolume();}});
-  const sound=button(soundEnabled()?'Sound: ON':'Sound: OFF',()=>{setSoundEnabled(!soundEnabled());player.muted=!soundEnabled();sound.textContent=soundEnabled()?'Sound: ON':'Sound: OFF';});
+  player.addEventListener('volumechange',()=>{if(libraryAudio!==player)return;if(player.volume!==musicVolume()){setMusicVolume(player.volume);slider.value=musicVolume();}if(player.muted===musicEnabled()){setMusicEnabled(!player.muted);sound.textContent=musicEnabled()?'Music: ON':'Music: OFF';}});
+  const sound=button(musicEnabled()?'Music: ON':'Music: OFF',()=>{setMusicEnabled(!musicEnabled());player.muted=!musicEnabled();sound.textContent=musicEnabled()?'Music: ON':'Music: OFF';});
   const tracks=el('div','music-tracks');let active=0;
   const choose=(i,play)=>{const [name,,url]=libraryTracks[i];active=i;cover.src=art(coverFor(i));cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
   libraryTracks.forEach(([name],i)=>tracks.append(button(name,()=>choose(i,true))));
@@ -1819,39 +1819,39 @@ function saveSlots(kind, message = '') {
 function options() {
   const actions = el('nav','options-actions');
   actions.setAttribute('aria-label','Game options');
-  if (replay===null) {
-    actions.append(button('Save Game',() => saveSlots('save')),button('Load Game',() => saveSlots('load')));
+  function section(title){
+    const group=el('section','settings-section');group.append(el('h3',null,title));actions.append(group);return group;
   }
-  actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
-    state.reduceMotion = setMotionPreference(!state.reduceMotion); render(); options();
-  }));
-  const soundLabel = () => soundEnabled() ? 'Sound: ON' : 'Sound: OFF';
-  const sound = button(soundLabel(),() => {
-    setSoundEnabled(!soundEnabled());
-    sound.textContent = soundLabel();
-  });
-  const voiceLabel = () => voiceEnabled() ? 'Voice: ON' : 'Voice: OFF';
-  const voice = button(voiceLabel(), () => {
-    setVoiceEnabled(!voiceEnabled());
-    voice.textContent = voiceLabel();
-    voice.setAttribute('aria-pressed', String(voiceEnabled()));
-    syncVisibleVoice();
-  });
-  voice.setAttribute('aria-pressed', String(voiceEnabled()));
-  const highlightLabel = () => interactionHighlightsEnabled() ? 'Interaction Highlights: ON' : 'Interaction Highlights: OFF';
-  const highlightOption = button(highlightLabel(),()=>{
-    setInteractionHighlightsEnabled(!interactionHighlightsEnabled());
-    updateHighlightPresentation();
-    highlightOption.textContent = highlightLabel();
-    highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
-  });
-  highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
-  actions.append(sound, voice, highlightOption,button('Achievements',showAchievements));
-  if (replay!==null){actions.append(button('Return to Main Menu',titleScreen));}
+  function check(label,checked,change){
+    const row=el('label','settings-check');
+    const input=el('input');input.type='checkbox';input.checked=checked;
+    row.append(input,el('span',null,label));input.addEventListener('change',()=>change(input.checked));return row;
+  }
+  function audioRow(group,label,enabled,setEnabled,volume,setVolume){
+    const row=el('div','audio-setting');
+    const toggle=check(label,enabled(),setEnabled);
+    const slider=el('input');slider.type='range';slider.min='0';slider.max='100';slider.step='1';
+    slider.value=Math.round(volume()*100);slider.setAttribute('aria-label',label+' volume');
+    const output=el('output',null,slider.value+'%');
+    slider.addEventListener('input',()=>{setVolume(Number(slider.value)/100);output.textContent=slider.value+'%';});
+    row.append(toggle,slider,output);group.append(row);
+  }
+  const audio=section('Audio');
+  audioRow(audio,'Music',musicEnabled,setMusicEnabled,musicVolume,setMusicVolume);
+  audioRow(audio,'Character Dialogue',voiceEnabled,value=>{setVoiceEnabled(value);syncVisibleVoice();},voiceVolume,setVoiceVolume);
+  audioRow(audio,'Sound Effects',soundEnabled,setEffectsEnabled,effectVolume,setEffectVolume);
+  const gameplay=section('Gameplay');
+  gameplay.append(check('Motion Effects',!state.reduceMotion,value=>{state.reduceMotion=setMotionPreference(!value);render();}),
+    check('Interaction Highlights',interactionHighlightsEnabled(),value=>{setInteractionHighlightsEnabled(value);updateHighlightPresentation();}));
+  const adventure=section('Adventure');
+  const buttons=el('div','adventure-buttons');adventure.append(buttons);
+  if(replay===null)buttons.append(button('Save Game',()=>saveSlots('save')),button('Load Game',()=>saveSlots('load')));
+  buttons.append(button('Achievements',showAchievements));
+  if (replay!==null){buttons.append(button('Return to Title',titleScreen));}
   else if (state.tutorial) {
-    actions.append(button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(state.reduceMotion))),button('Return to Title',()=>{if(hasUnsavedProgress())confirmAction('Return to title?','Your unsaved progress will be lost.','Return to Title',titleScreen,options);else titleScreen();}));
+    buttons.append(button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(state.reduceMotion))),button('Return to Title',()=>{if(hasUnsavedProgress())confirmAction('Return to title?','Your unsaved progress will be lost.','Return to Title',titleScreen,options);else titleScreen();}));
   } else {
-    actions.append(button('Return to Title',() => {
+    buttons.append(button('Return to Title',() => {
       if (hasUnsavedProgress()) {
         confirmAction('Return to title?','Your unsaved progress will be lost.',
           'Return to Title',titleScreen,options);

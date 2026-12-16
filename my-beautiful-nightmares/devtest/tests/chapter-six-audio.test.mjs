@@ -54,10 +54,10 @@ test('chapter soundtrack is a single looping source across all 17 rooms, with a 
  }
  visit();await settle();
  assert.equal(seen.size,18);assert.equal(requests.length,3);assert.equal(sources.length,3);assert.equal(sources[2].stopped,undefined);
- audio.setMusicDucked(true);assert.equal(gains[0].gain.value,0.25);
+ audio.setMusicDucked(true);assert.equal(gains[0].gain.value,0.075);
  audio.setSoundEnabled(false);assert.equal(gains[0].gain.value,0);assert.equal(prefs.get('llw-mbn-sound'),'off');
- audio.setSoundEnabled(true);assert.equal(gains[0].gain.value,0.25);
- audio.setMusicDucked(false);assert.equal(gains[0].gain.value,1);
+ audio.setSoundEnabled(true);assert.equal(gains[0].gain.value,0.075);
+ audio.setMusicDucked(false);assert.equal(gains[0].gain.value,.30);
  await settle();assert.equal(sources.length,3);
  audio.selectSoundtrack('title');await settle();assert.equal(sources[2].stopped,clock);assert.match(requests[3],/mbnintro\.m4a$/);
  assert.equal(sources[3].loop,true);
@@ -97,10 +97,10 @@ test('Final Lullaby fades sequentially from castle, loops across every scene and
   clock+=5;audio.selectSoundtrack('epilogue');for(const line of p.lines){clock+=4;audio.selectSoundtrack('epilogue');}
  }
  await settle();assert.equal(sources.length,2);assert.equal(requests.length,2);assert.equal(sources[1].stopped,undefined);
- audio.setMusicDucked(true);assert.equal(gains[0].gain.value,.25);
+ audio.setMusicDucked(true);assert.equal(gains[0].gain.value,.075);
  audio.setSoundEnabled(false);assert.equal(gains[0].gain.value,0);
- audio.setSoundEnabled(true);assert.equal(gains[0].gain.value,.25);audio.setMusicDucked(false);
- assert.equal(gains[0].gain.value,1);assert.equal(sources.length,2);
+ audio.setSoundEnabled(true);assert.equal(gains[0].gain.value,.075);audio.setMusicDucked(false);
+ assert.equal(gains[0].gain.value,.30);assert.equal(sources.length,2);
  audio.selectSoundtrack('epilogue-title');assert.equal(sources[1].stopped,clock+2.6);
  assert(sources[1].gain.events.some(e=>e[0]==='ramp'&&e[1]===0&&e[2]===clock+2.6));
  clock+=10;audio.selectSoundtrack('epilogue-title');audio.unlockSound();await settle();

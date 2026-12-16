@@ -135,7 +135,7 @@ with sync_playwright() as pw:
             box.hover()
             assert page.locator('.interaction-lit').count() == 0
         page.get_by_role('button', name='Options', exact=True).click()
-        page.get_by_role('button', name='Interaction Highlights: OFF', exact=True).click()
+        page.get_by_role('checkbox', name='Interaction Highlights', exact=True).click()
         page.get_by_role('button', name='Close', exact=True).click()
         assert box.bounding_box() == bounds_off
         if not mobile:
@@ -154,7 +154,7 @@ with sync_playwright() as pw:
             finish_dialogue(page)
             page.get_by_role('button', name='Hand', exact=True).tap()
         page.get_by_role('button', name='Options', exact=True).click()
-        page.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        page.get_by_role('checkbox', name='Interaction Highlights', exact=True).click()
         page.get_by_role('button', name='Close', exact=True).click()
         assert box.bounding_box() == bounds_off
         if mobile: box.tap()
@@ -186,25 +186,27 @@ with sync_playwright() as pw:
         page.get_by_role('button', name='Options', exact=True).click()
         options = page.locator('.options-content')
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth
-                                  && node.scrollHeight === node.clientHeight"""), label
+                                  && (node.scrollHeight === node.clientHeight || node.clientHeight < 450)"""), label
         game_actions = options.get_by_role('navigation', name='Game options')
-        assert game_actions.get_by_role('button').count() == 8
+        assert game_actions.get_by_role('button').count() == 4
+        assert game_actions.get_by_role('checkbox').count() == 5
+        assert game_actions.get_by_role('slider').count() == 3
         assert game_actions.get_by_role('button',name='Achievements',exact=True).is_visible()
-        highlight = game_actions.get_by_role('button', name='Interaction Highlights: OFF', exact=True)
-        assert highlight.get_attribute('aria-pressed') == 'false'
+        highlight = game_actions.get_by_role('checkbox', name='Interaction Highlights', exact=True)
+        assert not highlight.is_checked()
         assert not page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
         highlight.click()
-        expect(game_actions.get_by_role('button', name='Interaction Highlights: ON', exact=True)).to_be_visible()
+        expect(game_actions.get_by_role('checkbox', name='Interaction Highlights', exact=True)).to_be_checked()
         assert page.evaluate("localStorage.getItem('llw-mbn-interaction-highlights')") == 'on'
         assert page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
-        game_actions.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        game_actions.get_by_role('checkbox', name='Interaction Highlights', exact=True).click()
         assert page.evaluate("localStorage.getItem('llw-mbn-interaction-highlights')") == 'off'
         assert not page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
-        game_actions.get_by_role('button', name='Sound: ON', exact=True).click()
-        expect(game_actions.get_by_role('button', name='Sound: OFF', exact=True)).to_be_visible()
-        assert page.evaluate("localStorage.getItem('llw-mbn-sound')") == 'off'
-        game_actions.get_by_role('button', name='Sound: OFF', exact=True).click()
-        assert page.evaluate("localStorage.getItem('llw-mbn-sound')") == 'on'
+        game_actions.get_by_role('checkbox', name='Music', exact=True).click()
+        expect(game_actions.get_by_role('checkbox', name='Music', exact=True)).not_to_be_checked()
+        assert page.evaluate("localStorage.getItem('llw-mbn-music-enabled')") == 'off'
+        game_actions.get_by_role('checkbox', name='Music', exact=True).click()
+        assert page.evaluate("localStorage.getItem('llw-mbn-music-enabled')") == 'on'
         assert options.get_by_role('button', name='Close').is_visible()
         game_actions.get_by_role('button', name='Save Game').click()
         assert page.locator('#panel-title').inner_text() == 'Save Game'
@@ -213,13 +215,13 @@ with sync_playwright() as pw:
         options.get_by_role('button', name='Close').click()
 
         page.get_by_role('button', name='Options', exact=True).click()
-        page.get_by_role('button', name='Interaction Highlights: OFF', exact=True).click()
+        page.get_by_role('checkbox', name='Interaction Highlights', exact=True).click()
         page.get_by_role('button', name='Close', exact=True).click()
         page.reload(wait_until='domcontentloaded')
         page.locator('#continue').click()
         page.get_by_role('button', name='Options', exact=True).click()
-        expect(page.get_by_role('button', name='Interaction Highlights: ON', exact=True)).to_be_visible()
-        page.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        expect(page.get_by_role('checkbox', name='Interaction Highlights', exact=True)).to_be_checked()
+        page.get_by_role('checkbox', name='Interaction Highlights', exact=True).click()
         page.get_by_role('button', name='Close', exact=True).click()
         assert not errors, (label, errors)
         print(f'{label} {width}×{height}: controls, arrows, scene sizing, and direct hints verified.')

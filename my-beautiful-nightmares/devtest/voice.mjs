@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=hide-seek-music-1';
+import { setMusicDucked } from './audio.mjs?v=independent-audio-1';
 import { voiceAssets } from './voice-assets.mjs?v=clue-corrections-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
@@ -45,6 +45,14 @@ try {
   // Use the session default when browser storage is unavailable.
 }
 
+let volume=.80;
+try{const v=localStorage.getItem('llw-mbn-voice-volume');if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v)));}catch{}
+export function voiceVolume(){return volume;}
+export function setVoiceVolume(value){
+  volume=Math.max(0,Math.min(1,Number(value)||0));
+  try{localStorage.setItem('llw-mbn-voice-volume',String(volume));}catch{}
+  if(current){current.clip.volume=current.baseVolume*volume;setMusicDucked(Boolean(current.playing&&volume>0));}
+}
 let visitedDialogue;
 let visitedIndex;
 let current;
@@ -136,14 +144,15 @@ function startVoice(speaker,text,url,{signatureId,onState}={}){
   if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
   if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
-  current = {clip, events, speaker, text, url, signatureId, onState};
+  const baseVolume=clip.volume;clip.volume=baseVolume*volume;
+  current = {clip, baseVolume, events, speaker, text, url, signatureId, onState};
   onState?.(true);
   const options = {signal: events.signal};
   clip.addEventListener('playing', () => {
-    if (current?.clip === clip) setMusicDucked(true);
+    if (current?.clip === clip) {current.playing=true;setMusicDucked(volume>0);}
   }, options);
   clip.addEventListener('waiting', () => {
-    if (current?.clip === clip) setMusicDucked(false);
+    if (current?.clip === clip) {current.playing=false;setMusicDucked(false);}
   }, options);
   function finish() {
     if (current?.clip === clip) stopVoice();

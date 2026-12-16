@@ -158,7 +158,7 @@ with sync_playwright() as pw:
   page.locator('#chapter-select').click();page.get_by_role('button',name='A Little Nightmare',exact=False).click()
   assert page.locator('#room').inner_text()=='The Study'
   page.locator('[data-target="study-lottie"]').click();drain(page)
-  page.locator('#options').click();page.get_by_role('button',name='Return to Main Menu',exact=True).click()
+  page.locator('#options').click();page.get_by_role('button',name='Return to Title',exact=True).click()
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==prior
   assert not errors,errors
   ctx.close()
@@ -177,13 +177,13 @@ with sync_playwright() as pw:
  expect(page.locator('#stage .bubble span')).to_have_text('You missed a note.')
  assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:recovery:auto')).progress.dialogue.index")==99
  drain(page);assert saved(page)['found']==['mumbles','living-doll'] and saved(page)['chapter']==1
- page.locator('#options').click();page.get_by_role('button',name='Motion effects · On',exact=True).click()
- expect(page.get_by_role('button',name='Motion effects · Off',exact=True)).to_be_visible()
+ page.locator('#options').click();page.get_by_role('checkbox',name='Motion Effects',exact=True).click()
+ expect(page.get_by_role('checkbox',name='Motion Effects',exact=True)).not_to_be_checked()
  page.reload(wait_until='domcontentloaded');page.locator('#title-load').click()
  assert not page.get_by_role('button',name='Load Slot 2',exact=True).count()
  page.get_by_role('button',name='Load Slot 1',exact=True).click()
  assert saved(page)['reduceMotion'] is True
- page.locator('#options').click();expect(page.get_by_role('button',name='Motion effects · Off',exact=True)).to_be_visible()
+ page.locator('#options').click();expect(page.get_by_role('checkbox',name='Motion Effects',exact=True)).not_to_be_checked()
  # PI-03: a legacy unlocked profile with no collected monsters gets abilities,
  # but not Sanctuary cards, permanent discoveries, or minigame/music unlocks.
  bootstrap(page)
@@ -197,7 +197,7 @@ with sync_playwright() as pw:
  assert page.locator('[data-mask="living-doll"]').count()==1
  assert not page.locator('button.collectible').count()
  page.get_by_role('button',name='Close',exact=True).click()
- page.locator('#options').click();page.get_by_role('button',name='Return to Main Menu',exact=True).click()
+ page.locator('#options').click();page.get_by_role('button',name='Return to Title',exact=True).click()
  page.locator('#chapter-select').click();page.get_by_role('button',name='Back to Main Menu',exact=True).click()
  assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-collection-v1')).found")==[]
  assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')") is None

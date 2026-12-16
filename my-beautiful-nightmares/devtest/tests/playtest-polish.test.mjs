@@ -42,5 +42,5 @@ test('only the punctuation Mumbles interaction uses the reused nonverbal effect'
  const s={...newGame(),room:'living',intro:true,found:['mumbles'],inventory:[],acquired:[]};use(s,'couch','mumbles');assert.deepEqual(s.dialogue.lines[0],['Mumbles','........']);assert(s.inventory.includes('battery'));
  assert.equal(voiceAssets.filter(a=>a.speaker==='Mumbles').length,4);
  const plays=[];globalThis.localStorage={getItem:()=>null,setItem:()=>{}};globalThis.Audio=class{constructor(url){this.src=url;}addEventListener(){}pause(){}removeAttribute(){}load(){}play(){plays.push([this.src,this.playbackRate,this.volume]);return Promise.resolve()}};
- const v=await import('../voice.mjs?v=mumbles-effect-test');v.syncDialogueVoice(s.dialogue);assert.equal(plays.length,1);assert.equal(plays[0][1],1.35);assert.equal(plays[0][2],.5);v.syncDialogueVoice(s.dialogue);assert.equal(plays.length,1);v.clearDialogueVoice();
+ const v=await import('../voice.mjs?v=mumbles-effect-test');v.syncDialogueVoice(s.dialogue);assert.equal(plays.length,1);assert.equal(plays[0][1],1.35);assert.equal(plays[0][2],.5*.8);v.syncDialogueVoice(s.dialogue);assert.equal(plays.length,1);v.clearDialogueVoice();
 });

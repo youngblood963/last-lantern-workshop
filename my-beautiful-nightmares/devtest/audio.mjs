@@ -42,7 +42,7 @@ export const hideSeekLibraryTrack=Object.freeze(['Come Out, Come Out','hide-titl
 export function availableMusicLibraryTracks(campaignUnlocked,hideUnlocked){
   return [...(campaignUnlocked?musicLibraryTracks:[]),...(hideUnlocked?[hideSeekLibraryTrack]:[])];
 }
-let volume=1;
+let volume=.30;
 try { const v=localStorage.getItem('llw-mbn-music-volume'); if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v))); } catch {}
 export function musicVolume(){return volume;}
 export function setMusicVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));try{localStorage.setItem('llw-mbn-music-volume',String(volume));}catch{}updateMusicGain();}
@@ -50,11 +50,31 @@ export function enterMusicLibrary(){if(context)stopScores(context.currentTime);d
 const fadeSeconds = 1.5;
 const finalFadeSeconds = 2.6;
 const effects = new Set();
-let enabled = true;
-try {
-  enabled = localStorage.getItem(preferenceKey) !== 'off';
-} catch {
-  // Keep the session preference when browser storage is unavailable.
+const effectBases = new WeakMap();
+function preference(key, fallback) {
+  try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
+}
+function remember(key,value) { try { localStorage.setItem(key,String(value)); } catch {} }
+const legacy=preference(preferenceKey,'on');
+let enabled=preference('llw-mbn-music-enabled',legacy)!=='off';
+let sfxEnabled=preference('llw-mbn-sfx-enabled',legacy)!=='off';
+let sfxVolume=.60;
+const savedSfx=preference('llw-mbn-sfx-volume',null);
+if(savedSfx!==null&&Number.isFinite(Number(savedSfx)))sfxVolume=Math.max(0,Math.min(1,Number(savedSfx)));
+export function effectVolume(){return sfxVolume;}
+export function setEffectVolume(value){
+  sfxVolume=Math.max(0,Math.min(1,Number(value)||0));
+  remember('llw-mbn-sfx-volume',sfxVolume);
+  for(const effect of effects)effect.volume=effectBases.get(effect)*sfxVolume;
+}
+export function musicEnabled(){return enabled;}
+export function setMusicEnabled(value){
+  enabled=Boolean(value);remember('llw-mbn-music-enabled',enabled?'on':'off');
+  updateMusicGain();if(enabled)unlockSound();
+}
+export function setEffectsEnabled(value){
+  sfxEnabled=Boolean(value);remember('llw-mbn-sfx-enabled',sfxEnabled?'on':'off');
+  if(!sfxEnabled)for(const effect of effects)effect.pause();
 }
 
 let context;
@@ -68,20 +88,11 @@ let epilogueBuffer;
 let epilogueStartAt=0;
 let campaignFadeIn=false;
 
-export function soundEnabled() {
-  return enabled;
-}
-
+export function soundEnabled() { return sfxEnabled; }
+// Legacy combined switch is retained for older integrations, not the Options UI.
 export function setSoundEnabled(value) {
-  enabled = value;
-  try {
-    localStorage.setItem(preferenceKey, value ? 'on' : 'off');
-  } catch {
-    // The toggle still works for this session.
-  }
-  updateMusicGain();
-  if (value) unlockSound();
-  else for (const effect of effects) effect.pause();
+  remember(preferenceKey,value?'on':'off');
+  setMusicEnabled(value);setEffectsEnabled(value);
 }
 
 export function setMusicDucked(value) {
@@ -99,7 +110,9 @@ function updateMusicGain() {
 }
 
 export function playEffect(effect) {
-  if (!enabled) return;
+  if (!sfxEnabled) return;
+  if(!effectBases.has(effect))effectBases.set(effect,effect.volume);
+  effect.volume=effectBases.get(effect)*sfxVolume;
   effect.currentTime = 0;
   if (!effects.has(effect)) {
     effects.add(effect);

@@ -1,4 +1,4 @@
-import { playEffect, soundEnabled } from './audio.mjs?v=hide-seek-music-1';
+import { playEffect, soundEnabled } from './audio.mjs?v=independent-audio-1';
 
 const assets = {
   'cemetery-gate':'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/sfx/fcedc21e3c3804c3c8f2bb834143beab442c604ab8130d2d552795895a62d6cf/cemetery-gate.mp3',

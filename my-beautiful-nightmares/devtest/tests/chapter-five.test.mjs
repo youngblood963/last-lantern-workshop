@@ -365,3 +365,9 @@ test('early machine and memory puzzle flags cannot consume unused parking visits
  for(let i=1;i<=5;i++){move(s,'factory-parking');assert.equal(workshop(s).slime.status,[1,3,5].includes(i)?'moving':'waiting');move(s,'factory-rear');}
  assert.deepEqual(workshop(s).slime.used,[1,3,5]);
 });
+
+
+
+test('Siren notes are marked for the successful Wendigo reveal, not the flashlight alternative',()=>{
+ for(const id of ['siren','light']){const s=openGame(['siren']);s.room='factory-woods';workshop(s).wendigoSeen=true;inspect(s,'wendigo','hand',id==='siren'?ability(id):item(id));assert(workshop(s).wendigoRevealed);assert.equal(s.dialogue.sceneEffect,id==='siren'?'five-hypnosis':undefined);}
+});

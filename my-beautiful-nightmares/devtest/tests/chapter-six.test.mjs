@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { castleLocations,castleStart,castleCharacterSprites,castleFlowerCinematic,castleTargetVisible,castleExitAllowed,castleSceneArt,abominationDialogue,startChapterSix } from '../chapter-six.mjs';
+import { castleLocations,castleStart,castleCharacterSprites,castleFlowerCinematic,castleTargetVisible,castleExitAllowed,castleSceneArt,castleFootprints,abominationDialogue,startChapterSix } from '../chapter-six.mjs';
 import { newGame,readProgress,travel,inspect,advance,combine,bios } from '../world.mjs';
 import { applyCastleInventoryAbility } from '../chapter-six.mjs';
 const all=['mumbles','living-doll','monster-under-the-bed','shadow-creature','doppelganger','werewolf','undertaker','skeleton','zombie','troll','gargoyle','siren','banshee','witch','living-scarecrow','spider-creature','medusa','living-machine','marionettist','the-hollow-stag','living-slime'];
@@ -154,4 +154,36 @@ test('Den Mimicry remains text-only as You; reactions and retirement are unchang
   }
   assert.equal(plays.length,3);advance(s);assert(s.story.castle.retired);assert(castleExitAllowed(s,'six-den'));voice.clearDialogueVoice();
  }finally{globalThis.Audio=previousAudio;globalThis.localStorage=previousStorage;}
+});
+
+
+
+test('castle crawl, tear, singing and footprint effects are dispatched only on valid puzzle actions',()=>{
+ const s=fresh(), q=s.story.castle; s.room='six-side';q.kitchenLocked=true;
+ inspect(s,'doggie-door','hand',{type:'ability',id:'mumbles'});assert.notEqual(s.dialogue?.sceneEffect,'six-shrink');drain(s);
+ q.window=3;inspect(s,'doggie-door','hand',{type:'ability',id:'mumbles'});assert.equal(s.dialogue.sceneEffect,'six-shrink');assert(q.kitchenOpen);drain(s);
+ q.kitchenOpen=false;inspect(s,'doggie-door','hand',{type:'ability',id:'living-doll'});assert.equal(s.dialogue.sceneEffect,'six-crawl');drain(s);
+ s.room='six-tapestry';inspect(s,'den-door','hand',{type:'ability',id:'siren'});assert.equal(s.dialogue.sceneEffect,'six-hypnosis');drain(s);
+ s.room='six-caretaker';q.dogSecured=true;q.bathDone=true;inspect(s,'secret-wall','hand',{type:'ability',id:'the-hollow-stag'});assert.equal(s.dialogue.sceneEffect,'six-footprints');assert(q.button);drain(s);
+ s.found.push('ghost');s.room='six-boiler';inspect(s,'basement-wall','hand',{type:'ability',id:'the-hollow-stag'});assert.equal(s.dialogue.sceneEffect,'six-footprints');assert(q.storageFound);drain(s);
+ s.room='six-tower';inspect(s,'tapestry','hand',{type:'ability',id:'werewolf'});assert.equal(s.dialogue.sceneEffect,'six-tear');assert(q.torn);drain(s);
+ for(const [room,trail] of Object.entries(castleFootprints)){
+  assert.equal(trail.length,6);const floor=room==='six-caretaker'?67:72;
+  for(let i=0;i<trail.length;i++){const [x,y,w,h]=trail[i];assert(y>=floor&&x>=0&&x+w<=100&&y+h<=100);if(i){assert(y<trail[i-1][1]);assert(w<trail[i-1][2]);assert(h<trail[i-1][3]);}}
+ }
+});
+
+test('Furry Friends animation is specific to a successful Hellhound relocation, not ordinary bait',()=>{
+  const s=fresh();opening(s,true);item(s,'hellhound','six-dog-ball');move(s,'six-upper');
+  inspect(s,'housekeeper-door','hand',{id:'hellhound',type:'ability'});
+  assert.equal(s.dialogue.sceneEffect,'six-furry-friends');
+  assert.equal(s.story.castle.dogIn,true);
+  assert.ok(!s.story.castle.dogSecured);
+  drain(s);
+  inspect(s,'housekeeper-door','hand',{id:'hellhound',type:'ability'});
+  assert.notEqual(s.dialogue?.sceneEffect,'six-furry-friends');
+  const other=fresh();opening(other,true);move(other,'six-upper');
+  inspect(other,'housekeeper-door','hand',{id:'six-dog-ball',type:'item'});
+  assert.notEqual(other.dialogue.sceneEffect,'six-furry-friends');
+  assert.equal(other.story.castle.dogIn,true);
 });

@@ -376,6 +376,7 @@ export function inspectWorkshop(s,id,mode,selection) {
   } else if (id === 'wendigo' && !q.wendigoRevealed && (use('light') || ability('siren'))) {
     q.wendigoRevealed = true;
     speak(s,[['Wendigo',"Don't hurt me! I'm just a baby!"],['Lottie',"I won't hurt you, silly! Are you all right?"]]);
+    if(ability('siren')) scene(s,'five-hypnosis');
   } else if (id === 'wendigo' && !q.wendigoRevealed) {
     lottie(s,"I saw something move!");
   } else if (id === 'wendigo' && q.wendigoRevealed && use('stage-teddy')) {
@@ -468,3 +469,4 @@ export function hintWorkshop(s) {
   lottie(s,text);
   s.dialogue.hint=true;
 }
+

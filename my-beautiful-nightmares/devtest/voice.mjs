@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=campaign-flow-1';
+import { setMusicDucked } from './audio.mjs?v=hide-seek-music-1';
 import { voiceAssets } from './voice-assets.mjs?v=clue-corrections-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';

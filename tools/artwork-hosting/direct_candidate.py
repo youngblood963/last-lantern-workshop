@@ -100,6 +100,30 @@ def selected(root):
             if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
                 raise ValueError(f"Unexpected Chapter Title artwork path: {row['path']}")
             verified[row['path']] = row
+    hide_art = docs / 'mbn-hide-seek-artwork.csv'
+    if hide_art.exists():
+        expected = {f'my-beautiful-nightmares/devtest/art/hide-{name}.webp'
+                    for name in ('title','garden','exterior','pond','living','bedroom','basement')}
+        rows = manifest(hide_art)
+        if len(rows) != 7 or {row['path'] for row in rows} != expected:
+            raise ValueError('Hide-and-seek must contain exactly seven original illustrations.')
+        for row in rows:
+            if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
+                raise ValueError(f"Unexpected Hide-and-Seek artwork path: {row['path']}")
+            verified[row['path']] = row
+    ability_art = docs / 'mbn-ability-artwork.csv'
+    if ability_art.exists():
+        expected = {f'my-beautiful-nightmares/devtest/art/{name}.webp' for name in (
+            'ability-dig-cathedral','ability-dig-garden','ability-dig-grave','ability-furry-friends',
+            'ability-keyhole','ability-mechanism','six-bootprint','ability-hand-bonnet','ability-hand-glue',
+            'ability-hand-key','ability-castle-puppeteer','ability-crow-idle','ability-crow-caw')}
+        rows = manifest(ability_art)
+        if len(rows) != len(expected) or {r['path'] for r in rows} != expected:
+            raise ValueError('Incomplete approved ability-artwork inventory.')
+        for row in rows:
+            if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
+                raise ValueError(f"Unexpected ability artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):
@@ -137,3 +161,4 @@ if __name__ == '__main__':
     parser.add_argument('--verify-bytes', action='store_true', help='Download and hash each published artwork object.')
     args = parser.parse_args()
     build(args.root, args.output, args.jobs, verify_bytes=args.verify_bytes)
+

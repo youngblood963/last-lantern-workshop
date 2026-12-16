@@ -8,10 +8,12 @@ const toyFactoryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nig
 const finalLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/068ddd2ccaca14edf68ce49c3192be085c533dcc108d48ce90d21eaadaa2543f/the-final-lullaby.mp3';
 const curtainCall = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/40bb950ce416500875c55ea881208eb555c75e5cd65885af4d8a9a152253be8b/the-monsters-curtain-call.mp3';
 const keepsLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/0ed99fcce7820d4f9ba6ddc78253cfca032dc592d65772cdfb83013f97ee2e4c/the-keeps-lullaby.mp3';
+const hideSeekScore='https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/f50423c89e2a6d4c3ce6de03412be6df26e071b2edd964c055c1c1ed3899bd1d/Come%20Out%2C%20Come%20Out.mp3';
 // Playback gain matches the earlier chapter scores while preserving the supplied MP3.
 const toyFactoryLevel = 10 ** (-1.5 / 20);
 const soundtrack = new Map([
   ['title', buttonEyedGirl],
+  ['hide-seek', hideSeekScore],
   ['tutorial', buttonEyedGirl],
   [1, houseThatFollowedUs],
   [2, moonlitCemeteryWaltz],
@@ -36,6 +38,10 @@ export const musicLibraryTracks = [
  ['The Final Lullaby','six-epilogue-home',finalLullaby],
  ["The Monsters’ Curtain Call",'wordmark',curtainCall]
 ];
+export const hideSeekLibraryTrack=Object.freeze(['Come Out, Come Out','hide-title',hideSeekScore]);
+export function availableMusicLibraryTracks(campaignUnlocked,hideUnlocked){
+  return [...(campaignUnlocked?musicLibraryTracks:[]),...(hideUnlocked?[hideSeekLibraryTrack]:[])];
+}
 let volume=1;
 try { const v=localStorage.getItem('llw-mbn-music-volume'); if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v))); } catch {}
 export function musicVolume(){return volume;}
@@ -180,7 +186,7 @@ export function selectSoundtrack(section) {
     }else if(track===null){
       fadeToSilence(now,finalFadeSeconds);
       epilogueStartAt=0;
-    }else if(desiredTrack===curtainCall||desiredTrack===finalLullaby||desiredTrack===null||track===keepsLullaby||desiredTrack===keepsLullaby){
+    }else if(track===hideSeekScore||desiredTrack===hideSeekScore||desiredTrack===curtainCall||desiredTrack===finalLullaby||desiredTrack===null||track===keepsLullaby||desiredTrack===keepsLullaby){
       // Preserve the existing clean castle boundary and stop a departing epilogue.
       stopScores(now);
     }
@@ -252,4 +258,5 @@ async function loadTrack(url) {
     console.warn('My Beautiful Nightmares soundtrack could not load.', error);
   }
 }
+
 

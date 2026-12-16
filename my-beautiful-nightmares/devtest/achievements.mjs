@@ -17,8 +17,13 @@ export const achievements=Object.freeze([
 export const futureAchievements=Object.freeze([
  badge('hide-unlock','????','',''),badge('hide-round','Ready or Not','Complete your first round.',''),badge('hide-best','You Can’t Hide From Me','Improve a previously established personal best time.','')
 ]);
-// The future definitions are not eligible or included in the denominator. Only the neutral mystery card is visible.
-const validIds=new Set(achievements.map(a=>a.id));
+// Reveal the secret achievement collection only after genuine collection completion.
+export const hideAchievements=Object.freeze([
+ badge('hide-unlock','Come Out, Come Out',"Unlock Lottie's Hide-and-Seek.",'hide-title'),
+ badge('hide-round','Ready or Not','Complete your first round.','hide-garden'),
+ badge('hide-best','You Can’t Hide From Me','Improve a previously established personal best time.','hide-pond')
+]);
+const validIds=new Set([...achievements,...hideAchievements].map(a=>a.id));
 const clean=p=>({earned:[...new Set(Array.isArray(p?.earned)?p.earned.filter(id=>validIds.has(id)):[])],found:[...new Set(Array.isArray(p?.found)?p.found.filter(id=>typeof id==='string'):[])]});
 export function readAchievements(storage=globalThis.localStorage){try{return clean(JSON.parse(storage.getItem(achievementKey)));}catch{return clean(null);}}
 export function deriveAchievements(evidence,roster){
@@ -28,6 +33,8 @@ export function deriveAchievements(evidence,roster){
  const optional=optionalIds(roster);
  if(optional.some(id=>ids.has(id)))earned.add('optional-first');
  if(optional.length&&optional.every(id=>ids.has(id)))earned.add('optional-all');
+ if(roster.length===25&&ids.size===25)earned.add('hide-unlock');
+ else for(const id of ['hide-unlock','hide-round','hide-best'])earned.delete(id);
  return [...earned];
 }
 export function mergeAchievements(previous,evidence,roster,storage=globalThis.localStorage){
@@ -110,3 +117,4 @@ export function alternateInventory(chapter,ability,item){
  return (chapter===5&&ability==='living-slime'&&['broken-marionette','restrung-marionette'].includes(item))||(chapter===6&&(
   ability==='living-slime'&&item==='six-deflated-ball'||ability==='vampire'&&['six-flower-bulb','six-rusted-key'].includes(item)));
 }
+

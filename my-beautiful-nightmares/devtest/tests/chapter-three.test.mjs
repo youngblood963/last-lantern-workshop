@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newGame, advance, travel, inspect, readProgress } from '../world.mjs';
-import { bubblesActive, cathedral } from '../chapter-three.mjs';
+import { bubblesActive, cathedral, cathedralPlacement, chapterThreeTargets } from '../chapter-three.mjs';
+
+import { interactionBounds } from '../interaction-geometry.mjs';
+import { interactionHighlight } from '../interaction-highlights.mjs';
+
+test('Siren bubbles and secret hotspot share the unobstructed open-water placement',() => {
+  const bounds = cathedralPlacement.water;
+  assert.deepEqual(bounds,[65,50,18,12]);
+  assert.strictEqual(chapterThreeTargets['moonlit-dock']['dock-water'][1],bounds);
+  assert.deepEqual(interactionBounds({room:'moonlit-dock'},'dock-water',bounds),bounds);
+  assert.ok(bounds[1]+bounds[3]<63,'bounds stay above the painted rowboat');
+  assert.deepEqual(interactionHighlight('moonlit-dock','dock-water'),{highlight:false,secret:true});
+});
 
 const item = id => ({id,type:'item'});
 const ability = id => ({id,type:'ability'});
@@ -182,4 +194,22 @@ test('Each new inventory pickup gives Lottie her own line without awarding dupli
     assert.deepEqual(s.inventory,[id]);
   }
   assert.equal(lines.size,pickups.length);
+});
+
+
+test('cathedral digging and a successful shadow lock have their own cutaway effects',()=>{
+  const s=start('shadow-creature');
+  assert.equal(inspect(s,'cathedral-soil','hand',ability('monster-under-the-bed')),'');
+  assert.equal(s.dialogue.sceneEffect,'cathedral-dig');
+  assert.ok(s.inventory.includes('worm'));
+  finish(s);
+  inspect(s,'cathedral-soil','hand',ability('monster-under-the-bed'));
+  assert.notEqual(s.dialogue?.sceneEffect,'cathedral-dig');
+  finish(s);
+  go(s,'cathedral-interior','sacristy');
+  inspect(s,'sacristy-chest','hand',ability('shadow-creature'));
+  assert.equal(s.dialogue.sceneEffect,'chest-shadow');
+  assert.equal(s.dialogue.after,'banshee');
+  finish(s);
+  assert.ok(s.found.includes('banshee'));
 });

@@ -31,7 +31,7 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,lottie-clue-voice.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test}.mjs
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,lottie-clue-voice.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test}.mjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright
@@ -566,6 +566,35 @@ jobs:
           export archive
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
+      - name: Upload and verify approved hide-and-seek artwork and soundtrack
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/lottie-hide-seek')
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-ability-artwork.csv "$RUNNER_TEMP/ability-art-upload.csv" --jobs 7 --skip-existing
+          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-hide-seek-artwork.csv "$RUNNER_TEMP/hide-seek-upload.csv" --jobs 7 --skip-existing
+          track='Come Out, Come Out.mp3'
+          original="$RUNNER_TEMP/$track"
+          cat docs/audio-archive/hide-seek/part-* > "$original"
+          sha=$(sha256sum "$original" | cut -d ' ' -f 1)
+          test "$sha" = f50423c89e2a6d4c3ce6de03412be6df26e071b2edd964c055c1c1ed3899bd1d
+          key="my-beautiful-nightmares/audio/$sha/$track"
+          if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" --body "$original" --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+          fi
+          url="https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/$sha/Come%20Out%2C%20Come%20Out.mp3"
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --max-time 30 --header 'Origin: https://lastlanternworkshop.com' --dump-header "$RUNNER_TEMP/hide-music-headers" "$url?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$attempt" -o "$RUNNER_TEMP/verified-hide.mp3" && cmp "$original" "$RUNNER_TEMP/verified-hide.mp3"; then break; fi
+            sleep 5
+          done
+          cmp "$original" "$RUNNER_TEMP/verified-hide.mp3"
+          grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/hide-music-headers"
+          grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/hide-music-headers"
       - name: Verify artwork inventory and build the current source
         run: |
           python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --jobs 8
@@ -590,11 +619,23 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/late_environment_sfx.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sprite_placement_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ABILITY_SCREENSHOTS="$RUNNER_TEMP/mbn-ability-feedback" python3 my-beautiful-nightmares/devtest/tests/ability_feedback_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_HIDE_SCREENSHOTS="$RUNNER_TEMP/mbn-hide-seek" python3 my-beautiful-nightmares/devtest/tests/hide_seek_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mbn-achievement-screenshots
           path: ${{ runner.temp }}/mbn-achievements
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbn-ability-feedback-screenshots
+          path: ${{ runner.temp }}/mbn-ability-feedback
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbn-hide-seek-screenshots
+          path: ${{ runner.temp }}/mbn-hide-seek
       - uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/site
@@ -626,4 +667,5 @@ jobs:
       - name: Publish to GitHub Pages
         uses: actions/deploy-pages@v4
         id: pages
+
 

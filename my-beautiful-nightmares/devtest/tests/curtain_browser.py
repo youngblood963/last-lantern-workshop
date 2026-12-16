@@ -32,9 +32,9 @@ with sync_playwright() as pw:
   assert len(seen)==len(ids),seen
   assert thanks_seen
   assert f'{len(ids):02d} / 25' in page.locator('.curtain-results').inner_text()
-  page.locator('.curtain-mystery').wait_for(timeout=12000)
-  assert page.locator('.curtain-mystery').is_disabled()
-  assert page.locator('.curtain-mystery').inner_text()=='???'
+  page.get_by_role('button',name='Return to Main Menu').wait_for(timeout=12000)
+  assert page.locator('.curtain-mystery').count()==0
+  assert '???' not in page.locator('.curtain-page').inner_text()
   page.get_by_role('button',name='Return to Main Menu').click()
   assert page.locator('#chapter-select').is_visible()
   assert page.locator('#music-library').is_visible()
@@ -71,3 +71,4 @@ with sync_playwright() as pw:
   print(name,'passed',len(ids),'recruits',flush=True)
   ctx.close()
  browser.close()
+

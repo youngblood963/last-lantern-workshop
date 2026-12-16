@@ -1,4 +1,4 @@
-import {achievements,futureAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=achievements-1';
+import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
@@ -19,7 +19,9 @@ import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, late
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sprite-placement-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=sprite-placement-1';
+import { showCollection } from './sanctuary.mjs?v=hide-seek-1';
+import { unlockHideSeek } from './hide-seek.mjs';
+import { openHideSeek } from './hide-seek-ui.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=sprite-placement-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
@@ -41,6 +43,7 @@ const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
 let profile=readProfile();
 let replay=null;
+let hideActive=null;
 let achievementProfile=readAchievements(),replaySeed=new Set();
 const achievementQueue=[];
 let achievementToast=null,achievementElapsed=0,achievementTick=0;
@@ -80,13 +83,15 @@ function achievementArtwork(a){
 function showAchievements(){
   const fromTitle=$('game').hidden;
   const list=el('div','achievement-gallery');
-  const total=achievements.length;
-  const count=achievements.filter(a=>achievementProfile.earned.includes(a.id)).length;
+  const unlockedHide=eligibleHide().unlocked;
+  const availableAchievements=unlockedHide?[...achievements,...hideAchievements]:achievements;
+  const total=availableAchievements.length;
+  const count=availableAchievements.filter(a=>achievementProfile.earned.includes(a.id)).length;
   const summary=el('div','achievement-summary');
   const meter=el('progress');meter.max=total;meter.value=count;meter.setAttribute('aria-label','Achievement completion');
   summary.append(el('p',null,count+' / '+total+' unlocked · '+Math.round(100*count/total)+'%'),meter);
-  for(const a of [...achievements,futureAchievements[0]]){
-    const available=a.id!=='hide-unlock',unlocked=achievementProfile.earned.includes(a.id);
+  for(const a of unlockedHide?availableAchievements:[...achievements,futureAchievements[0]]){
+    const available=unlockedHide||a.id!=='hide-unlock',unlocked=available&&achievementProfile.earned.includes(a.id);
     const card=el('article','achievement-card '+(unlocked?'earned':'locked'));
     card.dataset.achievement=a.id;
     const copy=el('div','achievement-copy');
@@ -99,7 +104,7 @@ function showAchievements(){
   panel.classList.add('achievement-panel');
 }
 function safeAchievementNotification(){
-  return !document.hidden&&!panel.open&&!campaignHandoff&&
+  return !hideActive&&!document.hidden&&!panel.open&&!campaignHandoff&&
     (!$('title-screen').hidden||(!$('game').hidden&&!state.dialogue&&!abilityPlayback&&!spriteTransition&&!state.finished&&!state.story.castle?.homecoming&&!(state.chapter===1&&state.story.endingReady)&&!selection&&completionTimer===null&&!stage.querySelector('.encounter-departure,.siren-dive,.farm-fade-to-black')));
 }
 function tickAchievements(){
@@ -113,7 +118,7 @@ function tickAchievements(){
     return;
   }
   const id=achievementQueue.shift();if(!id)return;
-  const a=achievements.find(a=>a.id===id);if(!a)return;
+  const a=[...achievements,...hideAchievements].find(a=>a.id===id);if(!a)return;
   const toast=el('aside','achievement-toast');
   toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');
   const copy=el('div');copy.append(el('small',null,'Achievement Unlocked'),el('strong',null,a.title));
@@ -218,8 +223,7 @@ function renderCurtain(e){
     page.append(el('h2',null,'Monsters Discovered: '+String(card.count).padStart(2,'0')+' / '+rosterIds.length),el('p',null,'Thank you for playing.'),el('p','curtain-goodnight',"And don't be afraid of the dark."));
   }else{
     profile=mergeProfile(profile,[],true);
-    const mystery=button('???',()=>{},'curtain-mystery');mystery.disabled=true;
-    page.append(mystery,button('Return to Main Menu',titleScreen));
+    page.append(button('Return to Main Menu',titleScreen));
   }
   stage.append(page);
   if(card.type!=='secret'){
@@ -227,7 +231,7 @@ function renderCurtain(e){
     const duration=card.type==='monster'?(card.special?5600:3650):card.type==='lottie'?5500:card.type==='thanks'?11500:card.type==='results'?7200:4500;
     const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
     page.append(next);
-    const tick=()=>{if(panel.open){curtainTimer=setTimeout(tick,250);return;}advanceCard();};
+    const tick=()=>{if(panel.open||hideActive){curtainTimer=setTimeout(tick,250);return;}advanceCard();};
     curtainTimer=setTimeout(tick,duration);
   }
 }
@@ -1322,7 +1326,7 @@ function syncVisibleVoice() {
 }
 
 function render() {
-  if(campaignHandoff)return;
+  if(campaignHandoff||hideActive)return;
   registerDiscoveries();trackAchievements();
   if (!state.tutorial && state.chapter === 1 && state.room === 'street' &&
       !state.intro && !state.finished && !state.dialogue) {
@@ -1338,7 +1342,7 @@ function render() {
     clearEpiloguePresentation();
   }
   const openingLocked = state.dialogue?.after === 'intro';
-  selectSoundtrack(storybook ? (Number.isInteger(storybook.curtainIndex) ? (curtainCards(storybook.curtainFound??[])[storybook.curtainIndex]?.type==='secret'?'credits-end':'credits') : epiloguePages[storybook.page]?.title ? 'epilogue-title' : 'epilogue') : state.tutorial ? 'tutorial' : state.chapter);
+  selectSoundtrack(adventureSoundtrack());
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   const chapterHeading=$('chapter-title');
@@ -1476,10 +1480,36 @@ function playFarmSound(name) {
   if (name === 'farm-dog-bark') playAnimalEffect(audio);
   else playEffect(audio);
 }
+function eligibleHide(){
+  // The persistent collection and achievements contain actual discoveries, including
+  // legacy saves and real replay discoveries, not replay-generated prerequisites.
+  return unlockHideSeek([...new Set([...profile.found,...achievementProfile.found])],rosterIds);
+}
+function adventureSoundtrack(){
+  const storybook=epilogueState(state);
+  return storybook?(Number.isInteger(storybook.curtainIndex)?(curtainCards(storybook.curtainFound??[])[storybook.curtainIndex]?.type==='secret'?'credits-end':'credits'):epiloguePages[storybook.page]?.title?'epilogue-title':'epilogue'):state.tutorial?'tutorial':state.chapter;
+}
+function enterHideSeek(){
+  const access=eligibleHide();
+  if(!access.unlocked||hideActive)return;
+  const fromTitle=!$('title-screen').hidden;
+  hideActive={}; // guard panel close, animation and campaign timers during the minigame
+  stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();cathedralMoan.pause();playerHum.pause();
+  clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
+  clearTimeout(completionTimer);completionTimer=null;
+  $('game').hidden=$('title-screen').hidden=true;
+  if(panel.open)panel.close();
+  selectSoundtrack('hide-seek');unlockSound();
+  hideActive=openHideSeek({root:$('hide-seek'),roster:rosterIds,bios,art,profile:access,
+    reduced:()=>state.reduceMotion||reducedMotion.matches,
+    onResult:result=>{if(result.completed)awardAchievements({earned:['hide-round',...(result.improved?['hide-best']:[])]});},
+    onExit:()=>{hideActive=null;$('title-screen').hidden=!fromTitle;$('game').hidden=fromTitle;selectSoundtrack(fromTitle?'title':adventureSoundtrack());sanctuary(collectionPage);}
+  });
+}
 function sanctuary(page = collectionPage) {
   collectionPage = page;
   const collection={...state,found:[...new Set([...profile.found,...state.found])]};
-  showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,signatureRecording,toggleSignatureVoice,voiceEnabled,onDiscover:id => {
+  showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,openHide:eligibleHide().unlocked?enterHideSeek:null,signatureRecording,toggleSignatureVoice,voiceEnabled,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
       render();
@@ -1548,6 +1578,7 @@ function continueGame() {
 function updateTitleActions() {
   updateProfileFromSaves();backfillAchievements();
   $('chapter-select').hidden=$('music-library').hidden=!profile.unlocked;
+  $('title-sanctuary').hidden=!eligibleHide().unlocked;
   const autosave = getSave('auto');
   const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index + 1)).some(Boolean);
   $('start').hidden = Boolean(hasSaves);
@@ -1746,6 +1777,7 @@ $('cursors').addEventListener('click',event => {
 $('guide').addEventListener('click',() => { if (state.tutorial) tutorialHint(state); else hint(state); render(); });
 $('options').addEventListener('click',() => options());
 $('sanctuary').addEventListener('click',() => sanctuary(0));
+$('title-sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));
 $('abilities-button').addEventListener('click',() => openLoadout('ability'));
 stage.addEventListener('click',event => {
@@ -1756,10 +1788,11 @@ stage.addEventListener('click',event => {
 function clear() { selection = null; feedback = ''; render(); }
 $('cancel').addEventListener('click',clear);
 document.addEventListener('keydown',event => {
-  if (event.key === 'Escape' && !panel.open && selection) clear();
+  if (event.key === 'Escape' && !hideActive && !panel.open && selection) clear();
 });
 panel.addEventListener('cancel',() => stopSignatureVoice());
 panel.addEventListener('close',() => {
+  if(hideActive)return;
   if(!panel.open)stopSignatureVoice();
   if(libraryAudio)stopLibrary();
   if (gearboxInspection && !panel.open) {
@@ -1804,6 +1837,7 @@ function animateWorkshop(now) {
 }
 requestAnimationFrame(animateWorkshop);
 window.addEventListener('pagehide',() => { if (!$('game').hidden) autosave(); });
+
 
 
 

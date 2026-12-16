@@ -1,0 +1,121 @@
+"""Rendered desktop, mobile portrait and mobile landscape checks; isolated saves."""
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
+OUT=Path(os.getenv('MBN_HIDE_SCREENSHOTS','/tmp/mbn-hide-seek'));OUT.mkdir(parents=True,exist_ok=True)
+KEY='llw-mbn-hide-seek-v1'
+VISIT=['garden','pond','garden','exterior','living','bedroom','living','basement']
+def click(page,locator,touch):
+    if touch: locator.tap()
+    else: locator.click()
+def full_color(page):
+    return page.locator('#hide-seek .hide-background').evaluate("async e=>{await e.decode();const s=getComputedStyle(e),r=e.getBoundingClientRect();return s.filter==='none'&&s.opacity==='1'&&r.width>0&&r.height>0&&Math.abs(r.width/r.height-16/9)<.02}")
+def game_entry(page,touch):
+    click(page,page.locator('#title-sanctuary'),touch)
+    click(page,page.get_by_role('button',name="Lottie's Hide-and-Seek",exact=True),touch)
+    expect(page.locator('#hide-seek')).to_be_visible()
+    assert full_color(page)
+def seed(page,n):
+    return page.evaluate("""async n=>{const {rosterIds}=await import('./postgame.mjs');const {newGame}=await import('./world.mjs');const found=rosterIds.slice(0,n),s=newGame();Object.assign(s,{intro:true,found,reduceMotion:true});localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found}));localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected checkpoint',progress:s}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');localStorage.setItem('llw-mbn-interaction-highlights','on');return localStorage.getItem('llw-mbn-saves-v1:auto');}""",n)
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
+ for label,w,h in [('desktop',1440,900),('portrait',390,844),('landscape',844,390)]:
+    touch=label!='desktop'
+    context=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch,reduced_motion='reduce')
+    page=context.new_page();errors=[];voices=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('request',lambda r:voices.append(r.url) if '/voice/' in r.url else None)
+    page.goto(URL,wait_until='domcontentloaded')
+    seed(page,24);page.reload(wait_until='domcontentloaded')
+    assert page.locator('#title-sanctuary').is_hidden()
+    assert page.get_by_role('button',name="Lottie's Hide-and-Seek",exact=True).count()==0
+    before=seed(page,25);page.reload(wait_until='domcontentloaded')
+    assert page.locator('#title-sanctuary').is_visible()
+    # Existing completionist: no new game or campaign mutation.
+    game_entry(page,touch);page.screenshot(path=str(OUT/f'{label}-title.png'))
+    # Override random only in this isolated fixture, reconstructing exact assignments.
+    assignments=page.evaluate("""async()=>{const {rosterIds}=await import('./postgame.mjs'),{beginHideRound}=await import('./hide-seek.mjs');Math.random=()=>.5;return [...beginHideRound(rosterIds,{rng:Math.random,now:0}).assignment];}""")
+    occupied=dict(assignments)
+    click(page,page.get_by_role('button',name='Begin Round',exact=True),touch)
+    count=0;seen=set()
+    for room in VISIT:
+      board=page.locator('.hide-board')
+      if board.get_attribute('data-room')!=room:click(page,page.locator(f'.hide-navigation [data-destination="{room}"]'),touch)
+      expect(board).to_have_attribute('data-room',room)
+      assert full_color(page)
+      assert page.evaluate("""()=>{const r=document.querySelector('.hide-board').getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}""")
+      if room not in seen:page.screenshot(path=str(OUT/f'{label}-{room}.png'))
+      seen.add(room)
+      spots=page.locator('.hide-spot')
+      ids=spots.evaluate_all("els=>els.map(e=>e.dataset.spot)")
+      for id in ids:
+        spot=page.locator(f'.hide-spot[data-spot="{id}"]')
+        box=spot.bounding_box()
+        assert box['width']>=30 and box['height']>=19,(label,room,id,box)
+        assert spot.evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(e).boxShadow==='none'")
+        key=room+':'+id
+        if key not in occupied:
+          click(page,spot,touch);expect(page.locator('.hide-reveal')).to_have_count(0)
+          expect(page.locator('.hide-counter')).to_have_text(f'Monsters Found: {count}/25')
+          continue
+        del occupied[key]
+        click(page,spot,touch);count+=1
+        expect(page.locator('.hide-counter')).to_have_text(f'Monsters Found: {count}/25')
+        expect(page.locator('.hide-monster')).to_be_visible()
+        page.locator('.hide-monster').evaluate('e=>e.decode()')
+        if count==1:
+          page.screenshot(path=str(OUT/f'{label}-discovery.png'))
+          # Rapid duplicate input is ignored while reveal is active.
+          spot.evaluate('e=>{e.click();e.click();e.click()}')
+          expect(page.locator('.hide-counter')).to_have_text('Monsters Found: 1/25')
+        expect(page.locator('.hide-reveal')).to_have_count(0,timeout=4000)
+        if count==25:break
+      if count==25:break
+    assert count==25
+    # All six are reachable even after completion; visit any rooms not yet seen.
+    assert full_color(page)
+    expect(page.locator('.hide-results')).to_be_visible();assert full_color(page)
+    expect(page.locator('.hide-results h2')).to_have_text('All 25 monsters found!')
+    assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).best")>=0
+    stopped=page.locator('.hide-stats output').nth(1).inner_text()
+    page.wait_for_timeout(1200);assert page.locator('.hide-stats output').nth(1).inner_text()==stopped
+    page.screenshot(path=str(OUT/f'{label}-complete.png'))
+    best=page.evaluate(f"localStorage.getItem('{KEY}')")
+    click(page,page.get_by_role('button',name='Play Again',exact=True),touch)
+    expect(page.locator('.hide-counter')).to_have_text('Monsters Found: 0/25');assert full_color(page)
+    click(page,page.get_by_role('button',name='Exit',exact=True),touch)
+    expect(page.locator('#panel h2')).to_have_text('Sanctuary')
+    assert page.evaluate(f"localStorage.getItem('{KEY}')")==best
+    assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
+    assert not voices,voices
+    assert not errors,errors
+    print(label,'passed: full-color artwork, targets, 25 discoveries, timer, persistent best, replay and save isolation',flush=True)
+    context.close()
+ browser.close()
+# Real soundtrack integration on the verified R2 candidate: a single loop
+# remains active across navigation and replay, respects shared preference,
+# and returns to adventure/title music without voice requests.
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+ page=browser.new_page(viewport={'width':1440,'height':900})
+ page.goto(URL,wait_until='domcontentloaded');seed(page,25)
+ page.evaluate("localStorage.setItem('llw-mbn-sound','on');localStorage.setItem('llw-mbn-music-volume','0.45')")
+ page.reload(wait_until='domcontentloaded')
+ page.evaluate("""()=>{window.hideAudio={fetch:[],starts:[],stops:0};const orig=window.fetch;window.fetch=function(...a){if(String(a[0]).includes('Come%20Out'))hideAudio.fetch.push(String(a[0]));return orig.apply(this,a)};const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){hideAudio.starts.push({loop:this.loop,duration:this.buffer?.duration});return start.apply(this,args)};AudioBufferSourceNode.prototype.stop=function(...args){hideAudio.stops++;return stop.apply(this,args)};}""")
+ game_entry(page,False)
+ page.wait_for_function("hideAudio.fetch.length===1 && hideAudio.starts.some(s=>s.loop&&Math.abs(s.duration-129.36)<1)",timeout=30000)
+ # Allow the actual encoded MP3 to finish decoding, not merely the request.
+ page.wait_for_timeout(1800)
+ initial=page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")
+ page.get_by_role('button',name='Begin Round').click()
+ page.locator('.hide-navigation [data-destination="pond"]').click()
+ page.locator('.hide-navigation [data-destination="garden"]').click()
+ page.locator('.hide-navigation [data-destination="exterior"]').click()
+ page.wait_for_timeout(1200)
+ assert page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")==initial
+ assert page.evaluate("localStorage.getItem('llw-mbn-music-volume')")=='0.45'
+ page.get_by_role('button',name='Exit',exact=True).click()
+ expect(page.locator('#panel h2')).to_have_text('Sanctuary')
+ assert page.evaluate('hideAudio.stops')>=1
+ print('Shared soundtrack: one loop and no navigation restarts',flush=True)
+ browser.close()

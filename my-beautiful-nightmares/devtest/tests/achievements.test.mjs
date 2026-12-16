@@ -6,7 +6,7 @@ import {newGame, inspect, advance} from '../world.mjs';
 import {newTutorial,lessons,exitStudy} from '../tutorial.mjs';
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const profile=()=>({earned:[],found:[]});
-test('17 available achievements and three permanently deferred minigame definitions',()=>{
+test('17 base achievements and three secret minigame definitions before unlock',()=>{
  assert.equal(achievements.length,17);assert.equal(futureAchievements.length,3);assert.equal(new Set([...achievements,...futureAchievements].map(x=>x.id)).size,20);
  assert.equal(futureAchievements[0].title,'????');assert.equal(futureAchievements[0].art,'');assert.equal(futureAchievements[0].description,'');
  const result=mergeAchievements(profile(),{earned:[...achievements,...futureAchievements].map(x=>x.id)},rosterIds,storage());
@@ -68,3 +68,4 @@ test('malformed or inaccessible storage does not break play; stale tabs do not l
  const b=mergeAchievements(profile(),{earned:['chapter-1']},rosterIds,disk);assert.deepEqual(b.newly,['chapter-1']);assert.equal(b.profile.earned.length,2);
  const blocked={getItem(){throw Error()},setItem(){throw Error()}};assert.deepEqual(mergeAchievements(profile(),{earned:['chapter-2']},rosterIds,blocked).newly,['chapter-2']);
 });
+

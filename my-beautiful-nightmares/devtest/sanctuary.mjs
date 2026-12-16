@@ -36,7 +36,7 @@ const scenes = [
   ]],
 ];
 
-export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover = () => {},signatureRecording,toggleSignatureVoice,voiceEnabled}) {
+export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,openHide,onDiscover = () => {},signatureRecording,toggleSignatureVoice,voiceEnabled}) {
   const [artId,title,figures] = scenes[page];
   const display = el('div','collection');
   display.append(image(art(artId),null,title));
@@ -80,6 +80,7 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
     tab.setAttribute('aria-pressed',String(page === index));
     tabs.append(tab);
   }
+  if(openHide)tabs.append(button("Lottie's Hide-and-Seek",openHide,'hide-unlock-button'));
   openPanel('Sanctuary',tabs,display);
   function discover(id) {
     if(!state.found.includes(id))return;
@@ -120,3 +121,4 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
     openPanel(name,bio,button('Back to Sanctuary',() => sanctuary(page)));
   }
 }
+

@@ -1170,3 +1170,29 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 \n.reduce .achievement-toast{animation:none;transition:none}\n/* Keep the decorative filigree within the scrolling gallery's viewport. */
 .achievement-panel::after{inset:0}
 .achievement-panel{overflow-x:hidden}
+
+
+/* Lottie's Hide-and-Seek: full-color painted game board. Never pass these
+   illustrations through the adventure's grayscale or highlight treatments. */
+.hide-seek{display:grid;gap:clamp(.7rem,1.8vw,1.2rem);width:min(calc(100% - 1.6rem),76rem,calc(82svh * 1.7778));margin:auto;padding:clamp(.8rem,2vw,1.4rem) 0;align-content:center;min-height:100svh}
+.hide-title{font-size:clamp(1.7rem,4.3vw,3.4rem);letter-spacing:.025em;text-align:center;color:#f8dfb6;text-shadow:0 2px 12px #000b}
+.hide-title-art,.hide-board{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:visible;line-height:0;min-width:0}
+.hide-background{display:block;width:100%;height:100%;object-fit:contain;filter:none;opacity:1;user-select:none;pointer-events:none}
+.hide-header{display:grid;grid-template-columns:1fr auto;gap:.45rem .8rem;align-items:center}
+.hide-room{font-size:clamp(1.2rem,2.4vw,2rem);color:#f6dfbb}
+.hide-stats{grid-column:1/-1;grid-row:2;display:flex;justify-content:center;flex-wrap:wrap;column-gap:clamp(.9rem,4vw,2.8rem);row-gap:.35rem;font-variant-numeric:tabular-nums;color:#e9dbf4;font-size:clamp(.82rem,1.7vw,1.12rem)}
+.hide-exit{grid-column:2;grid-row:1}
+.hide-spot,.hide-spot:hover,.hide-spot:active,.hide-spot[aria-pressed=true]{position:absolute;z-index:2;padding:0;min-height:0;min-width:0;border:0;border-radius:0;outline:none;background:transparent;box-shadow:none;color:transparent;cursor:default;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:none}
+.hide-spot:focus-visible{outline:2px dashed #fff2d0;outline-offset:-2px}
+.hide-navigation,.hide-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem}
+.hide-navigation button,.hide-actions button,.hide-exit{min-height:44px;touch-action:manipulation}
+.hide-reveal{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;animation:hide-show 1.6s linear both}
+.hide-monster{display:block;max-width:74%;max-height:90%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 .5rem 1.1rem #120a20b0);user-select:none}
+@keyframes hide-show{0%{opacity:0;transform:scale(.94)}14%,61%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.hide-reveal-still{animation:none;opacity:1}
+.hide-results{display:grid;gap:.6rem;text-align:center;padding:.65rem;line-height:1.4}
+.hide-results h2{font-size:clamp(1.3rem,3vw,2rem);color:#ffe5b8}
+.hide-best{color:#ffe0a2}
+@media(max-width:600px){.hide-seek{width:calc(100% - 1.1rem);min-height:100svh;align-content:center}.hide-header{gap:.6rem}.hide-navigation button{font-size:.87rem;padding:.4rem .55rem}.hide-stats{justify-content:space-between;gap:.4rem}.hide-title{font-size:1.65rem}}
+@media(orientation:landscape) and (max-height:530px){.hide-seek{width:min(calc(100% - 1.2rem),calc(67svh * 1.7778));min-height:100svh;padding:.4rem 0;gap:.4rem}.hide-header{gap:.15rem}.hide-stats{font-size:.76rem}.hide-navigation button,.hide-actions button,.hide-exit{min-height:34px;padding:.22rem .5rem}.hide-room{font-size:1.1rem}.hide-title{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){.hide-reveal{animation:none}}

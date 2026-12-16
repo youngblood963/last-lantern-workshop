@@ -110,3 +110,37 @@ test('Ghost uses exactly the approved spoiler-free conversation and keeps Phase 
   assert.equal(s.story.castle.torn,torn);
  }
 });
+
+test('Den Mimicry remains text-only as You; reactions and retirement are unchanged, including legacy saves',async()=>{
+ const s=fresh();s.room='six-tapestry';s.story.castle.window=3;
+ const expected=[
+  ['You',"Evening! Just stopped by to gather a few things for tomorrow's work in the garden."],
+  ['Caretaker','Tomorrow? Good heavens, look at the time!'],
+  ['Housekeeper',"Oh, dear! I hadn't realized it was so late."],
+  ['Caretaker',"We'd best be getting to bed."]
+ ];
+ inspect(s,'den-door','hand',{type:'ability',id:'doppelganger'});
+ assert.deepEqual(s.dialogue.lines,expected);
+ assert.equal(s.dialogue.after,'six-retire');assert(!s.story.castle.retired);
+ for(const index of [0,2]){
+  const legacy=structuredClone(s);legacy.dialogue.lines[0][0]='Gardener';legacy.dialogue.index=index;
+  const loaded=readProgress(JSON.stringify(legacy));
+  assert.deepEqual(loaded.dialogue.lines,expected);assert.equal(loaded.dialogue.index,index);assert(!loaded.story.castle.retired);
+  drain(loaded);assert(loaded.story.castle.retired);assert(castleExitAllowed(loaded,'six-den'));
+ }
+ const previousAudio=globalThis.Audio,previousStorage=globalThis.localStorage;const plays=[];
+ globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+ globalThis.Audio=class{constructor(url){this.src=url;}addEventListener(){}pause(){}removeAttribute(){}load(){}play(){plays.push(this.src);return Promise.resolve();}};
+ try{
+  const {voiceAssets}=await import('../voice-assets.mjs');
+  const voice=await import('../voice.mjs?v=gardener-mimicry-test');
+  voice.setVoiceEnabled(true);
+  voice.syncDialogueVoice(s.dialogue);assert.equal(plays.length,0);
+  for(let i=1;i<expected.length;i++){
+   advance(s);assert.equal(s.dialogue.index,i);voice.syncDialogueVoice(s.dialogue);
+   const mapping=voiceAssets.find(r=>r.speaker===expected[i][0]&&r.text===expected[i][1]);
+   assert.ok(mapping);assert.equal(plays.at(-1),mapping.file);
+  }
+  assert.equal(plays.length,3);advance(s);assert(s.story.castle.retired);assert(castleExitAllowed(s,'six-den'));voice.clearDialogueVoice();
+ }finally{globalThis.Audio=previousAudio;globalThis.localStorage=previousStorage;}
+});

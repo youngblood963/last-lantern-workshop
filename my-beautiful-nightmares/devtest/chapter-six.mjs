@@ -203,7 +203,11 @@ export function restoreCastleDialogue(s){
   const index=ghostDialogue.findIndex(line=>JSON.stringify(line)===JSON.stringify(current));
   return {...d,lines:ghostDialogue,index:Math.max(0,index)};
  }
- if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length)return d;
+ if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length){
+  // Correct only the legacy impersonation label in saves already inside the Den dialogue.
+  if(d.after==='six-retire'&&d.lines[0][0]==='Gardener'&&d.lines[0][1]===retireLines.doppelganger[0][1])return {...d,lines:d.lines.map((row,index)=>index===0?['You',row[1]]:row)};
+  return d;
+ }
  return null;
 }
 export function castleSceneArt(s){
@@ -296,7 +300,7 @@ export function castleInteraction(s,t,cursor,selection){
 }
 const retireLines={
  marionettist:[['Caretaker','I suddenly feel rather tired.'],['Housekeeper',"You know, so do I. I think I'll turn in for the night."],['Caretaker','Goodnight, then.']],
- doppelganger:[['Gardener',"Evening! Just stopped by to gather a few things for tomorrow's work in the garden."],['Caretaker','Tomorrow? Good heavens, look at the time!'],['Housekeeper',"Oh, dear! I hadn't realized it was so late."],['Caretaker',"We'd best be getting to bed."]],
+ doppelganger:[['You',"Evening! Just stopped by to gather a few things for tomorrow's work in the garden."],['Caretaker','Tomorrow? Good heavens, look at the time!'],['Housekeeper',"Oh, dear! I hadn't realized it was so late."],['Caretaker',"We'd best be getting to bed."]],
  siren:[['Caretaker','That is a lovely melody. I can scarcely keep my eyes open.'],['Housekeeper',"I think I'll turn in for the night."],['Caretaker','Goodnight.']]
 };
 export const abominationDialogue=[

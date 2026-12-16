@@ -7,7 +7,8 @@ const slotKey = slot => `${prefix}:${slot}`;
 function decode(raw, slot) {
   const record = JSON.parse(raw);
   if (record?.version !== 1 || typeof record.name !== 'string') return null;
-  const progress = readProgress(JSON.stringify(record.progress));
+  const rawProgress=record.progress;
+  const progress=rawProgress?.campaignTutorial===true ? readCampaignTutorial(rawProgress) : readProgress(JSON.stringify(rawProgress));
   if (!progress) return null;
   if (progress.chapter === 4 && (progress.finished || progress.story.farm?.complete)
       && (record.progress.inventory.length !== 1 || record.progress.inventory[0] !== 'light')) {
@@ -17,6 +18,16 @@ function decode(raw, slot) {
   return { ...record, progress };
 }
 
+// Only the integrated campaign tutorial is saveable. Replay/legacy standalone
+// tutorials are never written to campaign slots.
+function readCampaignTutorial(s){
+  if(s?.campaignTutorial!==true||s.version!==1||s.chapter!==1||s.room!=='study'
+    ||!Number.isInteger(s.tutorial)||s.tutorial<1||s.tutorial>14
+    ||!['inventory','acquired','found'].every(key=>Array.isArray(s[key]))
+    ||!s.story||!s.hints)return null;
+  if(s.dialogue?.temporary)s.dialogue=null;
+  return s;
+}
 function write(slot, record) {
   try {
     localStorage.setItem(slotKey(slot),JSON.stringify(record));
@@ -45,7 +56,7 @@ export function getSave(slot) {
 }
 
 export function putSave(slot, name, progress) {
-  if (progress.tutorial) return false;
+  if (progress.tutorial && !readCampaignTutorial(structuredClone(progress))) return false;
   return write(slot,{ version:1, name, timestamp:new Date().toISOString(), progress });
 }
 

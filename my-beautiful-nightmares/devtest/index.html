@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Play the free Chapter One demo of My Beautiful Nightmares, a gothic point-and-click adventure from Last Lantern Workshop™.">
+<meta name="description" content="Play My Beautiful Nightmares, a gothic point-and-click adventure from Last Lantern Workshop™.">
 <link rel="canonical" href="https://lastlanternworkshop.com/my-beautiful-nightmares/devtest/">
-<title>My Beautiful Nightmares · Chapter One Demo</title>
-<link rel="stylesheet" href="./style.css?v=chapter-art-1">
+<title>My Beautiful Nightmares</title>
+<link rel="stylesheet" href="./style.css?v=campaign-flow-1">
 </head>
 <body>
 <main id="title-screen" class="title-screen">
@@ -14,16 +14,16 @@
   <figure class="title-art ornamented">
     <img src="./art/title-screen.webp" width="1672" height="941" alt="Lottie and her stitched rabbit between a moonlit town and the enchanted world of her monster friends." fetchpriority="high">
   </figure>
-  <nav class="title-actions" aria-label="Chapter One">
-    <button id="start" class="start">Start Game</button>
+  <nav class="title-actions" aria-label="Main menu">
+    <button id="start" class="start">New Game</button>
     <button id="continue" class="start" hidden>Continue</button>
     <button id="title-load" hidden>Load Game</button>
     <button id="new-game" hidden>New Game</button>
-    <button id="tutorial">Tutorial</button>
     <button id="chapter-select" hidden>Chapter Selection</button>
     <button id="music-library" hidden>Music Library</button>
   </nav>
 </main>
+<main id="campaign-screen" class="campaign-screen" hidden></main>
 <main id="game" class="frame" hidden>
   <header class="game-header">
     <div class="branding">
@@ -62,7 +62,7 @@
   </div>
 </main>
 <dialog id="panel" class="ornamented"></dialog>
-<script type="module" src="./app.mjs?v=chapter-art-1"></script>
+<script type="module" src="./app.mjs?v=campaign-flow-1"></script>
 </body>
 </html>
 

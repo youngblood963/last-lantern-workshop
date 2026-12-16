@@ -1,5 +1,6 @@
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=campaign-flow-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=playtest-polish-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=playtest-polish-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=playtest-polish-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -7,11 +8,11 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice } from './voice.mjs?v=sanctuary-signatures-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=campaign-flow-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=playtest-polish-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=campaign-flow-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=playtest-polish-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=sanctuary-signatures-1';
@@ -74,7 +75,7 @@ function chapterSelection(){
 }
 function startReplay(n){
   if(!profile.unlocked)return;
-  replay=n;adventure=null;clearCurtain();
+  replay=n;clearCurtain();
   const motion=getSave('auto')?.progress.reduceMotion??false;
   launch(makeReplay(n,profile,motion),'replay');
   if(n===8)beginCurtain();
@@ -177,7 +178,89 @@ function epilogueLater(delay,fn) {
 
 let savedSnapshot = null;
 let persistedSnapshot = null;
-let adventure = null;
+let campaignHandoff=null;
+let completionTimer=null;
+let finalVoiceWait=null;
+const campaignScreen=$('campaign-screen');
+function clearCampaignPresentation(){
+  clearTimeout(completionTimer);completionTimer=null;
+  clearTimeout(finalVoiceWait);finalVoiceWait=null;
+  if(campaignHandoff)clearTimeout(campaignHandoff.timer);
+  campaignHandoff=null;
+  campaignScreen.hidden=true;campaignScreen.inert=false;
+  $('game').inert=false;
+  $('game').classList.remove('campaign-fading');
+}
+function showCampaignCard(n,actions){
+  const label=n===0?tutorialTitle:chapterLabel({chapter:n});
+  const card=illustratedChapter(n,label);
+  card.classList.add('ornamented');
+  const nav=el('nav','campaign-actions');
+  nav.append(...actions);
+  campaignScreen.replaceChildren(card,nav);
+  campaignScreen.setAttribute('aria-label',label);
+  $('game').hidden=true;
+  $('title-screen').hidden=true;
+  campaignScreen.hidden=false;campaignScreen.inert=false;
+  nav.querySelector('button')?.focus({preventScroll:true});
+}
+function startCampaignHandoff(next){
+  if(!next||campaignHandoff||replay!==null)return;
+  clearTimeout(completionTimer);completionTimer=null;
+  registerDiscoveries();
+  profile=mergeProfile(profile,next.found);
+  if(state.tutorial||next.chapter===1)unlockMumbles();
+  // Commit the next starting state before any fade, navigation, or refresh.
+  const record={next,saved:putSave('auto','Autosave',next),timer:null};
+  campaignHandoff=record;campaignScreen.inert=true;
+  if(record.saved){savedSnapshot=persistedSnapshot=JSON.stringify(next);}
+  stopEnvironmentalEffect();
+  clearDialogueVoice();
+  stopSignatureVoice();
+  cathedralMoan.pause();playerHum.pause();
+  clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
+  gearboxInspection=false;
+  if(panel.open)panel.close();
+  $('game').inert=true;
+  const delay=fadeCampaignSoundtrack();
+  const motion=!(state.reduceMotion||reducedMotion.matches);
+  if(motion&&!$('game').hidden)$('game').classList.add('campaign-fading');
+  const present=()=>{
+    if(campaignHandoff!==record)return;
+    state=next;
+    const resume=button('Continue to Next Chapter',()=>launch(next,record.saved?'auto':undefined),'start');
+    const leave=button('Return to Title Screen',titleScreen);
+    leave.disabled=!record.saved;
+    const retry=button('Retry Save',()=>{
+      record.saved=putSave('auto','Autosave',next);
+      if(record.saved){savedSnapshot=persistedSnapshot=JSON.stringify(next);leave.disabled=false;retry.remove();notice.remove();}
+    });
+    const notice=el('p','campaign-save-warning','Browser storage is unavailable. Retry saving before returning to the title screen.');
+    showCampaignCard(next.chapter,record.saved?[resume,leave]:[resume,leave,retry]);
+    if(!record.saved)campaignScreen.append(notice);
+  };
+  record.timer=setTimeout(present,Math.max(delay,motion&&!$('game').hidden?650:0));
+}
+function scheduleCampaignCompletion(){
+  if(replay!==null||campaignHandoff||completionTimer!==null||$('game').hidden||state.dialogue||abilityPlayback||spriteTransition)return;
+  if(!nextCampaignChapter(state)||(!state.tutorial&&state.chapter===1&&!state.story.chapterOneComplete))return;
+  const completed=state;
+  completionTimer=setTimeout(()=>{
+    completionTimer=null;
+    if(state!==completed||$('game').hidden||campaignHandoff)return;
+    if(panel.open||abilityPlayback||spriteTransition){scheduleCampaignCompletion();return;}
+    startCampaignHandoff(prepareNextChapter(state));
+  },state.reduceMotion||reducedMotion.matches?100:1000);
+}
+function newGameChoice(){
+  const motion=getSave('auto')?.progress.reduceMotion??false;
+  if(panel.open)panel.close();
+  // No save is overwritten until the player explicitly begins or skips.
+  showCampaignCard(0,[
+    button('Begin Adventure',()=>launch(newCampaignTutorial(motion)),'start'),
+    button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(motion)))
+  ]);
+}
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
@@ -263,7 +346,7 @@ const actionFor = target => state.tutorial
   ? tutorialInteraction(state,target,mode,selection) : interaction(state,target,mode,selection);
 
 function autosave() {
-  if (state.tutorial || replay!==null) return;
+  if (campaignHandoff || replay!==null) return;
   const snapshot = JSON.stringify(state);
   if (snapshot === savedSnapshot) return;
   storageBlocked = !putSave('auto','Autosave',state);
@@ -397,7 +480,7 @@ function activate(target) {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   }
   selection = null;
-  if (state.chapter === 1 && state.story.endingReady && !state.story.endingOffered && !state.finished) {
+  if (state.chapter === 1 && !state.dialogue && state.story.endingReady && !state.story.endingOffered && !state.finished) {
     state.story.endingOffered = true;
     finishPrompt();
   }
@@ -439,13 +522,17 @@ function activate(target) {
   render();
 }
 function go(room) {
-  if (spriteTransition || !replayAllowsRoom(replay,room)) return;
+  if (campaignHandoff || spriteTransition || !replayAllowsRoom(replay,room)) return;
+  if(replay===null&&!state.tutorial&&roomChapter(room)!==state.chapter){
+    if(roomChapter(room)===state.chapter+1&&nextCampaignChapter(state)===roomChapter(room))complete();
+    return;
+  }
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   stopEnvironmentalEffect();
   if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
   if (room !== 'sacristy') cathedralMoan.pause();
-  if (state.tutorial === lessons.complete) unlockMumbles();
+  
   feedback = '';
   render();
   $('room').focus();
@@ -539,6 +626,7 @@ stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
   if(!replayAllowsRoom(replay,destination))return;
+  if(replay===null&&!state.tutorial&&roomChapter(destination)<state.chapter)return;
   const node = pos(button('',() => navigate(destination),'exit-arrow'),bounds);
   node.dataset.direction = direction;
   node.dataset.target = destination;
@@ -586,6 +674,25 @@ function departingSprite(dialogue) {
 }
 function finishDialogue(slimeFadeComplete = false) {
   if(epilogueState(state)&&(performance.now()<epilogueReadyAt||panel.open))return;
+  const d=state.dialogue;
+  const finalLine=d&&d.index+1===d.lines.length;
+  const boundary=state.tutorial===lessons.complete||['ending','troll','farm-complete','five-complete','six-homecoming'].includes(d?.after)
+    ||d?.sceneEffect==='razor-claws'||(state.chapter===4&&d?.after==='witch');
+  if(replay===null&&finalLine&&boundary&&dialogueVoiceActive(d)){
+    if(finalVoiceWait===null){
+      const started=performance.now();
+      const wait=()=>{
+        finalVoiceWait=null;
+        if(state.dialogue!==d||$('game').hidden)return;
+        if(dialogueVoiceActive(d)&&performance.now()-started<30000){finalVoiceWait=setTimeout(wait,100);return;}
+        if(dialogueVoiceActive(d))clearDialogueVoice();
+        finishDialogue(slimeFadeComplete);
+      };
+      finalVoiceWait=setTimeout(wait,100);
+    }
+    return;
+  }
+  clearTimeout(finalVoiceWait);finalVoiceWait=null;
   clearDialogueVoice();
   const wasFinished = state.finished;
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
@@ -603,9 +710,9 @@ function finishDialogue(slimeFadeComplete = false) {
   advance(state);
   if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
   if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
-  if (finishedHedge && !state.dialogue) complete();
+  if (replay!==null && finishedHedge && !state.dialogue) complete();
 
-  if (state.chapter === 1 && state.story.endingReady && !state.story.endingOffered) {
+  if (state.chapter === 1 && !state.dialogue && state.story.endingReady && !state.story.endingOffered) {
     state.story.endingOffered = true;
     finishPrompt();
   }
@@ -622,15 +729,15 @@ function finishDialogue(slimeFadeComplete = false) {
     const tail = sprite('siren-tail',cathedralPlacement.tail,'siren-tail');
     tail.addEventListener('animationend',() => tail.remove(),{once:true});
   }
-  if (!wasFinished && state.chapter >= 4 && state.finished) {
+  if (replay!==null && !wasFinished && state.chapter >= 4 && state.finished) {
     if (state.reduceMotion || reducedMotion.matches) complete();
     else {
       const completedGame = state;
-      stage.querySelector('.farm-fade-to-black').addEventListener('animationend',() => {
+      stage.querySelector('.farm-fade-to-black')?.addEventListener('animationend',() => {
         if (state === completedGame) complete();
       },{once:true});
     }
-  } else if (!wasFinished && state.chapter === 3 && state.finished) complete();
+  } else if (replay!==null && !wasFinished && state.chapter === 3 && state.finished) complete();
   if (!state.dialogue && !panel.open) $('room').focus();
 }
 function mumblesRetrieval(bounds,item,animation) {
@@ -1109,6 +1216,7 @@ function syncVisibleVoice() {
 }
 
 function render() {
+  if(campaignHandoff)return;
   registerDiscoveries();
   if (!state.tutorial && state.chapter === 1 && state.room === 'street' &&
       !state.intro && !state.finished && !state.dialogue) {
@@ -1154,11 +1262,8 @@ function render() {
   const chapterName = `Chapter ${chapters[state.chapter].number}`;
   if (state.tutorial === lessons.complete && !state.dialogue) {
     chapter.append(button('Tutorial Complete',tutorialComplete));
-    if (!panel.open) tutorialComplete();
-  } else if (canStartChapterSix(state) && replay===null) {
-    chapter.append(button(`Continue to ${chapterLabel({chapter:6})}`,beginChapterSix));
-    chapter.append(button('Chapter Five Complete',complete));
-  } else if (!state.tutorial && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
+    if (replay!==null&&!panel.open) tutorialComplete();
+  } else if (!state.tutorial && !state.dialogue && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
   else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished || spriteTransition);
@@ -1175,6 +1280,7 @@ function render() {
       if (id) stage.querySelector(`.exit-arrow[data-target="${id}"]`)?.classList.add('tutorial-focus');
     }
   }
+  scheduleCampaignCompletion();
 }
 function openPanel(title,...children) {
   if(title==='Sanctuary'||children[0]?.classList.contains('bio'))suspendVoiceForSanctuary();
@@ -1264,9 +1370,7 @@ function playFarmSound(name) {
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;
-  const collection = state.tutorial
-    ? {...state,found:[...new Set([...(adventure?.state.found ?? getSave('auto')?.progress.found ?? []),...state.found])]}
-    : {...state,found:[...new Set([...profile.found,...state.found])]};
+  const collection={...state,found:[...new Set([...profile.found,...state.found])]};
   showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,signatureRecording,toggleSignatureVoice,voiceEnabled,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
@@ -1274,72 +1378,24 @@ function sanctuary(page = collectionPage) {
     }
   }});
 }
-function beginChapterTwo() {
-  if(replay!==null){titleScreen();return;}
-  state.story.chapterOneComplete = true;
-  state.finished = false;
-  state.chapter = 2;
-  state.room = 'cemetery-entrance';
-  enterChapterTwoRoom(state,state.room);
-  selection = null;
-  if (panel.open) panel.close();
-  render();
-}
-function beginChapterSix() {
-  if(replay!==null){titleScreen();return;}
-  if (!startChapterSix(state)) return;
-  selection = null;
-  feedback = '';
-  mode = 'hand';
-  gearboxInspection = false;
-  if (panel.open) panel.close();
-  render();
-  $('room').focus({preventScroll:true});
-}
 function complete() {
-  if (state.chapter === 6) return;
+  if(state.chapter===6||state.dialogue||campaignHandoff)return;
   if(replay!==null){
     openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
   }
-  const first = state.chapter === 1;
-  const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters
-    : state.chapter === 3 ? chapterThreeMonsters : state.chapter === 4 ? chapterFourMonsters : chapterFiveMonsters;
-  const count = state.found.filter(id => chapterMonsters.includes(id)).length;
-  const content = [
-    illustratedChapter(state.chapter,chapterLabel(state)),
-    el('p',null,`Monsters discovered · ${count} of 4`),
-    ...(state.chapter < 4 ? [button('Continue Exploring',() => { state.finished = false; panel.close(); render(); })] : [el('p',null,chapterLabel(state))]),
-    button('Open Sanctuary',() => sanctuary(0)),
-    button('Return to Title',titleScreen),
-  ];
-  if (first) content.push(button('Next Chapter',beginChapterTwo));
-  if (state.chapter === 2 && cemetery(state).hedge) content.push(button('Next Chapter',() => {
-    panel.close();
-    go('cathedral-exterior');
-  }));
-  if (state.chapter === 3 && cathedral(state).complete) content.push(button('Next Chapter',() => {
-    panel.close();
-    selection = null;
-    startChapterFour(state);
-    render();
-  }));
-  if (state.chapter === 4 && (state.finished || farm(state).complete)) content.push(button('Next Chapter',() => {
-    panel.close();
-    selection = null;
-    startChapterFive(state);
-    render();
-  }));
-  if (canStartChapterSix(state)) content.push(button(`Continue to ${chapterLabel({chapter:6})}`,beginChapterSix));
-  const title = state.chapter === 3 ? `${chapterLabel(state)} Complete` : `CHAPTER ${chapters[state.chapter].number.toUpperCase()} COMPLETE`;
-  openPanel(title,...content);
+  if(state.chapter===1&&nextCampaignChapter(state)){
+    state.story.chapterOneComplete=true;state.finished=true;autosave();
+  }
+  scheduleCampaignCompletion();
 }
 function finishPrompt() {
   openPanel('The Cemetery Key',el('p',null,'You can keep exploring, or finish Chapter One and visit your friends in the Sanctuary.'),
     button('Keep exploring',() => panel.close()),
-    button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; render(); complete(); }));
+    button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; panel.close(); render(); complete(); }));
 }
 function launch(progress, source) {
-  if(source!=='replay'&&!(progress.tutorial&&replay!==null))replay=null;
+  clearCampaignPresentation();
+  if(source!=='replay')replay=null;
   stopLibrary();clearCurtain();clearEpiloguePresentation();
   stopEnvironmentalEffect();
   stopAbilityAnimation();
@@ -1361,46 +1417,12 @@ function launch(progress, source) {
     openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
   }
   if (state.dialogue?.sceneEffect === 'five-puppet-memory') showPuppetMemory();
-  if (canStartChapterSix(state) || (state.chapter >= 3 && state.chapter < 6 && state.finished)) complete();
-  else if (state.dialogue?.sceneEffect === 'farm-crow-sight') showCrowSight();
+  if (state.dialogue?.sceneEffect === 'farm-crow-sight') showCrowSight();
   if (!state.dialogue && !panel.open) $('room').focus({preventScroll:true});
 }
-function startTutorial() {
-  if (!state.tutorial && !$('game').hidden) {
-    adventure = { state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked };
-  }
-  const reduceMotion = $('game').hidden ? getSave('auto')?.progress.reduceMotion ?? false : state.reduceMotion;
-  launch(newTutorial(reduceMotion));
-}
-
-function leaveTutorial() {
-  if (!adventure) {
-    state = newGame();
-    titleScreen();
-    return;
-  }
-  stopEnvironmentalEffect();
-  ({ state, mode, selection, feedback, collectionPage, savedSnapshot, persistedSnapshot, storageBlocked } = adventure);
-  adventure = null;
-  applyTutorialReward(state);
-  if (panel.open) panel.close();
-  render();
-  $('room').focus({preventScroll:true});
-}
-
 function tutorialComplete() {
-  if(replay!==null){openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),el('p',null,'Mumbles and Shrink are unlocked in your adventure.'),button('Return to Main Menu',titleScreen));return;}
-  const reward = el('p',null,'Mumbles and Shrink are unlocked in your adventure.');
-  if (adventure) {
-    openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),reward,button('Return to Adventure',leaveTutorial));
-    return;
-  }
-  const autosave = getSave('auto');
-  const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index+1)).some(Boolean);
-  const actions = [button('Return to Title',leaveTutorial)];
-  if (!hasSaves) actions.unshift(button('Begin Adventure',() => launch(newGame())));
-  else if (autosave) actions.unshift(button('Continue Adventure',continueGame));
-  openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),reward,...actions);
+  if(replay!==null){openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),el('p',null,'Mumbles and Shrink discovered.'),button('Return to Main Menu',titleScreen));return;}
+  scheduleCampaignCompletion();
 }
 
 function continueGame() {
@@ -1419,7 +1441,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
-  registerDiscoveries();replay=null;adventure=null;clearCurtain();stopLibrary();
+  registerDiscoveries();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
   clearEpiloguePresentation();
   stopEnvironmentalEffect();
   clearDialogueVoice();
@@ -1441,11 +1463,11 @@ function confirmAction(title, message, label, action, cancel) {
 
 function startNewGame() {
   if (!getSave('auto')) {
-    launch(newGame());
+    newGameChoice();
     return;
   }
   confirmAction('Start a new game?','Starting over replaces your autosaved progress. Your manual saves are kept.',
-    'Start over',() => launch(newGame()),() => panel.close());
+    'Start over',newGameChoice,() => panel.close());
 }
 
 function saveName(slot, record) {
@@ -1500,7 +1522,7 @@ function saveSlots(kind, message = '') {
     const title = slot === 'auto' ? 'Autosave' : `Slot ${slot}`;
     details.append(el('strong',null,slot === 'auto' && record ? title : `${title} · ${record?.name ?? 'Empty'}`));
     if (record) {
-      details.append(el('small',null,`${chapterLabel(record.progress)} · ${rooms[record.progress.room][0]}`));
+      details.append(el('small',null,`${record.progress.tutorial?tutorialTitle:chapterLabel(record.progress)} · ${record.progress.tutorial?study.name:rooms[record.progress.room][0]}`));
       const timestamp = record.timestamp ? new Date(record.timestamp).toLocaleString() : 'Original timestamp unavailable';
       details.append(el('small',null,timestamp));
     }
@@ -1544,7 +1566,7 @@ function saveSlots(kind, message = '') {
 function options() {
   const actions = el('nav','options-actions');
   actions.setAttribute('aria-label','Game options');
-  if (!state.tutorial && replay===null) {
+  if (replay===null) {
     actions.append(button('Save Game',() => saveSlots('save')),button('Load Game',() => saveSlots('load')));
   }
   actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
@@ -1566,9 +1588,9 @@ function options() {
   actions.append(sound, voice);
   if (replay!==null){actions.append(button('Return to Main Menu',titleScreen));}
   else if (state.tutorial) {
-    actions.append(button('Replay Tutorial',startTutorial),button('Skip Tutorial',leaveTutorial));
+    actions.append(button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(state.reduceMotion))),button('Return to Title',()=>{if(hasUnsavedProgress())confirmAction('Return to title?','Your unsaved progress will be lost.','Return to Title',titleScreen,options);else titleScreen();}));
   } else {
-    actions.append(button('Replay Tutorial',startTutorial),button('Return to Title',() => {
+    actions.append(button('Return to Title',() => {
       if (hasUnsavedProgress()) {
         confirmAction('Return to title?','Your unsaved progress will be lost.',
           'Return to Title',titleScreen,options);
@@ -1582,7 +1604,6 @@ function unlockOnGesture(event) {
 }
 document.addEventListener('click',unlockOnGesture,{capture:true});
 document.addEventListener('touchend',unlockOnGesture,{capture:true,passive:true});
-$('tutorial').addEventListener('click',startTutorial);
 $('chapter-select').addEventListener('click',chapterSelection);
 $('music-library').addEventListener('click',showMusicLibrary);
 $('start').addEventListener('click',startNewGame);
@@ -1639,7 +1660,7 @@ let workshopAutosave = previousWorkshopFrame;
 function animateWorkshop(now) {
   const delta = Math.min(now - previousWorkshopFrame,100);
   previousWorkshopFrame = now;
-  if (state.chapter === 5 && state.room === 'factory-parking' && !$('game').hidden) {
+  if (!campaignHandoff && state.chapter === 5 && state.room === 'factory-parking' && !$('game').hidden) {
     const moving = workshop(state).slime?.status === 'moving';
     advanceSlime(state,delta,panel.open || document.hidden);
     if (moving && workshop(state).slime.status !== 'moving') render();
@@ -1657,7 +1678,7 @@ function animateWorkshop(now) {
   requestAnimationFrame(animateWorkshop);
 }
 requestAnimationFrame(animateWorkshop);
-window.addEventListener('pagehide',() => { if ([5,6].includes(state.chapter) && !$('game').hidden) autosave(); });
+window.addEventListener('pagehide',() => { if (!$('game').hidden) autosave(); });
 
 
 

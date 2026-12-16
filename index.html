@@ -51,11 +51,19 @@
 <script defer src="/workshop-nav.js?v=1"></script>
 <link rel="stylesheet" href="/my-beautiful-nightmares/launch.css?v=1">
 <style>
-/* Keep the launch strip below the complete hero, even in short windows. */
+/* Fit the desktop front door in one viewport; retain scrolling as a fallback. */
 html:has(body.midnight-workshop > main > .workshop-hero){overflow-y:auto}
 body.midnight-workshop:has(> main > .workshop-hero){height:auto;min-height:100svh;overflow:visible}
 body.midnight-workshop:has(> main > .workshop-hero) > main{flex:1 0 auto}
-body.midnight-workshop:has(> main > .workshop-hero) > main > .hero.workshop-hero{flex:1 0 auto;min-height:min-content!important;padding-bottom:32px!important}
+body.midnight-workshop:has(> main > .workshop-hero) > main > .hero.workshop-hero{flex:1 0 auto;min-height:min-content!important;padding-bottom:20px!important}
+@media(min-width:901px){
+ body.midnight-workshop:has(> main > .workshop-hero) > main > .hero.workshop-hero{padding-top:12px!important}
+ body.midnight-workshop:has(> main > .workshop-hero) .workshop-hero-copy .buttons{margin-top:12px}
+ body.midnight-workshop:has(> main > .workshop-hero) .hero .hero-logo{width:clamp(80px,15svh,140px);margin-bottom:8px}
+ body.midnight-workshop:has(> main > .workshop-hero) .hero h1 .workshop-initials{font-size:clamp(55px,12svh,108px)}
+ body.midnight-workshop:has(> main > .workshop-hero) .hero h1.workshop-wordmark{margin-bottom:10px}
+ body.midnight-workshop:has(> main > .workshop-hero) .workshop-hero-copy>p{margin-top:12px}
+}
 </style>
 </head>
 

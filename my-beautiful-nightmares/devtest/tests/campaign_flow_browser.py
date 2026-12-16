@@ -1,6 +1,6 @@
 """Actual UI, storage, chapter boundary and replay tests in desktop/mobile Chromium."""
 import os
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 KEY='llw-mbn-saves-v1:auto'
 ROOMS=['study','street','cemetery-entrance','cathedral-exterior','cornfield-road','factory-woods','six-bridge']
@@ -33,8 +33,8 @@ def drain(page):
 def fixture(page,n):
  page.reload(wait_until='domcontentloaded')
  page.evaluate("""async n=>{
- const {newGame}=await import('./world.mjs?v=playtest-polish-1');
- const {newCampaignTutorial}=await import('./campaign.mjs?v=campaign-flow-1');
+ const {newGame}=await import('./world.mjs?v=mandatory-doll-1');
+ const {newCampaignTutorial}=await import('./campaign.mjs?v=mandatory-doll-1');
  const {exitStudy,lessons}=await import('./tutorial.mjs?v=playtest-polish-1');
  let s=newGame();s.reduceMotion=true;s.intro=true;s.found=['mumbles','living-doll','monster-under-the-bed'];s.inventory=['light'];s.acquired=['light','key','cookie','music'];
  if(n===0){s=newCampaignTutorial(true);s.tutorial=lessons.leave;s.found=['mumbles'];exitStudy(s);}
@@ -60,6 +60,42 @@ def arrival(page,n):
  assert not set(saved(page)['found'])&{'ghost','hellhound','vampire','living-slime','siren','spider-creature'}
  if n==1:assert saved(page)['inventory']==[]
  if n==5:assert saved(page)['inventory']==['light']
+def verify_doll_gate(page):
+ page.reload(wait_until='domcontentloaded')
+ page.evaluate("""async()=>{
+ const {newGame}=await import('./world.mjs?v=mandatory-doll-1');
+ let s=newGame();Object.assign(s,{reduceMotion:true,intro:true,room:'street',found:['mumbles','monster-under-the-bed'],inventory:['light','key','music'],acquired:['light','key','music','music-left','music-right'],dialogue:{lines:[['Lottie','Only if you’re planning on staying buried.']],index:0,after:'ending'}});
+ localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Autosave',timestamp:null,progress:s}));
+ }""")
+ page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
+ page.locator('#stage .bubble').click()
+ page.get_by_role('button',name='Complete Chapter One',exact=True).click()
+ expected="Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us."
+ expect(page.locator('#stage .bubble span')).to_have_text(expected)
+ assert saved(page)['chapter']==1 and not saved(page)['finished']
+ assert not saved(page)['story'].get('chapterOneComplete')
+ assert 'key' in saved(page)['inventory']
+ drain(page)
+ page.get_by_role('button',name='Finish Chapter One',exact=True).click()
+ expect(page.locator('#stage .bubble span')).to_have_text(expected);drain(page)
+ page.locator('#stage .exit-arrow[data-target="cemetery-entrance"]').click()
+ expect(page.locator('#stage .bubble span')).to_have_text(expected)
+ page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
+ expect(page.locator('#stage .bubble span')).to_have_text(expected);drain(page)
+ for room in ['yard','living','bedroom']:
+  page.locator(f'#stage .exit-arrow[data-target="{room}"]').click()
+ page.locator('#inventory-button').click()
+ page.locator('[data-choice="music"]').click()
+ page.get_by_role('button',name='Return to Scene',exact=True).click()
+ page.locator('#stage [data-target="shelf"]').click();drain(page)
+ assert 'living-doll' in saved(page)['found']
+ assert 'music' not in saved(page)['inventory']
+ page.get_by_role('button',name='Finish Chapter One',exact=True).click()
+ page.get_by_role('button',name='Complete Chapter One',exact=True).click()
+ check_card(page,2);arrival(page,2)
+ assert set(saved(page)['found'])=={'mumbles','monster-under-the-bed','living-doll'}
+ page.get_by_role('button',name='Continue to Next Chapter',exact=True).click()
+ print('Mandatory Doll: all three departure controls, refresh, recruitment and intact key verified',flush=True)
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
  for w,h in [(1440,900),(390,844),(844,390)]:
@@ -98,6 +134,7 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Load Slot 1',exact=True).click()
   assert saved(page)['tutorial']==2
   print(f'{w}x{h}: new game, tutorial persistence, manual save/load, confirmation, skip and Shrink verified',flush=True)
+  verify_doll_gate(page)
   for n in range(6):
    for choice in ['Continue to Next Chapter','Return to Title Screen']:
     fixture(page,n)

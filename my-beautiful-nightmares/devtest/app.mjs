@@ -1,4 +1,4 @@
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=campaign-flow-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=mandatory-doll-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=playtest-polish-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
@@ -12,8 +12,8 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, s
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=campaign-flow-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=playtest-polish-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=mandatory-doll-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=mandatory-doll-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=sanctuary-signatures-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=playtest-polish-1';
@@ -21,7 +21,7 @@ import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=playtest-polish-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=playtest-polish-1';
+  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=mandatory-doll-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=missable-reliability-1';
@@ -524,7 +524,7 @@ function activate(target) {
 function go(room) {
   if (campaignHandoff || spriteTransition || !replayAllowsRoom(replay,room)) return;
   if(replay===null&&!state.tutorial&&roomChapter(room)!==state.chapter){
-    if(roomChapter(room)===state.chapter+1&&nextCampaignChapter(state)===roomChapter(room))complete();
+    if(roomChapter(room)===state.chapter+1&&(nextCampaignChapter(state)===roomChapter(room)||(state.chapter===1&&chapterOneDepartureReady(state))))complete();
     return;
   }
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
@@ -1133,7 +1133,7 @@ function renderStage() {
       if (chapterTwoExitAllowed(state,destination) && farmExitAllowed(state,destination) && workshopExitAllowed(state,destination)) navigationArrow(destination,exit);
     }
     if (cottageSideExits[room]) navigationArrow(...cottageSideExits[room]);
-    if (room === 'street' && canEnterChapterTwo(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
+    if (room === 'street' && chapterOneDepartureReady(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
   const targets = chapterFive ? Object.fromEntries(Object.keys(workshopTargets[room] ?? {}).map(id => [id,workshopBounds(state,id)]))
     : chapterFour ? Object.fromEntries(Object.keys(farmTargets[room]).map(id => [id,farmTargetBounds(state,id)]))
@@ -1264,7 +1264,7 @@ function render() {
     chapter.append(button('Tutorial Complete',tutorialComplete));
     if (replay!==null&&!panel.open) tutorialComplete();
   } else if (!state.tutorial && !state.dialogue && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
-  else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,finishPrompt));
+  else if (state.chapter === 1 && state.story.endingReady && !state.dialogue) chapter.append(button(`Finish ${chapterName}`,()=>finishPrompt(true)));
   for (const control of $('cursors').querySelectorAll('button')) {
     control.disabled = Boolean(state.dialogue || state.finished || spriteTransition);
     control.setAttribute('aria-pressed',String(control.dataset.mode === mode));
@@ -1380,18 +1380,24 @@ function sanctuary(page = collectionPage) {
 }
 function complete() {
   if(state.chapter===6||state.dialogue||campaignHandoff)return;
+  if(state.chapter===1&&!requestChapterOneDeparture(state)){
+    selection=null;
+    if(panel.open)panel.close();
+    render();
+    return;
+  }
+  if(state.chapter===1){state.story.chapterOneComplete=true;state.finished=true;}
   if(replay!==null){
     openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
   }
-  if(state.chapter===1&&nextCampaignChapter(state)){
-    state.story.chapterOneComplete=true;state.finished=true;autosave();
-  }
+  if(state.chapter===1){autosave();render();}
   scheduleCampaignCompletion();
 }
-function finishPrompt() {
+function finishPrompt(attempt=false) {
+  if(attempt&&!requestChapterOneDeparture(state)){selection=null;render();return;}
   openPanel('The Cemetery Key',el('p',null,'You can keep exploring before leaving for the cemetery, or complete Chapter One.'),
     button('Keep exploring',() => panel.close()),
-    button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; panel.close(); render(); complete(); }));
+    button('Complete Chapter One',() => { selection = null; panel.close(); complete(); }));
 }
 function launch(progress, source) {
   clearCampaignPresentation();

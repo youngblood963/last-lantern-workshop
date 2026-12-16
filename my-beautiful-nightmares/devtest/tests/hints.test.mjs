@@ -26,6 +26,13 @@ test('tutorial hints cover the current lesson, including either remaining bell p
 
 test('Chapter One hints skip alternate and completed requirements',()=>{
   const state = {...newGame(),intro:true,room:'bedroom',found:['mumbles'],inventory:['light','cookie'],acquired:['light','cookie']};
+  assert.match(ask(state),/downstairs/);
+  assert.match(ask(state),/storage box/);
+  state.acquired.push('music-left','music-right');
+  assert.match(ask(state),/torn song/);
+  state.acquired.push('music');
+  assert.match(ask(state),/favorite tune/);
+  state.found.push('living-doll');
   assert.match(ask(state),/under the bed/);
   state.story.bedSeen = true;
   assert.match(ask(state),/chocolate chips/);

@@ -54,8 +54,23 @@ export const chapterTwoBios = {
   zombie:['Zombie','zombie','Rot','Decays organic obstacles such as wood and vines.','He waited a long time for someone to open the lid.','Fresh air','Tight lids','Mausoleum','Air. Finally.'],
 };
 
+export const livingDollDepartureLine = "Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us.";
+export function chapterOneDepartureReady(s) {
+  return Boolean(s.story.chapterOneComplete || s.story.endingReady || (s.finished && s.inventory.includes('key')));
+}
+export function hasChapterOneRecruits(s) {
+  return ['living-doll','monster-under-the-bed'].every(id => s.found.includes(id));
+}
 export function canEnterChapterTwo(s) {
-  return s.story.chapterOneComplete || s.story.endingReady || (s.finished && s.inventory.includes('key'));
+  return chapterOneDepartureReady(s) && hasChapterOneRecruits(s);
+}
+// The key makes leaving an available objective, not permission to bypass either recruit.
+export function requestChapterOneDeparture(s) {
+  if (s.chapter !== 1 || s.tutorial || s.dialogue || !chapterOneDepartureReady(s)) return false;
+  if (canEnterChapterTwo(s)) return true;
+  if (!s.found.includes('living-doll')) speak(s,[['Lottie',livingDollDepartureLine]]);
+  else speak(s,[['Lottie','The dust under the bed isn’t alone.']]);
+  return false;
 }
 export function chapterTwoExitAllowed(s, room) {
   if (room === 'cemetery-entrance' && s.room === 'street') return canEnterChapterTwo(s);

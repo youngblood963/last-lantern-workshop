@@ -572,6 +572,7 @@ jobs:
             if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
             sleep 1
           done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ACHIEVEMENT_SCREENSHOTS="$RUNNER_TEMP/mbn-achievements" python3 my-beautiful-nightmares/devtest/tests/achievements_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/curtain_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sanctuary_signature_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/chapter_illustrations_browser.py
@@ -579,8 +580,8 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/late_environment_sfx.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sprite_placement_browser.py
-          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ACHIEVEMENT_SCREENSHOTS="$RUNNER_TEMP/mbn-achievements" python3 my-beautiful-nightmares/devtest/tests/achievements_browser.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: mbn-achievement-screenshots
           path: ${{ runner.temp }}/mbn-achievements

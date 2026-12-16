@@ -18,6 +18,7 @@ def gallery(page, expected):
  assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='????'
  assert page.locator('[data-achievement="hide-unlock"] img').count()==0
  assert page.locator('[data-achievement="hide-round"],[data-achievement="hide-best"]').count()==0
+ assert page.evaluate("""()=>{const p=document.querySelector('#panel'), r=p.getBoundingClientRect();return [...p.querySelectorAll('.achievement-card')].every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left&&b.right<=r.right})}""")
  assert page.evaluate("document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth+1")
  # force lazy badge art to load for the visual evidence
  page.locator('.achievement-image').evaluate_all("imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}))")

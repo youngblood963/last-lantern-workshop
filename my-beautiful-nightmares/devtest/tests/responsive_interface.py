@@ -129,8 +129,30 @@ with sync_playwright() as pw:
         go(page, 'Living Room')
         go(page, 'Basement')
         page.get_by_role('button', name='Hand', exact=True).click()
-        page.locator('[data-target="box"]').click()
+        box = page.locator('[data-target="box"]')
+        bounds_off = box.bounding_box()
+        if not mobile:
+            box.hover()
+            assert page.locator('.interaction-lit').count() == 0
+        page.get_by_role('button', name='Options', exact=True).click()
+        page.get_by_role('button', name='Interaction Highlights: OFF', exact=True).click()
+        page.get_by_role('button', name='Close', exact=True).click()
+        assert box.bounding_box() == bounds_off
+        if not mobile:
+            box.hover()
+            expect(page.locator('.interaction-lit')).to_have_count(1)
+            assert box.get_attribute('title') is None
+            page.mouse.move(0,0)
+            expect(page.locator('.interaction-lit')).to_have_count(0)
+        else:
+            assert page.locator('.interaction-lit').count() == 0
+        page.get_by_role('button', name='Options', exact=True).click()
+        page.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        page.get_by_role('button', name='Close', exact=True).click()
+        assert box.bounding_box() == bounds_off
+        box.click()
         finish_dialogue(page)
+        assert page.locator('.interaction-lit').count() == 0
         page.get_by_role('button', name='Inventory', exact=True).click()
         page.locator('[data-choice="music-left"]').click()
         page.get_by_role('button', name='Return to Scene', exact=True).click()
@@ -158,7 +180,17 @@ with sync_playwright() as pw:
         assert options.evaluate("""node => node.scrollWidth === node.clientWidth
                                   && node.scrollHeight === node.clientHeight"""), label
         game_actions = options.get_by_role('navigation', name='Game options')
-        assert game_actions.get_by_role('button').count() == 6
+        assert game_actions.get_by_role('button').count() == 7
+        highlight = game_actions.get_by_role('button', name='Interaction Highlights: OFF', exact=True)
+        assert highlight.get_attribute('aria-pressed') == 'false'
+        assert not page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
+        highlight.click()
+        expect(game_actions.get_by_role('button', name='Interaction Highlights: ON', exact=True)).to_be_visible()
+        assert page.evaluate("localStorage.getItem('llw-mbn-interaction-highlights')") == 'on'
+        assert page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
+        game_actions.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        assert page.evaluate("localStorage.getItem('llw-mbn-interaction-highlights')") == 'off'
+        assert not page.locator('html').evaluate("n=>n.classList.contains('interaction-highlights-on')")
         game_actions.get_by_role('button', name='Sound: ON', exact=True).click()
         expect(game_actions.get_by_role('button', name='Sound: OFF', exact=True)).to_be_visible()
         assert page.evaluate("localStorage.getItem('llw-mbn-sound')") == 'off'
@@ -171,6 +203,15 @@ with sync_playwright() as pw:
         assert options.is_visible()
         options.get_by_role('button', name='Close').click()
 
+        page.get_by_role('button', name='Options', exact=True).click()
+        page.get_by_role('button', name='Interaction Highlights: OFF', exact=True).click()
+        page.get_by_role('button', name='Close', exact=True).click()
+        page.reload(wait_until='domcontentloaded')
+        page.locator('#continue').click()
+        page.get_by_role('button', name='Options', exact=True).click()
+        expect(page.get_by_role('button', name='Interaction Highlights: ON', exact=True)).to_be_visible()
+        page.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
+        page.get_by_role('button', name='Close', exact=True).click()
         assert not errors, (label, errors)
         print(f'{label} {width}×{height}: controls, arrows, scene sizing, and direct hints verified.')
         page.close()

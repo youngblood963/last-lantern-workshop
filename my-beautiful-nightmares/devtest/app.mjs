@@ -1,3 +1,4 @@
+import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
 import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=environmental-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
@@ -589,6 +590,12 @@ function select(id,type) {
   if (!state.dialogue) openLoadout(type,focusId);
 }
 let activeHighlight;
+let lastScenePointerWasTouch = false;
+function updateHighlightPresentation() {
+  clearHighlight();
+  document.documentElement.classList.toggle('interaction-highlights-on',interactionHighlightsActive());
+}
+updateHighlightPresentation();
 function clearHighlight() {
   activeHighlight?.classList.remove('interaction-lit');
   activeHighlight = null;
@@ -599,30 +606,33 @@ function hotspot(label, bounds, onClick, target, cue) {
   node.setAttribute('aria-label',cue.secret ? 'Interact here' : label);
   node.dataset.target = target;
   if (cue.secret) node.dataset.secret = '';
-  const visual = cue.highlight && (cue.mask
+  const visual = cue.highlight && !cue.secret && (cue.mask
     ? pos(image(`./art/highlights/${cue.mask}.png`,'interaction-mask'),highlightMasks[cue.mask])
     : [...stage.querySelectorAll('[data-scene-art]')].find(candidate => cue.art.includes(candidate.dataset.sceneArt)));
   if (visual) {
     node.dataset.highlight = '';
     if (cue.mask) stage.append(visual);
     const light = () => {
+      if (!interactionHighlightsActive()) return;
       clearHighlight();
       visual.classList.add('interaction-lit');
       activeHighlight = visual;
     };
     const unlight = () => { if (activeHighlight === visual) clearHighlight(); };
     node.addEventListener('pointerenter',event => {
+      lastScenePointerWasTouch = event.pointerType === 'touch';
       if (event.pointerType === 'mouse' || (event.pointerType === 'pen' && !event.buttons)) light();
     });
     node.addEventListener('pointerleave',unlight);
     node.addEventListener('focus',() => {
-      if (node.matches(':focus-visible')) light();
+      if (!lastScenePointerWasTouch && node.matches(':focus-visible')) light();
     });
     node.addEventListener('blur',unlight);
   }
   stage.append(node);
 }
-stage.addEventListener('pointerdown',clearHighlight,{capture:true});
+stage.addEventListener('pointerdown',event => { lastScenePointerWasTouch = event.pointerType === 'touch'; clearHighlight(); },{capture:true});
+stage.addEventListener('keydown',()=>{lastScenePointerWasTouch = false;},{capture:true});
 stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
@@ -1056,7 +1066,7 @@ function renderStage() {
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       renderOrdinaryScenery();
-      for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
+      for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination','forge-plaque'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
       for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination)&&!(room==='six-upper'&&destination==='six-housekeeper'&&(selection||castle(state).dogIn&&mode==='hand')))navigationArrow(destination,exit);
     }
     return;
@@ -1295,6 +1305,7 @@ function render() {
   scheduleCampaignCompletion();
 }
 function openPanel(title,...children) {
+  clearHighlight();
   if(title==='Sanctuary'||children[0]?.classList.contains('bio'))suspendVoiceForSanctuary();
   else stopSignatureVoice();
   panel.classList.remove('loadout','options-panel','sanctuary-panel');
@@ -1603,7 +1614,15 @@ function options() {
     syncVisibleVoice();
   });
   voice.setAttribute('aria-pressed', String(voiceEnabled()));
-  actions.append(sound, voice);
+  const highlightLabel = () => interactionHighlightsEnabled() ? 'Interaction Highlights: ON' : 'Interaction Highlights: OFF';
+  const highlightOption = button(highlightLabel(),()=>{
+    setInteractionHighlightsEnabled(!interactionHighlightsEnabled());
+    updateHighlightPresentation();
+    highlightOption.textContent = highlightLabel();
+    highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
+  });
+  highlightOption.setAttribute('aria-pressed',String(interactionHighlightsEnabled()));
+  actions.append(sound, voice, highlightOption);
   if (replay!==null){actions.append(button('Return to Main Menu',titleScreen));}
   else if (state.tutorial) {
     actions.append(button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(state.reduceMotion))),button('Return to Title',()=>{if(hasUnsavedProgress())confirmAction('Return to title?','Your unsaved progress will be lost.','Return to Title',titleScreen,options);else titleScreen();}));

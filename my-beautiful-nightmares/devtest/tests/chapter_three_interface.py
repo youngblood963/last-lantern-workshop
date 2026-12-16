@@ -62,8 +62,8 @@ with sync_playwright() as playwright:
 
         hit(button("Continue"))
         hit(button("Go to Cathedral Exterior"))
-        if button("Continue to Next Chapter").is_visible():
-            hit(button("Continue to Next Chapter"))
+        expect(button("Continue to Next Chapter")).to_be_visible(timeout=10000)
+        hit(button("Continue to Next Chapter"))
         expect(page.locator(".bubble")).to_contain_text("Those rotten bullies are here!")
         expect(page.locator('#stage img[src$="/lottie.webp"]')).to_be_visible()
         done()

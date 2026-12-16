@@ -1082,3 +1082,11 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .curtain-thanks p{max-width:37rem;line-height:1.55}
 .curtain-thanks p:last-of-type{font-style:italic;color:#e6c78e}
 @media(max-width:520px){.curtain-thanks{padding:3% 8% 12%;gap:.35rem}.curtain-thanks p{line-height:1.35;font-size:clamp(.7rem,3.1vw,1rem)}}
+
+/* On short illustrations, keep the familiar bubble but let its labels share a
+   line with the dialogue instead of taking up three separate rows. */
+@media(max-width:760px) and (orientation:portrait), (max-height:540px) and (orientation:landscape) {
+ .storybook .epilogue-dialogue{top:1.5%;width:min(92%,29rem);max-height:55%;padding:.22rem .48rem;line-height:1.2;}
+ .storybook .epilogue-dialogue strong{display:inline;margin-right:.35em;}
+ .storybook .epilogue-dialogue small{display:inline;margin:0 0 0 .55em;white-space:nowrap;}
+}

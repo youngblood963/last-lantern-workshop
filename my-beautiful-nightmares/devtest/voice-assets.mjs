@@ -2891,5 +2891,40 @@ export const voiceAssets = [
     "speaker": "Abomination",
     "text": "Thank you, little one. If you ever need my strength, I would be happy to help.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/24672a3ddce0d202083a170237fa7a0d025e2bdea2da7d4afb752b8603972458/chapter-six-abomination-04.mp3?v=abomination-voice-2"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "I suddenly feel rather tired.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7e85e95a0e590acbdf364eac75d9c46ec633052d644163f88abf7376fdccfdc1/chapter-six-caretaker-01.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "Goodnight, then.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ed15b63bc12dd1d1bdd782c519b4f98210687d86618ff6c14003cfd3431ca75a/chapter-six-caretaker-02.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "Tomorrow? Good heavens, look at the time!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/151ea909f0ad842efad30ed5e366e06e2f4e9bb9607e1a7aaeee7ff9a75d0821/chapter-six-caretaker-03.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "We'd best be getting to bed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f687ae225eaa33fec3e5d19c0fc1a32a2efb4b872d1490f8ebc3950fc7d1b137/chapter-six-caretaker-04.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "That is a lovely melody. I can scarcely keep my eyes open.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1c8ef5726014b092d3eec07d2c90c1a48ba78bc1fbff2695ba33e26020bbe1dc/chapter-six-caretaker-05.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "Goodnight.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/96d95a30caf66b198ecc373095960a4a7edf0c7184438bc7b843861ef92467fd/chapter-six-caretaker-06.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Caretaker",
+    "text": "Huh? What was that? ...Blasted old castle.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8eee2b125bce883680ee1f99df0f09d680a7b6a723965cf45e58038d18d925a4/chapter-six-caretaker-07.mp3?v=caretaker-voice-1"
   }
 ];

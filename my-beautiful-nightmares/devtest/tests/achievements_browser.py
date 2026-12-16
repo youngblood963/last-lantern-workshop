@@ -18,8 +18,13 @@ def gallery(page, expected):
  assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='????'
  assert page.locator('[data-achievement="hide-unlock"] img').count()==0
  assert page.locator('[data-achievement="hide-round"],[data-achievement="hide-best"]').count()==0
- assert page.evaluate("""()=>{const p=document.querySelector('#panel'), r=p.getBoundingClientRect();return [...p.querySelectorAll('.achievement-card')].every(c=>{const b=c.getBoundingClientRect();return b.left>=r.left&&b.right<=r.right})}""")
- assert page.evaluate("document.querySelector('#panel').scrollWidth<=document.querySelector('#panel').clientWidth+1")
+ # Dialog scrollWidth includes its ornamental border, even when the decoration is clipped.
+ # Validate the actual scrollable gallery and all card content against the usable client rect.
+ bounds=page.evaluate("""()=>{const p=document.querySelector('#panel'), g=p.querySelector('.achievement-gallery'), r=p.getBoundingClientRect(), left=r.left+p.clientLeft, right=left+p.clientWidth;
+ const cards=[...g.querySelectorAll('.achievement-card,.achievement-copy,.achievement-art')].map(c=>c.getBoundingClientRect());
+ return {within:cards.every(b=>b.left>=left-1&&b.right<=right+1),gallery:[g.scrollWidth,g.clientWidth],dialog:[p.scrollWidth,p.clientWidth],overflow:getComputedStyle(p).overflowX};
+ }""")
+ assert bounds['within'] and bounds['gallery'][0]<=bounds['gallery'][1]+1 and bounds['overflow']=='hidden',bounds
  # force lazy badge art to load for the visual evidence
  page.locator('.achievement-image').evaluate_all("imgs=>Promise.all(imgs.map(i=>{i.loading='eager';return i.decode()}))")
  assert page.locator('.achievement-card.locked .achievement-art').first.evaluate("e=>getComputedStyle(e).filter")=='grayscale(1)'
@@ -81,6 +86,12 @@ with sync_playwright() as pw:
   assert '100%' in page.locator('.achievement-summary').inner_text()
   assert page.locator('.achievement-toast').count()==0
   if width in (1440,390):page.screenshot(path=str(OUTPUT/f'gallery-complete-{width}.png'))
+  page.get_by_role('button',name='Close',exact=True).click()
+  page.locator('#new-game').click()
+  page.get_by_role('button',name='Start over',exact=True).click()
+  page.get_by_role('button',name='Skip Tutorial',exact=True).click()
+  expect(page.get_by_role('button',name='Continue to Next Chapter',exact=True)).to_be_visible(timeout=10000)
+  assert len(earned(page))==17
   assert not errors,errors
   context.close()
   print(f'{width}x{height}: gallery, real recruitment, queued notifications, Options, persistence, 100%, secret protection passed',flush=True)

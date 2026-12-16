@@ -148,3 +148,7 @@ with sync_playwright() as pw:
         print(f'{label}: initial/alternate sprites, navigation, cinematic, full abilities panel and manual bedroom door and genuine parking arrivals verified.')
     browser.close()
 
+
+# The finale runs the same desktop and mobile viewport suite.
+import runpy
+runpy.run_path(os.path.join(os.path.dirname(__file__),"epilogue_browser.py"),run_name="__main__")

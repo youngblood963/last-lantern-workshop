@@ -1002,3 +1002,56 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 @keyframes castle-bedroom-in{to{opacity:1}}
 .reduce .castle-bedroom-return{opacity:1}
 @media(prefers-reduced-motion:reduce){.castle-bedroom-return{opacity:1;animation:none}}
+
+/* Illustrated epilogue: full, uncropped page art and the original dialogue component. */
+.storybook .game-header { grid-template-columns: minmax(0,1fr) auto; }
+.storybook .branding,.storybook #chapter-title,.storybook #guide,.storybook .play-status,
+.storybook #cursors,.storybook .rail-right { display:none; }
+.storybook #options { grid-column:2; justify-self:end; display:grid; place-items:center; font-size:.7rem; padding:.2rem .45rem; min-height:44px; }
+.storybook #options img { width:1.5rem;height:1.5rem;object-fit:contain; }
+.storybook .scene-layout {
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto;
+ width:min(100cqw,calc((100cqh - 14px)*var(--ratio)));height:auto;gap:0;
+}
+.storybook #stage { grid-column:1;grid-row:1;background:#000; }
+.storybook .epilogue-art,.storybook .epilogue-title { position:absolute;inset:0;width:100%;height:100%;object-fit:contain; }
+.storybook .epilogue-title { inset:0; padding:14% 16%;box-sizing:border-box; }
+.storybook .epilogue-out { opacity:1; }
+.storybook .epilogue-in { opacity:0; }
+.storybook .epilogue-animate .epilogue-out { animation:epilogue-fade-out var(--ep-out) ease-in-out var(--ep-pause) both; }
+.storybook .epilogue-animate .epilogue-in { animation:epilogue-fade-in var(--ep-in) ease-in-out calc(var(--ep-pause) + var(--ep-out) + var(--ep-hold)) both; }
+@keyframes epilogue-fade-out { to {opacity:0;} }
+@keyframes epilogue-fade-in { from {opacity:0;} to {opacity:1;} }
+.storybook .epilogue-dialogue { top:auto;bottom:2%;left:50%;width:min(76%,36rem);max-height:42%;overflow:auto; }
+.storybook .epilogue-dialogue::after { display:none; }
+@media(max-width:760px) and (orientation:portrait) {
+ .storybook .scene-layout { width:100%; }
+ .storybook .epilogue-dialogue { top:calc(100% + 1rem);bottom:auto;max-height:30dvh;width:95%; }
+}
+@media(max-height:540px) and (orientation:landscape) {
+ .storybook .epilogue-dialogue { font-size:.79rem;padding:.35rem .55rem;max-height:43%; }
+}
+/* Keep dialogue outside the illustration so the garden and its friends remain fully visible. */
+.storybook .scene-layout {
+ width:min(100cqw,calc((100cqh - 132px)*var(--ratio)));
+ padding-bottom:118px;
+}
+.storybook .epilogue-dialogue {
+ top:calc(100% + 12px);bottom:auto;
+ max-height:106px;width:min(96%,36rem);
+}
+@media(max-width:760px) and (orientation:portrait) {
+ .storybook .scene-layout { width:100%;padding-bottom:134px; }
+ .storybook .epilogue-dialogue { max-height:122px;width:95%; }
+}
+@media(max-height:540px) and (orientation:landscape) {
+ .storybook .scene-layout {
+   width:min(calc(100cqw - 230px),calc((100cqh - 12px)*var(--ratio)));
+   margin-right:230px;padding-bottom:0;
+ }
+ .storybook .epilogue-dialogue {
+   top:50%;bottom:auto;left:calc(100% + 115px);
+   transform:translate(-50%,-50%);width:208px;max-height:90%;
+ }
+}
+.storybook .epilogue-retry { position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:8; }

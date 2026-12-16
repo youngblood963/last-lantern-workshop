@@ -1,4 +1,5 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=missable-reliability-1';
+import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=look-closer-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
@@ -8,13 +9,13 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=missable-reliability-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=missable-reliability-1';
-import { showCollection } from './sanctuary.mjs?v=missable-reliability-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=missable-reliability-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=look-closer-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=look-closer-1';
+import { showCollection } from './sanctuary.mjs?v=look-closer-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=look-closer-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=funhouse-brothers-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=look-closer-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=missable-reliability-1';
 
@@ -37,6 +38,27 @@ let collectionPage = 0;
 let storageBlocked = false;
 let spriteTransition = false;
 let rooftopBoyTimer;
+let epilogueTimer, epilogueRenderKey, epilogueRenderState, epilogueReadyAt=0;
+const optionsHome=$('options').parentElement;
+const epiloguePreloads=new Map();
+function preloadEpilogueArt(name) {
+  if(!name)return;
+  if(!epiloguePreloads.has(name)){
+    const img=image(art(name),'');
+    epiloguePreloads.set(name,img);
+  }
+}
+function clearEpiloguePresentation() {
+  clearTimeout(epilogueTimer);
+  epilogueRenderKey=null;epilogueRenderState=null;epilogueReadyAt=0;
+}
+function epilogueLater(delay,fn) {
+  const current=state,key=epilogueRenderKey;
+  clearTimeout(epilogueTimer);
+  epilogueTimer=setTimeout(()=>{
+    if(state===current&&epilogueRenderKey===key&&!$('game').hidden)fn();
+  },delay);
+}
 
 let savedSnapshot = null;
 let persistedSnapshot = null;
@@ -447,6 +469,7 @@ function departingSprite(dialogue) {
   return stage.querySelector(`.sprite[src*="/${artName}.webp"]`)?.cloneNode() ?? null;
 }
 function finishDialogue(slimeFadeComplete = false) {
+  if(epilogueState(state)&&(performance.now()<epilogueReadyAt||panel.open))return;
   clearDialogueVoice();
   const wasFinished = state.finished;
   const finishedHedge = state.dialogue?.sceneEffect === 'razor-claws';
@@ -672,6 +695,7 @@ function renderCathedral(room, dialogue) {
 function renderDialogueBubble(dialogue,room,canPinch = false) {
     const [speaker,lineText] = dialogue.lines[dialogue.index ?? 0];
     const bubble = button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
+    if(epilogueState(state))bubble.classList.add('epilogue-dialogue');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
       'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
@@ -685,11 +709,72 @@ function renderDialogueBubble(dialogue,room,canPinch = false) {
     if (!panel.open) bubble.focus({preventScroll:true});
 }
 
+function renderEpilogue(e) {
+  const p=epiloguePages[e.page],d=state.dialogue;
+  // Retain the current animation on incidental renders; saved pages replay only their own transition.
+  const key=e.page+':'+e.phase+':'+(d?.index??'-');
+  if(epilogueRenderState===state&&epilogueRenderKey===key)return;
+  clearEpiloguePresentation();
+  epilogueRenderState=state;epilogueRenderKey=key;
+  stage.replaceChildren();clearHighlight();
+  stage.dataset.cursor='hand';
+  stage.classList.remove('tutorial-study');
+  $('scene-layout').style.setProperty('--ratio','1.7777777778');
+  const currentArt=()=>p.title?image(art('wordmark'),'epilogue-title',p.alt):image(art(p.art),'scene epilogue-art',p.alt);
+  preloadEpilogueArt(epiloguePages[e.page+1]?.art);
+  if(e.phase==='transition'){
+    const prev=epiloguePages[e.page-1];
+    const outgoing=image(art(prev?.art??castleSceneArt(state)),'scene epilogue-art epilogue-out',prev?.alt??'The snowy castle rooftop');
+    const incoming=currentArt();incoming.classList.add('epilogue-in');
+    stage.append(outgoing,incoming);
+    const still=state.reduceMotion||reducedMotion.matches;
+    const out=still?120:(e.page===0?2500:e.page===8?2600:1100);
+    const pause=prev?.afterHold??0;
+    const hold=e.page===0?1000:e.page===4?950:350;
+    const fadeIn=still?120:(e.page===4?2900:1500);
+    stage.style.setProperty('--ep-out',out+'ms');
+    stage.style.setProperty('--ep-pause',pause+'ms');
+    stage.style.setProperty('--ep-hold',hold+'ms');
+    stage.style.setProperty('--ep-in',fadeIn+'ms');
+    // Do not begin a fade until the actual next illustration is decoded.
+    stage.classList.remove('epilogue-animate');
+    const activeState=state,activeKey=key;
+    Promise.allSettled([incoming.decode(),outgoing.decode()]).then(([next])=>{
+      if(state!==activeState||epilogueRenderKey!==activeKey||$('game').hidden)return;
+      if(next.status==='rejected'){
+        const retry=button('Retry illustration',()=>{clearEpiloguePresentation();render();},'epilogue-retry');
+        stage.append(retry);retry.focus({preventScroll:true});return;
+      }
+      stage.classList.add('epilogue-animate');
+      epilogueLater(pause+out+hold+fadeIn,()=>{showEpiloguePage(state);render();});
+    });
+    return;
+  }
+  stage.classList.remove('epilogue-animate');
+  stage.append(currentArt());
+  if(p.title)return;
+  if(!d){
+    epilogueLater(p.hold,()=>{nextEpiloguePage(state);render();});
+    return;
+  }
+  const delay=d.index===0?(p.introHold??0):(e.page===0&&d.index===4?900:0);
+  const reveal=()=>{
+    renderDialogueBubble(d,state.room);
+    epilogueReadyAt=performance.now()+650;
+    $('options').disabled=false;
+    syncVisibleVoice();
+  };
+  if(delay){$('options').disabled=true;epilogueLater(delay,reveal);}
+  else reveal();
+}
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
+  const storybook=epilogueState(state);
+  if(storybook){renderEpilogue(storybook);return;}
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
+    if(state.dialogue?.after==='six-homecoming')preloadEpilogueArt(epiloguePages[0].art);
     clearHighlight();
     stage.replaceChildren(image(art(castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
@@ -723,7 +808,6 @@ function renderStage() {
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
     if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
     
-    if(castle(state).homecoming){stage.append(el('div','castle-homecoming'),image(art('bedroom'),'castle-bedroom-return','Lottie’s original bedroom'));return;}
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
@@ -899,20 +983,30 @@ function render() {
       !state.intro && !state.finished && !state.dialogue) {
     speak(state,opening,'intro');
   }
+  const storybook=epilogueState(state);
+  $('game').classList.toggle('storybook',Boolean(storybook));
+  if(storybook){
+    selection=null;feedback='';
+    if($('options').parentElement===optionsHome)$('game').querySelector('.game-header').append($('options'));
+  }else{
+    if($('options').parentElement!==optionsHome)optionsHome.append($('options'));
+    clearEpiloguePresentation();
+  }
   const openingLocked = state.dialogue?.after === 'intro';
+  // Keep Chapter Six music seamless until a separately approved ending track is supplied.
   selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
-  $('room').textContent = state.tutorial ? study.name : state.chapter===6&&castle(state).homecoming?'Lottie’s Bedroom':rooms[state.room][0];
+  $('room').textContent = state.tutorial ? study.name : storybook?(storybook.page===4?'My Beautiful Nightmares':storybook.complete?'':'Lottie’s Bedroom'):rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(state.dialogue || state.finished || spriteTransition);
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
   $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
-  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
+  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   syncVisibleVoice();
@@ -1173,6 +1267,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  clearEpiloguePresentation();
   stopEnvironmentalEffect();
   clearDialogueVoice();
   selectSoundtrack('title');

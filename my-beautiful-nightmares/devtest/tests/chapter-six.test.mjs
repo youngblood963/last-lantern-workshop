@@ -64,3 +64,24 @@ test('Hellhound opportunity survives leaving to collect bait and save/load',()=>
  item(s,'hellhound','six-dog-biscuit');assert(s.found.includes('hellhound'));assert.deepEqual(q.hellQueue,[]);
  move(s,'six-upper');move(s,'six-tapestry');assert(!castleTargetVisible(s,'hellhound'));
 });
+
+test('Look Closer finale preserves exact storybook dialogue, roster and saves on every page',async()=>{
+ const {epiloguePages,epilogueState,showEpiloguePage,nextEpiloguePage}=await import('../epilogue.mjs');
+ const s=fresh();s.room='six-rooftop';s.story.castle.homecoming=true;s.found=['living-doll','werewolf','living-machine','abomination','ghost','gargoyle'];
+ const roster=[...s.found],old=readProgress(JSON.stringify(s));
+ assert.deepEqual(epilogueState(old),{page:0,phase:'transition'});
+ assert.equal(epiloguePages.filter(p=>p.art).length,8);
+ assert.deepEqual(epiloguePages[3].lines,[['You',"But Lottie... there's nothing in here."],['Lottie','Look closer.']]);
+ assert.equal(epiloguePages[6].lines[0][1],"Goodnight. And don't be afraid of the dark.");
+ for(let i=0;i<epiloguePages.length;i++){
+  assert.equal(epilogueState(old).page,i);assert.equal(epilogueState(old).phase,'transition');
+  reload(old);assert(showEpiloguePage(old));reload(old);
+  const p=epiloguePages[i];
+  assert(!castleExitAllowed(old,'six-tower'));assert(!castleTargetVisible(old,'sky'));
+  if(p.lines.length){assert.deepEqual(old.dialogue.lines,p.lines);advance(old);reload(old);drain(old);}
+  else if(!p.title)assert(nextEpiloguePage(old));
+  else{assert(epilogueState(old).complete);assert(!nextEpiloguePage(old));}
+  assert.deepEqual(old.found,roster);
+ }
+ assert.equal(epilogueState(old).page,8);assert(!old.finished);reload(old);
+});

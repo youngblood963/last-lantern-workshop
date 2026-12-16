@@ -1,6 +1,6 @@
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
-import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=hotspot-corrections-1';
-import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=environmental-1';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=narrative-corrections-1';
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=narrative-corrections-1';
 import { give, consume, speak } from './progress.mjs?v=clue-corrections-1';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
@@ -8,7 +8,7 @@ import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, ce
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
-  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=environmental-1';
+  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=narrative-corrections-1';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
   farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=environmental-1';
@@ -158,6 +158,10 @@ export function readProgress(raw) {
       if (Array.isArray(state.dialogue?.lines)) state.dialogue.lines=state.dialogue.lines.map(row=>
         Array.isArray(row)&&row[0]==='Mumbles'&&['I found your battery! It was hiding with the dust bunnies.','Here’s the shovel. It’s bigger than it looked.'].includes(row[1])
           ? ['Mumbles','........'] : row);
+
+      if (state.chapter === 3 && Array.isArray(state.dialogue?.lines)) state.dialogue.lines=state.dialogue.lines.map(row=>
+        Array.isArray(row)&&['Lottie','Troll'].includes(row[0])&&typeof row[1]==='string'
+          ? [row[0],row[1].replace(/\bGracy\b/g,'Gracie').replace(/\bGRACY\b/g,'GRACIE')] : row);
 
       restoreCathedral(state);
       restoreFarm(state);

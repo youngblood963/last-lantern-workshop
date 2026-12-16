@@ -160,6 +160,7 @@ export function enterCastleRoom(s,d){
   q.hellActive=false;delete q.hellActiveId;
  }
  s.room=d;
+ if(d==='six-storage')q.storageVisited=true;
  if(d==='six-kitchen'&&!q.kitchenVisited){q.kitchenVisited=true;lines(s,[['Housekeeper',"Hey! You're not allowed in here! Get out!"]],'six-kitchen-eject');}
  if(prev==='six-boiler')queueHell(s,1); // Keep an earlier basement return queued until the Den is clear.
  if(d==='six-tapestry'&&q.retired&&!has(s,'hellhound')&&q.hellQueue?.length){
@@ -184,6 +185,7 @@ export function finishCastleDialogue(s,after){
 }
 export function restoreCastleProgress(s){
  const q=castle(s);
+ if(s.room==='six-storage'||s.acquired.includes('six-rusted-key'))q.storageVisited=true;
  if(q.gameplayVersion===2)return;
  if(q.gameplayVersion===1){if(q.bloom&&(s.found.includes('abomination')||s.dialogue?.after==='abomination'||s.dialogue?.sceneEffect==='six-recruited-abomination'))q.offered=true;q.gameplayVersion=2;return;}
  // The earlier castle was an unrestricted exploration preview. Start the new puzzles from the bridge, preserving earlier chapters and inventory.
@@ -369,7 +371,7 @@ export function castleInspect(s,t,cursor,selection){
  case 'bathroom-door':if(a==='spider-creature'&&q.retired&&q.dogSecured)lines(s,[['Housekeeper',"Spiders! Oh, absolutely not! I'm going to bed!"]],'six-bath','six-spiders');else say(s,q.dogSecured?"I don't think she'll stay in there very long if the water gets cold.":"I'd better settle the dog first.");break;
  case 'boiler-control':if(hand&&q.dogSecured)lines(s,[['Housekeeper',"Oh, wonderful! The hot water's gone again. I suppose I'll just go to bed."]],'six-bath','six-boiler');else say(s,q.dogSecured?"That controls the hot water.":"I'd better settle the dog first.");break;
  case 'caretaker-door':if(q.retired&&(i==='six-bedroom-key'||a==='shadow-creature')){q.caretakerOpen=true;if(i)consume(s,i);lines(s,[['Lottie',"It's unlocked."]],null,a==='shadow-creature'?'six-shadow':null);}else say(s,"It's locked.");break;
- case 'housekeeper-door':if(q.dogSecured)say(s,"Better leave the dog alone. I don't want to wake him!");else if(q.retired&&q.dogIn&&hand){q.dogSecured=true;lines(s,[['Lottie',"There. He can settle down now."]],null,'six-door-close');}else if(q.retired&&!q.dogIn&&(i==='six-dog-ball'||i==='six-dog-biscuit'||a==='hellhound')){q.dogIn=true;if(i==='six-dog-biscuit')consume(s,i);say(s,"I'd better close the door. Dogs can hear everything!");}else say(s,q.retired?"The bedroom is empty.":"It's locked.");break;
+ case 'housekeeper-door':if(q.dogSecured)say(s,"Better leave the dog alone. I don't want to wake him!");else if(q.retired&&q.dogIn&&hand){q.dogSecured=true;lines(s,[['Lottie',"There. He can settle down now."]],null,'six-door-close');}else if(q.retired&&q.dogIn)say(s,"I'd better close the door. Dogs can hear everything!");else if(q.retired&&!q.dogIn&&(i==='six-dog-ball'||i==='six-dog-biscuit'||a==='hellhound')){q.dogIn=true;if(i==='six-dog-biscuit')consume(s,i);say(s,"I'd better close the door. Dogs can hear everything!");}else say(s,q.retired?"The bedroom is empty.":"It's locked.");break;
  case 'dog':say(s,q.retired&&!q.dogIn&&['six-dog-biscuit','six-dog-ball'].includes(i)?"He's interested! Maybe we can get him to follow us into the bedroom.":"He's waiting for the housekeeper.");break;
  case 'study-window':say(s,q.dogSecured&&q.bathDone?'The window is open.':"I'd better not do that. Someone might notice.");break;
  
@@ -380,7 +382,7 @@ export function castleInspect(s,t,cursor,selection){
  case 'secret-wall':if(!(q.dogSecured&&q.bathDone)&&['undertaker','the-hollow-stag'].includes(a)){say(s,!q.dogSecured?"I'd better settle the dog first. He might hear me.":"She might hear us from the bathroom. Let’s wait until she's gone to bed.");}else if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,q.dogSecured&&q.bathDone?"That stone looks a little more worn than the others. I wonder why.":'Just ordinary stonework.');break;
  case 'stone-button':if(hand)lines(s,[['Caretaker','Huh? What was that? ...Blasted old castle.'],['Lottie','Phew! That was close.']],'six-tower','six-stone');else say(s,'A concealed stone button.');break;
  case 'ghost':if(talk)lines(s,ghostDialogue,'ghost');else say(s,'A ghost!');break;
- case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else say(s,q.storageFound?"There's something behind this wall! But how am I supposed to get in there?":"These stones don't quite match the others. I wonder if something used to be here.");break;
+ case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[q.storageVisited?['You','The hidden storage room is just beyond this wall.']:['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';q.storageVisited=true;}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else if(q.storageVisited)speak(s,[['You','The hidden storage room is just beyond this wall.']]);else say(s,q.storageFound?"There's something behind this wall! But how am I supposed to get in there?":"These stones don't quite match the others. I wonder if something used to be here.");break;
  case 'floorboard':if(eye){q.floorFound=true;say(s,"There's something underneath that loose floorboard!");}else if(hand){if(q.floorRot){gardenKey(s);say(s,'A garden key!');}else{q.floorFound=true;say(s,"I can't reach it. The opening is too narrow.");}}else if(q.floorFound&&a==='zombie'){q.floorRot=true;say(s,'Now I can reach it.');}else if(q.floorFound&&a==='skeleton'){gardenKey(s);say(s,'A garden key!');}else fail();break;
  case 'soil':if(a==='monster-under-the-bed'){q.dug=true;lines(s,[['Lottie','Oh! A little flower bulb!'],['Lottie',"Something's watching me... but it doesn't seem angry."]],null,'six-dig');}else say(s,"The soil looks different here. I wonder if something's buried underneath.");break;
  case 'six-flower-bulb':say(s,"It's still alive. It just needs a little help growing.");break;
@@ -416,7 +418,7 @@ export function hintCastle(s){
  else if(!q.garden){
   if(bag('six-garden-key'))message='I need to open the garden gate.';
   else if(bag('six-rusted-key'))message=clue('rust',"It looks like the right key. If only we could do something about all that rust.","Maybe Transmutation could change that rusty key.");
-  else if(s.room==='six-storage'||q.storageOpen)message='I need to find a garden key.';
+  else if(s.room==='six-storage'||q.storageOpen||q.storageVisited)message='I need to find a garden key.';
   else if(q.storageFound)message=clue('storage-entry',"There's something behind this wall! But how am I supposed to get in there?","Our ghost friend can walk through solid walls.");
   else message=clue('storage',"These stones don't quite match the others. I wonder if something used to be here.","Last Memory might tell us what's behind the basement wall.");
  }else if(!has(s,'abomination')){

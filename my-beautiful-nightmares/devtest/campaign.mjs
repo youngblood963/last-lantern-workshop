@@ -1,11 +1,11 @@
 // Campaign handoffs reuse the established chapter initializers, never replay prerequisites.
-import {newGame} from './world.mjs?v=hotspot-corrections-1';
-import {newTutorial,lessons} from './tutorial.mjs?v=hotspot-corrections-1';
+import {newGame} from './world.mjs?v=narrative-corrections-1';
+import {newTutorial,lessons} from './tutorial.mjs?v=narrative-corrections-1';
 import {canEnterChapterTwo,enterChapterTwoRoom} from './chapter-two.mjs?v=hotspot-corrections-1';
-import {enterChapterThreeRoom} from './chapter-three.mjs?v=environmental-1';
+import {enterChapterThreeRoom} from './chapter-three.mjs?v=narrative-corrections-1';
 import {startChapterFour} from './chapter-four.mjs?v=environmental-1';
-import {startChapterFive} from './chapter-five.mjs?v=environmental-1';
-import {canStartChapterSix,startChapterSix} from './chapter-six.mjs?v=hotspot-corrections-1';
+import {startChapterFive} from './chapter-five.mjs?v=narrative-corrections-1';
+import {canStartChapterSix,startChapterSix} from './chapter-six.mjs?v=narrative-corrections-1';
 
 export function newCampaignTutorial(reduceMotion=false){
  return {...newTutorial(reduceMotion),campaignTutorial:true};

@@ -283,6 +283,11 @@ export function installGearboxPart(s,slot,selected) {
   (q.machineParts ??= []).push(slot);
   return true;
 }
+function windingHint(s) {
+  return workshop(s).machineParts.includes('winding-crank') ? "Now I can wind him up."
+    : s.inventory.includes('winding-crank') ? "We have the crank! Let's see if it fits."
+    : "I think he needs winding up, but I don't see a crank anywhere.";
+}
 function machineAction(s,use,hand) {
   const q = workshop(s);
   if (q.awake) return lottie(s,'He’s still ticking.');
@@ -294,7 +299,7 @@ function machineAction(s,use,hand) {
       q.machineParts.push('winding-crank');
       return narrate(s,"The winding crank is securely attached.");
     }
-    if (gearboxParts.some(id => use(id))) return narrate(s,"I need to open the gearbox first.");
+    if (gearboxParts.some(id => use(id))) return narrate(s,"These parts belong inside the gearbox, not on the machine itself.");
     if (use('winding-crank')) return narrate(s,"Both parts need to be installed before attaching the crank.");
     if (hand && machineParts.every(id => q.machineParts.includes(id))) {
       q.awake = true;
@@ -315,7 +320,7 @@ function machineAction(s,use,hand) {
       return;
     }
   }
-  if (q.panel) return lottie(s,machineGearboxReady(s) ? (q.machineParts.includes("winding-crank") ? "Now I can wind him up." : "I think he needs winding up, but I don't see a crank anywhere.") : "He's missing some of his insides!");
+  if (q.panel) return lottie(s,machineGearboxReady(s) ? windingHint(s) : "He's missing some of his insides!");
   return narrate(s,'The access panel is held in place by screws.');
 }
 export function inspectWorkshop(s,id,mode,selection) {
@@ -450,7 +455,7 @@ export function hintWorkshop(s) {
   else if (!q.awake && (bag('wooden-cogwheel') || bag('prop-chain'))) text=clue('metal',"These look like the right pieces, but they're not made of metal. I wonder if one of our friends could change that.","Try Transmutation on the pieces in Inventory.");
   else if (!q.awake && s.room === 'factory-interior' && q.brotherLeft && !s.acquired.includes('wooden-cogwheel')) text=q.cogDropped ? "Look down there! That's where the cogwheel fell." : "Maybe Mr. Crow could help us get that cogwheel down.";
   else if (!q.awake && s.room === 'factory-interior') text="Have we looked down those stairs yet?";
-  else if (!q.awake && s.room==='factory-basement' && q.panel && machineGearboxReady(s)) text=q.machineParts.includes('winding-crank') ? "Now I can wind him up." : "I think he needs winding up, but I don't see a crank anywhere.";
+  else if (!q.awake && s.room==='factory-basement' && q.panel && machineGearboxReady(s)) text=windingHint(s);
   else if (!q.awake) text="Our mechanical friend is missing some pieces. Maybe there's something we can use around the carnival or the factory.";
   else if (!q.childrenGone) text=childrenDepartureHint;
   else if (!q.funhouseReentered) text="Let's give them a little privacy. We can come back in a minute.";

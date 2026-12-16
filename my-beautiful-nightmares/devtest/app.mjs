@@ -372,7 +372,7 @@ const abilityAnimations = {
   'razor-claws': {bounds:[55,21,29,49],duration:3200},
   'five-clear-growth': {bounds:[55,30,33,48],duration:3200,asset:'razor-claws',settle:800},
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
-  'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
+  'doll-crawl': {bounds:[35.5,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
   'six-crawl': {bounds:[78,55,9,20],duration:3200,asset:'doll-porch'},
   'six-shrink': {bounds:[78,60,9,15],duration:3200,asset:'mumbles-porch'},
@@ -433,6 +433,30 @@ function playFeedback(plan,prior,box,cue){
   playback.timer=setTimeout(finish,plan.duration);
   return true;
 }
+// Full-scene artwork is reused by both sofa retrieval abilities. The original
+// room remains in place until BOTH decorative layers decode, so an unavailable
+// asset cannot block the puzzle or reveal an incomplete background.
+let sofaPreload;
+function preloadSofaLayers() {
+  if (!sofaPreload) sofaPreload = ['background','foreground'].map(layer => {
+    const img = image(art('living-sofa-'+layer),'');
+    return img;
+  });
+}
+function addSofaLayers(node, actor) {
+  const background = image(art('living-sofa-background'),'sofa-layer sofa-background');
+  const foreground = image(art('living-sofa-foreground'),'sofa-layer sofa-foreground');
+  node.append(background,actor,foreground);
+  // Pick one rendering mode before starting the character motion; a late
+  // artwork response may not restart or interrupt the animation.
+  return Promise.race([
+    Promise.all([background.decode(),foreground.decode()]).then(() => true).catch(() => false),
+    new Promise(resolve => setTimeout(() => resolve(false),500))
+  ]).then(ready => {
+    if (ready) node.classList.add('sofa-layered-ready');
+  });
+}
+
 function playAbilityAnimation(effect, cue, plan) {
   effect=plan?.effect??effect;
   const animation = abilityAnimations[effect];
@@ -449,10 +473,12 @@ function playAbilityAnimation(effect, cue, plan) {
   const gif = el('img');
   gif.alt = '';
   gif.draggable = false;
+  let sofaReady;
   if (animation.occlude || animation.porch) {
     const track = pos(el('div',animation.porch ? 'porch-track' : 'doll-crawl-track'),animation.bounds);
     track.append(gif);
-    node.append(track);
+    if (animation.occlude) sofaReady = addSofaLayers(node,track);
+    else node.append(track);
   } else node.append(gif);
   const playback = {node,dialogue:state.dialogue,timer:null,crow:Boolean(plan?.crow)};
   abilityPlayback = playback;
@@ -491,7 +517,8 @@ function playAbilityAnimation(effect, cue, plan) {
       node.querySelectorAll('.ability-study-crow').forEach(c=>c.remove());node.classList.remove('ability-crow-prelude');
       playback.timer=setTimeout(finish,7000);gif.src=source;
     },900);
-  }else gif.src=source;
+  }else if(sofaReady) sofaReady.then(()=>{if(abilityPlayback===playback)gif.src=source;});
+  else gif.src=source;
 }
 
 reducedMotion.addEventListener('change',() => {
@@ -929,7 +956,11 @@ function finishDialogue(slimeFadeComplete = false) {
 function mumblesRetrieval(bounds,item,animation) {
   const journey = pos(el('div',`sprite mumbles-shrink ${animation}`),bounds);
   journey.append(image(art('mumbles'),'mumbles-body'),image(itemArt(item),'carried-key'));
-  stage.append(journey);
+  if (animation === 'mumbles-couch' && !state.reduceMotion && !reducedMotion.matches) {
+    const layers = pos(el('div','sprite sofa-mumbles'),[0,0,100,100]);
+    addSofaLayers(layers,journey).then(()=>layers.classList.add('sofa-started'));
+    stage.append(layers);
+  } else stage.append(journey);
 }
 
 function renderStudy(dialogue) {
@@ -1324,6 +1355,7 @@ function renderStage() {
     }
   }
   if (room === 'living') {
+    preloadSofaLayers();
     if (!state.acquired.includes('battery')) prop('battery',[16,77,2.5,3]);
     if (dialogue?.sceneEffect === 'mumbles-couch') mumblesRetrieval([34,64,13,24],'battery','mumbles-couch');
   }

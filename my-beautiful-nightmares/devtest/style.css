@@ -653,10 +653,19 @@ dialog.options-panel {
   object-fit: contain;
   object-position: center bottom;
 }
-/* The painted couch hides the Doll as she passes its right and lower edges. */
-.doll-crawl {
+/* Fallback preserves the former cutout if either illustration cannot decode. */
+.doll-crawl:not(.sofa-layered-ready) {
   clip-path: polygon(38.6% 0,100% 0,100% 100%,0 100%,0 91%,23.4% 90.3%,38.3% 71.8%,38.6% 52%);
 }
+/* Both abilities composite the same unmodified foreground pixels over the
+   moving character. Background and foreground switch on atomically. */
+.sofa-layer { position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; visibility:hidden; }
+.sofa-layered-ready.playing > .sofa-layer,.sofa-layered-ready.sofa-started > .sofa-layer { visibility:visible; }
+.sofa-layered-ready > .sofa-background { z-index:0; }
+.sofa-layered-ready > .doll-crawl-track,.sofa-layered-ready > .mumbles-couch { z-index:1; }
+.sofa-layered-ready > .sofa-foreground { z-index:2; }
+.sofa-mumbles { z-index:3; pointer-events:none; }
+.sofa-mumbles:not(.sofa-started) :is(.mumbles-couch,.carried-key) { animation-play-state:paused; }
 .doll-crawl-track { position: absolute; }
 .doll-crawl.playing .doll-crawl-track { animation: crawl-beneath-couch var(--ability-duration) linear both; }
 @keyframes crawl-beneath-couch {
@@ -664,6 +673,20 @@ dialog.options-panel {
   83% { transform: translate(-85%,-18%); opacity: 1; }
   96%, 100% { transform: translate(-110%,-26%); opacity: 0; }
 }
+.doll-crawl.sofa-layered-ready.playing .doll-crawl-track { animation-name: layered-doll-crawl; }
+@keyframes layered-doll-crawl {
+  0%,30% { transform:translate(0,0); }
+  55% { transform:translate(-26%,-2%); }
+  80% { transform:translate(-65%,-13%); }
+  100% { transform:translate(-101%,-24%); }
+}
+.sofa-layered-ready > .mumbles-couch { animation-name: layered-mumbles-couch; }
+@keyframes layered-mumbles-couch {
+  0%,100% { transform:none; }
+  29%,66% { transform:translate(-143%,-30%) scale(.22); }
+  36%,59% { transform:translate(-158%,-30%) scale(.22); }
+}
+
 
 .memory-art { display: block; width: min(75vw,65vh); max-width: 100%; margin: auto; animation: reveal .6s both; }
 .coffin-rattle { animation: coffin-rattle .24s 5; transform-origin: center; }

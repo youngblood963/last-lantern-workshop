@@ -1,30 +1,30 @@
-import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=hotspot-corrections-1";
+import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=narrative-corrections-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=sprite-placement-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=narrative-corrections-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=sprite-placement-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=narrative-corrections-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=sprite-placement-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=narrative-corrections-1';
+  workshopTargets } from './chapter-five.mjs?v=sprite-placement-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=narrative-corrections-1';
+import { renderWorkshop } from './render-workshop.mjs?v=sprite-placement-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=narrative-corrections-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=narrative-corrections-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sprite-placement-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=narrative-corrections-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=narrative-corrections-1';
+import { showCollection } from './sanctuary.mjs?v=sprite-placement-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=sprite-placement-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=narrative-corrections-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=sprite-placement-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=hotspot-corrections-1';
+  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=sprite-placement-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=narrative-corrections-1';
@@ -790,8 +790,8 @@ function renderCemetery(room,dialogue) {
   const q = cemetery(state);
   if (room === 'mausoleum' && !q.keyLit) sprite('bench-shadow',[13,59,19,16],'bench-shadow');
   const props = {
-    'cemetery-entrance':{toy:[71,73,4,5],toe:[13,78,3,4]},
-    'cottage-rear':{rib:[26,67,4,5],crowbar:[50,61,4,13]},
+    'cemetery-entrance':{toy:[71,73,4,5],toe:[13.375,85.5,3,4]},
+    'cottage-rear':{rib:[26,83.625,4,5],crowbar:[50,61,4,13]},
     'cottage-interior':{tonic:[36,40,5,8]},
     mausoleum:{nightshade:[11,69,5,9],...(q.keyLit && !q.door ? {'cottage-key':[22,64,4,5]} : {})},
     meadow:{jaw:[16,80,5,5]},casket:{ointment:[23,69,5,6]},

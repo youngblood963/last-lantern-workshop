@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=narrative-corrections-1';
+import { bios } from './world.mjs?v=sprite-placement-1';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

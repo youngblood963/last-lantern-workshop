@@ -119,14 +119,14 @@ export function enterChapterTwoRoom(s, room) {
   } else if (encounters.spent.length === 3) q.zombieExpired = true;
 }
 
-export const teddyBounds = [77.5,74,10.5,12];
+export const teddyBounds = [79.5,71,10.5,12];
 export const teddyAtCottage = s => !s.found.includes('undertaker');
 
 const objects = {
-  'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,77,6,7]]},
+  'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,84,6,7]]},
   graveyard:{grave:['Grave',[49,55,24,31]]},
   'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[35,66,39,20]]},
-  'cottage-rear':{rib:['Rib',[25,65,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
+  'cottage-rear':{rib:['Rib',[25,82,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
   mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[9,62,7,12]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},

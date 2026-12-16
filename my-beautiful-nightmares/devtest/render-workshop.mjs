@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=narrative-corrections-1';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=sprite-placement-1';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);
@@ -32,8 +32,8 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     else if (id === 'puppet') sprite(art,bounds,'five-natural');
     else if (art.startsWith('item-')) {
       const placement = {
-        'empty-bottle':[32,82,2.5,6],toolbox:[71,77,6,6],'stage-teddy':[91,65,4,8],
-        'prop-chain':[33,57,5,4],'winding-crank':[47,55,4,4],glue:[56,45,2.5,5],
+        'empty-bottle':[32,82,2.5,6],toolbox:[71,77,6,6],'stage-teddy':[89.5,67,4,8],
+        'prop-chain':[33,59,5,4],'winding-crank':[47,59.5,4,4],glue:[56,45,2.5,5],
       };
       sprite(art,placement[id] ?? bounds,'five-natural');
     }
@@ -49,7 +49,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     }
     if (s.dialogue.lines[0]?.[0] === 'Werewolf') sprite('werewolf-well',[45,48,17,38]);
   }
-  if (s.room === 'factory-gate' && q.crossing) sprite(q.crossing === 'web' ? 'five-web' : 'five-overgrowth',[38,25,23,64]);
+  if (s.room === 'factory-gate' && q.crossing) sprite(q.crossing === 'web' ? 'five-web' : 'five-overgrowth',q.crossing === 'web' ? [35.5,20,28,68] : [38,25,23,64]);
   if (s.room === 'factory-interior') {
     const flight = effect === 'five-crow-startle' ? 'five-crow-startle' : effect === 'five-cog-drop' ? 'five-crow-drop' : '';
     const moving = flight && !s.reduceMotion && !matchMedia('(prefers-reduced-motion: reduce)').matches;

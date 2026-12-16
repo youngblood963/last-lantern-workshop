@@ -2926,5 +2926,25 @@ export const voiceAssets = [
     "speaker": "Caretaker",
     "text": "Huh? What was that? ...Blasted old castle.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8eee2b125bce883680ee1f99df0f09d680a7b6a723965cf45e58038d18d925a4/chapter-six-caretaker-07.mp3?v=caretaker-voice-1"
+  },
+  {
+    "speaker": "Vampire",
+    "text": "Is that grape juice?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/276ca2f950d64eac9db3111fd56fd05585d9ea62a640cd111036c3e5f1276f84/chapter-six-vampire-01.mp3?v=vampire-voice-1"
+  },
+  {
+    "speaker": "Vampire",
+    "text": "Oh, I absolutely love grape juice!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3bbb92e55605feed1f40fa9c47c1864dfe503878d5d1dd77cce8434143daf146/chapter-six-vampire-02.mp3?v=vampire-voice-1"
+  },
+  {
+    "speaker": "Vampire",
+    "text": "Well, I'm a vegetarian.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/856e4a1337bdaaca6fa3830aa61638b1fa29b7e21ae267ec3ee2f377e7723607/chapter-six-vampire-03.mp3?v=vampire-voice-1"
+  },
+  {
+    "speaker": "Vampire",
+    "text": "How delightful! Thank you, my dear. Should you ever need something rejuvenated, I'd be happy to lend a hand.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/64dbbe76e4b7ef95472317b350a4982a5dc692ed056f41ea64c69e6ef61f2941/chapter-six-vampire-04.mp3?v=vampire-voice-1"
   }
 ];

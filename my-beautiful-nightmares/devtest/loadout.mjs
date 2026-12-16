@@ -1,10 +1,10 @@
-import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=final-lullaby-1';
+import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=gardener-mimicry-1';
 import { assetPath } from './asset-path.mjs';
 import { chapterFiveItems } from './chapter-five.mjs?v=missable-reliability-1';
 import { chapterTwoItems } from './chapter-two.mjs?v=missable-reliability-1';
 import { chapterThreeItems } from './chapter-three.mjs?v=missable-reliability-1';
 import { chapterFourItems } from './chapter-four.mjs?v=missable-reliability-1';
-import { items, bios } from './world.mjs?v=final-lullaby-1';
+import { items, bios } from './world.mjs?v=gardener-mimicry-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),

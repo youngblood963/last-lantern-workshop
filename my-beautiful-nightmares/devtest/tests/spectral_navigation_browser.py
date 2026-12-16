@@ -97,7 +97,13 @@ with sync_playwright() as pw:
         expect(art).to_have_count(arrows.count())
         assert p.locator('.spectral-arrow-image').evaluate_all("imgs=>imgs.every(i=>i.src.includes('navigation-spectral-static.webp'))")
         print('Rendered',room,arrows.count(),'available exits',flush=True)
-        assert arrows.evaluate_all("""nodes=>nodes.every(n=>{const v=document.querySelector('.spectral-navigation-art[data-destination="'+n.dataset.target+'"]');return v&&v.dataset.direction===n.dataset.direction&&v.querySelector('.spectral-destination').textContent===n.getAttribute('aria-label').replace(/^Go to /,'')})"""),room
+        # Match the entire multiset: the cottage intentionally has two opposite
+        # directions leading to the same destination.
+        assert arrows.evaluate_all("""nodes=>{
+            const expected=nodes.map(n=>JSON.stringify([n.dataset.target,n.dataset.direction,n.getAttribute('aria-label').replace(/^Go to /,'')])).sort();
+            const actual=[...document.querySelectorAll('.spectral-navigation-art')].map(v=>JSON.stringify([v.dataset.destination,v.dataset.direction,v.querySelector('.spectral-destination').textContent])).sort();
+            return JSON.stringify(expected)===JSON.stringify(actual);
+        }"""),room
     p.close();p=ctx.new_page()
     seed(p,1,'study',tutorial=True);expect(p.locator('#room')).to_have_text('The Study');expect(visual(p,'study-exit')).to_have_count(1)
     print('All 64 environment render fixtures checked: scene, actual available exits, matching labels/directions and static sprite.',flush=True)

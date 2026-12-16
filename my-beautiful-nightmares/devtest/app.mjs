@@ -83,7 +83,7 @@ function beginCurtain(){
   if(!Array.isArray(e.curtainFound))e.curtainFound=[...profile.found];
   e.curtainIndex=0;clearEpiloguePresentation();clearCurtain();render();
 }
-const curtainAnimations={"mumbles":"curtain-mumbles-motion","hellhound":"curtain-hellhound-motion","shadow-creature":"curtain-shadow-motion","doppelganger":"curtain-double-motion","the-hollow-stag":"curtain-five-wendigo-motion","banshee":"curtain-banshee-motion","gargoyle":"curtain-gargoyle-motion","ghost":"curtain-six-ghost-motion","vampire":"curtain-six-vampire-motion","witch":"curtain-farm-witch-motion","living-slime":"curtain-five-slime-motion","undertaker":"curtain-undertaker-true-motion","siren":"curtain-siren-motion","zombie":"curtain-zombie-motion","werewolf":"curtain-werewolf-well-motion"}; // Only visually accepted illustrated animation assets are registered below.
+const curtainAnimations={"mumbles":"curtain-mumbles-motion","hellhound":"curtain-hellhound-motion","shadow-creature":"curtain-shadow-motion","doppelganger":"curtain-double-motion","the-hollow-stag":"curtain-five-wendigo-motion","banshee":"curtain-banshee-motion","gargoyle":"curtain-gargoyle-motion","ghost":"curtain-six-ghost-motion","vampire":"curtain-six-vampire-motion","witch":"curtain-farm-witch-motion","living-slime":"curtain-five-slime-motion","undertaker":"curtain-undertaker-true-motion","siren":"curtain-siren-motion","zombie":"curtain-zombie-motion","werewolf":"curtain-werewolf-well-motion","troll":"curtain-troll-motion","marionettist":"curtain-five-marionettist-motion","skeleton":"curtain-skeleton-motion","living-scarecrow":"curtain-farm-scarecrow-motion"}; // Only visually accepted illustrated animation assets are registered below.
 function renderCurtain(e){
   const cards=curtainCards(e.curtainFound??[]);const i=Math.max(0,Math.min(cards.length-1,e.curtainIndex));const card=cards[i];
   const key=i+':'+state.reduceMotion;if(curtainState===state&&curtainKey===key)return;
@@ -119,7 +119,7 @@ function renderCurtain(e){
   stage.append(page);
   if(card.type!=='secret'){
     const advanceCard=()=>{if(curtainState!==state||curtainKey!==key)return;e.curtainIndex=i+1;render();};
-    const duration=card.type==='monster'?(card.special?5600:4000):card.type==='lottie'?5500:card.type==='thanks'?11500:card.type==='results'?7200:4500;
+    const duration=card.type==='monster'?(card.special?5600:3650):card.type==='lottie'?5500:card.type==='thanks'?11500:card.type==='results'?7200:4500;
     const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
     page.append(next);
     const tick=()=>{if(panel.open){curtainTimer=setTimeout(tick,250);return;}advanceCard();};

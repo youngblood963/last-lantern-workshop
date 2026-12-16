@@ -75,6 +75,7 @@ jobs:
             sleep 1
           done
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/castle_characters.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/lottie_finale_browser.py
 
   mumbles-voice-playback:
     runs-on: ubuntu-latest

@@ -2059,5 +2059,775 @@ export const voiceAssets = [
     "speaker": "Wendigo",
     "text": "I'm really good at finding things! I can smell things you can't even see!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ca6e5406d570e278a6fd7af08833830cc2c6cdc7fa79aaa3c6db6eb1c29c6e23/chapter-five-wendigo-4.mp3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I can see the housekeeper. She's making bread.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e565423bca79ee09425076f9a3e38dd7365b8d5f74c63d96b04c9ee64d5e6658/chapter-six-lottie-001.mp3",
+    "generationId": "qPV4vd7t1BDN7di3yq0G",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "She's washing the dishes now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e694d1558bcfcb7a783d43501962b23b02058352ce961a91adff851324f56645/chapter-six-lottie-002.mp3",
+    "generationId": "NUVR0b0nRU7AjIZgMGYH",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The housekeeper's gone! And so is the dog!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b0b3fa83d7e0621d49c7c1931d45be8a2685c32f2c7f52ef6d4f05ab32a0c789/chapter-six-lottie-003.mp3",
+    "generationId": "PjVx8atFeKIjvibadUU6",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I don't think that will help.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d289dbf6b1d47431c1b81217012e84e05f5ee59242b09adfbb35a24cd4f41299/chapter-six-lottie-004.mp3",
+    "generationId": "6Qxcnd9tvh3Sr7KZx3gs",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The kitchen door is unlocked!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7aa387824b6ef14f50d5ff3289b9b389018942ed9ce7535c9ef3c05fc7530acf/chapter-six-lottie-005.mp3",
+    "generationId": "YepTE6Sc8EOadkIno3cn",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We'd better wait until nobody's looking.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/23a8fb3dd719a92846960a20429c4ef02085adb2f5505d17b4949f609fd0d64d/chapter-six-lottie-006.mp3",
+    "generationId": "Yva3P8aHW960TsQEl8Nf",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's much too small for me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/61d74edc293ed9819bb7d2a79de805e6536d8c6e03f0e644080e6b3ddcaaabad/chapter-six-lottie-007.mp3",
+    "generationId": "zWTWezONtSN9NiuTSDEc",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "She's locked it!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8f96c989994cde31b6a5fc37e6d513cbb5bf9b9b747dd09251c2e1def07484aa/chapter-six-lottie-008.mp3",
+    "generationId": "23oY2Juyh2z394fXCsxk",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There! Unlocked.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ea09c28335afb15876135d4b7a96110b63726d41622cfeb897d66eed2fe41259/chapter-six-lottie-009.mp3",
+    "generationId": "fj80i3X001QzP67EraWE",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's locked from the inside.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1ca6f0abc9f595a7d1b0d1a860b19081d1212c3ed1f79b6d65f5b4b75ec683db/chapter-six-lottie-010.mp3",
+    "generationId": "CIwIzCIC7uTlJyJQi5Sy",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It fits!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/97a92bfe64631dc5cba44475215435461bc4aa89e8f6a944c501e425ad35bc82/chapter-six-lottie-011.mp3",
+    "generationId": "rvUZodA2J2zgayJUBq1c",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's so rusty! I don't think it'll turn.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/26303d293de0aff9ab26fc8ba1267cbb53c236454cc0eaac13db5db83d6b32ca/chapter-six-lottie-012.mp3",
+    "generationId": "SDw8sYGa6NJYCqnhfNwR",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's locked. I need a key.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/049eb245f5efdf8714f1cbd3700ed62277a620abd11f7bd91698a6aa8313277b/chapter-six-lottie-013.mp3",
+    "generationId": "nJ1Ciz2snpapb7vYuoTA",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "They're all in there. I need to convince them it's time for bed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b14035fde4a15bfba1a62e2889bc087bb9c8ccb6ef57ab7eab96da385954c03a/chapter-six-lottie-014.mp3",
+    "generationId": "stjrve2IUSUkHB3lwz3D",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's occupied.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5a9c4d8704882ea15dce9430c50c2acc8d28910c6b4ec6edaad3aa575a0b40ec/chapter-six-lottie-015.mp3",
+    "generationId": "GPt1WwdWzoJzEAoGMeqX",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'd better settle the dog first.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/56a2fa71dd22132353ad12a832388d1467ff2975c26e1fc6cd87d6b243f3eeaf/chapter-six-lottie-016.mp3",
+    "generationId": "OnprtGenyIkSEOMbkDqp",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That controls the hot water.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c23902e92a5a6cb4354cf817e077593bbca21fb08b0feb474208e32b476d7544/chapter-six-lottie-017.mp3",
+    "generationId": "4mzGxwYfcZVqJgpibNWE",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's unlocked.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/476d3323f455b850577663d4fca78405b289a24c1068f28baae7568fdfea9d53/chapter-six-lottie-018.mp3",
+    "generationId": "sOnZSt6lBPYooorK1BrH",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's locked.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9520c4a377005af3c71aa26ea265b95296dffe612903560cb9c9adfaae23f2eb/chapter-six-lottie-019.mp3",
+    "generationId": "wNxc5T1bZZ7kIaxx2y2L",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Better leave the dog alone. I don't want to wake him!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/07c07789d24ceb43b1fc5bdf787970d52e7e711fb35dc71d823fd34eaded7534/chapter-six-lottie-020.mp3",
+    "generationId": "plIp8IwwtaeHhI7qg6gF",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There. He can settle down now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b1ad7feaf538ceda63fc3dedc7e7ad947a02ca875da0db852b72d47ea999608c/chapter-six-lottie-021.mp3",
+    "generationId": "PiOQnuMlc4yWS2lv45OK",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'd better close the door. Dogs can hear everything!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fc7269a74ade0294e06bd05f0bc2d3d1391b432f22bb916c7bb04c9647502b0b/chapter-six-lottie-022.mp3",
+    "generationId": "uQriwLYX4XX42EL6EI5R",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The bedroom is empty.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e2d00af9b95dd74d1fd9053c3bf5c407123454541b0cc2a74923d1ae1ae6a4b6/chapter-six-lottie-023.mp3",
+    "generationId": "FQ1jzyTsVgr2VW384FsX",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's waiting for the housekeeper.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/93d01e60895a19e0b781dc135d53a14517103596760e74e066459f150c5d1c76/chapter-six-lottie-024.mp3",
+    "generationId": "Wt7oaNvsNyBjMukO8i6n",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The window is open.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/49de7b2bb1de6a336e3fb9cf5ca0c5adee0b00abb211e948f39408889e47201d/chapter-six-lottie-025.mp3",
+    "generationId": "l1ONSHUkUNFpyRGPX8Zv",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'd better not do that. Someone might notice.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1bd11db63489dc12f00e2d05a13f59321cfc49cbbc77cbbf6cb29bbdf320ef1d/chapter-six-lottie-026.mp3",
+    "generationId": "Ls1u43gYHwV20yEJ2pm3",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look! The bookcase is moving!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e2bfa10a6214e9d8e232cfec4f2bc92f48257087162df615cf61e0c5e3eee9cc/chapter-six-lottie-027.mp3",
+    "generationId": "2OndAjCXssyeIcYzM10Z",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder how it works.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/993228ec362fb57a1df52bda04be77a19b51a581754afd764f7aca8023ada97b/chapter-six-lottie-028.mp3",
+    "generationId": "NkcC6UYvm4q82rPhofjS",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I can see the balcony high above the castle.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4012c13cb3b08c141090bbe1185a92e2f2f702169a12d0d3e35b4c97771ed21f/chapter-six-lottie-029.mp3",
+    "generationId": "xbXj1gIPqEDkd8VsuUoe",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "An old telescope.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/37872b26122a85acf87177743a6b5891b02c339f15add6389fe23bef4e05000b/chapter-six-lottie-030.mp3",
+    "generationId": "xrUrDATWvru1uKtf7z8O",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Yes. Why?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/780defb9581c1f669ecfeead0797455b2978ac9e0700358a222b2aa76dee4d40/chapter-six-lottie-031.mp3",
+    "generationId": "jvq1f0zuUWt4WQPFMcjB",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I thought vampires drank blood?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8395bf7579418935e1e6f7a7926b5a9fa08732f1939655da12ef053a5974663a/chapter-six-lottie-032.mp3",
+    "generationId": "n7Od2mo5LmHdPS7JX40C",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Would you like some?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0612a1ad7ee78bfcde5481b950eec551d66f2a8e7ec294c02a048fd7055d285d/chapter-six-lottie-033.mp3",
+    "generationId": "lhYyUhSedTCSPElztNYq",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A little table beside the telescope.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/efd79e821b439db071d76d1f9d028dbf0e3f279e9c66cc72661b26e45be8a891/chapter-six-lottie-034.mp3",
+    "generationId": "xAAqZQqDNChdMfmcVde9",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's fast asleep. I'd better leave him alone.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d4053234c61f486c8f57e4bacc39b93ddaad508e52f4aa1681b7925c11722c7d/chapter-six-lottie-035.mp3",
+    "generationId": "kCrykyooDaSxg9vMeMBn",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wouldn't do that. It might wake him up.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9de5d80db8c355ebc465d3495e70317731967831da14a01ec4d06182c6e346a1/chapter-six-lottie-036.mp3",
+    "generationId": "GkWZBRDKmcDOQcYhpyr0",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'd better settle the dog first. He might hear me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/30fd71f0a7cfe4be3a87753d53e95661315084773669281e94ef6c9e10440c19/chapter-six-lottie-037.mp3",
+    "generationId": "qsiLHTztR4JcvOKnYw5T",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There's a secret passage! That stone must be some sort of button.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/67636e783dd3aa547df05d97fe508c17add003aba0a7777617ace3e8be00ba8e/chapter-six-lottie-038.mp3",
+    "generationId": "ecpggYGYfNXnGHWH4L4g",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That's strange. The footprints lead right into the wall!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/220ce81398823f6a40313c4bd6a96f16e1398946741169425f84e6e776cf2033/chapter-six-lottie-039.mp3",
+    "generationId": "FwFVKG2AiWnhFn2BJkBn",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Just ordinary stonework.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/75cab47f0824f95310499d57ae5276e7647b439f0da97849f0fd615c421557da/chapter-six-lottie-040.mp3",
+    "generationId": "s1JyCVgVMEEjVLAGmUtY",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Phew! That was close.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eb253ee6859334d0c683fc7c8a7b74227cb1cba0e49764fa3036a561e9fbb691/chapter-six-lottie-041.mp3",
+    "generationId": "tUO81dAm9RTXqPTe4B5e",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A concealed stone button.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/98b04a5f1d17595a67cd12a46613859d18a9d453d1d0e1705098e4a2845a40af/chapter-six-lottie-042.mp3",
+    "generationId": "Xe1j0XvJ0pBmFz4hJJPm",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You're a ghost! I met someone a little like you at an old church.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/acbbaaf4b9a10914214da2e598367f985ee40967a407036b947a4e034247330b/chapter-six-lottie-043.mp3",
+    "generationId": "I2bxavwXarfyPeLRjvpv",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Yes!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c526d4c8721e99edbd297dc58f9f29f88157eb3f0a6bef61750b3b22b855f544/chapter-six-lottie-044.mp3",
+    "generationId": "MEmjLYju7ZPmib2XG4nj",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'll go look for him!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d0fcdf9ac45c8ecee6cbdc9a701e3d3bdcd2b22621023e73612a207d5b3b0686/chapter-six-lottie-045.mp3",
+    "generationId": "rKQOfyfIXqQyfbG5GVCi",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A ghost!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1f9375a8cece7f7e80baf68db948fe613269eec17689e4a47dddcdcc94083b28/chapter-six-lottie-046.mp3",
+    "generationId": "wKVodBu3yQsQHnBKrLUA",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There's something behind this wall! But how am I supposed to get in there?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/93f7225c3537837d21ba4b02f1eccee01a82281be2aa7aa0efcb92a5dc824ca3/chapter-six-lottie-047.mp3",
+    "generationId": "YVb2fFWWMO5K5qREK6aP",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The wall has broken open!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1edb39d13abd0e5df68140d1db058f79a74100f13ed4d7bc484a5ab31fb2ae65/chapter-six-lottie-048.mp3",
+    "generationId": "WECLD2WlUl1zXPVHr5xI",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Old stonework.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c0d89ee5ae74ea2efc1c484031d39edf28d7ccce2564ae72f47ecfd08c3e992c/chapter-six-lottie-049.mp3",
+    "generationId": "fQKSouUTeCB1ZHL0SUJc",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There's something underneath that loose floorboard!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c4e429c42a9a5297861e28b5c7b4601095ef7173211fe54f6a4fc71512776d20/chapter-six-lottie-050.mp3",
+    "generationId": "k5lHA1e6Q3IajNmmXo3C",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I can't reach it. The opening is too narrow.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fd734a98cb27dd98376b1cf15bb48ba1c70003402e7ed611d7a4165dee75c0b0/chapter-six-lottie-051.mp3",
+    "generationId": "ffWBNNgMo89i7qO1t9AF",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Now I can reach it.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b9e0cbfc2efd3df597fe758ff75fc5bb8c798fcbd2cdd2e7c2f5d0ec35734976/chapter-six-lottie-052.mp3",
+    "generationId": "ihfPlmb5KTQfQAGTz4PP",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A garden key!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bd6aaa9c8063f837679e7614f400a2d58fe6a4f1cc0514420d1b4d0639e04286/chapter-six-lottie-053.mp3",
+    "generationId": "gNVH5oxqtJA93fyFpAPZ",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh! A little flower bulb!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c407cd7d455c76e3c68db9226419d3295628e826ecc73ee962c90140ca6c36f2/chapter-six-lottie-054.mp3",
+    "generationId": "LniDGVgowyFoIhHh8P5j",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Something's watching me... but it doesn't seem angry.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c4d4adf848cfd2324fc53187b5d192841e1ebab28370deceb14f5da66e2ed8fd/chapter-six-lottie-055.mp3",
+    "generationId": "9rqVXPjDRGgpI6XUm6fU",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The soil looks different here. I wonder if something's buried underneath.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5298cb0e5cb1f8ef5ec7f1360e70435ca54d90707868a2dbdb75dbfd24d831f7/chapter-six-lottie-056.mp3",
+    "generationId": "RP2orlepWbXvwjAw74zt",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Would you like to hold it?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e8963f34d4f873d024c5664a015a720f76b7a9cd51dbec566d53d01ee461aa39/chapter-six-lottie-057.mp3",
+    "generationId": "V02f8DeT5pIe1rcsVd1P",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe nobody ever showed you how to be gentle.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9ffd3bb32d63364f0b0ce77b63069387bdfefc09bed15e0f1d7461d18b1b20e0/chapter-six-lottie-058.mp3",
+    "generationId": "otjuFuSD2rO4mJ64RMKw",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "See? You can be gentle too!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c86352ec03153c7cf696fe09c6b5843a26a6ccbcd31ce00d9706452b3ad5ebe3/chapter-six-lottie-059.mp3",
+    "generationId": "MzLMMlxCBSDvlFINUKvc",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He seems interested in what I found.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/01219a8da4435dd47b108466e3d6628a59f1c94e81e38446ab7bb2b57a102699/chapter-six-lottie-060.mp3",
+    "generationId": "PBnD9Ol6oJAjIhx2td9i",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You don't look nearly as scary as I thought.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1e7f7f26a4a6f4c59f30285166530eca5f1e601f59d13907621e7d317de79329/chapter-six-lottie-061.mp3",
+    "generationId": "vPZiIIEwpAXkySY1rohi",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You're just a big puppy, aren't you?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2847ffce7555b340da4f6af444572f3fcba2bc5f799dee6347bdcc67463114ce/chapter-six-lottie-062.mp3",
+    "generationId": "sdWaRmKqWL2lvegHE2n4",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe you could help me make friends with other animals!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/459bd70aaf68c02b1b6799cb778d8c5e35ce00491e3c4b0cd21a7dd37a67893b/chapter-six-lottie-063.mp3",
+    "generationId": "V4SvIIVvBwvFWdFZjFW0",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He looks like he wants to play.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/13d156f3c8246668c3def313ef257a0ad1d6aff56a7156518b01d58f21b47148/chapter-six-lottie-064.mp3",
+    "generationId": "yqMH8HR51C8eqindBcDk",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There is a bricked-up arch behind it!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f630d99e1864505e434e79bc8dafc4de71b294c69f9814d6d2f80090d839ea72/chapter-six-lottie-065.mp3",
+    "generationId": "cJFst2THX2SZGsG2JwFy",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "An old dusty tapestry.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9f9a57d652cbdb96d5b271463184c58688343d216e1c3ac6c300fc5f943622aa/chapter-six-lottie-066.mp3",
+    "generationId": "IZi1VEx9iz2JcNunf4zi",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You did it! The way is clear.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9a78006a4f1cf4622812dfcf0cbbb70d7fa5e6b2f2efbf2b8edd2e24dd821276/chapter-six-lottie-067.mp3",
+    "generationId": "Z7BCMSbELIiH24y8LizD",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "These bricks are too heavy for me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c773c6ce1274701475d2a9e5a414ef7f4a19c9e8e1691055558e682acec15577/chapter-six-lottie-068.mp3",
+    "generationId": "dXy14AUaKnPZhqHouBl8",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The crossing is safe now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/af356ac27a8ce316a656a138c608996211d869c6a6f8318a012d8fe97c262364/chapter-six-lottie-069.mp3",
+    "generationId": "wrLvd8MWr1ITISwkt0Bi",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Those boards won't hold me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bfb663361bc7fcf07d065f6067484d465654ed6df493593e73956daebdd8796e/chapter-six-lottie-070.mp3",
+    "generationId": "IpZBatBJQlwll5efO0cU",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's getting really late, and I'm getting tired. I think we should head home. It's almost midnight!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b94e700e436089105960856b207c0cd0c4bb625f93502a03007347a8cbd8a832/chapter-six-lottie-071.mp3",
+    "generationId": "krPOgtjXOs0hQdO96l6N",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The night sky stretches all the way home.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/39d10a1a75bf1962c763d41106b02c7d25b180e86575ff5d517f13aaecea0a9c/chapter-six-lottie-072.mp3",
+    "generationId": "b5vVxzlMFniiwqfRFZdq",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Well, I hope he knows what he's doing!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3648e5d06e5ca252949d9e43b4b1ed36c3634b39ad2399bc035cd91b01e58c16/chapter-six-lottie-073.mp3",
+    "generationId": "qo7WEVTl009jN6A3HFha",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Bunch of Grapes.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fe59849974b16faac8b43383b7f7ecf281a5ffe71bf3f471a3585cc7070217d9/chapter-six-lottie-074.mp3",
+    "generationId": "ne85yzWf9yqk5FYtUCOz",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I might need this.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1fdfe20cdad6923d3c26c184f5e22e75ee2a06875ff8fc307c9248c8e9985d44/chapter-six-lottie-075.mp3",
+    "generationId": "gDwsCmiaPwSLX0OdsWo1",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Dog Biscuit.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2f0f8bd7675d0c82574a1e87650c59683c5c8952a27653d6b0c04deb62c25cca/chapter-six-lottie-076.mp3",
+    "generationId": "5TfIeccowBPm899ckbV7",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Deflated Dog Ball.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ad54606f0f3c6dc8846d622a961ad3a29e66f221a1a37e180a6f5a66ec7322ca/chapter-six-lottie-077.mp3",
+    "generationId": "4kFxL3d0TuOUjCEOVq7W",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's got a little hole in it. No wonder he's not playing with it.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/251228fc160016d9e84201d8191df7c869c8bd51b7023ee267a07bf4a1c906b7/chapter-six-lottie-078.mp3",
+    "generationId": "J6dksdu3JCjmtOlToYy4",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Caretaker’s Bedroom Key.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/30d281407b241c01e05e8722f20a397c971134a703873bf622fdb1cae56e8091/chapter-six-lottie-079.mp3",
+    "generationId": "V1POYIuGl0Eryq1CUIl3",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Rubber Patch.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2c95edc7902a82adb81cf5745a42cdd87f3305684e2d83535a6c7c303d212a6b/chapter-six-lottie-080.mp3",
+    "generationId": "FJ78VuDOL2srsGQVbd4p",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Empty Glass.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b69c012516df19361e299e4e2dafc8a3f174981320c4011719eae1e3906ede87/chapter-six-lottie-081.mp3",
+    "generationId": "ugUxMthcuO98zCztBG44",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Old Rusted Key.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c7350f6df24261fb39f7b6fc992beba81616fa40c8eb1f7b82d2d8e300d29811/chapter-six-lottie-082.mp3",
+    "generationId": "pnO476o0w57Mp14Ney6J",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's still alive. It just needs a little help growing.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/700b3745d656aed89a58f5f6939535e205db7ed2f275ab92251a65fb79fa8076/chapter-six-lottie-083.mp3",
+    "generationId": "irM9OigMG6PzzeqyFqdb",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's beautiful!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1c59d721bc36d0cfa0ec0320d749241e416c967b7f12f715ddd3756f5c1ea9a1/chapter-six-lottie-084.mp3",
+    "generationId": "XYE7YewDWuXzo4iOuhmo",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There! Now I can blow it up again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/82fe9f54749527d92b9154ef9f7550365d25ff80f2467d05c43bce4726b3fe92/chapter-six-lottie-085.mp3",
+    "generationId": "6BKDypD7KtYJe5OY6pAg",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Good as new!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9990a3c82c8d0a87941e251158404d0b55b13280fd49826d96842137518ed2a2/chapter-six-lottie-086.mp3",
+    "generationId": "QxMv9h4hHunovSnDzVZk",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A little squeezing and... homemade grape juice!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8623b16dad6bfd4b23f5328ea53d7ae0a8398339e852166c97c9898c2b1ab0ab/chapter-six-lottie-087.mp3",
+    "generationId": "D85QkP7NBV7Xw4HcOEEq",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "A new friend!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c3e87064f5d3f70e18cf32be1d82921d1585336c21091107dc313f9e93c55ae3/chapter-six-lottie-088.mp3",
+    "generationId": "24puG9CqE01UTrESALjP",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Thank you, my friend.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6df94bea21325c21e7544b284a6c07907eaa86d9bb55a9b56d72de36e61f3018/chapter-six-lottie-089.mp3",
+    "generationId": "bpgNtmDL79gTz2bGVhXC",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Perhaps I can get into the kitchen without being noticed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/102fa0018fc38491ac5b5833e9e80a3197a402d06f374c2fdd7d77fe53a23408/chapter-six-lottie-090.mp3",
+    "generationId": "5dKjNiuxJnjhDeB1NXmI",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The people in the Den need to go to bed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e31bce3f825afb05509b89408b06bcefb3134d6cc22dbd1838284617ac061b84/chapter-six-lottie-091.mp3",
+    "generationId": "8uuizrrtorQuHrrbW5zI",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I need the dog to settle down somewhere quiet.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d360adf4ea81c3a5f4de524cb52e1577e38b73374ab12a4a4e1cde6d20323c3b/chapter-six-lottie-092.mp3",
+    "generationId": "mYxaqoefQDqKe9FNeuh6",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Could I interrupt the bath?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c089328a7e296136fb3aaf576acdab07e58f180b62d7c42d3777fa47d517d90b/chapter-six-lottie-093.mp3",
+    "generationId": "IdsVbrhrtVI0hqNv7smV",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There must be a way into the caretaker’s room.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e30fbeb2c9bac120ed4b8805cf36f135edb1facb0cd6655acbe1d2b2ce606bbd/chapter-six-lottie-094.mp3",
+    "generationId": "wcGchqQymNFOKCDbA5RC",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Something is strange about that stone wall.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5a095abc5bf0ec1516ee77d24473db9c053547d191e83d8211549fa9ef806f01/chapter-six-lottie-095.mp3",
+    "generationId": "1Fml0pdRwGwpZTaWGRwO",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I should talk to the ghost.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8af25b5298fc467cb5433296ac023d1d1f91e1a632e7f0108d4ea2514892279a/chapter-six-lottie-096.mp3",
+    "generationId": "9QRZEfSO0J0qdHMYTd0a",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I need to find a garden key.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9c46ae1233bef1c698396f423c8656ea81364ba1e4ce654b9cc45a5200f2669b/chapter-six-lottie-097.mp3",
+    "generationId": "3ziKNOMh4I8PwwpfkNey",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Something in the garden might need help growing.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/63acc66fb5a68fe79ac7af671d23b1ba6a869f977f7029652bb00cfe72ed11cc/chapter-six-lottie-098.mp3",
+    "generationId": "SvxPcFuXTqaCN8Vx75fn",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "What is behind that tapestry?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/341c02558d7221ae1c6f65b5c57138f293751fa1c6671b03dee20e969816db81/chapter-six-lottie-099.mp3",
+    "generationId": "zu0HHhef0nGGL9pjtDrS",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I know someone strong enough to move those bricks.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/92d8f2ce5c01c271dc2826d1369251f23e5b510648f48921327ff7cd05d86d94/chapter-six-lottie-100.mp3",
+    "generationId": "YuTs9QFk2casVn0HtT0d",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The rooftop boards need repairing.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d3d13191659c9e94ff21c43b7f4e4b001d1d6e8c53a8d56c4b419ead98d671be/chapter-six-lottie-101.mp3",
+    "generationId": "aBCuC9qSnxbp3w846p3i",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I know someone who can fly.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/93292164d515972227424904071d862ea63755cc8c8a08dac837407d0efb5360/chapter-six-lottie-102.mp3",
+    "generationId": "JLRm1VosYuLD2qDLO1s2",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'm glad you came with me. I don't think I could have done it all by myself.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dcd15f04bd7c67fe7ae9b0de8fb79754ba7c3550d354da0df438380008140eb7/epilogue-lottie-01.mp3",
+    "generationId": "rnUwrX1k3Tdj5sMQlDKB",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You know, monsters aren't nearly as scary once you get to know them.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e01ba4c350ff28f93fd9670d95e7672f288207cc997aaca8b19591d751990d4c/epilogue-lottie-02.mp3",
+    "generationId": "bpe6QyVfJp4iVx251d3p",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh! Before you go, there's something I want to show you.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1708bcdc9cfad7d17d7cbdec01d1565bab5fb3c10ba6241e8c2b1e61460c6b39/epilogue-lottie-03.mp3",
+    "generationId": "PrB2d54EyIa8yJRmuA3x",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look closer.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/303f44ab2a7a876f176c179d1edf06cee895d34db2d0c6e9bed9b2a5cb855557/epilogue-lottie-04.mp3",
+    "generationId": "PZjfoyeabWQvP2dldT28",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's where my friends live.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/49e5d8381a4478c36935cace3b8de61d27005f813a7ae9f0114010e861993754/epilogue-lottie-05.mp3",
+    "generationId": "KDc1CkpvXiLJ4SlqHIEL",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe. I think some things are just waiting for someone to find them.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/83e86e440f8854137a189e76ace892e0f31337012ffda8bfefb8381795c81b4a/epilogue-lottie-06.mp3",
+    "generationId": "gJapSQVFvzbIC9WYON07",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'm lucky to have friends like them.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/81d17c430ab3fe0d0973e438e8a41ed4f9803ba0200514e9d4fe1275285b9b9b/epilogue-lottie-07.mp3",
+    "generationId": "Egs3HaJCPIg8UmwRaxZz",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Goodnight. And don't be afraid of the dark.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8ddc3c278f9bd1035775b34875bda406bab6cfaf1bf6d400f8640e20e0250ebc/epilogue-lottie-08.mp3",
+    "generationId": "RAbWIItkiaoQ3ajQ2ZXl",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
   }
 ];

@@ -102,8 +102,8 @@ export const workshopTargets = {
   'factory-basement':{machine:target('Living Machine',[61,38,36,57],'five-machine'),
     cabinet:target('Jammed cabinet',[49,30,12,20],'five-cabinet'),glue:target('Glue',[54,40,6,10],'item-glue')},
   'ferris-wheel':{wheel:target('Top gondola',[43,2,14,18]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
-  'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[89,58,7,13],'item-stage-teddy'),
-    'prop-chain':target('Papier-Mâché Chain',[29,54,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,51,8,10],'item-winding-crank')},
+  'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
+    'prop-chain':target('Papier-Mâché Chain',[29,56,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,55,8,10],'item-winding-crank')},
   'carousel-rear':{puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
   funhouse:{children:target('Talk to Balcony Boy',[33,34,16,54]),fishingChild:target('Talk to Fishing Boy',[50,38,16,54]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };

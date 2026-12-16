@@ -77,3 +77,37 @@ test('selective cues protect hidden monsters, secrets and removed items; scenery
  for(const id of ['rocking-horse','rope-swing-seat','sacristy-books','farm-porch-lantern','castle-side-lantern'])assert(highlightMasks[id]);
  assert.deepEqual(interactionGeometryInventory(),{arrows:28,targets:84});
 });
+
+test('approved sprite placements stay within forgiving interaction areas and preserve visibility',async()=>{
+ const {teddyBounds,teddyAtCottage}=await import('../chapter-two.mjs');
+ const {renderWorkshop}=await import('../render-workshop.mjs');
+ const contained=(outer,inner)=>inner[0]>=outer[0]&&inner[1]>=outer[1]&&inner[0]+inner[2]<=outer[0]+outer[2]&&inner[1]+inner[3]<=outer[1]+outer[3];
+ const app=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');
+ const enlarged=([x,y,w,h])=>[x-w/8,y-h/8,w*1.25,h*1.25];
+ for(const [room,id] of [['cemetery-entrance','toe'],['cottage-rear','rib']]){
+  const s=fixture(room,2), source=app.match(new RegExp(id+':\\[([\\d.,]+)\\]'))[1].split(',').map(Number);
+  assert(contained(interactionBounds(s,id,chapterTwoTargets(room)[id][1]),enlarged(source)),id);
+  assert(interaction(s,id,'hand'));s.acquired.push(id);assert.equal(interaction(s,id,'hand'),null);
+  assert(!interactionHighlight(room,id).highlight);
+ }
+ const cat=fixture('cottage-interior',2);
+ assert(contained(interactionBounds(cat,'teddy',teddyBounds),teddyBounds));assert(teddyAtCottage(cat));cat.found.push('undertaker');assert(!teddyAtCottage(cat));
+ const stage=fixture('marionette-stage',5);
+ for(const id of ['stage-teddy','prop-chain','winding-crank']){
+  const calls=[];renderWorkshop(stage,(art,bounds)=>calls.push({art,bounds}),false,null);
+  const sprite=calls.find(p=>p.art==='item-'+id);assert(sprite);
+  assert(contained(interactionBounds(stage,id,workshopBounds(stage,id)),sprite.bounds),id);
+  assert(interactionHighlight(stage.room,id).art.includes(sprite.art));
+  stage.acquired.push(id);assert(!workshopTargetVisible(stage,id));
+ }
+ const den=fixture('six-den',6,{castle:{gameplayVersion:2,retired:true}});
+ const key=castleSceneProps(den).find(p=>p.art==='six-item-bedroom-key');
+ assert(key.style.includes('castle-bedroom-key'));
+ assert(contained(interactionBounds(den,'six-bedroom-key',key.bounds),key.bounds));
+ den.acquired.push('six-bedroom-key');assert(!castleSceneProps(den).some(p=>p.art===key.art));
+ const gate=fixture('factory-gate',5,{workshop:{crossing:'web'}}),calls=[];
+ renderWorkshop(gate,(art,bounds)=>calls.push({art,bounds}),false,null);
+ assert.deepEqual(calls.find(p=>p.art==='five-web').bounds,[35.5,20,28,68]);
+ gate.story.workshop.crossing='vines';calls.length=0;renderWorkshop(gate,(art,bounds)=>calls.push({art,bounds}),false,null);
+ assert.deepEqual(calls.find(p=>p.art==='five-overgrowth').bounds,[38,25,23,64]);
+});

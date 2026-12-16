@@ -250,7 +250,7 @@ const specs={
  'six-grand-hall':{'front-door':[[42,30,17,43],'Front Door']},
  'six-upper':{'caretaker-door':[[19,29,11,38],"Caretaker’s Door"],'housekeeper-door':[[3,23,12,46],"Housekeeper’s Door"],'bathroom-door':[[70,23,12,44],'Bathroom Door'],'dog':[[69,58,15,29],'German Shepherd'],'floorboard':[[72,84,16,10],'Loose Floorboard']},
  'six-kitchen':{'six-grapes':[[62,47,8,9],'Bunch of Grapes'],'six-dog-biscuit':[[24,49,7,9],'Dog Biscuit']},
- 'six-den':{'six-deflated-ball':[[36,72,8,9],'Deflated Dog Ball'],'six-bedroom-key':[[66,53,5,7],"Caretaker’s Bedroom Key"]},
+ 'six-den':{'six-deflated-ball':[[36,72,8,9],'Deflated Dog Ball'],'six-bedroom-key':[[61.5,53.5,5,7],"Caretaker’s Bedroom Key"]},
  'six-study':{'study-window':[[30,14,26,41],'Window'],'contraption':[[53,12,33,51],'Contraption']},
  'six-boiler':{'forge-plaque':[forgePlaqueBounds,"Manufacturer’s Plaque"],'six-rubber-patch':[[87,50,7,8],'Rubber Patch'],'boiler-control':[[12,34,16,21],'Boiler Control'],'basement-wall':[[79,4,21,65],'Stone Wall']},
  'six-bathroom':{'six-empty-glass':[[59,49,5,8],'Empty Glass']},
@@ -311,7 +311,7 @@ export function castleSceneProps(s){
  const q=castle(s),out=[];
  const put=(art,bounds,style='castle-grayscale')=>out.push({art,bounds,style});
  for(const {id,bounds} of castleTargetSpecs(s)){
-  if(Object.hasOwn(chapterSixItems,id))put(id==='six-flower-bulb'?'six-prop-bulb':'six-item-'+id.slice(4),bounds);
+  if(Object.hasOwn(chapterSixItems,id))put(id==='six-flower-bulb'?'six-prop-bulb':'six-item-'+id.slice(4),bounds,id==='six-bedroom-key'?'castle-grayscale castle-bedroom-key':'castle-grayscale');
   if(id==='tapestry')put('six-prop-tapestry',bounds);
   
   if(id==='stone-button')put('six-prop-button',bounds);

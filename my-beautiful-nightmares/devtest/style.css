@@ -955,6 +955,8 @@ dialog.options-panel {
 
 /* Chapter Six characters remain passive scene sprites, with no interaction targets. */
 .castle-grayscale { filter: grayscale(1); }
+/* Rest the bedroom key on the tabletop; the glow uses the same sprite. */
+.castle-bedroom-key { transform:rotate(78deg); transform-origin:center; }
 
 /* Chapter Six — non-interactive cinematic layers */
 .castle-snow,.castle-cinematic,.castle-homecoming{position:absolute;inset:0;pointer-events:none;overflow:hidden}

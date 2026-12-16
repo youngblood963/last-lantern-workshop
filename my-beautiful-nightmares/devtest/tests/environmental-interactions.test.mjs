@@ -70,3 +70,21 @@ test('tutorial scenery cannot skip the Eye lesson or change a subsequent lesson'
  const s=fixture('study');s.tutorial=lessons.eye;assert.equal(sceneryTargets(s,'eye').length,0);assert.equal(sceneryTargets(s,'hand').length,0);
  s.tutorial=lessons.hand;click(s,'chest-key','eye');assert.equal(s.tutorial,lessons.hand);assert.equal(s.acquired.length,0);assert.equal(s.dialogue.lines[0][0],'You');
 });
+
+test('ordinary scenery avoids the center of existing navigation arrows',async()=>{
+ const {exits}=await import('../scene-layout.mjs');
+ const {chapterTwoExits}=await import('../chapter-two.mjs');
+ const {chapterThreeExits}=await import('../chapter-three.mjs');
+ const {farmExits}=await import('../chapter-four.mjs');
+ const {workshopExits}=await import('../chapter-five.mjs');
+ const links={...exits,...chapterTwoExits,...chapterThreeExits,...farmExits,...workshopExits};
+ for(const [room,destinations] of Object.entries(links))for(const done of [false,true])for(const mode of ['eye','hand']){
+   const s=fixture(room,done);
+   for(const [destination,[,[x,y,w,h]]] of Object.entries(destinations)){
+     for(const t of sceneryTargets(s,mode)){
+       const [a,b,c,d]=t.bounds;
+       assert.ok(!(x+w/2>=a&&x+w/2<=a+c&&y+h/2>=b&&y+h/2<=b+d),room+' '+destination+' '+t.name);
+     }
+   }
+ }
+});

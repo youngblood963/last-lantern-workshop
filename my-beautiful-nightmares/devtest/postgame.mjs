@@ -1,4 +1,4 @@
-import {bios,chapterLabel,newGame,rooms,mainIds} from './world.mjs?v=sprite-placement-1';
+import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=save-integrity-1';
 import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=sprite-placement-1';
 import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=narrative-corrections-1';
 import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=environmental-1';
@@ -9,7 +9,9 @@ import {startEpilogue} from './epilogue.mjs?v=look-closer-1';
 export const groups=[['mumbles'],Object.values(mainIds),chapterTwoMonsters,chapterThreeMonsters,chapterFourMonsters,chapterFiveMonsters,['ghost','abomination','vampire','hellhound']];
 export const rosterIds=groups.flat();
 export const profileKey='llw-mbn-collection-v1';
-const valid=ids=>rosterIds.filter(id=>Array.isArray(ids)&&ids.includes(id));
+const valid=ids=>{const normalized=normalizeMonsterIds(ids);return rosterIds.filter(id=>normalized.includes(id));};
+export const earnedDiscoveries=(ids,seeds=new Set())=>normalizeMonsterIds(ids).filter(id=>!seeds.has(id));
+export const sanctuaryDiscoveries=(profile,ids,seeds=new Set())=>valid([...profile.found,...earnedDiscoveries(ids,seeds)]);
 export function readProfile(storage=globalThis.localStorage){
  try{const p=JSON.parse(storage.getItem(profileKey));return {unlocked:p?.unlocked===true,found:valid(p?.found)};}catch{return {unlocked:false,found:[]};}
 }
@@ -40,7 +42,7 @@ export function makeReplay(n,profile,reduceMotion=false){
  if(n>=7){s.found=valid(profile.found);startEpilogue(s);if(n===8){s.story.castle.epilogue={page:8,phase:'show',complete:true};}}
  return s;
 }
-export function roomChapter(room){return [chapterTwoRooms,chapterThreeRooms,chapterFourRooms,chapterFiveRooms,chapterSixRooms].findIndex(g=>Object.hasOwn(g,room))+2||1;}
+export function roomChapter(room){return chapterForRoom(room);}
 export function replayAllowsRoom(n,room){return n===null||n===0||roomChapter(room)===n;}
 export const productionCredits=[
  ['MY BEAUTIFUL NIGHTMARES','A Last Lantern Workshop™ Production'],

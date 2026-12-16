@@ -1,11 +1,12 @@
+import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
 import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
 import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=sprite-placement-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=save-integrity-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=sprite-placement-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=save-integrity-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ability-visuals-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -17,16 +18,16 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, s
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=hide-seek-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ability-visuals-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=save-integrity-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=save-integrity-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=hide-seek-1';
+import { showCollection } from './sanctuary.mjs?v=save-integrity-1';
 import { unlockHideSeek } from './hide-seek.mjs';
 import { openHideSeek } from './hide-seek-ui.mjs';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=sprite-placement-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=save-integrity-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=sprite-placement-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=save-integrity-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=sprite-placement-1';
 
@@ -43,7 +44,7 @@ const panel = $('panel');
 const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
 let profile=readProfile();
-let replay=null;
+let replay=null,replayOrigin=null;
 let hideActive=null;
 let achievementProfile=readAchievements(),replaySeed=new Set();
 const achievementQueue=[];
@@ -54,9 +55,9 @@ function awardAchievements(evidence={},quiet=false){
   if(!quiet)achievementQueue.push(...result.newly);
 }
 function trackAchievements(quiet=false){
-  if(replay===8)return;
-  const found=state.found.filter(id=>replay===null||!replaySeed.has(id));
-  awardAchievements({found,earned:completionEvidence(state,{replay}),
+  if(replayOrigin===8)return;
+  const found=earnedDiscoveries(state.found,replaySeed);
+  awardAchievements({found,earned:completionEvidence(state,{replay:replayOrigin}),
     recruited:Boolean(state.tutorial&&state.found.includes('mumbles'))},quiet);
   eligibleHide();
 }
@@ -130,7 +131,7 @@ function tickAchievements(){
 
 let libraryAudio=null;
 let curtainTimer,curtainKey=null,curtainState=null;
-function registerDiscoveries(){profile=mergeProfile(profile,state.found.filter(id=>replay===null||!replaySeed.has(id)));}
+function registerDiscoveries(){profile=mergeProfile(profile,earnedDiscoveries(state.found,replaySeed));}
 function updateProfileFromSaves(){
   const ids=[];
   for(const slot of ['auto',...Array.from({length:manualSlots},(_,i)=>i+1)])ids.push(...(getSave(slot)?.progress.found??[]));
@@ -166,8 +167,8 @@ function chapterSelection(){
 }
 function startReplay(n){
   if(!profile.unlocked)return;
-  replay=n;clearCurtain();
-  const motion=getSave('auto')?.progress.reduceMotion??false;
+  replay=replayOrigin=n;clearCurtain();
+  const motion=motionPreference(getSave('auto')?.progress.reduceMotion??false);
   const initial=makeReplay(n,profile,motion);replaySeed=new Set(initial.found);
   launch(initial,'replay');
   if(n===8)beginCurtain();
@@ -320,6 +321,7 @@ function startCampaignHandoff(next){
   if(motion&&!$('game').hidden)$('game').classList.add('campaign-fading');
   const present=()=>{
     if(campaignHandoff!==record)return;
+    replayOrigin=null;replaySeed=new Set();
     state=next;
     const resume=button('Continue to Next Chapter',()=>launch(next,record.saved?'auto':undefined),'start');
     const leave=button('Return to Title Screen',titleScreen);
@@ -346,7 +348,7 @@ function scheduleCampaignCompletion(){
   },state.reduceMotion||reducedMotion.matches?100:1000);
 }
 function newGameChoice(){
-  const motion=getSave('auto')?.progress.reduceMotion??false;
+  const motion=motionPreference(getSave('auto')?.progress.reduceMotion??false);
   if(panel.open)panel.close();
   // No save is overwritten until the player explicitly begins or skips.
   showCampaignCard(0,[
@@ -503,7 +505,7 @@ const actionFor = target => state.tutorial
   ? tutorialInteraction(state,target,mode,selection) : interaction(state,target,mode,selection);
 
 function autosave() {
-  if (campaignHandoff || replay!==null) return;
+  if (campaignHandoff || replayOrigin!==null) return;
   const snapshot = JSON.stringify(state);
   if (snapshot === savedSnapshot) return;
   storageBlocked = !putSave('auto','Autosave',state);
@@ -1601,14 +1603,14 @@ function enterHideSeek(){
   if(panel.open)panel.close();
   selectSoundtrack('hide-seek');unlockSound();
   hideActive=openHideSeek({root:$('hide-seek'),roster:rosterIds,bios,art,profile:access,
-    reduced:()=>state.reduceMotion||reducedMotion.matches,
+    reduced:()=>motionPreference(state.reduceMotion)||reducedMotion.matches,
     onResult:result=>{if(result.completed)awardAchievements({earned:['hide-round',...(result.improved?['hide-best']:[])]});},
     onExit:()=>{hideActive=null;$('title-screen').hidden=!fromTitle;$('game').hidden=fromTitle;selectSoundtrack(fromTitle?'title':adventureSoundtrack());sanctuary(collectionPage);}
   });
 }
 function sanctuary(page = collectionPage) {
   collectionPage = page;
-  const collection={...state,found:[...new Set([...profile.found,...state.found])]};
+  const collection={...state,found:sanctuaryDiscoveries(profile,state.found,replaySeed)};
   showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,openHide:eligibleHide().unlocked?enterHideSeek:null,signatureRecording,toggleSignatureVoice,voiceEnabled,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
@@ -1640,7 +1642,7 @@ function finishPrompt(attempt=false) {
 }
 function launch(progress, source) {
   clearCampaignPresentation();
-  if(source!=='replay'){replay=null;replaySeed=new Set();}
+  if(source!=='replay'){replay=replayOrigin=null;replaySeed=new Set();}
   stopLibrary();clearCurtain();clearEpiloguePresentation();
   stopEnvironmentalEffect();
   stopAbilityAnimation();
@@ -1648,6 +1650,7 @@ function launch(progress, source) {
   state = progress;
   persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
   savedSnapshot = source === 'auto' ? persistedSnapshot : null;
+  state.reduceMotion=initializeMotionPreference(progress.reduceMotion);
   if(replay===null)applyTutorialReward(state);
   storageBlocked = false;
   collectionPage = 0;
@@ -1702,6 +1705,8 @@ function titleScreen() {
   $('game').hidden = true;
   $('title-screen').hidden = false;
   updateTitleActions();
+  state.reduceMotion=motionPreference(getSave('auto')?.progress.reduceMotion??state.reduceMotion);
+  document.documentElement.classList.toggle('reduce',state.reduceMotion);
   $('title-screen').querySelector('button:not([hidden]):not(:disabled)').focus({preventScroll:true});
 }
 
@@ -1818,7 +1823,7 @@ function options() {
     actions.append(button('Save Game',() => saveSlots('save')),button('Load Game',() => saveSlots('load')));
   }
   actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
-    state.reduceMotion = !state.reduceMotion; render(); options();
+    state.reduceMotion = setMotionPreference(!state.reduceMotion); render(); options();
   }));
   const soundLabel = () => soundEnabled() ? 'Sound: ON' : 'Sound: OFF';
   const sound = button(soundLabel(),() => {

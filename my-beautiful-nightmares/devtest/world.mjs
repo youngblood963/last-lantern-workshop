@@ -88,6 +88,48 @@ export const bios = {
   [mainIds.double]: ['Doppelgänger','double','Mimicry','Assumes another person’s appearance.','A practiced impersonator with a convincing old man’s voice.','Impersonations','Being pinched',"Neighbor’s porch",'Three hours practicing that old man’s voice. Three hours!'],
 };
 
+// Only known roster identities are restored; aliases never create additional monsters.
+const monsterAliases = new Map(Object.entries(bios).flatMap(([id,bio])=>[[id,id],[bio[0].normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ +/g,'-'),id]]));
+export function normalizeMonsterIds(ids) {
+  return [...new Set((Array.isArray(ids)?ids:[]).flatMap(value=>{
+    if(typeof value!=='string')return [];
+    const id=monsterAliases.get(value.trim().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ +/g,'-'));
+    return id?[id]:[];
+  }))];
+}
+export function normalizeChapter(value) {
+  if(value==null)return 1;
+  if(typeof value==='string'&&/^[1-6]$/.test(value))value=Number(value);
+  return Number.isInteger(value)&&value>=1&&value<=6?value:null;
+}
+export function chapterForRoom(room) {
+  if(typeof room!=='string'||!Object.hasOwn(rooms,room))return null;
+  const i=[chapterTwoRooms,chapterThreeRooms,chapterFourRooms,chapterFiveRooms,chapterSixRooms].findIndex(map=>Object.hasOwn(map,room));
+  return i<0?1:i+2;
+}
+const dialogueActions = [
+  [], ['intro','close','ending',...Object.values(mainIds)], ['open-casket',...Object.keys(chapterTwoBios)],
+  ['fisher-gone','brother-gone','sister-gone',...Object.keys(chapterThreeBios)],
+  ['farm-woman-gone','farm-crow-sight','farm-complete',...Object.keys(chapterFourBios)],
+  ['five-memory','five-companion','five-brother-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
+  ['six-kitchen-eject','six-retire','six-bath','six-tower','six-homecoming','six-epilogue-page',...Object.keys(chapterSixBios)]
+];
+// Rewind a damaged cursor, never execute a reward callback during loading.
+// If the transaction itself cannot be verified, reject rather than drop its reward.
+export function validateSavedDialogue(state,{tutorial=false}={}) {
+  const d=state.dialogue;
+  if(d==null)return state.pending==null;
+  if(typeof d!=='object'||Array.isArray(d))return false;
+  if(d.temporary===true&&d.after==null&&state.pending==null){state.dialogue=null;return true;}
+  if(d.after!=null&&(tutorial||!dialogueActions[state.chapter]?.includes(d.after)))return false;
+  if(state.pending!=null&&(state.chapter!==1||!Object.values(mainIds).includes(state.pending)||state.pending!==d.after))return false;
+  if(!Array.isArray(d.lines)||!d.lines.every(row=>Array.isArray(row)&&row.length===2&&row.every(x=>typeof x==='string')))return false;
+  const panelOnly=state.chapter===5&&d.after==='five-memory'&&d.sceneEffect==='five-puppet-memory'&&d.lines.length===0;
+  if(!d.lines.length&&!panelOnly)return false;
+  if(!Number.isInteger(d.index)||d.index<0||d.index>=Math.max(1,d.lines.length))d.index=0;
+  return true;
+}
+
 export const shadowRooms = ['street','yard','backyard'];
 export const localKey = 'llw-mbn-chapter-one-v1';
 export const chapters = {
@@ -125,12 +167,14 @@ const ending = [
 export function readProgress(raw) {
   try {
     const state = JSON.parse(raw);
-    if (state?.chapter === 5 && state.room === 'carousel') state.room = 'marionette-stage';
-    if (state?.version === 1 && !state.tutorial && Object.hasOwn(rooms,state.room)
+    if (!state || typeof state!=='object') return null;
+    state.chapter = normalizeChapter(state.chapter);
+    if (state.chapter === 5 && state.room === 'carousel') state.room = 'marionette-stage';
+    if (state.version === 1 && !state.tutorial && state.chapter!==null && chapterForRoom(state.room)===state.chapter
       && ['inventory','acquired','found'].every(key => Array.isArray(state[key]))
       && state.story && state.hints) {
-      state.chapter ??= 1;
-      if (!Object.hasOwn(chapters,state.chapter)) return null;
+      state.found=normalizeMonsterIds(state.found);
+      if (!validateSavedDialogue(state)) return null;
       // Castle progress is a normal save. Do not run earlier-chapter inventory migrations here.
       const castleRoom = Object.hasOwn(chapterSixRooms,state.room);
       if (state.chapter === 6 || castleRoom) {

@@ -4,7 +4,7 @@ import { chapterFiveItems } from './chapter-five.mjs?v=sprite-placement-1';
 import { chapterTwoItems } from './chapter-two.mjs?v=sprite-placement-1';
 import { chapterThreeItems } from './chapter-three.mjs?v=narrative-corrections-1';
 import { chapterFourItems } from './chapter-four.mjs?v=environmental-1';
-import { items, bios } from './world.mjs?v=sprite-placement-1';
+import { items, bios } from './world.mjs?v=save-integrity-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),

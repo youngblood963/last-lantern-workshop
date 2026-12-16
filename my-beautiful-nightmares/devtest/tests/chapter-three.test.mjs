@@ -196,3 +196,20 @@ test('Each new inventory pickup gives Lottie her own line without awarding dupli
   assert.equal(lines.size,pickups.length);
 });
 
+
+test('cathedral digging and a successful shadow lock have their own cutaway effects',()=>{
+  const s=start('shadow-creature');
+  assert.equal(inspect(s,'cathedral-soil','hand',ability('monster-under-the-bed')),'');
+  assert.equal(s.dialogue.sceneEffect,'cathedral-dig');
+  assert.ok(s.inventory.includes('worm'));
+  finish(s);
+  inspect(s,'cathedral-soil','hand',ability('monster-under-the-bed'));
+  assert.notEqual(s.dialogue?.sceneEffect,'cathedral-dig');
+  finish(s);
+  go(s,'cathedral-interior','sacristy');
+  inspect(s,'sacristy-chest','hand',ability('shadow-creature'));
+  assert.equal(s.dialogue.sceneEffect,'chest-shadow');
+  assert.equal(s.dialogue.after,'banshee');
+  finish(s);
+  assert.ok(s.found.includes('banshee'));
+});

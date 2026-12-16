@@ -46,3 +46,13 @@ Original `moonlit-dock.webp` examined. The rowboat begins around 63% of the artw
 - Browser launch blocked: installed Chromium wrapper lacks its executable. Desktop/mobile runtime playback and alignment still need verification.
 - New footprint asset is a transparent 8.3 KiB WebP, stored in this draft repo branch (R2 upload not performed). No additional audio files; existing sound cues unchanged. No public deployment performed.
 - Remaining artwork, animation integration, target-by-target verification, reduced-motion behavior, asset loading, browser tests and R2 transfer are release blockers. Keep the draft unmerged.
+
+## Phase two — illustrated cutaways
+
+- Dedicated animated WebP cutaways for cemetery, cathedral flowerbed and castle garden digging. Reuse only original non-key-bearing digging cels; display only the actual worm or bulb in corresponding scenes. Cemetery returns to the excavated grave. Chapter One retains its original key animation.
+- Universal wooden keyhole close-up with shrinking darkening Shadow Creature, followed by existing metallic key-turn sound; route for cottage door, sacristy chest and caretaker door. All locks retain their original progression flags.
+- Furry Friends: bespoke Hellhound and shepherd running poses composited in the actual upper hallway art and disappearing at the left bedroom opening. Item approaches retain their previous behavior; the player must manually shut the door afterwards.
+- Clockwork: illustrated monochrome mechanism with opposing gear rotation, six seconds. The study switches to its already existing open-bookcase artwork after playback. Existing mechanism sound retained. Separate crow prelude and full shaft/chain motion still need refinement.
+- The cutaways share the story-stage coordinate system, pause interactions until completion, honor reduced motion, and fall back to unchanged puzzle dialogue on load failure. Existing dialogue/voice assets were not modified.
+- 35 targeted source tests pass, including new success-only routing for digging, shadow opening, and Hellhound relocation. Phase-one GitHub pull request checks had passed. Phase-two browser runs, full artwork hosting and remaining treatments are still pending.
+- Helping Hand open and grasping cel artwork and puppet-free Marionettist illustration created but not yet integrated; character/target-specific close-ups and controllable cross/string movement remain necessary. Do not ship these incomplete treatments.

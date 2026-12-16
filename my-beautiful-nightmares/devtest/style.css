@@ -644,6 +644,8 @@ dialog.options-panel {
   z-index: 3;
 }
 .ability-animation.playing { visibility: visible; }
+.ability-animation.ability-cutaway { z-index: 12; background: #09070e; pointer-events: none; }
+.ability-animation.ability-cutaway img { object-fit: contain; object-position: center; }
 .ability-animation img {
   display: block;
   width: 100%;

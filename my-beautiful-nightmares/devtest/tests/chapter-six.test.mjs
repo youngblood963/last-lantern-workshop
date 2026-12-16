@@ -172,3 +172,18 @@ test('castle crawl, tear, singing and footprint effects are dispatched only on v
   for(let i=0;i<trail.length;i++){const [x,y,w,h]=trail[i];assert(y>=floor&&x>=0&&x+w<=100&&y+h<=100);if(i){assert(y<trail[i-1][1]);assert(w<trail[i-1][2]);assert(h<trail[i-1][3]);}}
  }
 });
+
+test('Furry Friends animation is specific to a successful Hellhound relocation, not ordinary bait',()=>{
+  const s=fresh();opening(s,true);item(s,'hellhound','six-dog-ball');move(s,'six-upper');
+  inspect(s,'housekeeper-door','hand',{id:'hellhound',type:'ability'});
+  assert.equal(s.dialogue.sceneEffect,'six-furry-friends');
+  assert.equal(s.story.castle.dogIn,true);
+  assert.ok(!s.story.castle.dogSecured);
+  drain(s);
+  inspect(s,'housekeeper-door','hand',{id:'hellhound',type:'ability'});
+  assert.notEqual(s.dialogue?.sceneEffect,'six-furry-friends');
+  const other=fresh();opening(other,true);move(other,'six-upper');
+  inspect(other,'housekeeper-door','hand',{id:'six-dog-ball',type:'item'});
+  assert.notEqual(other.dialogue.sceneEffect,'six-furry-friends');
+  assert.equal(other.story.castle.dogIn,true);
+});

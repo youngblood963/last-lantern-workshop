@@ -351,7 +351,14 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
   'doll-porch': {bounds:[56,62,13,27],duration:3200,porch:true},
   'mumbles-porch': {bounds:[56,72,14,17],duration:3200,porch:true},
-  'cemetery-dig': {bounds:[47,54,23,28],duration:3800},
+  'cemetery-dig': {bounds:[0,0,100,100],duration:3570,asset:'ability-dig-grave',ext:'webp',cutaway:true},
+  'cathedral-dig': {bounds:[0,0,100,100],duration:3720,asset:'ability-dig-cathedral',ext:'webp',cutaway:true},
+  'six-dig': {bounds:[0,0,100,100],duration:3720,asset:'ability-dig-garden',ext:'webp',cutaway:true},
+  'shadow-keyhole': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'chest-shadow': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'six-shadow': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'six-furry-friends': {bounds:[0,0,100,100],duration:2380,asset:'ability-furry-friends',ext:'webp',cutaway:true},
+  'six-mechanical': {bounds:[0,0,100,100],duration:6000,asset:'ability-mechanism',ext:'webp',cutaway:true},
   'razor-claws': {bounds:[55,21,29,49],duration:3200},
   'five-clear-growth': {bounds:[55,30,33,48],duration:3200,asset:'razor-claws',settle:800},
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
@@ -376,6 +383,7 @@ function stopAbilityAnimation() {
 
 function playAbilityAnimation(effect, cue) {
   const animation = abilityAnimations[effect];
+  cue = animation?.cue ?? cue;
   const playCue = () => {
     if (cue) playEnvironmentalEffect(cue);
     cue = null;
@@ -384,7 +392,7 @@ function playAbilityAnimation(effect, cue) {
     playCue();
     return;
   }
-  const node = pos(el('div',`sprite ability-animation ${effect}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
+  const node = pos(el('div',`sprite ability-animation ${effect}${animation.cutaway?' ability-cutaway':''}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
   const gif = el('img');
   gif.alt = '';
   gif.draggable = false;
@@ -415,12 +423,12 @@ function playAbilityAnimation(effect, cue) {
     clearTimeout(playback.timer);
     node.style.setProperty('--ability-duration',`${animation.duration}ms`);
     node.classList.add('playing');
-    playCue();
+    if(!animation.cueAtEnd)playCue();
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
-  const asset = animation.asset ?? ({'cemetery-dig':'bed-dig'}[effect] ?? effect);
-  gif.src = `./art/${asset}.gif?v=phase-one`;
+  const asset = animation.asset ?? effect;
+  gif.src = assetPath(`./art/${asset}.${animation.ext??'gif'}?v=ability-visuals-2`);
 }
 
 reducedMotion.addEventListener('change',() => {
@@ -498,6 +506,8 @@ function environmentalCue(target) {
       return state.dialogue?.sceneEffect === 'doll-crawl' ? 'doll-crawl' : null;
     case 'soil':
       return state.dialogue?.sceneEffect === 'bed-dig' ? 'dig-earth' : null;
+    case 'cathedral-soil':
+      return state.dialogue?.sceneEffect === 'cathedral-dig' ? 'dig-earth' : null;
     case 'grave':
       return cemetery(state).excavated ? 'dig-earth' : null;
     case 'sacristy-chest':
@@ -891,7 +901,6 @@ function renderCemetery(room,dialogue) {
   }
   if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
   if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
-  if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
   if (room === 'cottage-interior') {
     if (teddyAtCottage(state) || dialogue?.sceneEffect === 'undertaker-reveal') sprite('teddy',teddyBounds);
     if (dialogue?.sceneEffect === 'undertaker-reveal') sprite('undertaker-true',[57,31,19,57],'reveal');
@@ -1130,7 +1139,7 @@ function renderStage() {
     const scene = castleLocations[room];
     if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
-    stage.replaceChildren(image(art(castleSceneArt(state)),'scene',scene.name));
+    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1155,16 +1164,9 @@ function renderStage() {
     }
     const effect=state.dialogue?.sceneEffect;
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
-    if(effect==='six-mechanical'){
-      const gear1=sprite('item-metal-cogwheel',[61.4,31,7.8,14],'castle-grayscale castle-gear');
-      const gear2=sprite('item-metal-cogwheel',[75,19,6,11],'castle-grayscale castle-gear castle-gear-reverse');
-      sprite('item-drive-chain',[67,31,10,19],'castle-grayscale castle-gear-chain');
-      const cinematic=el('div','castle-cinematic six-mechanical');stage.append(cinematic);
-    }
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
     if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
     if(effect==='six-spiders')for(let i=0;i<3;i++)sprite('farm-spider',[73+i*3,60,3.5,5.5],'castle-grayscale castle-spiders');
-    if(effect==='six-shadow')sprite('shadow',[17,55,10,18],'castle-shadow');
     if(effect==='six-tear'&&abilityPlayback)sprite('six-prop-tapestry',[67,12,17,33],'castle-grayscale');
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
     if(effect==='six-footprints') (castleFootprints[room]??[]).forEach(([x,y,w,h,angle],index)=>{

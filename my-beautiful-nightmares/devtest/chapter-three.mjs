@@ -167,7 +167,7 @@ export function inspectChapterThree(s, target, mode, selection) {
   switch (target) {
     case 'cathedral-soil':
       if (ability('monster-under-the-bed')) {
-        if (worm(s,'buriedWorm')) say(s,'Lottie',pickupLines.worm);
+        if (worm(s,'buriedWorm')) { say(s,'Lottie',pickupLines.worm); s.dialogue.sceneEffect = 'cathedral-dig'; }
         else say(s,'Lottie','I think that was the only one.');
         return '';
       }
@@ -262,6 +262,7 @@ export function inspectChapterThree(s, target, mode, selection) {
         speak(s,[['Banshee','Oh, thank goodness! I was looking for my headband and somehow locked myself inside!'],
           ['You','But aren’t you a ghost?'],['Banshee','I’m a BANSHEE!'],['You','Couldn’t you just float out?'],
           ['Banshee','That’s beside the point!'],['Banshee','Thank you. If you ever need a good scream, you know who to ask.']], 'banshee');
+        if (ability('shadow-creature')) s.dialogue.sceneEffect = 'chest-shadow';
         return '';
       }
       break;

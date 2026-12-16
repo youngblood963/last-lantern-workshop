@@ -47,13 +47,13 @@ with sync_playwright() as pw:
   while page.locator('#stage .bubble').count():page.locator('#stage .bubble').click()
   page.locator('#options').click()
   assert page.get_by_role('button',name='Save Game',exact=True).count()==0
-  page.get_by_role('button',name='Return to Main Menu').click()
+  page.get_by_role('button',name='Return to Title').click()
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
   page.locator('#chapter-select').click()
   page.get_by_role('button',name='Credits',exact=True).click()
   page.locator('.curtain-opening').wait_for()
   page.locator('#options').click()
-  page.get_by_role('button',name='Return to Main Menu').click()
+  page.get_by_role('button',name='Return to Title').click()
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
   page.locator('#music-library').click()
   assert page.locator('.music-tracks button').count()==(10 if len(ids)==25 else 9)

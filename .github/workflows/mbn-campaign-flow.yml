@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test my-beautiful-nightmares/devtest/tests/{campaign-flow,chapter,chapter-two,chapter-three,chapter-four,chapter-five,chapter-six,chapter-six-audio,postgame,sanctuary-signatures,presentation,saves}.test.mjs
+      - run: node --test my-beautiful-nightmares/devtest/tests/{campaign-flow,chapter,chapter-two,chapter-three,chapter-four,chapter-five,chapter-six,chapter-six-audio,postgame,sanctuary-signatures,presentation,saves,hints,mandatory-campaign-route}.test.mjs
       - run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium

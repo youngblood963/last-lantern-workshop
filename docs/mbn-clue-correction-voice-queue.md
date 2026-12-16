@@ -5,5 +5,5 @@
 - **Speaker:** Lottie
 - **Approved text:** “Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us.”
 - **Trigger:** Attempt to complete Chapter One or depart for the cemetery while the Living Doll remains unrecruited.
-- **Production status:** Text implemented; recording pending the next clue-correction voice batch and separate owner authorization.
-- **Audio budget:** Zero ElevenLabs credits authorized. Do not generate, upload or map a new recording before approval.
+- **Production status:** Text implemented; owner-authorized recording generated and verified in the mandatory clue correction batch (see audio-archive/lottie-clue-corrections/manifest.json).
+- **Audio budget:** Superseded by the owner-approved December 16 Mandatory Puzzle Clue Corrections & Hint System Improvements work order, limited to Lottie.

@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=mandatory-doll-1';
+import { localKey, readProgress } from './world.mjs?v=clue-corrections-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

@@ -36,7 +36,8 @@ for (const alternate of [false,true]) {
     go(s,'cathedral-interior');
     if (alternate) {
       go(s,'cathedral-rooftop');
-      assert.notEqual(inspect(s,'brother','hand',ability('doppelganger')),'');
+      assert.equal(inspect(s,'brother','hand',ability('doppelganger')),'');
+      assert.match(s.dialogue.lines[0][1],/bucket/); finish(s);
       act(s,'bucket',ability('mumbles'));
       act(s,'brother',ability('doppelganger'));
     } else {

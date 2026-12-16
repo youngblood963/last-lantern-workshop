@@ -33,9 +33,9 @@ def drain(page):
 def fixture(page,n):
  page.reload(wait_until='domcontentloaded')
  page.evaluate("""async n=>{
- const {newGame}=await import('./world.mjs?v=mandatory-doll-1');
- const {newCampaignTutorial}=await import('./campaign.mjs?v=mandatory-doll-1');
- const {exitStudy,lessons}=await import('./tutorial.mjs?v=playtest-polish-1');
+ const {newGame}=await import('./world.mjs?v=clue-corrections-1');
+ const {newCampaignTutorial}=await import('./campaign.mjs?v=clue-corrections-1');
+ const {exitStudy,lessons}=await import('./tutorial.mjs?v=clue-corrections-1');
  let s=newGame();s.reduceMotion=true;s.intro=true;s.found=['mumbles','living-doll','monster-under-the-bed'];s.inventory=['light'];s.acquired=['light','key','cookie','music'];
  if(n===0){s=newCampaignTutorial(true);s.tutorial=lessons.leave;s.found=['mumbles'];exitStudy(s);}
  if(n===1){s.room='backyard';s.inventory.push('key');s.dialogue={lines:[['Lottie','Only if you’re planning on staying buried.']],index:0,after:'ending'};}
@@ -63,7 +63,7 @@ def arrival(page,n):
 def verify_doll_gate(page):
  page.reload(wait_until='domcontentloaded')
  page.evaluate("""async()=>{
- const {newGame}=await import('./world.mjs?v=mandatory-doll-1');
+ const {newGame}=await import('./world.mjs?v=clue-corrections-1');
  let s=newGame();Object.assign(s,{reduceMotion:true,intro:true,room:'street',found:['mumbles','monster-under-the-bed'],inventory:['light','key','music'],acquired:['light','key','music','music-left','music-right'],dialogue:{lines:[['Lottie','Only if you’re planning on staying buried.']],index:0,after:'ending'}});
  localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Autosave',timestamp:null,progress:s}));
  }""")

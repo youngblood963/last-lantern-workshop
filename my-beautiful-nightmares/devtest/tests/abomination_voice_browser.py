@@ -26,8 +26,11 @@ with sync_playwright() as pw:
             if speaker=='Abomination':
                 expect(page.locator('#stage .bubble strong')).to_have_text(speaker)
                 page.wait_for_function('(url)=>window.abominationEvents.some(e=>e.url===url&&e.duration>0)',arg=by_text[text]['r2Url'],timeout=20000)
-                assert ('flower-holding' in flower.get_attribute('src')) == (index>=4), (index,text)
-            if index==4:assert 'flower-holding' in flower.get_attribute('src')
+            if index>=4:
+                assert 'flower-holding' in page.locator('#stage .castle-flower-portrait').get_attribute('src')
+                assert flower.count()==0
+            else:
+                assert 'six-abomination.webp' in flower.get_attribute('src')
             page.locator('#stage .bubble').click()
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
         assert 'castle-recruit-color' in flower.get_attribute('class')

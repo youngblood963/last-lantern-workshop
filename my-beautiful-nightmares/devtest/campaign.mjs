@@ -1,11 +1,11 @@
 // Campaign handoffs reuse the established chapter initializers, never replay prerequisites.
-import {newGame} from './world.mjs?v=mandatory-doll-1';
-import {newTutorial,lessons} from './tutorial.mjs?v=playtest-polish-1';
+import {newGame} from './world.mjs?v=clue-corrections-1';
+import {newTutorial,lessons} from './tutorial.mjs?v=clue-corrections-1';
 import {canEnterChapterTwo,enterChapterTwoRoom} from './chapter-two.mjs?v=mandatory-doll-1';
-import {enterChapterThreeRoom} from './chapter-three.mjs?v=missable-reliability-1';
-import {startChapterFour} from './chapter-four.mjs?v=missable-reliability-1';
-import {startChapterFive} from './chapter-five.mjs?v=missable-reliability-1';
-import {canStartChapterSix,startChapterSix} from './chapter-six.mjs?v=playtest-polish-1';
+import {enterChapterThreeRoom} from './chapter-three.mjs?v=clue-corrections-1';
+import {startChapterFour} from './chapter-four.mjs?v=clue-corrections-1';
+import {startChapterFive} from './chapter-five.mjs?v=clue-corrections-1';
+import {canStartChapterSix,startChapterSix} from './chapter-six.mjs?v=clue-corrections-1';
 
 export function newCampaignTutorial(reduceMotion=false){
  return {...newTutorial(reduceMotion),campaignTutorial:true};

@@ -1,34 +1,34 @@
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=mandatory-doll-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=clue-corrections-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=playtest-polish-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=clue-corrections-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=playtest-polish-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=clue-corrections-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
+  workshopTargets } from './chapter-five.mjs?v=clue-corrections-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=campaign-flow-1';
+import { renderWorkshop } from './render-workshop.mjs?v=clue-corrections-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=clue-corrections-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=mandatory-doll-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=mandatory-doll-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=clue-corrections-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=clue-corrections-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=sanctuary-signatures-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=playtest-polish-1';
+import { showCollection } from './sanctuary.mjs?v=clue-corrections-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=clue-corrections-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=playtest-polish-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=clue-corrections-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=mandatory-doll-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=missable-reliability-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=clue-corrections-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=missable-reliability-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=missable-reliability-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=clue-corrections-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=clue-corrections-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -581,7 +581,7 @@ function select(id,type) {
     } else failedInteraction(plan?.recipe && !cemetery(state).recipe ? 'Check the book in the cottage first.' : null);
   } else {
     selection = selection?.id === id ? null : { id,type };
-    feedback = selection ? 'Choose a target or clear the selection.' : '';
+    feedback = selection ? type==='ability' ? 'Choose a scene target, or open Inventory and select a suitable item.' : 'Choose a target or clear the selection.' : '';
   }
   if (selection) mode = 'hand';
   render();

@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=missable-reliability-1';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=clue-corrections-1';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);

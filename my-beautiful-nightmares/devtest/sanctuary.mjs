@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=playtest-polish-1';
+import { bios } from './world.mjs?v=clue-corrections-1';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

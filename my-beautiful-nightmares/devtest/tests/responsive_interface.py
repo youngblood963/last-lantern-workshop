@@ -36,7 +36,10 @@ with sync_playwright() as pw:
         errors = []
         page.on('pageerror', lambda error, current=errors: current.append(str(error)))
         page.goto(URL, wait_until='networkidle')
-        page.get_by_role('button', name='Start Game', exact=True).click()
+        page.locator('#start').click()
+        page.get_by_role('button',name='Skip Tutorial',exact=True).click()
+        page.get_by_role('button',name='Continue to Next Chapter',exact=True).click()
+        page.locator('#stage .bubble').wait_for(state='visible')
 
         assert 'Oh! You can see me.' in page.locator('.bubble').inner_text()
         assert page.locator('.exit-arrow, #stage .hotspot').count() == 0

@@ -3020,5 +3020,263 @@ export const voiceAssets = [
     "text": "Now I can wind him up.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b9a7c80aa29a81b3f510a638613ea0e3d7550c8c208775753fd2d37a42880580/lottie-audit-08.mp3?v=lottie-audit-2",
     "generationId": "JmIIalEwyII1PVjZsNTN"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/27b72df6bebf48bf4ab770e703326f59fea3550f86a17c35d4ee9a4b7a6c2be9/lottie-clue-01.mp3?v=clue-corrections-1",
+    "generationId": "p0z4B9H8TbOh2mQZYyuq"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's still fussing over that bucket.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9d2cdcdfda94c6680408637f3a069d3ad04b4ff5a28fa66efd35c734e4706a79/lottie-clue-02.mp3?v=clue-corrections-1",
+    "generationId": "JxSQd5f4YtaEsBdpluPY"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Something paper is peeking out of a pocket.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6dc6837ed3c86e4f66f5bc77d0822af13663a2db87850beda9b86dc466afc6c5/lottie-clue-03.mp3?v=clue-corrections-1",
+    "generationId": "QOTr10mvpxRFmIkVztyc"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'd rather leave that little fellow alone for now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/087a089aaa765ce078ee4d3e8923017cb9f9975bad594a1f5f26c38c9f0f4ec9/lottie-clue-04.mp3?v=clue-corrections-1",
+    "generationId": "xFBMBJypAoh5K0VuPf8u"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Look at the lake and that old bridge down there!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/59e47c896bda0b09d3730319d909b129f66f7c64e39eb0ddd868549e20bd0d7a/lottie-clue-05.mp3?v=clue-corrections-1",
+    "generationId": "JLu97iwM8aKGUqaEJ3xD"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Something furry is moving in the dark. I wonder if it's ticklish.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/91798d1345adf4de31bd217829e155a6a8a7e38d8712598920bf4c8d633ccc05/lottie-clue-06.mp3?v=clue-corrections-1",
+    "generationId": "R4EVtDcS3PquygWTl4d0"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe one of our little friends could reach the bucket.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f8ab0011a5be634a24a21761cfdf5334ae8d21390395f19441a08d000eb112f2/lottie-clue-07.mp3?v=clue-corrections-1",
+    "generationId": "xIJIz1FppkT0vov3vQnf"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He doesn't look quite so brave now, does he?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a5210a5f1fc9adad48f06def6e2bc39f608b3b1f407049ee3ce5aa61a06563bc/lottie-clue-08.mp3?v=clue-corrections-1",
+    "generationId": "Tn1syGx0YDiKYG5ahWEj"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There was a little web in the sacristy.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/15d25965e98a6d0d45c78dfefbe8c7bcb83a0eee0f4eae2c7d796c3f314543bd/lottie-clue-09.mp3?v=clue-corrections-1",
+    "generationId": "wTNoZsg0O6akxP9rktve"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder if there's another worm in the soil outside.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/11a8ef98d08be6e5f2e0ab457a4fbfc945c9b3bf54aacedec8e97a601188cb57/lottie-clue-10.mp3?v=clue-corrections-1",
+    "generationId": "JiE2K2W9aDq5ZUiDFbo6"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Our friend can fly from an open perch.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f72d48876c05cc1798621617b7cc7825d8c3ef00a53b2aee828f5675e918d19b/lottie-clue-11.mp3?v=clue-corrections-1",
+    "generationId": "FQ1Xsl1LYx62BHgcVPX2"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That feather looks awfully ticklish.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/475b459db3036f21a4b7ad8b9bc20f07cd9035f41d7b1f1800f88546b2da3c46/lottie-clue-12.mp3?v=clue-corrections-1",
+    "generationId": "gtOPBTfZQscKOav3cWU5"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That crow must have a much better view of the tower than I do.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c51a2d1d0db2011feb4e37d57e9af9c7bcf774e31ac178f7917fa133b0e22643/lottie-clue-13.mp3?v=clue-corrections-1",
+    "generationId": "RYxCMB0sKBN7eK44ApyM"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Those vines don't reach the window yet.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/82fb5a3fdf3d40bb902aa876ab98199be7ce5723bbe670d26485551752d69de8/lottie-clue-14.mp3?v=clue-corrections-1",
+    "generationId": "9LZbbvc3TkZf1w2eTsVC"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Regeneration might help those vines grow a little taller.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/49f804a9873ff115a2f8b3a7a946725329020493ae9e15b99b8ffd170ee31b67/lottie-clue-15.mp3?v=clue-corrections-1",
+    "generationId": "1PrfdGrE9JApMHBG1ZzS"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Now that we've seen what happened, we can pick him up.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/481491799011eab86113924fdff65e0abe4fcbf308ac2edf27c9dc65e539be80/lottie-clue-16.mp3?v=clue-corrections-1",
+    "generationId": "i3BtUtm1rBwnFx2NPTNs"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The catch is jammed. Something thin and flat might ease it open.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/24d5a08c861bf80ce4bd3047e877d81bdeccf5f78310963c7d930bc74f048c21/lottie-clue-17.mp3?v=clue-corrections-1",
+    "generationId": "M1jTebW322WS03WCzweo"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Last Memory might show us what happened to him.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c04ad329cd5f60ba5ed79c9719a1d3d2c896500f7b03dddc2f7370314b15f02d/lottie-clue-18.mp3?v=clue-corrections-1",
+    "generationId": "mqxxMwgH2aSVTIgEtgFv"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "These look like the right pieces, but they're not made of metal. I wonder if one of our friends could change that.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bdf40a193777c83893ae784734b6f7d31f8f396ce303724d017b27cf60a1a2ef/lottie-clue-19.mp3?v=clue-corrections-1",
+    "generationId": "dJNh9AdErfIaUMRfYwyu"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Try Transmutation on the pieces in Inventory.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8a79a1cae03e9503621a40885d25495674d19ef82437370daa4d60ee707e6ab3/lottie-clue-20.mp3?v=clue-corrections-1",
+    "generationId": "6JxM0MMYZQOsdllCC2KX"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let's bring him back to his friend.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/600d14d5e24ab83997ee1461b3f257d727e90cb2c0fa963c67d08afb36bd0a83/lottie-clue-21.mp3?v=clue-corrections-1",
+    "generationId": "wwiPnySnZA0CYoVmfjQm"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder if she's still in there. Maybe we should peek through the window.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7f9358e719ef813750b71cbf0e2f8fa7c896627237156afcf5e0db46bd73eac0/lottie-clue-22.mp3?v=clue-corrections-1",
+    "generationId": "vLOo2xs5GBsTp1TYy9Pp"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe we should check again in a little while.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bebf318b66ee9eb870a7a9fd074a1152f76a35500e81e7fabf734610b7841fac/lottie-clue-23.mp3?v=clue-corrections-1",
+    "generationId": "ff6jMZSik7LCU5wPJvxV"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I don't think she'll stay in there very long if the water gets cold.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e8ae5139e4650723ccf180783f4edf141b1dbf80be603c84e9ba2a165c3f7d1e/lottie-clue-24.mp3?v=clue-corrections-1",
+    "generationId": "r1y8v7scgtgs0GGg6ESc"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's interested! Maybe we can get him to follow us into the bedroom.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6addc4b40cc976eacc5dd0497e9c479633905d60dbbb466bf4c52da23af8de8e/lottie-clue-25.mp3?v=clue-corrections-1",
+    "generationId": "c5Js46pv4Dv9oaJ1pkl3"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It looks like some of these gears run behind the bookcase.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b7b08e618623817a8b2bec12d2f1393906ef7e562e1345bcee030119292be822/lottie-clue-26.mp3?v=clue-corrections-1",
+    "generationId": "SkweSZ8yLuzA3Blk2Vrq"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "She might hear us from the bathroom. Let’s wait until she's gone to bed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/709ea8688155ca02460cd4bfc4c5739863972b41fface5aa1e96e78bad0649a6/lottie-clue-27.mp3?v=clue-corrections-1",
+    "generationId": "FFzRcANhoc4zWXQYu3jj"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That stone looks a little more worn than the others. I wonder why.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ccfc6da8a88b918dd4a01c2756c3a738188b108375e165cc98ec6c25316795cc/lottie-clue-28.mp3?v=clue-corrections-1",
+    "generationId": "L9DcozddnWePIBmJKo1h"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "These stones don't quite match the others. I wonder if something used to be here.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/794e2c1b99c37606a5a90b54aefb81de208a117d3c4b217f6ee1766452d11e1a/lottie-clue-29.mp3?v=clue-corrections-1",
+    "generationId": "WgNZUjcIoW7b7aYMlKqv"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The edges are all frayed. I wonder what's hiding behind it.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ba4146ed6c19505a5967366352187f231427cc5f7af4b3aaeb43b119a4b7f0d6/lottie-clue-30.mp3?v=clue-corrections-1",
+    "generationId": "jAia9U9sxafICVY0htVU"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The wood is all split and broken. I wonder if one of our friends could make it whole again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/89cb509520758102e2f4bd1b5e7ab0899b97ee2a1477437749c78fa87e6e7c06/lottie-clue-31.mp3?v=clue-corrections-1",
+    "generationId": "72kRrK5Gc7lwFVgNgQGm"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "One of our friends can make people move where he wants them to.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8021632c85d816518aa085bd48db7c545e179d78c668a233be8ad05037c4068d/lottie-clue-32.mp3?v=clue-corrections-1",
+    "generationId": "roVeYxhoblpfm4TpHl3x"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "There might be a little treat for him in the kitchen.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/472aeef5eec83f39c15fad33ea5cc5db6084c495921e7e152b48494764995f6f/lottie-clue-33.mp3?v=clue-corrections-1",
+    "generationId": "5NuUUDqnJpgpbVO5WBJG"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The caretaker's key should fit his bedroom door.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d44dc865a7a46553940c99f32e593d70f6798b072a2aa274887b45f51d8b40f8/lottie-clue-34.mp3?v=clue-corrections-1",
+    "generationId": "dRR90oUVxZHQx1Xuj1Js"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Last Memory might show us what used to happen here.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/74950583f25a86c7f93561f8305f0c8050878492eb4a6fdf0ba747f606e6e5e4/lottie-clue-35.mp3?v=clue-corrections-1",
+    "generationId": "ZwdArrzsebD7Uq44bMLT"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I need to open the garden gate.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7cd51da6c1f87fb31a032790ca010edab5176ad766e6edcbeb97129d10d31b1a/lottie-clue-36.mp3?v=clue-corrections-1",
+    "generationId": "P5ouSlvW6gyQzCyEj8yV"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It looks like the right key. If only we could do something about all that rust.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/49005e891aba78337f7474c9ceb96f5019ce55524f586239a8485b13257f6e91/lottie-clue-37.mp3?v=clue-corrections-1",
+    "generationId": "3WEcmxY21I3ugSMh1RHo"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Maybe Transmutation could change that rusty key.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8dfe9b279059d00ea049c28839307c2c4dfd7f221d9127dd3afb4c0dd5e490e6/lottie-clue-38.mp3?v=clue-corrections-1",
+    "generationId": "rXjZZ29zSJLb6Pv4fUbq"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Our ghost friend can walk through solid walls.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ae168e15e283df8e1f80f9bc1d428c82b5af1b21f33cd0ff18b4ee4ff2340ab4/lottie-clue-39.mp3?v=clue-corrections-1",
+    "generationId": "9XmD85NteSbusJBnMijC"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Last Memory might tell us what's behind the basement wall.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c5e745695c6716537666826ff4a3717d64cc658351582d6062b7d676202be3ae/lottie-clue-40.mp3?v=clue-corrections-1",
+    "generationId": "MpU9zgGAJ2oShkf98r4u"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Regeneration can encourage living things to grow.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f873d9c568b4bfd84acd5bd9847c9877acc8ec7ac6ed650965407544912b2c3f/lottie-clue-41.mp3?v=clue-corrections-1",
+    "generationId": "dV3tPCYxXwE0c9IWolmj"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Razor Claws can cut more than just brambles.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/db179ba2a7d304124ebb738b742d9c062873439311bf6e6adbdae18d9eb4db5a/lottie-clue-42.mp3?v=clue-corrections-1",
+    "generationId": "h1gIfdkVaVCuDbiM8rwn"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Regeneration might make those wooden boards whole again.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77b4c952f5469cd46df6c4cbd0f20dc820db22b91fa8997690bf395b50d747f7/lottie-clue-43.mp3?v=clue-corrections-1",
+    "generationId": "kZxwb3MQ9rnPP4lYJvDA"
   }
 ];

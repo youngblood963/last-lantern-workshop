@@ -75,8 +75,10 @@ with sync_playwright() as pw:
         assert "Everything I touch breaks" in page.locator('#stage .bubble').inner_text()
         page.locator('#stage .bubble').click()
         page.locator('#stage .bubble').click()
-        flower.evaluate('e=>e.decode()')
-        assert 'flower-holding' in flower.get_attribute('src')
+        closeup=page.locator('#stage .castle-flower-portrait')
+        closeup.evaluate('e=>e.decode()')
+        assert 'flower-holding' in closeup.get_attribute('src')
+        assert flower.count()==0
         assert 'carefully places' in page.locator('#stage .bubble').inner_text()
         for _ in range(4): page.locator('#stage .bubble').click()
         flower.evaluate('e=>e.decode()')

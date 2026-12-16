@@ -25,7 +25,7 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce')
   if os.getenv('MBN_CLUE_R2')!='1':
    for row in clips.values():
-    ctx.route(row['r2Url'],lambda route,row=row:route.fulfill(body=(archive/row['filename']).read_bytes(),content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
+    ctx.route(row['r2Url'],lambda route,*,row=row:route.fulfill(body=(archive/row['filename']).read_bytes(),content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
   ctx.add_init_script("""localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-sound','off');window.clueEvents=[];
   const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){const url=this.currentSrc||this.src;this.addEventListener('playing',()=>window.clueEvents.push({url,duration:this.duration}),{once:true});return play.apply(this,args)};""")
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(URL,wait_until='domcontentloaded')

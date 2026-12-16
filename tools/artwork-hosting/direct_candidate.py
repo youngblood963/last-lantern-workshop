@@ -123,7 +123,7 @@ def selected(root):
             'ability-dig-cathedral','ability-dig-garden','ability-dig-grave','ability-furry-friends',
             'ability-keyhole','ability-mechanism','six-bootprint','ability-hand-bonnet','ability-hand-glue',
             'ability-hand-key','ability-castle-puppeteer','ability-crow-idle','ability-crow-caw',
-            'living-sofa-background','living-sofa-foreground')}
+            'living-sofa-background','living-sofa-foreground','navigation-spectral-animated','navigation-spectral-static')}
         rows = manifest(ability_art)
         if len(rows) != len(expected) or {r['path'] for r in rows} != expected:
             raise ValueError('Incomplete approved ability-artwork inventory.')

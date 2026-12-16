@@ -81,19 +81,19 @@ with sync_playwright() as pw:
         assert arrows.count() == 2
         arrow_check = arrows.evaluate_all("""nodes => nodes.map(node => {
           const rect = node.getBoundingClientRect();
-          const glyph = node.querySelector('.exit-arrow-glyph').getBoundingClientRect();
+          const art = document.querySelector('.spectral-navigation-art[data-destination="'+node.dataset.target+'"]'); const glyph = art.querySelector('.exit-arrow-glyph').getBoundingClientRect();
           const style = getComputedStyle(node);
-          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,opacity:Number(getComputedStyle(node.querySelector('span')).opacity),
+          return {width:rect.width,height:rect.height,glyphWidth:glyph.width,opacity:Number(art.dataset.opacity),
             bg:style.backgroundColor,border:style.borderWidth,title:node.getAttribute('title'),label:node.getAttribute('aria-label')};
         })""")
-        assert all(a['width'] >= 44 and a['height'] >= 44 and a['glyphWidth'] <= 25
+        assert all(a['width'] >= 44 and a['height'] >= 44 and a['glyphWidth'] >= 52
                    and a['bg'] == 'rgba(0, 0, 0, 0)' and a['border'] == '0px' and a['title'] is None for a in arrow_check), (label, arrow_check)
 
         assert all(a['opacity'] > 0 if mobile else a['opacity'] == 0 for a in arrow_check)
         if not mobile:
             arrow = arrows.first
             arrow.hover()
-            assert arrow.locator('span').evaluate("el => Number(getComputedStyle(el).opacity)") > 0
+            expect(page.locator('.spectral-navigation-art[data-destination="'+arrow.get_attribute('data-target')+'"]')).to_have_attribute('data-opacity','65')
             page.mouse.move(0,0)
         assert page.locator('.hotspot[aria-label^="Go to "]').count() == 0
 

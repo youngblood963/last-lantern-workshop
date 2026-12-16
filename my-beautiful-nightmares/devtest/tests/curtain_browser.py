@@ -19,6 +19,9 @@ with sync_playwright() as pw:
    if page.locator('.curtain-copy h2').count():
     seen.append(page.locator('.curtain-copy h2').inner_text())
     assert page.locator('.curtain-ability').inner_text()
+    if seen[-1] in ('Witch','Abomination'):
+     assert 'Special Voice Performances' in page.locator('.curtain-special').inner_text()
+     assert ('Jen' if seen[-1]=='Witch' else 'Karl') in page.locator('.curtain-special').inner_text()
     page.locator('.curtain-figure .curtain-monster').first.evaluate('e=>e.decode()')
     assert page.locator('.curtain-page').evaluate('e=>e.scrollWidth<=e.clientWidth+2')
    page.locator('.curtain-next').click()

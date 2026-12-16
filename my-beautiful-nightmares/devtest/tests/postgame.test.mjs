@@ -59,3 +59,12 @@ test('curtain call is one looping source, with sequential fade and ending silenc
  audio.selectSoundtrack('credits-end');assert.equal(sources[2].stopped,now+2.6);
  audio.enterMusicLibrary();audio.unlockSound();await settle();assert.equal(sources.length,3);
 });
+
+test('Special Voice Performances are equally attributed only on the corresponding discovered monster cards',()=>{
+ const full=curtainCards(rosterIds);
+ assert.deepEqual(full.find(c=>c.id==='witch').special,['Jen','Voice of the Witch']);
+ assert.deepEqual(full.find(c=>c.id==='abomination').special,['Karl','Voice of the Abomination']);
+ assert.equal(full.filter(c=>c.special).length,2);
+ assert.ok(curtainCards(['mumbles']).every(c=>!c.special));
+ assert.deepEqual(productionCredits[1],['Creator & Creative Director','Last Lantern Workshop™']);
+});

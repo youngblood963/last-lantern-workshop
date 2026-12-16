@@ -58,8 +58,9 @@ export const gestures={
  'living-scarecrow':'crow','spider-creature':'scuttle',medusa:'sway',witch:'magic','living-machine':'steam',
  marionettist:'bow','the-hollow-stag':'wave','living-slime':'stretch',vampire:'toast',hellhound:'wag',ghost:'mist',abomination:'flower',
 };
+export const specialPerformances={witch:['Jen','Voice of the Witch'],abomination:['Karl','Voice of the Abomination']};
 export function curtainCards(ids){
  const found=valid(ids);
- return [{type:'opening',credit:productionCredits[0]},...found.map((id,i)=>({type:'monster',id,art:bios[id][1],name:bios[id][0],ability:bios[id][2],gesture:gestures[id],credit:productionCredits[1+(i%7)]})),
+ return [{type:'opening',credit:productionCredits[0]},...found.map((id,i)=>({type:'monster',id,art:bios[id][1],name:bios[id][0],ability:bios[id][2],gesture:gestures[id],special:specialPerformances[id],credit:productionCredits[1+(i%7)]})),
  ...productionCredits.slice(1+Math.min(7,found.length)).map(credit=>({type:'credit',credit})),{type:'lottie'},{type:'results',count:found.length},{type:'secret'}];
 }

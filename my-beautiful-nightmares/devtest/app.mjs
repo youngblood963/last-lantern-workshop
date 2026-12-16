@@ -106,6 +106,7 @@ function renderCurtain(e){
     if(['steam','magic','bloom','mist','flight','dig'].includes(card.gesture)){for(let j=0;j<5;j++){const spark=el('i');spark.style.setProperty('--i',j);effects.append(spark);}}
     figure.append(effects);
     const copy=el('div','curtain-copy');copy.append(el('h2',null,card.name),el('p','curtain-ability',card.ability),el('small',null,card.credit[0]),el('h3',null,card.credit[1]));
+    if(card.special){const special=el('div','curtain-special');special.append(el('small',null,'Special Voice Performances'),el('h3',null,card.special[0]),el('p',null,card.special[1]));copy.append(special);}
     page.append(figure,copy);
   }else if(card.type==='opening'||card.type==='credit'){
     page.append(el('h2',null,card.credit[0]),el('p',null,card.credit[1]));

@@ -12,7 +12,7 @@ CAPTURE = """window.sfxEvents=[];
 const native=HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play=function(){
  if(!this.src.includes('/audio/sfx/')) return native.call(this);
- const event={file:this.src.split('/').at(-1),volume:this.volume,playing:false,animation:!!document.querySelector('.ability-animation.playing')};
+ const event={file:new URL(this.src).pathname.split('/').at(-1),volume:this.volume,playing:false,animation:!!document.querySelector('.ability-animation.playing')};
  sfxEvents.push(event);
  this.addEventListener('playing',()=>{event.playing=true;event.duration=this.duration;},{once:true});
  return native.call(this);
@@ -25,10 +25,10 @@ with sync_playwright() as pw:
   page.set_default_timeout(9000)
   page.add_init_script(CAPTURE)
   def serve(route):
-   f=FIXTURES/route.request.url.split('/')[-1]
+   f=FIXTURES/route.request.url.split('?')[0].split('/')[-1]
    if f.is_file():route.fulfill(status=200,content_type='audio/mpeg',path=str(f),headers={'access-control-allow-origin':'*'})
    else:route.continue_()
-  page.route('**/audio/sfx/**/*.mp3',serve)
+  page.route('**/audio/sfx/**/*.mp3*',serve)
   def button(name):return page.get_by_role('button',name=name,exact=True)
   def tap(loc):loc.tap() if mobile else loc.click()
   def target(id):return page.locator(f'[data-target="{id}"]')

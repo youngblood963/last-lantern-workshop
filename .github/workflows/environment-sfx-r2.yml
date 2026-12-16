@@ -46,16 +46,25 @@ jobs:
             [[ "$key" == "my-beautiful-nightmares/audio/sfx/$sha/${path##*/}" ]]
             [[ "$(stat -c %s "$path")" == "$bytes" ]]
             echo "$sha  $path" | sha256sum --check --status
-            # Reuse an already verified immutable file instead of rewriting it.
-            if curl --fail --silent --show-error --max-time 20 "https://assets.lastlanternworkshop.com/$key" --output "$downloaded" && cmp -s "$path" "$downloaded"; then
-              echo "Verified existing $key"
-              continue
+            # Never probe an unpublished public key: Cloudflare can cache a 404.
+            # Authenticated R2 HEAD does not prime the public CDN cache.
+            url="https://assets.lastlanternworkshop.com/$key"
+            case "${path##*/}" in
+              cemetery-gate.mp3|doll-crawl.mp3|dig-earth.mp3|chest-open.mp3|basement-window.mp3) ;;
+              *) url="$url?v=late-environment-sfx-1" ;;
+            esac
+            if aws s3api head-object --endpoint-url "$R2_ENDPOINT" --region auto \
+                --cli-connect-timeout 20 --cli-read-timeout 30 \
+                --bucket "$LLW_R2_BUCKET" --key "$key" >/dev/null 2>&1; then
+              echo "Found existing $key"
+            else
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+                --cli-connect-timeout 20 --cli-read-timeout 40 \
+                --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+                --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
             fi
-            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
-              --cli-connect-timeout 20 --cli-read-timeout 40 \
-              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
-              --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
-            curl --fail --silent --show-error --retry 2 --max-time 30 \
-              "https://assets.lastlanternworkshop.com/$key" --output "$downloaded"
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 30 \
+              "$url" --output "$downloaded"
             cmp "$path" "$downloaded"
+            echo "Verified $key"
           done

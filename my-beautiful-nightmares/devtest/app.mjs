@@ -6,10 +6,10 @@ import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapt
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=sprite-placement-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=sprite-placement-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ability-visuals-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=sprite-placement-1';
+  workshopTargets } from './chapter-five.mjs?v=ability-visuals-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=sprite-placement-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
@@ -17,7 +17,7 @@ import { interactionHighlight, highlightMasks } from './interaction-highlights.m
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sprite-placement-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ability-visuals-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=sprite-placement-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=sprite-placement-1';
@@ -28,7 +28,7 @@ import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=sprite-placement-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=narrative-corrections-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=ability-visuals-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=environmental-1';
@@ -357,6 +357,9 @@ const abilityAnimations = {
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
   'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
+  'six-crawl': {bounds:[78,55,9,20],duration:3200,asset:'doll-porch'},
+  'six-shrink': {bounds:[78,60,9,15],duration:3200,asset:'mumbles-porch'},
+  'six-tear': {bounds:[54,20,24,44],duration:3200,asset:'razor-claws'},
 };
 let abilityPlayback = null;
 let mausoleumRattle = null;
@@ -1100,6 +1103,24 @@ function renderOrdinaryScenery(priority=false) {
   }
 }
 
+// Subtle scene-relative musical notes for successful singing only. No audio replacement.
+const singingEffects = {'farm-hypnosis':[38,51,10,-4],'five-hypnosis':[32,53,1,-8],'six-hypnosis':[21,40,-12,-4]};
+const singingSeen=new WeakSet();
+function renderSingingNotes(dialogue){
+  const coords=singingEffects[dialogue?.sceneEffect];
+  if(!coords||dialogue.index!==0||singingSeen.has(dialogue)||state.reduceMotion||reducedMotion.matches)return;
+  singingSeen.add(dialogue);
+  const [x,y,dx,dy]=coords;
+  for(let i=0;i<3;i++){
+    const note=pos(el('span','ability-singing-note',i===1?'♫':'♪'),[x+i*1.6,y+i*2.5,3.5,6]);
+    note.setAttribute('aria-hidden','true');
+    note.style.setProperty('--song-x',`${dx/3.5*100}%`);
+    note.style.setProperty('--song-y',`${dy/6*100}%`);
+    note.style.setProperty('--song-delay',`${i*220}ms`);
+    stage.append(note);
+  }
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
@@ -1143,12 +1164,18 @@ function renderStage() {
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
     if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
     if(effect==='six-spiders')for(let i=0;i<3;i++)sprite('farm-spider',[73+i*3,60,3.5,5.5],'castle-grayscale castle-spiders');
-    if(effect==='six-crawl'||effect==='six-shrink')sprite(effect==='six-shrink'?'mumbles':'doll',[69,56,10,18],'castle-crawl');
     if(effect==='six-shadow')sprite('shadow',[17,55,10,18],'castle-shadow');
-    if(effect==='six-tear')sprite('six-prop-tapestry',[67,12,17,33],'castle-tear');
+    if(effect==='six-tear'&&abilityPlayback)sprite('six-prop-tapestry',[67,12,17,33],'castle-grayscale');
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
-    if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
+    if(effect==='six-footprints') (castleFootprints[room]??[]).forEach(([x,y,w,h,angle],index)=>{
+      const print=sprite('six-bootprint',[x,y,w,h],'castle-footprint');
+      print.style.setProperty('--footprint-angle',`${angle}deg`);
+      print.style.setProperty('--footprint-delay',`${index*180}ms`);
+      print.style.setProperty('--footprint-mirror',index%2===0?'1':'-1');
+    });
     
+    renderSingingNotes(state.dialogue);
+    if(abilityPlayback){stage.append(abilityPlayback.node);return;}
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       renderOrdinaryScenery();
@@ -1266,6 +1293,7 @@ function renderStage() {
     }
   }
   renderOrdinaryScenery(true);
+  renderSingingNotes(dialogue);
   if (abilityPlayback) {
     if (!abilityPlayback.clearing) stage.append(abilityPlayback.node);
     return;
@@ -1357,8 +1385,8 @@ function render() {
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
-  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
-  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
+  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback);
+  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   syncVisibleVoice();
@@ -1804,6 +1832,7 @@ function animateWorkshop(now) {
 }
 requestAnimationFrame(animateWorkshop);
 window.addEventListener('pagehide',() => { if (!$('game').hidden) autosave(); });
+
 
 
 

@@ -967,7 +967,10 @@ dialog.options-panel {
 .castle-cinematic{background:#000;animation:castle-transition 1.5s both}
 @keyframes castle-transition{0%,100%{opacity:0}40%,60%{opacity:.92}}
 .castle-telescope{position:absolute;left:17%;top:2%;width:66%;height:94%;object-fit:cover;clip-path:circle(44%);box-shadow:0 0 0 100vmax #000;pointer-events:none}
-.castle-footprints{position:absolute;right:20%;bottom:24%;font-size:5vw;color:#eee;letter-spacing:1vw;transform:rotate(-28deg);pointer-events:none}
+.castle-footprint{object-fit:fill;opacity:.75;filter:brightness(1.35);pointer-events:none;transform:rotate(var(--footprint-angle)) scaleX(var(--footprint-mirror));animation:castle-footprint-reveal .35s var(--footprint-delay) ease-out both}
+@keyframes castle-footprint-reveal{from{opacity:0}to{opacity:.75}}
+.reduce .castle-footprint{animation:none}
+@media(prefers-reduced-motion:reduce){.castle-footprint{animation:none}}
 .castle-homecoming{background:#000;animation:castle-ending 2.5s forwards}
 @keyframes castle-ending{from{opacity:0}to{opacity:1}}
 .reduce .castle-cinematic,.reduce .castle-snow{display:none}
@@ -1170,3 +1173,13 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 \n.reduce .achievement-toast{animation:none;transition:none}\n/* Keep the decorative filigree within the scrolling gallery's viewport. */
 .achievement-panel::after{inset:0}
 .achievement-panel{overflow-x:hidden}
+
+
+/* Reuse the articulated crawling cels, with a castle-specific path into the doggie door. */
+.ability-animation.six-crawl.playing img,.ability-animation.six-shrink.playing img{animation:castle-doggie-entry var(--ability-duration) linear both;transform-origin:center bottom}
+@keyframes castle-doggie-entry{0%,30%{transform:none;opacity:1}85%{transform:translate(12%,-22%) scale(.72);opacity:1}100%{transform:translate(16%,-28%) scale(.55);opacity:0}}
+
+.ability-singing-note{position:absolute;z-index:3;display:grid;place-items:center;color:#d6b9ee;font:clamp(12px,2.3vw,30px) Georgia,serif;text-shadow:0 0 .35rem #c1a0f2;pointer-events:none;opacity:0;animation:ability-singing 1.9s var(--song-delay) ease-out both}
+@keyframes ability-singing{0%{opacity:0;transform:translate(0,0) scale(.65)}22%{opacity:.7}75%{opacity:.5}100%{opacity:0;transform:translate(var(--song-x),var(--song-y)) scale(1.03)}}
+.reduce .ability-singing-note{display:none}
+@media(prefers-reduced-motion:reduce){.ability-singing-note{display:none}}

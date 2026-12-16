@@ -40,7 +40,7 @@ export const chapterThreeBios = {
 // Sprite and interaction bounds share the same artwork-relative coordinates.
 export const cathedralPlacement = {
   sister:[49,54,19,40], brother:[62,48,15,46], bucket:[60,80,6,11], pole:[77,65,10,25],
-  gargoyle:[32,49,28,48], fisher:[43,45,22,35], water:[72,54,18,13],
+  gargoyle:[32,49,28,48], fisher:[43,45,22,35], water:[65,50,18,12],
   siren:[65,28,33,36], tail:[71,37,22,27], troll:[23,35,30,59],
 };
 export const chapterThreeTargets = {
@@ -399,3 +399,4 @@ export function hintChapterThree(s) {
   say(s,'Lottie',text);
   s.dialogue.hint = true;
 }
+

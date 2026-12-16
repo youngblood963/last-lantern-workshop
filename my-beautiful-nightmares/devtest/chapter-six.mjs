@@ -232,6 +232,11 @@ export function restoreCastleDialogue(s){
  }
  return null;
 }
+// Heightened Senses: perspective-matched floor-only tracks; never place prints on masonry.
+export const castleFootprints = {
+ 'six-caretaker': [[51,91,3.5,5.8,30],[57,85,3.2,5.1,35],[59,79,2.9,4.5,35],[65,75,2.5,3.8,30],[68,70.5,2.2,3.4,30],[71,67.5,2,2.8,24]],
+ 'six-boiler': [[65,92,3.5,5.8,46],[72,87,3.2,5.1,48],[77,82,2.9,4.5,52],[83,79,2.5,3.8,53],[88,75.4,2.2,3.4,56],[93,72.8,2,2.8,58]],
+};
 export function castleSceneArt(s){
  const q=castle(s);
  switch(s.room){
@@ -367,7 +372,7 @@ export function castleInspect(s,t,cursor,selection){
  case 'kitchen-door':say(s,q.window>=3?"Maybe someone really small could fit under there...":q.window?"Maybe we should check again in a little while.":"I wonder if she's still in there. Maybe we should peek through the window.");break;
  case 'front-door':if(s.room==='six-grand-hall'&&hand){q.front=true;say(s,'There! Unlocked.');}else say(s,"It's locked from the inside.");break;
  case 'garden-gate':if(i==='six-garden-key'){q.garden=true;consume(s,i);say(s,'It fits!');}else say(s,i==='six-rusted-key'?"It's so rusty! I don't think it'll turn.":"It's locked. I need a key.");break;
- case 'den-door':if(retireLines[a]&&q.window>=3)lines(s,retireLines[a],'six-retire');else say(s,"They're all in there. I need to convince them it's time for bed.");break;
+ case 'den-door':if(retireLines[a]&&q.window>=3)lines(s,retireLines[a],'six-retire',a==='siren'?'six-hypnosis':null);else say(s,"They're all in there. I need to convince them it's time for bed.");break;
  case 'bathroom-door':if(a==='spider-creature'&&q.retired&&q.dogSecured)lines(s,[['Housekeeper',"Spiders! Oh, absolutely not! I'm going to bed!"]],'six-bath','six-spiders');else say(s,q.dogSecured?"I don't think she'll stay in there very long if the water gets cold.":"I'd better settle the dog first.");break;
  case 'boiler-control':if(hand&&q.dogSecured)lines(s,[['Housekeeper',"Oh, wonderful! The hot water's gone again. I suppose I'll just go to bed."]],'six-bath','six-boiler');else say(s,q.dogSecured?"That controls the hot water.":"I'd better settle the dog first.");break;
  case 'caretaker-door':if(q.retired&&(i==='six-bedroom-key'||a==='shadow-creature')){q.caretakerOpen=true;if(i)consume(s,i);lines(s,[['Lottie',"It's unlocked."]],null,a==='shadow-creature'?'six-shadow':null);}else say(s,"It's locked.");break;
@@ -433,3 +438,4 @@ export function hintCastle(s){
  say(s,message);
  s.dialogue.hint=true;
 }
+

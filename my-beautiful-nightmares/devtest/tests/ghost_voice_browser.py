@@ -1,5 +1,5 @@
 """Verify the five Ghost recordings via the real dialogue UI on desktop/mobile."""
-import os,json
+import os,json,zipfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -11,7 +11,15 @@ lottie=Path(os.getenv('MBN_LOTTIE_ARCHIVE_DIR') or archive.parent/'chapter-six-l
 if (lottie/'manifest.json').exists():
     for r in json.loads((lottie/'manifest.json').read_text())['recordings']:
         if r['text'] in ("You're a ghost! I met someone a little like you at an old church.", 'Yes!', "I'll go look for him!"):
-            clips[r['r2Url']]=(lottie/r['filename']).read_bytes()
+            target=lottie/r['filename']
+            if target.exists(): data=target.read_bytes()
+            else:
+                for part in sorted(lottie.glob('part-*.zip')):
+                    with zipfile.ZipFile(part) as z:
+                        if r['filename'] in z.namelist():
+                            data=z.read(r['filename']);break
+                else: raise FileNotFoundError(r['filename'])
+            clips[r['r2Url']]=data
             by_text[r['text']]=r
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
@@ -33,6 +41,6 @@ with sync_playwright() as pw:
             page.locator('#stage .bubble').click()
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('ghost')")
         assert not errors,errors
-        print(f'{label}: all five actual Ghost recordings played and matched displayed text',flush=True)
+        print(f'{label}: all five Ghost recordings and three Lottie responses played and matched displayed text',flush=True)
         ctx.close()
     browser.close()

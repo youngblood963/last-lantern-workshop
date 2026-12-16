@@ -4,7 +4,7 @@ import {rosterIds,mergeProfile,readProfile} from '../postgame.mjs';
 import {voiceAssets} from '../voice-assets.mjs';
 import {signatureSelections,hellhoundBark} from '../signature-audio.mjs';
 import {signatureRecording,toggleSignatureVoice,stopSignatureVoice,suspendVoiceForSanctuary,syncDialogueVoice,clearDialogueVoice,voiceEnabled,setVoiceEnabled} from '../voice.mjs';
-import {unlockSound,setSoundEnabled,setMusicVolume} from '../audio.mjs?v=hide-seek-music-1';
+import {unlockSound,setSoundEnabled,setMusicVolume} from '../audio.mjs?v=independent-audio-1';
 
 const instances=[];
 class FakeAudio extends EventTarget{
@@ -56,7 +56,7 @@ test('every signature plays, toggles off, plays again, and ends with no lingerin
   const events=[];
   assert.equal(toggleSignatureVoice(id,rosterIds,v=>events.push(v)),true);
   assert.equal(active().length,1,id);assert.equal(playing().src,signatureRecording(id).url,id);
-  if(id==='hellhound')assert.equal(playing().volume,.4);
+  if(id==='hellhound')assert.equal(playing().volume,.4*.8);
   assert.equal(toggleSignatureVoice(id,rosterIds),false);
   assert.equal(active().length,0);assert.deepEqual(events,[true,false]);
   assert.equal(toggleSignatureVoice(id,rosterIds),true);

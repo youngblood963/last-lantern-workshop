@@ -89,6 +89,10 @@ export const interactionGeometryInventory=()=>({arrows:Object.values(arrows).red
 // Keep the broad wall ability region while reserving the visible rubber patch.
 // Even with a wall ability selected, the patch itself cannot be mistaken for masonry.
 export function interactionClip(state,id,bounds) {
+ // Trace the sky around the cathedral silhouette; the bridge/lake lookout to the
+ // right remains generous while the roof, gargoyle and navigation stay distinct.
+ if(state.room==='cathedral-rooftop'&&id==='roof-flight')return 'polygon(0 0,100% 0,100% 100%,69% 100%,69% 70%,0 70%)';
+ if(state.room==='six-rooftop'&&id==='sky')return 'polygon(0 0,100% 0,100% 80%,95% 80%,92% 42%,90% 80%,66% 80%,64% 91%,53% 100%,44% 100%,34% 89%,20% 83%,13% 86%,8% 50%,5% 87%,0 87%)';
  if(state.room!=='six-boiler'||id!=='basement-wall'||state.acquired.includes('six-rubber-patch'))return null;
  const [x,y,w,h]=bounds;
  const [px,py,pw,ph]=targets['six-boiler']['six-rubber-patch'];

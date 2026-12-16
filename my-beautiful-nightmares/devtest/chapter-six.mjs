@@ -265,7 +265,7 @@ const specs={
  'six-storage':{'six-rusted-key':[[62,45,7,9],'Old Rusted Key']},
  'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
- 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[25,0,50,40],'Open Night Sky']}
+ 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,49],'Open Night Sky']}
 };
 export function castleTargetVisible(s,t){
  const q=castle(s);
@@ -332,6 +332,7 @@ export function castleInteraction(s,t,cursor,selection){
  if(!castleTargetVisible(s,t)||s.dialogue||s.finished)return null;
  if(selection&&cursor!=='hand')return null;
  if(selection&&!(selection.type==='ability'?has(s,selection.id):s.inventory.includes(selection.id)))return null;
+ if(t==='sky'&&!(cursor==='eye'&&!selection)&&!(cursor==='hand'&&selection?.type==='ability'&&selection.id==='gargoyle'&&has(s,'gargoyle')))return null;
  if(t==='forge-plaque'&&(cursor!=='eye'||selection))return null;
  if(t==='housekeeper-door'&&qOpen(s)&&!selection&&!(castle(s).dogIn&&cursor==='hand'))return null;
  return {kind:selection?'use':cursor==='eye'?'examine':'interact',label:specs[s.room][t][1]};
@@ -356,6 +357,7 @@ export function castleInspect(s,t,cursor,selection){
  if(!castleInteraction(s,t,cursor,selection))return '';
  const q=castle(s), a=selection?.type==='ability'?selection.id:null, i=selection?.type==='item'?selection.id:null, hand=cursor==='hand'&&!selection, eye=cursor==='eye'&&!selection,talk=cursor==='talk'&&!selection;
  const fail=()=>say(s,"I don't think that will help.");
+ if(t==='sky'&&!(cursor==='eye'&&!selection)&&!(cursor==='hand'&&selection?.type==='ability'&&selection.id==='gargoyle'&&has(s,'gargoyle')))return null;
  if(t==='forge-plaque'){lines(s,forgePlaqueDialogue,null,'six-forge-plaque');return '';}
  if(Object.hasOwn(chapterSixItems,t)&&hand){
   if(t==='six-dog-biscuit'){if(!s.inventory.includes(t))s.inventory.push(t);if(!s.acquired.includes(t))s.acquired.push(t);}else give(s,t);
@@ -406,7 +408,8 @@ export function hintCastle(s){
  const q=castle(s),bag=id=>s.inventory.includes(id);
  const clue=(id,first,next)=>progressiveClue(s,'six-'+id,first,next);
  let message;
- if(!q.kitchenOpen){
+ if(s.room==='six-rooftop'&&q.crossing)message='I know someone who can fly.';
+ else if(!q.kitchenOpen){
   if(!q.kitchenLocked)message='Perhaps I can get into the kitchen without being noticed.';
   else if(!q.window)message="I wonder if she's still in there. Maybe we should peek through the window.";
   else if(q.window<3)message="Maybe we should check again in a little while.";

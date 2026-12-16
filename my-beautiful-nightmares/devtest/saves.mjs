@@ -1,4 +1,4 @@
-import { localKey, readProgress, normalizeChapter, normalizeMonsterIds, validateSavedDialogue } from './world.mjs?v=save-integrity-1';
+import { localKey, readProgress, normalizeChapter, normalizeMonsterIds, validateSavedDialogue } from './world.mjs?v=independent-playtest-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

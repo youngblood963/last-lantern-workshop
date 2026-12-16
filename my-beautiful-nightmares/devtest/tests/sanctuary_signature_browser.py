@@ -68,7 +68,7 @@ with sync_playwright() as pw:
  assert page.locator('.sanctuary-speaker').count()==1
  page.get_by_role('button',name='Close',exact=True).click()
  page.locator('#options').click()
- page.get_by_role('button',name='Voice: ON',exact=True).click()
+ page.get_by_role('checkbox',name='Character Dialogue',exact=True).click()
  page.get_by_role('button',name='Close',exact=True).click()
  page.locator('#sanctuary').click();page.get_by_role('button',name='Mumbles',exact=True).click()
  assert page.locator('.sanctuary-speaker').is_disabled()

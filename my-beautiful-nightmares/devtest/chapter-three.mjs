@@ -50,7 +50,8 @@ export const chapterThreeTargets = {
   'cathedral-rooftop':{
     brother:['Upstairs Brother',cathedralPlacement.brother], bucket:['Worm Bucket',cathedralPlacement.bucket],
     pole:['Fishing Pole',cathedralPlacement.pole], gargoyle:['Gargoyle',cathedralPlacement.gargoyle],
-    'roof-flight':['Open Sky',[80,7,16,22]],
+    'roof-flight':['Open Sky and Distant Bridge',[65,0,35,70]],
+    'roof-flight-west':['Sky Between the Towers',[26,0,23,42]],
   },
   'moonlit-dock':{fisher:['Fishing Boy',cathedralPlacement.fisher], 'dock-water':['Ripples',cathedralPlacement.water], 'dock-steps':['Stone Steps',[13,58,21,29]]},
   'aerial-lake':{ crow:['Crow',[31,7,29,19]], 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[48,58,17,16]], 'return-roof':['Cathedral Rooftop',[7,7,12,23]]},
@@ -102,7 +103,7 @@ function available(state, target) {
     case 'sacristy-chest': return !state.found.includes('banshee');
     case 'dock-water': return bubblesActive(q);
     case 'crow-feather': return !state.acquired.includes(target);
-    case 'roof-flight': return state.found.includes('gargoyle');
+    case 'roof-flight': case 'roof-flight-west': return true;
     default: return true;
   }
 }
@@ -114,6 +115,7 @@ export function chapterThreeInteraction(state, target, mode, selection) {
   const entry = chapterThreeTargets[state.room]?.[target];
   if (!entry || !available(state,target)) return null;
   if (mode === 'talk' && !['sister','brother','fisher','gargoyle','troll'].includes(target) && !selection) return null;
+  if(target.startsWith('roof-flight') && !(mode==='eye'&&!selection) && !(mode==='hand'&&selection?.type==='ability'&&selection.id==='gargoyle'&&state.found.includes('gargoyle')))return null;
   const shadowed = target === 'troll' && !cathedral(state).trollRevealed;
   return {
     label:shadowed ? 'Figure' : entry[0],
@@ -293,8 +295,9 @@ export function inspectChapterThree(s, target, mode, selection) {
       }
       break;
     case 'roof-flight':
+    case 'roof-flight-west':
     case 'bridge-flight':
-      if (mode==='eye' && !selection && s.found.includes('gargoyle')) { say(s,'Lottie',"Look at the lake and that old bridge down there!"); return ''; }
+      if (mode==='eye' && !selection && (target.startsWith('roof-flight')||s.found.includes('gargoyle'))) { say(s,'Lottie',"Look at the lake and that old bridge down there!"); return ''; }
       if (ability('gargoyle')) { changeRoom(s,'aerial-lake'); return ''; }
       break;
     case 'return-roof':
@@ -375,7 +378,9 @@ export function hintChapterThree(s) {
   const q = cathedral(s), bag=id=>s.inventory.includes(id), found=id=>s.found.includes(id);
   let text;
   const clue=(id,first,next)=>progressiveClue(s,'three-'+id,first,next);
-  if ((!q.brotherGone || !q.fisherGone) && !s.hints?.['clue:three-children']) {
+  if(s.room==='cathedral-rooftop'&&found('gargoyle')&&!q.toothResolved){
+    text=clue('roof-flight',"Look at the lake and that old bridge down there!","Our friend can fly from an open perch.");
+  } else if ((!q.brotherGone || !q.fisherGone) && !s.hints?.['clue:three-children']) {
     text=clue('children','Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.');
   } else if (!q.fisherGone && bag('worm') && s.room==='moonlit-dock') {
     text='He’s watching the water so closely he’s forgotten what’s behind him.';

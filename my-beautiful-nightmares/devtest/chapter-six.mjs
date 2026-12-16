@@ -1,4 +1,5 @@
 // Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
+import { startEpilogue, nextEpiloguePage, restoreEpilogue } from "./epilogue.mjs?v=look-closer-1";
 import { speak, give, consume } from "./progress.mjs";
 const r=(name,art,exits)=>({name,art,exits});
 const e=(direction,bounds)=>[direction,bounds];
@@ -171,7 +172,8 @@ export function finishCastleDialogue(s,after){
   if(!has(s,after))s.found.push(after);
   lines(s,[['Lottie',after==='abomination'?"Thank you, my friend.":'A new friend!']],null,'six-recruited-'+after);
  }
- if(after==='six-homecoming')q.homecoming=true;
+ if(after==='six-homecoming')startEpilogue(s);
+ if(after==='six-epilogue-page')nextEpiloguePage(s);
 }
 export function restoreCastleProgress(s){
  const q=castle(s);
@@ -182,6 +184,7 @@ export function restoreCastleProgress(s){
  else q.gameplayVersion=2;
 }
 export function restoreCastleDialogue(s){
+ if(castle(s).homecoming){restoreEpilogue(s);return s.dialogue;}
  const d=s.dialogue;
  if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length)return d;
  return null;

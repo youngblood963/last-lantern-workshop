@@ -146,11 +146,19 @@ with sync_playwright() as pw:
             expect(page.locator('.interaction-lit')).to_have_count(0)
         else:
             assert page.locator('.interaction-lit').count() == 0
+            # Touchscreen event delivery, not emulated mouse clicks, with assistance ON.
+            page.get_by_role('button', name='Eye', exact=True).tap()
+            page.locator('[data-target="box"]').tap()
+            assert page.locator('.bubble').is_visible()
+            assert page.locator('.interaction-lit').count() == 0
+            finish_dialogue(page)
+            page.get_by_role('button', name='Hand', exact=True).tap()
         page.get_by_role('button', name='Options', exact=True).click()
         page.get_by_role('button', name='Interaction Highlights: ON', exact=True).click()
         page.get_by_role('button', name='Close', exact=True).click()
         assert box.bounding_box() == bounds_off
-        box.click()
+        if mobile: box.tap()
+        else: box.click()
         finish_dialogue(page)
         assert page.locator('.interaction-lit').count() == 0
         page.get_by_role('button', name='Inventory', exact=True).click()

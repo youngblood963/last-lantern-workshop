@@ -1,10 +1,10 @@
-import {bios,chapterLabel,newGame,rooms,mainIds} from './world.mjs?v=environmental-1';
-import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=environmental-1';
+import {bios,chapterLabel,newGame,rooms,mainIds} from './world.mjs?v=hotspot-corrections-1';
+import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=hotspot-corrections-1';
 import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=environmental-1';
 import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=environmental-1';
 import {chapterFiveMonsters,chapterFiveRooms,startChapterFive} from './chapter-five.mjs?v=environmental-1';
-import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=environmental-1';
-import {newTutorial} from './tutorial.mjs?v=environmental-1';
+import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=hotspot-corrections-1';
+import {newTutorial} from './tutorial.mjs?v=hotspot-corrections-1';
 import {startEpilogue} from './epilogue.mjs?v=look-closer-1';
 export const groups=[['mumbles'],Object.values(mainIds),chapterTwoMonsters,chapterThreeMonsters,chapterFourMonsters,chapterFiveMonsters,['ghost','abomination','vampire','hellhound']];
 export const rosterIds=groups.flat();

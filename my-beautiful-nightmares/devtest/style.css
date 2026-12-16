@@ -369,7 +369,10 @@ dialog header, dialog nav {
 }
 .interaction-highlights-on .interaction-mask.interaction-lit { opacity: 1; }
 .interaction-highlights-on .interaction-lit { filter: var(--interaction-light); }
-.interaction-highlights-on .prop.interaction-lit { filter: grayscale(1) var(--interaction-light); }
+.interaction-highlights-on .prop.interaction-lit,
+.interaction-highlights-on .five-natural.interaction-lit,
+.interaction-highlights-on .five-inactive.interaction-lit,
+.interaction-highlights-on .castle-grayscale.interaction-lit { filter: grayscale(1) var(--interaction-light); }
 .interaction-highlights-on .prop.tutorial-item.interaction-lit { filter: var(--interaction-light); }
 .bubble {
   z-index: 5;
@@ -938,7 +941,6 @@ dialog.options-panel {
 /* Chapter Five prop and inspection states */
 .five-doll-mirror {transform:scaleX(-1)}
 .five-panorama .five-distant-wendigo {width:7%;filter:brightness(0);bottom:42%}
-.interaction-highlights-on .five-flight-target {background:radial-gradient(ellipse,rgba(157,91,224,.32),transparent 70%)}
 .five-cog-drop {animation:five-cog-landing .8s ease-in both}
 @keyframes five-cog-landing {to {transform:translate(-120%,860%) rotate(100deg)}}
 .five-memory-still {width:min(84vw,850px);max-height:67vh;object-fit:contain;animation:none}
@@ -950,10 +952,6 @@ dialog.options-panel {
 .five-gearbox-slot-1 {clip-path:inset(0 0 0 50%)}
 .five-gearbox-target {position:absolute;background:transparent;border:0;box-shadow:none;cursor:pointer}
 .five-gearbox-target:hover,.five-gearbox-target:focus-visible {background:transparent;outline:0;box-shadow:none}
-@media (hover:hover) and (pointer:fine) {
-  .interaction-highlights-on .five-gearbox-target:hover {background:#8236b82a;outline:1px solid #d1a1ff}
-}
-.interaction-highlights-on .five-gearbox-target:focus-visible {background:#8236b82a;outline:1px solid #d1a1ff}
 
 /* Chapter Six characters remain passive scene sprites, with no interaction targets. */
 .castle-grayscale { filter: grayscale(1); }

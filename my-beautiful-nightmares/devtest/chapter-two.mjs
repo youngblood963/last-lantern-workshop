@@ -138,6 +138,8 @@ const available = (s,id) => {
   const q = cemetery(s);
   if (pickup.has(id) && s.acquired.includes(id)) return false;
   if (id === 'cottage-key') return q.keyLit && !q.door;
+  if (id === 'hedge') return !q.hedge;
+  if (id === 'dark-floor' && (q.keyLit || q.door || s.acquired.includes('cottage-key'))) return false;
   if (id === 'ointment') return q.excavated;
   if (id === 'remains') return !s.found.includes('skeleton');
   if (id === 'teddy') return teddyAtCottage(s);
@@ -150,7 +152,7 @@ export function chapterTwoInteraction(s,target,mode,selection) {
   if (s.dialogue) return null;
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterTwoRooms[s.room][0]}`} : null;
   const object = chapterTwoTargets(s.room)[target];
-  if (target === 'dark-floor' && selection?.id === 'light' && mode === 'hand' && object) return {label:'Shine Flashlight Under the Bench'};
+  if (target === 'dark-floor' && selection?.id === 'light' && mode === 'hand' && object && available(s,target)) return {label:'Shine Flashlight Under the Bench'};
   if (target === 'porch' && cemetery(s).shovelLit && mode === 'hand' && !selection && object) return {label:'Reach Under the Porch'};
   if (!object || !available(s,target)) return null;
   const name = target === 'wolf' && cemetery(s).wolf ? 'Werewolf' : object[0];

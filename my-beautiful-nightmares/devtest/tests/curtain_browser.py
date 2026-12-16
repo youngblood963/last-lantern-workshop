@@ -14,7 +14,7 @@ with sync_playwright() as pw:
   assert page.locator('#chapter-select').is_hidden() and page.locator('#music-library').is_hidden()
   page.locator('#continue').click()
   page.locator('.curtain-opening').wait_for()
-  seen=[]
+  seen=[];thanks_seen=False
   while not page.locator('.curtain-results').count():
    if page.locator('.curtain-copy h2').count():
     seen.append(page.locator('.curtain-copy h2').inner_text())
@@ -24,8 +24,13 @@ with sync_playwright() as pw:
      assert ('Jen' if seen[-1]=='Witch' else 'Karl') in page.locator('.curtain-special').inner_text()
     page.locator('.curtain-figure .curtain-monster').first.evaluate('e=>e.decode()')
     assert page.locator('.curtain-page').evaluate('e=>e.scrollWidth<=e.clientWidth+2')
+   if page.locator('.curtain-thanks').count():
+    assert 'To our friends and family who believed in us' in page.locator('.curtain-thanks').inner_text()
+    assert "Thank you for helping bring Lottie's world to life." in page.locator('.curtain-thanks').inner_text()
+    thanks_seen=True
    page.locator('.curtain-next').click()
   assert len(seen)==len(ids),seen
+  assert thanks_seen
   assert f'{len(ids):02d} / 25' in page.locator('.curtain-results').inner_text()
   page.locator('.curtain-mystery').wait_for(timeout=12000)
   assert page.locator('.curtain-mystery').is_disabled()

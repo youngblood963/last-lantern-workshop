@@ -1144,3 +1144,8 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .curtain-special h3{color:#e6c78e;font-size:clamp(.95rem,2.2vw,1.8rem)}
 .curtain-special p{font-size:clamp(.65rem,1.6vw,1.1rem)}
 @media(max-width:520px){.curtain-special{padding-top:.25rem;margin-top:.15rem;gap:.08rem}.curtain-special small{font-size:.58rem}.curtain-special h3{font-size:.88rem}.curtain-special p{font-size:.62rem}}
+
+.curtain-thanks{padding:5% 10%;gap:clamp(.4rem,2vw,1.7rem)}
+.curtain-thanks p{max-width:37rem;line-height:1.55}
+.curtain-thanks p:last-of-type{font-style:italic;color:#e6c78e}
+@media(max-width:520px){.curtain-thanks{padding:3% 8% 12%;gap:.35rem}.curtain-thanks p{line-height:1.35;font-size:clamp(.7rem,3.1vw,1rem)}}

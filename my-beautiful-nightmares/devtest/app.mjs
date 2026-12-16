@@ -1,4 +1,4 @@
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=curtain-call-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=curtain-call-2';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ghost-dialogue-2';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -8,7 +8,7 @@ import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=ghost-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-1';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=final-lullaby-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-dialogue-2';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-dialogue-2';
@@ -110,6 +110,8 @@ function renderCurtain(e){
     page.append(figure,copy);
   }else if(card.type==='opening'||card.type==='credit'){
     page.append(el('h2',null,card.credit[0]),el('p',null,card.credit[1]));
+  }else if(card.type==='thanks'){
+    page.append(el('h2',null,card.lines[0]),el('p',null,card.lines[1]),el('p',null,card.lines[2]));
   }else if(card.type==='lottie'){
     const wave=el('div','curtain-lottie-wave');
     wave.append(image(art('lottie'),'lottie-wave-body','Lottie'),image(art('lottie'),'lottie-wave-arm',''));
@@ -124,7 +126,7 @@ function renderCurtain(e){
   stage.append(page);
   if(card.type!=='secret'){
     const advanceCard=()=>{if(curtainState!==state||curtainKey!==key)return;e.curtainIndex=i+1;render();};
-    const duration=card.type==='monster'?4700:card.type==='lottie'?4300:card.type==='results'?7200:4500;
+    const duration=card.type==='monster'?4700:card.type==='lottie'?4300:card.type==='thanks'?11500:card.type==='results'?7200:4500;
     const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
     page.append(next);
     const tick=()=>{if(panel.open){curtainTimer=setTimeout(tick,250);return;}advanceCard();};

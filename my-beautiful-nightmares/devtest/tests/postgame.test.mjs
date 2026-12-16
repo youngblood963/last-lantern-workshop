@@ -68,3 +68,10 @@ test('Special Voice Performances are equally attributed only on the correspondin
  assert.ok(curtainCards(['mumbles']).every(c=>!c.special));
  assert.deepEqual(productionCredits[1],['Creator & Creative Director','Last Lantern Workshop™']);
 });
+
+test('approved Special Thanks wording appears just before Lottie’s goodbye without exposing undiscovered monsters',()=>{
+ const cards=curtainCards(['mumbles']);
+ assert.equal(cards.at(-4).type,'thanks');
+ assert.deepEqual(cards.at(-4).lines,['Special Thanks','To our friends and family who believed in us, encouraged our creativity, and supported us throughout this little adventure.',"Thank you for helping bring Lottie's world to life."]);
+ assert.equal(cards.at(-3).type,'lottie');
+});

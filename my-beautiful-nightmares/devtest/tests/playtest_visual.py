@@ -36,7 +36,8 @@ with sync_playwright() as pw:
     page.wait_for_timeout(1200);page.locator('.curtain-page').screenshot(path=str(out/f'{label}-farewell.png'),animations='allow')
    page.locator('.curtain-next').click()
   assert seq==len(ids);assert f'{len(ids):02d} / 25' in page.locator('.curtain-results').inner_text()
-  page.locator('.curtain-mystery').wait_for(timeout=12000);assert page.locator('.curtain-mystery').is_disabled()
+  page.get_by_role('button',name='Return to Main Menu').wait_for(timeout=12000)
+  assert page.locator('.curtain-mystery').count()==0 # Superseded by the approved permanent Hide-and-Seek unlock.
   page.get_by_role('button',name='Return to Main Menu').click();assert page.locator('#chapter-select').is_visible()
   assert not errs,errs;print(label,'credits',seq,'centered and bounded',flush=True)
   # Inspect each dialogue-bearing epilogue illustration directly at three aspect ratios.

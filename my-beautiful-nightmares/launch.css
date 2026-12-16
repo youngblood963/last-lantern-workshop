@@ -23,3 +23,8 @@ body.midnight-workshop .mbn-announcement{position:relative;z-index:2;flex:none;d
 body.midnight-workshop .mbn-announcement .mbn-launch-button{width:255px;min-height:60px;flex:none}
 @media(max-width:700px){body.midnight-workshop .mbn-announcement{padding:5px 8px 5px 82px;gap:3px;flex-wrap:wrap;min-height:80px}.mbn-announcement-mumbles{left:4px;width:94px}.mbn-announcement-copy{gap:0}.mbn-announcement-copy strong{font-size:1rem}body.midnight-workshop .mbn-announcement .mbn-launch-button{width:205px;min-height:44px;padding:10px 30px}.mbn-announcement-copy span{font-size:.65rem}body.nightmares-storybook .storybook-opening{width:100%}}
 @media(prefers-reduced-motion:reduce){body.midnight-workshop .mbn-launch-button,body.midnight-workshop .storybook .storybook-button{transition:none}}
+
+/* Replace the baked-in development plaque without cropping the poster. */
+.storybook-release-plaque{position:absolute;z-index:1;left:33%;top:90%;width:34%;height:8%;display:flex;align-items:center;justify-content:center;background:url('./launch-button.svg') center/100% 100% no-repeat,#211627;color:#f5e7ff;font:700 clamp(.52rem,1.3vw,1rem)/1 Georgia,serif;text-transform:uppercase;letter-spacing:.08em;text-align:center}
+@media(max-width:700px){.storybook-release-plaque{font-size:clamp(.42rem,1.8vw,.8rem)}}
+@media(max-height:500px){html:has(body.midnight-workshop > main > .workshop-hero){overflow:auto}body.midnight-workshop:has(> main > .workshop-hero){height:auto;min-height:100svh;overflow:visible}}

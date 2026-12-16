@@ -2871,5 +2871,25 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e5eb047ba22f2e5c5b5111c228a4cd89bfbd86313c458ddf363e0d402badcd8b/chapter-six-housekeeper-06.mp3",
     "generationId": "wd0iWkL72rk8sofnV42n",
     "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Abomination",
+    "text": "You made it bloom.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d05bbc134e922ee1dfd3ddffe261f53b18393bb1eaa8e2b92033d09c08309c67/chapter-six-abomination-01.mp3"
+  },
+  {
+    "speaker": "Abomination",
+    "text": "Everything I touch breaks. These hands weren't made for beautiful things.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ad4fcfec98f108311b0a7e9f1bfa2edcf1de1981b8823119acdd2cf7868707ef/chapter-six-abomination-02.mp3"
+  },
+  {
+    "speaker": "Abomination",
+    "text": "It's… still alive.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3a9f8c5a3b571e56f7b5653ca6cb263c1988de5b2aa5b81b3101a839e8a7de37/chapter-six-abomination-03.mp3"
+  },
+  {
+    "speaker": "Abomination",
+    "text": "Thank you, little one. If you ever need my strength, I would be happy to help.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/24672a3ddce0d202083a170237fa7a0d025e2bdea2da7d4afb752b8603972458/chapter-six-abomination-04.mp3"
   }
 ];

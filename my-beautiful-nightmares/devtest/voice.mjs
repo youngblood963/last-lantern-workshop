@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=final-lullaby-1';
-import { voiceAssets } from './voice-assets.mjs?v=abomination-voice-1';
+import { voiceAssets } from './voice-assets.mjs?v=abomination-voice-2';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([

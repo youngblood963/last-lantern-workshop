@@ -6,10 +6,10 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=ghost-voice-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=curtain-call-2';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
-import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=final-lullaby-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-dialogue-2';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-dialogue-2';
 import { showCollection } from './sanctuary.mjs?v=ghost-dialogue-2';

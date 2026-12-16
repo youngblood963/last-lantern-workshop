@@ -75,3 +75,9 @@ test('approved Special Thanks wording appears just before Lottie’s goodbye wit
  assert.deepEqual(cards.at(-4).lines,['Special Thanks','To our friends and family who believed in us, encouraged our creativity, and supported us throughout this little adventure.',"Thank you for helping bring Lottie's world to life."]);
  assert.equal(cards.at(-3).type,'lottie');
 });
+
+test('voice ducking, environmental effects and game use exactly the same audio module instance',async()=>{
+ const fs=await import('node:fs/promises');
+ const imports=await Promise.all(['app.mjs','voice.mjs','environment-sfx.mjs'].map(async f=>(await fs.readFile(new URL('../'+f,import.meta.url),'utf8')).match(/from ['"](\.\/audio\.mjs[^'"]*)['"]/)[1]));
+ assert.equal(new Set(imports).size,1);
+});

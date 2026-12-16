@@ -18,6 +18,7 @@ jobs:
           sparse-checkout: |
             my-beautiful-nightmares/devtest
             docs/audio-archive/voice-recovery
+            docs/audio-archive/chapter-six-lottie
             tools
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4

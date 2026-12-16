@@ -111,6 +111,19 @@ def selected(root):
             if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
                 raise ValueError(f"Unexpected Hide-and-Seek artwork path: {row['path']}")
             verified[row['path']] = row
+    ability_art = docs / 'mbn-ability-artwork.csv'
+    if ability_art.exists():
+        expected = {f'my-beautiful-nightmares/devtest/art/{name}.webp' for name in (
+            'ability-dig-cathedral','ability-dig-garden','ability-dig-grave','ability-furry-friends',
+            'ability-keyhole','ability-mechanism','six-bootprint','ability-hand-bonnet','ability-hand-glue',
+            'ability-hand-key','ability-marionettist','ability-crow-idle','ability-crow-caw')}
+        rows = manifest(ability_art)
+        if len(rows) != len(expected) or {r['path'] for r in rows} != expected:
+            raise ValueError('Incomplete approved ability-artwork inventory.')
+        for row in rows:
+            if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
+                raise ValueError(f"Unexpected ability artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):

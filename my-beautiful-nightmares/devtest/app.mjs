@@ -1,3 +1,4 @@
+import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
 import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=sprite-placement-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
@@ -6,10 +7,10 @@ import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapt
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=sprite-placement-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=sprite-placement-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ability-visuals-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=sprite-placement-1';
+  workshopTargets } from './chapter-five.mjs?v=ability-visuals-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=sprite-placement-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
@@ -17,7 +18,7 @@ import { interactionHighlight, highlightMasks } from './interaction-highlights.m
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=hide-seek-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sprite-placement-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ability-visuals-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=hide-seek-1';
 import { unlockHideSeek } from './hide-seek.mjs';
@@ -30,7 +31,7 @@ import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=sprite-placement-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=narrative-corrections-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=ability-visuals-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=environmental-1';
@@ -358,12 +359,28 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const abilityAnimations = {
   'doll-porch': {bounds:[56,62,13,27],duration:3200,porch:true},
   'mumbles-porch': {bounds:[56,72,14,17],duration:3200,porch:true},
-  'cemetery-dig': {bounds:[47,54,23,28],duration:3800},
+  'cemetery-dig': {bounds:[0,0,100,100],duration:3570,asset:'ability-dig-grave',ext:'webp',cutaway:true},
+  'cathedral-dig': {bounds:[0,0,100,100],duration:3720,asset:'ability-dig-cathedral',ext:'webp',cutaway:true},
+  'six-dig': {bounds:[0,0,100,100],duration:3720,asset:'ability-dig-garden',ext:'webp',cutaway:true},
+  'shadow-keyhole': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'chest-shadow': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'six-shadow': {bounds:[0,0,100,100],duration:2630,asset:'ability-keyhole',ext:'webp',cutaway:true,cue:'key-turn',cueAtEnd:true},
+  'six-furry-friends': {bounds:[0,0,100,100],duration:2380,asset:'ability-furry-friends',ext:'webp',cutaway:true},
+  'six-mechanical': {bounds:[0,0,100,100],duration:6000,asset:'ability-mechanism',ext:'webp',cutaway:true},
   'razor-claws': {bounds:[55,21,29,49],duration:3200},
   'five-clear-growth': {bounds:[55,30,33,48],duration:3200,asset:'razor-claws',settle:800},
   'wolf-startle': {bounds:[44,28,26,55],duration:3200},
   'doll-crawl': {bounds:[36,61,17,28],duration:3600,occlude:true},
   'bed-dig': {bounds:[69,53,24,26],duration:3800},
+  'six-crawl': {bounds:[78,55,9,20],duration:3200,asset:'doll-porch'},
+  'six-shrink': {bounds:[78,60,9,15],duration:3200,asset:'mumbles-porch'},
+  'six-tear': {bounds:[54,20,24,44],duration:3200,asset:'razor-claws'},
+  'bucket-shrink':{bounds:[64,65,9,17],duration:3200,asset:'mumbles-porch'},
+  'bucket-crawl':{bounds:[63,58,12,23],duration:3200,asset:'doll-porch'},
+  'farm-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-bonnet',ext:'webp',cutaway:true},
+  'five-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-glue',ext:'webp',cutaway:true},
+  'six-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-key',ext:'webp',cutaway:true},
+  'six-marionettist':{bounds:[0,0,100,100],duration:2600,asset:'ability-marionettist',ext:'webp',cutaway:true},
 };
 let abilityPlayback = null;
 let mausoleumRattle = null;
@@ -378,8 +395,46 @@ function stopAbilityAnimation() {
   abilityPlayback = null;
 }
 
-function playAbilityAnimation(effect, cue) {
+// Preserve existing puzzle results before display. Old artwork is used only
+// as a visual layer; all DOM controls remain disabled during playback.
+function playFeedback(plan,prior,box,cue){
+  if(!plan||plan.effect||state.reduceMotion||reducedMotion.matches)return false;
+  const layer=pos(el('div','ability-feedback feedback-'+plan.kind),[0,0,100,100]);
+  layer.style.setProperty('--fx-duration',plan.duration+'ms');
+  if(plan.from){
+    const frame=el('div','ability-item-frame');
+    const old=image(itemArt(plan.from),'ability-item-old',items[plan.from]);
+    const next=image(itemArt(plan.to),'ability-item-new',items[plan.to]);
+    const name=el('span','ability-item-result',items[plan.to]);
+    frame.append(old,next,name);
+    if(plan.kind==='slime')frame.append(image(art('five-slime'),'ability-slime-sweep'));
+    layer.append(frame);
+  } else if(prior&&box&&!plan.art){
+    // Restrict the pre-transaction visual to the actual affected target.
+    const [x,y,w,h]=box;
+    layer.style.clipPath=`inset(${y}% ${100-x-w}% ${100-y-h}% ${x}%)`;
+    const old=el('div','ability-old-scene');
+    old.append(...prior);layer.append(old);
+    if(plan.kind==='slime')layer.append(pos(image(art('five-slime'),'ability-slime-sweep'),[x,y,w,h]));
+  }
+  if(plan.kind==='web'&&box){
+    const [x,y,w,h]=box;const strands=pos(el('div','ability-web-strands'),box);
+    for(let i=0;i<8;i++){const strand=el('i');strand.style.setProperty('--strand-angle',((i%2?1:-1)*(12+i*9))+'deg');strand.style.setProperty('--strand-delay',(i*170)+'ms');strand.style.top=(8+i*11)+'%';strands.append(strand);}
+    layer.append(strands);
+  }
+  const playback={node:layer,dialogue:state.dialogue,visual:plan,timer:null};
+  abilityPlayback=playback;
+  if(cue)playEnvironmentalEffect(cue);
+  const finish=()=>{if(abilityPlayback!==playback)return;stopAbilityAnimation();render();};
+  // All assets are decorative: a failed decode may shorten the illustration,
+  // but the already committed reward and scene remain available.
+  playback.timer=setTimeout(finish,plan.duration);
+  return true;
+}
+function playAbilityAnimation(effect, cue, plan) {
+  effect=plan?.effect??effect;
   const animation = abilityAnimations[effect];
+  cue = animation?.cue ?? cue;
   const playCue = () => {
     if (cue) playEnvironmentalEffect(cue);
     cue = null;
@@ -388,7 +443,7 @@ function playAbilityAnimation(effect, cue) {
     playCue();
     return;
   }
-  const node = pos(el('div',`sprite ability-animation ${effect}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
+  const node = pos(el('div',`sprite ability-animation ${effect}${animation.cutaway?' ability-cutaway':''}`),(animation.occlude || animation.porch) ? [0,0,100,100] : animation.bounds);
   const gif = el('img');
   gif.alt = '';
   gif.draggable = false;
@@ -397,7 +452,7 @@ function playAbilityAnimation(effect, cue) {
     track.append(gif);
     node.append(track);
   } else node.append(gif);
-  const playback = {node,dialogue:state.dialogue,timer:null};
+  const playback = {node,dialogue:state.dialogue,timer:null,crow:Boolean(plan?.crow)};
   abilityPlayback = playback;
   const finish = () => {
     if (abilityPlayback !== playback) return;
@@ -419,12 +474,22 @@ function playAbilityAnimation(effect, cue) {
     clearTimeout(playback.timer);
     node.style.setProperty('--ability-duration',`${animation.duration}ms`);
     node.classList.add('playing');
-    playCue();
+    if(!animation.cueAtEnd)playCue();
     playback.timer = setTimeout(finish,animation.duration);
   },{once:true});
   gif.addEventListener('error',finish,{once:true});
-  const asset = animation.asset ?? ({'cemetery-dig':'bed-dig'}[effect] ?? effect);
-  gif.src = `./art/${asset}.gif?v=phase-one`;
+  const asset = animation.asset ?? effect;
+  const source=assetPath(`./art/${asset}.${animation.ext??'gif'}?v=ability-visuals-3`);
+  if(plan?.crow){
+    node.classList.add('ability-crow-prelude');
+    for(const [artId,wing] of [['crow','up'],['crow-down','down']])node.append(pos(image(art(artId),'ability-study-crow '+wing),[37,39,8,13]));
+    clearTimeout(playback.timer);
+    playback.timer=setTimeout(()=>{
+      if(abilityPlayback!==playback)return;
+      node.querySelectorAll('.ability-study-crow').forEach(c=>c.remove());node.classList.remove('ability-crow-prelude');
+      playback.timer=setTimeout(finish,7000);gif.src=source;
+    },900);
+  }else gif.src=source;
 }
 
 reducedMotion.addEventListener('change',() => {
@@ -502,6 +567,8 @@ function environmentalCue(target) {
       return state.dialogue?.sceneEffect === 'doll-crawl' ? 'doll-crawl' : null;
     case 'soil':
       return state.dialogue?.sceneEffect === 'bed-dig' ? 'dig-earth' : null;
+    case 'cathedral-soil':
+      return state.dialogue?.sceneEffect === 'cathedral-dig' ? 'dig-earth' : null;
     case 'grave':
       return cemetery(state).excavated ? 'dig-earth' : null;
     case 'sacristy-chest':
@@ -525,7 +592,7 @@ function playSlimePresentation(phase,duration,complete = render) {
   return true;
 }
 function activate(target) {
-  if (spriteTransition) return;
+  if (spriteTransition || abilityPlayback) return;
   if ((state.dialogue && target !== 'elbow') || state.finished) return;
   if (state.chapter === 3 && state.room === 'cathedral-rooftop' && target === 'brother' &&
     ['hand','talk'].includes(mode) && !cathedral(state).brotherTurned) {
@@ -539,6 +606,11 @@ function activate(target) {
     },320);
     return;
   }
+  const visualAbility=selection?.type==='ability'?selection.id:null;
+  const previous=visualAbility?structuredClone(state):null;
+  const prior=visualAbility?[...stage.querySelectorAll('.scene,.sprite,.prop')].map(n=>n.cloneNode(true)):[];
+  const targetNode=[...stage.querySelectorAll('[data-target]')].find(n=>n.dataset.target===target);
+  const visualBox=targetNode?['left','top','width','height'].map(k=>parseFloat(targetNode.style[k])):null;
   const alternative=alternateProbe(state,target,selection);
   const action = actionFor(target);
   let cue;
@@ -567,7 +639,9 @@ function activate(target) {
   if (effect === 'farm-gracie-play' && mode === 'hand') playAnimalEffect(gracieTouchBark);
   if (effect === 'crow-caw') playAnimalEffect(crowCaw);
   if (effect === 'player-humming') playEffect(playerHum);
-  playAbilityAnimation(effect,cue);
+  const visual=abilityFeedback(previous,state,target,visualAbility);
+  const box=visualBox?.every(Number.isFinite)?visualBox:null;
+  if(!playFeedback(visual,prior,box,cue))playAbilityAnimation(effect,cue,visual);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   }
@@ -611,7 +685,7 @@ function activate(target) {
   render();
 }
 function go(room) {
-  if (campaignHandoff || spriteTransition || !replayAllowsRoom(replay,room)) return;
+  if (campaignHandoff || spriteTransition || abilityPlayback || !replayAllowsRoom(replay,room)) return;
   if(replay===null&&!state.tutorial&&roomChapter(room)!==state.chapter){
     if(roomChapter(room)===state.chapter+1&&(nextCampaignChapter(state)===roomChapter(room)||(state.chapter===1&&chapterOneDepartureReady(state))))complete();
     return;
@@ -628,7 +702,9 @@ function go(room) {
 }
 function select(id,type) {
   if (state.dialogue || state.finished || spriteTransition || abilityPlayback) return;
+  const inventoryBefore=type==='item'&&selection?.type==='ability'?structuredClone(state):null;
   if(state.chapter===6 && type==='item' && selection?.type==='ability' && applyCastleInventoryAbility(state,selection.id,id)){
+    const plan=inventoryFeedback(inventoryBefore,state,id,selection.id);if(plan)playFeedback(plan,null,null,null);
     if(alternateInventory(state.chapter,selection.id,id))awardAchievements({earned:['alternate']});
     selection=null;if(panel.open)panel.close();render();return;
   }
@@ -642,6 +718,7 @@ function select(id,type) {
   }
   if (type === 'item' && (openWorkshopContainer(state,id) ||
       (selection?.type === 'ability' && applyWorkshopInventoryAbility(state,selection.id,id)))) {
+    if(inventoryBefore&&selection?.type==='ability'){const plan=inventoryFeedback(inventoryBefore,state,id,selection.id);if(plan)playFeedback(plan,null,null,null);}
     if(selection?.type==='ability'&&alternateInventory(state.chapter,selection.id,id)&&!state.inventory.includes(id))awardAchievements({earned:['alternate']});
     selection = null;
     gearboxInspection = false;
@@ -746,9 +823,12 @@ function navigationArrow(destination, [direction,bounds], navigate=go, label=nul
   stage.append(node);
 }
 function sprite(name,bounds,style = '') {
-  const node = pos(name ? image(art(name),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
+  const animatedCrow=name==='farm-crow'&&!state.reduceMotion&&!reducedMotion.matches&&!style.includes('landing');
+  const displayArt=animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
+  const node = pos(name ? image(art(displayArt),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
   if (name) node.dataset.sceneArt = name;
   else node.setAttribute('aria-hidden','true');
+  if(name&&abilityPlayback?.visual?.art===name){node.classList.add('ability-form-'+abilityPlayback.visual.kind);node.style.setProperty('--fx-duration',abilityPlayback.visual.duration+'ms');}
   stage.append(node);
   return node;
 }
@@ -895,7 +975,6 @@ function renderCemetery(room,dialogue) {
   }
   if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
   if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
-  if (room === 'cottage-front' && dialogue?.sceneEffect === 'shadow-keyhole') sprite('shadow',[46,45,14,24],'keyhole-mist');
   if (room === 'cottage-interior') {
     if (teddyAtCottage(state) || dialogue?.sceneEffect === 'undertaker-reveal') sprite('teddy',teddyBounds);
     if (dialogue?.sceneEffect === 'undertaker-reveal') sprite('undertaker-true',[57,31,19,57],'reveal');
@@ -1107,6 +1186,24 @@ function renderOrdinaryScenery(priority=false) {
   }
 }
 
+// Subtle scene-relative musical notes for successful singing only. No audio replacement.
+const singingEffects = {'farm-hypnosis':[38,51,10,-4],'five-hypnosis':[32,53,1,-8],'six-hypnosis':[21,40,-12,-4]};
+const singingSeen=new WeakSet();
+function renderSingingNotes(dialogue){
+  const coords=singingEffects[dialogue?.sceneEffect];
+  if(!coords||dialogue.index!==0||singingSeen.has(dialogue)||state.reduceMotion||reducedMotion.matches)return;
+  singingSeen.add(dialogue);
+  const [x,y,dx,dy]=coords;
+  for(let i=0;i<3;i++){
+    const note=pos(el('span','ability-singing-note',i===1?'♫':'♪'),[x+i*1.6,y+i*2.5,3.5,6]);
+    note.setAttribute('aria-hidden','true');
+    note.style.setProperty('--song-x',`${dx/3.5*100}%`);
+    note.style.setProperty('--song-y',`${dy/6*100}%`);
+    note.style.setProperty('--song-delay',`${i*220}ms`);
+    stage.append(note);
+  }
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
@@ -1116,7 +1213,7 @@ function renderStage() {
     const scene = castleLocations[room];
     if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
-    stage.replaceChildren(image(art(castleSceneArt(state)),'scene',scene.name));
+    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1135,27 +1232,26 @@ function renderStage() {
       if(['abomination','hellhound'].includes(pose.id)&&state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
       if(pose.silhouette)node.classList.add('castle-silhouette');
     }
-    for(const prop of castleSceneProps(state))sprite(prop.art,prop.bounds,prop.style);
+    for(const prop of castleSceneProps(state))if(!(abilityPlayback?.crow&&prop.art==='farm-crow'))sprite(prop.art,prop.bounds,prop.style);
     if(['six-bridge','six-entrance','six-side','six-garden','six-rooftop'].includes(room)&&!state.reduceMotion){
       const snow=el('div','castle-snow');snow.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){let f=el('i');f.style.setProperty('--x',((i*37)%100)+'%');f.style.setProperty('--delay',(-i*1.3)+'s');f.style.setProperty('--duration',(7+i%5)+'s');snow.append(f);}stage.append(snow);
     }
     const effect=state.dialogue?.sceneEffect;
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
-    if(effect==='six-mechanical'){
-      const gear1=sprite('item-metal-cogwheel',[61.4,31,7.8,14],'castle-grayscale castle-gear');
-      const gear2=sprite('item-metal-cogwheel',[75,19,6,11],'castle-grayscale castle-gear castle-gear-reverse');
-      sprite('item-drive-chain',[67,31,10,19],'castle-grayscale castle-gear-chain');
-      const cinematic=el('div','castle-cinematic six-mechanical');stage.append(cinematic);
-    }
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
     if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
     if(effect==='six-spiders')for(let i=0;i<3;i++)sprite('farm-spider',[73+i*3,60,3.5,5.5],'castle-grayscale castle-spiders');
-    if(effect==='six-crawl'||effect==='six-shrink')sprite(effect==='six-shrink'?'mumbles':'doll',[69,56,10,18],'castle-crawl');
-    if(effect==='six-shadow')sprite('shadow',[17,55,10,18],'castle-shadow');
-    if(effect==='six-tear')sprite('six-prop-tapestry',[67,12,17,33],'castle-tear');
+    if(effect==='six-tear'&&abilityPlayback)sprite('six-prop-tapestry',[67,12,17,33],'castle-grayscale');
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
-    if(effect==='six-footprints') {const marks=el('div','castle-footprints','·  ·  ·  ·  ·');stage.append(marks);}
+    if(effect==='six-footprints') (castleFootprints[room]??[]).forEach(([x,y,w,h,angle],index)=>{
+      const print=sprite('six-bootprint',[x,y,w,h],'castle-footprint');
+      print.style.setProperty('--footprint-angle',`${angle}deg`);
+      print.style.setProperty('--footprint-delay',`${index*180}ms`);
+      print.style.setProperty('--footprint-mirror',index%2===0?'1':'-1');
+    });
     
+    renderSingingNotes(state.dialogue);
+    if(abilityPlayback){stage.append(abilityPlayback.node);return;}
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       renderOrdinaryScenery();
@@ -1273,6 +1369,7 @@ function renderStage() {
     }
   }
   renderOrdinaryScenery(true);
+  renderSingingNotes(dialogue);
   if (abilityPlayback) {
     if (!abilityPlayback.clearing) stage.append(abilityPlayback.node);
     return;
@@ -1364,8 +1461,8 @@ function render() {
   $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
-  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating);
-  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
+  $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback);
+  $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
   syncVisibleVoice();
@@ -1798,6 +1895,7 @@ document.addEventListener('keydown',event => {
 panel.addEventListener('cancel',() => stopSignatureVoice());
 panel.addEventListener('close',() => {
   if(hideActive)return;
+  if(panel.querySelector('.memory-art')&&!state.reduceMotion&&!reducedMotion.matches){stage.classList.remove('memory-return');void stage.offsetWidth;stage.classList.add('memory-return');setTimeout(()=>stage.classList.remove('memory-return'),700);}
   if(!panel.open)stopSignatureVoice();
   if(libraryAudio)stopLibrary();
   if (gearboxInspection && !panel.open) {

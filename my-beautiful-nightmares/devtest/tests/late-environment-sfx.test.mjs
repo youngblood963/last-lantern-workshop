@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,inspect,advance,readProgress} from '../world.mjs';
 import {lateCueSnapshot,lateInteractionCue,playEnvironmentalEffect,stopEnvironmentalEffect} from '../environment-sfx.mjs';
-import {setSoundEnabled} from '../audio.mjs?v=campaign-flow-1';
+import {setSoundEnabled} from '../audio.mjs?v=hide-seek-music-1';
 import {installGearboxPart} from '../chapter-five.mjs';
 const A=id=>({type:'ability',id}), I=id=>({type:'item',id});
 const fresh=(chapter,room,flags={},found=[],inventory=[])=>({...newGame(),chapter,room,story:chapter===5?{workshop:flags}:{castle:{gameplayVersion:2,...flags}},found,inventory:[...inventory],acquired:[...inventory],dialogue:null,finished:false});

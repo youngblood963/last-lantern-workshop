@@ -89,7 +89,7 @@ def verify_remote(row, *, metadata_only=False):
                 raise
         # A TLS response/read timeout may surface directly rather than as URLError.
         # Retain the existing bounded retry policy and every metadata/hash check.
-        except (URLError, TimeoutError):
+        except (URLError, TimeoutError, ConnectionError):
             if not delay:
                 raise
         time.sleep(delay)

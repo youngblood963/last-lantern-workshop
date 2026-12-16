@@ -21,6 +21,7 @@ jobs:
             docs/audio-archive/chapter-six-lottie
             docs/audio-archive/chapter-six-housekeeper
             docs/audio-archive/chapter-six-abomination
+            docs/audio-archive/chapter-six-caretaker
             tools
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4

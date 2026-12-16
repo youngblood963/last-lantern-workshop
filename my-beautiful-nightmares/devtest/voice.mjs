@@ -1,6 +1,8 @@
 import { setMusicDucked } from './audio.mjs?v=curtain-call-2';
 import { voiceAssets } from './voice-assets.mjs?v=playtest-polish-1';
 
+import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
+
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([
   'Lottie','Neighbor','Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger',
@@ -58,19 +60,40 @@ export function setVoiceEnabled(value) {
 
 function stopVoice() {
   if (!current) return;
-  const {clip, events} = current;
+  const {clip, events, onState} = current;
   current = undefined;
   events.abort();
   clip.pause();
   clip.removeAttribute('src');
   clip.load();
   setMusicDucked(false);
+  onState?.(false);
 }
 
 export function clearDialogueVoice() {
   stopVoice();
   visitedDialogue = undefined;
   visitedIndex = undefined;
+}
+
+// Sanctuary and dialogue use one exclusive voice channel. Pausing for a panel
+// preserves the visited-dialogue marker, so closing a biography cannot replay it.
+export function suspendVoiceForSanctuary(){stopVoice();}
+export function stopSignatureVoice(){if(current?.signatureId)stopVoice();}
+export function signatureRecording(id){
+  if(id==='hellhound')return {speaker:'Hellhound',text:'Woof! Woof!',url:hellhoundBark};
+  if(!Object.hasOwn(signatureSelections,id))return null;
+  const [speaker,text]=signatureSelections[id];
+  const url=tracks.get(speaker)?.get(text);
+  return url?{speaker,text,url}:null;
+}
+export function toggleSignatureVoice(id,found,onState){
+  if(!enabled||!Array.isArray(found)||!found.includes(id))return false;
+  const record=signatureRecording(id);
+  if(!record)return false;
+  if(current?.signatureId===id){stopVoice();return false;}
+  stopVoice();
+  return startVoice(record.speaker,record.text,record.url,{signatureId:id,onState});
 }
 
 export function syncDialogueVoice(dialogue) {
@@ -96,10 +119,16 @@ export function syncDialogueVoice(dialogue) {
     return; // "You" and intentionally text-only or unapproved dialogue remain silent.
   }
 
+  startVoice(speaker,text,url);
+}
+
+function startVoice(speaker,text,url,{signatureId,onState}={}){
   const clip = new Audio(url);
   if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
-  current = {clip, events, speaker, text, url};
+  if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
+  current = {clip, events, speaker, text, url, signatureId, onState};
+  onState?.(true);
   const options = {signal: events.signal};
   clip.addEventListener('playing', () => {
     if (current?.clip === clip) setMusicDucked(true);
@@ -120,6 +149,7 @@ export function syncDialogueVoice(dialogue) {
     diagnostic('audio playback failed', {speaker,text,url,error});
     finish();
   });
+  return true;
 }
 
 

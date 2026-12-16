@@ -6,13 +6,14 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=playtest-polish-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice } from './voice.mjs?v=sanctuary-signatures-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=playtest-polish-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=playtest-polish-1';
-import { showCollection } from './sanctuary.mjs?v=playtest-polish-1';
+import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
+import { showCollection } from './sanctuary.mjs?v=sanctuary-signatures-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=playtest-polish-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
@@ -694,7 +695,7 @@ function renderCemetery(room,dialogue) {
 
 // Cat Purring wav by Belhene (CC0): https://freesound.org/people/Belhene/sounds/157837/
 const teddyPurr = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/69d436681ea5497f6e0d95f57937528b19e6c42b65fa8ae0b22d788bca0108be/teddy-purr.mp3');
-const gracieTouchBark = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/d6114c12f6f64e85692774fc11b23412b14fcf63a26396f5fb689032c597c289/gracie-bark.mp3');
+const gracieTouchBark = new Audio(hellhoundBark);
 gracieTouchBark.volume = 0.4;
 const crowCaw = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/4e3155aa2547e66a6577782d303e3155eb40df05e802531fad78c34b1340327f/crow-caw.mp3');
 crowCaw.volume = 0.6;
@@ -1085,6 +1086,7 @@ function openLoadout(type, focusId) {
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
 function syncVisibleVoice() {
+  if(panel.open&&panel.classList.contains('sanctuary-panel'))return;
   syncDialogueVoice(!$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined);
 }
 
@@ -1149,6 +1151,8 @@ function render() {
   }
 }
 function openPanel(title,...children) {
+  if(title==='Sanctuary'||children[0]?.classList.contains('bio'))suspendVoiceForSanctuary();
+  else stopSignatureVoice();
   panel.classList.remove('loadout','options-panel','sanctuary-panel');
   const header = el('header');
   const heading = el('h2',null,title);
@@ -1159,6 +1163,7 @@ function openPanel(title,...children) {
       return;
     }
     if (gearboxInspection) leaveGearbox();
+    stopSignatureVoice();
     panel.close();
   }));
   panel.setAttribute('aria-labelledby',heading.id);
@@ -1236,7 +1241,7 @@ function sanctuary(page = collectionPage) {
   const collection = state.tutorial
     ? {...state,found:[...new Set([...(adventure?.state.found ?? getSave('auto')?.progress.found ?? []),...state.found])]}
     : {...state,found:[...new Set([...profile.found,...state.found])]};
-  showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,onDiscover:id => {
+  showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,signatureRecording,toggleSignatureVoice,voiceEnabled,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
       render();
@@ -1581,7 +1586,9 @@ $('cancel').addEventListener('click',clear);
 document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !panel.open && selection) clear();
 });
+panel.addEventListener('cancel',() => stopSignatureVoice());
 panel.addEventListener('close',() => {
+  if(!panel.open)stopSignatureVoice();
   if(libraryAudio)stopLibrary();
   if (gearboxInspection && !panel.open) {
     if (panel.classList.contains('loadout')) { showGearbox(); return; }

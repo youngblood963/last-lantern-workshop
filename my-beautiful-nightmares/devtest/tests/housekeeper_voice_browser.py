@@ -10,8 +10,10 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
     for label,w,h,mobile in [('desktop',1440,900,False),('mobile',390,844,True)]:
         ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile,reduced_motion='reduce')
-        for r in manifest['recordings']:
-            ctx.route(r['r2Url'],lambda route,r=r:route.fulfill(body=(archive/r['filename']).read_bytes(),content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
+        clips={r['r2Url']:(archive/r['filename']).read_bytes() for r in manifest['recordings']}
+        def serve(route):
+            route.fulfill(body=clips[route.request.url],content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'})
+        for url in clips:ctx.route(url,serve)
         ctx.add_init_script("""localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-sound','off');window.housekeeperEvents=[];
         const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){const url=this.currentSrc||this.src;this.addEventListener('playing',()=>window.housekeeperEvents.push({url,duration:this.duration}),{once:true});return play.apply(this,args)};""")
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -24,7 +26,7 @@ with sync_playwright() as pw:
         page.wait_for_function('(url)=>window.housekeeperEvents.some(e=>e.url===url&&e.duration>0)',arg=first['r2Url'],timeout=20000)
         assert not errors,errors
         page.locator('#stage .bubble').click()
-        expect(page.locator('#stage .exit-arrow[data-target=six-kitchen]')).to_be_visible()
+        expect(page.locator('#room')).to_have_text('Castle Side Entrance')
         print(f'{label}: Bella first kitchen dialogue played and existing ejection preserved',flush=True)
         ctx.close()
     browser.close()

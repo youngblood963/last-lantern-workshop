@@ -78,7 +78,6 @@ jobs:
           done
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/castle_characters.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/lottie_finale_browser.py
-          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/housekeeper_voice_browser.py
 
   mumbles-voice-playback:
     runs-on: ubuntu-latest
@@ -104,3 +103,30 @@ jobs:
             sleep 1
           done
           python my-beautiful-nightmares/devtest/tests/mumbles_voice_playback.py
+
+  housekeeper-voice-playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            my-beautiful-nightmares/devtest
+            docs/audio-archive/chapter-six-housekeeper
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium for Bella playback
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Check Bella first kitchen dialogue on desktop and mobile
+        run: |
+          python3 -m http.server 8878 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/mbn-housekeeper-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
+            sleep 1
+          done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/housekeeper_voice_browser.py

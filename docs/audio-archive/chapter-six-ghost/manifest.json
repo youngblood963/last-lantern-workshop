@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "model": "eleven_v4",
+  "recordings": [
+    {
+      "speaker": "Ghost",
+      "text": "Oh my gosh! A visitor! Like, nobody ever comes up here!",
+      "prompt": "[brightly] Oh my gosh! A visitor! Like, nobody ever comes up here!",
+      "model": "eleven_v4",
+      "billedCredits": 33,
+      "alignmentVerified": true,
+      "filename": "chapter-six-ghost-01.mp3",
+      "generationId": "k4lU2T4SNKDBINzIOVuS",
+      "voiceId": "somXctfkydzjnTPwyxlG",
+      "sha256": "e5410159c04f3eed83ca336b0def5126adf5de2462f744fe73b94d8c84ac30da",
+      "bytes": 93655,
+      "durationSeconds": 4.754286,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e5410159c04f3eed83ca336b0def5126adf5de2462f744fe73b94d8c84ac30da/chapter-six-ghost-01.mp3?v=ghost-voice-1"
+    },
+    {
+      "speaker": "Ghost",
+      "text": "Oh, let me guess. She totally locked herself in a chest again, didn't she?",
+      "prompt": "[knowingly] Oh, let me guess. She totally locked herself in a chest again, didn't she?",
+      "model": "eleven_v4",
+      "billedCredits": 42.99999999999999,
+      "alignmentVerified": true,
+      "filename": "chapter-six-ghost-02.mp3",
+      "generationId": "YPnT6cUtXgJ0Eq7R0YbY",
+      "voiceId": "somXctfkydzjnTPwyxlG",
+      "sha256": "83dabf90fb44d900537d45a68ff8f7221b59c89fffb8fc8e4e795698eb130b94",
+      "bytes": 102850,
+      "durationSeconds": 5.32898,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/83dabf90fb44d900537d45a68ff8f7221b59c89fffb8fc8e4e795698eb130b94/chapter-six-ghost-02.mp3?v=ghost-voice-1"
+    },
+    {
+      "speaker": "Ghost",
+      "text": "That's my cousin! Love her to death, but, like, family gatherings are a nightmare.",
+      "prompt": "[playfully] That's my cousin! Love her to death, but, like, family gatherings are a nightmare.",
+      "model": "eleven_v4",
+      "billedCredits": 47,
+      "alignmentVerified": true,
+      "filename": "chapter-six-ghost-03.mp3",
+      "generationId": "33h4XmRu18GlFIs5H8V1",
+      "voiceId": "somXctfkydzjnTPwyxlG",
+      "sha256": "7a611d5e0150b028e4a2f33f319b2ab1675017caa5f3b4c7cd4d149b3721fe35",
+      "bytes": 116643,
+      "durationSeconds": 6.19102,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7a611d5e0150b028e4a2f33f319b2ab1675017caa5f3b4c7cd4d149b3721fe35/chapter-six-ghost-03.mp3?v=ghost-voice-1"
+    },
+    {
+      "speaker": "Ghost",
+      "text": "So, there's this old balcony just up ahead, but it's been blocked off for, like, forever. I know someone who might be able to help. He hangs out in the garden.",
+      "prompt": "[casually] So, there's this old balcony just up ahead, but it's been blocked off for, like, forever. I know someone who might be able to help. He hangs out in the garden.",
+      "model": "eleven_v4",
+      "billedCredits": 85.00000000000001,
+      "alignmentVerified": true,
+      "filename": "chapter-six-ghost-04.mp3",
+      "generationId": "CiVrpoEERFoTDhkDfuU4",
+      "voiceId": "somXctfkydzjnTPwyxlG",
+      "sha256": "599db3f5f3a23b6b988d0db64914a3a1a258d050a7d020d14100dd08b5b8cecf",
+      "bytes": 166798,
+      "durationSeconds": 9.325714,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/599db3f5f3a23b6b988d0db64914a3a1a258d050a7d020d14100dd08b5b8cecf/chapter-six-ghost-04.mp3?v=ghost-voice-1"
+    },
+    {
+      "speaker": "Ghost",
+      "text": "Oh! And if you ever need to walk through a wall or something, I've totally got you covered!",
+      "prompt": "[cheerfully] Oh! And if you ever need to walk through a wall or something, I've totally got you covered!",
+      "model": "eleven_v4",
+      "billedCredits": 52,
+      "alignmentVerified": true,
+      "filename": "chapter-six-ghost-05.mp3",
+      "generationId": "eW6S6eVTiYPRV14WLxhC",
+      "voiceId": "somXctfkydzjnTPwyxlG",
+      "sha256": "baffce281a0b9d2587d0f237759b3dd0540e76ff30ff72359495c98bab4e5682",
+      "bytes": 106612,
+      "durationSeconds": 5.564082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/baffce281a0b9d2587d0f237759b3dd0540e76ff30ff72359495c98bab4e5682/chapter-six-ghost-05.mp3?v=ghost-voice-1"
+    }
+  ],
+  "totalCredits": 260,
+  "totalDurationSeconds": 31.164082
+}

@@ -2946,5 +2946,30 @@ export const voiceAssets = [
     "speaker": "Vampire",
     "text": "How delightful! Thank you, my dear. Should you ever need something rejuvenated, I'd be happy to lend a hand.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/64dbbe76e4b7ef95472317b350a4982a5dc692ed056f41ea64c69e6ef61f2941/chapter-six-vampire-04.mp3?v=vampire-voice-1"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "Oh my gosh! A visitor! Like, nobody ever comes up here!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e5410159c04f3eed83ca336b0def5126adf5de2462f744fe73b94d8c84ac30da/chapter-six-ghost-01.mp3?v=ghost-voice-1"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "Oh, let me guess. She totally locked herself in a chest again, didn't she?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/83dabf90fb44d900537d45a68ff8f7221b59c89fffb8fc8e4e795698eb130b94/chapter-six-ghost-02.mp3?v=ghost-voice-1"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "That's my cousin! Love her to death, but, like, family gatherings are a nightmare.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7a611d5e0150b028e4a2f33f319b2ab1675017caa5f3b4c7cd4d149b3721fe35/chapter-six-ghost-03.mp3?v=ghost-voice-1"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "So, there's this old balcony just up ahead, but it's been blocked off for, like, forever. I know someone who might be able to help. He hangs out in the garden.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/599db3f5f3a23b6b988d0db64914a3a1a258d050a7d020d14100dd08b5b8cecf/chapter-six-ghost-04.mp3?v=ghost-voice-1"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "Oh! And if you ever need to walk through a wall or something, I've totally got you covered!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/baffce281a0b9d2587d0f237759b3dd0540e76ff30ff72359495c98bab4e5682/chapter-six-ghost-05.mp3?v=ghost-voice-1"
   }
 ];

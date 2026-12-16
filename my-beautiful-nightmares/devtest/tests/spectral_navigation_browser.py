@@ -5,13 +5,16 @@ from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_NAV_SCREENSHOTS','/tmp/mbn-spectral-navigation'));OUT.mkdir(parents=True,exist_ok=True)
 def seed(page,chapter,room,story=None,found=None,inventory=None,tutorial=False):
-    if not page.url.startswith(URL):page.goto(URL,wait_until='domcontentloaded')
+    # Navigate away from the old active game before writing a fixture: pagehide autosaves.
+    page.goto(URL,wait_until='domcontentloaded')
     page.evaluate("""async ([chapter,room,story,found,inventory,tutorial])=>{
       const {newGame}=await import('./world.mjs');const progress={...newGame(),chapter,room,story,found,inventory,acquired:inventory,intro:true,reduceMotion:false};
       if(tutorial){progress.tutorial=13;progress.campaignTutorial=true;}
       localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Navigation regression',progress}));
     }""",[chapter,room,story or {},found or [],inventory or [],tutorial])
-    page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
+    page.reload(wait_until='domcontentloaded')
+    assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.room")==room, ('fixture overwritten',room)
+    page.locator('#continue').click()
 def point(page,x,y):
     b=page.locator('#stage').bounding_box();return b['x']+b['width']*x/100,b['y']+b['height']*y/100
 def visual(p,d):return p.locator(f'.spectral-navigation-art[data-destination="{d}"]')
@@ -86,13 +89,16 @@ with sync_playwright() as pw:
     p=ctx.new_page();p.goto(URL,wait_until='domcontentloaded')
     all_rooms=p.evaluate("""async()=>{const {rooms}=await import('./world.mjs');const {roomChapter}=await import('./postgame.mjs');return Object.entries(rooms).map(([id,r])=>[id,roomChapter(id),r[0]])}""")
     for room,chapter,name in all_rooms:
+        p.close();p=ctx.new_page()
         story={'workshop':{'factoryLayout':2},'castle':{'gameplayVersion':2}}
         seed(p,chapter,room,story)
         expect(p.locator('#room')).to_have_text(name)
         arrows=p.locator('.exit-arrow');art=p.locator('.spectral-navigation-art')
         expect(art).to_have_count(arrows.count())
         assert p.locator('.spectral-arrow-image').evaluate_all("imgs=>imgs.every(i=>i.src.includes('navigation-spectral-static.webp'))")
+        print('Rendered',room,arrows.count(),'available exits',flush=True)
         assert arrows.evaluate_all("""nodes=>nodes.every(n=>{const v=document.querySelector('.spectral-navigation-art[data-destination="'+n.dataset.target+'"]');return v&&v.dataset.direction===n.dataset.direction&&v.querySelector('.spectral-destination').textContent===n.getAttribute('aria-label').replace(/^Go to /,'')})"""),room
+    p.close();p=ctx.new_page()
     seed(p,1,'study',tutorial=True);expect(p.locator('#room')).to_have_text('The Study');expect(visual(p,'study-exit')).to_have_count(1)
     print('All 64 environment render fixtures checked: scene, actual available exits, matching labels/directions and static sprite.',flush=True)
     browser.close()

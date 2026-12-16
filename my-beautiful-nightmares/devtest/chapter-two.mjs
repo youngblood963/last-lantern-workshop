@@ -178,7 +178,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'porch' && use('light')) {
     q.shovelLit = true; line(s,'Lottie',"There's something under there! I can't quite reach it, though.");
   } else if (target === 'porch' && q.shovelLit && (use('living-doll','ability') || use('mumbles','ability')) && give(s,'shovel')) {
-    line(s,selection.id === 'mumbles' ? 'Mumbles' : 'Living Doll','Here’s the shovel. It’s bigger than it looked.');
+    line(s,selection.id === 'mumbles' ? 'Mumbles' : 'Living Doll',selection.id === 'mumbles' ? '........' : 'Here’s the shovel. It’s bigger than it looked.');
     effect(selection.id === 'mumbles' ? 'mumbles-porch' : 'doll-porch');
   } else if (target === 'porch' && q.shovelLit && mode === 'hand' && !selection) {
     line(s,'Lottie',"Maybe someone really small could fit under there...");

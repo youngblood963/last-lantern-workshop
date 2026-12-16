@@ -22,7 +22,7 @@ with sync_playwright() as pw:
     if seen[-1] in ('Witch','Abomination'):
      assert 'Special Voice Performances' in page.locator('.curtain-special').inner_text()
      assert ('Jen' if seen[-1]=='Witch' else 'Karl') in page.locator('.curtain-special').inner_text()
-    page.locator('.curtain-figure .curtain-monster').first.evaluate('e=>e.decode()')
+    page.locator('.curtain-figure .curtain-portrait').first.evaluate('e=>e.decode()')
     assert page.locator('.curtain-page').evaluate('e=>e.scrollWidth<=e.clientWidth+2')
    if page.locator('.curtain-thanks').count():
     assert 'To our friends and family who believed in us' in page.locator('.curtain-thanks').inner_text()

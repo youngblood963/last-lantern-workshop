@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=curtain-call-2';
-import { voiceAssets } from './voice-assets.mjs?v=lottie-audit-2';
+import { voiceAssets } from './voice-assets.mjs?v=playtest-polish-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([
@@ -97,6 +97,7 @@ export function syncDialogueVoice(dialogue) {
   }
 
   const clip = new Audio(url);
+  if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
   current = {clip, events, speaker, text, url};
   const options = {signal: events.signal};

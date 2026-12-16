@@ -1,9 +1,9 @@
-import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=ghost-dialogue-2';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=playtest-polish-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=missable-reliability-1';
 import { give, consume, speak } from './progress.mjs';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=missable-reliability-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=playtest-polish-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
@@ -147,6 +147,11 @@ export function readProgress(raw) {
         state.door = false;
       }
       if (state.dialogue?.temporary) state.dialogue = null;
+      // Restore legacy saves parked on either retired, unvoiced Mumbles line.
+      if (Array.isArray(state.dialogue?.lines)) state.dialogue.lines=state.dialogue.lines.map(row=>
+        Array.isArray(row)&&row[0]==='Mumbles'&&['I found your battery! It was hiding with the dust bunnies.','Here’s the shovel. It’s bigger than it looked.'].includes(row[1])
+          ? ['Mumbles','........'] : row);
+
       restoreCathedral(state);
       restoreFarm(state);
       restoreWorkshop(state);
@@ -321,7 +326,7 @@ const abilityPuzzles = {
     reward:'battery',
     solutions:{
       [mainIds.doll]: { speaker:'Living Doll', sceneEffect:'doll-crawl', line:"A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting." },
-      mumbles: { speaker:'Mumbles', line:'I found your battery! It was hiding with the dust bunnies.', sceneEffect:'mumbles-couch' },
+      mumbles: { speaker:'Mumbles', line:'........', sceneEffect:'mumbles-couch' },
     },
   },
 };

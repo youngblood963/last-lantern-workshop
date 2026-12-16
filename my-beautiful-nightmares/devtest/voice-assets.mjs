@@ -1,4 +1,5 @@
 export const voiceAssets = [
+  {"speaker":"Mumbles","text":"........","file":"https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a4a2bb301ed656440a49f4cd1fa971ace53fb3ee649146f4c05ec0088edc7ba9/werewolf-XoIduPKiWYFSHo2YSaRs.mp3","reuse":"nonverbal growl effect, not spoken Mumbles voice"},
   {
     "speaker": "Lottie",
     "text": "I don’t think that’ll work.",

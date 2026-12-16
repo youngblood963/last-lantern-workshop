@@ -1,24 +1,24 @@
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=curtain-call-2';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=playtest-polish-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ghost-dialogue-2';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=playtest-polish-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=lottie-audit-2';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=playtest-polish-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-dialogue-2';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-dialogue-2';
-import { showCollection } from './sanctuary.mjs?v=ghost-dialogue-2';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=ghost-dialogue-2';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=playtest-polish-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=playtest-polish-1';
+import { showCollection } from './sanctuary.mjs?v=playtest-polish-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=playtest-polish-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=ghost-dialogue-2';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=playtest-polish-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=missable-reliability-1';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=playtest-polish-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=missable-reliability-1';
@@ -83,6 +83,7 @@ function beginCurtain(){
   if(!Array.isArray(e.curtainFound))e.curtainFound=[...profile.found];
   e.curtainIndex=0;clearEpiloguePresentation();clearCurtain();render();
 }
+const curtainAnimations={"mumbles":"curtain-mumbles-motion","hellhound":"curtain-hellhound-motion","shadow-creature":"curtain-shadow-motion","doppelganger":"curtain-double-motion","the-hollow-stag":"curtain-five-wendigo-motion","banshee":"curtain-banshee-motion","gargoyle":"curtain-gargoyle-motion","ghost":"curtain-six-ghost-motion","vampire":"curtain-six-vampire-motion","witch":"curtain-farm-witch-motion","living-slime":"curtain-five-slime-motion","undertaker":"curtain-undertaker-true-motion","siren":"curtain-siren-motion","zombie":"curtain-zombie-motion","werewolf":"curtain-werewolf-well-motion"}; // Only visually accepted illustrated animation assets are registered below.
 function renderCurtain(e){
   const cards=curtainCards(e.curtainFound??[]);const i=Math.max(0,Math.min(cards.length-1,e.curtainIndex));const card=cards[i];
   const key=i+':'+state.reduceMotion;if(curtainState===state&&curtainKey===key)return;
@@ -93,18 +94,10 @@ function renderCurtain(e){
   page.setAttribute('aria-label',card.type==='monster'?card.name:'Closing credits');
   if(card.type==='monster'){
     const figure=el('div','curtain-figure');
-    const sprite=image(art(card.art),'curtain-monster gesture-'+card.gesture,card.name);
-    figure.append(sprite);
-    if(card.id==='abomination'||card.id==='hellhound'){
-      sprite.classList.add('curtain-pose-base');
-      const alternate=image(art(card.id==='abomination'?'six-abomination-flower-holding':'six-hellhound-play'),'curtain-monster curtain-pose-alternate',card.name);
-      alternate.setAttribute('aria-hidden','true');figure.append(alternate);
-    }
-    const effects=el('div','curtain-effect effect-'+card.gesture);effects.setAttribute('aria-hidden','true');
-    const props={chase:'item-toy',crow:'crow',toast:'six-item-grape-juice'};
-    if(props[card.gesture])effects.append(image(art(props[card.gesture]),'curtain-prop',''));
-    if(['steam','magic','bloom','mist','flight','dig'].includes(card.gesture)){for(let j=0;j<5;j++){const spark=el('i');spark.style.setProperty('--i',j);effects.append(spark);}}
-    figure.append(effects);
+    const still=state.reduceMotion||reducedMotion.matches;
+    const motion=curtainAnimations[card.id];
+    const artwork=motion&&!still?motion:card.art;
+    figure.append(image(art(artwork),'curtain-portrait',card.name));
     const copy=el('div','curtain-copy');copy.append(el('h2',null,card.name),el('p','curtain-ability',card.ability),el('small',null,card.credit[0]),el('h3',null,card.credit[1]));
     if(card.special){const special=el('div','curtain-special');special.append(el('small',null,'Special Voice Performances'),el('h3',null,card.special[0]),el('p',null,card.special[1]));copy.append(special);}
     page.append(figure,copy);
@@ -114,7 +107,7 @@ function renderCurtain(e){
     page.append(el('h2',null,card.lines[0]),el('p',null,card.lines[1]),el('p',null,card.lines[2]));
   }else if(card.type==='lottie'){
     const wave=el('div','curtain-lottie-wave');
-    wave.append(image(art('lottie'),'lottie-wave-body','Lottie'),image(art('lottie'),'lottie-wave-arm',''));
+    wave.append(image(art(state.reduceMotion||reducedMotion.matches?'curtain-lottie-idle':'curtain-lottie-wave'),'curtain-farewell-portrait','Lottie'));
     page.append(wave,el('h2',null,'Lottie'));
   }else if(card.type==='results'){
     page.append(el('h2',null,'Monsters Discovered: '+String(card.count).padStart(2,'0')+' / '+rosterIds.length),el('p',null,'Thank you for playing.'),el('p','curtain-goodnight',"And don't be afraid of the dark."));
@@ -126,7 +119,7 @@ function renderCurtain(e){
   stage.append(page);
   if(card.type!=='secret'){
     const advanceCard=()=>{if(curtainState!==state||curtainKey!==key)return;e.curtainIndex=i+1;render();};
-    const duration=card.type==='monster'?4700:card.type==='lottie'?4300:card.type==='thanks'?11500:card.type==='results'?7200:4500;
+    const duration=card.type==='monster'?(card.special?5600:4000):card.type==='lottie'?5500:card.type==='thanks'?11500:card.type==='results'?7200:4500;
     const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
     page.append(next);
     const tick=()=>{if(panel.open){curtainTimer=setTimeout(tick,250);return;}advanceCard();};
@@ -804,7 +797,7 @@ function renderDialogueBubble(dialogue,room,canPinch = false) {
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
       'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
       'Teddy':[78,7], 'Gracie':[48,7], 'Crow':room === 'farm-woods' ? [7,3] : [39,2] };
-    const [left,top] = anchors[speaker] ?? [50,8];
+    const [left,top] = epilogueState(state)?[50,4]:anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
     bubble.append(el('strong',null,speaker),el('span',null,lineText));
@@ -889,6 +882,14 @@ function renderStage() {
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
+    const flowerCloseup=castleFlowerCinematic(state);
+    if(flowerCloseup){
+      const cinematic=el('div','castle-flower-closeup');
+      cinematic.append(image(art(flowerCloseup.art),'castle-flower-portrait'+(flowerCloseup.grayscale?' castle-grayscale':''),'The Abomination gently holding the little flower'));
+      stage.replaceChildren(cinematic);
+      renderDialogueBubble(state.dialogue,room);
+      return;
+    }
     for (const pose of castleCharacterSprites(state)) {
       const node=sprite(pose.art,pose.bounds,pose.grayscale ? 'castle-character castle-grayscale' : 'castle-character');
       node.dataset.castleCharacter=pose.id;
@@ -919,7 +920,7 @@ function renderStage() {
     
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
-      for(const target of castleTargetSpecs(state)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
+      for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
       for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination)&&!(room==='six-upper'&&destination==='six-housekeeper'&&(selection||castle(state).dogIn&&mode==='hand')))navigationArrow(destination,exit);
     }
     return;

@@ -12,7 +12,7 @@ export const castleLocations={
  'six-den':r('Den','six-den',{'six-tapestry':e('right',[81,21,18,51])}),
  'six-grand-hall':r('Grand Entrance Hall','six-grand-entrance-hall',{'six-entrance':e('down',[42,30,17,43]),'six-tapestry':e('right',[71,24,22,49])}),
  'six-boiler':r('Basement and Boiler Room','six-basement-boiler-room',{'six-kitchen':e('up',[58,31,29,37]),'six-storage':e('right',[88,23,11,48])}),
- 'six-storage':r('Hidden Basement Storage','six-storage',{'six-boiler':e('down',[42,78,16,21])}),
+ 'six-storage':r('Hidden Basement Storage','six-storage',{'six-boiler':e('up',[4,25,19,58])}),
  'six-upper':r('Upper Hallway','six-upper-hallway',{'six-housekeeper':e('left',[3,23,12,46]),'six-caretaker':e('up',[19,29,11,38]),'six-tapestry':e('down',[33,48,21,18]),'six-study':e('up',[57,29,11,38]),'six-bathroom':e('right',[70,23,12,44])}),
  'six-caretaker':r("Caretaker’s Bedroom",'six-caretakers-bedroom',{'six-upper':e('right',[83,26,12,43]),'six-tower':e('up',[67,29,13,30])}),
  'six-housekeeper':r("Housekeeper’s Bedroom",'six-housekeepers-bedroom',{'six-upper':e('right',[83,26,12,43])}),
@@ -21,7 +21,7 @@ export const castleLocations={
  'six-observatory':r('Hidden Observatory','six-hidden-observatory',{'six-study':e('left',[15,28,15,40])}),
  'six-garden':r('Castle Garden','six-castle-garden',{'six-entrance':e('left',[3,21,20,46])}),
  'six-tower':r('Tower Staircase','six-tower-staircase',{'six-caretaker':e('down',[41,80,17,19]),'six-rooftop':e('up',[69,14,13,30])}),
- 'six-rooftop':r('Rooftop Battlements','six-rooftop-battlements',{'six-tower':e('down',[42,78,16,21])})
+ 'six-rooftop':r('Rooftop Battlements','six-rooftop-battlements',{'six-tower':e('down',[90,80,10,20])})
 };
 // Character presentation only. No recruitment, puzzle, or relocation triggers are active.
 // Bounds use the same scene-relative percentages as the existing navigation sprites.
@@ -51,12 +51,18 @@ export function castleCharacterSprites(s) {
  if(id==='abomination') {
   p={...p,visible:!!q.dug&&!s.found.includes(id),grayscale:true};
   if(!q.offered) p={...p,art:'six-abomination-silhouette',silhouette:true,grayscale:false};
-  if(d?.after===id&&d.index>=4) p={...p,art:'six-abomination-flower-holding',bounds:[26,15,47,76]};
+  if(castleFlowerCinematic(s)) p={...p,visible:false};
  }
  if(d?.sceneEffect==='six-recruited-'+id) p={...c.initial,visible:true,grayscale:false};
  add(id,p);
  }
  return poses;
+}
+// Flower close-up is a presentation mode, not an environmental sprite or collectible.
+export function castleFlowerCinematic(s){
+ const d=s.dialogue;
+ return s.room==='six-garden'&&d?.after==='abomination'&&d.index>=4
+  ?{art:'six-abomination-flower-holding',grayscale:d.index<6}:null;
 }
 export const castleStart='six-bridge';
 export const castleChapterName='Home Before Midnight';
@@ -243,15 +249,15 @@ const specs={
  'six-kitchen':{'six-grapes':[[62,47,8,9],'Bunch of Grapes'],'six-dog-biscuit':[[24,49,7,9],'Dog Biscuit']},
  'six-den':{'six-deflated-ball':[[36,72,8,9],'Deflated Dog Ball'],'six-bedroom-key':[[66,53,5,7],"Caretaker’s Bedroom Key"]},
  'six-study':{'study-window':[[30,14,26,41],'Window'],'contraption':[[53,12,33,51],'Contraption']},
- 'six-boiler':{'forge-plaque':[forgePlaqueBounds,"Manufacturer’s Plaque"],'six-rubber-patch':[[87,50,7,8],'Rubber Patch'],'boiler-control':[[12,34,16,21],'Boiler Control'],'basement-wall':[[83,13,15,36],'Stone Wall']},
+ 'six-boiler':{'forge-plaque':[forgePlaqueBounds,"Manufacturer’s Plaque"],'six-rubber-patch':[[87,50,7,8],'Rubber Patch'],'boiler-control':[[12,34,16,21],'Boiler Control'],'basement-wall':[[79,4,21,65],'Stone Wall']},
  'six-bathroom':{'six-empty-glass':[[59,49,5,8],'Empty Glass']},
  'six-caretaker':{'caretaker':[[14,48,20,13.5],'Caretaker'],'secret-wall':[[64,18,15,46],'Stone Wall'],'stone-button':[[68,40,5,7],'Stone Button']},
  'six-observatory':{'telescope':[[31,20,42,48],'Telescope'],'table':[[67,50,13,18],'Table']},
  'six-tower':{'ghost':[[17,19,29,57],'Ghost'],'tapestry':[[67,12,17,33],'Tapestry'],'brick-wall':[[67,12,17,33],'Bricked-up Archway']},
  'six-storage':{'six-rusted-key':[[62,45,7,9],'Old Rusted Key']},
- 'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[62,59,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
+ 'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
- 'six-rooftop':{'crossing':[[18,49,65,30],'Damaged Crossing'],'sky':[[25,0,50,40],'Open Night Sky']}
+ 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[25,0,50,40],'Open Night Sky']}
 };
 export function castleTargetVisible(s,t){
  const q=castle(s);
@@ -287,7 +293,17 @@ export function castleTargetVisible(s,t){
  default:return true;
  }
 }
-export function castleTargetSpecs(s){return Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds,label}));}
+export function castleTargetSpecs(s,selection){
+ const targets=Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds,label}));
+ if(s.room==='six-boiler'){
+  const wall=targets.findIndex(t=>t.id==='basement-wall');
+  if(wall!==-1){const [entry]=targets.splice(wall,1);
+   if(selection?.type==='ability'&&['ghost','banshee','undertaker','the-hollow-stag'].includes(selection.id))targets.push(entry);
+   else targets.unshift(entry);
+  }
+ }
+ return targets;
+}
 export function castleSceneProps(s){
  const q=castle(s),out=[];
  const put=(art,bounds,style='castle-grayscale')=>out.push({art,bounds,style});

@@ -569,7 +569,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Upload and verify approved hide-and-seek artwork and soundtrack
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/lottie-hide-seek')
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'vesper/lottie-hide-seek' || github.head_ref == 'vesper/layered-sofa'))
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -638,6 +638,7 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ABILITY_SCREENSHOTS="$RUNNER_TEMP/mbn-ability-feedback" python3 my-beautiful-nightmares/devtest/tests/ability_feedback_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_HIDE_SCREENSHOTS="$RUNNER_TEMP/mbn-hide-seek" python3 my-beautiful-nightmares/devtest/tests/hide_seek_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/independent_playtest_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/layered_sofa_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

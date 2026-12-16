@@ -1,3 +1,4 @@
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, curtainCards } from './postgame.mjs?v=curtain-call-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ghost-dialogue-2';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -7,7 +8,7 @@ import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=ghost-voice-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=final-lullaby-1';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=final-lullaby-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-dialogue-2';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-dialogue-2';
@@ -31,6 +32,105 @@ const stage = $('stage');
 const panel = $('panel');
 const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
+let profile=readProfile();
+let replay=null;
+let libraryAudio=null;
+let curtainTimer,curtainKey=null,curtainState=null;
+function registerDiscoveries(){profile=mergeProfile(profile,state.found);}
+function updateProfileFromSaves(){
+  const ids=[];
+  for(const slot of ['auto',...Array.from({length:manualSlots},(_,i)=>i+1)])ids.push(...(getSave(slot)?.progress.found??[]));
+  profile=mergeProfile(profile,ids);
+}
+function clearCurtain(){clearTimeout(curtainTimer);curtainTimer=null;curtainKey=null;curtainState=null;}
+function stopLibrary(){if(!libraryAudio)return;libraryAudio.pause();libraryAudio.removeAttribute('src');libraryAudio.load();libraryAudio=null;selectSoundtrack('title');}
+function chapterSelection(){
+  if(!profile.unlocked)return;
+  const list=el('div','replay-list');
+  replayOptions.forEach((name,n)=>{
+    const label=n<=6?name+' · '+chapterCount(profile,n)+' / '+groups[n].length:name;
+    list.append(button(label,()=>startReplay(n)));
+  });
+  openPanel('Chapter Selection',list,button('Back to Main Menu',titleScreen));
+}
+function startReplay(n){
+  if(!profile.unlocked)return;
+  replay=n;adventure=null;clearCurtain();
+  const motion=getSave('auto')?.progress.reduceMotion??false;
+  launch(makeReplay(n,profile,motion),'replay');
+  if(n===8)beginCurtain();
+}
+function showMusicLibrary(){
+  if(!profile.unlocked)return;
+  stopLibrary();enterMusicLibrary();
+  const layout=el('div','music-library');
+  const cover=image(art(musicLibraryTracks[0][1]),'music-cover',musicLibraryTracks[0][0]);
+  const heading=el('h3',null,musicLibraryTracks[0][0]);
+  const player=el('audio');player.controls=true;player.preload='metadata';player.volume=musicVolume();player.muted=!soundEnabled();libraryAudio=player;
+  const volumeLabel=el('label',null,'Music volume');
+  const slider=el('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value=musicVolume();volumeLabel.append(slider);
+  slider.addEventListener('input',()=>{setMusicVolume(slider.value);player.volume=musicVolume();});
+  player.addEventListener('volumechange',()=>{if(libraryAudio!==player)return;if(player.volume!==musicVolume()){setMusicVolume(player.volume);slider.value=musicVolume();}});
+  const sound=button(soundEnabled()?'Sound: ON':'Sound: OFF',()=>{setSoundEnabled(!soundEnabled());player.muted=!soundEnabled();sound.textContent=soundEnabled()?'Sound: ON':'Sound: OFF';});
+  const tracks=el('div','music-tracks');let active=0;
+  const choose=(i,play)=>{const [name,artId,url]=musicLibraryTracks[i];active=i;cover.src=art(artId);cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
+  musicLibraryTracks.forEach(([name],i)=>tracks.append(button(name,()=>choose(i,true))));
+  layout.append(cover,heading,player,volumeLabel,sound,tracks);
+  choose(active,false);openPanel('Music Library',layout,button('Back to Main Menu',titleScreen));
+}
+function beginCurtain(){
+  const e=epilogueState(state);if(!e?.complete)return;
+  if(!Array.isArray(e.curtainFound))e.curtainFound=[...profile.found];
+  e.curtainIndex=0;clearEpiloguePresentation();clearCurtain();render();
+}
+function renderCurtain(e){
+  const cards=curtainCards(e.curtainFound??[]);const i=Math.max(0,Math.min(cards.length-1,e.curtainIndex));const card=cards[i];
+  const key=i+':'+state.reduceMotion;if(curtainState===state&&curtainKey===key)return;
+  clearCurtain();curtainState=state;curtainKey=key;
+  stage.replaceChildren();stage.classList.remove('epilogue-animate');stage.dataset.cursor='hand';
+  $('scene-layout').style.setProperty('--ratio','1.7777777778');
+  const page=el('section','curtain-page curtain-'+card.type);
+  page.setAttribute('aria-label',card.type==='monster'?card.name:'Closing credits');
+  if(card.type==='monster'){
+    const figure=el('div','curtain-figure');
+    const sprite=image(art(card.art),'curtain-monster gesture-'+card.gesture,card.name);
+    figure.append(sprite);
+    if(card.id==='abomination'||card.id==='hellhound'){
+      sprite.classList.add('curtain-pose-base');
+      const alternate=image(art(card.id==='abomination'?'six-abomination-flower-holding':'six-hellhound-play'),'curtain-monster curtain-pose-alternate',card.name);
+      alternate.setAttribute('aria-hidden','true');figure.append(alternate);
+    }
+    const effects=el('div','curtain-effect effect-'+card.gesture);effects.setAttribute('aria-hidden','true');
+    const props={chase:'item-toy',crow:'crow',toast:'six-item-grape-juice'};
+    if(props[card.gesture])effects.append(image(art(props[card.gesture]),'curtain-prop',''));
+    if(['steam','magic','bloom','mist','flight','dig'].includes(card.gesture)){for(let j=0;j<5;j++){const spark=el('i');spark.style.setProperty('--i',j);effects.append(spark);}}
+    figure.append(effects);
+    const copy=el('div','curtain-copy');copy.append(el('h2',null,card.name),el('p','curtain-ability',card.ability),el('small',null,card.credit[0]),el('h3',null,card.credit[1]));
+    page.append(figure,copy);
+  }else if(card.type==='opening'||card.type==='credit'){
+    page.append(el('h2',null,card.credit[0]),el('p',null,card.credit[1]));
+  }else if(card.type==='lottie'){
+    const wave=el('div','curtain-lottie-wave');
+    wave.append(image(art('lottie'),'lottie-wave-body','Lottie'),image(art('lottie'),'lottie-wave-arm',''));
+    page.append(wave,el('h2',null,'Lottie'));
+  }else if(card.type==='results'){
+    page.append(el('h2',null,'Monsters Discovered: '+String(card.count).padStart(2,'0')+' / '+rosterIds.length),el('p',null,'Thank you for playing.'),el('p','curtain-goodnight',"And don't be afraid of the dark."));
+  }else{
+    profile=mergeProfile(profile,[],true);
+    const mystery=button('???',()=>{},'curtain-mystery');mystery.disabled=true;
+    page.append(mystery,button('Return to Main Menu',titleScreen));
+  }
+  stage.append(page);
+  if(card.type!=='secret'){
+    const advanceCard=()=>{if(curtainState!==state||curtainKey!==key)return;e.curtainIndex=i+1;render();};
+    const duration=card.type==='monster'?4700:card.type==='lottie'?4300:card.type==='results'?7200:4500;
+    const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
+    page.append(next);
+    const tick=()=>{if(panel.open){curtainTimer=setTimeout(tick,250);return;}advanceCard();};
+    curtainTimer=setTimeout(tick,duration);
+  }
+}
+
 let mode = 'hand';
 let selection = null;
 let feedback = '';
@@ -148,7 +248,7 @@ const actionFor = target => state.tutorial
   ? tutorialInteraction(state,target,mode,selection) : interaction(state,target,mode,selection);
 
 function autosave() {
-  if (state.tutorial) return;
+  if (state.tutorial || replay!==null) return;
   const snapshot = JSON.stringify(state);
   if (snapshot === savedSnapshot) return;
   storageBlocked = !putSave('auto','Autosave',state);
@@ -324,7 +424,7 @@ function activate(target) {
   render();
 }
 function go(room) {
-  if (spriteTransition) return;
+  if (spriteTransition || !replayAllowsRoom(replay,room)) return;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) return;
   stopEnvironmentalEffect();
   if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
@@ -423,6 +523,7 @@ stage.addEventListener('pointerdown',clearHighlight,{capture:true});
 stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
+  if(!replayAllowsRoom(replay,destination))return;
   const node = pos(button('',() => navigate(destination),'exit-arrow'),bounds);
   node.dataset.direction = direction;
   node.dataset.target = destination;
@@ -752,7 +853,12 @@ function renderEpilogue(e) {
   }
   stage.classList.remove('epilogue-animate');
   stage.append(currentArt());
-  if(p.title)return;
+  if(p.title){
+    if(replay===7){stage.append(button('Return to Main Menu',titleScreen,'curtain-next'));return;}
+    stage.append(button('Continue',beginCurtain,'curtain-next'));
+    epilogueLater(2200,beginCurtain);
+    return;
+  }
   if(!d){
     epilogueLater(p.hold,()=>{nextEpiloguePage(state);render();});
     return;
@@ -771,7 +877,7 @@ function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
   const storybook=epilogueState(state);
-  if(storybook){renderEpilogue(storybook);return;}
+  if(storybook){if(Number.isInteger(storybook.curtainIndex))renderCurtain(storybook);else renderEpilogue(storybook);return;}
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
     if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
@@ -979,6 +1085,7 @@ function syncVisibleVoice() {
 }
 
 function render() {
+  registerDiscoveries();
   if (!state.tutorial && state.chapter === 1 && state.room === 'street' &&
       !state.intro && !state.finished && !state.dialogue) {
     speak(state,opening,'intro');
@@ -993,7 +1100,7 @@ function render() {
     clearEpiloguePresentation();
   }
   const openingLocked = state.dialogue?.after === 'intro';
-  selectSoundtrack(storybook ? (epiloguePages[storybook.page]?.title ? 'epilogue-title' : 'epilogue') : state.tutorial ? 'tutorial' : state.chapter);
+  selectSoundtrack(storybook ? (Number.isInteger(storybook.curtainIndex) ? (curtainCards(storybook.curtainFound??[])[storybook.curtainIndex]?.type==='secret'?'credits-end':'credits') : epiloguePages[storybook.page]?.title ? 'epilogue-title' : 'epilogue') : state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);
@@ -1016,7 +1123,7 @@ function render() {
   if (state.tutorial === lessons.complete && !state.dialogue) {
     chapter.append(button('Tutorial Complete',tutorialComplete));
     if (!panel.open) tutorialComplete();
-  } else if (canStartChapterSix(state)) {
+  } else if (canStartChapterSix(state) && replay===null) {
     chapter.append(button(`Continue to ${chapterLabel({chapter:6})}`,beginChapterSix));
     chapter.append(button('Chapter Five Complete',complete));
   } else if (!state.tutorial && state.chapter !== 6 && (state.finished || (state.chapter === 3 && cathedral(state).complete) || (state.chapter === 2 && cemetery(state).hedge && !state.dialogue) || (state.chapter === 1 && state.story.chapterOneComplete))) chapter.append(button(`${chapterName} Complete`,complete));
@@ -1124,7 +1231,7 @@ function sanctuary(page = collectionPage) {
   collectionPage = page;
   const collection = state.tutorial
     ? {...state,found:[...new Set([...(adventure?.state.found ?? getSave('auto')?.progress.found ?? []),...state.found])]}
-    : state;
+    : {...state,found:[...new Set([...profile.found,...state.found])]};
   showCollection({state:collection,page,el,button,image,art,openPanel,sanctuary,onDiscover:id => {
     if (state.tutorial && id === 'mumbles' && state.tutorial === lessons.sanctuary) {
       visitedMumbles(state);
@@ -1133,6 +1240,7 @@ function sanctuary(page = collectionPage) {
   }});
 }
 function beginChapterTwo() {
+  if(replay!==null){titleScreen();return;}
   state.story.chapterOneComplete = true;
   state.finished = false;
   state.chapter = 2;
@@ -1143,6 +1251,7 @@ function beginChapterTwo() {
   render();
 }
 function beginChapterSix() {
+  if(replay!==null){titleScreen();return;}
   if (!startChapterSix(state)) return;
   selection = null;
   feedback = '';
@@ -1154,6 +1263,9 @@ function beginChapterSix() {
 }
 function complete() {
   if (state.chapter === 6) return;
+  if(replay!==null){
+    openPanel(chapterLabel(state)+' Complete',button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
+  }
   const first = state.chapter === 1;
   const chapterMonsters = first ? Object.values(mainIds) : state.chapter === 2 ? chapterTwoMonsters
     : state.chapter === 3 ? chapterThreeMonsters : state.chapter === 4 ? chapterFourMonsters : chapterFiveMonsters;
@@ -1191,13 +1303,15 @@ function finishPrompt() {
     button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; render(); complete(); }));
 }
 function launch(progress, source) {
+  if(source!=='replay'&&!(progress.tutorial&&replay!==null))replay=null;
+  stopLibrary();clearCurtain();clearEpiloguePresentation();
   stopEnvironmentalEffect();
   stopAbilityAnimation();
   mausoleumRattle = null;
   state = progress;
   persistedSnapshot = source === undefined ? null : JSON.stringify(progress);
   savedSnapshot = source === 'auto' ? persistedSnapshot : null;
-  applyTutorialReward(state);
+  if(replay===null)applyTutorialReward(state);
   storageBlocked = false;
   collectionPage = 0;
   selection = null;
@@ -1239,6 +1353,7 @@ function leaveTutorial() {
 }
 
 function tutorialComplete() {
+  if(replay!==null){openPanel(tutorialTitle,el('p',null,'Mumbles and Shrink are unlocked in your adventure.'),button('Return to Main Menu',titleScreen));return;}
   const reward = el('p',null,'Mumbles and Shrink are unlocked in your adventure.');
   if (adventure) {
     openPanel(tutorialTitle,reward,button('Return to Adventure',leaveTutorial));
@@ -1258,6 +1373,8 @@ function continueGame() {
 }
 
 function updateTitleActions() {
+  updateProfileFromSaves();
+  $('chapter-select').hidden=$('music-library').hidden=!profile.unlocked;
   const autosave = getSave('auto');
   const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index + 1)).some(Boolean);
   $('start').hidden = Boolean(hasSaves);
@@ -1266,6 +1383,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  registerDiscoveries();replay=null;adventure=null;clearCurtain();stopLibrary();
   clearEpiloguePresentation();
   stopEnvironmentalEffect();
   clearDialogueVoice();
@@ -1334,6 +1452,7 @@ function saveName(slot, record) {
 }
 
 function saveSlots(kind, message = '') {
+  if(replay!==null)return;
   const saving = kind === 'save';
   const list = el('ol','save-slots');
   const slots = Array.from({length:manualSlots},(_,index) => index + 1);
@@ -1389,7 +1508,7 @@ function saveSlots(kind, message = '') {
 function options() {
   const actions = el('nav','options-actions');
   actions.setAttribute('aria-label','Game options');
-  if (!state.tutorial) {
+  if (!state.tutorial && replay===null) {
     actions.append(button('Save Game',() => saveSlots('save')),button('Load Game',() => saveSlots('load')));
   }
   actions.append(button(state.reduceMotion ? 'Motion effects · Off' : 'Motion effects · On',() => {
@@ -1409,7 +1528,8 @@ function options() {
   });
   voice.setAttribute('aria-pressed', String(voiceEnabled()));
   actions.append(sound, voice);
-  if (state.tutorial) {
+  if (replay!==null){actions.append(button('Return to Main Menu',titleScreen));}
+  else if (state.tutorial) {
     actions.append(button('Replay Tutorial',startTutorial),button('Skip Tutorial',leaveTutorial));
   } else {
     actions.append(button('Replay Tutorial',startTutorial),button('Return to Title',() => {
@@ -1427,6 +1547,8 @@ function unlockOnGesture(event) {
 document.addEventListener('click',unlockOnGesture,{capture:true});
 document.addEventListener('touchend',unlockOnGesture,{capture:true,passive:true});
 $('tutorial').addEventListener('click',startTutorial);
+$('chapter-select').addEventListener('click',chapterSelection);
+$('music-library').addEventListener('click',showMusicLibrary);
 $('start').addEventListener('click',startNewGame);
 $('continue').addEventListener('click',continueGame);
 $('title-load').addEventListener('click',() => saveSlots('load'));
@@ -1456,6 +1578,7 @@ document.addEventListener('keydown',event => {
   if (event.key === 'Escape' && !panel.open && selection) clear();
 });
 panel.addEventListener('close',() => {
+  if(libraryAudio)stopLibrary();
   if (gearboxInspection && !panel.open) {
     if (panel.classList.contains('loadout')) { showGearbox(); return; }
     leaveGearbox();

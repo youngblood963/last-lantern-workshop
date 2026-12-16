@@ -6,6 +6,7 @@ const navesSecretGame = 'https://assets.lastlanternworkshop.com/my-beautiful-nig
 const scarecrowsWatch = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/093438682c0b52a6a8a51eac26c339c35ad69a611b7e7805bb8a8297db7fdec9/The%20Scarecrow%27s%20Watch.m4a';
 const toyFactoryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/08814bfeb98d863b19fcd463ea466ab7e87068af52be7f61b3549370864fabe6/the-toy-factory-waltz.mp3';
 const finalLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/068ddd2ccaca14edf68ce49c3192be085c533dcc108d48ce90d21eaadaa2543f/the-final-lullaby.mp3';
+const curtainCall = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/40bb950ce416500875c55ea881208eb555c75e5cd65885af4d8a9a152253be8b/the-monsters-curtain-call.mp3';
 const keepsLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/0ed99fcce7820d4f9ba6ddc78253cfca032dc592d65772cdfb83013f97ee2e4c/the-keeps-lullaby.mp3';
 // Playback gain matches the earlier chapter scores while preserving the supplied MP3.
 const toyFactoryLevel = 10 ** (-1.5 / 20);
@@ -20,7 +21,26 @@ const soundtrack = new Map([
   [6, keepsLullaby],
   ['epilogue', finalLullaby],
   ['epilogue-title', null],
+  ['credits', curtainCall],
+  ['credits-end', null],
+  ['library', null],
 ]);
+export const musicLibraryTracks = [
+ ['Button-Eyed Girl','title-screen',buttonEyedGirl],
+ ['The House That Followed Us','street',houseThatFollowedUs],
+ ['Moonlit Cemetery Waltz','graveyard',moonlitCemeteryWaltz],
+ ["The Nave’s Secret Game",'cathedral-exterior',navesSecretGame],
+ ["The Scarecrow’s Watch",'cornfield-road',scarecrowsWatch],
+ ['The Toy Factory Waltz','five-front',toyFactoryWaltz],
+ ["The Keep’s Lullaby",'six-castle-entrance',keepsLullaby],
+ ['The Final Lullaby','six-epilogue-home',finalLullaby],
+ ["The Monsters’ Curtain Call",'wordmark',curtainCall]
+];
+let volume=1;
+try { const v=localStorage.getItem('llw-mbn-music-volume'); if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v))); } catch {}
+export function musicVolume(){return volume;}
+export function setMusicVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));try{localStorage.setItem('llw-mbn-music-volume',String(volume));}catch{}updateMusicGain();}
+export function enterMusicLibrary(){if(context)stopScores(context.currentTime);desiredTrack=null;}
 const fadeSeconds = 1.5;
 const finalFadeSeconds = 2.6;
 const effects = new Set();
@@ -68,7 +88,7 @@ function updateMusicGain() {
   const now = context.currentTime;
   musicGain.gain.cancelScheduledValues(now);
   if (!enabled) musicGain.gain.setValueAtTime(0, now);
-  else musicGain.gain.setTargetAtTime(musicDucked ? 0.25 : 1, now, 0.04);
+  else musicGain.gain.setTargetAtTime((musicDucked ? 0.25 : 1)*volume, now, 0.04);
 }
 
 export function playEffect(effect) {
@@ -137,13 +157,15 @@ export function selectSoundtrack(section) {
   if (track === desiredTrack) return;
   if(context){
     const now=context.currentTime;
-    if(track===finalLullaby){
+    if(track===curtainCall){
+      epilogueStartAt=fadeToSilence(now,fadeSeconds);
+    }else if(track===finalLullaby){
       // The departing score reaches zero and stops BEFORE the finale starts.
       epilogueStartAt=fadeToSilence(now,fadeSeconds);
     }else if(track===null){
       fadeToSilence(now,finalFadeSeconds);
       epilogueStartAt=0;
-    }else if(desiredTrack===finalLullaby||desiredTrack===null||track===keepsLullaby||desiredTrack===keepsLullaby){
+    }else if(desiredTrack===curtainCall||desiredTrack===finalLullaby||desiredTrack===null||track===keepsLullaby||desiredTrack===keepsLullaby){
       // Preserve the existing clean castle boundary and stop a departing epilogue.
       stopScores(now);
     }
@@ -184,7 +206,7 @@ async function loadTrack(url) {
       gain.disconnect();
     };
 
-    if(url===finalLullaby){
+    if(url===finalLullaby||url===curtainCall){
       const start=Math.max(now,epilogueStartAt);
       gain.gain.setValueAtTime(0,now);
       gain.gain.setValueAtTime(0,start);

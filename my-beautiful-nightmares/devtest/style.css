@@ -1055,3 +1055,86 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
  }
 }
 .storybook .epilogue-retry { position:absolute;left:50%;bottom:1rem;transform:translateX(-50%);z-index:8; }
+
+/* Curtain call: existing color illustrations, animated on a small storybook stage. */
+.curtain-page{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:.55rem;padding:3% 6%;overflow:hidden;background:radial-gradient(ellipse at 33% 45%,#34302b 0,#17141a 45%,#08070a 85%);color:#e8dfcf;font-family:Georgia,serif;animation:curtain-in .65s ease both}
+.curtain-page h2,.curtain-page h3,.curtain-page p{margin:0}
+.curtain-page h2{font-size:clamp(1rem,3.5vw,2.6rem);letter-spacing:.035em;color:#e6c78e;line-height:1.2}
+.curtain-page h3{font-size:clamp(.9rem,2.1vw,1.8rem);font-weight:normal}
+.curtain-page p{font-size:clamp(.78rem,2vw,1.4rem)}
+.curtain-page small{color:#c2ad8e;font-size:clamp(.66rem,1.5vw,1rem)}
+.curtain-monster.curtain-monster{width:100%;height:100%;object-fit:contain;transform-origin:50% 87%;filter:drop-shadow(0 8px 12px #0008)}
+.curtain-page.curtain-monster{display:grid;grid-template-columns:minmax(0,56%) minmax(0,44%);gap:0;padding:4% 5% 8%;width:auto;height:auto;filter:none;transform-origin:center}
+.curtain-figure{position:relative;min-height:0;height:100%;width:100%;display:grid;place-items:center}
+.curtain-copy{display:flex;flex-direction:column;align-items:center;gap:.45rem;z-index:1;padding:.5rem;min-width:0}
+.curtain-ability{color:#d4c5ad;font-style:italic;margin-bottom:clamp(.4rem,2.4vw,1.7rem)!important}
+.curtain-effect{position:absolute;inset:0;pointer-events:none}
+.curtain-prop{position:absolute;object-fit:contain;width:24%;height:26%;right:10%;bottom:20%;filter:drop-shadow(0 3px 5px #0007);animation:curtain-prop 2.8s ease-in-out infinite}
+.effect-crow .curtain-prop{bottom:54%;right:9%;animation:curtain-crow 4.4s ease-in-out both}
+.effect-chase .curtain-prop{bottom:9%;right:0;animation:curtain-toy 2.8s ease-in-out infinite}
+.effect-toast .curtain-prop{bottom:39%;right:12%;animation:curtain-toast 2.8s ease-in-out infinite}
+.effect-flower .curtain-prop{bottom:36%;right:28%;width:18%;height:24%}
+.curtain-effect i{position:absolute;left:calc(27% + var(--i)*9%);bottom:26%;width:.55rem;height:.55rem;background:#ebd5a8;border-radius:50%;opacity:0;animation:curtain-spark 2s calc(var(--i)*.25s) infinite}
+.effect-steam i,.effect-mist i{background:#bbb;box-shadow:0 0 10px #fff;filter:blur(3px);width:1rem;height:1rem;}
+.effect-bloom i{background:#e8cb77}
+.curtain-next{position:absolute;right:3%;bottom:4%;min-height:34px;font-size:clamp(.65rem,1.3vw,.9rem);z-index:3}
+.curtain-lottie{height:72%;width:55%;object-fit:contain;transform-origin:50% 85%}
+.curtain-goodnight{font-style:italic;margin-top:1.2rem!important}
+.curtain-results{animation:curtain-results 7.2s ease both}
+.curtain-secret{background:#000;gap:1.2rem}
+.curtain-mystery{font-size:clamp(1.5rem,4vw,3rem);color:#b7a17c!important;opacity:.85!important;min-width:5em;}
+.replay-list,.music-tracks{display:grid;gap:.45rem}
+.replay-list button,.music-tracks button{text-align:left;white-space:normal;min-height:44px}
+.music-library{display:grid;gap:.7rem;justify-items:stretch}
+.music-cover{display:block;width:100%;max-height:200px;object-fit:contain;background:#08070a;border:1px solid #8c7656}
+.music-library audio{width:100%;min-width:0}
+.music-library label{display:flex;align-items:center;gap:1rem}
+.music-library input{min-width:0;flex:1}
+.music-tracks{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+.music-tracks button[aria-pressed=true]{outline:2px solid #c6a26c}
+.gesture-shrink{animation:curtain-shrink 3.1s ease-in-out infinite}
+.gesture-wave,.gesture-wag{animation:curtain-wave 2.2s ease-in-out infinite}
+.gesture-dig,.gesture-scuttle{animation:curtain-scuttle 2.7s ease-in-out infinite}
+.gesture-mist{animation:curtain-mist 4.5s ease-in-out both}
+.gesture-mirror{animation:curtain-mirror 3.5s ease-in-out infinite}
+.gesture-bow,.gesture-flower,.gesture-toast{animation:curtain-bow 3.1s ease-in-out infinite}
+.gesture-chase,.gesture-shuffle{animation:curtain-chase 2.7s ease-in-out infinite}
+.gesture-rattle{animation:curtain-rattle 2.5s ease-in-out infinite}
+.gesture-flight{animation:curtain-flight 3.4s ease-in-out infinite}
+.gesture-bloom,.gesture-crow,.gesture-magic,.gesture-steam,.gesture-sway{animation:curtain-sway 3.2s ease-in-out infinite}
+.gesture-stretch{animation:curtain-stretch 2.6s ease-in-out infinite}
+@keyframes curtain-in{from{opacity:0}to{opacity:1}}
+@keyframes curtain-shrink{0%,100%{transform:scale(1)}45%{transform:scale(.38)}}
+@keyframes curtain-wave{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg) translateY(-3%)}}
+@keyframes curtain-scuttle{0%,100%{transform:translateX(-5%)}50%{transform:translate(6%,3%) rotate(-4deg)}}
+@keyframes curtain-mist{0%,100%{opacity:0;transform:translateY(-2%)}20%,55%{opacity:1;transform:translateY(0)}}
+@keyframes curtain-mirror{0%,100%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+@keyframes curtain-bow{0%,100%{transform:rotate(0)}47%,60%{transform:rotate(9deg) scaleY(.94)}}
+@keyframes curtain-chase{0%,100%{transform:translateX(-8%) rotate(-3deg)}50%{transform:translate(8%,-3%) rotate(4deg)}}
+@keyframes curtain-rattle{0%,100%{transform:rotate(0)}40%{transform:rotate(12deg)}45%{transform:rotate(-5deg)}50%{transform:rotate(8deg)}55%{transform:rotate(1deg)}}
+@keyframes curtain-flight{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10%) rotate(3deg)}}
+@keyframes curtain-sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes curtain-stretch{0%,100%{transform:scale(1)}50%{transform:scale(1.14,.78)}}
+@keyframes curtain-spark{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.8}100%{opacity:0;transform:translateY(-80px) scale(1.1)}}
+@keyframes curtain-prop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10%)}}
+@keyframes curtain-crow{from{transform:translate(70%,-80%);opacity:0}30%,100%{transform:translate(0);opacity:1}}
+@keyframes curtain-toy{0%,100%{transform:translateX(-80%) rotate(-15deg)}50%{transform:translateX(10%) rotate(20deg)}}
+@keyframes curtain-toast{0%,100%{transform:translateY(0)}50%{transform:translateY(-40%) rotate(-8deg)}}
+@keyframes curtain-results{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
+@media(max-width:520px){.curtain-copy{padding:.1rem;gap:.2rem}.curtain-page h2{font-size:clamp(.85rem,4vw,1.4rem)}.curtain-page h3{font-size:clamp(.75rem,3.6vw,1.2rem)}.curtain-page small{font-size:.66rem}.curtain-page.curtain-monster{padding:3% 4% 12%}.curtain-next{min-height:32px;padding:.25rem .55rem}}
+.reduce .curtain-page,.reduce .curtain-page *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.curtain-page,.curtain-page *{animation:none!important}}
+.curtain-figure .curtain-pose-base,.curtain-figure .curtain-pose-alternate{grid-area:1/1}
+.curtain-figure .curtain-pose-base{animation:curtain-pose-base 4.7s ease both}
+.curtain-figure .curtain-pose-alternate{animation:curtain-pose-alternate 4.7s ease both}
+@keyframes curtain-pose-base{0%,25%{opacity:1}40%,100%{opacity:0}}
+@keyframes curtain-pose-alternate{0%,25%{opacity:0}40%,100%{opacity:1;transform:scale(1.02)}}
+.reduce .curtain-pose-base{display:none}
+@media(prefers-reduced-motion:reduce){.curtain-pose-base{display:none}}
+.curtain-lottie-wave{position:relative;height:73%;aspect-ratio:399/770;filter:drop-shadow(0 6px 10px #0009)}
+.curtain-lottie-wave img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lottie-wave-body{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 46%,34% 46%,34% 31%,0 31%)}
+.lottie-wave-arm{clip-path:polygon(26% 30%,33% 31%,31% 34%,25% 37%,28% 40%,32% 41%,36% 40%,42% 40%,45% 42%,39% 45%,32% 45%,25% 43%,20% 40%,18% 36%,21% 33%);transform-origin:30% 31%;animation:lottie-farewell 4.3s ease-in-out both}
+@keyframes lottie-farewell{0%,100%{transform:rotate(0)}25%,65%{transform:rotate(115deg)}42%,82%{transform:rotate(98deg)}}
+.reduce .lottie-wave-body{clip-path:none}.reduce .lottie-wave-arm{display:none}
+@media(prefers-reduced-motion:reduce){.lottie-wave-body{clip-path:none}.lottie-wave-arm{display:none}}

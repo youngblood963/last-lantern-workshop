@@ -11,7 +11,8 @@ with sync_playwright() as pw:
   page.goto(URL,wait_until='domcontentloaded')
   page.evaluate("""ids=>{const p={version:1,chapter:6,room:'six-rooftop',inventory:['light'],acquired:['light'],found:ids,story:{castle:{gameplayVersion:2,homecoming:true,epilogue:{page:8,phase:'show',complete:true}}},hints:{},shadow:0,knocks:0,door:false,intro:true,finished:false,dialogue:null,pending:null,reduceMotion:true};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected campaign',progress:p}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');}""",ids)
   page.reload(wait_until='domcontentloaded')
-  assert page.locator('#chapter-select').is_hidden() and page.locator('#music-library').is_hidden()
+  assert page.locator('#chapter-select').is_hidden()
+  assert page.locator('#music-library').is_visible()==(len(ids)==25)
   page.locator('#continue').click()
   page.locator('.curtain-opening').wait_for()
   seen=[];thanks_seen=False
@@ -55,7 +56,8 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Return to Main Menu').click()
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
   page.locator('#music-library').click()
-  assert page.locator('.music-tracks button').count()==9
+  assert page.locator('.music-tracks button').count()==(10 if len(ids)==25 else 9)
+  assert page.get_by_role('button',name='Come Out, Come Out',exact=True).count()==(1 if len(ids)==25 else 0)
   page.get_by_role('button',name='The Monsters’ Curtain Call').click()
   assert page.locator('audio').get_attribute('src').endswith('the-monsters-curtain-call.mp3')
   if os.getenv('MBN_CURTAIN_AUDIO')=='1':

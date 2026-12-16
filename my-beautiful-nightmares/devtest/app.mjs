@@ -14,7 +14,7 @@ import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=sprite-placement-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=narrative-corrections-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=hide-seek-music-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=late-environment-sfx-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=sprite-placement-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=sprite-placement-1';
@@ -57,6 +57,7 @@ function trackAchievements(quiet=false){
   const found=state.found.filter(id=>replay===null||!replaySeed.has(id));
   awardAchievements({found,earned:completionEvidence(state,{replay}),
     recruited:Boolean(state.tutorial&&state.found.includes('mumbles'))},quiet);
+  eligibleHide();
 }
 function backfillAchievements(){
   const earned=profile.unlocked?['chapter-1','chapter-2','chapter-3','chapter-4','chapter-5','chapter-6','epilogue']:[];
@@ -171,11 +172,13 @@ function startReplay(n){
   if(n===8)beginCurtain();
 }
 function showMusicLibrary(){
-  if(!profile.unlocked)return;
+  const libraryTracks=availableMusicLibraryTracks(profile.unlocked,eligibleHide().unlocked);
+  if(!libraryTracks.length)return;
+  const coverFor=(i)=>libraryTracks[i]===hideSeekLibraryTrack?libraryTracks[i][1]:musicIllustration(i,libraryTracks[i][1]);
   stopLibrary();enterMusicLibrary();
   const layout=el('div','music-library');
-  const cover=image(art(musicIllustration(0,musicLibraryTracks[0][1])),'music-cover',musicLibraryTracks[0][0]);
-  const heading=el('h3',null,musicLibraryTracks[0][0]);
+  const cover=image(art(coverFor(0)),'music-cover',libraryTracks[0][0]);
+  const heading=el('h3',null,libraryTracks[0][0]);
   const player=el('audio');player.controls=true;player.preload='metadata';player.volume=musicVolume();player.muted=!soundEnabled();libraryAudio=player;
   const volumeLabel=el('label',null,'Music volume');
   const slider=el('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value=musicVolume();volumeLabel.append(slider);
@@ -183,8 +186,8 @@ function showMusicLibrary(){
   player.addEventListener('volumechange',()=>{if(libraryAudio!==player)return;if(player.volume!==musicVolume()){setMusicVolume(player.volume);slider.value=musicVolume();}});
   const sound=button(soundEnabled()?'Sound: ON':'Sound: OFF',()=>{setSoundEnabled(!soundEnabled());player.muted=!soundEnabled();sound.textContent=soundEnabled()?'Sound: ON':'Sound: OFF';});
   const tracks=el('div','music-tracks');let active=0;
-  const choose=(i,play)=>{const [name,artId,url]=musicLibraryTracks[i];active=i;cover.src=art(musicIllustration(i,artId));cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
-  musicLibraryTracks.forEach(([name],i)=>tracks.append(button(name,()=>choose(i,true))));
+  const choose=(i,play)=>{const [name,,url]=libraryTracks[i];active=i;cover.src=art(coverFor(i));cover.alt=name;heading.textContent=name;player.src=url;for(const [idx,b] of [...tracks.children].entries())b.setAttribute('aria-pressed',String(i===idx));if(play)player.play().catch(()=>{});};
+  libraryTracks.forEach(([name],i)=>tracks.append(button(name,()=>choose(i,true))));
   layout.append(cover,heading,player,volumeLabel,sound,tracks);
   choose(active,false);openPanel('Music Library',layout,button('Back to Main Menu',titleScreen));
 }
@@ -1577,8 +1580,10 @@ function continueGame() {
 
 function updateTitleActions() {
   updateProfileFromSaves();backfillAchievements();
-  $('chapter-select').hidden=$('music-library').hidden=!profile.unlocked;
-  $('title-sanctuary').hidden=!eligibleHide().unlocked;
+  const hideUnlocked=eligibleHide().unlocked;
+  $('chapter-select').hidden=!profile.unlocked;
+  $('music-library').hidden=!profile.unlocked&&!hideUnlocked;
+  $('title-sanctuary').hidden=!hideUnlocked;
   const autosave = getSave('auto');
   const hasSaves = autosave || Array.from({length:manualSlots},(_,index) => getSave(index + 1)).some(Boolean);
   $('start').hidden = Boolean(hasSaves);

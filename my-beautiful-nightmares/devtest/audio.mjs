@@ -38,6 +38,10 @@ export const musicLibraryTracks = [
  ['The Final Lullaby','six-epilogue-home',finalLullaby],
  ["The Monsters’ Curtain Call",'wordmark',curtainCall]
 ];
+export const hideSeekLibraryTrack=Object.freeze(['Come Out, Come Out','hide-title',hideSeekScore]);
+export function availableMusicLibraryTracks(campaignUnlocked,hideUnlocked){
+  return [...(campaignUnlocked?musicLibraryTracks:[]),...(hideUnlocked?[hideSeekLibraryTrack]:[])];
+}
 let volume=1;
 try { const v=localStorage.getItem('llw-mbn-music-volume'); if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v))); } catch {}
 export function musicVolume(){return volume;}

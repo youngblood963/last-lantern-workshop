@@ -5,6 +5,7 @@ import {bios} from '../world.mjs';
 import {hideRooms} from '../hide-seek-rooms.mjs';
 import {hideProfileKey,readHideProfile,unlockHideSeek,hideLocations,beginHideRound,navigateHideRound,searchHideSpot,releaseHideReveal,recordHideResult,hideElapsed,hideTime} from '../hide-seek.mjs';
 import {mergeAchievements,readAchievements} from '../achievements.mjs';
+import {availableMusicLibraryTracks,hideSeekLibraryTrack,musicLibraryTracks} from '../audio.mjs';
 import {readFileSync,existsSync} from 'node:fs';
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const locationsByRoom=Object.fromEntries(Object.keys(hideRooms).map(k=>[k,hideLocations.filter(x=>x.room===k)]));
@@ -94,4 +95,19 @@ test('full-color presentation and music-only minigame; no original credit placeh
  assert.doesNotMatch(read('hide-seek-ui.mjs'),/grayscale|signatureRecording|playEffect|new Audio/);
  assert.doesNotMatch(read('app.mjs'),/button\('\?\?\?'/);
  assert.match(read('audio.mjs'),/Come%20Out%2C%20Come%20Out\.mp3/);
+});
+
+test('secret soundtrack is omitted until the same permanent collection unlock; no round required and ordinary music gate preserved',()=>{
+ const disk=storage();
+ const partial=unlockHideSeek(rosterIds.slice(0,24),rosterIds,disk);
+ assert.deepEqual(availableMusicLibraryTracks(false,partial.unlocked),[]);
+ assert.deepEqual(availableMusicLibraryTracks(true,partial.unlocked),musicLibraryTracks);
+ const full=unlockHideSeek(rosterIds,rosterIds,disk);
+ assert.equal(full.best,null);
+ assert.deepEqual(availableMusicLibraryTracks(false,full.unlocked),[hideSeekLibraryTrack]);
+ assert.deepEqual(availableMusicLibraryTracks(true,full.unlocked),[...musicLibraryTracks,hideSeekLibraryTrack]);
+ assert.equal(hideSeekLibraryTrack[0],'Come Out, Come Out');
+ assert.equal(hideSeekLibraryTrack[1],'hide-title');
+ assert.ok(hideSeekLibraryTrack[2].endsWith('/Come%20Out%2C%20Come%20Out.mp3'));
+ assert.deepEqual(availableMusicLibraryTracks(false,unlockHideSeek([],rosterIds,disk).unlocked),[hideSeekLibraryTrack]);
 });

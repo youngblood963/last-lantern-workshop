@@ -16,8 +16,8 @@ def game_entry(page,touch):
     click(page,page.get_by_role('button',name="Lottie's Hide-and-Seek",exact=True),touch)
     expect(page.locator('#hide-seek')).to_be_visible()
     assert full_color(page)
-def seed(page,n):
-    return page.evaluate("""async n=>{const {rosterIds}=await import('./postgame.mjs');const {newGame}=await import('./world.mjs');const found=rosterIds.slice(0,n),s=newGame();Object.assign(s,{intro:true,found,reduceMotion:true});localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found}));localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected checkpoint',progress:s}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');localStorage.setItem('llw-mbn-interaction-highlights','on');return localStorage.getItem('llw-mbn-saves-v1:auto');}""",n)
+def seed(page,n,campaign=True):
+    return page.evaluate("""async ([n,campaign])=>{const {rosterIds}=await import('./postgame.mjs');const {newGame}=await import('./world.mjs');const found=rosterIds.slice(0,n),s=newGame();Object.assign(s,{intro:true,found,reduceMotion:true});localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:campaign,found}));localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected checkpoint',progress:s}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');localStorage.setItem('llw-mbn-interaction-highlights','on');return localStorage.getItem('llw-mbn-saves-v1:auto');}""",[n,campaign])
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
  for label,w,h in [('desktop',1440,900),('portrait',390,844),('landscape',844,390)]:
@@ -29,7 +29,30 @@ with sync_playwright() as p:
     seed(page,24);page.reload(wait_until='domcontentloaded')
     assert page.locator('#title-sanctuary').is_hidden()
     assert page.get_by_role('button',name="Lottie's Hide-and-Seek",exact=True).count()==0
+    # Ordinary post-credits library remains unchanged at 24 monsters.
+    click(page,page.locator('#music-library'),touch)
+    assert page.locator('.music-tracks button').count()==9
+    assert page.get_by_role('button',name='Come Out, Come Out',exact=True).count()==0
+    click(page,page.get_by_role('button',name='Back to Main Menu'),touch)
+    # Full collection before credits unlocks the secret track immediately,
+    # while the nine original tracks retain their pre-existing completion gate.
+    before=seed(page,25,False);page.reload(wait_until='domcontentloaded')
+    assert page.locator('#chapter-select').is_hidden()
+    click(page,page.locator('#music-library'),touch)
+    assert page.locator('.music-tracks button').count()==1
+    assert page.locator('.music-library h3').inner_text()=='Come Out, Come Out'
+    assert page.locator('.music-library audio').get_attribute('src').endswith('Come%20Out%2C%20Come%20Out.mp3')
+    assert page.locator('.music-cover').get_attribute('src').endswith('hide-title.webp')
+    assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).best") is None
+    click(page,page.get_by_role('button',name='Back to Main Menu'),touch)
+    assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==before
+    # Returning player after credits sees the new track alongside all nine.
     before=seed(page,25);page.reload(wait_until='domcontentloaded')
+    click(page,page.locator('#music-library'),touch)
+    assert page.locator('.music-tracks button').count()==10
+    click(page,page.get_by_role('button',name='Come Out, Come Out',exact=True),touch)
+    assert page.locator('.music-library audio').get_attribute('src').endswith('Come%20Out%2C%20Come%20Out.mp3')
+    click(page,page.get_by_role('button',name='Back to Main Menu'),touch)
     assert page.locator('#title-sanctuary').is_visible()
     # Existing completionist: no new game or campaign mutation.
     game_entry(page,touch);page.screenshot(path=str(OUT/f'{label}-title.png'))
@@ -135,4 +158,18 @@ with sync_playwright() as p:
  expect(page.locator('#panel h2')).to_have_text('Sanctuary')
  assert page.evaluate('hideAudio.stops')>=1
  print('Shared soundtrack: one loop and no navigation restarts',flush=True)
+ page.keyboard.press('Escape')
+ expect(page.locator('#panel')).not_to_be_visible()
+ page.locator('#music-library').click()
+ page.get_by_role('button',name='Come Out, Come Out',exact=True).click()
+ player=page.locator('.music-library audio')
+ page.wait_for_function("document.querySelector('.music-library audio').currentTime>0",timeout=30000)
+ assert player.evaluate('e=>Math.abs(e.duration-129.36)<1')
+ player.evaluate('e=>e.pause()')
+ assert player.evaluate('e=>e.paused')
+ page.locator('.music-library input').evaluate("e=>{e.value='0.35';e.dispatchEvent(new Event('input',{bubbles:true}))}")
+ assert page.evaluate("localStorage.getItem('llw-mbn-music-volume')")=='0.35'
+ page.get_by_role('button',name='Back to Main Menu').click()
+ expect(page.locator('#panel')).not_to_be_visible()
+ print('Secret library score: native playback, pause, shared volume and exit verified',flush=True)
  browser.close()

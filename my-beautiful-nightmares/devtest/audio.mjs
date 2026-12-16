@@ -5,6 +5,7 @@ const moonlitCemeteryWaltz = 'https://assets.lastlanternworkshop.com/my-beautifu
 const navesSecretGame = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/534949d30bae63dcea6ce3d4ebca708727fb7e1a7e09d344fa75af97159e0c49/The%20Nave%27s%20Secret%20Game.m4a';
 const scarecrowsWatch = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/093438682c0b52a6a8a51eac26c339c35ad69a611b7e7805bb8a8297db7fdec9/The%20Scarecrow%27s%20Watch.m4a';
 const toyFactoryWaltz = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/08814bfeb98d863b19fcd463ea466ab7e87068af52be7f61b3549370864fabe6/the-toy-factory-waltz.mp3';
+const finalLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/068ddd2ccaca14edf68ce49c3192be085c533dcc108d48ce90d21eaadaa2543f/the-final-lullaby.mp3';
 const keepsLullaby = 'https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/0ed99fcce7820d4f9ba6ddc78253cfca032dc592d65772cdfb83013f97ee2e4c/the-keeps-lullaby.mp3';
 // Playback gain matches the earlier chapter scores while preserving the supplied MP3.
 const toyFactoryLevel = 10 ** (-1.5 / 20);
@@ -17,8 +18,11 @@ const soundtrack = new Map([
   [4, scarecrowsWatch],
   [5, toyFactoryWaltz],
   [6, keepsLullaby],
+  ['epilogue', finalLullaby],
+  ['epilogue-title', null],
 ]);
 const fadeSeconds = 1.5;
+const finalFadeSeconds = 2.6;
 const effects = new Set();
 let enabled = true;
 try {
@@ -34,6 +38,8 @@ let desiredTrack = buttonEyedGirl;
 let currentTrack;
 let fadingTrack;
 let pendingTrack;
+let epilogueBuffer;
+let epilogueStartAt=0;
 
 export function soundEnabled() {
   return enabled;
@@ -97,24 +103,57 @@ export function unlockSound() {
   syncTrack();
 }
 
+// Decode the finale during the rooftop farewell; no source is started here.
+export function prepareEpilogueSoundtrack() {
+  if(!context || !enabled || epilogueBuffer)return;
+  epilogueBuffer=decodeTrack(finalLullaby).catch(error=>{
+    epilogueBuffer=undefined;
+    return null;
+  });
+}
+function stopScores(now) {
+  fadingTrack?.source.stop(now);
+  currentTrack?.source.stop(now);
+  fadingTrack=undefined;
+  currentTrack=undefined;
+  epilogueStartAt=0;
+}
+function fadeToSilence(now, seconds) {
+  fadingTrack?.source.stop(now);
+  fadingTrack=undefined;
+  if(!currentTrack)return now;
+  const previous=currentTrack;
+  const previousLevel=previous.level*Math.min(1,Math.max(0,(now-previous.startedAt)/fadeSeconds));
+  previous.gain.gain.cancelScheduledValues(now);
+  previous.gain.gain.setValueAtTime(previousLevel,now);
+  previous.gain.gain.linearRampToValueAtTime(0,now+seconds);
+  previous.source.stop(now+seconds);
+  fadingTrack=previous;
+  currentTrack=undefined;
+  return now+seconds;
+}
 export function selectSoundtrack(section) {
-  const track = soundtrack.get(section) ?? buttonEyedGirl;
+  const track = soundtrack.has(section) ? soundtrack.get(section) : buttonEyedGirl;
   if (track === desiredTrack) return;
-  // The castle has a clean musical boundary: no intro/earlier score under its scenes.
-  // Also make leaving Chapter Six a clean cut, while preserving earlier crossfades.
-  if (context && (track === keepsLullaby || desiredTrack === keepsLullaby)) {
-    const now = context.currentTime;
-    fadingTrack?.source.stop(now);
-    currentTrack?.source.stop(now);
-    fadingTrack = undefined;
-    currentTrack = undefined;
+  if(context){
+    const now=context.currentTime;
+    if(track===finalLullaby){
+      // The departing score reaches zero and stops BEFORE the finale starts.
+      epilogueStartAt=fadeToSilence(now,fadeSeconds);
+    }else if(track===null){
+      fadeToSilence(now,finalFadeSeconds);
+      epilogueStartAt=0;
+    }else if(desiredTrack===finalLullaby||desiredTrack===null||track===keepsLullaby||desiredTrack===keepsLullaby){
+      // Preserve the existing clean castle boundary and stop a departing epilogue.
+      stopScores(now);
+    }
   }
-  desiredTrack = track;
+  desiredTrack=track;
   syncTrack();
 }
 
 function syncTrack() {
-  if (!context || !enabled || pendingTrack || currentTrack?.url === desiredTrack) return;
+  if (!context || !enabled || !desiredTrack || pendingTrack || currentTrack?.url === desiredTrack) return;
   const url = desiredTrack;
   pendingTrack = loadTrack(url).finally(() => {
     pendingTrack = undefined;
@@ -122,11 +161,14 @@ function syncTrack() {
   });
 }
 
+async function decodeTrack(url) {
+  const response=await fetch(url);
+  if(!response.ok)throw new Error(`Soundtrack HTTP ${response.status}`);
+  return context.decodeAudioData(await response.arrayBuffer());
+}
 async function loadTrack(url) {
   try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Soundtrack HTTP ${response.status}`);
-    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+    const buffer = url===finalLullaby && epilogueBuffer ? (await epilogueBuffer || await decodeTrack(url)) : await decodeTrack(url);
     if (!enabled || url !== desiredTrack) return;
 
     const source = context.createBufferSource();
@@ -142,6 +184,15 @@ async function loadTrack(url) {
       gain.disconnect();
     };
 
+    if(url===finalLullaby){
+      const start=Math.max(now,epilogueStartAt);
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(level,start+fadeSeconds);
+      source.start(start);
+      currentTrack={url,source,gain,level,startedAt:start};
+      return;
+    }
     if (currentTrack) {
       fadingTrack?.source.stop(now);
       gain.gain.setValueAtTime(0, now);

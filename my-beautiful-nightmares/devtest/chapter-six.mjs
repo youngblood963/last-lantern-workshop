@@ -183,9 +183,26 @@ export function restoreCastleProgress(s){
  if(!Object.keys(q).some(key=>!['characters','gameplayVersion'].includes(key))){s.story.castle={gameplayVersion:2};s.room=castleStart;s.dialogue=null;}
  else q.gameplayVersion=2;
 }
+export const ghostDialogue=[
+ ['Ghost',"Oh! A visitor! I don't get many of those up here."],
+ ['Lottie',"You're a ghost! I met someone a little like you at an old church."],
+ ['Ghost',"Let me guess. She locked herself in a chest again, didn't she?"],
+ ['Lottie','Yes!'],
+ ['Ghost',"That's my cousin. Lovely girl, but absolutely dreadful at family gatherings."],
+ ['Ghost',"The old balcony is just up ahead, but it's been blocked off for years. I know someone who might be able to help. He likes to spend his time in the garden."],
+ ['Lottie',"I'll go look for him!"],
+ ['Ghost',"And should you ever need to pass through something solid, I'd be delighted to help."]
+];
+
 export function restoreCastleDialogue(s){
  if(castle(s).homecoming){restoreEpilogue(s);return s.dialogue;}
  const d=s.dialogue;
+ // Replace obsolete in-progress recruitment dialogue without changing puzzle or recruitment flags.
+ if(d?.after==='ghost'&&Array.isArray(d.lines)&&JSON.stringify(d.lines)!==JSON.stringify(ghostDialogue)){
+  const current=d.lines[d.index];
+  const index=ghostDialogue.findIndex(line=>JSON.stringify(line)===JSON.stringify(current));
+  return {...d,lines:ghostDialogue,index:Math.max(0,index)};
+ }
  if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length)return d;
  return null;
 }
@@ -321,7 +338,7 @@ export function castleInspect(s,t,cursor,selection){
  case 'caretaker':say(s,talk?"He's fast asleep. I'd better leave him alone.":"I wouldn't do that. It might wake him up.");break;
  case 'secret-wall':if(!(q.dogSecured&&q.bathDone)&&['undertaker','the-hollow-stag'].includes(a)){say(s,"I'd better settle the dog first. He might hear me.");}else if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,'Just ordinary stonework.');break;
  case 'stone-button':if(hand)lines(s,[['Caretaker','Huh? What was that? ...Blasted old castle.'],['Lottie','Phew! That was close.']],'six-tower','six-stone');else say(s,'A concealed stone button.');break;
- case 'ghost':if(talk)lines(s,[['Ghost',"Oh! A visitor! I don't get many of those up here."],['Lottie',"You're a ghost! I met someone a little like you at an old church."],['Ghost','Let me guess. Screamed a lot?'],['Lottie','Yes!'],['Ghost',"That's my cousin. Lovely girl, but absolutely dreadful at family gatherings."],['Lottie','Do all ghosts scream like that?'],['Ghost','Goodness, no. Some of us have manners.'],['Ghost',q.torn?'See that bricked-up doorway? It used to lead to the balcony.':"See that old tapestry? There's a bricked-up doorway behind it. It used to lead to the balcony."],['Lottie','How am I supposed to get through a brick wall?'],['Ghost',"There's a rather large fellow who spends his time in the garden. Terribly strong, surprisingly gentle. Perhaps he could help."],['Lottie',"I'll go look for him!"],['Ghost',"And should you ever need to pass through something solid, I'd be delighted to help."]],'ghost');else say(s,'A ghost!');break;
+ case 'ghost':if(talk)lines(s,ghostDialogue,'ghost');else say(s,'A ghost!');break;
  case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else say(s,'Old stonework.');break;
  case 'floorboard':if(eye){q.floorFound=true;say(s,"There's something underneath that loose floorboard!");}else if(hand){if(q.floorRot){gardenKey(s);say(s,'A garden key!');}else{q.floorFound=true;say(s,"I can't reach it. The opening is too narrow.");}}else if(q.floorFound&&a==='zombie'){q.floorRot=true;say(s,'Now I can reach it.');}else if(q.floorFound&&a==='skeleton'){gardenKey(s);say(s,'A garden key!');}else fail();break;
  case 'soil':if(a==='monster-under-the-bed'){q.dug=true;lines(s,[['Lottie','Oh! A little flower bulb!'],['Lottie',"Something's watching me... but it doesn't seem angry."]],null,'six-dig');}else say(s,"The soil looks different here. I wonder if something's buried underneath.");break;

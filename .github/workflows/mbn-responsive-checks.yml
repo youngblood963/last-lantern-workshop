@@ -161,7 +161,7 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python my-beautiful-nightmares/devtest/tests/abomination_voice_browser.py
 
   caretaker-voice-playback:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4

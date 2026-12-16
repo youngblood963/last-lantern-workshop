@@ -380,7 +380,7 @@ const abilityAnimations = {
   'farm-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-bonnet',ext:'webp',cutaway:true},
   'five-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-glue',ext:'webp',cutaway:true},
   'six-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-key',ext:'webp',cutaway:true},
-  'six-marionettist':{bounds:[0,0,100,100],duration:2600,asset:'ability-marionettist',ext:'webp',cutaway:true},
+  'six-marionettist':{bounds:[0,0,100,100],duration:2600,asset:'ability-castle-puppeteer',ext:'webp',cutaway:true},
 };
 let abilityPlayback = null;
 let mausoleumRattle = null;

@@ -116,7 +116,7 @@ def selected(root):
         expected = {f'my-beautiful-nightmares/devtest/art/{name}.webp' for name in (
             'ability-dig-cathedral','ability-dig-garden','ability-dig-grave','ability-furry-friends',
             'ability-keyhole','ability-mechanism','six-bootprint','ability-hand-bonnet','ability-hand-glue',
-            'ability-hand-key','ability-marionettist','ability-crow-idle','ability-crow-caw')}
+            'ability-hand-key','ability-castle-puppeteer','ability-crow-idle','ability-crow-caw')}
         rows = manifest(ability_art)
         if len(rows) != len(expected) or {r['path'] for r in rows} != expected:
             raise ValueError('Incomplete approved ability-artwork inventory.')

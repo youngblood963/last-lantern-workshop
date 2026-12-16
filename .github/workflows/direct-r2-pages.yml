@@ -181,9 +181,19 @@ jobs:
                 --key "$key" --body "$archive/$track" --content-type audio/mpeg \
                 --cache-control 'public, max-age=31536000, immutable' >/dev/null
             fi
-            curl --fail --silent --show-error --retry 3 --max-time 30 \
-              "https://assets.lastlanternworkshop.com/$key" -o "$RUNNER_TEMP/chapter-six-lottie-verified/$track"
-            cmp "$archive/$track" "$RUNNER_TEMP/chapter-six-lottie-verified/$track"
+            local verified="$RUNNER_TEMP/chapter-six-lottie-verified/$track"
+            # Newly uploaded keys may briefly return a cached 404 at a CDN edge.
+            # Retry with unique verification queries; only byte-identical audio passes.
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 \
+                  "https://assets.lastlanternworkshop.com/$key?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$attempt" -o "$verified" \
+                  && cmp "$archive/$track" "$verified"; then
+                break
+              fi
+              rm -f "$verified"
+              sleep 5
+            done
+            cmp "$archive/$track" "$verified"
             echo "Verified $track ($sha)"
           }
           export archive

@@ -1,21 +1,21 @@
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=look-closer-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=final-lullaby-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=mumbles-original-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=final-lullaby-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
-import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
-import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=look-closer-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=look-closer-1';
-import { showCollection } from './sanctuary.mjs?v=look-closer-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=look-closer-1';
+import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=final-lullaby-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=final-lullaby-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=final-lullaby-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=final-lullaby-1';
+import { showCollection } from './sanctuary.mjs?v=final-lullaby-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=final-lullaby-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=look-closer-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=final-lullaby-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=missable-reliability-1';
 
@@ -774,7 +774,7 @@ function renderStage() {
   if(storybook){renderEpilogue(storybook);return;}
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
-    if(state.dialogue?.after==='six-homecoming')preloadEpilogueArt(epiloguePages[0].art);
+    if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
     stage.replaceChildren(image(art(castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
@@ -993,8 +993,7 @@ function render() {
     clearEpiloguePresentation();
   }
   const openingLocked = state.dialogue?.after === 'intro';
-  // Keep Chapter Six music seamless until a separately approved ending track is supplied.
-  selectSoundtrack(state.tutorial ? 'tutorial' : state.chapter);
+  selectSoundtrack(storybook ? (epiloguePages[storybook.page]?.title ? 'epilogue-title' : 'epilogue') : state.tutorial ? 'tutorial' : state.chapter);
   if (abilityPlayback && (state.reduceMotion || state.dialogue !== abilityPlayback.dialogue)) stopAbilityAnimation();
   autosave();
   $('chapter-title').textContent = state.tutorial ? tutorialTitle : chapterLabel(state);

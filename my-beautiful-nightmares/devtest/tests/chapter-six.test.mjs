@@ -85,3 +85,28 @@ test('Look Closer finale preserves exact storybook dialogue, roster and saves on
  }
  assert.equal(epilogueState(old).page,8);assert(!old.finished);reload(old);
 });
+
+test('Ghost uses exactly the approved spoiler-free conversation and keeps Phase Walk recruitment',async()=>{
+ const {ghostDialogue}=await import('../chapter-six.mjs');
+ const expected=[
+  ['Ghost',"Oh! A visitor! I don't get many of those up here."],
+  ['Lottie',"You're a ghost! I met someone a little like you at an old church."],
+  ['Ghost',"Let me guess. She locked herself in a chest again, didn't she?"],
+  ['Lottie','Yes!'],
+  ['Ghost',"That's my cousin. Lovely girl, but absolutely dreadful at family gatherings."],
+  ['Ghost',"The old balcony is just up ahead, but it's been blocked off for years. I know someone who might be able to help. He likes to spend his time in the garden."],
+  ['Lottie',"I'll go look for him!"],
+  ['Ghost',"And should you ever need to pass through something solid, I'd be delighted to help."]
+ ];
+ assert.deepEqual(ghostDialogue,expected);
+ for(const torn of [false,true]){
+  const s=fresh();s.room='six-tower';s.story.castle.torn=torn;
+  inspect(s,'ghost','talk');assert.deepEqual(s.dialogue.lines,expected);
+  assert(!s.found.includes('ghost'));assert.equal(s.story.castle.torn,torn);
+  const old=structuredClone(s);old.dialogue.lines=[['Ghost','obsolete spoiler']];old.dialogue.index=0;
+  const restored=readProgress(JSON.stringify(old));assert.deepEqual(restored.dialogue.lines,expected);
+  assert.equal(restored.story.castle.torn,torn);assert(!restored.found.includes('ghost'));
+  drain(s);assert(s.found.includes('ghost'));assert.equal(bios.ghost[2],'Phase Walk');
+  assert.equal(s.story.castle.torn,torn);
+ }
+});

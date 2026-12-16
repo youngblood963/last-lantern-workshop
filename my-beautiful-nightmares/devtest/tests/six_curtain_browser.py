@@ -1,6 +1,7 @@
 """Verify six new idle artwork paths and exact original fallback at normal and reduced motion."""
 from pathlib import Path
 import os
+from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8948/')
 sprites={
@@ -25,7 +26,7 @@ with sync_playwright() as pw:
    for ident,(name,still,motion) in sprites.items():
     title=page.locator('.curtain-copy h2');assert title.inner_text()==name,(ident,title.inner_text())
     image=page.locator('.curtain-portrait');image.evaluate('e=>e.decode()')
-    assert image.get_attribute('src').endswith('/'+(still if reduce else motion)+'.webp'),(name,image.get_attribute('src'))
+    assert urlsplit(image.get_attribute('src')).path.endswith('/'+(still if reduce else motion)+'.webp'),(name,image.get_attribute('src'))
     assert contained(image.bounding_box(),page.locator('.curtain-figure').bounding_box())
     if name=='Abomination': assert 'Karl' in page.locator('.curtain-special').inner_text()
     if not reduce and os.getenv('MBN_VISUAL_OUT'):

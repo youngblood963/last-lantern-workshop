@@ -60,6 +60,7 @@ let fadingTrack;
 let pendingTrack;
 let epilogueBuffer;
 let epilogueStartAt=0;
+let campaignFadeIn=false;
 
 export function soundEnabled() {
   return enabled;
@@ -153,6 +154,17 @@ function fadeToSilence(now, seconds) {
   currentTrack=undefined;
   return now+seconds;
 }
+// The illustrated handoff is silent. Stop the departing loop before the next
+// chapter begins, and never start a track just because artwork is displayed.
+export function fadeCampaignSoundtrack(){
+  desiredTrack=null;
+  campaignFadeIn=true;
+  if(!context)return 0;
+  const now=context.currentTime;
+  const remaining=enabled&&currentTrack?fadeSeconds:0;
+  fadeToSilence(now,remaining);
+  return remaining*1000;
+}
 export function selectSoundtrack(section) {
   const track = soundtrack.has(section) ? soundtrack.get(section) : buttonEyedGirl;
   if (track === desiredTrack) return;
@@ -229,9 +241,13 @@ async function loadTrack(url) {
       previous.gain.gain.linearRampToValueAtTime(0, now + fadeSeconds);
       previous.source.stop(now + fadeSeconds);
       fadingTrack = previous;
+    } else if(campaignFadeIn){
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(level,now+fadeSeconds);
     } else gain.gain.setValueAtTime(level, now);
     source.start(now);
-    currentTrack = {url, source, gain, level, startedAt: currentTrack ? now : now - fadeSeconds};
+    currentTrack = {url, source, gain, level, startedAt: currentTrack || campaignFadeIn ? now : now - fadeSeconds};
+    campaignFadeIn=false;
   } catch (error) {
     console.warn('My Beautiful Nightmares soundtrack could not load.', error);
   }

@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=curtain-call-2';
+import { setMusicDucked } from './audio.mjs?v=campaign-flow-1';
 import { voiceAssets } from './voice-assets.mjs?v=playtest-polish-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
@@ -44,6 +44,10 @@ let visitedDialogue;
 let visitedIndex;
 let current;
 
+export function dialogueVoiceActive(dialogue){
+  return Boolean(enabled&&current&&!current.signatureId&&dialogue===visitedDialogue
+    && (dialogue.index??0)===visitedIndex);
+}
 export function voiceEnabled() {
   return enabled;
 }

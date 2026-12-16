@@ -1,0 +1,37 @@
+name: MBN continuous campaign checks
+on:
+  pull_request:
+    paths:
+      - 'my-beautiful-nightmares/devtest/**'
+  push:
+    branches: [mbn-continuous-campaign]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            my-beautiful-nightmares/devtest
+          sparse-checkout-cone-mode: true
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test my-beautiful-nightmares/devtest/tests/{campaign-flow,chapter,chapter-two,chapter-three,chapter-four,chapter-five,chapter-six,chapter-six-audio,postgame,sanctuary-signatures,presentation,saves}.test.mjs
+      - run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8951 --bind 127.0.0.1 --directory my-beautiful-nightmares/devtest > /tmp/campaign-http.log 2>&1 &
+          trap 'kill $!' EXIT
+          for attempt in $(seq 1 20); do
+            curl --fail --silent http://127.0.0.1:8951/ >/dev/null && break
+            sleep 1
+          done
+          MBN_TEST_URL=http://127.0.0.1:8951/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8951/ python3 my-beautiful-nightmares/devtest/tests/chapter_illustrations_browser.py

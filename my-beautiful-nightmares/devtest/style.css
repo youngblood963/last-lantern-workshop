@@ -1115,3 +1115,18 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .chapter-title-trigger:disabled{opacity:1;color:inherit;cursor:default}
 .music-cover{max-height:320px;aspect-ratio:16/9}
 @media(max-width:520px){.replay-list{grid-template-columns:1fr}.chapter-select-card .chapter-illustration-caption{font-size:1rem}.music-cover{max-height:none}}
+
+/* A single illustrated storybook presentation for the opening and every handoff. */
+.campaign-screen{width:min(94vw,68rem);margin:auto;display:grid;gap:1rem;justify-items:center;align-content:center;min-height:min(90svh,58rem);padding:.5rem 0}
+.campaign-screen[hidden]{display:none}
+.campaign-screen .chapter-illustration{width:100%;max-width:64rem;margin:0;box-shadow:0 0 2rem #000b}
+.campaign-screen .chapter-illustration-caption{font-size:clamp(1.15rem,3.1vw,2rem);padding:2rem .6rem .85rem}
+.campaign-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}
+.campaign-actions button{min-height:44px;padding:.65rem 1.05rem}
+.campaign-actions .start{border-color:#c3a1dc;box-shadow:0 0 .8rem #9767ba60}
+.campaign-save-warning{color:#efcab4;text-align:center}
+.campaign-fading{animation:campaign-fade-out .65s ease-in both;pointer-events:none}
+@keyframes campaign-fade-out{to{opacity:0}}
+@media(max-width:520px){.campaign-screen .chapter-illustration-caption{font-size:1.12rem;padding:1.2rem .35rem .45rem}.campaign-actions{width:100%;flex-direction:column}.campaign-actions button{width:100%}}
+@media(max-height:520px) and (orientation:landscape){.campaign-screen{min-height:0;gap:.4rem;width:min(75vw,60rem)}.campaign-screen .chapter-illustration{width:min(100%,calc((100svh - 90px)*16/9))}.campaign-screen .chapter-illustration-caption{font-size:1rem;padding:1rem .3rem .3rem}.campaign-actions button{padding:.35rem .65rem}}
+@media(prefers-reduced-motion:reduce){.campaign-fading{animation:none}}

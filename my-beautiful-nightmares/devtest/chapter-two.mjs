@@ -1,3 +1,4 @@
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { speak, give, consume } from './progress.mjs';
 
 export const chapterTwoMonsters = ['undertaker','werewolf','skeleton','zombie'];
@@ -145,6 +146,7 @@ const available = (s,id) => {
   return true;
 };
 export function chapterTwoInteraction(s,target,mode,selection) {
+  const ordinary = sceneryAction(s,target,mode,selection); if(ordinary) return ordinary;
   if (s.dialogue) return null;
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterTwoRooms[s.room][0]}`} : null;
   const object = chapterTwoTargets(s.room)[target];
@@ -162,6 +164,7 @@ export function chapterTwoInteraction(s,target,mode,selection) {
 }
 
 export function inspectChapterTwo(s,target,mode,selection) {
+  if(sceneryInspect(s,target,mode,selection)) { return ''; }
   if (!chapterTwoInteraction(s,target,mode,selection)) return '';
   if (target === 'environment') {
     line(s,'You',chapterTwoRooms[s.room][3]);
@@ -190,7 +193,9 @@ export function inspectChapterTwo(s,target,mode,selection) {
     if (use('shadow-creature','ability')) effect('shadow-keyhole');
   } else if (target === 'dark-floor' && use('light') && !q.door) {
     q.keyLit = true; line(s,'You','Something metal catches the beam beneath the bench.');
-  } else if (target === 'porch' && use('light')) {
+  } else if (target === 'porch' && use('light') && s.acquired.includes('shovel')) {
+    line(s,'You','There is only dust beneath the boards now.');
+  } else if (target === 'porch' && use('light') && !s.acquired.includes('shovel')) {
     q.shovelLit = true; line(s,'Lottie',"There's something under there! I can't quite reach it, though.");
   } else if (target === 'porch' && q.shovelLit && (use('living-doll','ability') || use('mumbles','ability')) && give(s,'shovel')) {
     line(s,selection.id === 'mumbles' ? 'Mumbles' : 'Living Doll',selection.id === 'mumbles' ? '........' : 'Here’s the shovel. It’s bigger than it looked.');

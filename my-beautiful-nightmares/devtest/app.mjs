@@ -1,34 +1,35 @@
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=clue-corrections-1';
+import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=environmental-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=clue-corrections-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=environmental-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=clue-corrections-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=environmental-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=clue-corrections-1';
+  workshopTargets } from './chapter-five.mjs?v=environmental-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=clue-corrections-1';
+import { renderWorkshop } from './render-workshop.mjs?v=environmental-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=clue-corrections-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=clue-corrections-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=clue-corrections-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=environmental-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=environmental-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=clue-corrections-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=clue-corrections-1';
+import { showCollection } from './sanctuary.mjs?v=environmental-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=environmental-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=clue-corrections-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=environmental-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=mandatory-doll-1';
+  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=environmental-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=clue-corrections-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=environmental-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=clue-corrections-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=clue-corrections-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=environmental-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=environmental-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -995,6 +996,14 @@ function renderEpilogue(e) {
   if(delay){$('options').disabled=true;epilogueLater(delay,reveal);}
   else reveal();
 }
+function renderOrdinaryScenery(priority=false) {
+  for(const {id,bounds,name} of sceneryTargets(state,mode,selection)) {
+    if(priority!==(state.room==='farm-tower'&&name==='High window'))continue;
+    const action=actionFor(id);
+    if(action)hotspot(action.label,bounds,()=>activate(id),id,{highlight:false,secret:false,art:[]});
+  }
+}
+
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
   const room = state.room;
@@ -1046,6 +1055,7 @@ function renderStage() {
     
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
+      renderOrdinaryScenery();
       for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
       for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination)&&!(room==='six-upper'&&destination==='six-housekeeper'&&(selection||castle(state).dogIn&&mode==='hand')))navigationArrow(destination,exit);
     }
@@ -1135,6 +1145,7 @@ function renderStage() {
     if (cottageSideExits[room]) navigationArrow(...cottageSideExits[room]);
     if (room === 'street' && chapterOneDepartureReady(state)) navigationArrow('cemetery-entrance',['up',[43,8,14,28]]);
   }
+  renderOrdinaryScenery();
   const targets = chapterFive ? Object.fromEntries(Object.keys(workshopTargets[room] ?? {}).map(id => [id,workshopBounds(state,id)]))
     : chapterFour ? Object.fromEntries(Object.keys(farmTargets[room]).map(id => [id,farmTargetBounds(state,id)]))
     : chapterThree || chapterTwo ? Object.fromEntries(
@@ -1160,6 +1171,7 @@ function renderStage() {
       if (target === 'crow-feather') stage.lastElementChild.classList.add('dropping-feather');
     }
   }
+  renderOrdinaryScenery(true);
   if (abilityPlayback) {
     if (!abilityPlayback.clearing) stage.append(abilityPlayback.node);
     return;

@@ -1,3 +1,4 @@
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const chapterFiveMonsters = ['living-machine','marionettist','the-hollow-stag','living-slime'];
@@ -216,6 +217,7 @@ export function workshopTargetVisible(s,id) {
   return true;
 }
 export function workshopInteraction(s,id,mode,selection) {
+  const ordinary = sceneryAction(s,id,mode,selection); if(ordinary) return ordinary;
   if (s.dialogue || s.finished) return null;
   if (id === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterFiveRooms[s.room][0]}`} : null;
   const entry = workshopTargets[s.room]?.[id];
@@ -317,6 +319,7 @@ function machineAction(s,use,hand) {
   return narrate(s,'The access panel is held in place by screws.');
 }
 export function inspectWorkshop(s,id,mode,selection) {
+  if(sceneryInspect(s,id,mode,selection)) { return ''; }
   if (!workshopInteraction(s,id,mode,selection)) return '';
   if (id === 'environment') { speak(s,[['You',chapterFiveRooms[s.room][3]]]); return ''; }
   const q = workshop(s);

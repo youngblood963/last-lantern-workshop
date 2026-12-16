@@ -1,3 +1,4 @@
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const farm = state => state.story.farm ??= {};
@@ -31,7 +32,7 @@ const locations = {
   'farm-basement':['Farmhouse Basement','Cold air leaks through the old stone walls.'],
   'farm-woods':['Woodland Path','The trees almost hide the tower at the end of the path.'],
   'farm-tower':['Tower Exterior','The stones are rough, and the only window is way up high.'],
-  'farm-study':['Tower Study','Something warm and savory is bubbling in the pot.'],
+  'farm-study':['Tower Study','Shelves of bottles and books surround the little writing desk.'],
 };
 export const farmExits = {
   'cornfield-road':{'farm-road':['up',[52,38,28,33]]},
@@ -213,6 +214,7 @@ function present(s,id) {
 }
 
 export function farmInteraction(s,target,mode,selection) {
+  const ordinary = sceneryAction(s,target,mode,selection); if(ordinary) return ordinary;
   if (s.dialogue || s.finished) return null;
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${locations[s.room][0]}`} : null;
   const object = farmTargets[s.room][target];
@@ -244,6 +246,7 @@ function takeBonnet(s) {
 }
 
 export function inspectFarm(s,target,mode,selection) {
+  if(sceneryInspect(s,target,mode,selection)) { return ''; }
   if (!farmInteraction(s,target,mode,selection)) return '';
   if (target === 'environment') { say(s,'You',locations[s.room][1]); return ''; }
   const q = farm(s);

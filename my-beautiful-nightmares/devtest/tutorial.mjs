@@ -1,4 +1,5 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=clue-corrections-1';
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=environmental-1';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };
@@ -41,6 +42,7 @@ export const studyTargets = {
 export const studyExit = ['right',[89,15,11,60]];
 
 export function tutorialInteraction(state,target,mode,selection) {
+  const ordinary = sceneryAction(state,target,mode,selection); if(ordinary) return ordinary;
   if (state.dialogue || state.finished) return null;
   const step = state.tutorial;
   if (target === 'study-lottie') return {label:'Talk to Lottie'};
@@ -75,6 +77,7 @@ export function tutorialHint(state) {
 }
 
 export function examineTutorial(state,target,mode,selection) {
+  if(sceneryInspect(state,target,mode,selection)) { if(!target.startsWith('env-')) { const guidance=text[lessonNames[state.tutorial-1]]; if(guidance)state.dialogue.lines.push(['Lottie',guidance]); } return ''; }
   if (!tutorialInteraction(state,target,mode,selection)) return '';
   const step = state.tutorial;
   const uses = (id,type = 'item') => mode === 'hand' && selection?.id === id && selection.type === type &&

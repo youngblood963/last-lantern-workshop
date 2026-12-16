@@ -1,3 +1,4 @@
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 // Chapter Six navigation and progression. Puzzle and finale mechanics follow separately.
 import { startEpilogue, nextEpiloguePage, restoreEpilogue } from "./epilogue.mjs?v=look-closer-1";
 import { speak, give, consume, progressiveClue } from "./progress.mjs?v=clue-corrections-1";
@@ -320,6 +321,7 @@ export function castleSceneProps(s){
 }
 const qOpen=s=>castle(s).retired&&!castle(s).dogSecured;
 export function castleInteraction(s,t,cursor,selection){
+  const ordinary = sceneryAction(s,t,cursor,selection); if(ordinary) return ordinary;
  if(!castleTargetVisible(s,t)||s.dialogue||s.finished)return null;
  if(selection&&cursor!=='hand')return null;
  if(selection&&!(selection.type==='ability'?has(s,selection.id):s.inventory.includes(selection.id)))return null;
@@ -343,6 +345,7 @@ export const abominationDialogue=[
  ['Abomination','Thank you, little one. If you ever need my strength, I would be happy to help.']
 ];
 export function castleInspect(s,t,cursor,selection){
+  if(sceneryInspect(s,t,cursor,selection)) { return ''; }
  if(!castleInteraction(s,t,cursor,selection))return '';
  const q=castle(s), a=selection?.type==='ability'?selection.id:null, i=selection?.type==='item'?selection.id:null, hand=cursor==='hand'&&!selection, eye=cursor==='eye'&&!selection,talk=cursor==='talk'&&!selection;
  const fail=()=>say(s,"I don't think that will help.");

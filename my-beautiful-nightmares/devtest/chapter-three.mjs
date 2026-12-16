@@ -1,3 +1,4 @@
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { speak, give, consume, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
 export const chapterThreeMonsters = ['gargoyle','troll','banshee','siren'];
@@ -107,6 +108,7 @@ function available(state, target) {
 }
 
 export function chapterThreeInteraction(state, target, mode, selection) {
+  const ordinary = sceneryAction(state,target,mode,selection); if(ordinary) return ordinary;
   if (state.dialogue || state.finished) return null;
   if (target === 'environment') return mode === 'eye' && !selection ? {kind:'examine',label:`Examine ${chapterThreeRooms[state.room][0]}`} : null;
   const entry = chapterThreeTargets[state.room]?.[target];
@@ -150,6 +152,7 @@ function spendWorm(s) { s.inventory.splice(s.inventory.indexOf('worm'),1); }
 function changeRoom(s, room) { s.room = room; }
 
 export function inspectChapterThree(s, target, mode, selection) {
+  if(sceneryInspect(s,target,mode,selection)) { return ''; }
   if (!chapterThreeInteraction(s,target,mode,selection)) return '';
   if (target === 'environment') {
     say(s,'You',chapterThreeRooms[s.room][3]);

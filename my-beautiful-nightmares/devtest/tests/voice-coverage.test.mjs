@@ -20,7 +20,10 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
     assert.equal(a.file,x.r2Url);
     assert.ok(fs.existsSync(path.join(root,x.originalPath)));
     assert.ok(fs.existsSync(path.join(root,x.productionPath)));
-    assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(x.text));
+    // The approved spelling correction retains the original archive recording and mapping.
+    const displayText=x.speaker==='Troll'&&x.text==='You heading up the road? Say hi to Gracy for me!'
+      ? 'You heading up the road? Say hi to Gracie for me!' : x.text;
+    assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(displayText),displayText);
   }
   for(const x of inv.unrecovered) {
     assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(x.text));

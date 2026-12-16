@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=gardener-mimicry-1';
+import { localKey, readProgress } from './world.mjs?v=ghost-dialogue-2';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

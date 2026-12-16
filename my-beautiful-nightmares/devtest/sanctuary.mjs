@@ -1,4 +1,4 @@
-import { bios } from './world.mjs?v=gardener-mimicry-1';
+import { bios } from './world.mjs?v=ghost-dialogue-2';
 
 // Coordinates trace the visible figures on a 900 × 506 reference of each composition.
 const scenes = [

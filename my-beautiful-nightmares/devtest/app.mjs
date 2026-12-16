@@ -1,5 +1,5 @@
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=gardener-mimicry-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ghost-dialogue-2';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
@@ -9,13 +9,13 @@ import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } 
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=final-lullaby-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=final-lullaby-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=gardener-mimicry-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=gardener-mimicry-1';
-import { showCollection } from './sanctuary.mjs?v=gardener-mimicry-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=gardener-mimicry-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-dialogue-2';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-dialogue-2';
+import { showCollection } from './sanctuary.mjs?v=ghost-dialogue-2';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=ghost-dialogue-2';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=gardener-mimicry-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=ghost-dialogue-2';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=missable-reliability-1';
 

@@ -184,6 +184,18 @@ export function restoreCastleProgress(s){
  else q.gameplayVersion=2;
 }
 export const ghostDialogue=[
+ ['Ghost',"Oh my gosh! A visitor! Like, nobody ever comes up here!"],
+ ['Lottie',"You're a ghost! I met someone a little like you at an old church."],
+ ['Ghost',"Oh, let me guess. She totally locked herself in a chest again, didn't she?"],
+ ['Lottie','Yes!'],
+ ['Ghost',"That's my cousin! Love her to death, but, like, family gatherings are a nightmare."],
+ ['Ghost',"So, there's this old balcony just up ahead, but it's been blocked off for, like, forever. I know someone who might be able to help. He hangs out in the garden."],
+ ['Lottie',"I'll go look for him!"],
+ ['Ghost',"Oh! And if you ever need to walk through a wall or something, I've totally got you covered!"]
+];
+
+// Previous approved dialogue has the same eight dialogue beats; keep the current beat on save/load.
+const previousGhostDialogue=[
  ['Ghost',"Oh! A visitor! I don't get many of those up here."],
  ['Lottie',"You're a ghost! I met someone a little like you at an old church."],
  ['Ghost',"Let me guess. She locked herself in a chest again, didn't she?"],
@@ -199,6 +211,7 @@ export function restoreCastleDialogue(s){
  const d=s.dialogue;
  // Replace obsolete in-progress recruitment dialogue without changing puzzle or recruitment flags.
  if(d?.after==='ghost'&&Array.isArray(d.lines)&&JSON.stringify(d.lines)!==JSON.stringify(ghostDialogue)){
+  if(JSON.stringify(d.lines)===JSON.stringify(previousGhostDialogue)&&Number.isInteger(d.index)&&d.index>=0&&d.index<ghostDialogue.length)return {...d,lines:ghostDialogue};
   const current=d.lines[d.index];
   const index=ghostDialogue.findIndex(line=>JSON.stringify(line)===JSON.stringify(current));
   return {...d,lines:ghostDialogue,index:Math.max(0,index)};

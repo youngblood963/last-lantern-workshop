@@ -50,6 +50,13 @@
 <link rel="stylesheet" href="/workshop-nav.css?v=2">
 <script defer src="/workshop-nav.js?v=1"></script>
 <link rel="stylesheet" href="/my-beautiful-nightmares/launch.css?v=1">
+<style>
+/* Keep the launch strip below the complete hero, even in short windows. */
+html:has(body.midnight-workshop > main > .workshop-hero){overflow-y:auto}
+body.midnight-workshop:has(> main > .workshop-hero){height:auto;min-height:100svh;overflow:visible}
+body.midnight-workshop:has(> main > .workshop-hero) > main{flex:1 0 auto}
+body.midnight-workshop:has(> main > .workshop-hero) > main > .hero.workshop-hero{flex:1 0 auto;min-height:min-content!important;padding-bottom:32px!important}
+</style>
 </head>
 
 <body class="midnight-workshop">

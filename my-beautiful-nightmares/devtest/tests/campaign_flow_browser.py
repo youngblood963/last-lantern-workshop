@@ -14,7 +14,7 @@ def bootstrap(page):
  page.reload(wait_until='domcontentloaded')
 def check_card(page,n):
  card=page.locator('#campaign-screen')
- card.wait_for(state='visible')
+ card.locator(f'img[src*="chapter-title-{IDS[n]}.webp"]').wait_for(state='visible')
  card.locator('img').evaluate('img=>img.decode()')
  assert f'chapter-title-{IDS[n]}.webp' in card.locator('img').get_attribute('src')
  assert TITLES[n] in card.locator('.chapter-illustration-caption').inner_text()

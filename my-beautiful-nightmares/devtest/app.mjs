@@ -1389,7 +1389,7 @@ function complete() {
   scheduleCampaignCompletion();
 }
 function finishPrompt() {
-  openPanel('The Cemetery Key',el('p',null,'You can keep exploring, or finish Chapter One and visit your friends in the Sanctuary.'),
+  openPanel('The Cemetery Key',el('p',null,'You can keep exploring before leaving for the cemetery, or complete Chapter One.'),
     button('Keep exploring',() => panel.close()),
     button('Complete Chapter One',() => { state.story.chapterOneComplete = true; state.finished = true; selection = null; panel.close(); render(); complete(); }));
 }

@@ -63,7 +63,7 @@ const targets = {
  'six-entrance':{'env-six-entrance-stone-pillar-beside-the-arch-43-51':[41,49,8,27]},
  'six-side':{'env-six-side-wall-lantern-71-29':[68.5,27,7,20],'doggie-door':[78,48,11,16]},
  'six-kitchen':{'env-six-kitchen-hanging-cookware-73-12':[72,10,14,13],'six-grapes':[60,44,12,14],'six-dog-biscuit':[22,46,11,15],'env-six-kitchen-wooden-countertop-53-51':[50,49,9,13]},
- 'six-den':{'six-deflated-ball':[34,69,12,15],'six-bedroom-key':[58.5,49.5,11,15]},
+ 'six-den':{'six-deflated-ball':[34,69,12,15],'six-bedroom-key':[61,50.2,11,15]},
  'six-grand-hall':{'env-six-grand-hall-stone-bench-14-67':[13,64,15,14]},
  'six-boiler':{'six-rubber-patch':[84,47,13,15],'forge-plaque':[22,42,8,12],'boiler-control':[11,33,11,23]},
  'six-storage':{'six-rusted-key':[59.5,42,12,15]},

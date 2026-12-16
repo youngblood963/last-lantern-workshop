@@ -1,4 +1,4 @@
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=missable-reliability-1';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=look-closer-1';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };

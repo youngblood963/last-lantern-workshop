@@ -60,17 +60,30 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
   const active=round;
   updateStats();
   const layer=make('div','hide-reveal'+(reduced()?' hide-reveal-still':''));
-  const [name,portrait]=bios[id];layer.append(img(art(portrait),name,'hide-monster'));
+  const [name,portrait]=bios[id];const monster=img(art(portrait),name,'hide-monster');layer.append(monster);
   board.append(layer);
   if(active.ended!==null){
    clearInterval(clockTimer);clockTimer=null;
    result=recordHideResult(active,undefined,profile);profile=result.profile;onResult(result);updateStats();
   }
-  revealTimer=setTimeout(()=>{
-   if(closed||round!==active)return;
-   layer.remove();releaseHideReveal(active);
+  let started=false,finished=false;
+  const finish=()=>{
+   if(closed||round!==active||finished)return;
+   finished=true;
+   clearTimeout(revealTimer);layer.remove();releaseHideReveal(active);
    if(active.ended!==null)complete();
-  },reduced()?650:1600);
+  };
+  const play=()=>{
+   if(closed||round!==active||started||finished)return;
+   started=true;clearTimeout(revealTimer);layer.classList.add('playing');
+   revealTimer=setTimeout(finish,reduced()?900:1600);
+  };
+  // Measure the display interval from successful loading, not the tap. A slow
+  // connection must not cause the monster to fade before it can be seen.
+  revealTimer=setTimeout(finish,6000);
+  monster.addEventListener('load',play,{once:true});
+  monster.addEventListener('error',finish,{once:true});
+  if(monster.complete){if(monster.naturalWidth)play();else finish();}
  }
  function complete(){
   renderRoom();
@@ -85,5 +98,6 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
  title();
  // Preload artwork exclusively for an eligible player opening the game.
  for(const r of Object.values(hideRooms)){const preload=new Image();preload.src=art(r.art);}
+ for(const id of roster){const preload=new Image();preload.src=art(bios[id][1]);}
  return {exit};
 }

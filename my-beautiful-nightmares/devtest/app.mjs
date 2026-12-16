@@ -1,29 +1,30 @@
+import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=hotspot-corrections-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=environmental-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=hotspot-corrections-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=environmental-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards } from './postgame.mjs?v=hotspot-corrections-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=environmental-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=hotspot-corrections-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=environmental-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=environmental-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=clue-corrections-1';
-import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
+import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=campaign-flow-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=environmental-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=environmental-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=hotspot-corrections-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=hotspot-corrections-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
-import { showCollection } from './sanctuary.mjs?v=environmental-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=environmental-1';
+import { showCollection } from './sanctuary.mjs?v=hotspot-corrections-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=hotspot-corrections-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=environmental-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=hotspot-corrections-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=environmental-1';
+  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=hotspot-corrections-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=environmental-1';
@@ -602,12 +603,15 @@ function clearHighlight() {
 }
 
 function hotspot(label, bounds, onClick, target, cue) {
-  const node = pos(button('',onClick,'hotspot'),bounds);
+  const region=interactionBounds(state,target,bounds);
+  const node = pos(button('',onClick,'hotspot'),region);
+  const clip=interactionClip(state,target,region);
+  if(clip)node.style.clipPath=clip;
   node.setAttribute('aria-label',cue.secret ? 'Interact here' : label);
   node.dataset.target = target;
   if (cue.secret) node.dataset.secret = '';
   const visual = cue.highlight && !cue.secret && (cue.mask
-    ? pos(image(`./art/highlights/${cue.mask}.png`,'interaction-mask'),highlightMasks[cue.mask])
+    ? pos(image(`./art/highlights/${cue.mask}.png?v=hotspot-corrections-1`,'interaction-mask'),highlightMasks[cue.mask])
     : [...stage.querySelectorAll('[data-scene-art]')].find(candidate => cue.art.includes(candidate.dataset.sceneArt)));
   if (visual) {
     node.dataset.highlight = '';
@@ -638,7 +642,7 @@ window.addEventListener('blur',clearHighlight);
 function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
   if(!replayAllowsRoom(replay,destination))return;
   if(replay===null&&!state.tutorial&&roomChapter(destination)<state.chapter)return;
-  const node = pos(button('',() => navigate(destination),'exit-arrow'),bounds);
+  const node = pos(button('',() => navigate(destination),'exit-arrow'),navigationBounds(state,destination,bounds));
   node.dataset.direction = direction;
   node.dataset.target = destination;
   node.setAttribute('aria-label',label ?? (state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`));
@@ -1010,7 +1014,7 @@ function renderOrdinaryScenery(priority=false) {
   for(const {id,bounds,name} of sceneryTargets(state,mode,selection)) {
     if(priority!==(state.room==='farm-tower'&&name==='High window'))continue;
     const action=actionFor(id);
-    if(action)hotspot(action.label,bounds,()=>activate(id),id,{highlight:false,secret:false,art:[]});
+    if(action)hotspot(action.label,bounds,()=>activate(id),id,interactionHighlight(state.room,id));
   }
 }
 
@@ -1171,13 +1175,11 @@ function renderStage() {
   };
   for (const [target,bounds] of Object.entries(targets)) {
     const action = actionFor(target);
-    const doorExit = !selection &&
-      ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
+    const doorExit = ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
     const towerExit = !selection && (target === 'distant-tower' || target === 'tower' && farm(state).towerAccess);
     if (action && !doorExit && !towerExit) {
       hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,
         interactionHighlight(state.tutorial ? 'study' : room,target,revealed));
-      if (chapterFive && target === 'wheel' && selection?.type === 'ability' && selection.id === 'gargoyle') stage.lastElementChild.classList.add('five-flight-target');
       if (target === 'crow-feather') stage.lastElementChild.classList.add('dropping-feather');
     }
   }

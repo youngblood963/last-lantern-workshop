@@ -284,7 +284,7 @@ export function castleTargetVisible(s,t){
  case 'contraption':return !q.observatory;
  case 'table':return !has(s,'vampire');
  case 'ghost':return !has(s,'ghost');
- case 'tapestry':return !q.torn;
+ case 'tapestry':return !q.torn&&!q.roof;
  case 'brick-wall':return !!q.torn&&!q.roof;
  case 'soil':return !q.dug;
  case 'abomination':return !!q.dug&&!s.found.includes('abomination');

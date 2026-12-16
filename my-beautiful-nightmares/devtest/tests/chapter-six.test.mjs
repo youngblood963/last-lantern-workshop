@@ -19,7 +19,7 @@ function opening(s,alt=false){
  ability(s,'den-door',alt?'siren':'marionettist');move(s,'six-den');act(s,'six-deflated-ball');act(s,'six-bedroom-key');
  if(alt){assert(applyCastleInventoryAbility(s,'living-slime','six-deflated-ball'));drain(s);}else{assert.equal(combine(s,'six-deflated-ball','six-rubber-patch'),'six-dog-ball');drain(s);}
  move(s,'six-tapestry');reload(s);
- move(s,'six-kitchen');move(s,'six-boiler');move(s,'six-kitchen');move(s,'six-tapestry');assert(castleTargetVisible(s,'hellhound'));
+ assert(castleTargetVisible(s,'hellhound')); // Earlier basement visit survives the Den puzzle.
 }
 function ghost(s,alt=false,optional=false){
  if(optional)item(s,'hellhound','six-dog-ball');assert(s.inventory.includes('six-dog-ball'));
@@ -54,4 +54,13 @@ test('Den, open bedroom doorway and bathroom conditions prevent circular depende
  ability(s,'bathroom-door','spider-creature');assert(q.bathDone);assert(castleExitAllowed(s,'six-bathroom'));
  move(s,'six-study');assert.equal(castleSceneArt(s),'six-study-window-empty');ability(s,'contraption','living-scarecrow');assert(q.observatory);
  move(s,'six-observatory');assert(!castleExitAllowed(s,'six-upper'));assert(castleExitAllowed(s,'six-study'));
+});
+
+test('Hellhound opportunity survives leaving to collect bait and save/load',()=>{
+ const s=fresh();opening(s);const q=s.story.castle;
+ s.inventory=s.inventory.filter(id=>!['six-dog-ball','six-dog-biscuit'].includes(id));
+ move(s,'six-kitchen');assert.deepEqual(q.hellQueue,[1]);act(s,'six-dog-biscuit');
+ move(s,'six-tapestry');assert(castleTargetVisible(s,'hellhound'));reload(s);
+ item(s,'hellhound','six-dog-biscuit');assert(s.found.includes('hellhound'));assert.deepEqual(q.hellQueue,[]);
+ move(s,'six-upper');move(s,'six-tapestry');assert(!castleTargetVisible(s,'hellhound'));
 });

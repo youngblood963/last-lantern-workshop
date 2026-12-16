@@ -84,10 +84,23 @@ export function enterChapterTwoRoom(s, room) {
   }
   if (room !== 'mausoleum') { q.zombieActive = 0; return; }
   q.zombieActive = 0;
-  if (q.hedge || q.coffin) return;
-  const stage = q.cured && (q.zombieStage ?? 0) < 3 ? 3 :
-    s.acquired.includes('nightshade') && q.zombieStage < 2 ? 2 : !q.zombieStage ? 1 : 0;
-  if (stage) q.zombieActive = q.zombieStage = stage;
+  if (q.coffin || s.found.includes('zombie')) return;
+  const encounters = q.zombieEncounters ??= {
+    seen: q.zombieStage ? [q.zombieStage] : [],
+    spent: q.zombieStage && s.acquired.includes('crowbar') ? [q.zombieStage] : [],
+  };
+  const eligible = [1,...(s.acquired.includes('nightshade') ? [2] : []),...(q.cured ? [3] : [])];
+  // Do not jump directly to a later milestone when several are eligible.
+  // A discovery without the crowbar is a preview, not a spent chance.
+  const armed = s.inventory.includes('crowbar');
+  const stage = eligible.find(id => !encounters.seen.includes(id)) ??
+    (armed ? eligible.find(id => !encounters.spent.includes(id)) : undefined);
+  if (stage) {
+    if (!encounters.seen.includes(stage)) encounters.seen.push(stage);
+    if (armed && !encounters.spent.includes(stage)) encounters.spent.push(stage);
+    q.zombieActive = q.zombieStage = stage;
+    q.zombieExpired = false;
+  } else if (encounters.spent.length === 3) q.zombieExpired = true;
 }
 
 export const teddyBounds = [77.5,74,10.5,12];
@@ -191,7 +204,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'remains' && use('bones') && !s.found.includes('skeleton')) {
     consume(s,'bones'); recruit(s,'skeleton'); s.room = 'graveyard'; line(s,'Skeleton','There you are! I was starting to fall to pieces.');
     effect('skeleton-reveal');
-  } else if (target === 'coffin' && use('crowbar') && q.zombieActive && !q.coffin && !q.hedge) {
+  } else if (target === 'coffin' && use('crowbar') && q.zombieActive && !q.coffin) {
     q.coffin = true; q.zombieActive = 0; recruit(s,'zombie'); line(s,'Zombie','Air. Finally.');
     effect('zombie-reveal');
   } else if (target === 'wolf' && !q.wolf && (use('light') || use('toy'))) reveal();
@@ -203,7 +216,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'hedge' && !q.hedge && use('werewolf','ability')) {
     if (!s.found.includes('undertaker') || q.borrowed) return undertakerReminder(q);
     else {
-      q.hedge = true; q.zombieActive = 0; q.zombieExpired = !q.coffin;
+      q.hedge = true; q.zombieActive = 0; // Opening the path does not spend unvisited encounters.
       lottie(s,'Look at that! A path. I wonder who’s waiting on the other side.');
       effect('razor-claws');
     }

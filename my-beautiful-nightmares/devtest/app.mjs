@@ -1,29 +1,29 @@
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=castle-polish-2';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleExitAllowed, castleSceneArt, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=missable-reliability-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
-  workshopTargets } from './chapter-five.mjs?v=castle-polish-2';
+  workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
-import { renderWorkshop } from './render-workshop.mjs?v=marionette-boy-1';
+import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
 import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=home-before-midnight-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, setSoundEnabled, soundEnabled, unlockSound } from './audio.mjs?v=home-before-midnight-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=home-before-midnight-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=castle-polish-2';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=castle-polish-2';
-import { showCollection } from './sanctuary.mjs?v=castle-polish-2';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=castle-polish-2';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=missable-reliability-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=missable-reliability-1';
+import { showCollection } from './sanctuary.mjs?v=missable-reliability-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=missable-reliability-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=funhouse-brothers-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=porch-puzzle-clues-1';
+  chapterTwoExitAllowed, cottageSideExits, canEnterChapterTwo, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=missable-reliability-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
-  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=crow-touch-1';
+  cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=missable-reliability-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=castle-polish-2';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=chapter-five-devtest-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=missable-reliability-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=missable-reliability-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -596,13 +596,6 @@ function scheduleCathedralEvents() {
   clearTimeout(chestMoanTimer);
   if (state.chapter !== 3) return;
   const q = cathedral(state);
-  if (state.room === 'moonlit-dock' && bubblesActive(q)) {
-    bubbleTimer = setTimeout(() => {
-      q.bubblesUntil = 0;
-      if (q.sirenOpportunities === 3) q.sirenMissed = true;
-      if (!$('game').hidden) render();
-    },q.bubblesUntil - Date.now());
-  }
   if (state.room === 'sacristy' && !state.found.includes('banshee') && !state.dialogue) {
     chestMoanTimer = setTimeout(() => {
       if ($('game').hidden || document.hidden || panel.open) return;

@@ -55,12 +55,21 @@ export const chapterThreeTargets = {
   'aerial-lake':{ crow:['Crow',[31,7,29,19]], 'crow-feather':['Crow Feather',[39,27,14,31]], bridge:['Stone Bridge',[48,58,17,16]], 'return-roof':['Cathedral Rooftop',[7,7,12,23]]},
   'under-bridge':{troll:['Troll',cathedralPlacement.troll], 'bridge-flight':['Open Sky',[61,31,17,17]]},
 };
-export const bubblesActive = q => Boolean(q.bubblesUntil > Date.now() && !q.siren);
+export const bubblesActive = q => Boolean(q.sirenActive && !q.siren);
 
-// Each dock visit can spend at most one eligible story opportunity. An existing
-// save retains its original deadline, and leaving the dock closes the window.
+// The fishing-boy appearance is a preview. Only a visit with the boy gone
+// and a worm available spends a recruitment opportunity.
+function armSiren(s,q) {
+  if (q.siren || s.found.includes('siren') || q.sirenMissed || !q.fisherGone || !s.inventory.includes('worm')) return false;
+  if ((q.sirenOpportunities ?? 0) >= 3) return false;
+  q.sirenOpportunities = (q.sirenOpportunities ?? 0)+1;
+  q.sirenActive = true;
+  q.sirenArmed = true;
+  return true;
+}
 export function enterChapterThreeRoom(state, room) {
   const q = cathedral(state);
+  q.sirenReliability ??= 1;
   if (room === 'cathedral-exterior' && !q.introduced) {
     q.introduced = true;
     speak(state,[
@@ -70,15 +79,15 @@ export function enterChapterThreeRoom(state, room) {
     ]);
     state.dialogue.sceneEffect = 'cathedral-intro';
   }
-  q.bubblesUntil = 0;
-  if (q.sirenOpportunities === 3 && !q.siren) q.sirenMissed = true;
-  if (room !== 'moonlit-dock' || q.siren || q.sirenMissed) return;
-  const count = q.sirenOpportunities ?? 0;
-  if (count === 0 || (count === 1 && q.fisherGone) || (count === 2 && q.bucketWorm && q.fisherGone)) {
-    q.sirenOpportunities = count + 1;
-    q.bubblesUntil = Date.now() + 45000;
-    if (!q.fisherGone) speak(state,[['Fishing Boy','Oh, look! A fish!']]);
-  }
+  if (state.room === 'moonlit-dock' && room !== 'moonlit-dock' && q.sirenArmed && q.sirenOpportunities === 3 && !q.siren) q.sirenMissed = true;
+  q.sirenActive = false;
+  q.sirenArmed = false;
+  if (room !== 'moonlit-dock' || q.siren || state.found.includes('siren') || q.sirenMissed) return;
+  if (!q.fisherGone && !q.sirenPreview) {
+    q.sirenPreview = true;
+    q.sirenActive = true;
+    speak(state,[['Fishing Boy','Oh, look! A fish!']]);
+  } else armSiren(state,q);
 }
 
 function available(state, target) {
@@ -252,9 +261,10 @@ export function inspectChapterThree(s, target, mode, selection) {
       }
       break;
     case 'dock-water':
-      if (use('worm') && q.fisherGone && bubblesActive(q)) {
+      if (use('worm') && q.fisherGone && q.sirenArmed && bubblesActive(q)) {
         spendWorm(s);
-        q.bubblesUntil = 0;
+        q.sirenActive = false;
+        q.sirenArmed = false;
         q.siren = true;
         speak(s,[['Siren','Really? A worm? I eat fish, not worms! What were you thinking?'],
           ['You','I was hoping you’d come up for a chat.'],['Siren','Well, it worked. Call me if you ever need a song. Or if you bring a fish.']], 'siren');
@@ -320,6 +330,7 @@ export function inspectChapterThree(s, target, mode, selection) {
 export function finishChapterThreeDialogue(s, after) {
   const flags = {'fisher-gone':'fisherGone','brother-gone':'brotherGone','sister-gone':'sisterGone'};
   if (flags[after]) cathedral(s)[flags[after]] = true;
+  if (after==='fisher-gone' && s.room==='moonlit-dock' && cathedral(s).sirenActive) armSiren(s,cathedral(s));
   if (after === 'troll') {
     cathedral(s).complete = true;
     s.finished = true;
@@ -331,7 +342,19 @@ export function restoreCathedral(s) {
   if (!q) return;
   q.introduced ??= true;
   if (q.spiderClue || q.sisterGone) q.reunited ??= true;
-  if (q.sirenOpportunities === 3 && !q.siren && q.bubblesUntil <= Date.now()) q.sirenMissed = true;
+  if (!q.sirenReliability) {
+    // An old absolute deadline may have expired while the game was closed.
+    // Preserve known chances but restore one reasonable chance for an old missed save.
+    const old = q.sirenOpportunities ?? 0;
+    q.sirenPreview = Boolean(old);
+    q.sirenOpportunities = Math.max(0,Math.min(2,old-1));
+    q.sirenMissed = false;
+    q.sirenActive = s.room==='moonlit-dock' && !q.siren && Boolean(q.bubblesUntil);
+    q.sirenArmed = false;
+    if (q.sirenActive && q.fisherGone) armSiren(s,q);
+    q.sirenReliability = 1;
+    delete q.bubblesUntil;
+  }
   // Old saves could recruit the Troll and exit before clicking the road.
   if (s.found.includes('troll') && !q.complete) {
     q.complete = true;

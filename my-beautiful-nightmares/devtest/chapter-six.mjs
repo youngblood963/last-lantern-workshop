@@ -144,12 +144,18 @@ export function castleExitAllowed(s,d){
 export function enterCastleRoom(s,d){
  if(!castleExitAllowed(s,d))return false;
  const q=castle(s),prev=s.room;
- if(prev==='six-tapestry'&&q.hellActive){q.hellActive=false;}
+ if(prev==='six-tapestry'&&q.hellActive){
+  if(!has(s,'hellhound')&&!s.inventory.some(i=>['six-dog-ball','six-dog-biscuit'].includes(i))){
+   const id=q.hellActiveId??q.hellSeen?.at(-1);
+   if(id){q.hellSeen=q.hellSeen.filter(n=>n!==id);q.hellQueue??=[];if(!q.hellQueue.includes(id))q.hellQueue.unshift(id);}
+  }
+  q.hellActive=false;delete q.hellActiveId;
+ }
  s.room=d;
  if(d==='six-kitchen'&&!q.kitchenVisited){q.kitchenVisited=true;lines(s,[['Housekeeper',"Hey! You're not allowed in here! Get out!"]],'six-kitchen-eject');}
- if(prev==='six-boiler'&&q.retired)queueHell(s,1);
+ if(prev==='six-boiler')queueHell(s,1); // Keep an earlier basement return queued until the Den is clear.
  if(d==='six-tapestry'&&q.retired&&!has(s,'hellhound')&&q.hellQueue?.length){
-  q.hellSeen.push(q.hellQueue.shift());q.hellActive=true;
+  q.hellActiveId=q.hellQueue.shift();q.hellSeen.push(q.hellActiveId);q.hellActive=true;
  }
  return true;
 }
@@ -160,7 +166,7 @@ export function finishCastleDialogue(s,after){
  if(after==='six-bath'){q.bathDone=true;}
  if(after==='six-tower'){q.tower=true;}
  if(after==='ghost')queueHell(s,3);
- if(after==='hellhound'){q.hellActive=false;q.hellQueue=[];}
+ if(after==='hellhound'){q.hellActive=false;q.hellQueue=[];delete q.hellActiveId;}
  if(Object.hasOwn(chapterSixBios,after)){
   if(!has(s,after))s.found.push(after);
   lines(s,[['Lottie',after==='abomination'?"Thank you, my friend.":'A new friend!']],null,'six-recruited-'+after);

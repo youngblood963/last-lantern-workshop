@@ -159,7 +159,7 @@ export function enterFarmRoom(s,room,previous) {
   if (room === 'farm-tower') encounters.towerReached = true;
   if (room === 'farm-barn' && !s.found.includes('spider-creature')) {
     const eligible = ['initial'];
-    if (q.womanGone && q.wheelbarrow && q.shawl) eligible.push('wheelbarrow');
+    if (q.womanGone) eligible.push('wheelbarrow'); // Both delivery and Singing resolve this milestone.
     if (encounters.towerReached) eligible.push('tower');
     encounters.active = eligible.find(id => !encounters.used.includes(id)) ?? null;
     if (encounters.active) encounters.used.push(encounters.active);

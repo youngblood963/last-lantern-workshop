@@ -11,9 +11,8 @@ function act(state,target,selection = null,mode = 'hand') {
   assert.equal(inspect(state,target,mode,selection),'',target);
   finish(state);
 }
-function go(state,room) {
-  assert.ok(travel(state,room),room);
-  finish(state);
+function go(state,...rooms) {
+  for (const room of rooms) {assert.ok(travel(state,room),room);finish(state);}
 }
 function start(...extra) {
   const state = Object.assign(newGame(),{
@@ -106,38 +105,31 @@ for (const shadow of [false,true]) {
 }
 
 for (const recruit of [false,true]) {
-  test(`Siren windows are finite and can be ${recruit ? 'used successfully' : 'missed permanently'}`,() => {
+  test(`Siren has three usable arrivals and can be ${recruit ? 'recruited' : 'missed by leaving'}`,() => {
     let s = start();
     act(s,'cathedral-soil',ability('monster-under-the-bed'));
     assert.ok(travel(s,'moonlit-dock'));
     assert.deepEqual(s.dialogue.lines,[['Fishing Boy','Oh, look! A fish!']]);
-    assert.ok(bubblesActive(cathedral(s)));
-    finish(s);
+    assert.ok(bubblesActive(cathedral(s)));finish(s);
     assert.notEqual(inspect(s,'dock-water','hand',item('worm')),'');
     act(s,'fisher',item('worm'));
-    go(s,'cathedral-exterior');
-    go(s,'moonlit-dock');
-    assert.equal(cathedral(s).sirenOpportunities,2);
-    go(s,'cathedral-exterior');
-    go(s,'moonlit-dock');
+    go(s,'cathedral-exterior','moonlit-dock');
+    assert.equal(cathedral(s).sirenOpportunities??0,0);
     assert.equal(bubblesActive(cathedral(s)),false);
-    go(s,'cathedral-exterior');
-    go(s,'cathedral-interior');
-    go(s,'cathedral-rooftop');
+    go(s,'cathedral-exterior','cathedral-interior','cathedral-rooftop');
     act(s,'bucket',ability('living-doll'));
-    go(s,'cathedral-interior');
-    go(s,'cathedral-exterior');
-    go(s,'moonlit-dock');
-    assert.equal(cathedral(s).sirenOpportunities,3);
-    const deadline = cathedral(s).bubblesUntil;
-    s = save(s);
-    assert.equal(cathedral(s).bubblesUntil,deadline);
-    if (recruit) act(s,'dock-water',item('worm'));
-    go(s,'cathedral-exterior');
+    go(s,'cathedral-interior','cathedral-exterior');
+    for(let count=1;count<=3;count++){
+      go(s,'moonlit-dock');assert.equal(cathedral(s).sirenOpportunities,count);
+      s=save(s);assert(bubblesActive(cathedral(s)));assert.equal(cathedral(s).sirenOpportunities,count);
+      if(count===3&&recruit)act(s,'dock-water',item('worm'));
+      go(s,'cathedral-exterior');
+    }
     go(s,'moonlit-dock');
     assert.equal(s.found.includes('siren'),recruit);
     assert.equal(Boolean(cathedral(s).sirenMissed),!recruit);
     assert.equal(cathedral(s).sirenOpportunities,3);
+    assert.equal(bubblesActive(cathedral(s)),false);
   });
 }
 

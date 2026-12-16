@@ -178,13 +178,15 @@ test('wheelbarrow return can be used before reaching the tower, regardless of de
   }
 });
 
-test('Singing with partial delivery only unlocks the tower encounter, including legacy saves', () => {
+test('Singing with partial delivery preserves both remaining encounters, including legacy saves', () => {
   let s = at('farm-woods',{barnVisits:3,spiderMissed:true},['troll','siren'],['wheelbarrow']);
   act(s,'woman',item('wheelbarrow'));
   act(s,'woman',ability('siren'));
   move(s,'farm-tower');
   s = restore(s);
   move(s,'farm-woods','farm-backyard','farm-porch','farm-road','farm-barn');
+  assert.equal(farm(s).spiderEncounters.active,'wheelbarrow');
+  move(s,'farm-road','farm-barn');
   assert.equal(farm(s).spiderEncounters.active,'tower');
   move(s,'farm-road','farm-barn');
   assert.equal(silkVisible(s),false);

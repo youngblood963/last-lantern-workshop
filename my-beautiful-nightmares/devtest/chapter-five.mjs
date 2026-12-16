@@ -122,6 +122,7 @@ export function startChapterFive(s) {
 export function restoreWorkshop(s) {
   if (s.chapter !== 5) return;
   const q = workshop(s);
+  slimeEncounter(s);
   if (q.factoryLayout === 2) return;
   if (s.room === 'factory-interior' && !['five-crow-startle','five-cog-drop'].includes(s.dialogue?.sceneEffect)) {
     s.room = 'factory-basement';
@@ -141,17 +142,31 @@ export function workshopExitAllowed(s,destination) {
   return true;
 }
 const slimeDuration = 24000;
-const slimeEncounter = s => workshop(s).slime ??= {used:[],status:'waiting',elapsed:0,hold:0};
+const slimeVisits = [1,3,5];
+function slimeEncounter(s) {
+  const e = workshop(s).slime ??= {visits:0,used:[],status:'waiting',elapsed:0,hold:0};
+  // Legacy saves know how many opportunities occurred, not how many arrivals.
+  // Preserve those opportunities and map their count onto the new schedule.
+  if (!Number.isInteger(e.visits)) {
+    const count = Math.min(3,new Set(e.used ?? []).size);
+    e.used = slimeVisits.slice(0,count);
+    e.visits = count ? slimeVisits[count-1] : 0;
+  }
+  if (s.found.includes('living-slime')) e.status = 'recruited';
+  else if (s.inventory.includes('captured-slime') && e.status !== 'restoring') e.status = 'bottled';
+  return e;
+}
 export function enterWorkshopRoom(s,room,previous) {
   const q = workshop(s);
   const slime = slimeEncounter(s);
-  if (previous === 'factory-parking' && slime.status === 'moving') slime.status = 'waiting';
-  if (room === 'factory-parking' && slime.status === 'waiting') {
-    const available = ['initial',...(s.found.includes('living-machine') ? ['machine'] : []),...(q.memory ? ['memory'] : [])];
-    const opportunity = available.find(id => !slime.used.includes(id));
-    if (opportunity) {
-      slime.used.push(opportunity);
-      Object.assign(slime,{status:'moving',elapsed:0,hold:0});
+  if (previous !== room) {
+    if (previous === 'factory-parking' && slime.status === 'moving') slime.status = 'waiting';
+    if (room === 'factory-parking') {
+      const visit = ++slime.visits;
+      if (slime.status === 'waiting' && slimeVisits.includes(visit) && !slime.used.includes(visit)) {
+        slime.used.push(visit);
+        Object.assign(slime,{status:'moving',elapsed:0,hold:0});
+      }
     }
   }
   if (room === 'factory-interior' && !q.brotherLeft) {
@@ -169,13 +184,16 @@ export function advanceSlime(s,ms,paused) {
   const resting = Math.min(slime.hold,ms);
   slime.hold -= resting;
   slime.elapsed += ms - resting;
-  if (slime.elapsed >= slimeDuration) slime.status = 'waiting';
+  // Keep the ooze catchable while the player remains in the lot. It patrols
+  // back across the scene instead of disappearing on a hidden deadline.
+  slime.elapsed %= slimeDuration * 2;
 }
 export function workshopBounds(s,id) {
   if (id === 'cog' && workshop(s).cogDropped) return [65,71,9,13];
   if (id === 'slime') {
-    const progress = Math.min(1,slimeEncounter(s).elapsed / slimeDuration);
-    return [12 + progress * 88,70 - progress * 10,15,23];
+    const phase = (slimeEncounter(s).elapsed % (slimeDuration*2)) / slimeDuration;
+    const progress = phase <= 1 ? phase : 2-phase;
+    return [12 + progress * 73,70 - progress * 10,15,23];
   }
   return workshopTargets[s.room]?.[id]?.bounds;
 }

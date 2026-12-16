@@ -6,7 +6,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=missable-reliability-1';
-import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=lottie-audit-1';
+import { clearDialogueVoice, setVoiceEnabled, syncDialogueVoice, voiceEnabled } from './voice.mjs?v=lottie-audit-2';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=environment-hover-1';
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setSoundEnabled, soundEnabled, unlockSound, musicLibraryTracks, musicVolume, setMusicVolume, enterMusicLibrary } from './audio.mjs?v=curtain-call-2';
 import { playEnvironmentalEffect, stopEnvironmentalEffect } from './environment-sfx.mjs?v=curtain-call-2';

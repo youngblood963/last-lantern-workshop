@@ -480,7 +480,7 @@ jobs:
               sleep 5
             done
             cmp "$archive/$track" "$verified"
-            curl --fail --silent --show-error --max-time 30 "https://assets.lastlanternworkshop.com/$key?v=lottie-audit-1" -o "$verified"
+            curl --fail --silent --show-error --max-time 30 "https://assets.lastlanternworkshop.com/$key?v=lottie-audit-2" -o "$verified"
             cmp "$archive/$track" "$verified"
             echo "Verified $track ($sha)"
           }

@@ -2975,49 +2975,49 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "There's something under there! I can't quite reach it, though.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7f255c682683dfe377b282fa76d4f0804fe3d8a40181662c3ffcd29d83d16a4a/lottie-audit-01.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7f255c682683dfe377b282fa76d4f0804fe3d8a40181662c3ffcd29d83d16a4a/lottie-audit-01.mp3?v=lottie-audit-2",
     "generationId": "oXH3Dg6xCwHeGj6cQITT"
   },
   {
     "speaker": "Lottie",
     "text": "Maybe someone really small could fit under there...",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5c7cabc857602a5f8f836e5e2e30580fa48e5bd562a913ddaa57431c0b9eba1e/lottie-audit-02.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5c7cabc857602a5f8f836e5e2e30580fa48e5bd562a913ddaa57431c0b9eba1e/lottie-audit-02.mp3?v=lottie-audit-2",
     "generationId": "KhU7nkb16iFiPZORot6G"
   },
   {
     "speaker": "Lottie",
     "text": "Oh man, with all three kids hanging around, my friends will never come out! We need to get them all to leave first.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/688765c213fe735235711fcf8d546e3cae1e6638c2eeab52560c7263f4ce9e05/lottie-audit-03.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/688765c213fe735235711fcf8d546e3cae1e6638c2eeab52560c7263f4ce9e05/lottie-audit-03.mp3?v=lottie-audit-2",
     "generationId": "R5eRMtuM2givQGI9oUSf"
   },
   {
     "speaker": "Lottie",
     "text": "A little box. Something soft rustles inside.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/743f5bc7d5eb1e0f01cc062eeaedb3f52f4d210a8eb0a6ca0456fd37b7e2dd2e/lottie-audit-04.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/743f5bc7d5eb1e0f01cc062eeaedb3f52f4d210a8eb0a6ca0456fd37b7e2dd2e/lottie-audit-04.mp3?v=lottie-audit-2",
     "generationId": "nRm2VqOy3wfq5f15wlis"
   },
   {
     "speaker": "Lottie",
     "text": "He’s still ticking.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ae669f03e1ce103747c7c50203f11d39605573478e10423e7e4ac46eb5cec8bb/lottie-audit-05.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ae669f03e1ce103747c7c50203f11d39605573478e10423e7e4ac46eb5cec8bb/lottie-audit-05.mp3?v=lottie-audit-2",
     "generationId": "YLfzVkz8wvHGpZu2f0I3"
   },
   {
     "speaker": "Lottie",
     "text": "I saw something move!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4961ce720d32a162f1541bb0d10d080922886ce2cd68a3657c0dbeedd43a8d3a/lottie-audit-06.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4961ce720d32a162f1541bb0d10d080922886ce2cd68a3657c0dbeedd43a8d3a/lottie-audit-06.mp3?v=lottie-audit-2",
     "generationId": "MByubpXH6GAzp8Oj0QKh"
   },
   {
     "speaker": "Lottie",
     "text": "I think he needs winding up, but I don't see a crank anywhere.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/249ec8e5d6125de36fcccaafd89acd1d7083ead00a8bf5817ae120e621bc2824/lottie-audit-07.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/249ec8e5d6125de36fcccaafd89acd1d7083ead00a8bf5817ae120e621bc2824/lottie-audit-07.mp3?v=lottie-audit-2",
     "generationId": "QghfEyAdOedVAA7xgdsg"
   },
   {
     "speaker": "Lottie",
     "text": "Now I can wind him up.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b9a7c80aa29a81b3f510a638613ea0e3d7550c8c208775753fd2d37a42880580/lottie-audit-08.mp3?v=lottie-audit-1",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b9a7c80aa29a81b3f510a638613ea0e3d7550c8c208775753fd2d37a42880580/lottie-audit-08.mp3?v=lottie-audit-2",
     "generationId": "JmIIalEwyII1PVjZsNTN"
   }
 ];

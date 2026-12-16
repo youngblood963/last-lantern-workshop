@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=curtain-call-2';
-import { voiceAssets } from './voice-assets.mjs?v=lottie-audit-1';
+import { voiceAssets } from './voice-assets.mjs?v=lottie-audit-2';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([

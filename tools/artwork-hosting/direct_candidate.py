@@ -14,6 +14,30 @@ from release import asset_url, manifest, stage
 ROUTE_MAP_SHA = '98389df68fd6c1d3efd6ff714b0fcba9f2fcd1f0254013e09eb9bb5828d3ddf0'
 ROUTE_PREFIXES = ('route127/devtest/', 'route127/playtest/')
 LOCAL_STENCIL = 'route127/playtest/assets/ui/stencil-wear.svg'
+# Owner-approved illustrated curtain call assets; no other manifest paths are permitted.
+MBN_CURTAIN_ART = frozenset({
+    'my-beautiful-nightmares/devtest/art/curtain-banshee-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-double-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-farm-scarecrow-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-farm-witch-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-five-marionettist-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-five-slime-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-five-wendigo-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-gargoyle-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-hellhound-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-lottie-idle.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-lottie-wave.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-mumbles-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-shadow-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-siren-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-six-ghost-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-six-vampire-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-skeleton-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-troll-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-undertaker-true-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-werewolf-well-motion.webp',
+    'my-beautiful-nightmares/devtest/art/curtain-zombie-motion.webp',
+})
 
 def routes(archive):
     with ZipFile(archive) as handoff:
@@ -61,7 +85,8 @@ def selected(root):
     chapter_six = docs / 'mbn-chapter-six-artwork.csv'
     if chapter_six.exists():
         for row in manifest(chapter_six):
-            if not row['path'].startswith('my-beautiful-nightmares/devtest/art/six-') or row['path'] in verified:
+            if (not row['path'].startswith('my-beautiful-nightmares/devtest/art/six-')
+                    and row['path'] not in MBN_CURTAIN_ART) or row['path'] in verified:
                 raise ValueError(f"Unexpected Chapter Six artwork path: {row['path']}")
             verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]

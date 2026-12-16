@@ -1,4 +1,4 @@
-import { localKey, readProgress } from './world.mjs?v=castle-polish-2';
+import { localKey, readProgress } from './world.mjs?v=missable-reliability-1';
 
 export const manualSlots = 10;
 const prefix = 'llw-mbn-saves-v1';

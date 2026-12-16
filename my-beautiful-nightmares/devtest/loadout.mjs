@@ -1,10 +1,10 @@
-import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=castle-polish-2';
+import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=missable-reliability-1';
 import { assetPath } from './asset-path.mjs';
-import { chapterFiveItems } from './chapter-five.mjs?v=castle-polish-2';
-import { chapterTwoItems } from './chapter-two.mjs?v=little-sinners-2';
-import { chapterThreeItems } from './chapter-three.mjs?v=little-sinners-2';
-import { chapterFourItems } from './chapter-four.mjs?v=castle-polish-2';
-import { items, bios } from './world.mjs?v=castle-polish-2';
+import { chapterFiveItems } from './chapter-five.mjs?v=missable-reliability-1';
+import { chapterTwoItems } from './chapter-two.mjs?v=missable-reliability-1';
+import { chapterThreeItems } from './chapter-three.mjs?v=missable-reliability-1';
+import { chapterFourItems } from './chapter-four.mjs?v=missable-reliability-1';
+import { items, bios } from './world.mjs?v=missable-reliability-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),

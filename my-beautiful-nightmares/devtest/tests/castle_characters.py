@@ -124,7 +124,27 @@ with sync_playwright() as pw:
         page.locator('#stage .bubble').click()
         assert 'six-upper-hallway.webp' in page.locator('#stage .scene').get_attribute('src')
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.story.castle.dogSecured")
+        # The visit counter is exercised through actual navigation, inventory and reloads.
+        page.evaluate("""() => {
+            const record=JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto'));
+            Object.assign(record.progress,{chapter:5,room:'factory-rear',dialogue:null,inventory:['light','empty-bottle'],
+                acquired:['light','empty-bottle'],found:[],story:{workshop:{factoryLayout:2,opening:true}},finished:false});
+            localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify(record));
+        }""")
+        page.reload(wait_until='domcontentloaded')
+        page.get_by_role('button',name='Continue',exact=True).click()
+        for visit in range(1,7):
+            page.locator('#stage .exit-arrow[data-target=factory-parking]').click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.story.workshop.slime.visits")==visit
+            assert page.locator('#stage .five-ooze').count()==(1 if visit in (1,3,5) else 0)
+            page.locator('#inventory-button').click()
+            page.get_by_role('button',name='Close',exact=True).click()
+            page.reload(wait_until='domcontentloaded')
+            page.get_by_role('button',name='Continue',exact=True).click()
+            assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.story.workshop.slime.visits")==visit
+            assert page.locator('#stage .five-ooze').count()==(1 if visit in (1,3,5) else 0)
+            page.locator('#stage .exit-arrow[data-target=carnival-midway]').click()
         context.close()
-        print(f'{label}: initial/alternate sprites, navigation, cinematic, full abilities panel and manual bedroom door verified.')
+        print(f'{label}: initial/alternate sprites, navigation, cinematic, full abilities panel and manual bedroom door and genuine parking arrivals verified.')
     browser.close()
 

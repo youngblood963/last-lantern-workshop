@@ -179,31 +179,45 @@ for(const variant of ['main-only','bottle','optional','deferred-bottle']) test(`
   }
 });
 
-test('slime spends only live travel time and each milestone gives one opportunity',()=>{
-  const s=openGame();
-  s.room='factory-rear';
-  move(s,'factory-parking');
-  inspect(s,'slime','hand');
-  advanceSlime(s,4000,false);
-  assert.equal(workshop(s).slime.elapsed,0);
-  quiet(s);
-  advanceSlime(s,6000,true);
-  advanceSlime(s,2999,false);
-  assert.equal(workshop(s).slime.elapsed,0);
-  advanceSlime(s,101,false);
-  assert.equal(workshop(s).slime.elapsed,100);
-  move(s,'factory-rear','factory-parking');
-  assert.deepEqual(workshop(s).slime.used,['initial']);
-  s.found.push('living-machine');
-  move(s,'factory-rear','factory-parking');
-  advanceSlime(s,24000,false);
-  assert.equal(workshop(s).slime.status,'waiting');
-  workshop(s).memory=true;
-  move(s,'factory-rear','factory-parking');
-  advanceSlime(s,24000,false);
-  move(s,'factory-rear','factory-parking');
-  assert.deepEqual(workshop(s).slime.used,['initial','machine','memory']);
-  assert.equal(workshop(s).slime.status,'waiting');
+test('slime appears on genuine parking visits 1, 3 and 5, regardless of puzzle order',()=>{
+  let s=openGame();s.room='factory-rear';
+  for (let visit=1;visit<=6;visit++) {
+    move(s,'factory-parking');
+    assert.equal(workshop(s).slime.visits,visit);
+    assert.equal(workshop(s).slime.status,[1,3,5].includes(visit)?'moving':'waiting');
+    if (visit===1) {
+      inspect(s,'slime','hand');
+      advanceSlime(s,4000,false);
+      assert.equal(workshop(s).slime.elapsed,0);
+      quiet(s);
+      advanceSlime(s,6000,true);
+      advanceSlime(s,2999,false);
+      assert.equal(workshop(s).slime.elapsed,0);
+      advanceSlime(s,101,false);
+      assert.equal(workshop(s).slime.elapsed,100);
+      advanceSlime(s,24000,false);
+      assert.equal(workshop(s).slime.status,'moving');
+    }
+    // Leave all milestone flags unset: they cannot gate any encounter.
+    s=save(s);s=save(s);
+    assert.equal(workshop(s).slime.visits,visit);
+    assert.equal(travel(s,'factory-parking'),false);
+    move(s,'factory-rear');
+  }
+  assert.deepEqual(workshop(s).slime.used,[1,3,5]);
+});
+test('legacy slime states preserve spent opportunities and capture disables all future appearances',()=>{
+  let s=openGame();s.room='factory-rear';
+  workshop(s).slime={used:['initial','machine'],status:'waiting',elapsed:0,hold:0};
+  s=save(s);assert.equal(workshop(s).slime.visits,3);
+  move(s,'factory-parking');assert.equal(workshop(s).slime.status,'waiting');
+  move(s,'factory-rear');act(s,'empty-bottle');move(s,'factory-parking');
+  assert.equal(workshop(s).slime.visits,5);assert.equal(workshop(s).slime.status,'moving');
+  act(s,'slime',item('empty-bottle'));assert.equal(workshop(s).slime.status,'bottled');
+  move(s,'factory-rear','factory-parking');s=save(s);
+  assert.equal(workshop(s).slime.status,'bottled');
+  assert(openWorkshopContainer(s,'captured-slime'));quiet(s);
+  move(s,'factory-rear','factory-parking');assert.equal(workshop(s).slime.status,'recruited');
 });
 
 test('cabinet alternatives and flashlight reveal preserve their shared gates',()=>{
@@ -344,4 +358,10 @@ test('machine conditional clue follows gearbox installation and hidden Wendigo c
  inspect(s,'machine','hand');assert.equal(s.dialogue.lines[0][1],"I think he needs winding up, but I don't see a crank anywhere.");quiet(s);
  s.room='factory-woods';workshop(s).wendigoSeen=true;
  inspect(s,'wendigo','hand');assert.equal(s.dialogue.lines[0][1],"I saw something move!");assert(!workshop(s).wendigoRevealed);
+});
+
+test('early machine and memory puzzle flags cannot consume unused parking visits',()=>{
+ const s=openGame();s.room='factory-rear';s.found.push('living-machine');workshop(s).memory=true;
+ for(let i=1;i<=5;i++){move(s,'factory-parking');assert.equal(workshop(s).slime.status,[1,3,5].includes(i)?'moving':'waiting');move(s,'factory-rear');}
+ assert.deepEqual(workshop(s).slime.used,[1,3,5]);
 });

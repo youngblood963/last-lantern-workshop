@@ -1,10 +1,10 @@
-import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=hotspot-corrections-1';
+import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=narrative-corrections-1';
 import { assetPath } from './asset-path.mjs';
-import { chapterFiveItems } from './chapter-five.mjs?v=environmental-1';
+import { chapterFiveItems } from './chapter-five.mjs?v=narrative-corrections-1';
 import { chapterTwoItems } from './chapter-two.mjs?v=hotspot-corrections-1';
-import { chapterThreeItems } from './chapter-three.mjs?v=environmental-1';
+import { chapterThreeItems } from './chapter-three.mjs?v=narrative-corrections-1';
 import { chapterFourItems } from './chapter-four.mjs?v=environmental-1';
-import { items, bios } from './world.mjs?v=hotspot-corrections-1';
+import { items, bios } from './world.mjs?v=narrative-corrections-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),

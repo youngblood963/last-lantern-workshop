@@ -321,7 +321,7 @@ export function inspectChapterThree(s, target, mode, selection) {
         q.toothResolved = true;
         speak(s,[['You',ability('zombie') ? 'The rotten tooth crumbles away.' : 'One quick tug. The tooth sails into the dark.'],
           ['Troll','MY TOOTH! IT’S GONE!'],['Troll','Wait… it doesn’t hurt anymore! I owe you one.'],
-          ['Troll','You heading up the road? Say hi to Gracy for me!'],['Lottie','GRACY?! Oh, we should totally go visit Gracy!']], 'troll');
+          ['Troll','You heading up the road? Say hi to Gracie for me!'],['Lottie','GRACIE?! Oh, we should totally go visit Gracie!']], 'troll');
         s.dialogue.sceneEffect = ability('zombie') ? 'tooth-rot' : 'tooth-tug';
         return '';
       }
@@ -395,7 +395,7 @@ export function hintChapterThree(s) {
   } else if (!q.trollRevealed && !bag('crow-feather')) text='Look at those crows. Do you suppose they ever drop anything?';
   else if (!q.trollRevealed) text=clue('tickle',"Something furry is moving in the dark. I wonder if it's ticklish.","That feather looks awfully ticklish.");
   else if (!q.toothResolved) text='That tooth looks loose. Something thin and strong might help.';
-  else text='I hope we get to see Gracy soon!';
+  else text='I hope we get to see Gracie soon!';
   say(s,'Lottie',text);
   s.dialogue.hint = true;
 }

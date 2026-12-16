@@ -31,6 +31,11 @@ for (const {speaker, text, file} of voiceAssets) {
     continue;
   }
   tracks.get(speaker).set(text, url.href);
+  // Corrected display spelling, same recorded pronunciation and asset.
+  if (speaker === 'Lottie' || speaker === 'Troll') {
+    const corrected = text.replace(/\bGracy\b/g,'Gracie').replace(/\bGRACY\b/g,'GRACIE');
+    if (corrected !== text) tracks.get(speaker).set(corrected,url.href);
+  }
 }
 
 let enabled = true;

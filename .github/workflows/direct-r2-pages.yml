@@ -31,7 +31,7 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,housekeeper-voice.test,hints.test,loadout.test,presentation.test,saves.test}.mjs
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,housekeeper-voice.test,abomination-voice.test,hints.test,loadout.test,presentation.test,saves.test}.mjs
       - name: Upload and verify Chapter Six castle artwork
         if: github.ref == 'refs/heads/main'
         env:
@@ -224,6 +224,48 @@ jobs:
                 --cache-control 'public, max-age=31536000, immutable' >/dev/null
             fi
             local verified="$RUNNER_TEMP/chapter-six-housekeeper-verified/$track"
+            # Newly uploaded keys may briefly return a cached 404 at a CDN edge.
+            # Retry with unique verification queries; only byte-identical audio passes.
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 \
+                  "https://assets.lastlanternworkshop.com/$key?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$attempt" -o "$verified" \
+                  && cmp "$archive/$track" "$verified"; then
+                break
+              fi
+              rm -f "$verified"
+              sleep 5
+            done
+            cmp "$archive/$track" "$verified"
+            echo "Verified $track ($sha)"
+          }
+          export archive
+          export -f publish_clip
+          xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
+      - name: Publish and verify Chapter Six Abomination recordings
+        if: github.ref == 'refs/heads/main'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          source=docs/audio-archive/chapter-six-abomination
+          archive="$RUNNER_TEMP/chapter-six-abomination-source"
+          mkdir -p "$archive"
+          cp "$source"/*.mp3 "$archive/"
+          cp "$source/SHA256SUMS" "$archive/SHA256SUMS"
+          test "$(wc -l < "$archive/SHA256SUMS")" = 4
+          (cd "$archive" && sha256sum --check SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/chapter-six-abomination-verified"
+          publish_clip() {
+            local sha="$1" track="$2" key="my-beautiful-nightmares/voice/$1/$2"
+            if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets \
+                --key "$key" --body "$archive/$track" --content-type audio/mpeg \
+                --cache-control 'public, max-age=31536000, immutable' >/dev/null
+            fi
+            local verified="$RUNNER_TEMP/chapter-six-abomination-verified/$track"
             # Newly uploaded keys may briefly return a cached 404 at a CDN edge.
             # Retry with unique verification queries; only byte-identical audio passes.
             for attempt in 1 2 3 4 5 6; do

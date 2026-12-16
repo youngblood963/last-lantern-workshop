@@ -1,3 +1,5 @@
+import {navigationPreference,setNavigationPreference,navigationOpacity} from './navigation-preference.mjs?v=spectral-1';
+import {center,spectralClickBounds,spectralRevealBounds,fitNavigationBounds,nearestReveal,resolvedNavigationHit} from './navigation-geometry.mjs?v=spectral-1';
 import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
 import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
 import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
@@ -40,6 +42,9 @@ import { farmBackground, renderFarm } from './render-farm.mjs?v=environmental-1'
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
+let navigationVisibility=navigationPreference();
+let navigationPointer=null,navigationFocus=null;
+let navigationRoutes=[];
 const panel = $('panel');
 const art = name => assetPath(`./art/${name}.webp`);
 let state = newGame();
@@ -522,6 +527,7 @@ function playAbilityAnimation(effect, cue, plan) {
 }
 
 reducedMotion.addEventListener('change',() => {
+  updateNavigationMotion();
   if (reducedMotion.matches && abilityPlayback) {
     stopAbilityAnimation();
     render();
@@ -833,24 +839,99 @@ stage.addEventListener('pointerdown',event => { lastScenePointerWasTouch = event
 stage.addEventListener('keydown',()=>{lastScenePointerWasTouch = false;},{capture:true});
 stage.addEventListener('pointercancel',clearHighlight);
 window.addEventListener('blur',clearHighlight);
+// A distinct visual layer never receives pointer input. Only the existing native
+// exit button can move the player; the generous reveal geometry is observational.
 function navigationArrow(destination, [direction,bounds], navigate=go, label=null) {
   if(!replayAllowsRoom(replay,destination))return;
   if(replay===null&&!state.tutorial&&roomChapter(destination)<state.chapter)return;
-  const node = pos(button('',() => navigate(destination),'exit-arrow'),navigationBounds(state,destination,bounds));
-  node.dataset.direction = direction;
-  node.dataset.target = destination;
-  node.setAttribute('aria-label',label ?? (state.tutorial ? 'Exit the Study' : `Go to ${rooms[destination][0]}`));
-  const arrow = el('span','exit-arrow-glyph');
-  arrow.setAttribute('aria-hidden','true');
-  const icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  icon.setAttribute('viewBox','0 0 14.5 14.5');
-  const path = document.createElementNS(icon.namespaceURI,'path');
-  path.setAttribute('d','M .975 7.25 H 13.525 M 9.525 3.25 L 13.525 7.25 L 9.525 11.25');
-  icon.append(path);
-  arrow.append(icon);
-  node.append(arrow);
-  stage.append(node);
+  const original=navigationBounds(state,destination,bounds);
+  const click=spectralClickBounds(state.room,destination,original);
+  const name=state.tutorial?'Exit the Study':rooms[destination][0];
+  const node=pos(button('',()=>navigate(destination),'exit-arrow'),click);
+  node.dataset.direction=direction;node.dataset.target=destination;
+  node.setAttribute('aria-label',label??(state.tutorial?name:'Go to '+name));
+  const visual=el('span','spectral-navigation-art');
+  visual.setAttribute('aria-hidden','true');visual.dataset.direction=direction;visual.dataset.destination=destination;
+  const glyph=el('span','exit-arrow-glyph');
+  const img=image(art(state.reduceMotion||reducedMotion.matches?'navigation-spectral-static':'navigation-spectral-animated'),'spectral-arrow-image');
+  glyph.append(img);visual.append(glyph,el('span','spectral-destination',name));
+  stage.append(node,visual);
+  const route={destination,node,visual,img,bounds:click,reveal:spectralRevealBounds(state.room,destination,click)};
+  navigationRoutes.push(route);
+  node.addEventListener('focus',()=>{if(node.matches(':focus-visible')){navigationFocus=route;refreshNavigation();}});
+  node.addEventListener('blur',()=>{if(navigationFocus===route){navigationFocus=null;refreshNavigation();}});
 }
+function elementBounds(node){return ['left','top','width','height'].map(k=>parseFloat(node.style[k]));}
+function finalizeNavigation(){
+  navigationRoutes=navigationRoutes.filter(r=>r.node.isConnected);
+  const targets=[...stage.querySelectorAll('.hotspot[data-target]:not([data-target="environment"])')].filter(n=>actionFor(n.dataset.target)?.kind!=='invalid');
+  stage.classList.toggle('spectral-crowded',navigationRoutes.length>=4);
+  let layer=stage.querySelector('.spectral-navigation-layer');
+  if(navigationRoutes.length&&!layer){layer=el('div','spectral-navigation-layer');layer.setAttribute('aria-hidden','true');stage.append(layer);}
+  for(const route of navigationRoutes){
+    const before=route.bounds;
+    const candidates=targets.map(n=>({bounds:elementBounds(n),above:!!(route.node.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)})).filter(t=>t.bounds.every(Number.isFinite));
+    const fitted=fitNavigationBounds(before,candidates);
+    route.bounds=fitted;pos(route.node,fitted);
+    const p=center(fitted),v=route.visual;
+    // Visual and label placement is clamped at scene edges, independent of hitbox.
+    const x=Math.max(fitted[0],Math.min(fitted[0]+fitted[2],Math.max(8,Math.min(92,p.x))));
+    const y=Math.max(fitted[1],Math.min(fitted[1]+fitted[3],Math.max(9,Math.min(84,p.y))));
+    v.style.left=x+'%';v.style.top=y+'%';
+    v.dataset.edge=x<12?'left':x>88?'right':'center';v.dataset.vertical=y>77?'bottom':y<16?'top':'middle';
+    // Clip artwork to the scene frame without clipping interaction buttons or dialogue.
+    layer.append(v);
+  }
+  refreshNavigation();
+}
+function updateNavigationMotion(){
+  const src=art(state.reduceMotion||reducedMotion.matches?'navigation-spectral-static':'navigation-spectral-animated');
+  for(const r of navigationRoutes)if(r.img.getAttribute('src')!==src)r.img.src=src;
+}
+function pointerStack(x,y){
+  const stack=[];
+  for(const node of document.elementsFromPoint(x,y)){
+    if(node===stage)break;
+    if(!stage.contains(node))continue;
+    if(node.classList.contains('exit-arrow'))stack.push({kind:'exit',node});
+    else if(node.classList.contains('hotspot')&&node.dataset.target!=='environment')stack.push({kind:'target',node,valid:!!actionFor(node.dataset.target)&&actionFor(node.dataset.target)?.kind!=='invalid'&&!selection?.parts});
+    else if(node.classList.contains('hotspot'))stack.push({kind:'background',node});
+    else if(node.closest('.bubble')){stack.push({kind:'blocked',node});break;}
+  }
+  return stack;
+}
+function refreshNavigation(){
+  const preference=navigationVisibility;
+  let active=navigationFocus,revealed=null;
+  if(navigationPointer&&!active){
+    const box=stage.getBoundingClientRect();
+    const {x,y}=navigationPointer;
+    if(box.width&&box.height&&x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom){
+      const stack=pointerStack(x,y);const hit=resolvedNavigationHit(stack,Boolean(selection));
+      active=hit?.kind==='exit'?navigationRoutes.find(r=>r.node===hit.node):null;
+      revealed=active??navigationRoutes.find(r=>stack.some(h=>h.kind==='exit'&&h.node===r.node))??nearestReveal(navigationRoutes,{x:(x-box.left)/box.width*100,y:(y-box.top)/box.height*100});
+    }
+  }
+  for(const route of navigationRoutes){
+    const opacity=navigationOpacity(preference,{active:active===route,revealed:revealed===route});
+    route.visual.dataset.opacity=String(opacity);
+  }
+}
+function clearNavigationPointer(){navigationPointer=null;navigationFocus=null;refreshNavigation();}
+stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&!e.buttons)return;navigationFocus=null;navigationPointer={x:e.clientX,y:e.clientY};refreshNavigation();});
+stage.addEventListener('pointerdown',e=>{navigationFocus=null;navigationPointer={x:e.clientX,y:e.clientY};refreshNavigation();});
+stage.addEventListener('pointerup',e=>{if(e.pointerType==='touch')clearNavigationPointer();});
+stage.addEventListener('pointerleave',clearNavigationPointer);
+stage.addEventListener('pointercancel',clearNavigationPointer);
+window.addEventListener('blur',clearNavigationPointer);
+window.addEventListener('resize',refreshNavigation);
+stage.addEventListener('click',e=>{
+  // A pointer click on an exit must use the same resolver as the visual cue.
+  // Keyboard Enter still follows the explicitly focused native button.
+  if(!e.detail||!selection||!e.target.closest('.exit-arrow'))return;
+  const hit=resolvedNavigationHit(pointerStack(e.clientX,e.clientY),true);
+  if(hit?.kind==='target'){e.preventDefault();e.stopImmediatePropagation();activate(hit.node.dataset.target);}
+},{capture:true});
 function sprite(name,bounds,style = '') {
   const animatedCrow=name==='farm-crow'&&!state.reduceMotion&&!reducedMotion.matches&&!style.includes('landing');
   const displayArt=animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
@@ -1239,6 +1320,7 @@ function renderSingingNotes(dialogue){
 
 function renderStage() {
   if (abilityPlayback?.node.isConnected) return;
+  navigationRoutes=[];navigationFocus=null;
   const room = state.room;
   const storybook=epilogueState(state);
   if(storybook){if(Number.isInteger(storybook.curtainIndex))renderCurtain(storybook);else renderEpilogue(storybook);return;}
@@ -1499,6 +1581,7 @@ function render() {
   $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
+  finalizeNavigation();
   syncVisibleVoice();
   scheduleCathedralEvents();
   const chapter = $('chapter-action');
@@ -1875,6 +1958,10 @@ function options() {
   const gameplay=section('Gameplay');
   gameplay.append(check('Motion Effects',!state.reduceMotion,value=>{state.reduceMotion=setMotionPreference(!value);render();}),
     check('Interaction Highlights',interactionHighlightsEnabled(),value=>{setInteractionHighlightsEnabled(value);updateHighlightPresentation();}));
+  const navRow=el('label','settings-navigation');navRow.append(el('span',null,'Navigation Visibility'));
+  const navSelect=el('select');navSelect.setAttribute('aria-label','Navigation Visibility');
+  for(const [value,name] of [['hover','On Hover'],['always','Always Visible'],['off','Off']]){const option=el('option',null,name);option.value=value;navSelect.append(option);}
+  navSelect.value=navigationVisibility;navSelect.addEventListener('change',()=>{navigationVisibility=setNavigationPreference(navSelect.value);clearNavigationPointer();});navRow.append(navSelect);gameplay.append(navRow);
   const adventure=section('Adventure');
   const buttons=el('div','adventure-buttons');adventure.append(buttons);
   if(replay===null)buttons.append(button('Save Game',()=>saveSlots('save')),button('Load Game',()=>saveSlots('load')));

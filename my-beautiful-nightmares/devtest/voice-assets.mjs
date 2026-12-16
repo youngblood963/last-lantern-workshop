@@ -2829,5 +2829,47 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8ddc3c278f9bd1035775b34875bda406bab6cfaf1bf6d400f8640e20e0250ebc/epilogue-lottie-08.mp3",
     "generationId": "RAbWIItkiaoQ3ajQ2ZXl",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "Hey! You're not allowed in here! Get out!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/af5c5c6238d24e6c7cb8087f845898cd975a9afb88fba204f6a5d4bc0e0cdc1f/chapter-six-housekeeper-01.mp3",
+    "generationId": "vvtHmrTVIiLXXPwkbz6f",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "You know, so do I. I think I'll turn in for the night.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5a24778d04efc57d4bde96aeacf9be6323288e54c41e2f0d9bcc2ce55c6c2fc2/chapter-six-housekeeper-02.mp3",
+    "generationId": "bvWBM8mrVe9RaL8QTRqM",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "Oh, dear! I hadn't realized it was so late.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/01590b756e427d32fb95f7dd7223c97af36b7e8bf7d35989ba5e67231b29346e/chapter-six-housekeeper-03.mp3",
+    "generationId": "iWFlAarNqP13sNYlB0qR",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "I think I'll turn in for the night.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e63ed0015ecb9d925594447a3a3326c9a6cdfecf46092a7c6ca118b1685f4cbd/chapter-six-housekeeper-04.mp3",
+    "generationId": "6P3SBR66DLguFWCRbzwG",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "Spiders! Oh, absolutely not! I'm going to bed!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4396a3703c51b2f78d62926a474696e65dec57249b4f966573608b430e15fe76/chapter-six-housekeeper-05.mp3",
+    "generationId": "VVn6bXcT7wHXmm4C8oiA",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
+  },
+  {
+    "speaker": "Housekeeper",
+    "text": "Oh, wonderful! The hot water's gone again. I suppose I'll just go to bed.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e5eb047ba22f2e5c5b5111c228a4cd89bfbd86313c458ddf363e0d402badcd8b/chapter-six-housekeeper-06.mp3",
+    "generationId": "wd0iWkL72rk8sofnV42n",
+    "voiceId": "hpp4J3VqNfWAUOO0d1Us"
   }
 ];

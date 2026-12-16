@@ -162,4 +162,47 @@ with sync_playwright() as pw:
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==prior
   assert not errors,errors
   ctx.close()
+ # Targeted PI-01/02/04/05: real UI load of repaired and older checkpoints.
+ ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
+ page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+ bootstrap(page)
+ page.evaluate("""async()=>{
+ const {newGame}=await import('./world.mjs');
+ const s={...newGame(),chapter:'1',room:'bedroom',intro:true,found:['mumbles','mumbles','invalid'],pending:'living-doll',dialogue:{index:99,lines:[['Living Doll','You missed a note.']],after:'living-doll'}};
+ const save=(slot,progress)=>localStorage.setItem('llw-mbn-saves-v1:'+slot,JSON.stringify({version:1,name:'Test',timestamp:null,progress}));
+ save('auto',s);save(1,{...newGame(),intro:true,reduceMotion:false});
+ save(2,{...newGame(),chapter:1,room:'factory-gate'});
+ }""")
+ page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
+ expect(page.locator('#stage .bubble span')).to_have_text('You missed a note.')
+ assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:recovery:auto')).progress.dialogue.index")==99
+ drain(page);assert saved(page)['found']==['mumbles','living-doll'] and saved(page)['chapter']==1
+ page.locator('#options').click();page.get_by_role('button',name='Motion effects · On',exact=True).click()
+ expect(page.get_by_role('button',name='Motion effects · Off',exact=True)).to_be_visible()
+ page.reload(wait_until='domcontentloaded');page.locator('#title-load').click()
+ assert not page.get_by_role('button',name='Load Slot 2',exact=True).count()
+ page.get_by_role('button',name='Load Slot 1',exact=True).click()
+ assert saved(page)['reduceMotion'] is True
+ page.locator('#options').click();expect(page.get_by_role('button',name='Motion effects · Off',exact=True)).to_be_visible()
+ # PI-03: a legacy unlocked profile with no collected monsters gets abilities,
+ # but not Sanctuary cards, permanent discoveries, or minigame/music unlocks.
+ bootstrap(page)
+ page.evaluate("""()=>localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found:[]}))""")
+ page.reload(wait_until='domcontentloaded')
+ page.locator('#chapter-select').click();page.get_by_role('button',name='Home Before Midnight',exact=False).click()
+ page.locator('#abilities-button').click()
+ assert 'Small Spaces' in page.locator('#panel').inner_text()
+ page.get_by_role('button',name='Close',exact=True).click()
+ page.locator('#sanctuary').click()
+ assert page.locator('[data-mask="living-doll"]').count()==1
+ assert not page.locator('button.collectible').count()
+ page.get_by_role('button',name='Close',exact=True).click()
+ page.locator('#options').click();page.get_by_role('button',name='Return to Main Menu',exact=True).click()
+ page.locator('#chapter-select').click();page.get_by_role('button',name='Back to Main Menu',exact=True).click()
+ assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-collection-v1')).found")==[]
+ assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')") is None
+ assert page.locator('#title-sanctuary').is_hidden()
+ assert not errors,errors
+ print('PI-01–05: repaired dialogue, legacy slot, invalid room, motion and replay Sanctuary verified',flush=True)
+ ctx.close()
  browser.close()

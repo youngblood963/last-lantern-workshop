@@ -1,5 +1,5 @@
 // Campaign handoffs reuse the established chapter initializers, never replay prerequisites.
-import {newGame} from './world.mjs?v=sprite-placement-1';
+import {newGame} from './world.mjs?v=save-integrity-1';
 import {newTutorial,lessons} from './tutorial.mjs?v=sprite-placement-1';
 import {canEnterChapterTwo,enterChapterTwoRoom} from './chapter-two.mjs?v=sprite-placement-1';
 import {enterChapterThreeRoom} from './chapter-three.mjs?v=narrative-corrections-1';

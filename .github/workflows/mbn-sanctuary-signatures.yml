@@ -1,0 +1,36 @@
+name: MBN Sanctuary signature audio
+on:
+  push:
+    branches: [mbn-sanctuary-signatures]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'my-beautiful-nightmares/devtest/**'
+      - '.github/workflows/mbn-sanctuary-signatures.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: my-beautiful-nightmares/devtest
+          sparse-checkout-cone-mode: true
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exclusive signature channel and postgame
+        run: node --test my-beautiful-nightmares/devtest/tests/{sanctuary-signatures,postgame}.test.mjs
+      - name: Install Chromium
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Exercise each real recording and desktop/mobile speaker controls
+        run: |
+          cd my-beautiful-nightmares/devtest
+          python3 -m http.server 8951 >/tmp/mbn-sanctuary-server.log 2>&1 &
+          MBN_TEST_URL=http://127.0.0.1:8951/ python3 tests/sanctuary_signature_browser.py

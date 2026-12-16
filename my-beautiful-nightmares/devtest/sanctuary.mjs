@@ -36,7 +36,7 @@ const scenes = [
   ]],
 ];
 
-export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover = () => {}}) {
+export function showCollection({state,page,el,button,image,art,openPanel,sanctuary,onDiscover = () => {},signatureRecording,toggleSignatureVoice,voiceEnabled}) {
   const [artId,title,figures] = scenes[page];
   const display = el('div','collection');
   display.append(image(art(artId),null,title));
@@ -82,6 +82,7 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
   }
   openPanel('Sanctuary',tabs,display);
   function discover(id) {
+    if(!state.found.includes(id))return;
     onDiscover(id);
     const [name,artId,ability,description,story,likes,dislikes,location,quote] = bios[id];
     const bio = el('div','bio');
@@ -93,7 +94,29 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
     }
     details.prepend(el('p',null,story));
     details.append(el('blockquote',null,`“${quote}”`));
-    bio.append(image(art(artId),null,name),details);
+    const portrait=el('div','bio-portrait');
+    portrait.append(image(art(artId),null,name));
+    const recording=signatureRecording(id);
+    if(recording){
+      const speak=button('',()=>toggleSignatureVoice(id,state.found,update),'sanctuary-speaker');
+      speak.type='button';
+      const icon=document.createElementNS(svg.namespaceURI,'svg');
+      icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+      const path=document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d','M3 9h4l5-4v14l-5-4H3z M15 9a4 4 0 0 1 0 6 M18 6a8 8 0 0 1 0 12');
+      path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');
+      path.setAttribute('stroke-width','1.8');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+      icon.append(path);speak.append(icon);
+      speak.disabled=!voiceEnabled();
+      function update(playing){
+        const label=`${playing?'Stop':'Play'} ${name}'s signature recording`;
+        speak.setAttribute('aria-pressed',String(playing));
+        speak.setAttribute('aria-label',label);
+        speak.title=speak.disabled?'Voice is disabled in Options':label;
+      }
+      update(false);portrait.append(speak);
+    }
+    bio.append(portrait,details);
     openPanel(name,bio,button('Back to Sanctuary',() => sanctuary(page)));
   }
 }

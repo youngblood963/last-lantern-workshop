@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=home-before-midnight-1';
-import { voiceAssets } from './voice-assets.mjs?v=chapter-five-monsters-1';
+import { voiceAssets } from './voice-assets.mjs?v=mumbles-original-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([

@@ -1,3 +1,4 @@
+import {departureActive} from './workshop-departure.mjs?v=1';
 import {gargoyleReturn} from './final-narrative.mjs';
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
@@ -221,7 +222,7 @@ export function workshopTargetVisible(s,id) {
   if (id === 'slime') return ['moving','stone','restoring'].includes(slimeEncounter(s).status);
   if (id === 'cog') return q.brotherLeft && !s.acquired.includes('wooden-cogwheel');
   if (id === 'glue') return q.cabinet && !s.acquired.includes('glue');
-  if (id === 'puppet') return !s.acquired.includes('broken-marionette');
+  if (id === 'puppet') return s.dialogue?.after !== 'five-younger-left' && !departureActive(s) && !s.acquired.includes('broken-marionette');
   if(id==='youngerBrother')return s.room==='carousel-rear'&&!q.youngerLeft&&!q.childrenGone;
   if(id==='children')return !!q.youngerLeft&&!q.childrenGone;
   if(id==='fishingChild')return !!q.brotherLeft&&!q.childrenGone;

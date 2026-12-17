@@ -1,3 +1,5 @@
+import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
+import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
 import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
 import {navigationPreference,setNavigationPreference,navigationOpacity} from './navigation-preference.mjs?v=spectral-1';
 import {center,spectralClickBounds,spectralRevealBounds,fitNavigationBounds,nearestReveal,resolvedNavigationHit} from './navigation-geometry.mjs?v=spectral-1';
@@ -813,6 +815,7 @@ function go(room) {
   const previous=ordinaryDialogue(state)?state.dialogue:null;
   if(previous)state.dialogue=null;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) {if(previous&&!state.dialogue)state.dialogue=previous;return;}
+  cancelDeparture(state);
   feedbackLifetime.stop();clearDialogueVoice();
   stopEnvironmentalEffect();stopActiveEffects();
   if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
@@ -1093,7 +1096,9 @@ function finishDialogue(slimeFadeComplete = false) {
   }
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
+  const boyDeparting=isLastLine&&d.after==='five-younger-left'&&state.room==='carousel-rear'&&!state.reduceMotion&&!reducedMotion.matches;
   advance(state);
+  if(boyDeparting){const adventure=state;beginDeparture(adventure,()=>{if(state===adventure&&state.room==='carousel-rear'&&!$('game').hidden)render();});}
   if(alternateDialogue(state,d))awardAchievements({earned:['alternate']});
   if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
   if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
@@ -1456,6 +1461,7 @@ function renderStage() {
     if(['six-homecoming','six-gargoyle-ready'].includes(state.dialogue?.after)){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
     stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
+    mountApprovedAmbient(stage,castleSceneArt(state),{reduced:state.reduceMotion||reducedMotion.matches});
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1526,6 +1532,7 @@ function renderStage() {
     : room === 'porch' && porchOpen(state) ? 'door' : room;
   clearHighlight();
   stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
+  mountApprovedAmbient(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
   const environment = actionFor('environment');
   if (environment) {
     // Append before the object and exit buttons so they take pointer priority.
@@ -1543,6 +1550,7 @@ function renderStage() {
   if (chapterFive) {
     const foliagePhase = abilityPlayback ? (abilityPlayback.clearing ? 'falling' : 'cutting') : null;
     renderWorkshop(state,sprite,spriteTransition,foliagePhase);
+    if(!state.reduceMotion&&!reducedMotion.matches)mountDeparture(stage,state);else cancelDeparture(state);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (dialogue?.sceneEffect === 'five-slime-restore') {

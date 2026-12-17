@@ -1,6 +1,7 @@
 """Both couch abilities use the same layered artwork without changing rewards."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -25,6 +26,10 @@ def check(browser,label,width,height,actor,*,reduce=False,fail_art=False):
     expect(page.locator('#room')).to_have_text('Living Room')
     scene=page.locator('.scene')
     scene.evaluate('img=>img.decode()')
+    # Normal case verifies layering with decoded approved artwork, not CDN
+    # latency. The separate fail_art case still verifies deliberate fallback.
+    if not reduce and not fail_art:
+        page.evaluate("""async()=>{const {assetPath}=await import('./asset-path.mjs');window.sofaTestPreload=['background','foreground'].map(layer=>{const img=new Image();img.src=assetPath('./art/living-sofa-'+layer+'.webp');return img});await Promise.all(window.sofaTestPreload.map(img=>img.decode()))}""")
     original=scene.get_attribute('src')
     bounds=scene.bounding_box()
     def activate():
@@ -46,7 +51,7 @@ def check(browser,label,width,height,actor,*,reduce=False,fail_art=False):
         else:
             assert 'sofa-layered-ready' not in layer.get_attribute('class')
     expect(page.locator('.bubble')).to_be_visible()
-    while page.locator('.bubble').count():page.locator('.bubble').click()
+    while page.locator('.bubble').count():advance_bubble(page.locator('.bubble'))
     expect(page.locator('.sofa-layer')).to_have_count(0)
     assert scene.get_attribute('src')==original and scene.bounding_box()==bounds
     page.get_by_role('button',name='Inventory',exact=True).click()

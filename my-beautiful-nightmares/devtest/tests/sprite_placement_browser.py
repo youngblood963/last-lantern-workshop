@@ -1,5 +1,6 @@
 """Actual Chromium scene placement, hotspot alignment, glow and pickup checks."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -28,7 +29,7 @@ with sync_playwright() as pw:
    def quiet():
     for _ in range(20):
      if not page.locator('.bubble').count():return
-     tap(page.locator('.bubble'))
+     advance_bubble(page.locator('.bubble'))
     raise AssertionError('dialogue did not clear')
    for chapter,room,flags,items in CASES:
     fixture(chapter,room,flags)

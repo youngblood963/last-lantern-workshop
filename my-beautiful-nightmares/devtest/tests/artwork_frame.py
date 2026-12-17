@@ -4,6 +4,7 @@ from math import isclose
 import os
 
 from PIL import Image, ImageChops
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 
 url = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -72,7 +73,7 @@ with sync_playwright() as pw:
         check_frame(page,'#stage')
         assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1')
         while page.locator('.bubble').count():
-            page.locator('.bubble').press('Enter')
+            advance_bubble(page.locator('.bubble'))
         page.get_by_role("button",name="Go to Lottie's Front Yard",exact=True).and_(page.locator(".exit-arrow")).click()
         page.get_by_role("button",name="Go to Living Room",exact=True).and_(page.locator(".exit-arrow")).click()
         page.get_by_role("button",name="Go to Bedroom",exact=True).and_(page.locator(".exit-arrow")).click()

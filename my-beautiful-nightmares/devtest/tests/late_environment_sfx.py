@@ -4,6 +4,7 @@ and capture play/playing events rather than mocking audio playback.
 """
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 
 URL = os.getenv('MBN_TEST_URL','http://127.0.0.1:8887/')
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
   def quiet():
    for _ in range(25):
     if not page.locator('.bubble').count():return
-    tap(page.locator('.bubble'))
+    advance_bubble(page.locator('.bubble'))
    raise AssertionError('dialogue did not finish')
   def pick(id,menu='Inventory'):
    panel_menu=page.locator('#panel[open]').get_by_role('button',name=menu,exact=True)

@@ -1,6 +1,7 @@
 """Exercise the actual rooftop farewell and full illustrated epilogue, including Web Audio."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -80,7 +81,7 @@ with sync_playwright() as pw:
             for _ in range(20):
                 bubble=stage.locator('.bubble')
                 if not bubble.is_visible(): return lines
-                lines.append(bubble.inner_text());bubble.click()
+                lines.append(bubble.inner_text());advance_bubble(bubble)
             raise AssertionError('Unexpected rooftop dialogue loop')
         drain()
         page.get_by_role('button',name='Hand',exact=True).click()
@@ -115,7 +116,7 @@ with sync_playwright() as pw:
             assert img.evaluate("e=>getComputedStyle(e).objectFit==='contain'&&e.naturalWidth/e.naturalHeight>1.7")
             assert bubble.evaluate("""e=>{const r=e.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5}"""),(label,expected)
             page.wait_for_timeout(700)
-            bubble.click()
+            advance_bubble(bubble)
         click_line('certainly was an adventure')
         page.reload(wait_until='domcontentloaded')
         page.get_by_role('button',name='Continue',exact=True).click()

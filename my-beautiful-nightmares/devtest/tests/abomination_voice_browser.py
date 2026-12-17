@@ -1,6 +1,7 @@
 """Verify four Abomination lines play on desktop/mobile during the approved recruitment art."""
 import os,json
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 archive=Path(__file__).resolve().parents[3]/'docs/audio-archive/chapter-six-abomination'
@@ -32,7 +33,7 @@ with sync_playwright() as pw:
                 assert flower.count()==0
             else:
                 assert 'six-abomination.webp' in flower.get_attribute('src')
-            page.locator('#stage .bubble').click()
+            advance_bubble(page.locator('#stage .bubble'))
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
         assert 'castle-recruit-color' in flower.get_attribute('class')
         assert page.evaluate('abominationGains.length===4 && abominationGains.every(v=>Math.abs(v-10**(.325))<.001)')

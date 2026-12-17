@@ -1436,3 +1436,11 @@ dialog.achievement-panel::after{inset:0}
 .hide-board[data-room=living] .hide-spectral[data-destination=bedroom] .hide-arrow-label{bottom:0;left:0}
 
 .castle-rusted-key{transform:rotate(76deg);transform-origin:center}
+
+/* Ordinary dialogue is readable without covering interactive scene targets. */
+.bubble.ordinary-dialogue{pointer-events:none;cursor:inherit;opacity:1;transition:opacity 320ms ease;min-height:0;line-height:1.28;}
+.bubble.ordinary-dialogue.dialogue-fading{opacity:0;}
+.reduce .bubble.ordinary-dialogue{transition:none;}
+@media(prefers-reduced-motion:reduce){.bubble.ordinary-dialogue{transition:none;}}
+
+.signature-wait:empty{display:none;}

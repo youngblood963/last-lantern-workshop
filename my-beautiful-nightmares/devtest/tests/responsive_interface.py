@@ -1,5 +1,6 @@
 """Render and exercise the interface at desktop, portrait, and landscape sizes."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -12,7 +13,7 @@ VIEWPORTS = (
 
 def finish_dialogue(page):
     while page.locator('.bubble').count():
-        page.locator('.bubble').click()
+        advance_bubble(page.locator('.bubble'))
 
 
 def go(page, name):
@@ -178,7 +179,7 @@ with sync_playwright() as pw:
         assert page.locator(".bubble small").count() == 0
         assert not page.get_by_role('button', name='Clear selection', exact=True).is_visible()
         assert "doesn't work" not in page.locator('#status').inner_text()
-        expect(page.locator(".bubble")).to_have_count(0,timeout=3500)
+        expect(page.locator(".bubble")).to_have_count(0,timeout=30000)
         page.get_by_role('button', name='Inventory', exact=True).click()
         assert page.locator('[data-choice="music-left"]').get_attribute('aria-pressed') == 'false'
         page.get_by_role('button', name='Return to Scene', exact=True).click()

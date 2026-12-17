@@ -1,5 +1,6 @@
 """Exercise actual CDN playback and Sanctuary controls in desktop and mobile Chromium."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 SCENES=[
@@ -19,7 +20,7 @@ def seed(page,ids):
  page.reload(wait_until='domcontentloaded')
  page.locator('#chapter-select').click()
  page.get_by_role('button',name='Chapter One — Things That Go Bump',exact=False).click()
- while page.locator('#stage .bubble').count():page.locator('#stage .bubble').click()
+ while page.locator('#stage .bubble').count():advance_bubble(page.locator('#stage .bubble'))
  page.locator('#sanctuary').click()
  page.get_by_role('heading',name='Sanctuary',exact=True).wait_for()
 
@@ -31,7 +32,7 @@ def verify(page,id,name):
  pic=page.locator('.bio-portrait img');pic.evaluate('e=>e.decode()')
  p=player.bounding_box();r=pic.bounding_box()
  assert p['width']>=44 and p['height']>=44 and p['y']>=r['y']+r['height']-1,(name,p,r)
- rec=page.evaluate("""async id=>(await import('./voice.mjs?v=undertaker-human-intro-1')).signatureRecording(id)""",id)
+ rec=page.evaluate("""async id=>(await import('./voice.mjs?v=dialogue-flow-1')).signatureRecording(id)""",id)
  player.click()
  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
  assert player.get_attribute('aria-pressed')=='true'

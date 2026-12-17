@@ -1,6 +1,7 @@
 """Rendered options, persisted audio preferences, and broad balcony targets."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_PLAYTEST_SCREENSHOTS','/tmp/mbn-independent'));OUT.mkdir(exist_ok=True,parents=True)
@@ -10,7 +11,7 @@ def seed(page,chapter,room,found,story,inventory=[]):
     page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
 def options(page):page.locator('#options').click()
 def drain(page):
-    while page.locator('.bubble').count():page.locator('.bubble').click()
+    while page.locator('.bubble').count():advance_bubble(page.locator('.bubble'))
 def ability(page):
     page.locator('#abilities-button').click();page.locator('[data-choice="gargoyle"]').click();page.get_by_role('button',name='Return to Scene',exact=True).click()
 def point(page,x,y):

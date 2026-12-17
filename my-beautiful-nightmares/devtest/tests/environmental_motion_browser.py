@@ -1,6 +1,7 @@
 """Real interactions on desktop and two touch layouts, with screenshot evidence."""
 import os,re
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_LAYERED_SCREENSHOTS','/tmp/mbn-layered-motion'));OUT.mkdir(parents=True,exist_ok=True)
@@ -35,7 +36,7 @@ def drain(page):
  for _ in range(20):
   b=page.locator('#stage .bubble')
   if not b.is_visible():return
-  b.click()
+  advance_bubble(b)
  raise AssertionError('Dialogue did not finish')
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])

@@ -1,5 +1,6 @@
 """Exercise the complete optional tutorial using the real sidebar and scene."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 url = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
 
         def done():
             while page.locator('.bubble').count():
-                click(page.locator('.bubble'))
+                advance_bubble(page.locator('.bubble'))
 
         def select(id,menu='Inventory',close=True):
             if not page.locator('#panel').is_visible():

@@ -1,5 +1,6 @@
 """Play Little Sinners through actual desktop and mobile-landscape controls."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import expect, sync_playwright
 
 URL = os.getenv("MBN_TEST_URL", "http://127.0.0.1:8878/my-beautiful-nightmares/devtest/")
@@ -37,7 +38,7 @@ with sync_playwright() as playwright:
 
         def done():
             while page.locator(".bubble").count():
-                hit(page.locator(".bubble"))
+                advance_bubble(page.locator(".bubble"))
 
         def images():
             page.locator("#stage img").evaluate_all("images => Promise.all(images.map(image => image.decode()))")

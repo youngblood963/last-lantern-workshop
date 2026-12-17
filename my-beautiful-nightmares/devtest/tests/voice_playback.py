@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -152,8 +153,8 @@ with sync_playwright() as pw:
             else:
                 assert_voice(page, speaker, text)
             if index < len(doll_exchange) - 1:
-                page.locator('.bubble').press('Enter')
-        page.locator('.bubble').press('Enter')
+                advance_bubble(page.locator('.bubble'))
+        advance_bubble(page.locator('.bubble'))
         expect(page.locator('.bubble')).to_have_count(0)
 
         # Battery discovery and the Chapter Two shovel interaction.
@@ -169,7 +170,7 @@ with sync_playwright() as pw:
         choose(page, 'item', 'light')
         click_target(page, 'porch', mobile)
         assert_voice(page, 'Lottie', "There's something under there! I can't quite reach it, though.")
-        page.locator('.bubble').press('Enter')
+        advance_bubble(page.locator('.bubble'))
         expect(page.locator('.bubble')).to_have_count(0)
         choose(page, 'ability', 'living-doll')
         click_target(page, 'porch', mobile)

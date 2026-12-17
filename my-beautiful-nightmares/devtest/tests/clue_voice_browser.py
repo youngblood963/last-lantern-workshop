@@ -1,6 +1,7 @@
 """Exercise actual contextual Lottie dialogue and MP3 playback at three viewport sizes."""
 import os,json
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 archive=Path(__file__).resolve().parents[3]/'docs/audio-archive/lottie-clue-corrections'
@@ -18,7 +19,7 @@ def spoken(page,text):
  expect(page.locator('#stage .bubble strong')).to_have_text('Lottie')
  url=clips[text]['r2Url']
  page.wait_for_function('url=>window.clueEvents.some(e=>e.url===url&&e.duration>0)',arg=url,timeout=20000)
- page.locator('#stage .bubble').click()
+ advance_bubble(page.locator('#stage .bubble'))
 with sync_playwright() as pw:
  browser=pw.chromium.launch(args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
  for w,h in [(1440,900),(390,844),(844,390)]:
@@ -45,7 +46,7 @@ with sync_playwright() as pw:
   spoken(page,"I wonder if she's still in there. Maybe we should peek through the window.")
   page.locator('[data-mode=eye]').click();page.locator('#stage [data-target=kitchen-window]').click()
   expect(page.locator('#stage .bubble span')).to_have_text("I can see the housekeeper. She's making bread.")
-  page.locator('#stage .bubble').click()
+  advance_bubble(page.locator('#stage .bubble'))
   spoken(page,"Maybe we should check again in a little while.")
   assert not errors,errors
   print(f'{w}x{h}: actual departure, premature spider, progressive Transmutation and kitchen window clue playback verified',flush=True)

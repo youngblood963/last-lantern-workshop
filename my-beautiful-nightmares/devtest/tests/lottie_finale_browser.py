@@ -14,7 +14,7 @@ for f in archive.glob('part-*.zip'):
 
 def seed(page,room,castle):
     page.evaluate('''({room,castle})=>{
-      const progress={version:1,chapter:6,room,inventory:[],acquired:[],found:['gargoyle'],
+      const progress={version:1,chapter:6,room,inventory:[],acquired:[],found:room==='six-tower'?['gargoyle','banshee']:['gargoyle'],
         story:{castle:{gameplayVersion:2,...castle}},hints:{},shadow:0,knocks:0,door:false,
         intro:true,finished:false,dialogue:null,pending:null,reduceMotion:true};
       localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Lottie voice test',progress}));

@@ -28,11 +28,30 @@ def drain(page):
  raise AssertionError('Dialogue loop')
 def sprite(page,name):expect(page.locator(f'#stage [data-scene-art="{name}"]').first).to_be_visible()
 def castle(**kw):return {'gameplayVersion':2,**kw}
+def check_street_gust(page):
+ # Accelerate only the idle scheduler, never the gust itself or other animations.
+ page.add_init_script("""(()=>{const schedule=window.setTimeout.bind(window);window.setTimeout=(fn,ms,...args)=>schedule(fn,ms>=15000&&ms<=40000&&new Error().stack.includes('street-gust.mjs')?2200:ms,...args);const NativeAudio=window.Audio;window.windClips=[];window.Audio=function(...args){const a=new NativeAudio(...args);if(String(args[0]).includes('street-wind.ogg'))window.windClips.push(a);return a};window.Audio.prototype=NativeAudio.prototype;})()""")
+ page.goto(URL,wait_until='domcontentloaded')
+ page.evaluate("""async()=>{const {newGame}=await import('./world.mjs');localStorage.clear();const s={...newGame(),chapter:1,room:'street',intro:true,reduceMotion:false};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Street gust check',progress:s}));localStorage.setItem('llw-mbn-music-enabled','off');localStorage.setItem('llw-mbn-dialogue-enabled','off');localStorage.setItem('llw-mbn-sfx-enabled','on');localStorage.setItem('llw-mbn-sfx-volume','0.6');localStorage.setItem('llw-mbn-motion-reduced-v1','off')}""")
+ page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
+ expect(page.locator('.street-gust-leaf')).to_have_count(5)
+ assert page.locator('.round-four-ambient').evaluate("e=>getComputedStyle(e).pointerEvents==='none'")
+ before=page.locator('.street-gust-leaf').first.evaluate("e=>e.style.left")
+ page.wait_for_function("windClips.some(a=>!a.paused&&!a.loop&&a.volume>0)",timeout=10000)
+ expect(page.locator('.street-gust-foliage')).to_be_visible(timeout=10000)
+ page.wait_for_function("(before)=>document.querySelector('.street-gust-leaf').style.left!==before",arg=before,timeout=10000)
+ expect(page.locator('.approved-ambient .cloud')).to_be_visible()
+ page.locator('[data-target=yard]').click()
+ expect(page.locator('.street-gust-leaf')).to_have_count(0)
+ page.wait_for_function("windClips.every(a=>a.paused)")
+ print('Street gust: real browser audio, canvas, delayed leaves, independent cloud, navigation cleanup passed',flush=True)
+
 with sync_playwright() as pw:
  browser=pw.chromium.launch(args=['--no-sandbox'])
  for label,w,h in [('desktop',1440,900),('portrait',390,844),('landscape',844,390)]:
   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=label!='desktop',is_mobile=label!='desktop')
   page=ctx.new_page();page.set_default_timeout(12000)
+  check_street_gust(page)
   seed(page,4,'farm-porch',['gargoyle'],{'permission':True,'narrativeVersion':1},enter='farm-backyard');sprite(page,'lottie');sprite(page,'gargoyle');shot(page,label,'01-farm-backyard')
   seed(page,4,'farm-road',[],{'permission':True,'narrativeVersion':1,'scarecrowOutfit':['bonnet','work-gloves']},['worn-shoes']);pick(page,'item','worn-shoes','scarecrow');sprite(page,'farm-scarecrow');shot(page,label,'02-awakened-scarecrow')
   for _ in range(3):advance_bubble(page.locator('.bubble'))

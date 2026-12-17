@@ -4,3 +4,5 @@
 - `fountain.ogg`: TheSoapPope, Flowing Fountain Water, CC0 1.0, https://freesound.org/people/TheSoapPope/sounds/803162/ . Normalized and converted to mono Ogg.
 - Remaining layered fog, bird and environment effects are made from owner-approved original workshop artwork and original raster leaf sprites. Crow sound remains the existing approved game sound.
 - CC0 license: https://creativecommons.org/publicdomain/zero/1.0/
+- `street-wind.ogg`: keweldog, breeze.wav, CC0 1.0, https://freesound.org/people/keweldog/sounds/181801/ . Excerpt, high-pass filtered, normalized and converted to mono Ogg; randomized offset and runtime envelope.
+- `street-leaf-clean.webp` and `street-leaf-atlas.webp`: extracted from the original approved Street illustration using the owner-approved isolated foliage mask.

@@ -50,7 +50,7 @@ export function mountRoundFour(stage,background,{reduced=false,tutorial=false,no
   if(fog!==undefined){im.className='round-four-fog';im.style.setProperty('--period',[28.5,34.9,41.9][fog]+'s');im.style.setProperty('--delay',(-fog*4-(now-enteredAt)/1000)+'s');}
   plane.append(im);
  }
- if(leavesEnabled(background)){
+ if(leavesEnabled(background)&&background!=='street'){
   for(let k=0;k<5;k++){
    const im=new Image();im.alt='';im.src=assetHref('leaf-'+k+'.webp');im.className='round-four-leaf';im.draggable=false;
    const [x,y]=leafPoints[k],x0=x/9.6,y0=y,dx1=(75+k*14)/9.6,dx2=(97+k*12)/9.6,size=(6+k*1.25)*(background==='street'?1.65:1);

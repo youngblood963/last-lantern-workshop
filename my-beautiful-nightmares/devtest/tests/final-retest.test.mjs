@@ -25,3 +25,40 @@ test('legacy restored save resumes farewell, garden silhouette responds to bloom
  const s=readProgress(JSON.stringify(state(6,'six-rooftop',{castle:{gameplayVersion:2,roof:true,crossing:'troll',gargoyleRestored:true}},['gargoyle'])));assert.equal(s.dialogue.after,'six-gargoyle-ready');drain(s);assert(s.story.castle.gargoyleFarewell);
  const g=state(6,'six-garden',{castle:{dug:true}});assert.equal(castleCharacterSprites(g)[0].art,'six-abomination-silhouette');assert(castleCharacterSprites(g)[0].peeking);g.story.castle.bloom=true;assert.equal(castleCharacterSprites(g)[0].art,'six-abomination-silhouette');assert(!castleCharacterSprites(g)[0].peeking);
 });
+
+// Final owner-approved intermittent Street gust, independent of cloud and other ambient clocks.
+import {nextGustDelay,planGust,gustPhase,createStreetGust} from '../street-gust.mjs';
+test('street gust bounds and causal stagger are deterministic at both random extremes',()=>{
+ for(const r of [0,.25,.5,.75,.999999]){
+  const rng=()=>r,g=planGust(rng);
+  assert.ok(nextGustDelay(rng)>=15000&&nextGustDelay(rng)<=40000);
+  assert.ok(g.duration>=4000&&g.duration<=8000);
+  assert.ok(g.foliageStart>0&&g.windEnd<g.foliageEnd&&g.end>g.foliageEnd);
+  assert.equal(gustPhase(g,0).wind,0);
+  assert.ok(gustPhase(g,g.foliageStart/2).wind>0);
+  assert.equal(gustPhase(g,g.foliageStart/2).foliageActive,false);
+  assert.equal(gustPhase(g,g.foliageStart+1).foliageActive,true);
+  assert.equal(gustPhase(g,g.windEnd).wind,0);
+  assert.equal(gustPhase(g,g.foliageEnd).foliageActive,false);
+ }
+});
+test('street gust survives scene re-render, staggers leaves, applies SFX gain, and cleans up',()=>{
+ let time=0,id=0,timers=new Map(),frames=new Map(),clips=[],views=[];
+ const ctrl=createStreetGust({now:()=>time,random:()=>.5,setTimer:(f,ms)=>{timers.set(++id,{f,ms});return id;},clearTimer:i=>timers.delete(i),requestFrame:f=>{frames.set(++id,f);return id;},cancelFrame:i=>frames.delete(i),
+  makeAudio:src=>{const c={src,paused:true,play(){this.paused=false;return Promise.resolve();},pause(){this.paused=true;}};clips.push(c);return c;},
+  viewFactory:()=>{const v={draw(p,l,i){this.phase=p;this.leaves=l;this.intensity=i;},close(){this.closed=true;}};views.push(v);return v;}});
+ const a={},b={},sync=(plane=a,opts={})=>ctrl.sync({plane,visible:true,enabled:true,volume:.6,...opts});
+ const advance=ms=>{time+=ms;const [key,f]=frames.entries().next().value;frames.delete(key);f();};
+ sync();const [key,{f,ms}]=timers.entries().next().value;assert.equal(ms,27500);const initial=views[0].leaves;
+ sync(b);assert.equal(timers.size,1);assert.ok(views[0].closed);
+ time=ms;timers.delete(key);f();assert.equal(clips.length,1);assert.equal(clips[0].loop,false);assert.equal(clips[0].volume,0);
+ advance(300);assert.ok(clips[0].volume>0);assert.equal(views[1].phase.foliageActive,false);assert.deepEqual(views[1].leaves,initial);
+ advance(500);assert.equal(views[1].phase.foliageActive,true);assert.deepEqual(views[1].leaves,initial);
+ advance(1800);assert.notDeepEqual(views[1].leaves,initial);const gain=clips[0].volume;
+ sync(b,{volume:.3});assert.ok(Math.abs(clips[0].volume-gain/2)<1e-8);
+ sync(b,{enabled:false});assert.equal(clips[0].paused,true);sync(b);assert.equal(clips[0].paused,false);
+ advance(5500);assert.equal(frames.size,0);assert.equal(timers.size,1);assert.equal(clips[0].paused,true);
+ assert.notDeepEqual(views[1].leaves,initial);assert.equal(views[1].phase.foliageActive,false);
+ sync(b,{reduced:true});assert.equal(timers.size,0);assert.ok(views[1].closed);
+ sync(a);assert.equal(timers.size,1);sync(a,{visible:false});assert.equal(timers.size,0);
+});

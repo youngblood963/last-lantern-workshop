@@ -1,5 +1,6 @@
+import {createStreetGust} from './street-gust.mjs?v=1';
 import {beginSiblingDeparture,cancelSiblingDeparture,mountSiblingDeparture} from './sibling-departure.mjs?v=final-1';
-import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-approved-1';
+import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-approved-2';
 import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
 import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
 import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
@@ -599,10 +600,8 @@ function playAbilityAnimation(effect, cue, plan, prior) {
 
 reducedMotion.addEventListener('change',() => {
   updateNavigationMotion();
-  if (reducedMotion.matches && abilityPlayback) {
-    stopAbilityAnimation();
-    render();
-  }
+  if (reducedMotion.matches && abilityPlayback) stopAbilityAnimation();
+  if (!$('game').hidden) render();
 });
 
 let containerInspection=null;
@@ -1702,13 +1701,15 @@ function syncVisibleVoice() {
 
 const roomAmbience=createRoomAmbience();
 const ambientBirds=createBirdScheduler();
+const streetGust=createStreetGust();
 function syncRoundFourAudio(){
  const visible=!$('game').hidden&&!document.hidden&&!hideActive&&!campaignHandoff&&!epilogueState(state)&&!containerInspection&&!state.tutorial;
  roomAmbience.sync({room:state.room,enabled:soundEnabled(),volume:effectVolume(),visible});
+ streetGust.sync({plane:stage.querySelector('.round-four-ambient'),visible:visible&&state.room==='street',reduced:state.reduceMotion||reducedMotion.matches,enabled:soundEnabled(),volume:effectVolume()});
  const birds=visible&&!state.reduceMotion&&!reducedMotion.matches?[...stage.querySelectorAll('[data-scene-art="farm-crow"]:not(.farm-crow-landing)')]:[];
  ambientBirds.sync(visible?state.room:null,birds,()=>!document.hidden&&!$('game').hidden&&!panel.open&&!state.dialogue&&!abilityPlayback&&soundEnabled(),()=>playEffect(crowCaw));
 }
-function stopRoundFourAudio(){roomAmbience.stop();ambientBirds.stop();resetAmbientClock();}
+function stopRoundFourAudio(){roomAmbience.stop();ambientBirds.stop();streetGust.stop();resetAmbientClock();}
 document.addEventListener('visibilitychange',syncRoundFourAudio);
 document.addEventListener('pointerdown',()=>{if(!$('game').hidden)syncRoundFourAudio();},{passive:true});
 window.addEventListener('pagehide',stopRoundFourAudio);

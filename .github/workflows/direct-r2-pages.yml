@@ -494,7 +494,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify four alternate Ghost dialogue recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/ghost-alternate-dialogue')
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

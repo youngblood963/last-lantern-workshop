@@ -22,7 +22,7 @@ const arrows = {
  'factory-rear':{'factory-parking':[23,50,19,22]},
  'factory-parking':{'factory-rear':[8,39,20,23]},
  'marionette-stage':{'carousel-rear':[74,37,13,27]},
- funhouse:{'carnival-midway':[17,79,16,21]},
+ funhouse:{'carnival-midway':[43,92,14,8]},
  'six-boiler':{'six-kitchen':[58,31,20,37],'six-storage':[87,16,12,29]},
 };
 

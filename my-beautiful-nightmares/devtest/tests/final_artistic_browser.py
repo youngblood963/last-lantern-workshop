@@ -40,7 +40,7 @@ with sync_playwright() as p:
   page.locator('#stage').screenshot(path=str(OUT/f'{label}-scarecrow-layers.png'))
   page.reload(wait_until='domcontentloaded');page.locator('#continue').click();sprite(page,'farm-bonnet');sprite(page,'farm-work-gloves')
   pick(page,'item','worn-shoes','scarecrow');drain(page)
-  assert 'living-scarecrow' in saved(page,'found');sprite(page,'farm-scarecrow')
+  assert 'living-scarecrow' in saved(page,'found');assert page.locator('[data-scene-art=farm-scarecrow]').count()==0
   seed(page,6,'six-rooftop',['gargoyle','troll'],{'castle':{'gameplayVersion':2,'roof':True,'crossing':'troll'}},['light'])
   sprite(page,'six-broken-gargoyle')
   pick(page,'ability','gargoyle','sky');drain(page);assert not saved(page,'story.castle.homecoming')

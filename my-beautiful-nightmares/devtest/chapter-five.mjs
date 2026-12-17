@@ -61,11 +61,11 @@ export const workshopExits = {
   'factory-interior':{'factory-front':['down',[49,82,24,18]],'factory-rear':['up',[68,45,17,21]],'factory-basement':['down',[17,68,20,19]],'factory-parking':['right',[86,65,13,21]]},
   'factory-basement':{'factory-interior':['up',[2,17,20,35]]},
   'factory-parking':{'factory-rear':['left',[10,61,19,26]],'factory-interior':['down',[47,81,18,19]],'carnival-midway':['up',[51,47,22,21]]},
-  'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],'marionette-stage':['right',[58,69,12,14]],funhouse:['left',[3,41,19,30]]},
+  'carnival-midway':{'factory-parking':['down',[40,83,20,17]],'ferris-wheel':['up',[45,48,19,21]],'marionette-stage':['right',[61,53,12,14]],funhouse:['left',[3,41,19,30]]},
   'ferris-wheel':{'carnival-midway':['down',[37,83,26,17]]},
   'carousel-rear':{'marionette-stage':['down',[30,80,19,20]]},
   'marionette-stage':{'carnival-midway':['down',[39,85,22,15]],'carousel-rear':['right',[82,45,17,27]]},
-  funhouse:{'carnival-midway':['down',[42,86,16,14]]},
+  funhouse:{'carnival-midway':['down',[43,92,14,8]]},
 };
 export const chapterFiveItems = {
   'gloves-box':['Small Box','Something soft rustles inside. Select the box in Inventory to open it.'],
@@ -102,11 +102,11 @@ export const workshopTargets = {
   'factory-interior':{cog:target('Wooden Cogwheel',[70,31,7,11],'item-wooden-cogwheel')},
   'factory-basement':{machine:target('Living Machine',[61,38,36,57],'five-machine'),
     cabinet:target('Jammed cabinet',[49,30,12,20],'five-cabinet'),glue:target('Glue',[54,40,6,10],'item-glue')},
-  'ferris-wheel':{wheel:target('Top gondola',[43,2,14,18]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
-  'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
+  'ferris-wheel':{wheel:target('Ferris wheel upper structure',[20,0,65,48]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
+  'marionette-stage':{youngerBrother:target('Younger Brother',[36,45,13,43],'five-brother'),'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
     'prop-chain':target('Papier-Mâché Chain',[29,56,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,55,8,10],'item-winding-crank')},
   'carousel-rear':{puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
-  funhouse:{children:target('Talk to Balcony Boy',[20,37,15,51]),fishingChild:target('Talk to Fishing Boy',[68,39,15,49]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
+  funhouse:{children:target('Younger Brother',[20,37,15,51]),fishingChild:target('Older Brother',[68,39,15,49]),sister:target('Little Girl',[46,43,13,49]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };
 const narrate = (s,text) => speak(s,[['You',text]]);
 const lottie = (s,text,after) => speak(s,[['Lottie',text]],after);
@@ -127,6 +127,7 @@ export function restoreWorkshop(s) {
   const q = workshop(s);
   slimeEncounter(s);
   if(s.story.farm?.flightAway&&(q.wendigoSeen||s.room==='ferris-wheel'&&!s.dialogue)) {s.story.farm.flightAway=false;q.gargoyleReturned=true;}
+  if(q.childrenGone)q.youngerLeft=true;
   if (q.factoryLayout === 2) return;
   if (s.room === 'factory-interior' && !['five-crow-startle','five-cog-drop'].includes(s.dialogue?.sceneEffect)) {
     s.room = 'factory-basement';
@@ -180,6 +181,7 @@ export function enterWorkshopRoom(s,room,previous) {
     scene(s,'five-crow-startle');
   }
   if(room==='ferris-wheel'&&s.story.farm?.flightAway&&!q.gargoyleReturned){speak(s,gargoyleReturn,'five-gargoyle-return');scene(s,'five-gargoyle-return');}
+  if(room==='marionette-stage'&&!q.youngerLeft&&!s.dialogue){speak(s,[['Upstairs Brother','What are you looking at?']],'five-younger-left');scene(s,'five-younger-encounter');}
   if (room === 'funhouse' && q.childrenGone && previous !== 'funhouse') q.funhouseReentered = true;
 }
 export function advanceSlime(s,ms,paused) {
@@ -213,7 +215,10 @@ export function workshopTargetVisible(s,id) {
   if (id === 'cog') return q.brotherLeft && !s.acquired.includes('wooden-cogwheel');
   if (id === 'glue') return q.cabinet && !s.acquired.includes('glue');
   if (id === 'puppet') return !s.acquired.includes('broken-marionette');
-  if (id === 'children' || id === 'fishingChild') return !q.childrenGone;
+  if(id==='youngerBrother')return !q.youngerLeft&&!q.childrenGone;
+  if(id==='children')return !!q.youngerLeft&&!q.childrenGone;
+  if(id==='fishingChild')return !!q.brotherLeft&&!q.childrenGone;
+  if(id==='sister')return !!(q.brotherLeft&&q.youngerLeft&&q.companion&&q.witnessed&&s.found.includes('living-machine')&&!q.childrenGone);
   if (id === 'machine') return q.brotherLeft && !s.found.includes('living-machine');
   if (id === 'marionettist') return q.funhouseReentered && !s.found.includes('marionettist');
   if (id === 'overgrowth') return !q.opening;
@@ -400,8 +405,9 @@ export function inspectWorkshop(s,id,mode,selection) {
     narrate(s,"The cabinet is now open."); scene(s,q.cabinet === 'shattered' ? 'five-glass' : 'five-cabinet-open');
   } else if ((id === 'cabinet' && !s.acquired.includes('glue') && ability('skeleton')) || (id === 'glue' && hand)) {
     give(s,'glue'); narrate(s,"I picked up the glue.");
-  } else if (id === 'children' || id === 'fishingChild') {
-    if (!s.found.includes('living-machine') || !q.witnessed) {
+  } else if(id==='youngerBrother'&&!selection){speak(s,[['Upstairs Brother','What are you looking at?']],'five-younger-left');scene(s,'five-younger-encounter');
+  } else if (id === 'children' || id === 'fishingChild' || id==='sister') {
+    if (!s.found.includes('living-machine') || !q.witnessed || !q.youngerLeft || !q.brotherLeft || !q.companion) {
       lottie(s,"Let's find my friend at the factory first.");
     } else if (mode === 'talk') {
       speak(s,[['Little Girl',"Come on. It's late."],['Upstairs Brother','We just got here!'],
@@ -434,6 +440,7 @@ export function finishWorkshopDialogue(s,after) {
   }
   if (after === 'five-companion') q.companion = true;
   if (after === 'five-brother-left') q.brotherLeft = true;
+  if(after==='five-younger-left')q.youngerLeft=true;
   if (after === 'five-memory') { q.memory = true; lottie(s,"Now that we've seen what happened, we can pick him up."); }
   if (after === 'living-machine') q.witnessed = true;
   if (after === 'living-slime') slimeEncounter(s).status = 'recruited';

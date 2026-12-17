@@ -184,6 +184,7 @@ export function enterFarmRoom(s,room,previous) {
 
 export function finishFarmDialogue(s,after) {
   const q = farm(s);
+  if(after==='living-scarecrow'){lottie(s,"Crows can fly to all sorts of places we can't reach! Maybe they can have a look around for us, or even fetch things for us!");effect(s,'farm-crow-explanation');return;}
   if(after==='farm-permission'){q.permission=true;return;}
   if(after==='farm-second-request'){q.secondRequest=true;return;}
   if(after==='farm-gargoyle-away'){q.flightAway=true;return;}

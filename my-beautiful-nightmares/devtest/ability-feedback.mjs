@@ -17,6 +17,7 @@ export function abilityFeedback(before,after,target,ability){
  if(ability==='banshee'&&((target==='cabinet'&&(flag('farm.cabinet')||flag('workshop.cabinet')))||(target==='basement-wall'&&flag('castle.storageOpen'))))return {kind:'shatter',duration:1500};
  if(target==='tower'&&flag('farm.towerAccess')&&['troll','spider-creature'].includes(ability))return {kind:ability==='troll'?'grow':'web',art:ability==='troll'?'farm-tower-vines':'farm-tower-web',duration:3300};
  if(target==='fence'&&flag('workshop.crossing')&&['troll','spider-creature'].includes(ability))return {kind:ability==='troll'?'grow':'web',art:ability==='troll'?'five-overgrowth':'five-web',duration:3300};
+ if(['broken-gargoyle','original-gargoyle'].includes(target)&&flag('castle.gargoyleRestored'))return {kind:({medusa:'stone','living-slime':'slime'}[ability]??'restore'),duration:2400};
  if(target==='crossing'&&flag('castle.crossing')){
   const kind={troll:'restore',vampire:'restore',medusa:'stone','living-slime':'slime','spider-creature':'web'}[ability];
   if(kind)return {kind,duration:kind==='web'||kind==='slime'?3000:2400};

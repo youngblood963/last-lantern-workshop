@@ -1420,3 +1420,10 @@ dialog.achievement-panel::after{inset:0}
 .puppeteer-thread{position:absolute;pointer-events:none;opacity:0;transform-origin:top center;background:linear-gradient(#b585ba99,#ad77d32e);filter:drop-shadow(0 0 2px #c990e0)}
 .six-marionettist.playing .puppeteer-thread{animation:puppeteer-thread-tug .7s var(--thread-delay) ease-in-out 3 both}
 @keyframes puppeteer-thread-tug{0%,100%{opacity:.2;transform:rotate(-2deg)}50%{opacity:.75;transform:rotate(2deg)}}
+
+.castle-peeking{transform:scaleX(-1);clip-path:polygon(0% 0,100% 0,100% 100%,32% 100%,12% 87%,0% 67%)}
+.castle-garden-foreground{object-fit:fill;clip-path:polygon(23% 33%,30% 32%,31% 60%,22% 60%);pointer-events:none}
+.bubble.plaque-dialogue{z-index:9;width:min(27rem,82%)}
+.castle-plaque-closeup{inset:29% 27% 4%;height:60%}
+
+.ability-animation.six-furry-friends{overflow:hidden}.ability-animation.six-furry-friends img{transform:scale(1.17);transform-origin:88% 82%}

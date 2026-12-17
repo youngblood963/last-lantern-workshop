@@ -1308,7 +1308,9 @@ function renderDialogueBubble(dialogue,room,canPinch = false) {
     const [left,top] = epilogueState(state)?[50,4]:anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
-    bubble.append(el('strong',null,speaker),el('span',null,lineText));
+    const label=state.chapter===5?({'Fishing Boy':'Older Brother','Upstairs Brother':'Younger Brother','Balcony Boy':'Younger Brother'}[speaker]??speaker):speaker==='Broken Gargoyle'&&castle(state).gargoyleRestored?'Restored Gargoyle':speaker;
+    if(dialogue.sceneEffect==='six-forge-plaque'){bubble.classList.add('plaque-dialogue');bubble.style.setProperty('--left','50%');bubble.style.setProperty('--top','2%');}
+    bubble.append(el('strong',null,label),el('span',null,lineText));
     if (!dialogue.temporary) bubble.append(el('small',null,'Continue'));
     stage.append(bubble);
     if (!panel.open) bubble.focus({preventScroll:true});
@@ -1358,7 +1360,7 @@ function renderEpilogue(e) {
   stage.classList.remove('epilogue-animate');
   stage.append(currentArt());
   if(p.title){
-    if(replay===7){stage.append(button('Return to Main Menu',titleScreen,'curtain-next'));return;}
+    if(replay===7){stage.append(button('Return to Chapter Selection',()=>{titleScreen();chapterSelection();},'curtain-next'));return;}
     stage.append(button('Continue',beginCurtain,'curtain-next'));
     epilogueLater(2200,beginCurtain);
     return;
@@ -1428,7 +1430,7 @@ function renderStage() {
     const scene = castleLocations[room];
     if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
-    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
+    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1446,16 +1448,18 @@ function renderStage() {
       node.alt=pose.name;
       if(['abomination','hellhound'].includes(pose.id)&&state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
       if(pose.silhouette)node.classList.add('castle-silhouette');
+      if(pose.art==='six-abomination-peeking'){node.classList.add('castle-peeking');sprite('six-castle-garden',[0,0,100,100],'castle-garden-foreground');}
     }
     for(const prop of castleSceneProps(state))if(!(abilityPlayback?.crow&&prop.art==='farm-crow'))sprite(prop.art,prop.bounds,prop.style);
     if(['six-bridge','six-entrance','six-side','six-garden','six-rooftop'].includes(room)&&!state.reduceMotion){
       const snow=el('div','castle-snow');snow.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){let f=el('i');f.style.setProperty('--x',((i*37)%100)+'%');f.style.setProperty('--delay',(-i*1.3)+'s');f.style.setProperty('--duration',(7+i%5)+'s');snow.append(f);}stage.append(snow);
     }
     const effect=state.dialogue?.sceneEffect;
-    if(effect==='six-den-peek'){sprite('six-caretaker-reading',[42,43,24,39]);sprite('six-housekeeper-standing',[69,32,15,48]);sprite('six-german-shepherd',[27,72,19,17]);}
+    // The occupied cutaway uses its own illustration; the empty Den remains untouched.
+    if(effect==='six-den-peek')stage.querySelector('.scene').addEventListener('error',e=>{e.currentTarget.src=art('six-den');sprite('six-caretaker-reading',[42,43,24,39]);sprite('six-housekeeper-standing',[30,36,15,46]);sprite('six-german-shepherd',[27,72,19,17]);},{once:true});
     if(['six-den-retreat','six-den-safe','six-spider-safe'].includes(effect)||effect==='six-spiders'&&state.dialogue.index>0)sprite('lottie',[36,45,12,47]);
     if(effect==='six-castle-intro'||effect==='six-bridge-intro'){sprite('lottie',[29,42,14,50]);sprite('gargoyle',[59,32,23,58]);}
-    if(room==='six-rooftop'&&castle(state).crossing){sprite(castle(state).gargoyleRestored?'six-restored-gargoyle':'six-broken-gargoyle',[72,24,18,34]);sprite('gargoyle',[45,29,19,37]);sprite('lottie',[57,42,11,40]);}
+    if(room==='six-rooftop'){sprite(castle(state).gargoyleRestored?'six-restored-gargoyle':'six-broken-gargoyle',[75,30,17,34]);sprite('gargoyle',[10,43,18,42]);sprite('lottie',[24,47,12,43]);}
     if(effect==='six-forge-plaque')stage.append(image(art('six-forge-plaque'),'castle-plaque-closeup','Installed by Forge — Never Serviced'));
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
@@ -1853,7 +1857,7 @@ function complete() {
   if(state.chapter===1){state.story.chapterOneComplete=true;state.finished=true;}
   trackAchievements();
   if(replay!==null){
-    openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Continue Exploring',()=>{state.finished=false;panel.close();render();}),button('Open Sanctuary',()=>sanctuary(0)),button('Return to Main Menu',titleScreen));return;
+    openPanel(chapterLabel(state)+' Complete',illustratedChapter(state.chapter,chapterLabel(state)),button('Return to Chapter Selection',()=>{titleScreen();chapterSelection();}));return;
   }
   if(state.chapter===1){autosave();render();}
   scheduleCampaignCompletion();
@@ -1891,7 +1895,7 @@ function launch(progress, source) {
   if (!state.dialogue && !panel.open) $('room').focus({preventScroll:true});
 }
 function tutorialComplete() {
-  if(replay!==null){openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),el('p',null,'Mumbles and Shrink discovered.'),button('Return to Main Menu',titleScreen));return;}
+  if(replay!==null){openPanel(tutorialTitle,illustratedChapter(0,tutorialTitle),el('p',null,'Mumbles and Shrink discovered.'),button('Return to Chapter Selection',()=>{titleScreen();chapterSelection();}));return;}
   scheduleCampaignCompletion();
 }
 

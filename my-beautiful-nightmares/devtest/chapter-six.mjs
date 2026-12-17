@@ -52,7 +52,8 @@ export function castleCharacterSprites(s) {
  if(id==='ghost') p={...p,visible:!s.found.includes(id)};
  if(id==='abomination') {
   p={...p,visible:!!q.dug&&!s.found.includes(id),grayscale:true};
-  if(!q.offered) p={...p,art:'six-abomination-peeking',bounds:[31,33,8,13],silhouette:true,grayscale:false};
+  if(!q.bloom&&!q.offered) p={...p,art:'six-abomination-peeking',bounds:[24,32,15,25],silhouette:true,grayscale:false};
+  else if(!q.offered)p={...p,art:'six-abomination-silhouette',bounds:[40,31,27,61],silhouette:true,grayscale:false};
   if(castleFlowerCinematic(s)) p={...p,visible:false};
  }
  if(d?.sceneEffect==='six-recruited-'+id) p={...c.initial,visible:true,grayscale:false};
@@ -179,7 +180,8 @@ export function finishCastleDialogue(s,after){
  if(after==='six-retreat'){s.room='six-kitchen';lines(s,denSafe,null,'six-den-safe');}
  if(after==='six-bath'){q.bathDone=true;}
  if(after==='six-spider-retreat'){q.bathDone=true;s.room='six-tapestry';lines(s,spiderSafe,null,'six-spider-safe');}
- if(after==='six-gargoyle-farewell'){q.gargoyleFarewell=true;lines(s,gargoyleFarewell,null,'six-gargoyle-farewell');}
+ if(after==='six-gargoyle-farewell'){lines(s,finalFarewell,'six-gargoyle-ready','six-gargoyle-farewell');}
+ if(after==='six-gargoyle-ready')q.gargoyleFarewell=true;
  if(after==='six-tower'){q.tower=true;}
  if(after==='ghost')queueHell(s,3);
  if(after==='hellhound'){q.hellActive=false;q.hellQueue=[];delete q.hellActiveId;}
@@ -223,9 +225,14 @@ const previousGhostDialogue=[
  ['Ghost',"And should you ever need to pass through something solid, I'd be delighted to help."]
 ];
 
+const finalDeparture=['Lottie',"It's getting really late, and I'm getting tired. I think we should head home. It's almost midnight!"];
+const finalFarewell=[...gargoyleFarewell,finalDeparture];
 export function restoreCastleDialogue(s){
  if(castle(s).homecoming){restoreEpilogue(s);return s.dialogue;}
  const d=s.dialogue;
+ const q=castle(s);
+ if(q.gargoyleRestored&&s.room==='six-rooftop'&&!q.gargoyleFarewell&&!d)return {lines:finalFarewell,index:0,after:'six-gargoyle-ready',sceneEffect:'six-gargoyle-farewell'};
+ if(d?.sceneEffect==='six-gargoyle-farewell'&&d.after!=='six-gargoyle-ready')return {...d,lines:finalFarewell,after:'six-gargoyle-ready'};
  // Replace obsolete in-progress recruitment dialogue without changing puzzle or recruitment flags.
  if(d?.after==='ghost'&&Array.isArray(d.lines)&&JSON.stringify(d.lines)!==JSON.stringify(ghostDialogue)){
   if(JSON.stringify(d.lines)===JSON.stringify(previousGhostDialogue)&&Number.isInteger(d.index)&&d.index>=0&&d.index<ghostDialogue.length)return {...d,lines:ghostDialogue};
@@ -270,10 +277,10 @@ const specs={
  'six-caretaker':{'caretaker':[[14,48,20,13.5],'Caretaker'],'secret-wall':[[64,18,15,46],'Stone Wall'],'stone-button':[[68,40,5,7],'Stone Button']},
  'six-observatory':{'telescope':[[31,20,42,48],'Telescope'],'table':[[67,50,13,18],'Table']},
  'six-tower':{'ghost':[[17,19,29,57],'Ghost'],'tapestry':[[67,12,17,33],'Tapestry'],'brick-wall':[[67,12,17,33],'Bricked-up Archway']},
- 'six-storage':{'six-rusted-key':[[62,45,7,9],'Old Rusted Key']},
+ 'six-storage':{'six-rusted-key':[[84,61,8,6],'Old Rusted Key']},
  'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
- 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,32],'Open Night Sky'],'broken-gargoyle':[[72,24,18,34],'Damaged Gargoyle']}
+ 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[10,43,18,42],'Gargoyle']}
 };
 export function castleTargetVisible(s,t){
  const q=castle(s);
@@ -306,12 +313,12 @@ export function castleTargetVisible(s,t){
  case 'hellhound':return !!q.hellActive&&!has(s,'hellhound');
  case 'crossing':return !q.crossing;
  case 'sky':return !!q.crossing;
- case 'broken-gargoyle':return !!q.crossing;
+ case 'broken-gargoyle':case 'original-gargoyle':return !!q.crossing;
  default:return true;
  }
 }
 export function castleTargetSpecs(s,selection){
- const targets=Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds:id==='abomination'&&!castle(s).offered?[31,33,8,13]:bounds,label}));
+ const targets=Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds:id==='abomination'&&!castle(s).bloom&&!castle(s).offered?[31,32,8,25]:id==='abomination'&&!castle(s).offered?[40,31,27,61]:bounds,label}));
  if(s.room==='six-boiler'){
   const wall=targets.findIndex(t=>t.id==='basement-wall');
   if(wall!==-1){const [entry]=targets.splice(wall,1);
@@ -407,10 +414,10 @@ export function castleInspect(s,t,cursor,selection){
  case 'tapestry':if(a==='werewolf'){q.torn=true;lines(s,[['Lottie','There is a bricked-up arch behind it!']],null,'six-tear');}else say(s,"The edges are all frayed. I wonder what's hiding behind it.");break;
  case 'brick-wall':if(a==='abomination'){q.roof=true;lines(s,[['Lottie','You did it! The way is clear.']],null,'six-masonry');}else say(s,'These bricks are too heavy for me.');break;
  case 'crossing':if(['troll','medusa','vampire','living-slime','spider-creature'].includes(a)){q.crossing=a;say(s,'The crossing is safe now.');}else say(s,"The wood is all split and broken. I wonder if one of our friends could make it whole again.");break;
- case 'broken-gargoyle':if(!q.gargoyleMet){q.gargoyleMet=true;lines(s,gargoyleDiscovery,null,'six-gargoyle-discovery');}
- else if(!q.gargoyleRestored&&['troll','vampire','living-slime'].includes(a)){q.gargoyleRestored=true;lines(s,gargoyleRestored,'six-gargoyle-farewell','six-gargoyle-restore');}
- else if(q.gargoyleRestored)say(s,"He's as good as new!");else say(s,"I think one of our friends can help repair him.");break;
- case 'sky':if(a==='gargoyle'&&!q.gargoyleRestored){say(s,"We can't leave his friend like this!");}else if(a==='gargoyle'){lines(s,[['You','Well, Lottie. Where to now?'],['Lottie',"It's getting really late, and I'm getting tired. I think we should head home. It's almost midnight!"]],'six-homecoming');}else say(s,'The night sky stretches all the way home.');break;
+ case 'original-gargoyle':case 'broken-gargoyle':if(!q.gargoyleMet){q.gargoyleMet=true;lines(s,gargoyleDiscovery,null,'six-gargoyle-discovery');}
+ else if(!q.gargoyleRestored&&['troll','vampire','living-slime','medusa'].includes(a)){q.gargoyleRestored=true;lines(s,[...gargoyleRestored,...finalFarewell],'six-gargoyle-ready','six-gargoyle-restore');}
+ else if(q.gargoyleRestored&&!q.gargoyleFarewell)lines(s,finalFarewell,'six-gargoyle-ready','six-gargoyle-farewell');else if(q.gargoyleRestored)say(s,"He's as good as new!");else say(s,"I think one of our friends can help repair him.");break;
+ case 'sky':if(a==='gargoyle'&&!q.gargoyleRestored){say(s,"We can't leave his friend like this!");}else if(a==='gargoyle'&&!q.gargoyleFarewell){lines(s,finalFarewell,'six-gargoyle-ready','six-gargoyle-farewell');}else if(a==='gargoyle'){startEpilogue(s);}else say(s,'The night sky stretches all the way home.');break;
  default:if(eye)say(s,specs[s.room][t][1]+'.');else fail();
  }
  return '';

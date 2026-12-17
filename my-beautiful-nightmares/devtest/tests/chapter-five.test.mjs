@@ -326,6 +326,7 @@ test('both brothers use the appropriate Funhouse response before and after Machi
   for (const target of ['children','fishingChild']) {
     const s = openGame();
     s.room = 'funhouse';
+    Object.assign(workshop(s),{brotherLeft:true,youngerLeft:true,companion:true});
     assert.equal(inspect(s,target,'talk'),'');
     assert.deepEqual(s.dialogue.lines,[['Lottie',"Let's find my friend at the factory first."]]);
     quiet(s);

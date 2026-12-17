@@ -34,8 +34,9 @@ export function renderFarm(state,sprite) {
     if (!acquired.includes('dog-bone') && (visual !== 'farm-intro' || line > 0)) object('dog-bone');
   }
   if (room === 'farm-road') {
-    if(after==='living-scarecrow'||found.includes('living-scarecrow')) sprite('farm-scarecrow',[24,27,19,54],after==='living-scarecrow'?animateOnce('farm-scarecrow-appear'):'');
-    else {
+    if(visual==='farm-crow-explanation')sprite('lottie',[37,40,13,49]);
+    if(after==='living-scarecrow') sprite('farm-scarecrow',[36,27,19,54],animateOnce('farm-scarecrow-appear'));
+    else if(!found.includes('living-scarecrow')) {
       sprite('farm-scarecrow-base',[7,26,27,53]);
       for(const [item,bounds] of Object.entries({bonnet:[15.9,28,9.2,11],'work-gloves':[14.6,47.6,11.8,6],'worn-shoes':[15.7,70,10.2,9]}))
         if(q.scarecrowOutfit?.includes(item))sprite('farm-'+item,bounds);
@@ -57,7 +58,7 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-backyard') {
     if (!acquired.includes('stick')) object('stick');
-    if(visual==='farm-gargoyle-departure'){sprite('lottie',[24,41,12,49]);sprite('gargoyle',[55,32,25,57]);}
+    if(visual==='farm-gargoyle-departure'){sprite('lottie',[42,41,12,49]);sprite('gargoyle',[55,32,25,57]);}
   }
   if (room === 'farm-basement') {
     if (scarecrowPickupVisible(state,'worn-shoes')) object('worn-shoes');

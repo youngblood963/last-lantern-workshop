@@ -111,8 +111,8 @@ const dialogueActions = [
   [], ['intro','close','ending',...Object.values(mainIds)], ['open-casket',...Object.keys(chapterTwoBios)],
   ['fisher-gone','brother-gone','sister-gone',...Object.keys(chapterThreeBios)],
   ['farm-permission','farm-second-request','farm-gargoyle-away','farm-woman-gone','farm-crow-sight','farm-complete',...Object.keys(chapterFourBios)],
-  ['five-gargoyle-return','five-memory','five-companion','five-brother-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
-  ['six-kitchen-eject','six-retire','six-retreat','six-bath','six-spider-retreat','six-gargoyle-farewell','six-tower','six-homecoming','six-epilogue-page',...Object.keys(chapterSixBios)]
+  ['five-gargoyle-return','five-memory','five-companion','five-brother-left','five-younger-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
+  ['six-kitchen-eject','six-retire','six-retreat','six-bath','six-spider-retreat','six-gargoyle-farewell','six-gargoyle-ready','six-tower','six-homecoming','six-epilogue-page',...Object.keys(chapterSixBios)]
 ];
 // Rewind a damaged cursor, never execute a reward callback during loading.
 // If the transaction itself cannot be verified, reject rather than drop its reward.

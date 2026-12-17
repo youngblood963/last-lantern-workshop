@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,inspect,interaction,hint} from '../world.mjs';
+import {newGame,inspect,interaction,hint,advance} from '../world.mjs';
 import {voiceAssets} from '../voice-assets.mjs';
 test('independent volume and mute preferences, active effects and relative ducking',async()=>{
  const prefs=new Map([['llw-mbn-sound','off']]);globalThis.localStorage={getItem:k=>prefs.get(k)??null,setItem:(k,v)=>prefs.set(k,v)};
@@ -44,5 +44,5 @@ test('balcony flight targeting and contextual recorded hints, with original prog
  inspect(s,'roof-flight-west','hand',flight);assert.equal(s.room,'aerial-lake');
  const c={...newGame(),chapter:6,room:'six-rooftop',intro:true,found:['gargoyle'],story:{castle:{gameplayVersion:2,roof:true}}};
  assert(!interaction(c,'sky','hand',flight));c.story.castle.crossing='stone';hint(c);assert.match(c.dialogue.lines[0][1],/friend/);c.dialogue=null;c.story.castle.gargoyleRestored=true;hint(c);assert.match(c.dialogue.lines[0][1],/fly/);c.dialogue=null;
- inspect(c,'sky','hand',flight);assert.equal(c.dialogue.after,'six-homecoming');
+ inspect(c,'sky','hand',flight);assert.equal(c.dialogue.after,'six-gargoyle-ready');while(c.dialogue)advance(c);inspect(c,'sky','hand',flight);assert(c.story.castle.homecoming);
 });

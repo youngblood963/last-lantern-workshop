@@ -41,6 +41,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     }
     else sprite(art,bounds,id === 'overgrowth' ? 'five-natural' : '');
   }
+  if(s.room==='marionette-stage'&&!q.youngerLeft&&!q.childrenGone)sprite('item-broken-marionette',[48,72,13,17],'five-natural');
   if (s.room === 'factory-front' && q.boards) {
     sprite('five-front-open',[48,44,13,24],'five-open-door');
     if (effect === 'five-rot') sprite('five-boards',[48,44,13,24],'five-board-fall');
@@ -68,12 +69,12 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     if (q.machineParts?.includes('winding-crank')) sprite('item-winding-crank',[84,57,5,8],'five-inactive');
   }
   if (s.room === 'funhouse' && !q.funhouseReentered) {
-    sprite('five-brother',[20,37,15,51]);
-    sprite('five-fisher',[68,39,15,49],'five-fisher-facing');
-    sprite('five-sister-ribbon-worried',[46,43,13,49]);
+    if(q.youngerLeft||q.childrenGone)sprite('five-brother',[20,37,15,51]);
+    if(q.brotherLeft||q.childrenGone)sprite('five-fisher',[68,39,15,49],'five-fisher-facing');
+    if(q.childrenGone||workshopTargetVisible(s,'sister'))sprite('five-sister-ribbon-worried',[46,43,13,49]);
   }
+  if(effect==='five-crow-startle')sprite('five-sister-ribbon-pointing',[65,44,15,49],'five-fisher-facing');
   if (s.dialogue?.lines[s.dialogue.index ?? 0]?.[0] === 'Little Girl') {
-    if (effect === 'five-crow-startle') sprite('five-sister-ribbon-pointing',[65,44,15,49]);
     if (effect === 'five-awakening') sprite('five-sister-ribbon-surprised',[43,45,14,48]);
   }
 }

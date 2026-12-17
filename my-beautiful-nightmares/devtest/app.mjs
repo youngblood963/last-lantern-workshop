@@ -1,6 +1,7 @@
 import {navigationPreference,setNavigationPreference,navigationOpacity} from './navigation-preference.mjs?v=spectral-1';
 import {center,spectralClickBounds,spectralRevealBounds,fitNavigationBounds,nearestReveal,resolvedNavigationHit} from './navigation-geometry.mjs?v=spectral-1';
 import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
+import {environmentalMotions,phaseWalkEffect} from './environmental-motion.mjs?v=layered-1';
 import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
 import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=independent-flight-1";
@@ -10,7 +11,7 @@ import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapt
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=independent-playtest-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=independent-flight-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=layered-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=ability-visuals-1';
@@ -21,7 +22,7 @@ import { interactionHighlight, highlightMasks } from './interaction-highlights.m
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=independent-audio-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=independent-audio-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=independent-playtest-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=independent-playtest-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=layered-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=independent-playtest-1';
 import { unlockHideSeek } from './hide-seek.mjs';
@@ -38,7 +39,7 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=environmental-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=environmental-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=layered-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -462,8 +463,50 @@ function addSofaLayers(node, actor) {
   });
 }
 
-function playAbilityAnimation(effect, cue, plan) {
+// Decorative, independent of dialogue and save state. The full-scene layer for
+// Phase Walk temporarily covers the already committed destination, not the room state.
+function playLayeredMotion(effect, cue, prior) {
+  const config=environmentalMotions[effect];
+  if(!config || state.reduceMotion || reducedMotion.matches)return false;
+  const node=pos(el('div','sprite ability-animation environmental-motion '+effect),[0,0,100,100]);
+  const assets=[];
+  const addImage=(name,cls,bounds)=>{const img=image(assetPath('./art/'+name),'environmental-layer '+cls);if(bounds)pos(img,bounds);node.append(img);assets.push(img);return img;};
+  if(config.phase){
+    addImage(config.scene+'.webp','environmental-old');
+    for(const old of prior??[])if(!old.classList.contains('scene'))node.append(old);
+  }
+  const count=config.spiders?3:1;
+  for(let i=0;i<count;i++){
+    const actor=addImage(config.actor,'environmental-actor'+(config.phase?' spectral-actor':''));
+    if(config.spiders)actor.classList.add('castle-grayscale');
+    for(const [j,k] of ['x','y','w','h'].entries()){
+      actor.style.setProperty('--start-'+k,(config.start[j]+(config.spiders&&j===0?i*2.5:0))+'%');
+      actor.style.setProperty('--end-'+k,(config.end[j]+(config.spiders&&j===0?i*1.1:0))+'%');
+    }
+    actor.style.setProperty('--actor-delay',config.spiders?(i*180)+'ms':'0ms');
+    if(config.fallback)actor.dataset.fallback=config.fallback;
+  }
+  const fg=config.prop?addImage(config.prop.art+'.webp','environmental-foreground',config.prop.bounds):addImage(config.scene+'.webp','environmental-foreground');
+  fg.style.clipPath=config.prop?.mask??config.mask;
+  if(config.prop)fg.classList.add('environmental-prop');
+  node.style.setProperty('--ability-duration',config.duration+'ms');
+  const playback={node,dialogue:state.dialogue,timer:null,environmental:true};
+  abilityPlayback=playback;
+  const finish=()=>{if(abilityPlayback!==playback)return;stopAbilityAnimation();render();};
+  playback.timer=setTimeout(finish,config.duration+900);
+  Promise.race([Promise.all(assets.map(a=>a.decode().catch(e=>{if(!a.dataset.fallback)throw e;a.src=assetPath('./art/'+a.dataset.fallback);return a.decode();}))).then(()=>true).catch(()=>false),new Promise(resolve=>setTimeout(()=>resolve(false),700))]).then(ready=>{
+    if(abilityPlayback!==playback)return;
+    if(cue)playEnvironmentalEffect(cue);
+    if(!ready){finish();return;}
+    clearTimeout(playback.timer);node.classList.add('playing');
+    playback.timer=setTimeout(finish,config.duration);
+  });
+  return true;
+}
+
+function playAbilityAnimation(effect, cue, plan, prior) {
   effect=plan?.effect??effect;
+  if(playLayeredMotion(effect,cue,prior))return;
   const animation = abilityAnimations[effect];
   cue = animation?.cue ?? cue;
   const playCue = () => {
@@ -681,7 +724,7 @@ function activate(target) {
   }
   const opensGearbox = state.room === 'factory-basement' && target === 'machine' &&
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
-  const effect = state.dialogue?.sceneEffect;
+  const effect = phaseWalkEffect(previous,state,target,visualAbility)??state.dialogue?.sceneEffect;
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
@@ -691,7 +734,7 @@ function activate(target) {
   if (effect === 'player-humming') playEffect(playerHum);
   const visual=abilityFeedback(previous,state,target,visualAbility);
   const box=visualBox?.every(Number.isFinite)?visualBox:null;
-  if(!playFeedback(visual,prior,box,cue))playAbilityAnimation(effect,cue,visual);
+  if(!playFeedback(visual,prior,box,cue))playAbilityAnimation(effect,cue,visual,prior);
   if (effect === 'last-memory') {
     openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   }
@@ -949,8 +992,10 @@ stage.addEventListener('click',e=>{
 },{capture:true});
 function sprite(name,bounds,style = '') {
   const animatedCrow=name==='farm-crow'&&!state.reduceMotion&&!reducedMotion.matches&&!style.includes('landing');
-  const displayArt=animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
+  const gracieRun=name==='farm-gracie'&&style.includes('farm-dog-run');
+  const displayArt=gracieRun?'farm-gracie-run':animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
   const node = pos(name ? image(art(displayArt),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
+  if(gracieRun){node.addEventListener('error',()=>{node.src=art(name);},{once:true});node.classList.add('farm-articulated-run');}
   if (name) node.dataset.sceneArt = name;
   else node.setAttribute('aria-hidden','true');
   if(name&&abilityPlayback?.visual?.art===name){node.classList.add('ability-form-'+abilityPlayback.visual.kind);node.style.setProperty('--fx-duration',abilityPlayback.visual.duration+'ms');}
@@ -1055,6 +1100,11 @@ function mumblesRetrieval(bounds,item,animation) {
     const layers = pos(el('div','sprite sofa-mumbles'),[0,0,100,100]);
     addSofaLayers(layers,journey).then(()=>layers.classList.add('sofa-started'));
     stage.append(layers);
+  } else if(animation==='mumbles-hole'&&!state.reduceMotion&&!reducedMotion.matches){
+    const layers=pos(el('div','sprite tutorial-opening-layers'),[0,0,100,100]);
+    const foreground=image(art('study'),'tutorial-opening-foreground');
+    layers.append(journey,foreground);stage.append(layers);
+    foreground.decode().then(()=>layers.classList.add('tutorial-opening-ready')).catch(()=>{});
   } else stage.append(journey);
 }
 
@@ -1391,7 +1441,7 @@ function renderStage() {
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
     if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
-    if(effect==='six-spiders')for(let i=0;i<3;i++)sprite('farm-spider',[73+i*3,60,3.5,5.5],'castle-grayscale castle-spiders');
+    // Spidercraft is illustrated once by the scene-relative environmental motion.
     if(effect==='six-tear'&&abilityPlayback)sprite('six-prop-tapestry',[67,12,17,33],'castle-grayscale');
     if(effect==='six-memory')stage.append(image(art(room==='six-caretaker'?'six-memory-bedroom':'six-memory-basement'),'castle-memory','A faded memory of the concealed passage'));
     if(effect==='six-footprints') (castleFootprints[room]??[]).forEach(([x,y,w,h,angle],index)=>{

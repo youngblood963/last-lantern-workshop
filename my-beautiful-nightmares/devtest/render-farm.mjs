@@ -29,6 +29,7 @@ export function renderFarm(state,sprite) {
     if (visual === 'farm-intro') {
       sprite('lottie',[20,33,15,59]);
       if (line < 2) sprite(line ? 'farm-gracie' : 'farm-gracie-bone',[48,54,27,29],motion ? line ? 'farm-dog-run' : 'farm-dog-wag' : '');
+      if (line===1 && motion) sprite('cornfield-road',[0,0,100,100],'farm-run-foreground cornfield-run-foreground');
     }
     if (!acquired.includes('dog-bone') && (visual !== 'farm-intro' || line > 0)) object('dog-bone');
   }
@@ -45,7 +46,8 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-porch') {
     if (!q.gracieGone || visual === 'farm-gracie-fetch' && motion && line === 0) {
-      object('gracie','farm-gracie',visual === 'farm-gracie-fetch' ? 'farm-dog-run' : animate('farm-dog-wag'));
+      object('gracie','farm-gracie',visual === 'farm-gracie-fetch' && motion ? 'farm-dog-run' : animate('farm-dog-wag'));
+      if(visual==='farm-gracie-fetch'&&motion&&line===0)sprite('farm-porch',[0,0,100,100],'farm-run-foreground porch-run-foreground');
     }
   }
   if (room === 'farm-backyard') {

@@ -1186,9 +1186,11 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .achievement-composed{position:relative}
 .achievement-composed .achievement-image:first-child{position:absolute;inset:0;opacity:.70}
 .achievement-composed .achievement-emblem{position:absolute;inset:13%;width:74%;height:74%;object-fit:contain;transform:none;filter:drop-shadow(0 1px 3px #000)}
-\n.reduce .achievement-toast{animation:none;transition:none}\n/* Keep the decorative filigree within the scrolling gallery's viewport. */
+
+.reduce .achievement-toast{animation:none;transition:none}
+/* Keep the decorative filigree within the scrolling gallery's viewport. */
 .achievement-panel::after{inset:0}
-dialog.achievement-panel{max-height:none;padding:0;overflow:visible}
+dialog.achievement-panel{max-height:none;padding:0;overflow:hidden}
 .achievement-content{max-height:calc(91dvh - 2px);display:flex;flex-direction:column;overflow:hidden}
 .container-return{position:absolute;z-index:8;background:#1b1228d9;color:#e1c7ff;border:1px solid #a383c0;border-radius:.35rem;font-size:clamp(.7rem,2vw,1.1rem)}
 .achievement-content header,.achievement-summary,.achievement-content>button{flex:none}
@@ -1342,3 +1344,64 @@ dialog.options-panel { width:min(37rem,94vw); }
 
 .toolbox-crowbar{transform:rotate(55deg)}
 dialog.achievement-panel::after{inset:0}
+
+
+/* Fixed foregrounds reproduce the existing scene pixels; only the characters move. */
+.environmental-motion { pointer-events:none; isolation:isolate; }
+.environmental-motion.playing { animation:none;clip-path:none; }
+.environmental-motion .environmental-layer { position:absolute;pointer-events:none; }
+.environmental-motion .environmental-old,.environmental-motion .environmental-foreground {
+  inset:0;width:100%;height:100%;object-fit:contain;object-position:center;
+}
+.environmental-motion .environmental-old { z-index:0; }
+.environmental-motion .environmental-actor {
+  z-index:1;left:var(--start-x);top:var(--start-y);width:var(--start-w);height:var(--start-h);
+  object-fit:contain;object-position:center bottom;
+}
+.environmental-motion .environmental-foreground { z-index:2; }
+.environmental-motion .environmental-prop { inset:auto;object-fit:contain;object-position:center bottom; }
+.environmental-motion.playing .environmental-actor {
+  animation:environmental-enter calc(var(--ability-duration) - var(--actor-delay)) var(--actor-delay) linear both;
+}
+.environmental-motion.playing .spectral-actor {
+  filter:drop-shadow(0 0 .45rem #7cb9ee88);
+  animation-name:environmental-phase;
+}
+@keyframes environmental-enter {
+  0%,20%{left:var(--start-x);top:var(--start-y);width:var(--start-w);height:var(--start-h)}
+  93%,100%{left:var(--end-x);top:var(--end-y);width:var(--end-w);height:var(--end-h)}
+}
+@keyframes environmental-phase {
+  0%,15%{left:var(--start-x);top:var(--start-y);width:var(--start-w);height:var(--start-h);opacity:1}
+  65%{opacity:.8}
+  100%{left:var(--end-x);top:var(--end-y);width:var(--end-w);height:var(--end-h);opacity:0}
+}
+.environmental-motion.six-dog-entry.playing .environmental-actor{animation-timing-function:ease-in-out}
+.environmental-motion.six-crawl.playing img,.environmental-motion.six-shrink.playing img{animation:none}
+.environmental-motion.six-crawl.playing .environmental-actor,.environmental-motion.six-shrink.playing .environmental-actor{
+  animation:environmental-enter var(--ability-duration) linear both;
+}
+
+
+.farm-articulated-run { animation:farm-articulated-departure 1.25s ease-in both; transform-origin:center bottom; }
+@keyframes farm-articulated-departure {
+  0% {transform:none}
+  80% {transform:translate(145%,-25%) scale(.55)}
+  100% {transform:translate(220%,-34%) scale(.35)}
+}
+.tutorial-opening-layers {isolation:isolate;z-index:3;pointer-events:none}
+.tutorial-opening-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;clip-path:polygon(90% 65%,100% 65%,100% 78%,90% 78%);visibility:hidden;pointer-events:none}
+.tutorial-opening-ready .tutorial-opening-foreground{visibility:visible;z-index:2}
+.tutorial-opening-ready .mumbles-hole{z-index:1;animation-name:layered-mumbles-hole}
+@keyframes layered-mumbles-hole {
+  0%,100%{transform:none}
+  30%,70%{transform:translate(256%,-52%) scale(.26)}
+  43%,57%{transform:translate(284%,-62%) scale(.17)}
+}
+
+.farm-run-foreground{z-index:1;object-fit:contain;pointer-events:none}
+.cornfield-run-foreground{clip-path:polygon(85% 45%,100% 40%,100% 100%,83% 100%,86% 78%,82% 68%)}
+.porch-run-foreground{clip-path:polygon(86% 42%,100% 36%,100% 100%,84% 100%,88% 78%,84% 63%)}
+
+.environmental-motion.six-phase-walk{visibility:visible}
+.environmental-motion.six-phase-walk:not(.playing) :is(.environmental-actor,.environmental-foreground){visibility:hidden}

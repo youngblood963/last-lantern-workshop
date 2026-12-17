@@ -10,20 +10,20 @@ import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interacti
 import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
 import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=outstanding-dialogue-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=outstanding-dialogue-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=ghost-alternate-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=final-audio-audit-1';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=ghost-alternate-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=younger-rear-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=younger-rear-1';
-import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=dialogue-flow-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=ghost-alternate-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, stopActiveEffects, deferredEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=final-audio-audit-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=final-audio-audit-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=outstanding-dialogue-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=outstanding-dialogue-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-alternate-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-alternate-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=dialogue-flow-1';
 import { unlockHideSeek } from './hide-seek.mjs';
@@ -2225,6 +2225,7 @@ document.addEventListener('visibilitychange',syncWorkshopAnimation);
 titleScreen();
 setInterval(tickAchievements,100);
 window.addEventListener('pagehide',() => { if (!$('game').hidden) autosave(); });
+
 
 
 

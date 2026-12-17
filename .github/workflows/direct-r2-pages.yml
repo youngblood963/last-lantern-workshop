@@ -49,6 +49,7 @@ jobs:
           done
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/runtime_audit_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/final_audio_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/ghost_voice_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/dialogue_flow_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_LAYERED_SCREENSHOTS="$RUNNER_TEMP/mbn-layered-motion" python3 my-beautiful-nightmares/devtest/tests/environmental_motion_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_FINAL_ART_SCREENSHOTS="$RUNNER_TEMP/mbn-final-art" python3 my-beautiful-nightmares/devtest/tests/final_artistic_browser.py
@@ -492,6 +493,35 @@ jobs:
           export archive
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
+      - name: Publish and verify four alternate Ghost dialogue recordings
+        if: github.ref == 'refs/heads/main'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          archive=docs/audio-archive/chapter-six-ghost-alternate
+          test "$(wc -l < "$archive/SHA256SUMS")" = 4
+          (cd "$archive" && sha256sum --check SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/ghost-alternate"
+          while read -r sha track; do
+            key="my-beautiful-nightmares/voice/$sha/$track"
+            if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" --body "$archive/$track" --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable' >/dev/null
+            fi
+            verified="$RUNNER_TEMP/ghost-alternate/$track"
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 --header 'Origin: https://lastlanternworkshop.com' --dump-header "$verified.headers" "https://assets.lastlanternworkshop.com/$key?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$attempt" -o "$verified" && cmp "$archive/$track" "$verified"; then break; fi
+              sleep 5
+            done
+            cmp "$archive/$track" "$verified"
+            curl --fail --silent --show-error --max-time 30 "https://assets.lastlanternworkshop.com/$key?v=ghost-alternate-1" -o "$verified"
+            cmp "$archive/$track" "$verified"
+            grep -Eiq '^content-type: audio/mpeg' "$verified.headers"
+            grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$verified.headers"
+          done < "$archive/SHA256SUMS"
       - name: Publish and verify Lottie dialogue audit recordings
         if: github.ref == 'refs/heads/main'
         env:

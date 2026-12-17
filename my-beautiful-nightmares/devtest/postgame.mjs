@@ -1,9 +1,9 @@
-import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=outstanding-dialogue-1';
+import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=ghost-alternate-1';
 import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=sprite-placement-1';
 import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=outstanding-dialogue-1';
 import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=environmental-1';
 import {chapterFiveMonsters,chapterFiveRooms,startChapterFive} from './chapter-five.mjs?v=sprite-placement-1';
-import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=independent-flight-1';
+import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=ghost-alternate-1';
 import {newTutorial} from './tutorial.mjs?v=outstanding-dialogue-1';
 import {startEpilogue} from './epilogue.mjs?v=look-closer-1';
 export const groups=[['mumbles'],Object.values(mainIds),chapterTwoMonsters,chapterThreeMonsters,chapterFourMonsters,chapterFiveMonsters,['ghost','abomination','vampire','hellhound']];
@@ -38,7 +38,7 @@ export function makeReplay(n,profile,reduceMotion=false){
  if(chapter===3){s.chapter=3;s.room='cathedral-exterior';s.story.cemetery={hedge:true};enterChapterThreeRoom(s,s.room);}
  if(chapter===4){s.chapter=3;s.story.cathedral={complete:true};startChapterFour(s);}
  if(chapter===5){s.chapter=4;s.story.farm={complete:true};startChapterFive(s);}
- if(chapter===6){s.chapter=5;s.story.workshop={complete:true};s.finished=true;startChapterSix(s);}
+ if(chapter===6){s.chapter=5;s.story.workshop={complete:true};s.finished=true;startChapterSix(s);if(n===6&&s.found.includes('banshee'))s.story.castle.replayBansheeSeeded=true;}
  if(n>=7){s.found=valid(profile.found);startEpilogue(s);if(n===8){s.story.castle.epilogue={page:8,phase:'show',complete:true};}}
  return s;
 }

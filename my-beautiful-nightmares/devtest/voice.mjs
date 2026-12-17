@@ -1,5 +1,5 @@
 import { setMusicDucked } from './audio.mjs?v=independent-audio-1';
-import { voiceAssets } from './voice-assets.mjs?v=clue-corrections-1';
+import { voiceAssets } from './voice-assets.mjs?v=lottie-final-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 

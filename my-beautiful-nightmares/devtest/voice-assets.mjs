@@ -3278,5 +3278,221 @@ export const voiceAssets = [
     "text": "Regeneration might make those wooden boards whole again.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77b4c952f5469cd46df6c4cbd0f20dc820db22b91fa8997690bf395b50d747f7/lottie-clue-43.mp3?v=clue-corrections-1",
     "generationId": "kZxwb3MQ9rnPP4lYJvDA"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Aww... maybe we can help him?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5501a4b5ff6b318cd4bd9eba24a0fe355cb722d269122f0be3a828222485a001/lottie-final-01.mp3?v=lottie-final-1",
+    "generationId": "M07Z5bMS9wCskucbixrD"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Come on, silly! We need to find the Undertaker's shovel first.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/26a3c0ce5b7b2fa6e13d281e89295fbaabecbfff2fc4656713463ee0f8dafffc/lottie-final-02.mp3?v=lottie-final-1",
+    "generationId": "HmGEszV8aDlDO2nVUlXb"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "The cottage door seems to be locked. I wonder if there's a key around here?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e7737652ab6563f6b42574c7564e8a750b7fa79322c2ca05caf54a1331c082bf/lottie-final-03.mp3?v=lottie-final-1",
+    "generationId": "7pCyzJx9EECAPk3Dvcms"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Could we borrow some of your worms, please?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2a792aee0aeacd8c6c9e0540a458ed51a286a6ad41604fc5c32d2910de7e4c7f/lottie-final-04.mp3?v=lottie-final-1",
+    "generationId": "XpyUufV0xDcDvlMuiMoR"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Crows can fly to all sorts of places we can't reach! Maybe they can have a look around for us, or even fetch things for us!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c641ceefcdef02b25b772b3aeac48d432edfb3237637e430e3d38542decbf2cb/lottie-final-05.mp3?v=lottie-final-1",
+    "generationId": "dnZ2dfq9zP1nNecdc8z4"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let's find the scarecrow something to wear first.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0f976536d3e1034660d57bd6ef5c5883f4af1ac10ab774d0c44da70223f4639c/lottie-final-06.mp3?v=lottie-final-1",
+    "generationId": "mNhFCzqFROrlmw4YADdn"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let’s speak with the old woman on the woodland path before going inside.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/da377f890c3903dc7d88b4ea49fae7582f268d9166e49323eae501bb6c533602/lottie-final-07.mp3?v=lottie-final-1",
+    "generationId": "N0M3DwhVkHdGjzsQRFhJ"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Let’s tell her we helped the scarecrow!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/21872fa4e6cb3777068c74aec80a006c28e448acc2acd399e7e1fd5d40991a39/lottie-final-08.mp3?v=lottie-final-1",
+    "generationId": "HFpQznXDve7D98OYk7TG"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We have the crank! Let's see if it fits.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0f3d510a3bd4a51e4597e704b21a95d08a8bdae980478fc9a83e30cfd9222a79/lottie-final-09.mp3?v=lottie-final-1",
+    "generationId": "bJLexKuxgPxVWwjQa3hN"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "He's as good as new!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0db945be18703a892e1a15039f9f277f7b40bc54fb0bbd16bfcdebd064da479a/lottie-final-10.mp3?v=lottie-final-1",
+    "generationId": "hT1l92LwAEY7lvPABJjL"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I think one of our friends can help repair him.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/047ec04406de83ab43579a8c2faae232c94702b6ab04316e8c289609eda56a5a/lottie-final-11.mp3?v=lottie-final-1",
+    "generationId": "Z8n938lJ46kuQcXIjMeU"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We can't leave his friend like this!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1f1441354ce3ce7e45299133458f1e8b0e85ef0234263bbc94de03dea5dddef2/lottie-final-12.mp3?v=lottie-final-1",
+    "generationId": "EkAoMyRJTgyxBuBnIa96"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We should help his friend on the rooftop first.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/24c46b254d07b4c4ed494248aedc03b7bf4bcd3c217b2c05b8768ae359019d3f/lottie-final-13.mp3?v=lottie-final-1",
+    "generationId": "wcB6Aodpf7c1bxh6esDQ"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hello! I thought I'd stop by and see Gracie.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c51b8f944057585a0290b003e2190cd0876ed1ff24bca18fafbeafb0159cf655/lottie-final-14.mp3?v=lottie-final-1",
+    "generationId": "vu5Qhz60XtGZz18xqySa"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh no! That's not good!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/52cc651350a96cb0fe83f7550cda98c1e058eac4a5e243b9895b147cde3d8976/lottie-final-15.mp3?v=lottie-final-1",
+    "generationId": "keF77h9VghqPDHF4QbmG"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Of course! I'll make him look wonderful!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6ebeaac9edbb8b46d6d1462e80ffbec79ba2ca38df18f121783113713bf22c2e/lottie-final-16.mp3?v=lottie-final-1",
+    "generationId": "uh6IV49pCu6FoNixswKj"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I did! He looks wonderful. I think he's much happier now.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dbef2910cc5ee756b010128df6a1ad51239572a8cd6cb3d38241bd92d4d33151/lottie-final-17.mp3?v=lottie-final-1",
+    "generationId": "DohrVtU5GDKGUmRKII0y"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That's what you think!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0265320c8f33584a7cc81f82e0beff5a6cbfe919f6db27a385554d41b20c6a14/lottie-final-18.mp3?v=lottie-final-1",
+    "generationId": "mnmMDRbXP7LDhKV0FbZn"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I'll be right back!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/3e31a9e1ba8ea7105cf279078796b92e852493a242ec104abb0103a258667f78/lottie-final-19.mp3?v=lottie-final-1",
+    "generationId": "LTymmi7iKsAmak2ylikf"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Goodnight!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/eed06521906568590e589d4511d5d0826154c198364596059c06e8a54f0f69ee/lottie-final-20.mp3?v=lottie-final-1",
+    "generationId": "1HqumIpqYrxARBDTD0oV"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "But you've been sitting on rooftops for hundreds of years!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f241c814116495c4a022bae801135f7b036f68dde788931369d714973fae6532/lottie-final-21.mp3?v=lottie-final-1",
+    "generationId": "5dShAWfEbAfjCv2yqvgz"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You'd better hurry, then!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/df63e879d1828a4eadcdb599f36929641b9f0256157723cda3fd015645a2a9da/lottie-final-22.mp3?v=lottie-final-1",
+    "generationId": "RQHp76Tim3ZrBewyFI5I"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Don't work too hard!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/152dbcafa70e8ca1573b93f4833d0ec59e08fde1d58f26ddef0aec2454140656/lottie-final-23.mp3?v=lottie-final-1",
+    "generationId": "swKQmv7vUIs1QW9BsncS"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hehehe! I missed you!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c6ea48daaa295f47ccdd30c978810d3ec1005db5b6008cb8a0f3a4a06b2c6b2c/lottie-final-24.mp3?v=lottie-final-1",
+    "generationId": "94wcI6qLSNwIMLJNoUGk"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "You work here too?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/26dc428d124ace66e70fc87f7dff60586d80b420116413752fffa47732c7eb1c/lottie-final-25.mp3?v=lottie-final-1",
+    "generationId": "xidIQquoLKJffvuzHvQB"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh no! Can we help him?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/591808be4b8609b1b1d6eaa436f2a0bd1d99f8975a0a4de2b05d83276ee700a3/lottie-final-26.mp3?v=lottie-final-1",
+    "generationId": "02BxlJnAEhVm8nvI2SiQ"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Don't worry! We'll be very careful!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/56b6ebdc0fca2c26fcb452eb3f71f73403c8ac3d716fe052b48ca697d55023c2/lottie-final-27.mp3?v=lottie-final-1",
+    "generationId": "AbszAk7aHx1O5OH2vLpN"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hehehe! Hold still. I think we can fix you!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4ff42e0dd661e190bd32c791addee5d971b03c46436e5b38b14dd5aca85b8798/lottie-final-28.mp3?v=lottie-final-1",
+    "generationId": "PntULA2Vn3LE2qw5HX83"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hehehe! You two are funny.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/59412492ea226e5150c614b4152f53d01f3e83b8f7be34fe51fdee93e4dd96d1/lottie-final-29.mp3?v=lottie-final-1",
+    "generationId": "zk2YszQPXZ0ZgjZ9GgTJ"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh! You're right. It's getting late!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/879e5e10e19c8c8e04335b096676a8c81186ff5a093e09306801a24bf42cf25f/lottie-final-30.mp3?v=lottie-final-1",
+    "generationId": "HTTXIvzgkg4Gtvspywel"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Hehehe! I think I'll fly.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/56f9957c6d320215d4d02324bdafa222d83eb5cfbcfb36e248a5f56099414921/lottie-final-31.mp3?v=lottie-final-1",
+    "generationId": "uBP7MdMgHhU7KuWFFosN"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I wonder what's hiding up there. If only we could take a little peek through that window.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3d62621fa1999412d4339490ce99d1cde0868762f65ce8e2543943466b4c5ef/lottie-final-32.mp3?v=lottie-final-1",
+    "generationId": "rj0H2jeGfEjypIeg1k6E"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Quick! Back to the kitchen before they see us!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/71e27d09fa4f3c2ae049dacf77399ff6b40a72dcbba9e789c15c7b7a0fe45b64/lottie-final-33.mp3?v=lottie-final-1",
+    "generationId": "7YkN59FGZfR3CcksTpyT"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Phew! I think they're gone now. Let's have another look.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c2788b513d05596508013f7a4af1a41c5dc28de9cdf4a333a7fd3bd992b0518b/lottie-final-34.mp3?v=lottie-final-1",
+    "generationId": "WPhVIgRnWWZ9ChPlR95G"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Quick! Downstairs before she sees us!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c8c3c2f42a652764d70c8c1f9f0e346cac832ef0e2d14add294963221cca4f82/lottie-final-35.mp3?v=lottie-final-1",
+    "generationId": "ugugF4fFMuCBpsLeid42"
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That was close!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5a293eac5a174ed08095d6fb399b79083542a74a2f6d5b91349de7a45ac279cc/lottie-final-36.mp3?v=lottie-final-1",
+    "generationId": "sTJhpSjaqGkl6kekWKZD"
   }
 ];

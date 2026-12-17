@@ -11,6 +11,7 @@ const manifestText = fs.readFileSync(path.join(root, 'my-beautiful-nightmares/de
 const manifestJson = manifestText.slice(manifestText.indexOf('['), manifestText.lastIndexOf(';')).trim();
 const manifest = JSON.parse(manifestJson);
 const errors = [];
+const recast=JSON.parse(fs.readFileSync(path.join(root,"docs/audio-archive/old-woman-final-batch-two/manifest.json"),"utf8"));
 const mapping = new Map();
 for (const asset of manifest) {
   const key = `${asset.speaker}\0${asset.text}`;
@@ -24,6 +25,16 @@ function sourceContains(file, text) {
 for (const item of inventory.recovered) {
   const key = `${item.speaker}\0${item.text}`;
   const asset = mapping.get(key);
+  const replaced=recast.retiredMappings.find(r=>r.speaker===item.speaker&&r.text===item.text);
+  if(replaced){
+    if(replaced.generationId!==item.generationId||replaced.voiceId!==item.voiceId||replaced.file!==item.r2Url) errors.push(`retired archive mismatch: ${item.text}`);
+    if(!fs.existsSync(path.join(root,item.originalPath))||!fs.existsSync(path.join(root,item.productionPath))) errors.push(`retired archive file missing: ${item.text}`);
+    const replacement=recast.recordings.find(r=>r.speaker===item.speaker&&r.text===item.text);
+    if(replacement){
+      if(!asset||asset.voiceId!==recast.voiceId||asset.generationId!==replacement.generationId||asset.file!==replacement.r2Url||!sourceContains(item.sourceFile,item.text)) errors.push(`Alice recast mapping mismatch: ${item.text}`);
+    }else if(asset) errors.push(`superseded mapping still active: ${item.text}`);
+    continue;
+  }
   // Owner-approved subtitle spelling correction; the archived recording and its exact
   // registry key remain unchanged. The narrative regression verifies the live alias.
   const displayText = item.speaker === 'Troll' && item.text === 'You heading up the road? Say hi to Gracy for me!'

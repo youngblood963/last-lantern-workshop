@@ -1,5 +1,10 @@
 export const voiceAssets = [
-  {"speaker":"Mumbles","text":"........","file":"https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a4a2bb301ed656440a49f4cd1fa971ace53fb3ee649146f4c05ec0088edc7ba9/werewolf-XoIduPKiWYFSHo2YSaRs.mp3","reuse":"nonverbal growl effect, not spoken Mumbles voice"},
+  {
+    "speaker": "Mumbles",
+    "text": "........",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a4a2bb301ed656440a49f4cd1fa971ace53fb3ee649146f4c05ec0088edc7ba9/werewolf-XoIduPKiWYFSHo2YSaRs.mp3",
+    "reuse": "nonverbal growl effect, not spoken Mumbles voice"
+  },
   {
     "speaker": "Lottie",
     "text": "I don’t think that’ll work.",
@@ -1542,34 +1547,6 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d61a2953a42afc6c6e89bf3fc3144e763039cada44d89e3b23ee1cd3a3ac7cef/dock-boy-qifzbl8P2JhvKGrn9E0y.mp3",
     "generationId": "qifzbl8P2JhvKGrn9E0y",
     "voiceId": "Kju0yydaRZUBnl1GYfKY"
-  },
-  {
-    "speaker": "Elderly Woman",
-    "text": "Would you fetch my shawl and my wheelbarrow, dear? The shawl’s on the rocking chair. I left the wheelbarrow in the barn.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5aac7bf95c499524b4eea11d2770ad75497e4f2fc4c30624ea8bba590a19cfd2/elderly-woman-lQqOor4PeMQjWWXbx1GL.mp3",
-    "generationId": "lQqOor4PeMQjWWXbx1GL",
-    "voiceId": "xIzR6egd3S3LJZbVW0c1"
-  },
-  {
-    "speaker": "Elderly Woman",
-    "text": "Thank you, dear. Could you bring me my wheelbarrow as well?",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bd9585546b63f2921811e40a265a7b74287d1655ccd0b6e16353a2cfa161f07a/elderly-woman-L74rACH3pZyR0js62d7Q.mp3",
-    "generationId": "L74rACH3pZyR0js62d7Q",
-    "voiceId": "xIzR6egd3S3LJZbVW0c1"
-  },
-  {
-    "speaker": "Elderly Woman",
-    "text": "Thank you, dear. I still need my shawl from the rocking chair.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/85c01abde6d64c478ea7e1895c34228614875f5cb329859b4cd37ceb3c6fb265/elderly-woman-C91l9jxu92SUyrGj1IS9.mp3",
-    "generationId": "C91l9jxu92SUyrGj1IS9",
-    "voiceId": "xIzR6egd3S3LJZbVW0c1"
-  },
-  {
-    "speaker": "Elderly Woman",
-    "text": "That’s everything. Thank you for helping an old woman. I’ll be on my way now.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1401918e8af1fa5a4a0ca9345ff947637a0a55cc7f4d28562dd39e3129567b5b/elderly-woman-Y91XUNhnvxWLMsuxo2gR.mp3",
-    "generationId": "Y91XUNhnvxWLMsuxo2gR",
-    "voiceId": "xIzR6egd3S3LJZbVW0c1"
   },
   {
     "speaker": "Skeleton",
@@ -3494,5 +3471,75 @@ export const voiceAssets = [
     "text": "That was close!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5a293eac5a174ed08095d6fb399b79083542a74a2f6d5b91349de7a45ac279cc/lottie-final-36.mp3?v=lottie-final-1",
     "generationId": "sTJhpSjaqGkl6kekWKZD"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "Oh, Lottie! You've come to visit! How lovely to see you, dear.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6d381c8c2f9a12c946f0b914f39d45091a2438eee983808a38bec91095461d2f/old-woman-final-01.mp3?v=old-woman-final-1",
+    "generationId": "Elwe25Or0UgXgn9wENpC",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "I'm afraid I've been having a little trouble with my scarecrow. The poor thing has lost some of his clothes.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/150f75097338f42cfacecf378eff4e5af562c5b5cb261cf91aea5fa00ab5f2fd/old-woman-final-02.mp3?v=old-woman-final-1",
+    "generationId": "MfHESBs5aldZ63cQtwHj",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "There should be some old clothes lying about the house and barn. Would you mind finding him something to wear? The doors are unlocked now, dear. Make yourself at home.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/904713f3e092a485d97a5dfdca214027f91479a4b6d27b751ba60206547e5383/old-woman-final-03.mp3?v=old-woman-final-1",
+    "generationId": "WoKjmgn3m17szQYls3rI",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "Well, dear, did you manage to find my scarecrow something to wear?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b0d1440cbf9bb58e56552637a6edc6c88d833cceb005f12609416b2f94946a49/old-woman-final-04.mp3?v=old-woman-final-1",
+    "generationId": "M8mXASd6mWIc7v3PMslR",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "Happier? Why, he's only a scarecrow!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a96de5114e9a3eb8f2d258911484ead00c118daa05f43826f06796950cffb98f/old-woman-final-05.mp3?v=old-woman-final-1",
+    "generationId": "BmiCLDvkCIh82AMErSq3",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "Oh, one more thing, dear. Would you fetch my shawl and wheelbarrow? I've been gathering stones to mend the old garden wall.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/2d861382a5cf6aaf9c096fba3af3efe166dc0b7501091a07090391ecb2751212/old-woman-final-06.mp3?v=old-woman-final-1",
+    "generationId": "SSWC9NEPkAj1qq6TMQSn",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Old Woman",
+    "text": "Oh, thank you, my dear. You've been such a wonderful help. I've some business to attend to around the farm. Take care of yourself!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dfb8152d7d5e87cba7064c5215ee8f07fd3be4cb27e5624ee33f75369ad49cc8/old-woman-final-07.mp3?v=old-woman-final-1",
+    "generationId": "GqoHhqmrMrAy5ZZk72au",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Would you fetch my shawl and my wheelbarrow, dear? The shawl’s on the rocking chair. I left the wheelbarrow in the barn.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/17f45edda35ee59ad7de5a49a3d70d410a40b0940daefa8d401d93d05042c127/old-woman-final-08.mp3?v=old-woman-final-1",
+    "generationId": "5UIuiWdVfrez61s8qydH",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Thank you, dear. Could you bring me my wheelbarrow as well?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4b1bf18e64870ead532761c72348dd5b318b8a48b8a15f52a44164de1d9b4109/old-woman-final-09.mp3?v=old-woman-final-1",
+    "generationId": "YDXXNoHNulThNpMO3FuC",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Elderly Woman",
+    "text": "Thank you, dear. I still need my shawl from the rocking chair.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7fdd340a081bd95a834fc5d07b65781267a8b04000aedc0f1b2c7a38ccd23f95/old-woman-final-10.mp3?v=old-woman-final-1",
+    "generationId": "D1jbNdnJsbeplJzmwrEd",
+    "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
   }
 ];

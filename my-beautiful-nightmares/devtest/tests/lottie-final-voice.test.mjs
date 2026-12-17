@@ -24,7 +24,7 @@ test('all 36 final Lottie recordings have exact, unique archived mappings and pr
   assert.ok(locations.some(l=>fs.readFileSync(new URL('../'+l.split(':')[0],import.meta.url),'utf8').includes(r.text)),r.text);
  }
  assert.equal(pending.finalPlaythroughRecords.filter(r=>r.speaker==='Lottie'&&r.recordingStatus==='recorded-and-mapped-lottie-final-batch-one').length,24);
- assert.ok(pending.finalPlaythroughRecords.filter(r=>r.speaker!=='Lottie'&&r.speaker!=='Old Woman').every(r=>!r.completedAudioAsset));
+ assert.ok(pending.finalPlaythroughRecords.filter(r=>!['Lottie','Old Woman','Gargoyle'].includes(r.speaker)).every(r=>!r.completedAudioAsset));
 });
 test('each final recording plays at existing voice volume, ducks soundtrack, releases on interruption, and respects mute',async()=>{
  const gains=[],clips=[];

@@ -10,12 +10,13 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
   const manifestText=fs.readFileSync(path.join(root,'my-beautiful-nightmares/devtest/voice-assets.mjs'),'utf8');
   const manifest=JSON.parse(manifestText.slice(manifestText.indexOf('['),manifestText.lastIndexOf(';')).trim());
   const map=new Map(manifest.map(x=>[`${x.speaker}\0${x.text}`,x]));
-  const recast=JSON.parse(fs.readFileSync(path.join(root,'docs/audio-archive/old-woman-final-batch-two/manifest.json'),'utf8'));
+  const recasts=['old-woman-final-batch-two','original-gargoyle-final-batch-three'].map(d=>JSON.parse(fs.readFileSync(path.join(root,'docs/audio-archive',d,'manifest.json'),'utf8')));
   assert.equal(inv.recovered.length,78);
   assert.equal(inv.unrecovered.length,0);
   for(const x of inv.recovered) {
     const a=map.get(`${x.speaker}\0${x.text}`);
-    const replaced=recast.retiredMappings.find(r=>r.speaker===x.speaker&&r.text===x.text);
+    const recast=recasts.find(m=>m.retiredMappings.some(r=>r.speaker===x.speaker&&r.text===x.text));
+    const replaced=recast?.retiredMappings.find(r=>r.speaker===x.speaker&&r.text===x.text);
     if(replaced){
       assert.equal(replaced.generationId,x.generationId);
       assert.equal(replaced.voiceId,x.voiceId);

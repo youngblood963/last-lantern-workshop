@@ -31,7 +31,7 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,completionist-campaign-route.test,lottie-clue-voice.test,lottie-final-voice.test,old-woman-final-voice.test,voice-coverage.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test,independent-playtest.test,spectral-navigation.test,artistic-batch-one.test,environmental-motion.test,final-retest.test}.mjs
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,completionist-campaign-route.test,lottie-clue-voice.test,lottie-final-voice.test,old-woman-final-voice.test,original-gargoyle-final-voice.test,voice-coverage.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test,independent-playtest.test,spectral-navigation.test,artistic-batch-one.test,environmental-motion.test,final-retest.test}.mjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright pillow
@@ -671,6 +671,56 @@ jobs:
           export archive
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
+      - name: Publish and verify Original Gargoyle final batch three recordings
+        if: github.ref == 'refs/heads/main'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          source=docs/audio-archive/original-gargoyle-final-batch-three
+          archive="$RUNNER_TEMP/original-gargoyle-final-batch-three-source"
+          mkdir -p "$archive"
+          cp "$source"/*.mp3 "$archive/"
+          cp "$source/SHA256SUMS" "$archive/SHA256SUMS"
+          test "$(wc -l < "$archive/SHA256SUMS")" = 16
+          (cd "$archive" && sha256sum --check SHA256SUMS)
+          mkdir -p "$RUNNER_TEMP/original-gargoyle-final-batch-three-verified"
+          publish_clip() {
+            local sha="$1" track="$2" key="my-beautiful-nightmares/voice/$1/$2"
+            if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets \
+                --key "$key" --body "$archive/$track" --content-type audio/mpeg \
+                --cache-control 'public, max-age=31536000, immutable' >/dev/null
+            fi
+            local verified="$RUNNER_TEMP/original-gargoyle-final-batch-three-verified/$track"
+            # Newly uploaded keys may briefly return a cached 404 at a CDN edge.
+            # Retry with unique verification queries; only byte-identical audio passes.
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 \
+                  "https://assets.lastlanternworkshop.com/$key?verify=${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-$attempt" -o "$verified" \
+                  && cmp "$archive/$track" "$verified"; then
+                break
+              fi
+              rm -f "$verified"
+              sleep 5
+            done
+            cmp "$archive/$track" "$verified"
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 "https://assets.lastlanternworkshop.com/$key?v=original-gargoyle-final-1" -o "$verified" && cmp "$archive/$track" "$verified"; then
+                break
+              fi
+              rm -f "$verified"
+              sleep 5
+            done
+            cmp "$archive/$track" "$verified"
+            echo "Verified $track ($sha)"
+          }
+          export archive
+          export -f publish_clip
+          xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Upload and verify approved hide-and-seek artwork and soundtrack
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'vesper/lottie-hide-seek' || github.head_ref == 'vesper/layered-sofa' || github.head_ref == 'vesper/spectral-navigation'))
         env:
@@ -723,6 +773,7 @@ jobs:
           MBN_CLUE_R2: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
           MBN_LOTTIE_FINAL_R2: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
           MBN_OLD_WOMAN_FINAL_R2: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
+          MBN_GARGOYLE_FINAL_R2: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
         run: |
           python3 -m http.server 8878 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/curtain-http.log" 2>&1 &
           server_pid=$!
@@ -740,6 +791,7 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/clue_voice_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/lottie_final_voice_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/old_woman_final_voice_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/original_gargoyle_final_voice_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/late_environment_sfx.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/sprite_placement_browser.py

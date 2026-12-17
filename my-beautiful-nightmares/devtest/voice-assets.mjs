@@ -1388,27 +1388,6 @@ export const voiceAssets = [
     "voiceId": "XuzOrJS6hAeuk1AamK7w"
   },
   {
-    "speaker": "Gargoyle",
-    "text": "Man, I never thought those kids would ever leave!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d2d5d7bab70b198f02fbf5aea90b3a841f1f02cf128d98e065e2e29f33b8faef/gargoyle-xj1IURNZkorZPPgXbO3o.mp3",
-    "generationId": "xj1IURNZkorZPPgXbO3o",
-    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
-  },
-  {
-    "speaker": "Gargoyle",
-    "text": "I looked down once. That was plenty.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/42768e8bb8da8e321ef5c15e53e9efae73e516e9164afdded2ffcb50db26af67/gargoyle-jqhJzz1JvVbRNXqeKghF.mp3",
-    "generationId": "jqhJzz1JvVbRNXqeKghF",
-    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
-  },
-  {
-    "speaker": "Gargoyle",
-    "text": "A BUS TICKET?! You mean I never have to fly anywhere again?! You’re my new best friend!",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a6fff47a3aff43ae45876cb7de926402caaa383401b272ef4314e6c6b59429b7/gargoyle-RYvpBcvQ1YZRhUDttEBA.mp3",
-    "generationId": "RYvpBcvQ1YZRhUDttEBA",
-    "voiceId": "kuPsFFdxMLnr9VBVV0Ak"
-  },
-  {
     "speaker": "Scarecrow",
     "text": "Hey! What the heck? I can wiggle my toes!",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/202ff96d0bc61cef732c428a56ca0fca2e7679cfc1b410e43ab3b2eb6daec666/scarecrow-cb7ojoLfBfsqCOXFvi7t.mp3",
@@ -3541,5 +3520,117 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7fdd340a081bd95a834fc5d07b65781267a8b04000aedc0f1b2c7a38ccd23f95/old-woman-final-10.mp3?v=old-woman-final-1",
     "generationId": "D1jbNdnJsbeplJzmwrEd",
     "voiceId": "Xb7hH8MSUJpSbSDYk0k2"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Man, I never thought those kids would ever leave!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/99f2c42a3b8cabeba36341678bdbadceb7a46f3be36372ef49c4095f0d8f61be/original-gargoyle-final-01.mp3?v=original-gargoyle-final-1",
+    "generationId": "vmBPUQHILYrlHGEkdsIN",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "I looked down once. That was plenty.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/d87f960e4cd71ed5ebda634e5274e9c05aeaafe78e2ade8c3354c8fa53534710/original-gargoyle-final-02.mp3?v=original-gargoyle-final-1",
+    "generationId": "xSHLXD8LMElk5J4RIACP",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "A BUS TICKET?! You mean I never have to fly anywhere again?! You’re my new best friend!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/dad6c8343acf07c71d29c9eb32ada33985284a1aeabbf0543bc91f13a43bc65f/original-gargoyle-final-03.mp3?v=original-gargoyle-final-1",
+    "generationId": "PYJHvdwQZl1YlJ4uOCU2",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Darn it! I completely forgot! I'm supposed to be guarding a rooftop tonight!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/96bde91d5bdafd230eaa2c80c52b492ebd791bb9fff029fce64248f59afd0f73/original-gargoyle-final-04.mp3?v=original-gargoyle-final-1",
+    "generationId": "ITgOLdEnY3LCUFPTOCct",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Exactly! I've never been late. I'm not about to start now!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/9a0cb7f230af6e041193783a8168e1f91840b4970383ed0502cf711a58005924/original-gargoyle-final-05.mp3?v=original-gargoyle-final-1",
+    "generationId": "DxiZThxUltVr340Gnju4",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Good thing you gave me that bus ticket. I'll catch up with you later!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6aa73ca77f23425746cfe9a3ab2c1afffcf2b537babdf5562376fd46dd9d0a6f/original-gargoyle-final-06.mp3?v=original-gargoyle-final-1",
+    "generationId": "rkI7bOFPpKQCHjRxdHa1",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "I'm back! Finished my shift without falling asleep. Well, not where anyone could see me.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/46d10ffe60848b9955476e1cce6a480d1ffb516e5c148c29b5a41a42e9c07558/original-gargoyle-final-07.mp3?v=original-gargoyle-final-1",
+    "generationId": "5KyeCi3xxRJS7k5WgrXk",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Ready for another flight, then?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4c2c9f798ca1929af75c9812454ebe3eb8f4508ecf1e4b3d778d77f31c36e0d1/original-gargoyle-final-08.mp3?v=original-gargoyle-final-1",
+    "generationId": "Ve7ZU3Vj4v2afdrjgxps",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Well, would you look at that! This is where I work on weekends.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/447a363ac1b790947153cec0c5f3ebbb53bb931e532db9977d51b53bd4060d65/original-gargoyle-final-09.mp3?v=original-gargoyle-final-1",
+    "generationId": "1MdsP6UTnon5z6jLMUi7",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Someone has to keep an eye on the place. My friend usually guards the balcony, but… but… wait, he's missing! Oh man, I hope he's not in trouble.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e2042701e736b474fc3ee1d24bbd52a9a68fad7b07d02e78488ddd441f7890b5/original-gargoyle-final-10.mp3?v=original-gargoyle-final-1",
+    "generationId": "3bmaEnQdK09w4nKumWDB",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "I'd certainly appreciate it. Just watch out for the people who live here. They're not particularly fond of visitors.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/96a1c5895c28da98e0242ae07789fd033907c536f57ba9487ed9c58b2e42b30a/original-gargoyle-final-11.mp3?v=original-gargoyle-final-1",
+    "generationId": "Ge5NNi9nLaQdIIZBmHzC",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "There you are! What on earth happened to you?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/265fdf229f73b6189e9e7c4a5cd481ae8f734bf91e8ecde2df8956cbb121aa52/original-gargoyle-final-12.mp3?v=original-gargoyle-final-1",
+    "generationId": "OK1OZO8K5O3EA8pNuQer",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "You're missing half your face!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0d32cff1788e7b73d1cfd2971667d6bbf28a353c267f9f126d90ee9d3c56ff5e/original-gargoyle-final-13.mp3?v=original-gargoyle-final-1",
+    "generationId": "JlD7OZv4cKBPNhKEz3J9",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Wonderful! Does that mean you can finally cover my Sunday shift?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4fe603476c659b1d4855cd12189abaebb57ff933628b05c9da99e954db475608/original-gargoyle-final-14.mp3?v=original-gargoyle-final-1",
+    "generationId": "ngYReczaW5pqx4v62umS",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Well, we'd better get you home, Lottie.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c76949c7bd91638ef9d51ab140d4e1d38116f242672e656609a1c4aebab2febf/original-gargoyle-final-15.mp3?v=original-gargoyle-final-1",
+    "generationId": "1faPVzW5bcXidR5B7A9v",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Gargoyle",
+    "text": "Suit yourself. I'll stick with the bus.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7592fd2867dd1b0046b994d6eb7a73eccb33cd1fbd41a434387d17ba083d166f/original-gargoyle-final-16.mp3?v=original-gargoyle-final-1",
+    "generationId": "e0oFvlVr2A9MSAi12T35",
+    "voiceId": "tw70uZj7FBQcBN1Ygaio"
   }
 ];

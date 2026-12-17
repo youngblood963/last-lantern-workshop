@@ -1557,8 +1557,9 @@ function renderStage() {
   if (chapterThree) renderCathedral(room,dialogue);
   if (chapterFive) {
     const foliagePhase = abilityPlayback ? (abilityPlayback.clearing ? 'falling' : 'cutting') : null;
+    if(state.reduceMotion||reducedMotion.matches)cancelSiblingDeparture(state);
     renderWorkshop(state,sprite,spriteTransition,foliagePhase);
-    if(!state.reduceMotion&&!reducedMotion.matches){mountDeparture(stage,state);mountSiblingDeparture(stage,state,art);}else{cancelDeparture(state);cancelSiblingDeparture(state);}
+    if(!state.reduceMotion&&!reducedMotion.matches){mountDeparture(stage,state);mountSiblingDeparture(stage,state,art);}else cancelDeparture(state);
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (dialogue?.sceneEffect === 'five-slime-restore') {

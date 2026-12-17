@@ -1172,6 +1172,14 @@ export const voiceAssets = [
   },
   {
     "speaker": "Undertaker",
+    "text": "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77ae6fe2be574854ced4bb5d1a85ae54d624d7a18c3943ecd70a8c68337b5de0/undertaker-human-intro.mp3?v=undertaker-human-intro-1",
+    "generationId": "vyfbaPGRY4sgRgKTNf2r",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -4.5
+  },
+  {
+    "speaker": "Undertaker",
     "text": "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/04c2621ebcc6f46f3f75db2f8638c5052bb5246b9500e5d68e28e9dd449ed07a/undertaker-dm7ElAApFRK9gUZnzOL5.mp3",
     "generationId": "dm7ElAApFRK9gUZnzOL5",

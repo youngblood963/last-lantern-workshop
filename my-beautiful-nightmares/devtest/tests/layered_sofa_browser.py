@@ -26,6 +26,10 @@ def check(browser,label,width,height,actor,*,reduce=False,fail_art=False):
     expect(page.locator('#room')).to_have_text('Living Room')
     scene=page.locator('.scene')
     scene.evaluate('img=>img.decode()')
+    # Normal case verifies layering with decoded approved artwork, not CDN
+    # latency. The separate fail_art case still verifies deliberate fallback.
+    if not reduce and not fail_art:
+        page.evaluate("""async()=>{const {assetPath}=await import('./asset-path.mjs');window.sofaTestPreload=['background','foreground'].map(layer=>{const img=new Image();img.src=assetPath('./art/living-sofa-'+layer+'.webp');return img});await Promise.all(window.sofaTestPreload.map(img=>img.decode()))}""")
     original=scene.get_attribute('src')
     bounds=scene.bounding_box()
     def activate():

@@ -1,3 +1,4 @@
+import {siblingDepartureActive} from './sibling-departure.mjs?v=final-1';
 import {departureActive} from './workshop-departure.mjs?v=1';
 import {gargoyleReturn} from './final-narrative.mjs';
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
@@ -228,7 +229,7 @@ export function workshopTargetVisible(s,id) {
   if(id==='fishingChild')return !!q.brotherLeft&&!q.childrenGone;
   if(id==='sister')return !!(q.brotherLeft&&q.youngerLeft&&q.companion&&q.witnessed&&s.found.includes('living-machine')&&!q.childrenGone);
   if (id === 'machine') return q.brotherLeft && !s.found.includes('living-machine');
-  if (id === 'marionettist') return q.funhouseReentered && !s.found.includes('marionettist');
+  if (id === 'marionettist') return q.funhouseReentered && !siblingDepartureActive(s) && !s.found.includes('marionettist');
   if (id === 'overgrowth') return !q.opening;
   if (id === 'boards') return !q.boards;
   return true;

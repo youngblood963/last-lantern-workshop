@@ -1,4 +1,5 @@
-import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=round4-private';
+import {beginSiblingDeparture,cancelSiblingDeparture,mountSiblingDeparture} from './sibling-departure.mjs?v=final-1';
+import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-approved-1';
 import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
 import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
 import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
@@ -816,7 +817,7 @@ function go(room) {
   const previous=ordinaryDialogue(state)?state.dialogue:null;
   if(previous)state.dialogue=null;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) {if(previous&&!state.dialogue)state.dialogue=previous;return;}
-  cancelDeparture(state);
+  cancelDeparture(state);cancelSiblingDeparture(state);
   feedbackLifetime.stop();clearDialogueVoice();
   stopEnvironmentalEffect();stopActiveEffects();
   if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
@@ -1099,7 +1100,9 @@ function finishDialogue(slimeFadeComplete = false) {
   if (state.dialogue?.sceneEffect === 'player-humming') playerHum.pause();
   const womanLeaving = state.dialogue?.after === 'farm-woman-gone';
   const boyDeparting=isLastLine&&d.after==='five-younger-left'&&state.room==='carousel-rear'&&!state.reduceMotion&&!reducedMotion.matches;
+  const siblingsDeparting=isLastLine&&d.after==='five-children-gone'&&state.room==='funhouse';
   advance(state);
+  if(siblingsDeparting){const adventure=state;beginSiblingDeparture(adventure,()=>{if(state===adventure&&state.room==='funhouse'&&!$('game').hidden)render();},{reduced:state.reduceMotion||reducedMotion.matches});}
   if(boyDeparting){const adventure=state;beginDeparture(adventure,()=>{if(state===adventure&&state.room==='carousel-rear'&&!$('game').hidden)render();});}
   if(alternateDialogue(state,d))awardAchievements({earned:['alternate']});
   if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
@@ -1555,7 +1558,7 @@ function renderStage() {
   if (chapterFive) {
     const foliagePhase = abilityPlayback ? (abilityPlayback.clearing ? 'falling' : 'cutting') : null;
     renderWorkshop(state,sprite,spriteTransition,foliagePhase);
-    if(!state.reduceMotion&&!reducedMotion.matches)mountDeparture(stage,state);else cancelDeparture(state);
+    if(!state.reduceMotion&&!reducedMotion.matches){mountDeparture(stage,state);mountSiblingDeparture(stage,state,art);}else{cancelDeparture(state);cancelSiblingDeparture(state);}
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (dialogue?.sceneEffect === 'five-slime-restore') {
@@ -1984,7 +1987,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
-  stopRoundFourAudio();
+  cancelSiblingDeparture(state);stopRoundFourAudio();
   feedbackLifetime.stop();
   epiloguePreloads.clear();sofaPreload=undefined;
   registerDiscoveries();trackAchievements();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();

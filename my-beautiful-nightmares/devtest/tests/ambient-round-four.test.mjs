@@ -4,7 +4,7 @@ import {ambientLayers,leavesEnabled,roomSound,createRoomAmbience,createBirdSched
 test('round four approved scene assignments and alternate meadow art use correct layers',()=>{
  assert.equal(ambientLayers('six-den')[0].file,'six-den-fire.webp');
  assert.equal(ambientLayers('six-den-occupied').length,0);
- assert.equal(ambientLayers('living').length,0);
+ assert.equal(ambientLayers('living')[0].file,'living-fire.webp');
  assert.equal(ambientLayers('wolf-meadow').length,3);
  assert.deepEqual(ambientLayers('wolf-meadow'),ambientLayers('meadow-cleared'));
  assert.equal(ambientLayers('cottage-rear').length,3);
@@ -30,7 +30,7 @@ test('room ambience loops once, respects sound slider/mute, and stops on navigat
  sync('six-entrance');assert.equal(created[1].paused,true);
  sync('six-garden');sync('six-garden',false);assert.equal(created[2].paused,true);
  sync('six-den');sync('six-den',true,.6,false);assert.equal(created[3].paused,true);
- assert.equal(roomSound('living'),null);
+ assert.equal(roomSound('living').file,'fire.ogg');assert.equal(roomSound('living').gain,.38);
 });
 test('ambient bird timer is guarded, cancels on exit and does not touch flight',()=>{
  let tasks=new Map(),i=0,caws=0;

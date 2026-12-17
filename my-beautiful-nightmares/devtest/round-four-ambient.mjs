@@ -1,6 +1,7 @@
 // Owner-approved round-three refinements, development-only. No puzzle or save dependencies.
 export const assetHref = name => new URL('./ambient-assets/'+name,import.meta.url).href;
 export const roomLayers = Object.freeze({
+ 'living': [{file:'living-fire.webp',box:[54.5,43,14,20]}],
  'six-den': [{file:'six-den-fire.webp',box:[24.7,47.2,13,19]}],
  'six-castle-garden': [{file:'fountain.webp',box:[735/9.6,193/5.4,115/9.6,97/5.4]}],
  'wolf-meadow': [
@@ -11,7 +12,6 @@ export const roomLayers = Object.freeze({
   {file:'fog-3.webp',box:[0,55,35,18],fog:0},
   {file:'fog-4.webp',box:[62,56,37,17],fog:1},
   {file:'fog-5.webp',box:[8,71,60,13],fog:2}],
- 'street':[{file:'street-foliage.webp',box:[0,0,220/9.6,115/5.4]}],
  'backyard':[{file:'swing.webp',box:[650/9.6,37/5.4,85/9.6,281/5.4]}]
 });
 const resolved = name=>name==='meadow-cleared'?'wolf-meadow':name;
@@ -61,7 +61,7 @@ export function mountRoundFour(stage,background,{reduced=false,tutorial=false,no
  }
  stage.append(plane);return plane;
 }
-export const roomSound=room=>room==='six-den'?{file:'fire.ogg',gain:.38}:room==='six-garden'?{file:'fountain.ogg',gain:.34}:null;
+export const roomSound=room=>['living','six-den'].includes(room)?{file:'fire.ogg',gain:.38}:room==='six-garden'?{file:'fountain.ogg',gain:.34}:null;
 // Kept distinct from one-shot effects so a dialogue/interaction does not rewind a room loop.
 export function createRoomAmbience(makeAudio=src=>new Audio(src)){
  let current=null,clip=null;

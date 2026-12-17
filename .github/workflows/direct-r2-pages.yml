@@ -773,6 +773,30 @@ jobs:
           export archive
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
+      - name: Publish and verify owner-confirmed Human Undertaker introduction
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/undertaker-human-intro')
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          archive=docs/audio-archive/undertaker-human-intro
+          track=undertaker-human-intro.mp3
+          (cd "$archive" && sha256sum --check SHA256SUMS)
+          sha=$(sha256sum "$archive/$track" | cut -d ' ' -f 1)
+          key="my-beautiful-nightmares/voice/$sha/$track"
+          if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" --body "$archive/$track" --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+          fi
+          for attempt in 1 2 3 4 5 6; do
+            if curl --fail --silent --show-error --max-time 30 --header 'Origin: https://lastlanternworkshop.com' --dump-header "$RUNNER_TEMP/undertaker-headers" "https://assets.lastlanternworkshop.com/$key?v=undertaker-human-intro-1" -o "$RUNNER_TEMP/undertaker-verified.mp3" && cmp "$archive/$track" "$RUNNER_TEMP/undertaker-verified.mp3"; then break; fi
+            sleep 5
+          done
+          cmp "$archive/$track" "$RUNNER_TEMP/undertaker-verified.mp3"
+          grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/undertaker-headers"
+          grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/undertaker-headers"
       - name: Upload and verify approved hide-and-seek artwork and soundtrack
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'vesper/lottie-hide-seek' || github.head_ref == 'vesper/layered-sofa' || github.head_ref == 'vesper/spectral-navigation'))
         env:

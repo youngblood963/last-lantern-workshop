@@ -1,5 +1,5 @@
 import { setMusicDucked, voiceGainContext } from './audio.mjs?v=final-audio-audit-1';
-import { voiceAssets } from './voice-assets.mjs?v=second-gargoyle-final-1';
+import { voiceAssets } from './voice-assets.mjs?v=undertaker-human-intro-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 
@@ -18,10 +18,11 @@ const approvedSpeakers = new Set([
 const development = typeof location !== 'undefined'
   && ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 const tracks = new Map();
+const clipTrimDb = new Map();
 function diagnostic(message, details) {
   if (development) console.warn(`[MBN voice] ${message}`, details ?? '');
 }
-for (const {speaker, text, file} of voiceAssets) {
+for (const {speaker, text, file, playbackTrimDb} of voiceAssets) {
   let url;
   try {
     url = new URL(file, import.meta.url);
@@ -36,6 +37,7 @@ for (const {speaker, text, file} of voiceAssets) {
     continue;
   }
   tracks.get(speaker).set(text, url.href);
+  if (Number.isFinite(playbackTrimDb) && playbackTrimDb < 0) clipTrimDb.set(url.href, playbackTrimDb);
   // Corrected display spelling, same recorded pronunciation and asset.
   if (speaker === 'Lottie' || speaker === 'Troll') {
     const corrected = text.replace(/\bGracy\b/g,'Gracie').replace(/\bGRACY\b/g,'GRACIE');
@@ -161,7 +163,7 @@ function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}=
   if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
   if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
-  const baseVolume=clip.volume*10**((speakerTrimDb[speaker]??0)/20);clip.volume=baseVolume*volume;
+  const baseVolume=clip.volume*10**(((speakerTrimDb[speaker]??0)+(clipTrimDb.get(url)??0))/20);clip.volume=baseVolume*volume;
   current = {clip, baseVolume, events, speaker, text, url, signatureId, onState, source, gain};
   onState?.(true);
   const options = {signal: events.signal};

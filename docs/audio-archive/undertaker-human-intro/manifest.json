@@ -1,0 +1,23 @@
+{
+  "character": "Human Undertaker",
+  "ownerConfirmedVoice": "Kendall - Comforting",
+  "voiceId": "EHv5lWelUfHBY3RU1D50",
+  "speaker": "Undertaker",
+  "text": "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.",
+  "modelId": "eleven_v4",
+  "flowId": "orEXgfVuuYztOwS9XULi",
+  "nodeId": "HfA7ptZUROsNRsKQWux7",
+  "sessionId": "EofHQ8ogrqYAG2bmQOOS",
+  "generationId": "vyfbaPGRY4sgRgKTNf2r",
+  "creditsConsumed": 68,
+  "durationSeconds": 8.96,
+  "sourceIntegratedLufs": -16.53,
+  "sourceTruePeakDbtp": -0.72,
+  "playbackTrimDb": -4.5,
+  "estimatedTrimmedLufs": -21.03,
+  "existingCoffeeCupLufs": -20.79,
+  "sha256": "77ae6fe2be574854ced4bb5d1a85ae54d624d7a18c3943ecd70a8c68337b5de0",
+  "bytes": 161364,
+  "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77ae6fe2be574854ced4bb5d1a85ae54d624d7a18c3943ecd70a8c68337b5de0/undertaker-human-intro.mp3?v=undertaker-human-intro-1",
+  "existingRecordingsChanged": 0
+}

@@ -14,7 +14,8 @@ test('all 36 final Lottie recordings have exact, unique archived mappings and pr
  assert.equal(manifest.finalAvailableCredits,5664);
  assert.equal(new Set(manifest.recordings.map(r=>r.generationId)).size,36);
  assert.equal(new Set(manifest.recordings.map(r=>r.sha256)).size,36);
- assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&!r.file.includes('/lottie-hide-')).length,458);
+ assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&!r.file.includes('/lottie-hide-')).length,459);
+ assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&r.text==="I don't think so."&&r.voiceId===manifest.voiceId).length,1);
  for(const r of manifest.recordings){
   assert.equal(r.speaker,'Lottie');assert.equal(r.voiceId,manifest.voiceId);assert.equal(r.model,manifest.model);
   assert.equal(r.alignmentVerified,true);

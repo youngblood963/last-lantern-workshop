@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,readProgress,inspect,advance,travel,hint} from '../world.mjs';
-import {ghostDialogue} from '../chapter-six.mjs';
+import {ghostDialogue,ghostDialogueWithoutBanshee} from '../chapter-six.mjs';
 import {voiceAssets} from '../voice-assets.mjs';
 const item=id=>({type:'item',id}), ability=id=>({type:'ability',id});
 const line=s=>s.dialogue?.lines?.[0];
@@ -65,10 +65,10 @@ test('housekeeper door feedback distinguishes dog absent, inside, and secured',(
  inspect(s,'housekeeper-door','hand',item('six-bedroom-key'));assert.equal(line(s)[1],"I'd better close the door. Dogs can hear everything!");quiet(s);
  inspect(s,'housekeeper-door','hand');assert(s.story.castle.dogSecured);quiet(s);
 });
-test('approved Ghost conversation is unchanged regardless of Banshee recruitment',()=>{
+test('approved Ghost conversation branches by Banshee recruitment',()=>{
  for(const recruited of [false,true]){
   const s=castle('six-tower');s.found=s.found.filter(x=>x!=='ghost'&&(recruited||x!=='banshee'));
-  inspect(s,'ghost','talk');assert.deepEqual(s.dialogue.lines,ghostDialogue);assert.equal(s.dialogue.lines.length,8);
+  inspect(s,'ghost','talk');assert.deepEqual(s.dialogue.lines,recruited?ghostDialogue:ghostDialogueWithoutBanshee);assert.equal(s.dialogue.lines.length,8);
  }
 });
 test('approved sister dialogue appears even without the dock visit',()=>{

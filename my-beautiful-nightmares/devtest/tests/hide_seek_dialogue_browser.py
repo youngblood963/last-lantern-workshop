@@ -13,8 +13,12 @@ with sync_playwright() as pw:
  for label,w,h in [('desktop',1440,900),('portrait',390,844),('landscape',844,390)]:
   touch=label!='desktop'
   ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=touch,has_touch=touch,reduced_motion='reduce')
+  def audio_handler(row):
+   def fulfill(route):
+    route.fulfill(path=ARCHIVE/row['filename'],content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'})
+   return fulfill
   for r in rows:
-   ctx.route(r['r2Url'],lambda route,r=r:route.fulfill(path=ARCHIVE/r['filename'],content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
+   ctx.route(r['r2Url'],audio_handler(r))
   ctx.add_init_script("""window.hsClips=[];window.hsEvents=[];window.hsDucks=[];
   const Native=window.Audio;window.Audio=function(...args){const a=new Native(...args);const play=a.play;a.play=function(...p){a.hsUrl=a.src;return play.apply(a,p)};a.addEventListener('playing',()=>{if(a.hsUrl?.includes('/lottie-hide-'))hsEvents.push({event:'playing',url:a.hsUrl,t:performance.now(),volume:a.volume,other:hsClips.some(b=>b!==a&&b.hsUrl?.includes('/lottie-hide-')&&!b.paused&&!b.ended)})});a.addEventListener('ended',()=>{if(a.hsUrl?.includes('/lottie-hide-'))hsEvents.push({event:'ended',url:a.hsUrl,t:performance.now()})});hsClips.push(a);return a};window.Audio.prototype=Native.prototype;
   const target=AudioParam.prototype.setTargetAtTime;AudioParam.prototype.setTargetAtTime=function(v,...args){hsDucks.push(v);return target.call(this,v,...args)};

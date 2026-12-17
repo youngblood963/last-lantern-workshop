@@ -1,6 +1,6 @@
 // A separate completionist game. No dependencies on campaign state, inventory,
 // dialogue, ability dispatch, checkpoints, or interaction-highlight settings.
-import {hideRooms} from './hide-seek-rooms.mjs';
+import {hideRooms} from './hide-seek-rooms.mjs?v=hide-dialogue-unified-1';
 export const hideProfileKey='llw-mbn-hide-seek-v1';
 export const hideIntroKey='llw-mbn-hide-intro-seen-v1';
 export function hideIntroSeen(profile,storage=globalThis.localStorage){try{return profile?.best!=null||storage.getItem(hideIntroKey)==='1';}catch{return profile?.best!=null;}}

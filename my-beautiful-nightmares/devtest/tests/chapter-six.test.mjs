@@ -187,3 +187,32 @@ test('Furry Friends animation is specific to a successful Hellhound relocation, 
   assert.notEqual(other.dialogue.sceneEffect,'six-furry-friends');
   assert.equal(other.story.castle.dogIn,true);
 });
+
+
+test('Ghost branches on current adventure recruitment, keeps every saved beat and grants Phase Walk once',async()=>{
+ const {ghostDialogue,ghostDialogueWithoutBanshee}=await import('../chapter-six.mjs');
+ const {makeReplay}=await import('../postgame.mjs');
+ const expected=[ghostDialogue[0],
+ ['Ghost',"Hey, have you seen my cousin anywhere?"],
+ ['Lottie',"I don't think so."],
+ ['Ghost',"She usually hangs out at the old church. She's always locking herself in chests. It's, like, a thing with her."],
+ ['Ghost',"Love her to death, but, like, family gatherings are a nightmare."],
+ ...ghostDialogue.slice(5)];
+ assert.deepEqual(ghostDialogueWithoutBanshee,expected);
+ for(const met of [false,true]){
+  const s=fresh();s.room='six-tower';if(!met)s.found=s.found.filter(id=>id!=='banshee');
+  inspect(s,'ghost','talk');const target=met?ghostDialogue:expected;
+  assert.deepEqual(s.dialogue.lines,target);assert.equal(s.dialogue.after,'ghost');
+  for(let i=0;i<8;i++){
+   assert.equal(s.dialogue.index,i);const restored=readProgress(JSON.stringify(s));assert.deepEqual(restored.dialogue,s.dialogue);assert(!restored.found.includes('ghost'));
+   advance(s);
+  }
+  assert.equal(s.found.filter(id=>id==='ghost').length,1);assert(s.story.castle.hellQueue.includes(3));assert.equal(bios.ghost[2],'Phase Walk');
+ }
+ const replay=makeReplay(6,{unlocked:true,found:['banshee']});
+ drain(replay);replay.room='six-tower';assert(replay.found.includes('banshee'));
+ inspect(replay,'ghost','talk');assert.deepEqual(replay.dialogue.lines,expected);assert.equal(replay.dialogue.after,'ghost');
+ // A legacy no-Banshee save opened on an old conversation maps to the same beat.
+ const old=fresh();old.found=old.found.filter(id=>id!=='banshee');old.room='six-tower';old.dialogue={lines:ghostDialogue,index:3,after:'ghost'};
+ const restored=readProgress(JSON.stringify(old));assert.deepEqual(restored.dialogue.lines,expected);assert.equal(restored.dialogue.index,3);
+});

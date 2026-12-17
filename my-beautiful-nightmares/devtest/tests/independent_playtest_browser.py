@@ -42,7 +42,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Ask Lottie for a hint',exact=True).click();expect(page.locator('.bubble')).to_contain_text('old bridge');drain(page)
         ability(page);page.mouse.click(*point(page,91,60));expect(page.locator('#room')).to_have_text('Above the Lake')
         seed(page,6,'six-rooftop',['gargoyle'],{'castle':{'gameplayVersion':2,'roof':True,'crossing':'stone','gargoyleRestored':True,'gargoyleFarewell':True}})
-        ability(page);page.mouse.click(*point(page,10,12));expect(page.locator('.epilogue-art')).to_be_visible(timeout=10000)
+        ability(page);page.mouse.click(*point(page,10,12));expect(page.get_by_role('img',name='Lottie standing safely in her familiar bedroom',exact=True)).to_be_visible(timeout=10000)
         assert not errors,errors
         print(label,'options, reload, bridge Eye/hint, Ch3 Flight and Ch6 Flight passed',flush=True)
         ctx.close()

@@ -27,9 +27,9 @@ with sync_playwright() as pw:
   # Verify actual decoding and playing for every MP3, not merely successful URL construction.
   page.evaluate("window.finalVoiceEvents=[]")
   for r in rows:
-   page.evaluate("""async text=>{const voice=await import('./voice.mjs?v=final-audio-audit-1');voice.syncDialogueVoice({lines:[['Lottie',text]],index:0});}""",r['text'])
+   page.evaluate("""async text=>{const voice=await import('./voice.mjs?v=undertaker-human-intro-1');voice.syncDialogueVoice({lines:[['Lottie',text]],index:0});}""",r['text'])
    page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&e.volume===0.8)',arg=r['r2Url'],timeout=20000)
-  page.evaluate("async ()=>{(await import('./voice.mjs?v=final-audio-audit-1')).clearDialogueVoice()}")
+  page.evaluate("async ()=>{(await import('./voice.mjs?v=undertaker-human-intro-1')).clearDialogueVoice()}")
   assert not errors,errors
   print(f'{w}x{h}: worm dialogue and all 36 exact audio files decoded and played at approved volume',flush=True)
   ctx.close()

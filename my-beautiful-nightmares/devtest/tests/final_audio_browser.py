@@ -8,6 +8,7 @@ ARCHIVE=Path(__file__).resolve().parents[3]/'docs/audio-archive'
 rows=json.loads((GAME/'voice-assets.mjs').read_text().split('=',1)[1].strip().rstrip(';'))
 select=lambda speaker:next(r for r in rows if r['speaker']==speaker)
 abom=select('Abomination')
+undertaker=next(r for r in rows if r.get('generationId')=='vyfbaPGRY4sgRgKTNf2r')
 manifest=json.loads((ARCHIVE/'chapter-six-abomination/manifest.json').read_text())
 abom_file=next(r['filename'] for r in manifest['recordings'] if r['text']==abom['text'])
 with sync_playwright() as pw:
@@ -16,6 +17,7 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile,reduced_motion='reduce')
   ctx.route('**/the-keeps-lullaby.mp3',lambda r:r.fulfill(path=ARCHIVE/'the-keeps-lullaby.mp3',content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
   ctx.route(abom['file'],lambda r:r.fulfill(path=ARCHIVE/'chapter-six-abomination'/abom_file,content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
+  ctx.route(undertaker['file'],lambda r:r.fulfill(path=ARCHIVE/'undertaker-human-intro/undertaker-human-intro.mp3',content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
   ctx.add_init_script("""localStorage.setItem('llw-mbn-music-enabled','on');localStorage.setItem('llw-mbn-sfx-enabled','on');localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-music-volume','0.3');localStorage.setItem('llw-mbn-sfx-volume','0.6');localStorage.setItem('llw-mbn-voice-volume','0.8');
    window.auditClips=[];window.auditDucks=[];window.auditVoiceGains=[];
    const Native=window.Audio;window.Audio=function(...args){const a=new Native(...args);const play=a.play;a.play=function(...p){a.auditUrl=a.src;return play.apply(a,p)};auditClips.push(a);return a};window.Audio.prototype=Native.prototype;
@@ -31,13 +33,13 @@ with sync_playwright() as pw:
   expect(page.locator('#stage .bubble span')).to_have_text("I wouldn't do that if I were you. He might start barking.")
   page.locator('#stage .bubble').click()
   expect(page.locator('#stage .bubble')).to_be_hidden()
-  for speaker,db in [('Neighbor',-6),('Gargoyle',-3.5),('Broken Gargoyle',0),('Abomination',0)]:
-   row=select(speaker);url=row['file']
-   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=final-audio-audit-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
+  for speaker,db in [('Neighbor',-6),('Gargoyle',-3.5),('Broken Gargoyle',0),('Abomination',0),('Undertaker',-4.5)]:
+   row=undertaker if speaker=='Undertaker' else select(speaker);url=row['file']
+   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
    page.wait_for_function("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&a.currentTime>0&&!a.paused&&Math.abs(a.volume-volume)<.00001)""",arg=[url,.8*10**(db/20)],timeout=20000)
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=final-audio-audit-1');v.setVoiceVolume(.25)}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.setVoiceVolume(.25)}""")
    assert page.evaluate("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&Math.abs(a.volume-volume)<.00001)""",[url,.25*10**(db/20)])
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=final-audio-audit-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
   assert page.evaluate("auditVoiceGains.length===1&&Math.abs(auditVoiceGains[0]-10**(.325))<.001")
   assert page.evaluate("auditDucks.some(x=>Math.abs(x-.075)<.0001)&&auditDucks.some(x=>Math.abs(x-.3)<.0001)")
   # Replay a real, existing effect immediately after pause; its old queued pause
@@ -50,6 +52,6 @@ with sync_playwright() as pw:
   page.wait_for_function("auditEffect.paused")
   assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.room")=='six-tapestry'
   assert not errors,errors
-  print(f'{w}x{h}: dog text-only assignment, measured voice trims, live Abomination graph, music ducking, volume adjustment, cached effect restart and room-exit cleanup passed',flush=True)
+  print(f'{w}x{h}: dog text-only assignment, measured voice trims including new Undertaker recording, live Abomination graph, music ducking, volume adjustment, cached effect restart and room-exit cleanup passed',flush=True)
   ctx.close()
  browser.close()

@@ -807,7 +807,7 @@ function go(room) {
   containerInspection=null;
   if (campaignHandoff || spriteTransition || abilityPlayback || !replayAllowsRoom(replay,room)) return;
   if(replay===null&&!state.tutorial&&roomChapter(room)!==state.chapter){
-    if(roomChapter(room)===state.chapter+1&&(nextCampaignChapter(state)===roomChapter(room)||(state.chapter===1&&chapterOneDepartureReady(state))))complete();
+    if(roomChapter(room)===state.chapter+1&&(nextCampaignChapter(interactionView(state))===roomChapter(room)||(state.chapter===1&&chapterOneDepartureReady(state))))complete();
     return;
   }
   const previous=ordinaryDialogue(state)?state.dialogue:null;

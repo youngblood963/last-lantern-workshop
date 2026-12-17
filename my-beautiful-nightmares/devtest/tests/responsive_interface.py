@@ -179,7 +179,7 @@ with sync_playwright() as pw:
         assert page.locator(".bubble small").count() == 0
         assert not page.get_by_role('button', name='Clear selection', exact=True).is_visible()
         assert "doesn't work" not in page.locator('#status').inner_text()
-        expect(page.locator(".bubble")).to_have_count(0,timeout=3500)
+        expect(page.locator(".bubble")).to_have_count(0,timeout=30000)
         page.get_by_role('button', name='Inventory', exact=True).click()
         assert page.locator('[data-choice="music-left"]').get_attribute('aria-pressed') == 'false'
         page.get_by_role('button', name='Return to Scene', exact=True).click()

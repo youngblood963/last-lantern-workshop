@@ -1,5 +1,5 @@
 // Percentage rectangles follow the original painted object silhouettes.
-// Navigation is in a reserved rail beneath the uncropped artwork, outside all targets.
+// Spectral navigation follows painted architecture, with nonoverlapping native click areas.
 export const hideRooms={
  garden:{name:'Enchanted Garden',art:'hide-garden',exits:[['pond','←'],['exterior','→']],spots:[
   ['lantern','Hanging lantern',[16,10,10,20]],['birdhouse','Wooden birdhouse',[27,11,9,15]],
@@ -27,7 +27,7 @@ export const hideRooms={
   ['basket','Fishing basket',[12,61,11,16]],['mushrooms','Toadstools',[0,69,12,18]],
   ['reeds','Tall pond reeds',[50,68,10,20]]
  ]},
- living:{name:'Cottage Living Room',art:'hide-living',exits:[['exterior','↓'],['bedroom','↑'],['basement','↓']],spots:[
+ living:{name:'Cottage Living Room',art:'hide-living',exits:[['exterior','→'],['bedroom','↑'],['basement','↓']],spots:[
   ['lantern','Standing lantern',[2,30,10,28]],['cellar-door','Cellar hatch',[0,63,19,28]],
   ['clock','Grandfather clock',[21,17,10,32]],['fireplace','Fireplace',[34,40,15,11]],
   ['chair','Velvet armchair',[23,51,21,30]],['painting','Framed landscape',[31,8,14,24]],
@@ -54,4 +54,4 @@ export const hideRooms={
  ]}
 };
 
-export const hideExitBounds={garden:{pond:[1,48,8,17],exterior:[88,46,12,15]},exterior:{garden:[2,84,13,14],living:[45,34,13,19]},pond:{garden:[90,40,10,25]},living:{exterior:[46,83,13,15],bedroom:[87,27,13,15],basement:[12,39,9,24]},bedroom:{living:[44,83,15,15]},basement:{living:[84,5,15,20]}};
+export const hideExitBounds={garden:{pond:[1,48,8,17],exterior:[88,46,12,15]},exterior:{garden:[2,84,13,14],living:[45,34,13,19]},pond:{garden:[90,40,10,25]},living:{exterior:[87,39,13,20],bedroom:[12,29,9,27],basement:[5,91,14,9]},bedroom:{living:[44,83,15,15]},basement:{living:[84,5,15,20]}};

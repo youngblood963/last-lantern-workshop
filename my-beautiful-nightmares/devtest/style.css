@@ -1427,3 +1427,8 @@ dialog.achievement-panel::after{inset:0}
 .castle-plaque-closeup{inset:29% 27% 4%;height:60%}
 
 .ability-animation.six-furry-friends{overflow:hidden}.ability-animation.six-furry-friends img{transform:scale(1.17);transform-origin:88% 82%}
+
+/* Living-room routes follow the painted stair, hatch and exterior door. */
+.hide-board[data-room=living] .hide-spectral[data-destination=exterior] .hide-arrow-label{right:0;left:auto}
+.hide-board[data-room=living] .hide-spectral[data-destination=basement] .hide-arrow-label{bottom:0;left:0;white-space:nowrap}
+.hide-board[data-room=living] .hide-spectral[data-destination=bedroom] .hide-arrow-label{bottom:0;left:0}

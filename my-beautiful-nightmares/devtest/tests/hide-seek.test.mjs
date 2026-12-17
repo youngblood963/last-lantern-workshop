@@ -127,3 +127,8 @@ test('room counters derive from actual random assignments and spectral routes ne
  }
  assert.equal(total,25);assert.equal(r.found.size,25);
 });
+
+test('cottage living room spectral routes follow the original architecture',()=>{
+ assert.deepEqual(hideRooms.living.exits,[['exterior','→'],['bedroom','↑'],['basement','↓']]);
+ const b=hideExitBounds.living;assert(b.bedroom[0]<22&&b.bedroom[1]<55);assert(b.basement[0]<20&&b.basement[1]>=91);assert(b.exterior[0]>=86&&b.exterior[1]<65);
+});

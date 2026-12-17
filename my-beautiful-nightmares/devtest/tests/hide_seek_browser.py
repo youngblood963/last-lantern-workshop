@@ -75,6 +75,10 @@ with sync_playwright() as p:
       expect(board).to_have_attribute('data-room',room)
       assert full_color(page)
       assert page.evaluate("""()=>{const r=document.querySelector('.hide-board').getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}""")
+      if room=='living':
+        for destination,direction in [('bedroom','up'),('basement','down'),('exterior','right')]:
+          route=board.locator(f'[data-destination="{destination}"]');expect(route).to_have_attribute('data-direction',direction)
+          assert route.evaluate("e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}"),destination
       if room not in seen:page.screenshot(path=str(OUT/f'{label}-{room}.png'))
       seen.add(room)
       spots=page.locator('.hide-spot')

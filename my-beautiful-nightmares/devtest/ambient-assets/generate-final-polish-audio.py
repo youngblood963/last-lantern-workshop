@@ -34,3 +34,14 @@ for sec in [1.4,4.9,9.2]:
 write('polish-drips',drip)
 v=np.arange(int(SR*.35))/SR
 write('polish-drop',.25*np.exp(-v*21)*np.sin(2*np.pi*(1100*v+500*v*v)))
+v=np.arange(int(SR*.9))/SR
+env=np.minimum(v*20,1)*np.minimum((.9-v)*15,1)
+write('polish-buzz',env*(.06*np.sin(2*np.pi*120*v)+.025*np.sin(2*np.pi*240*v)+.02*band(len(v),100,1200)))
+v=np.arange(int(SR*.85))/SR
+env=np.sin(np.pi*v/.85)**2
+write('polish-slurp',env*(.085*band(len(v),100,1500)+.03*np.sin(2*np.pi*(230*v+85*v*v))))
+simmer=.018*band(n,100,2200)
+for sec in rng.uniform(0,12,31):
+    count=int(SR*.12);v=np.arange(count)/SR;idx=(np.arange(count)+int(sec*SR))%n
+    simmer[idx]+=.045*np.exp(-v*30)*np.sin(2*np.pi*(340*v+700*v*v))
+write('polish-simmer',simmer)

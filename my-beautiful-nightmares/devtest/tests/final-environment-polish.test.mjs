@@ -53,3 +53,23 @@ test('weather scope excludes sheltered scenes, reduced motion and approved meado
  assert(!postRainRooms.includes('funhouse'));assert(!postRainRooms.includes('factory-basement'));
  assert(!flamePoints['six-storage']);assert(!flamePoints['six-garden']);assert(puddles['factory-interior'].length<=2);
 });
+
+import {localRegions} from '../localized-polish.mjs';
+import {beginWomanDeparture,womanDeparturePose,womanDepartureDuration} from '../farm-woman-departure.mjs';
+import {existsSync} from 'node:fs';
+test('localized artwork stays within scene boundaries and leaves approved Street and Garden unchanged',()=>{
+ for(const entries of Object.values(localRegions))for(const {box:[x,y,w,h]} of entries){
+  assert(x>=0&&y>=0&&w>0&&h>0&&x+w<=100&&y+h<=100);
+ }
+ assert(!localRegions.street);assert(!localRegions['six-castle-garden']);
+});
+test('dormant clothing artwork and dark cathedral/cup-free cottage are separate tracked variants',()=>{
+ for(const name of ['farm-scarecrow-dormant','farm-scarecrow-dormant-gloves','farm-scarecrow','cathedral-interior','cathedral-interior-dim','cottage-interior','cottage-interior-no-cup','farm-woman-wheelbarrow-walk'])assert(existsSync(new URL('../art/'+name+'.webp',import.meta.url)),name);
+});
+test('wheelbarrow departure occurs solely after successful delivery; reduced motion and Singing preserve progression',()=>{
+ const s={room:'farm-woods',story:{farm:{womanGone:true,shawl:true,wheelbarrow:true}}};
+ const before=structuredClone(s);assert(beginWomanDeparture(s,{now:1}));assert.deepEqual(s,before);
+ assert(!beginWomanDeparture(s,{reduced:true}));s.story.farm.wheelbarrow=false;assert(!beginWomanDeparture(s));
+ s.story.farm.wheelbarrow=true;s.story.farm.womanGone=false;assert(!beginWomanDeparture(s));
+ const p=womanDeparturePose(0),end=womanDeparturePose(womanDepartureDuration);assert(end.x>p.x&&end.y<p.y&&end.h<p.h);assert.equal(end.opacity,0);
+});

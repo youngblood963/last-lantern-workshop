@@ -1,4 +1,5 @@
-import {mountFinalPolish,finalAmbientChoice} from './final-environment-polish.mjs?v=1';
+import {beginWomanDeparture,mountWomanDeparture} from './farm-woman-departure.mjs?v=1';
+import {mountFinalPolish,finalAmbientChoice} from './final-environment-polish.mjs?v=2';
 import {createStreetGust} from './street-gust.mjs?v=1';
 import {beginSiblingDeparture,cancelSiblingDeparture,mountSiblingDeparture} from './sibling-departure.mjs?v=final-1';
 import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-polish-review-1';
@@ -46,7 +47,7 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
   startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=final-polish-review-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=final-polish-review-1';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=final-polish-review-2';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -1033,7 +1034,7 @@ function sprite(name,bounds,style = '') {
   const node = pos(name ? image(art(displayArt),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
   if(animatedCrow&&state.dialogue?.sceneEffect==='crow-caw')node.src=assetHref('crow-caw.webp');
   if(gracieRun){node.addEventListener('error',()=>{node.src=art(name);},{once:true});node.classList.add('farm-articulated-run');}
-  const fallback={'farm-scarecrow-base':'farm-scarecrow','farm-woman-stones':'farm-woman','six-broken-gargoyle':'gargoyle','six-restored-gargoyle':'gargoyle'}[name];
+  const fallback={'farm-scarecrow-base':'farm-scarecrow','farm-scarecrow-dormant':'farm-scarecrow-base','farm-scarecrow-dormant-gloves':'farm-scarecrow-dormant','farm-woman-stones':'farm-woman','six-broken-gargoyle':'gargoyle','six-restored-gargoyle':'gargoyle'}[name];
   if(fallback)node.addEventListener('error',()=>{node.src=art(fallback)},{once:true});
   if (name) node.dataset.sceneArt = name;
   else node.setAttribute('aria-hidden','true');
@@ -1106,7 +1107,8 @@ function finishDialogue(slimeFadeComplete = false) {
   if(boyDeparting){const adventure=state;beginDeparture(adventure,()=>{if(state===adventure&&state.room==='carousel-rear'&&!$('game').hidden)render();});}
   if(alternateDialogue(state,d))awardAchievements({earned:['alternate']});
   if(state.dialogue?.sceneEffect==='six-hellhound-play'&&state.dialogue.index%2===1)playAnimalEffect(gracieTouchBark);
-  if (womanLeaving && !state.dialogue) farm(state).crowArrival = true;
+  if (womanLeaving && !state.dialogue) {farm(state).crowArrival = true;beginWomanDeparture(state,{reduced:state.reduceMotion||reducedMotion.matches});}
+  if(d?.after==='witch'&&state.dialogue?.sceneEffect==='farm-stew')playEffect(polishSlurp);
   if (replay!==null && finishedHedge && !state.dialogue) complete();
 
   if (state.chapter === 1 && !state.dialogue && state.story.endingReady && !state.story.endingOffered) {
@@ -1206,7 +1208,10 @@ function renderCemetery(room,dialogue) {
   if (room === 'cottage-interior') {
     if (teddyAtCottage(state) || dialogue?.sceneEffect === 'undertaker-reveal') sprite('teddy',teddyBounds);
     if (dialogue?.sceneEffect === 'undertaker-reveal') sprite('undertaker-true',[57,31,19,57],'reveal');
-    else if (!state.found.includes('undertaker')) sprite('undertaker-human',[57,31,19,57]);
+    else if (!state.found.includes('undertaker')) {
+      sprite('undertaker-human',[57,31,19,57]);
+      if(!state.reduceMotion&&!reducedMotion.matches){const vapor=pos(el('span','polish-held-steam'),[68,35,2.2,8]);vapor.setAttribute('aria-hidden','true');stage.append(vapor);}
+    }
   }
   if (room === 'graveyard' && dialogue?.sceneEffect === 'skeleton-reveal') sprite('skeleton',[65,43,13,40],'skeleton-rise');
   if (room === 'mausoleum' && q.coffin) {
@@ -1239,6 +1244,7 @@ const playerHum = deferredEffect('https://assets.lastlanternworkshop.com/my-beau
 playerHum.volume = 0.42;
 const activeAnimalEffects = new Set([teddyPurr, gracieTouchBark, crowCaw]);
 const farmEffectInstances = new Map();
+const polishSlurp=deferredEffect('./ambient-assets/polish-slurp.ogg');polishSlurp.volume=.20;
 function playAnimalEffect(effect) {
   for (const active of activeAnimalEffects) if (active !== effect) active.pause();
   if (!activeAnimalEffects.has(effect)) activeAnimalEffects.add(effect);
@@ -1274,7 +1280,7 @@ function renderCathedral(room, dialogue) {
     if (conversation) sprite('lottie',[24,43,17,50]);
   }
   if (room === 'sacristy') {
-    sprite('spiderweb',[77,30,15,17]);
+    sprite('spiderweb',[77,30,15,17],'sacristy-collectible-web');
     if (!state.acquired.includes('spider')) sprite('sacristy-spider',[81,36,3,5]);
     if (dialogue?.after === 'banshee') sprite('banshee',[45,22,37,60],'reveal');
   }
@@ -1553,7 +1559,8 @@ function renderStage() {
   const background = chapterFive ? workshopLocations[room].art : chapterFour ? farmBackground(state) : chapterTwo ? chapterTwoBackground(room,cemetery(state))
     : room === 'porch' && porchOpen(state) ? 'door' : room;
   clearHighlight();
-  stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
+  const finalBackground=({'cathedral-interior':'cathedral-interior-dim','cottage-interior':'cottage-interior-no-cup'})[background]??background;
+  stage.replaceChildren(image(art(finalBackground),'scene',state.tutorial ? study.name : rooms[room][0]));
   mountApprovedAmbient(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
   mountRoundFour(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
   mountFinalPolish(stage,background,state,{reduced:state.reduceMotion||reducedMotion.matches});
@@ -1590,6 +1597,7 @@ function renderStage() {
   }
   if (chapterFour) {
     renderFarm(state,sprite);
+    mountWomanDeparture(stage,state,art,{reduced:state.reduceMotion||reducedMotion.matches});
     if (state.finished) stage.append(el('div','farm-fade-to-black'));
   }
   if (room === 'street' && !state.intro) sprite('lottie',[36,28,22,64]);

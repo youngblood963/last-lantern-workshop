@@ -213,6 +213,21 @@ export const ghostDialogue=[
  ['Ghost',"Oh! And if you ever need to walk through a wall or something, I've totally got you covered!"]
 ];
 
+// A first-time adventurer hears the cousin clue rather than claiming to have met the Banshee.
+export const ghostDialogueWithoutBanshee=[
+ ghostDialogue[0],
+ ['Ghost',"Hey, have you seen my cousin anywhere?"],
+ ['Lottie',"I don't think so."],
+ ['Ghost',"She usually hangs out at the old church. She's always locking herself in chests. It's, like, a thing with her."],
+ ['Ghost',"Love her to death, but, like, family gatherings are a nightmare."],
+ ...ghostDialogue.slice(5)
+];
+export function ghostDialogueFor(s){
+ // In a Chapter Six replay, imported Sanctuary companions are available for abilities,
+ // but were not recruited during that replay. Never infer this from the profile.
+ return has(s,'banshee')&&!s.story.castle?.replayBansheeSeeded?ghostDialogue:ghostDialogueWithoutBanshee;
+}
+
 // Previous approved dialogue has the same eight dialogue beats; keep the current beat on save/load.
 const previousGhostDialogue=[
  ['Ghost',"Oh! A visitor! I don't get many of those up here."],
@@ -234,11 +249,16 @@ export function restoreCastleDialogue(s){
  if(q.gargoyleRestored&&s.room==='six-rooftop'&&!q.gargoyleFarewell&&!d)return {lines:finalFarewell,index:0,after:'six-gargoyle-ready',sceneEffect:'six-gargoyle-farewell'};
  if(d?.sceneEffect==='six-gargoyle-farewell'&&d.after!=='six-gargoyle-ready')return {...d,lines:finalFarewell,after:'six-gargoyle-ready'};
  // Replace obsolete in-progress recruitment dialogue without changing puzzle or recruitment flags.
- if(d?.after==='ghost'&&Array.isArray(d.lines)&&JSON.stringify(d.lines)!==JSON.stringify(ghostDialogue)){
-  if(JSON.stringify(d.lines)===JSON.stringify(previousGhostDialogue)&&Number.isInteger(d.index)&&d.index>=0&&d.index<ghostDialogue.length)return {...d,lines:ghostDialogue};
-  const current=d.lines[d.index];
-  const index=ghostDialogue.findIndex(line=>JSON.stringify(line)===JSON.stringify(current));
-  return {...d,lines:ghostDialogue,index:Math.max(0,index)};
+ if(d?.after==='ghost'&&Array.isArray(d.lines)){
+  const target=ghostDialogueFor(s);
+  const saved=JSON.stringify(d.lines);
+  if(saved!==JSON.stringify(target)){
+   const recognized=[ghostDialogue,ghostDialogueWithoutBanshee,previousGhostDialogue].some(lines=>saved===JSON.stringify(lines));
+   if(recognized&&Number.isInteger(d.index)&&d.index>=0&&d.index<target.length)return {...d,lines:target};
+   const current=d.lines[d.index];
+   const index=target.findIndex(line=>JSON.stringify(line)===JSON.stringify(current));
+   return {...d,lines:target,index:Math.max(0,index)};
+  }
  }
  if(d&&Array.isArray(d.lines)&&d.lines.length&&d.lines.every(x=>Array.isArray(x)&&x.length===2&&x.every(y=>typeof y==='string'))&&Number.isInteger(d.index)&&d.index>=0&&d.index<d.lines.length){
   // Correct only the legacy impersonation label in saves already inside the Den dialogue.
@@ -404,7 +424,7 @@ export function castleInspect(s,t,cursor,selection){
  case 'caretaker':say(s,talk?"He's fast asleep. I'd better leave him alone.":"I wouldn't do that. It might wake him up.");break;
  case 'secret-wall':if(!(q.dogSecured&&q.bathDone)&&['undertaker','the-hollow-stag'].includes(a)){say(s,!q.dogSecured?"I'd better settle the dog first. He might hear me.":"She might hear us from the bathroom. Let’s wait until she's gone to bed.");}else if(['undertaker','the-hollow-stag'].includes(a)){q.button=true;lines(s,[['Lottie',a==='undertaker'?"There's a secret passage! That stone must be some sort of button.":"That's strange. The footprints lead right into the wall!"]],null,a==='undertaker'?'six-memory':'six-footprints');}else say(s,q.dogSecured&&q.bathDone?"That stone looks a little more worn than the others. I wonder why.":'Just ordinary stonework.');break;
  case 'stone-button':if(hand)lines(s,[['Caretaker','Huh? What was that? ...Blasted old castle.'],['Lottie','Phew! That was close.']],'six-tower','six-stone');else say(s,'A concealed stone button.');break;
- case 'ghost':if(talk)lines(s,ghostDialogue,'ghost');else say(s,'A ghost!');break;
+ case 'ghost':if(talk)lines(s,ghostDialogueFor(s),'ghost');else say(s,'A ghost!');break;
  case 'basement-wall':if(['undertaker','the-hollow-stag'].includes(a)){q.storageFound=true;lines(s,[q.storageVisited?['You','The hidden storage room is just beyond this wall.']:['Lottie',"There's something behind this wall! But how am I supposed to get in there?"]],null,a==='undertaker'?'six-memory':'six-footprints');}else if(q.storageFound&&a==='ghost'){s.room='six-storage';q.storageVisited=true;}else if(q.storageFound&&a==='banshee'){q.storageOpen=true;lines(s,[['Lottie','The wall has broken open!']],null,'six-masonry');}else if(q.storageVisited)speak(s,[['You','The hidden storage room is just beyond this wall.']]);else say(s,q.storageFound?"There's something behind this wall! But how am I supposed to get in there?":"These stones don't quite match the others. I wonder if something used to be here.");break;
  case 'floorboard':if(eye){q.floorFound=true;say(s,"There's something underneath that loose floorboard!");}else if(hand){if(q.floorRot){gardenKey(s);say(s,'A garden key!');}else{q.floorFound=true;say(s,"I can't reach it. The opening is too narrow.");}}else if(q.floorFound&&a==='zombie'){q.floorRot=true;say(s,'Now I can reach it.');}else if(q.floorFound&&a==='skeleton'){gardenKey(s);say(s,'A garden key!');}else fail();break;
  case 'soil':if(a==='monster-under-the-bed'){q.dug=true;lines(s,[['Lottie','Oh! A little flower bulb!'],['Lottie',"Something's watching me... but it doesn't seem angry."]],null,'six-dig');}else say(s,"The soil looks different here. I wonder if something's buried underneath.");break;
@@ -460,4 +480,5 @@ export function hintCastle(s){
  say(s,message);
  s.dialogue.hint=true;
 }
+
 

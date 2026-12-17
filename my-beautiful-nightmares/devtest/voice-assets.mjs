@@ -3675,5 +3675,37 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bb2bfef97ec5e70dc58b657ad5fa8fce7b413f8032e377cb8d30d19239ca33b7/second-gargoyle-final-05.mp3?v=second-gargoyle-final-1",
     "generationId": "glu3ufqufTorX70oReTS",
     "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  {
+    "speaker": "Ghost",
+    "text": "Hey, have you seen my cousin anywhere?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/55da62de4ad65aa8ba9d2387793302f4d85f4a8fd2605733cd360c60b99edee4/ghost-alt-01.mp3?v=ghost-alternate-1",
+    "voiceId": "somXctfkydzjnTPwyxlG",
+    "generationId": "7RbW5QuiIw5HsjJRRK0b",
+    "playbackTrimDb": -5.7
+  },
+  {
+    "speaker": "Lottie",
+    "text": "I don't think so.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c5e16dd30bfe9b89f244abea0f05682119e0580e1ff2beee1458578af8c76c67/ghost-alt-lottie.mp3?v=ghost-alternate-1",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "generationId": "U0HF5xTRBpneD3ZmxRFQ",
+    "playbackTrimDb": -2.4
+  },
+  {
+    "speaker": "Ghost",
+    "text": "She usually hangs out at the old church. She's always locking herself in chests. It's, like, a thing with her.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1d616c1c0d1ae0c087e22bebd1706b207351624d4d968c174eb2f4ea85de8325/ghost-alt-02.mp3?v=ghost-alternate-1",
+    "voiceId": "somXctfkydzjnTPwyxlG",
+    "generationId": "xONfhJ6mCQoMcx306Swh",
+    "playbackTrimDb": -4.4
+  },
+  {
+    "speaker": "Ghost",
+    "text": "Love her to death, but, like, family gatherings are a nightmare.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f0bcc595832e070f32ad9e22a7af5032583604cf64a618aeda2966f85db9c61d/ghost-alt-03.mp3?v=ghost-alternate-1",
+    "voiceId": "somXctfkydzjnTPwyxlG",
+    "generationId": "Q83L1EyAldVvHjl7eMFv",
+    "playbackTrimDb": -5.9
   }
 ];

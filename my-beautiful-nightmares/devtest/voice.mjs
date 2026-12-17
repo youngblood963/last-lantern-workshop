@@ -140,10 +140,10 @@ export function syncDialogueVoice(dialogue) {
   startVoice(speaker,text,url);
 }
 
-function startVoice(speaker,text,url,{signatureId,onState}={}){
+function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}={}){
   // Measured source loudness -28.5 to -25.9 LUFS; +6.5 dB retains
   // at least 2.3 dB true-peak headroom across all four original recordings.
-  const ctx=speaker==='Abomination'?voiceGainContext():null;
+  const ctx=speaker==='Abomination'&&!nativeFallback?voiceGainContext():null;
   let clip,source,gain;
   if(ctx){
     try{
@@ -169,15 +169,21 @@ function startVoice(speaker,text,url,{signatureId,onState}={}){
   function finish() {
     if (current?.clip === clip) stopVoice();
   }
+  // An origin without the CDN's CORS permission may still play the original
+  // media directly. Attempt native playback once rather than losing the line.
+  function recoverNative(){
+    if(!source||current?.clip!==clip||nativeFallback)return false;
+    stopVoice();startVoice(speaker,text,url,{signatureId,onState,nativeFallback:true});return true;
+  }
   clip.addEventListener('error', () => {
     diagnostic('audio loading or decoding failed', {speaker,text,url,mediaError:clip.error?.code});
-    finish();
+    if(!recoverNative())finish();
   }, options);
   clip.addEventListener('ended', finish, options);
   clip.addEventListener('pause', finish, options);
   clip.play().catch(error => {
     diagnostic('audio playback failed', {speaker,text,url,error});
-    finish();
+    if(error?.name!=='NotSupportedError'||!recoverNative())finish();
   });
   return true;
 }

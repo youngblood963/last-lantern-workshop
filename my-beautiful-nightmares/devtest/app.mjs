@@ -1043,7 +1043,7 @@ function finishDialogue(slimeFadeComplete = false) {
   if(epilogueState(state)&&(performance.now()<epilogueReadyAt||panel.open))return;
   const d=state.dialogue;
   const finalLine=d&&d.index+1===d.lines.length;
-  const boundary=state.tutorial===lessons.complete||['ending','troll','farm-complete','five-complete','six-homecoming'].includes(d?.after)
+  const boundary=state.tutorial===lessons.complete||['ending','troll','farm-complete','five-complete','six-homecoming','six-gargoyle-ready'].includes(d?.after)
     ||d?.sceneEffect==='razor-claws'||(state.chapter===4&&d?.after==='witch');
   if(replay===null&&finalLine&&boundary&&dialogueVoiceActive(d)){
     if(finalVoiceWait===null){
@@ -1432,7 +1432,7 @@ function renderStage() {
   if(storybook){if(Number.isInteger(storybook.curtainIndex))renderCurtain(storybook);else renderEpilogue(storybook);return;}
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
-    if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
+    if(['six-homecoming','six-gargoyle-ready'].includes(state.dialogue?.after)){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
     stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;

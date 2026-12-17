@@ -88,6 +88,8 @@ with sync_playwright() as pw:
             const {bios}=await import('./world.mjs');
             const record=JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto'));
             record.progress.found=Object.keys(bios);
+            // This fixture exercises the loadout, not the separately tested unlock modal.
+            localStorage.setItem('llw-mbn-hide-notified','1');
             record.progress.dialogue=null;
             localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify(record));
         }""")

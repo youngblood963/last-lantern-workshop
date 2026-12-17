@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 VIEWS=(('desktop',1440,900),('portrait',390,844),('landscape',844,390))
-ROSTER=['living-doll','werewolf','living-machine','abomination','ghost','gargoyle']
+ROSTER=['living-doll','werewolf','living-machine','abomination','ghost','gargoyle','troll']
 ARCHIVE=Path(__file__).resolve().parents[3]/'docs/audio-archive'
 FINAL='the-final-lullaby.mp3'
 KEEP='the-keeps-lullaby.mp3'
@@ -70,15 +70,30 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='Continue',exact=True).click()
         stage=page.locator('#stage')
         page.wait_for_function("(name)=>musicEvents.some(e=>e.type==='start'&&e.url?.endsWith(name))",arg=KEEP,timeout=30000)
+        # Exercise the owner-approved rooftop restoration and farewell, not the
+        # retired pre-restoration departure dialogue.
+        page.get_by_role('button',name='Talk',exact=True).click()
+        stage.locator('[data-target="original-gargoyle"]').click()
+        assert 'There you are!' in stage.locator('.bubble').inner_text()
+        def drain():
+            lines=[]
+            for _ in range(20):
+                bubble=stage.locator('.bubble')
+                if not bubble.is_visible(): return lines
+                lines.append(bubble.inner_text());bubble.click()
+            raise AssertionError('Unexpected rooftop dialogue loop')
+        drain()
+        page.get_by_role('button',name='Hand',exact=True).click()
+        page.locator('#abilities-button').click()
+        page.locator('[data-choice="troll"]').click()
+        page.get_by_role('button',name='Return to Scene',exact=True).click()
+        stage.locator('[data-target="broken-gargoyle"]').click()
+        lines=drain();assert any('almost midnight' in line for line in lines),lines
+        assert not page.evaluate("(name)=>musicEvents.some(e=>e.type==='start'&&e.url?.endsWith(name))",FINAL)
         page.locator('#abilities-button').click()
         page.locator('[data-choice="gargoyle"]').click()
         page.get_by_role('button',name='Return to Scene',exact=True).click()
         stage.locator('[data-target="sky"]').click()
-        assert "Where to now?" in stage.locator('.bubble').inner_text()
-        stage.locator('.bubble').click()
-        assert "almost midnight" in stage.locator('.bubble').inner_text()
-        assert not page.evaluate("(name)=>musicEvents.some(e=>e.type==='start'&&e.url?.endsWith(name))",FINAL)
-        stage.locator('.bubble').click()
         page.wait_for_function("(name)=>musicEvents.some(e=>e.type==='start'&&e.url?.endsWith(name))",arg=FINAL,timeout=30000)
         events=page.evaluate('musicEvents')
         castle_stop=next(e for e in events if e['type']=='stop' and e.get('url','').endswith(KEEP))

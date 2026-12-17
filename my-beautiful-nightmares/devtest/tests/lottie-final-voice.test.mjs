@@ -31,7 +31,7 @@ test('each final recording plays at existing voice volume, ducks soundtrack, rel
  globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
  globalThis.window={AudioContext:class {state='running';destination={};currentTime=0;createGain(){const g={gain:{value:1,cancelScheduledValues(){},setValueAtTime(v){this.value=v},setTargetAtTime(v){this.value=v}},connect(){}};gains.push(g);return g}}};
  globalThis.Audio=class extends EventTarget {constructor(url){super();this.src=url;this.volume=1;clips.push(this)}play(){this.dispatchEvent(new Event('playing'));return Promise.resolve()}pause(){this.dispatchEvent(new Event('pause'))}removeAttribute(){}load(){}};
- const audio=await import('../audio.mjs?v=independent-audio-1');
+ const audio=await import('../audio.mjs?v=runtime-audit-1');
  const voice=await import('../voice.mjs?v=lottie-final-test');
  audio.enterMusicLibrary();audio.unlockSound();assert.equal(gains[0].gain.value,.30);
  for(const r of manifest.recordings){

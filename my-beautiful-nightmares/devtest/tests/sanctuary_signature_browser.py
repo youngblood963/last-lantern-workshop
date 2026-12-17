@@ -31,7 +31,7 @@ def verify(page,id,name):
  pic=page.locator('.bio-portrait img');pic.evaluate('e=>e.decode()')
  p=player.bounding_box();r=pic.bounding_box()
  assert p['width']>=44 and p['height']>=44 and p['y']>=r['y']+r['height']-1,(name,p,r)
- rec=page.evaluate("""async id=>(await import('./voice.mjs?v=clue-corrections-1')).signatureRecording(id)""",id)
+ rec=page.evaluate("""async id=>(await import('./voice.mjs?v=runtime-audit-1')).signatureRecording(id)""",id)
  player.click()
  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
  assert player.get_attribute('aria-pressed')=='true'
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
  for w,h in [(1440,900),(390,844),(844,390)]:
   ctx=browser.new_context(viewport={'width':w,'height':h})
-  ctx.add_init_script("""window.__sanctuaryAudio=[];const Native=window.Audio;window.Audio=function(src){const a=new Native(src);a.initial=src;window.__sanctuaryAudio.push(a);return a;};window.Audio.prototype=Native.prototype;""")
+  ctx.add_init_script("""window.__sanctuaryAudio=[];const Native=window.Audio;window.Audio=function(...args){const a=new Native(...args);const play=a.play;a.play=function(...params){a.initial=a.src;return play.apply(a,params);};window.__sanctuaryAudio.push(a);return a;};window.Audio.prototype=Native.prototype;""")
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   seed(page,ALL)
   for scene,items in SCENES:

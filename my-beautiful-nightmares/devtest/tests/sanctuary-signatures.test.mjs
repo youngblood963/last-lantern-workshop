@@ -4,7 +4,7 @@ import {rosterIds,mergeProfile,readProfile} from '../postgame.mjs';
 import {voiceAssets} from '../voice-assets.mjs';
 import {signatureSelections,hellhoundBark} from '../signature-audio.mjs';
 import {signatureRecording,toggleSignatureVoice,stopSignatureVoice,suspendVoiceForSanctuary,syncDialogueVoice,clearDialogueVoice,voiceEnabled,setVoiceEnabled} from '../voice.mjs';
-import {unlockSound,setSoundEnabled,setMusicVolume} from '../audio.mjs?v=independent-audio-1';
+import {unlockSound,setSoundEnabled,setMusicVolume} from '../audio.mjs?v=runtime-audit-1';
 
 const instances=[];
 class FakeAudio extends EventTarget{

@@ -31,6 +31,11 @@ with sync_playwright() as pw:
      page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&e.volume===0.8)',arg=by_text[text]['r2Url'],timeout=20000)
      seen.append(text)
     b.click()
+    # The finale now intentionally waits for the final Lottie voice to finish.
+    # Do not repeatedly click (or count) the same still-visible dialogue beat.
+    if text.endswith("It's almost midnight!"):
+     expect(b).to_be_hidden(timeout=35000)
+     return
    raise AssertionError('Dialogue loop')
   page.get_by_role('button',name='Talk',exact=True).click();page.locator('#stage [data-target=original-gargoyle]').click()
   drain()

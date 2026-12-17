@@ -46,7 +46,7 @@ let volume=.30;
 try { const v=localStorage.getItem('llw-mbn-music-volume'); if(v!==null&&Number.isFinite(Number(v)))volume=Math.max(0,Math.min(1,Number(v))); } catch {}
 export function musicVolume(){return volume;}
 export function setMusicVolume(value){volume=Math.max(0,Math.min(1,Number(value)||0));try{localStorage.setItem('llw-mbn-music-volume',String(volume));}catch{}updateMusicGain();}
-export function enterMusicLibrary(){if(context)stopScores(context.currentTime);desiredTrack=null;}
+export function enterMusicLibrary(){cancelPendingTrack();if(context)stopScores(context.currentTime);desiredTrack=null;}
 const fadeSeconds = 1.5;
 const finalFadeSeconds = 2.6;
 const effects = new Set();
@@ -70,11 +70,11 @@ export function setEffectVolume(value){
 export function musicEnabled(){return enabled;}
 export function setMusicEnabled(value){
   enabled=Boolean(value);remember('llw-mbn-music-enabled',enabled?'on':'off');
-  updateMusicGain();if(enabled)unlockSound();
+  updateMusicGain();if(enabled)unlockSound();else cancelPendingTrack();
 }
 export function setEffectsEnabled(value){
   sfxEnabled=Boolean(value);remember('llw-mbn-sfx-enabled',sfxEnabled?'on':'off');
-  if(!sfxEnabled)for(const effect of effects)effect.pause();
+  if(!sfxEnabled)stopActiveEffects();
 }
 
 let context;
@@ -85,6 +85,7 @@ let currentTrack;
 let fadingTrack;
 let pendingTrack;
 let epilogueBuffer;
+let epilogueController;
 let epilogueStartAt=0;
 let campaignFadeIn=false;
 
@@ -109,6 +110,8 @@ function updateMusicGain() {
   else musicGain.gain.setTargetAtTime((musicDucked ? 0.25 : 1)*volume, now, 0.04);
 }
 
+export function stopActiveEffects(){for(const effect of [...effects])effect.pause();}
+export function deferredEffect(url){const clip=new Audio();clip.preload='none';clip.src=url;return clip;}
 export function playEffect(effect) {
   if (!sfxEnabled) return;
   if(!effectBases.has(effect))effectBases.set(effect,effect.volume);
@@ -129,9 +132,8 @@ export function playEffect(effect) {
   }
 }
 
-export function unlockSound() {
-  if (!enabled) return;
-  const AudioContext = window.AudioContext ?? window.webkitAudioContext;
+function ensureAudioContext() {
+  const AudioContext = globalThis.window?.AudioContext ?? globalThis.window?.webkitAudioContext;
   if (!AudioContext) return;
   if (!context) {
     context = new AudioContext();
@@ -140,16 +142,26 @@ export function unlockSound() {
     updateMusicGain();
   }
   if (context.state !== 'running') context.resume().catch(() => {});
-  syncTrack();
+  return context;
+}
+
+export function unlockSound() {
+  if (!enabled) return;
+  if(ensureAudioContext())syncTrack();
+}
+
+// Independent voice gain, using the same unlocked audio device but bypassing
+// the music bus. The original R2 recording is never changed or re-encoded.
+export function voiceGainContext(){
+  try{const ctx=ensureAudioContext();return typeof ctx?.createMediaElementSource==='function'?ctx:null;}catch{return null;}
 }
 
 // Decode the finale during the rooftop farewell; no source is started here.
 export function prepareEpilogueSoundtrack() {
   if(!context || !enabled || epilogueBuffer)return;
-  epilogueBuffer=decodeTrack(finalLullaby).catch(error=>{
-    epilogueBuffer=undefined;
-    return null;
-  });
+  const controller=new AbortController();epilogueController=controller;
+  epilogueBuffer=boundedDecode(decodeTrack(finalLullaby,controller.signal),controller).catch(()=>null);
+
 }
 function stopScores(now) {
   fadingTrack?.source.stop(now);
@@ -177,6 +189,7 @@ function fadeToSilence(now, seconds) {
 // chapter begins, and never start a track just because artwork is displayed.
 export function fadeCampaignSoundtrack(){
   desiredTrack=null;
+  cancelPendingTrack();
   campaignFadeIn=true;
   if(!context)return 0;
   const now=context.currentTime;
@@ -205,27 +218,46 @@ export function selectSoundtrack(section) {
     }
   }
   desiredTrack=track;
+  cancelPendingTrack();
+  if(section==='title'||section==='credits'||section==='credits-end'){epilogueController?.abort();epilogueController=undefined;epilogueBuffer=undefined;}
   syncTrack();
 }
 
+function cancelPendingTrack(){
+  const old=pendingTrack;pendingTrack=undefined;old?.controller.abort();
+}
 function syncTrack() {
   if (!context || !enabled || !desiredTrack || pendingTrack || currentTrack?.url === desiredTrack) return;
-  const url = desiredTrack;
-  pendingTrack = loadTrack(url).finally(() => {
-    pendingTrack = undefined;
-    if (url !== desiredTrack) syncTrack();
+  const request={url:desiredTrack,controller:new AbortController()};
+  pendingTrack=request;
+  loadTrack(request).finally(() => {
+    // A stale request must never clear or delay its replacement.
+    if(pendingTrack===request)pendingTrack=undefined;
   });
 }
 
-async function decodeTrack(url) {
-  const response=await fetch(url);
+async function decodeTrack(url,signal) {
+  const response=await fetch(url,{signal});
   if(!response.ok)throw new Error(`Soundtrack HTTP ${response.status}`);
   return context.decodeAudioData(await response.arrayBuffer());
 }
-async function loadTrack(url) {
+// Cancel waiting immediately even if an audio decoder cannot be interrupted.
+async function boundedDecode(decoded,controller){
+  let timer,abort;
+  try{return await Promise.race([decoded,new Promise((_,reject)=>{
+    abort=()=>reject(new Error('Soundtrack load cancelled'));
+    controller.signal.addEventListener('abort',abort,{once:true});
+    if(controller.signal.aborted)abort();
+    timer=setTimeout(()=>controller.abort(),20000);
+  })]);}finally{clearTimeout(timer);controller.signal.removeEventListener('abort',abort);}
+}
+async function loadTrack(request) {
+  const {url,controller}=request;
   try {
-    const buffer = url===finalLullaby && epilogueBuffer ? (await epilogueBuffer || await decodeTrack(url)) : await decodeTrack(url);
-    if (!enabled || url !== desiredTrack) return;
+    const decoded=url===finalLullaby&&epilogueBuffer ? (async()=>await epilogueBuffer||await decodeTrack(url,controller.signal))() : decodeTrack(url,controller.signal);
+    const buffer=await boundedDecode(decoded,controller);
+    if (!enabled || url !== desiredTrack || pendingTrack!==request || controller.signal.aborted) return;
+    if(url===finalLullaby){epilogueController=undefined;epilogueBuffer=undefined;}
 
     const source = context.createBufferSource();
     const gain = context.createGain();
@@ -268,7 +300,7 @@ async function loadTrack(url) {
     currentTrack = {url, source, gain, level, startedAt: currentTrack || campaignFadeIn ? now : now - fadeSeconds};
     campaignFadeIn=false;
   } catch (error) {
-    console.warn('My Beautiful Nightmares soundtrack could not load.', error);
+    if(pendingTrack===request)console.warn('My Beautiful Nightmares soundtrack could not load.', error);
   }
 }
 

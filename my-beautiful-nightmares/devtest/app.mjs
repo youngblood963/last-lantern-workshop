@@ -17,10 +17,10 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=younger-rear-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=younger-rear-1';
-import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=second-gargoyle-final-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive } from './voice.mjs?v=runtime-audit-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
-import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=independent-audio-1';
-import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=independent-audio-1';
+import { playEffect, stopActiveEffects, deferredEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=runtime-audit-1';
+import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=runtime-audit-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=independent-playtest-1';
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=owner-retest-3';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
@@ -263,7 +263,7 @@ let collectionPage = 0;
 let storageBlocked = false;
 let spriteTransition = false;
 let rooftopBoyTimer;
-let epilogueTimer, epilogueRenderKey, epilogueRenderState, epilogueReadyAt=0;
+let epilogueTimer, epilogueDecodeTimer, epilogueRenderKey, epilogueRenderState, epilogueReadyAt=0;
 const optionsHome=$('options').parentElement;
 const epiloguePreloads=new Map();
 function preloadEpilogueArt(name) {
@@ -274,7 +274,7 @@ function preloadEpilogueArt(name) {
   }
 }
 function clearEpiloguePresentation() {
-  clearTimeout(epilogueTimer);
+  clearTimeout(epilogueTimer);clearTimeout(epilogueDecodeTimer);
   epilogueRenderKey=null;epilogueRenderState=null;epilogueReadyAt=0;
 }
 function epilogueLater(delay,fn) {
@@ -321,9 +321,9 @@ function startCampaignHandoff(next){
   if(state.tutorial||next.chapter===1)unlockMumbles();
   // Commit the next starting state before any fade, navigation, or refresh.
   const record={next,saved:putSave('auto','Autosave',next),timer:null};
-  campaignHandoff=record;campaignScreen.inert=true;
+  campaignHandoff=record;campaignScreen.inert=true;syncWorkshopAnimation();
   if(record.saved){savedSnapshot=persistedSnapshot=JSON.stringify(next);}
-  stopEnvironmentalEffect();
+  stopEnvironmentalEffect();stopActiveEffects();
   clearDialogueVoice();
   stopSignatureVoice();
   cathedralMoan.pause();playerHum.pause();
@@ -1043,7 +1043,7 @@ function finishDialogue(slimeFadeComplete = false) {
   if(epilogueState(state)&&(performance.now()<epilogueReadyAt||panel.open))return;
   const d=state.dialogue;
   const finalLine=d&&d.index+1===d.lines.length;
-  const boundary=state.tutorial===lessons.complete||['ending','troll','farm-complete','five-complete','six-homecoming'].includes(d?.after)
+  const boundary=state.tutorial===lessons.complete||['ending','troll','farm-complete','five-complete','six-homecoming','six-gargoyle-ready'].includes(d?.after)
     ||d?.sceneEffect==='razor-claws'||(state.chapter===4&&d?.after==='witch');
   if(replay===null&&finalLine&&boundary&&dialogueVoiceActive(d)){
     if(finalVoiceWait===null){
@@ -1200,12 +1200,12 @@ function renderCemetery(room,dialogue) {
 }
 
 // Cat Purring wav by Belhene (CC0): https://freesound.org/people/Belhene/sounds/157837/
-const teddyPurr = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/69d436681ea5497f6e0d95f57937528b19e6c42b65fa8ae0b22d788bca0108be/teddy-purr.mp3');
-const gracieTouchBark = new Audio(hellhoundBark);
+const teddyPurr = deferredEffect('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/69d436681ea5497f6e0d95f57937528b19e6c42b65fa8ae0b22d788bca0108be/teddy-purr.mp3');
+const gracieTouchBark = deferredEffect(hellhoundBark);
 gracieTouchBark.volume = 0.4;
-const crowCaw = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/4e3155aa2547e66a6577782d303e3155eb40df05e802531fad78c34b1340327f/crow-caw.mp3');
+const crowCaw = deferredEffect('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/4e3155aa2547e66a6577782d303e3155eb40df05e802531fad78c34b1340327f/crow-caw.mp3');
 crowCaw.volume = 0.6;
-const playerHum = new Audio('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/fc247e02a1137a4c4ebd35ac98ae5a48a86b739702758cd75ecbcf818259570f/player-hum.mp3');
+const playerHum = deferredEffect('https://assets.lastlanternworkshop.com/my-beautiful-nightmares/audio/fc247e02a1137a4c4ebd35ac98ae5a48a86b739702758cd75ecbcf818259570f/player-hum.mp3');
 playerHum.volume = 0.42;
 const activeAnimalEffects = new Set([teddyPurr, gracieTouchBark, crowCaw]);
 const farmEffectInstances = new Map();
@@ -1215,7 +1215,7 @@ function playAnimalEffect(effect) {
   playEffect(effect);
 }
 
-const cathedralMoan = new Audio('./art/sacristy-moan.wav');
+const cathedralMoan = deferredEffect('./art/sacristy-moan.wav');
 cathedralMoan.volume = 0.13;
 
 function scheduleCathedralEvents() {
@@ -1346,11 +1346,15 @@ function renderEpilogue(e) {
     // Do not begin a fade until the actual next illustration is decoded.
     stage.classList.remove('epilogue-animate');
     const activeState=state,activeKey=key;
-    Promise.allSettled([incoming.decode(),outgoing.decode()]).then(([next])=>{
+    const decoded=Promise.allSettled([incoming.decode(),outgoing.decode()]);
+    let decodeTimer;
+    Promise.race([decoded,new Promise(resolve=>{decodeTimer=epilogueDecodeTimer=setTimeout(()=>resolve([{status:'rejected'}]),12000);})]).then(([next])=>{
+      clearTimeout(decodeTimer);
       if(state!==activeState||epilogueRenderKey!==activeKey||$('game').hidden)return;
       if(next.status==='rejected'){
         const retry=button('Retry illustration',()=>{clearEpiloguePresentation();render();},'epilogue-retry');
-        stage.append(retry);retry.focus({preventScroll:true});return;
+        const proceed=button('Continue without illustration',()=>{if(state===activeState&&epilogueRenderKey===activeKey){showEpiloguePage(state);render();}},'curtain-next');
+        const recovery=el('div','epilogue-recovery');recovery.append(retry,proceed);stage.append(recovery);retry.focus({preventScroll:true});return;
       }
       stage.classList.add('epilogue-animate');
       epilogueLater(pause+out+hold+fadeIn,()=>{showEpiloguePage(state);render();});
@@ -1428,7 +1432,7 @@ function renderStage() {
   if(storybook){if(Number.isInteger(storybook.curtainIndex))renderCurtain(storybook);else renderEpilogue(storybook);return;}
   if (state.chapter === 6 && !state.tutorial) {
     const scene = castleLocations[room];
-    if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
+    if(['six-homecoming','six-gargoyle-ready'].includes(state.dialogue?.after)){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
     stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
@@ -1723,6 +1727,7 @@ function render() {
     }
   }
   scheduleCampaignCompletion();
+  syncWorkshopAnimation();
 }
 function openPanel(title,...children) {
   clearHighlight();
@@ -1829,16 +1834,16 @@ function enterHideSeek(){
   if(!access.unlocked||hideActive)return;
   const fromTitle=!$('title-screen').hidden;
   hideActive={}; // guard panel close, animation and campaign timers during the minigame
-  stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();cathedralMoan.pause();playerHum.pause();
+  stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();stopActiveEffects();cathedralMoan.pause();playerHum.pause();
   clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
   clearTimeout(completionTimer);completionTimer=null;
-  $('game').hidden=$('title-screen').hidden=true;
+  $('game').hidden=$('title-screen').hidden=true;syncWorkshopAnimation();
   if(panel.open)panel.close();
   selectSoundtrack('hide-seek');unlockSound();
   hideActive=openHideSeek({root:$('hide-seek'),roster:rosterIds,bios,art,profile:access,
     reduced:()=>motionPreference(state.reduceMotion)||reducedMotion.matches,
     onResult:result=>{if(result.completed)awardAchievements({earned:['hide-round',...(result.improved?['hide-best']:[])]});},
-    onExit:()=>{hideActive=null;$('title-screen').hidden=!fromTitle;$('game').hidden=fromTitle;selectSoundtrack(fromTitle?'title':adventureSoundtrack());sanctuary(collectionPage);}
+    onExit:()=>{hideActive=null;$('title-screen').hidden=!fromTitle;$('game').hidden=fromTitle;selectSoundtrack(fromTitle?'title':adventureSoundtrack());sanctuary(collectionPage);syncWorkshopAnimation();}
   });
 }
 function sanctuary(page = collectionPage) {
@@ -1868,11 +1873,12 @@ function complete() {
   scheduleCampaignCompletion();
 }
 function launch(progress, source) {
+  epiloguePreloads.clear();sofaPreload=undefined;
   containerInspection=null;
   clearCampaignPresentation();
   if(source!=='replay'){replay=replayOrigin=null;replaySeed=new Set();}
   stopLibrary();clearCurtain();clearEpiloguePresentation();
-  stopEnvironmentalEffect();
+  stopEnvironmentalEffect();stopActiveEffects();
   stopAbilityAnimation();
   mausoleumRattle = null;
   state = progress;
@@ -1923,9 +1929,10 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  epiloguePreloads.clear();sofaPreload=undefined;
   registerDiscoveries();trackAchievements();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
   clearEpiloguePresentation();
-  stopEnvironmentalEffect();
+  stopEnvironmentalEffect();stopActiveEffects();
   clearDialogueVoice();
   selectSoundtrack('title');
   clearTimeout(bubbleTimer);
@@ -1935,6 +1942,7 @@ function titleScreen() {
   if (panel.open) panel.close();
   $('game').hidden = true;
   $('title-screen').hidden = false;
+  stage.replaceChildren();navigationRoutes=[];syncWorkshopAnimation();
   updateTitleActions();
   state.reduceMotion=motionPreference(getSave('auto')?.progress.reduceMotion??state.reduceMotion);
   document.documentElement.classList.toggle('reduce',state.reduceMotion);
@@ -2152,13 +2160,19 @@ panel.addEventListener('close',() => {
   }
   stage.querySelector('.bubble')?.focus({preventScroll:true});
 });
-titleScreen();
-setInterval(tickAchievements,100);
-
 // Keep motion tied to the live scene clock, never to time outside the game.
 let previousWorkshopFrame = performance.now();
 let workshopAutosave = previousWorkshopFrame;
+let workshopFrame=null;
+function workshopAnimating(){return !campaignHandoff&&!hideActive&&!document.hidden&&!$('game').hidden&&state.chapter===5&&state.room==='factory-parking'&&workshop(state).slime?.status==='moving';}
+function syncWorkshopAnimation(){
+  if(workshopAnimating()){
+    if(workshopFrame===null){previousWorkshopFrame=workshopAutosave=performance.now();workshopFrame=requestAnimationFrame(animateWorkshop);}
+  }else if(workshopFrame!==null){cancelAnimationFrame(workshopFrame);workshopFrame=null;}
+}
 function animateWorkshop(now) {
+  workshopFrame=null;
+  if(!workshopAnimating())return;
   const delta = Math.min(now - previousWorkshopFrame,100);
   previousWorkshopFrame = now;
   if (!campaignHandoff && state.chapter === 5 && state.room === 'factory-parking' && !$('game').hidden) {
@@ -2176,9 +2190,11 @@ function animateWorkshop(now) {
       }
     }
   }
-  requestAnimationFrame(animateWorkshop);
+  if(workshopAnimating()&&workshopFrame===null)workshopFrame=requestAnimationFrame(animateWorkshop);
 }
-requestAnimationFrame(animateWorkshop);
+document.addEventListener('visibilitychange',syncWorkshopAnimation);
+titleScreen();
+setInterval(tickAchievements,100);
 window.addEventListener('pagehide',() => { if (!$('game').hidden) autosave(); });
 
 

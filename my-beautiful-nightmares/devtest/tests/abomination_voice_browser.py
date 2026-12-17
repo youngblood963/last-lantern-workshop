@@ -13,7 +13,8 @@ with sync_playwright() as pw:
         ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=mobile,is_mobile=mobile,reduced_motion='reduce')
         def serve(route):route.fulfill(body=clips[route.request.url],content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'})
         for url in clips:ctx.route(url,serve)
-        ctx.add_init_script("""localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-sound','off');window.abominationEvents=[];
+        ctx.add_init_script("""localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-sound','off');window.abominationEvents=[];window.abominationGains=[];
+        const connect=MediaElementAudioSourceNode.prototype.connect;MediaElementAudioSourceNode.prototype.connect=function(node,...args){window.abominationGains.push(node.gain?.value);return connect.call(this,node,...args);};
         const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...args){const url=this.currentSrc||this.src;this.addEventListener('playing',()=>window.abominationEvents.push({url,duration:this.duration}),{once:true});return play.apply(this,args)};""")
         page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(URL,wait_until='domcontentloaded')
@@ -34,6 +35,7 @@ with sync_playwright() as pw:
             page.locator('#stage .bubble').click()
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
         assert 'castle-recruit-color' in flower.get_attribute('class')
+        assert page.evaluate('abominationGains.length===4 && abominationGains.every(v=>Math.abs(v-10**(.325))<.001)')
         assert not errors,errors
         print(f'{label}: all four actual recordings played; flower-holding artwork and color recruitment synchronized',flush=True)
         ctx.close()

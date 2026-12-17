@@ -17,15 +17,11 @@ jobs:
         with:
           sparse-checkout: |
             my-beautiful-nightmares/devtest
-            docs/audio-archive/voice-recovery
-            docs/audio-archive/chapter-six-lottie
-            docs/audio-archive/chapter-six-housekeeper
-            docs/audio-archive/chapter-six-abomination
-            docs/audio-archive/chapter-six-caretaker
-            docs/audio-archive/chapter-six-vampire
-            docs/audio-archive/chapter-six-ghost
-            docs/audio-archive/lottie-audit-corrections
-            docs/audio-archive/lottie-clue-corrections
+            docs/audio-archive
+            docs/mbn-artistic-playthrough
+            docs/artwork-hosting
+            docs/audio-hosting
+            docs/my-beautiful-nightmares
             tools
           sparse-checkout-cone-mode: true
       - uses: actions/setup-node@v4

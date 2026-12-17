@@ -1,4 +1,4 @@
-import { setMusicDucked } from './audio.mjs?v=independent-audio-1';
+import { setMusicDucked, voiceGainContext } from './audio.mjs?v=runtime-audit-1';
 import { voiceAssets } from './voice-assets.mjs?v=second-gargoyle-final-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
@@ -77,9 +77,10 @@ export function setVoiceEnabled(value) {
 
 function stopVoice() {
   if (!current) return;
-  const {clip, events, onState} = current;
+  const {clip, events, onState, source, gain} = current;
   current = undefined;
   events.abort();
+  source?.disconnect();gain?.disconnect();
   clip.pause();
   clip.removeAttribute('src');
   clip.load();
@@ -139,13 +140,24 @@ export function syncDialogueVoice(dialogue) {
   startVoice(speaker,text,url);
 }
 
-function startVoice(speaker,text,url,{signatureId,onState}={}){
-  const clip = new Audio(url);
+function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}={}){
+  // Measured source loudness -28.5 to -25.9 LUFS; +6.5 dB retains
+  // at least 2.3 dB true-peak headroom across all four original recordings.
+  const ctx=speaker==='Abomination'&&!nativeFallback?voiceGainContext():null;
+  let clip,source,gain;
+  if(ctx){
+    try{
+      clip=new Audio();clip.crossOrigin='anonymous';
+      gain=ctx.createGain();gain.gain.value=10**(6.5/20);
+      source=ctx.createMediaElementSource(clip);source.connect(gain).connect(ctx.destination);
+      clip.src=url;
+    }catch{source?.disconnect();gain?.disconnect();source=gain=null;clip=new Audio(url);}
+  }else clip=new Audio(url);
   if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
   if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
   const baseVolume=clip.volume;clip.volume=baseVolume*volume;
-  current = {clip, baseVolume, events, speaker, text, url, signatureId, onState};
+  current = {clip, baseVolume, events, speaker, text, url, signatureId, onState, source, gain};
   onState?.(true);
   const options = {signal: events.signal};
   clip.addEventListener('playing', () => {
@@ -157,15 +169,21 @@ function startVoice(speaker,text,url,{signatureId,onState}={}){
   function finish() {
     if (current?.clip === clip) stopVoice();
   }
+  // An origin without the CDN's CORS permission may still play the original
+  // media directly. Attempt native playback once rather than losing the line.
+  function recoverNative(){
+    if(!source||current?.clip!==clip||nativeFallback)return false;
+    stopVoice();startVoice(speaker,text,url,{signatureId,onState,nativeFallback:true});return true;
+  }
   clip.addEventListener('error', () => {
     diagnostic('audio loading or decoding failed', {speaker,text,url,mediaError:clip.error?.code});
-    finish();
+    if(!recoverNative())finish();
   }, options);
   clip.addEventListener('ended', finish, options);
   clip.addEventListener('pause', finish, options);
   clip.play().catch(error => {
     diagnostic('audio playback failed', {speaker,text,url,error});
-    finish();
+    if(error?.name!=='NotSupportedError'||!recoverNative())finish();
   });
   return true;
 }

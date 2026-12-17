@@ -1,3 +1,4 @@
+import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=round4-private';
 import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
 import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
 import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
@@ -324,7 +325,7 @@ function startCampaignHandoff(next){
   if(state.tutorial||next.chapter===1)unlockMumbles();
   // Commit the next starting state before any fade, navigation, or refresh.
   const record={next,saved:putSave('auto','Autosave',next),timer:null};
-  campaignHandoff=record;campaignScreen.inert=true;syncWorkshopAnimation();
+  campaignHandoff=record;stopRoundFourAudio();campaignScreen.inert=true;syncWorkshopAnimation();
   if(record.saved){savedSnapshot=persistedSnapshot=JSON.stringify(next);}
   stopEnvironmentalEffect();stopActiveEffects();
   feedbackLifetime.stop();
@@ -1027,8 +1028,9 @@ stage.addEventListener('click',e=>{
 function sprite(name,bounds,style = '') {
   const animatedCrow=name==='farm-crow'&&!state.reduceMotion&&!reducedMotion.matches&&!style.includes('landing');
   const gracieRun=name==='farm-gracie'&&style.includes('farm-dog-run');
-  const displayArt=gracieRun?'farm-gracie-run':animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
+  const displayArt=gracieRun?'farm-gracie-run':animatedCrow?'ability-crow-idle':name;
   const node = pos(name ? image(art(displayArt),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
+  if(animatedCrow&&state.dialogue?.sceneEffect==='crow-caw')node.src=assetHref('crow-caw.webp');
   if(gracieRun){node.addEventListener('error',()=>{node.src=art(name);},{once:true});node.classList.add('farm-articulated-run');}
   const fallback={'farm-scarecrow-base':'farm-scarecrow','farm-woman-stones':'farm-woman','six-broken-gargoyle':'gargoyle','six-restored-gargoyle':'gargoyle'}[name];
   if(fallback)node.addEventListener('error',()=>{node.src=art(fallback)},{once:true});
@@ -1179,7 +1181,7 @@ function renderCemetery(room,dialogue) {
   const crows = room==='cemetery-entrance'?[[[21,6.3,9,14],false],[[69.5,6.8,9,14],true]]:room==='graveyard'?[[[2.7,10.4,6.1,8.4],false],[[18.5,16,4,7],true]]:room==='cottage-front'?[[[92,63,7.5,10.4],true]]:[];
   for(const [i,[bounds,flip]] of crows.entries()){
     const crow=sprite('farm-crow',bounds,`decorative-crow ${flip?'crow-flip':''}`);
-    if(i&&!state.reduceMotion&&!reducedMotion.matches)crow.src=art('ability-crow-idle')+'?phase=right';
+    if(i&&!state.reduceMotion&&!reducedMotion.matches&&state.dialogue?.sceneEffect!=='crow-caw')crow.src=art('ability-crow-idle')+'?phase=right';
   }
   const props = {
     'cemetery-entrance':{toy:[81,80,4,5],toe:[13.375,85.5,3,4]},
@@ -1461,7 +1463,9 @@ function renderStage() {
     if(['six-homecoming','six-gargoyle-ready'].includes(state.dialogue?.after)){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
     stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
-    mountApprovedAmbient(stage,castleSceneArt(state),{reduced:state.reduceMotion||reducedMotion.matches});
+    const sceneBackground=state.dialogue?.sceneEffect==='six-den-peek'?'six-den-occupied':castleSceneArt(state);
+    if(sceneBackground!=='six-castle-garden')mountApprovedAmbient(stage,sceneBackground,{reduced:state.reduceMotion||reducedMotion.matches});
+    mountRoundFour(stage,sceneBackground,{reduced:state.reduceMotion||reducedMotion.matches});
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1533,6 +1537,7 @@ function renderStage() {
   clearHighlight();
   stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
   mountApprovedAmbient(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
+  mountRoundFour(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
   const environment = actionFor('environment');
   if (environment) {
     // Append before the object and exit buttons so they take pointer priority.
@@ -1691,6 +1696,18 @@ function syncVisibleVoice() {
   feedbackLifetime.observe(visible&&ordinaryDialogue(state,visible)?visible:null);
 }
 
+const roomAmbience=createRoomAmbience();
+const ambientBirds=createBirdScheduler();
+function syncRoundFourAudio(){
+ const visible=!$('game').hidden&&!document.hidden&&!hideActive&&!campaignHandoff&&!epilogueState(state)&&!containerInspection&&!state.tutorial;
+ roomAmbience.sync({room:state.room,enabled:soundEnabled(),volume:effectVolume(),visible});
+ const birds=visible&&!state.reduceMotion&&!reducedMotion.matches?[...stage.querySelectorAll('[data-scene-art="farm-crow"]:not(.farm-crow-landing)')]:[];
+ ambientBirds.sync(visible?state.room:null,birds,()=>!document.hidden&&!$('game').hidden&&!panel.open&&!state.dialogue&&!abilityPlayback&&soundEnabled(),()=>playEffect(crowCaw));
+}
+function stopRoundFourAudio(){roomAmbience.stop();ambientBirds.stop();resetAmbientClock();}
+document.addEventListener('visibilitychange',syncRoundFourAudio);
+document.addEventListener('pointerdown',()=>{if(!$('game').hidden)syncRoundFourAudio();},{passive:true});
+window.addEventListener('pagehide',stopRoundFourAudio);
 function render() {
   if(campaignHandoff||hideActive)return;
   registerDiscoveries();trackAchievements();
@@ -1731,6 +1748,7 @@ function render() {
   $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
   renderStage();
+  syncRoundFourAudio();
   finalizeNavigation();
   syncVisibleVoice();
   scheduleCathedralEvents();
@@ -1864,6 +1882,7 @@ function enterHideSeek(){
   const access=eligibleHide();
   if(!access.unlocked||hideActive)return;
   const fromTitle=!$('title-screen').hidden;
+  stopRoundFourAudio();
   hideActive={}; // guard panel close, animation and campaign timers during the minigame
   feedbackLifetime.stop();retireOrdinaryDialogue(state);stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();stopActiveEffects();cathedralMoan.pause();playerHum.pause();
   clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
@@ -1965,6 +1984,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
+  stopRoundFourAudio();
   feedbackLifetime.stop();
   epiloguePreloads.clear();sofaPreload=undefined;
   registerDiscoveries();trackAchievements();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
@@ -2115,7 +2135,7 @@ function options() {
   const audio=section('Audio');
   audioRow(audio,'Music',musicEnabled,setMusicEnabled,musicVolume,setMusicVolume);
   audioRow(audio,'Character Dialogue',voiceEnabled,value=>{setVoiceEnabled(value);syncVisibleVoice();},voiceVolume,setVoiceVolume);
-  audioRow(audio,'Sound Effects',soundEnabled,setEffectsEnabled,effectVolume,setEffectVolume);
+  audioRow(audio,'Sound Effects',soundEnabled,value=>{setEffectsEnabled(value);syncRoundFourAudio();},effectVolume,value=>{setEffectVolume(value);syncRoundFourAudio();});
   const gameplay=section('Gameplay');
   gameplay.append(check('Motion Effects',!state.reduceMotion,value=>{state.reduceMotion=setMotionPreference(!value);render();}),
     check('Interaction Highlights',interactionHighlightsEnabled(),value=>{setInteractionHighlightsEnabled(value);updateHighlightPresentation();}));

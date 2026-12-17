@@ -1,17 +1,17 @@
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
-import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue } from './chapter-six.mjs?v=ghost-alternate-1';
+import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue, storageDark, storageDarkLine } from './chapter-six.mjs?v=final-polish-review-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=younger-rear-1';
 import { give, consume, speak } from './progress.mjs?v=clue-corrections-1';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=sprite-placement-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=final-polish-review-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
-  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=outstanding-dialogue-1';
+  chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=final-polish-review-1';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=environmental-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=final-polish-review-1';
 
 export const rooms = {
   ...chapterSixRooms,
@@ -277,6 +277,7 @@ export function advance(state) {
 
 export function travel(state, room) {
   if (state.chapter === 6) {
+    if(storageDark(state)&&room==='six-boiler'&&state.dialogue?.lines?.length===1&&state.dialogue.lines[0][1]===storageDarkLine)state.dialogue=null;
     if (state.dialogue || state.finished || state.room === room) return false;
     return enterCastleRoom(state,room);
   }
@@ -350,6 +351,7 @@ const handLabels = {
 
 export function interaction(s,target,cursor,selection) {
   if(selection?.type==='ability'&&selection.id==='gargoyle'&&s.story.farm?.flightAway&&s.chapter<6)return null;
+  if(storageDark(s))return castleInteraction(s,target,cursor,selection);
   const ordinary = sceneryAction(s,target,cursor,selection); if(ordinary) return ordinary;
   if (s.chapter === 6) return castleInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return workshopInteraction(s,target,cursor,selection);
@@ -393,6 +395,7 @@ const abilityPuzzles = {
 
 export function inspect(s,target,cursor,selection) {
   if(selection?.type==='ability'&&selection.id==='gargoyle'&&s.story.farm?.flightAway&&s.chapter<6)return 'Flight is temporarily unavailable.';
+  if(storageDark(s))return castleInspect(s,target,cursor,selection);
   if(sceneryInspect(s,target,cursor,selection)) { return ''; }
   if (s.chapter === 6) return castleInspect(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return inspectWorkshop(s,target,cursor,selection);

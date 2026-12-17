@@ -66,7 +66,7 @@ const targets = {
  'six-den':{'six-deflated-ball':[34,69,12,15],'six-bedroom-key':[61,50.2,11,15]},
  'six-grand-hall':{'env-six-grand-hall-stone-bench-14-67':[13,64,15,14]},
  'six-boiler':{'six-rubber-patch':[84,47,13,15],'forge-plaque':[22,42,8,12],'boiler-control':[11,33,11,23]},
- 'six-storage':{'six-rusted-key':[59.5,42,12,15]},
+ 'six-storage':{'six-rusted-key':[82,58,12,13]},
  'six-upper':{floorboard:[71,82,18,14],'env-six-upper-wall-column-82-17':[82,17,7,42]},
  'six-caretaker':{'stone-button':[65,36,11,15]},
  'six-bathroom':{'six-empty-glass':[57,46,9,14],'env-six-bathroom-washbasin-57-50':[54,59,12,13]},

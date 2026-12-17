@@ -3763,5 +3763,12 @@ export const voiceAssets = [
     "generationId": "J63qLnyrAz0AkjoxGCdM",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE",
     "playbackTrimDb": -2
+  },
+  {
+    "speaker": "Lottie",
+    "text": "It's pitch black in here! Do we have something that could help us see?",
+    "file": "./art/voices/lottie-storage-dark.mp3",
+    "generationId": "AKg6N6TsEOP7tcAkRcHK",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE"
   }
 ];

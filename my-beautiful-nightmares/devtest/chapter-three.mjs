@@ -41,7 +41,7 @@ export const chapterThreeBios = {
 
 // Sprite and interaction bounds share the same artwork-relative coordinates.
 export const cathedralPlacement = {
-  sister:[49,54,19,40], brother:[62,42,12,34], bucket:[73,70,5,8], pole:[83,55,7,19],
+  sister:[49,54,19,40], brother:[62,48,12,34], bucket:[73,76,5,8], pole:[83,55,7,19],
   gargoyle:[35,44,21,37], fisher:[43,45,22,35], water:[65,50,18,12],
   siren:[65,28,33,36], tail:[71,37,22,27], troll:[23,35,30,59],
 };
@@ -358,6 +358,7 @@ export function finishChapterThreeDialogue(s, after) {
   if (after==='fisher-gone' && s.room==='moonlit-dock' && cathedral(s).sirenActive) armSiren(s,cathedral(s));
   if (after === 'troll') {
     cathedral(s).complete = true;
+    s.inventory = s.inventory.filter(id=>id!=='worm');
     s.finished = true;
   }
 }
@@ -389,7 +390,9 @@ export function restoreCathedral(s) {
     delete q.bubblesUntil;
   }
   // Old saves could recruit the Troll and exit before clicking the road.
+  if (q.complete || s.chapter>3) s.inventory=s.inventory.filter(id=>id!=='worm');
   if (s.found.includes('troll') && !q.complete) {
+    s.inventory=s.inventory.filter(id=>id!=='worm');
     q.complete = true;
     if (s.chapter === 3 && !s.dialogue) s.finished = true;
   }

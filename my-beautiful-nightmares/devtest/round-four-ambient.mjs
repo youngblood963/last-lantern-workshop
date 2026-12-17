@@ -16,7 +16,7 @@ export const roomLayers = Object.freeze({
 });
 const resolved = name=>name==='meadow-cleared'?'wolf-meadow':name;
 export const ambientLayers = name=>roomLayers[resolved(name)]??[];
-export const leavesEnabled=name=>['street','wolf-meadow','meadow-cleared'].includes(name);
+export const leavesEnabled=name=>['street'].includes(name);
 const leafPoints=[ [51.6,84.9],[209.3,72.2],[334.0,90.8],[451.5,88.3],[564.1,90.3] ];
 let initialized=false,currentScene='',enteredAt=0;
 export function resetAmbientClock(){currentScene='';enteredAt=0;}
@@ -61,15 +61,16 @@ export function mountRoundFour(stage,background,{reduced=false,tutorial=false,no
  }
  stage.append(plane);return plane;
 }
-export const roomSound=room=>['living','six-den'].includes(room)?{file:'fire.ogg',gain:.38}:room==='six-garden'?{file:'fountain.ogg',gain:.34}:null;
+export const roomSound=room=>['living','six-den','cottage-interior','under-bridge','six-kitchen'].includes(room)?{file:'fire.ogg',gain:.38}:room==='six-garden'?{file:'fountain.ogg',gain:.34}:null;
 // Kept distinct from one-shot effects so a dialogue/interaction does not rewind a room loop.
-export function createRoomAmbience(makeAudio=src=>new Audio(src)){
+export function createRoomAmbience(makeAudio=src=>new Audio(src),choose=roomSound){
  let current=null,clip=null;
  const stop=()=>{if(clip){clip.pause();clip=null;}current=null;};
  const sync=({room,enabled,volume,visible=true})=>{
-  const choice=visible&&enabled?roomSound(room):null;
+  const choice=visible&&enabled?choose(room):null;
   if(!choice){stop();return;}
-  if(room!==current){stop();current=room;clip=makeAudio(assetHref(choice.file));clip.loop=true;clip.preload='auto';}
+  const identity=room+'|'+choice.file;
+  if(identity!==current){stop();current=identity;clip=makeAudio(assetHref(choice.file));clip.loop=true;clip.preload='auto';}
   clip.volume=Math.max(0,Math.min(1,choice.gain*volume));
   if(clip.paused)clip.play()?.catch(()=>{});
  };

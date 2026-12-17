@@ -24,6 +24,7 @@ function fixture(room,done=false){
  else s.chapter=[null,null,chapterTwoRooms,chapterThreeRooms,chapterFourRooms,chapterFiveRooms,chapterSixRooms].findIndex(x=>x&&Object.hasOwn(x,room));
  if(s.chapter<1)s.chapter=1;
  if(done){s.story=structuredClone(completed);s.acquired=[...pickups];s.found=['living-doll','monster-under-the-bed','skeleton','living-scarecrow','witch','living-machine','marionettist','vampire','ghost','abomination'];}
+ if(room==='six-storage')(s.story.castle??={}).storageLit=true;
  return s;
 }
 const act=(s,t,m,sel)=>s.tutorial?tutorialInteraction(s,t,m,sel):interaction(s,t,m,sel);

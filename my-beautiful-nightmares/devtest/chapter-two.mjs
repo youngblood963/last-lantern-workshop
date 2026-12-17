@@ -130,13 +130,14 @@ const objects = {
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
   mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[5,38,12,35]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
-  casket:{ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
+  casket:{'casket-worm':['Worm',[9,54,9,9]],ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
 };
 export const chapterTwoTargets = room => objects[room] ?? {};
 const pickup = new Set(['toy','toe','rib','crowbar','tonic','cottage-key','nightshade','jaw','ointment']);
 const available = (s,id) => {
   const q = cemetery(s);
   if (pickup.has(id) && s.acquired.includes(id)) return false;
+  if (id === 'casket-worm') return q.excavated && !q.casketWorm;
   if (id === 'cottage-key') return q.keyLit && !q.door;
   if (id === 'hedge') return !q.hedge;
   if (id === 'dark-floor' && (q.keyLit || q.door || s.acquired.includes('cottage-key'))) return false;
@@ -161,6 +162,7 @@ export function chapterTwoInteraction(s,target,mode,selection) {
   if (mode === 'talk' && target === 'teddy') return {kind:'invalid',label:'Talk to Teddy'};
   if (mode === 'hand' && target === 'teddy') return {label:'Pet Teddy'};
   if (mode === 'talk' && ['wolf','undertaker','remains'].includes(target)) return {label:`Talk to ${name}`};
+  if (mode === 'hand' && target === 'casket-worm' && !selection) return {label:'Pick up Worm'};
   if (mode === 'hand' && (pickup.has(target) || ['grave','coffin'].includes(target))) return {label:pickup.has(target) ? `Pick up ${name}` : `Inspect ${name}`};
   return null;
 }
@@ -264,6 +266,9 @@ export function inspectChapterTwo(s,target,mode,selection) {
     }
   } else if (!selection && target === 'teddy' && mode === 'eye') {
     line(s,'You','What a fluffy little cat! He looks quite comfortable.');
+  } else if (!selection && mode === 'hand' && target === 'casket-worm') {
+    q.casketWorm = true; s.inventory.push('worm');
+    lottie(s,'Aww, he’s adorable! A little slimy, but adorable.');
   } else if (!selection && mode === 'hand' && pickup.has(target)) {
     give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
   } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');

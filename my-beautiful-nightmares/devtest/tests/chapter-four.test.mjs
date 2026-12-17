@@ -368,7 +368,7 @@ test('the final dialogue keeps only the working flashlight and preserves progres
     ['light','crowbar','worm','dog-bone']);
   assert.equal(inspect(s,'witch','hand',item('dog-bone')),'');
   while (s.dialogue.after === 'witch') advance(s);
-  assert.deepEqual(s.inventory,['light','crowbar','worm']);
+  assert.deepEqual(s.inventory,['light','crowbar']);
   assert.deepEqual(restore(s).inventory,s.inventory);
   const acquired = [...s.acquired];
   const found = [...s.found];

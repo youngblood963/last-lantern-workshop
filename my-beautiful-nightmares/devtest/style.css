@@ -1453,3 +1453,30 @@ dialog.achievement-panel::after{inset:0}
 .hide-dialogue-fading{opacity:0}
 @media(prefers-reduced-motion:reduce){.hide-intro-lottie,.hide-dialogue{transition:none}}
 .hide-seek[data-reduced=true] .hide-intro-lottie,.hide-seek[data-reduced=true] .hide-dialogue{transition:none}
+
+/* Final polish review: exact room-relative target; no motion in reduced mode. */
+.storage-blackout{position:absolute;inset:0;background:#000;pointer-events:none}
+.casket-worm{filter:grayscale(.88) brightness(.78);transform-origin:50% 60%;animation:casketWriggle 2.7s ease-in-out infinite}
+@keyframes casketWriggle{0%,100%{transform:scale(1,1) rotate(-3deg)}35%{transform:scale(.85,1.08) rotate(5deg)}70%{transform:scale(1.06,.91) rotate(-1deg)}}
+.reduce .casket-worm{animation:none}
+@media(prefers-reduced-motion:reduce){.casket-worm{animation:none}}
+/* Provisional final-environment layers; original scene remains stationary. */
+.final-polish-ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:layout paint}
+.final-polish-ambient>*{position:absolute;pointer-events:none;user-select:none}
+.polish-flame{background:radial-gradient(ellipse,rgba(255,247,227,.42),rgba(241,235,221,.08) 42%,transparent 72%);mix-blend-mode:screen;animation:polishFlame var(--time) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes polishFlame{0%,100%{opacity:.21}24%{opacity:.58}43%{opacity:.31}67%{opacity:.85}79%{opacity:.45}}
+.polish-bulb{background:radial-gradient(ellipse,#060606a6 5%,#15151544 40%,transparent 72%);animation:polishBulb var(--time) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes polishBulb{0%,57%,90%,100%{opacity:0}66%,78%{opacity:.75}82%{opacity:.25}}
+.polish-cloud{opacity:.36;animation:polishCloud var(--time) ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes polishCloud{0%{transform:translateX(-13%)}100%{transform:translateX(13%)}}
+.polish-steam{background:radial-gradient(ellipse at 50% 73%,#d8d8d855,transparent 65%);animation:polishSteam var(--time) ease-out infinite}
+@keyframes polishSteam{0%{transform:translate(0,30%) scale(.55);opacity:0}25%{opacity:.65}100%{transform:translate(20%,-35%) scale(1.55);opacity:0}}
+.polish-rain{background:linear-gradient(transparent,#d1d4dc7a);transform:rotate(12deg);animation:polishRain var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes polishRain{0%{transform:translate(0,-1200%) rotate(12deg);opacity:0}15%,65%{opacity:.5}100%{transform:translate(-800%,1200%) rotate(12deg);opacity:0}}
+.polish-ripple{border:1px solid #e1e3e37d;border-radius:50%;animation:polishRipple var(--time) ease-out infinite;animation-delay:var(--delay)}
+@keyframes polishRipple{0%{transform:scale(.15);opacity:.8}27%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}
+.polish-lake-mist{background:radial-gradient(ellipse,#c1c1c134,transparent 72%);animation:polishMist 39s ease-in-out infinite alternate}
+@keyframes polishMist{0%{transform:translateX(-7%)}100%{transform:translateX(7%)}}
+.ambient-hidden .final-polish-ambient>*{animation-play-state:paused}
+.reduce .final-polish-ambient{display:none}
+@media(prefers-reduced-motion:reduce){.final-polish-ambient{display:none}}

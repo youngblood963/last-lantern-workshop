@@ -11,7 +11,7 @@ test('round four approved scene assignments and alternate meadow art use correct
  assert.equal(ambientLayers('six-castle-garden')[0].file,'fountain.webp');
  assert.equal(ambientLayers('backyard')[0].file,'swing.webp');
  assert.equal(leavesEnabled('street'),true);
- assert.equal(leavesEnabled('wolf-meadow'),true);
+ assert.equal(leavesEnabled('wolf-meadow'),false);
  assert.equal(leavesEnabled('living'),false);
  assert.equal(mountRoundFour(null,'six-den',{reduced:true}),null);
  assert.equal(mountRoundFour(null,'six-den',{tutorial:true}),null);

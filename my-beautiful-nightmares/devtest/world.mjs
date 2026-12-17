@@ -368,6 +368,7 @@ export function interaction(s,target,cursor,selection) {
       return {kind:'target',label:`Use on ${object}`};
     return null;
   }
+  if (cursor === 'hand' && target === 'bed' && !discovered(s,'bed')) return {kind:'bed-warning',label:'Touch the Bed'};
   const touchesUnrecruitedShelf = cursor === 'hand' && target === 'shelf' && !discovered(s,'doll');
   if ((cursor === 'eye' || touchesUnrecruitedShelf) && examinations[target])
     return {kind:'examine',label:`Examine ${examinations[target][0]}`};
@@ -398,6 +399,7 @@ export function inspect(s,target,cursor,selection) {
   const action = interaction(s,target,cursor,selection);
   if (!action) return '';
   const tell = text => speak(s,talk('You',text));
+  if (action.kind === 'bed-warning') { tell("I wouldn't do that. Who knows what's under there?"); return ''; }
   if (action.kind === 'examine') {
     const description = target === 'environment' ? rooms[s.room][3] : examinations[target][1];
     const line = typeof description === 'function' ? description(s) : description;

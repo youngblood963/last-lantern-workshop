@@ -5,12 +5,12 @@ export const chapterTwoMonsters = ['undertaker','werewolf','skeleton','zombie'];
 export const cemetery = s => s.story.cemetery ??= {};
 export const chapterTwoRooms = {
   'cemetery-entrance':['Cemetery Entrance',1672/941,['street','graveyard'],'Ivy clings to the iron gate. Someone has gone to a lot of trouble to keep the dead in.'],
-  graveyard:['Ravenwood Graveyard',1672/941,['cemetery-entrance','cottage-front','mausoleum','meadow'],'The headstones lean every which way, like a crowd trying to hear a secret.'],
-  'cottage-front':['Undertaker’s Cottage',1670/941,['graveyard','cottage-rear','cottage-interior'],'The porch boards creak all by themselves. How considerate.'],
+  graveyard:['Ash Cemetery',1672/941,['cemetery-entrance','cottage-front','mausoleum','meadow'],'The headstones lean every which way, like a crowd trying to hear a secret.'],
+  'cottage-front':['Cottage',1670/941,['graveyard','cottage-rear','cottage-interior'],'The porch boards creak all by themselves. How considerate.'],
   'cottage-rear':['Behind the Cottage',1670/942,['cottage-front'],'Someone has stacked the firewood rather neatly for a place this gloomy.'],
   'cottage-interior':['Inside the Cottage',1670/941,['cottage-front'],'The fire smells of old wood and the room smells of coffee. Somebody’s been up a while.'],
   mausoleum:['Mausoleum',1672/941,['graveyard'],'Stone angels watch the room. None of them seem in any hurry to look away.'],
-  meadow:['Werewolf’s Meadow',1672/941,['graveyard','cathedral-exterior'],'The hedges rustle even when the wind stops.'],
+  meadow:['Meadow',1672/941,['graveyard','cathedral-exterior'],'The hedges rustle even when the wind stops.'],
   casket:['Open Casket',1536/1024,['graveyard'],'There’s an awful lot of room in here for someone who’s already lying down.'],
 };
 export const chapterTwoExits = {
@@ -51,7 +51,7 @@ export const chapterTwoRecipes = [
 export const chapterTwoBios = {
   undertaker:['Undertaker','undertaker-true','Last Memory','Reveals a memory held by an object.','He knows the dead better than most people know the living.','Quiet and a hot cup','Misplaced tools','Undertaker’s Cottage','Oh, alright.'],
   werewolf:['Werewolf','werewolf-well','Razor Claws','Slashes through thick brambles.','He sounds much scarier when he’s itchy.','Squeaky toys','Fleas','Werewolf’s Meadow','That feels better.'],
-  skeleton:['Skeleton','skeleton','Helping Hand','Detaches an arm to reach distant or barred places.','He was missing a few bits. He still managed to make an entrance.','A good audience','Losing his jaw','Ravenwood Graveyard','Need a hand?'],
+  skeleton:['Skeleton','skeleton','Helping Hand','Detaches an arm to reach distant or barred places.','He was missing a few bits. He still managed to make an entrance.','A good audience','Losing his jaw','Ash Cemetery','Need a hand?'],
   zombie:['Zombie','zombie','Rot','Decays organic obstacles such as wood and vines.','He waited a long time for someone to open the lid.','Fresh air','Tight lids','Mausoleum','Air. Finally.'],
 };
 
@@ -123,12 +123,12 @@ export const teddyBounds = [79.5,71,10.5,12];
 export const teddyAtCottage = s => !s.found.includes('undertaker');
 
 const objects = {
-  'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[70,72,6,8]],toe:['Toe Bone',[12,84,6,7]]},
+  'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[80,78,7,9]],toe:['Toe Bone',[12,84,6,7]]},
   graveyard:{grave:['Grave',[49,55,24,31]]},
   'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]],porch:['Under the Porch',[35,66,39,20]]},
   'cottage-rear':{rib:['Rib',[25,82,6,8]],crowbar:['Crowbar',[49,60,6,16]]},
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
-  mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[9,62,7,12]],coffin:['Sarcophagus',[37,50,37,26]]},
+  mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[5,38,12,35]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
   casket:{ointment:['Ointment Tin',[21,67,8,10]],remains:['Skeleton',[36,16,58,69]]},
 };
@@ -183,7 +183,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
     line(s,'Werewolf',toy ? 'Squeak that again. Wait, is that for me?' : 'Agh! Put that light down before I eat it!',
       'I can’t stop scratching. How am I supposed to scare anybody like this?');
     if (!toy) effect('wolf-startle');
-    s.dialogue.lines.push(['Lottie',"Hehehe... He's got little friends living on him!"]);
+    s.dialogue.lines.push(['Lottie',"Hehehe... He's got little friends living on him!"],['Lottie','Aww... maybe we can help him?']);
   };
   if (target === 'recipe' && mode === 'eye' && !selection) {
     q.recipe = true; line(s,'You','A page called Flea Treatment shows a nightshade sprig and an ointment tin beside an empty tonic bottle.');
@@ -205,7 +205,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'porch' && q.shovelLit && mode === 'hand' && !selection) {
     line(s,'Lottie',"Maybe someone really small could fit under there...");
   } else if (target === 'undertaker' && use('shovel') && !q.memory) {
-    q.memory = true; q.borrowed = true;
+    q.metUndertaker = true; q.memory = true; q.borrowed = true;
     speak(s,[['Undertaker','My shovel! Hang on. Things remember more than folks think.'],['You','Can I borrow it?'],
       ['Undertaker','For crying out loud! You just found it for me! Oh, alright...']]);
     effect('last-memory');
@@ -247,7 +247,8 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (target === 'porch' && !q.shovelLit && (use('living-doll','ability') || use('mumbles','ability'))) {
     return 'It’s awfully dark under there.';
   } else if (target === 'grave' && !q.memory && (use('shovel') || use('monster-under-the-bed','ability'))) {
-    return 'Which bit of dirt are we digging up? Maybe the Undertaker knows.';
+    if (q.metUndertaker && !s.acquired.includes('shovel') && use('monster-under-the-bed','ability')) { lottie(s,"Come on, silly! We need to find the Undertaker's shovel first."); }
+    else return 'Which bit of dirt are we digging up? Maybe the Undertaker knows.';
   } else if (!selection && target === 'teddy' && mode === 'hand') {
     if (!q.teddyPetted) {
       q.teddyPetted = true;
@@ -266,7 +267,10 @@ export function inspectChapterTwo(s,target,mode,selection) {
   } else if (!selection && mode === 'hand' && pickup.has(target)) {
     give(s,target); line(s,'You',`I’ll take the ${items[target][0].toLowerCase()}.`);
   } else if (!selection && target === 'wolf' && mode === 'talk') line(s,'Werewolf',q.cured ? 'It’s good to be able to think again.' : q.wolf ? 'I’m still itching!' : 'Grrrr...');
-  else if (!selection && target === 'undertaker' && mode === 'talk') line(s,'Undertaker',s.found.includes('undertaker') ? 'You can tell a lot by what someone leaves behind.' : q.memory ? 'Any luck at the grave?' : 'I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?');
+  else if (!selection && target === 'undertaker' && mode === 'talk') {
+    const first = !q.metUndertaker && !q.memory && !s.found.includes('undertaker'); q.metUndertaker = true;
+    line(s,'Undertaker',...(first ? ["Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful."] : []),s.found.includes('undertaker') ? 'You can tell a lot by what someone leaves behind.' : q.memory ? 'Any luck at the grave?' : 'I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?');
+  }
   else if (!selection && target === 'remains' && mode === 'talk') line(s,'You','Well, you’re a good listener. I’ll give you that.');
   else if (!selection && target === 'coffin') line(s,'You',q.coffin ? 'The lid is open.' : 'An old stone lid seals the sarcophagus.');
   else if (!selection && mode === 'eye') {
@@ -297,14 +301,16 @@ export function hintChapterTwo(s) {
     [q.hedge,'The path’s open. I wonder if whatever’s next has teeth.'],
     [!q.gate,'Does that mark on the gate look like anything we’ve brought along?'],
     [!q.wolf && !q.cured,'My hairy friend was growling in the meadow. I bet he’d notice a little noise or a light.'],
-    [needsMemory && !q.shovelLit,!nearCottage ? 'I bet that silly old man left his shovel somewhere around his cottage.' : 'It’s pretty dark underneath that porch, isn’t it?'],
-    [needsMemory && !has('shovel'),'I bet one of our little friends could fit under there!'],
+    [!q.door && !q.metUndertaker && !q.memory && nearCottage && !q.keyLit && !has('cottage-key'),"The cottage door seems to be locked. I wonder if there's a key around here?"],
+    [needsMemory && (q.metUndertaker || q.memory) && !q.shovelLit,!nearCottage ? 'I bet that silly old man left his shovel somewhere around his cottage.' : 'It’s pretty dark underneath that porch, isn’t it?'],
+    [needsMemory && (q.metUndertaker || q.memory) && !has('shovel'),'I bet one of our little friends could fit under there!'],
     [!q.door && (needsMemory || needsUndertaker || (!q.cured && !has('treatment'))),
       has('cottage-key') ? 'That little key looks like it belongs to a little door.'
         : q.keyLit ? 'Did you leave something shiny under that stone bench?' : 'It’s awfully dark beneath the stone bench in the mausoleum.'],
-    [needsMemory,'I bet he’d like to see what we found under his porch.'],
-    [needsGrave,'Remember where the tin fell? The dirt still looks soft there.'],
+    [needsMemory && (q.metUndertaker || q.memory),'I bet he’d like to see what we found under his porch.'],
+    [needsGrave && q.memory,'Remember where the tin fell? The dirt still looks soft there.'],
     [q.excavated && !s.acquired.includes('ointment'),'That casket’s awfully roomy. I wonder what else fell in.'],
+    [needsUndertaker && !q.metUndertaker && !q.memory,'There’s a book in the cottage. Maybe it knows what to do about all that scratching.'],
     [needsUndertaker,undertakerReminder(q)],
     [!q.cured && !has('treatment') && !q.recipe,'There’s a book in the cottage. Maybe it knows what to do about all that scratching.'],
     [!q.cured && !has('treatment') && !has('nightshade'),'Didn’t the book show a sprig? I thought I saw one by the mausoleum window.'],

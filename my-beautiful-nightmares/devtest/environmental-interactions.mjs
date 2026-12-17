@@ -152,7 +152,6 @@ const overrides = [
   ["sacristy", "robes", "e", "+bus-ticket", "The embroidered hems hang in careful folds."],
   ["sacristy", "web", "h", "+spider", "The fine strands cling lightly to your fingertips."],
   ["cathedral-rooftop", "pole", "e", "+fishing-line", "We’ve already taken a length of fishing line."],
-  ["cathedral-rooftop", "bucket", "h", "", "The bucket has a thin rolled metal rim."],
   ["moonlit-dock", "dock-steps", "h", "!cathedral.chestMemory", "The wet stone is slippery."],
   ["farm-basement", "bonnet", "e", "bonnetReach", "The little cloth hat is within reach now."],
   ["farm-basement", "farm-window", "h", "farm.windowOpen", "The window is open now."],

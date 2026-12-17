@@ -217,7 +217,7 @@ with sync_playwright() as pw:
   b('Back to Sanctuary').click()
   if os.getenv('MBN_SCREENSHOTS'): page.screenshot(path=f'glow-sanctuary-{optional}.png')
   b('Close').click()
-  b('Finish Chapter One').click();b('Complete Chapter One').click()
+  b('Leave for the Cemetery').click()
   expect(page.locator('#panel')).to_contain_text(f'{count} of 4')
   b('Close').click()
   has('key');has('light');has('music',False);has('cookie',False)

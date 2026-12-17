@@ -56,8 +56,7 @@ with sync_playwright() as pw:
             else:
                 while page.locator('.bubble').count():
                     click(page.locator('.bubble'))
-                expect(button('Complete Chapter One')).to_be_visible()
-                click(button('Keep exploring'))
+                expect(button('Leave for the Cemetery')).to_be_visible()
             click(button('Inventory'))
             expect(page.locator(f'[data-choice="{reward}"]')).to_have_count(1)
             record = page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress")

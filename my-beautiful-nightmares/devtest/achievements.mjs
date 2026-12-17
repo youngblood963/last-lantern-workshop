@@ -71,6 +71,7 @@ const rules=[
  [2,'porch','mumbles',s=>s.acquired.includes('shovel')],
  [2,'grave','monster-under-the-bed',s=>s.story.cemetery?.excavated],
  [2,'wolf','toy',s=>s.story.cemetery?.wolf],
+ [3,'brother','siren',s=>s.story.cathedral?.singingAlternate],
  [3,'brother','sacristy-coin',s=>s.story.cathedral?.coinBarter],
  [3,'brother','doppelganger',s=>s.dialogue?.after==='brother-gone'||s.story.cathedral?.brotherGone],
  [3,'brother','spider',s=>s.dialogue?.after==='brother-gone'||s.story.cathedral?.brotherGone],

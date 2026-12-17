@@ -51,7 +51,7 @@ export function tutorialInteraction(state,target,mode,selection) {
   if (target === 'mumbles' && step >= lessons.talk && !state.found.includes('mumbles')) {
     return {label:step === lessons.give && selection?.id === 'repaired-bell' ? 'Give Repaired Bell to Mumbles' : 'Talk to Mumbles'};
   }
-  if (target === 'study-chest' && step === lessons.chest) return {label:'Open Chest'};
+  if (target === 'study-chest' && (step === lessons.chest || step === lessons.gather && mode === 'hand' && !selection)) return {label:'Open Chest'};
   if (step === lessons.gather && ['broken-bell','clapper'].includes(target) && !state.acquired.includes(target)) {
     return {label:target === 'clapper' ? 'Pick up Bell Clapper' : 'Pick up Broken Brass Bell'};
   }

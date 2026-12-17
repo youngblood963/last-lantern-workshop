@@ -86,7 +86,7 @@ with sync_playwright() as pw:
         click(button('Continue'))
         finish_dialogue()
         assert sounds() == []
-        click(button('Go to Ravenwood Graveyard'))
+        click(button('Go to Ash Cemetery'))
         assert sounds() == []
 
         start('farm-basement', 4)

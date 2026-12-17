@@ -1,0 +1,226 @@
+{
+  "batch": "Final Artistic Playthrough Corrections — Batch One",
+  "authorization": "No ElevenLabs generation until owner authorizes final batch. No deployment.",
+  "creditEstimateBasis": "0.5 credits/character observed in prior archived eleven_v4 generation, not a guaranteed future rate. Excludes retries and any settings/plan changes.",
+  "actualCreditExpenditure": 0,
+  "confirmedSubtotal": 172.5,
+  "proposedNewAlternateSubtotal": 10.5,
+  "conditionalInvestigationSubtotal": 75.0,
+  "speakersAndTextAreExactRuntimeMappingKeys": true,
+  "ravenwoodReview": {
+    "correction": 11,
+    "finding": "No player-facing Ravenwood spoken references found in voice-assets.mjs or recovered/unrecovered inventory. No new recording identified."
+  },
+  "textOnly": [
+    {
+      "correction": 8,
+      "dialogue": "I wouldn't do that. Who knows what's under there?"
+    },
+    {
+      "correction": 27,
+      "dialogue": "I wouldn't take that while he's still here."
+    }
+  ],
+  "records": [
+    {
+      "correction": 14,
+      "chapter": 2,
+      "environment": "Meadow",
+      "character": "Lottie",
+      "speaker": "Lottie",
+      "dialogue": "Aww... maybe we can help him?",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "delivery": "Gentle sympathy and concern.",
+      "dialogueIdentifier": "werewolf-reveal-sympathy",
+      "mappingKey": [
+        "Lottie",
+        "Aww... maybe we can help him?"
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/werewolf-reveal-sympathy.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 14.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 17,
+      "chapter": 2,
+      "environment": "Cottage",
+      "character": "Lottie",
+      "speaker": "Lottie",
+      "dialogue": "The cottage door seems to be locked. I wonder if there's a key around here?",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "delivery": "Curious, helpful; not revealing the solution.",
+      "dialogueIdentifier": "cottage-locked-hint",
+      "mappingKey": [
+        "Lottie",
+        "The cottage door seems to be locked. I wonder if there's a key around here?"
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/cottage-locked-hint.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 37.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 18,
+      "chapter": 2,
+      "environment": "Inside the Cottage",
+      "character": "Human Undertaker",
+      "speaker": "Undertaker",
+      "dialogue": "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.",
+      "voiceId": "MFiiJSSZhEl3FDVI8TEV",
+      "delivery": "Dry, exasperated human Undertaker; one continuous clip; match existing coffee-cup line.",
+      "dialogueIdentifier": "undertaker-human-intro",
+      "mappingKey": [
+        "Undertaker",
+        "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful."
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/undertaker-human-intro.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 68.0,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 19,
+      "chapter": 2,
+      "environment": "Ash Cemetery",
+      "character": "Lottie",
+      "speaker": "Lottie",
+      "dialogue": "Come on, silly! We need to find the Undertaker's shovel first.",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "delivery": "Playful correction, not harsh.",
+      "dialogueIdentifier": "premature-burrow",
+      "mappingKey": [
+        "Lottie",
+        "Come on, silly! We need to find the Undertaker's shovel first."
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/premature-burrow.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 31.0,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 26,
+      "chapter": 3,
+      "environment": "Cathedral Rooftop",
+      "character": "Lottie",
+      "speaker": "Lottie",
+      "dialogue": "Could we borrow some of your worms, please?",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "delivery": "Polite, hopeful. Same recording for both interactions.",
+      "dialogueIdentifier": "worm-request",
+      "mappingKey": [
+        "Lottie",
+        "Could we borrow some of your worms, please?"
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/worm-request.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 21.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 29,
+      "chapter": 3,
+      "environment": "Cathedral Rooftop",
+      "character": "Upstairs Brother",
+      "speaker": "Upstairs Brother",
+      "dialogue": "I think I’ll go home.",
+      "voiceId": "ahJhBRdakOwz4PnCKKv4",
+      "delivery": "Dreamy, compliant; matches the successful Hypnotic Singing alternate. New wording proposed by implementation, owner review pending.",
+      "dialogueIdentifier": "singing-departure",
+      "mappingKey": [
+        "Upstairs Brother",
+        "I think I’ll go home."
+      ],
+      "existingAudioAsset": null,
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/singing-departure.mp3",
+      "recordingStatus": "awaiting-owner-final-audio-authorization",
+      "estimatedCreditsIfRegenerated": 10.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 21,
+      "chapter": 2,
+      "environment": "Ash Cemetery / Sanctuary",
+      "character": "Skeleton",
+      "speaker": "Skeleton",
+      "dialogue": "There you are! I was starting to fall to pieces.",
+      "voiceId": "tw70uZj7FBQcBN1Ygaio",
+      "delivery": "Match original approved accent and comedic delivery. Compare archived original against current saved voice preview before reusing or generating.",
+      "dialogueIdentifier": "DX34ESMtF8JojCtUUAsq",
+      "mappingKey": [
+        "Skeleton",
+        "There you are! I was starting to fall to pieces."
+      ],
+      "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c807d7383b2430a1ce6f8a8c26806a81ab669ca8b2696cc461ae6f19adde470a/skeleton-DX34ESMtF8JojCtUUAsq.mp3",
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/DX34ESMtF8JojCtUUAsq.mp3",
+      "recordingStatus": "archived-voice-id-matches-approved-voice; audible-quality-unverified",
+      "estimatedCreditsIfRegenerated": 24.0,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 30,
+      "chapter": 3,
+      "environment": "Cathedral Rooftop",
+      "character": "Upstairs Brother",
+      "speaker": "Upstairs Brother",
+      "dialogue": "Already? Wait for me!",
+      "voiceId": "ahJhBRdakOwz4PnCKKv4",
+      "delivery": "One Already? only. Audition isolated original and trim cleanly if possible.",
+      "dialogueIdentifier": "9n4gI9krPZVKQUCFtd9v",
+      "mappingKey": [
+        "Upstairs Brother",
+        "Already? Wait for me!"
+      ],
+      "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e6718e1da73d5e7451203d49a8d1209bd163a0787a6be8c7891a25bffa7fdc05/boy-on-balcony-9n4gI9krPZVKQUCFtd9v.mp3",
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/9n4gI9krPZVKQUCFtd9v.mp3",
+      "recordingStatus": "original has three separated audible-energy regions; suspected source repetition; listening/trim review pending",
+      "estimatedCreditsIfRegenerated": 10.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 21,
+      "chapter": 4,
+      "environment": "Farmhouse Basement",
+      "character": "Skeleton",
+      "speaker": "Skeleton",
+      "dialogue": "Hey! That's mine!",
+      "voiceId": "tw70uZj7FBQcBN1Ygaio",
+      "delivery": "Match original approved accent and comedic delivery. Compare archived original against current saved voice preview before reusing or generating.",
+      "dialogueIdentifier": "cuwsv6cJ3McwNLE8EMSi",
+      "mappingKey": [
+        "Skeleton",
+        "Hey! That's mine!"
+      ],
+      "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/1b538ff3061e74ffbf6e211288465d7158b46241bfb2bbfeb04eada63f8b36fa/skeleton-cuwsv6cJ3McwNLE8EMSi.mp3",
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/cuwsv6cJ3McwNLE8EMSi.mp3",
+      "recordingStatus": "archived-voice-id-matches-approved-voice; audible-quality-unverified",
+      "estimatedCreditsIfRegenerated": 8.5,
+      "actualCreditsSpent": 0
+    },
+    {
+      "correction": 19,
+      "chapter": 2,
+      "environment": "Ash Cemetery",
+      "character": "Lottie",
+      "speaker": "Lottie",
+      "dialogue": "Which bit of dirt are we digging up? Maybe the Undertaker knows.",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "delivery": "Generic response remains unchanged as text feedback; existing recording is not newly connected. Audition before reuse.",
+      "dialogueIdentifier": "generic-burrow",
+      "mappingKey": [
+        "Lottie",
+        "Which bit of dirt are we digging up? Maybe the Undertaker knows."
+      ],
+      "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/507671ff93eb6ab17b8e3b632cf514edd9ace7d40b4cb68bc532d9c54d724400/lottie-247f4f672eeb.mp3",
+      "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/generic-burrow.mp3",
+      "recordingStatus": "conditional: existing recording mismatch reported; playback not introduced",
+      "estimatedCreditsIfRegenerated": 32.0,
+      "actualCreditsSpent": 0
+    }
+  ]
+}

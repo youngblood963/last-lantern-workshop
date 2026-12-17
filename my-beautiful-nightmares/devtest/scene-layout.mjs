@@ -20,18 +20,18 @@ export const actions = {
 // Each exit pairs its travel direction with the visible threshold or open path.
 export const exits = {
   street: {
-    yard: ['left',[0,15,27,59]],
+    yard: ['left',[2,22,20,29]],
     porch: ['right',[76,19,18,37]],
   },
   yard: {
-    street: ['down',[36,81,33,19]],
+    street: ['down',[36,87,33,13]],
     living: ['up',[39,43,24,37]],
-    backyard: ['left',[0,49,24,39]],
+    backyard: ['up',[0,74,25,17]],
   },
   living: {
     yard: ['down',[35,83,33,17]],
     bedroom: ['up',[25,9,20,26]],
-    basement: ['down',[27,35,17,24]],
+    basement: ['left',[27,35,17,24]],
     kitchen: ['right',[82,79,18,21]],
   },
   bedroom: { living: ['right',[87,27,13,70]] },

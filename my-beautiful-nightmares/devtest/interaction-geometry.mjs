@@ -1,7 +1,7 @@
 // Presentation-only hit regions. Original sprite/background placement is never changed.
 // Keys are stable target IDs; bounds follow the visible feature in scene percentages.
 const arrows = {
- street:{yard:[0,15,17,29]},
+ street:{yard:[2,22,20,29]},
  yard:{backyard:[0,74,25,17]},
  bedroom:{living:[86,70,14,28]},
  basement:{living:[0,0,21,94]},
@@ -36,7 +36,7 @@ const targets = {
  kitchen:{'env-kitchen-refrigerator-drawing-7-18':[7,18,13,18]},
  backyard:{'env-backyard-rope-swing-69-40':[67,37,9,21],'env-backyard-rope-swing-69-54':[66.5,47,11,13]},
  porch:{elbow:[46,41,13,13]},
- 'cemetery-entrance':{toy:[67.5,68,11,15],toe:[10.5,82,10,13]},
+ 'cemetery-entrance':{toy:[78,77,10,12],toe:[10.5,82,10,13]},
  'cottage-rear':{rib:[22.5,80,10,14],'env-cottage-rear-woodpile-17-61':[16,61,7,22]},
  'cottage-interior':{teddy:[79,70,12,14]},
  mausoleum:{'env-mausoleum-stone-bench-19-58':[17,52,14,10]},
@@ -44,7 +44,7 @@ const targets = {
  'cathedral-exterior':{'env-cathedral-exterior-stone-bench-17-70':[16,68,13,14]},
  'cathedral-interior':{'env-cathedral-interior-wooden-pew-24-66':[23,64,12,14]},
  sacristy:{'env-sacristy-book-stack-62-80':[62,80,13,17]},
- 'cathedral-rooftop':{'env-cathedral-rooftop-stone-balustrade-48-65':[88,69,11,19],bucket:[59,77,9,15]},
+ 'cathedral-rooftop':{'env-cathedral-rooftop-stone-balustrade-48-65':[88,69,11,19],bucket:[71,68,9,13]},
  'moonlit-dock':{'env-moonlit-dock-mooring-post-94-69':[92,66,8,23]},
  'under-bridge':{'env-under-bridge-barrels-and-crates-12-55':[10,55,13,24]},
  'cornfield-road':{'dog-bone':[56,69,14,14],'env-cornfield-road-fence-post-76-43':[76,42,8,30]},

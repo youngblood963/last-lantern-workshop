@@ -16,7 +16,7 @@ export const chapterThreeExits = {
   'cathedral-exterior':{meadow:['left',[0,48,14,25]],'cathedral-interior':['up',[36,46,12,24]],'moonlit-dock':['right',[62,69,16,13]]},
   'cathedral-interior':{'cathedral-exterior':['down',[41,88,18,12]],sacristy:['up',[34,43,12,20]],'cathedral-rooftop':['up',[85,10,10,25]]},
   sacristy:{'cathedral-interior':['right',[90,31,10,39]]},
-  'cathedral-rooftop':{'cathedral-interior':['down',[20,87,12,13]]},
+  'cathedral-rooftop':{'cathedral-interior':['down',[42,86,16,14]]},
   'moonlit-dock':{'cathedral-exterior':['down',[41,80,18,18]]},
   'aerial-lake':{}, 'under-bridge':{},
 };
@@ -39,8 +39,8 @@ export const chapterThreeBios = {
 
 // Sprite and interaction bounds share the same artwork-relative coordinates.
 export const cathedralPlacement = {
-  sister:[49,54,19,40], brother:[62,48,15,46], bucket:[60,80,6,11], pole:[77,65,10,25],
-  gargoyle:[32,49,28,48], fisher:[43,45,22,35], water:[65,50,18,12],
+  sister:[49,54,19,40], brother:[62,42,12,34], bucket:[73,70,5,8], pole:[83,55,7,19],
+  gargoyle:[35,44,21,37], fisher:[43,45,22,35], water:[65,50,18,12],
   siren:[65,28,33,36], tail:[71,37,22,27], troll:[23,35,30,59],
 };
 export const chapterThreeTargets = {
@@ -190,6 +190,12 @@ export function inspectChapterThree(s, target, mode, selection) {
         speak(s,[['Upstairs Brother','A whole coin? Fine, you can have one worm.'],['Lottie',pickupLines.worm]]);
         return '';
       }
+      if (ability('siren')) {
+        q.singingAlternate = true;
+        speak(s,[['Upstairs Brother','I think I’ll go home.']], 'brother-gone');
+        s.dialogue.sceneEffect = 'three-hypnosis';
+        return '';
+      }
       if (use('spider') || ability('doppelganger')) {
         if (!q.bucketWorm) { say(s,'Lottie',"He's still fussing over that bucket."); return ''; }
         if (use('spider')) {
@@ -200,16 +206,21 @@ export function inspectChapterThree(s, target, mode, selection) {
         }
         return '';
       }
-      if (talk) { say(s,'Upstairs Brother',q.bucketWorm ? 'What are you looking at?' : 'These are my worms. I don’t give them away.'); return ''; }
+      if (talk) { if(q.bucketWorm) say(s,'Upstairs Brother','What are you looking at?'); else speak(s,[['Lottie','Could we borrow some of your worms, please?'],['Upstairs Brother','These are my worms. I don’t give them away.']]); return ''; }
       break;
     case 'bucket':
+      if (hand) {
+        if (!q.brotherGone) { if(q.bucketWorm) say(s,'Upstairs Brother','What are you looking at?'); else speak(s,[['Lottie','Could we borrow some of your worms, please?'],['Upstairs Brother','These are my worms. I don’t give them away.']]); }
+        else say(s,'Lottie',worm(s,'bucketWorm') ? pickupLines.worm : 'We already got what we needed.');
+        return '';
+      }
       if (ability('living-doll') || ability('mumbles')) {
         say(s,'Lottie',worm(s,'bucketWorm') ? 'A worm, and he didn’t even look down. Quick, before our new friend gives us away!' : 'We already got what we needed.');
         return '';
       }
       break;
     case 'pole':
-      if (hand) { take(s,'fishing-line'); return ''; }
+      if (hand) { if (!q.brotherGone) say(s,'You',"I wouldn't take that while he's still here."); else take(s,'fishing-line'); return ''; }
       break;
     case 'sister':
       if (talk) {

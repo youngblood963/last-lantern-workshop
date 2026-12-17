@@ -185,7 +185,7 @@ test('Each new inventory pickup gives Lottie her own line without awarding dupli
   const lines = new Set();
   for (const [room,target,id,selection] of pickups) {
     const s = {...start(),room};
-    Object.assign(cathedral(s),{spiderClue:true,chestMemory:true});
+    Object.assign(cathedral(s),{spiderClue:true,chestMemory:true,brotherGone:true});
     assert.equal(inspect(s,target,'hand',selection),'');
     assert.equal(s.dialogue.lines[0][0],'Lottie');
     lines.add(s.dialogue.lines[0][1]);

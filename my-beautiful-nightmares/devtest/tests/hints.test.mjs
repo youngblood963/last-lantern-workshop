@@ -55,13 +55,13 @@ test('Chapter Two hints follow mandatory progress independent of which secret mo
   }
   expect(/mark on the gate/);
   q.gate = true; expect(/growling in the meadow/);
-  q.wolf = true; expect(/somewhere around his cottage/);
-  state.room = 'cottage-front'; expect(/dark underneath/);
-  q.shovelLit = true; expect(/little friends/);
-  state.inventory.push('shovel'); expect(/stone bench/);
+  q.wolf = true; expect(/stone bench/);
+  state.room = 'cottage-front'; expect(/cottage door seems to be locked/);
   q.keyLit = true; expect(/shiny/);
   state.inventory.push('cottage-key'); expect(/little key/);
-  q.door = true; expect(/what we found/);
+  q.door = true; q.metUndertaker=true; expect(/dark underneath/);
+  q.shovelLit = true; expect(/little friends/);
+  state.inventory.push('shovel'); expect(/what we found/);
   q.memory = q.borrowed = true; expect(/tin fell/);
   q.excavated = true; expect(/casket/);
   state.acquired.push('ointment'); state.inventory.push('ointment'); expect(/owe.*shovel/);

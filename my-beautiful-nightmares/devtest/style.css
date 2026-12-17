@@ -1188,7 +1188,13 @@ dialog.loadout,dialog.sanctuary-panel { max-height:none; padding:0; overflow:vis
 .achievement-composed .achievement-emblem{position:absolute;inset:13%;width:74%;height:74%;object-fit:contain;transform:none;filter:drop-shadow(0 1px 3px #000)}
 \n.reduce .achievement-toast{animation:none;transition:none}\n/* Keep the decorative filigree within the scrolling gallery's viewport. */
 .achievement-panel::after{inset:0}
-.achievement-panel{overflow-x:hidden}
+dialog.achievement-panel{max-height:none;padding:0;overflow:visible}
+.achievement-content{max-height:calc(91dvh - 2px);display:flex;flex-direction:column;overflow:hidden}
+.container-return{position:absolute;z-index:8;background:#1b1228d9;color:#e1c7ff;border:1px solid #a383c0;border-radius:.35rem;font-size:clamp(.7rem,2vw,1.1rem)}
+.achievement-content header,.achievement-summary,.achievement-content>button{flex:none}
+.achievement-gallery{overflow:auto;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.achievement-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:450px){.achievement-gallery{grid-template-columns:1fr}}
 
 
 /* Lottie's Hide-and-Seek: full-color painted game board. Never pass these
@@ -1314,3 +1320,25 @@ dialog.options-panel { width:min(37rem,94vw); }
 }
 
 .settings-navigation{grid-column:1/-1;display:grid;gap:.35rem;min-height:44px}.settings-navigation select{font:inherit;color:#f0e4d6;background:#211429;border:1px solid #b19b84;border-radius:5px;padding:.45rem .6rem;min-height:38px;width:100%}.settings-navigation select:focus-visible{outline:2px solid #edd3a4;outline-offset:3px}
+
+/* Layered tutorial opening: approach, pass into the dark opening, and return. */
+.mumbles-shrink.mumbles-hole{animation-name:mumbles-hole;animation-duration:1.4s}
+@keyframes mumbles-hole{
+  0%,100%{transform:none;opacity:1}
+  30%{transform:translate(256%,-52%) scale(.26);opacity:1}
+  43%,57%{transform:translate(284%,-62%) scale(.17);opacity:0}
+  70%{transform:translate(256%,-52%) scale(.26);opacity:1}
+}
+.decorative-crow.crow-flip{transform:scaleX(-1)}
+.troll-hidden-eye{position:absolute;z-index:2;pointer-events:none;background:#d7b953;border-radius:50%;box-shadow:0 0 .25rem #e4ca65,0 0 .55rem #c5a33088}
+.keyhole-mist{position:absolute;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 35% 45%,#070309dd 0%,#26192dbb 28%,#38284280 45%,transparent 70%);filter:blur(4px);transform-origin:center;}
+.ability-animation.playing .keyhole-mist{animation:keyhole-drift 1.9s var(--mist-delay) cubic-bezier(.35,.12,.65,.85) both}
+@keyframes keyhole-drift{
+  0%{opacity:0;transform:translate(0,0) rotate(0deg) scale(1.1)}
+  18%{opacity:.9}
+  65%{opacity:.8;transform:translate(calc(var(--mist-shift-x)*.65),calc(var(--mist-shift-y)*.65)) rotate(var(--mist-rotation)) scale(.57,.4)}
+  100%{opacity:0;transform:translate(var(--mist-shift-x),var(--mist-shift-y)) rotate(var(--mist-rotation)) scale(.04,.16)}
+}
+
+.toolbox-crowbar{transform:rotate(55deg)}
+dialog.achievement-panel::after{inset:0}

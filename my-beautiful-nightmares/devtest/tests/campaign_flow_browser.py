@@ -51,7 +51,7 @@ def fixture(page,n):
  page.locator('#stage .bubble').wait_for(state='visible')
  page.locator('#stage .bubble').click()
  if n==1:
-  page.get_by_role('button',name='Complete Chapter One',exact=True).click()
+  page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
 def arrival(page,n):
  assert saved(page)['chapter']==n
  assert saved(page)['room']==ROOMS[n]
@@ -69,14 +69,14 @@ def verify_doll_gate(page):
  }""")
  page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
  page.locator('#stage .bubble').click()
- page.get_by_role('button',name='Complete Chapter One',exact=True).click()
+ page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
  expected="Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us."
  expect(page.locator('#stage .bubble span')).to_have_text(expected)
  assert saved(page)['chapter']==1 and not saved(page)['finished']
  assert not saved(page)['story'].get('chapterOneComplete')
  assert 'key' in saved(page)['inventory']
  drain(page)
- page.get_by_role('button',name='Finish Chapter One',exact=True).click()
+ page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
  expect(page.locator('#stage .bubble span')).to_have_text(expected);drain(page)
  page.locator('#stage .exit-arrow[data-target="cemetery-entrance"]').click()
  expect(page.locator('#stage .bubble span')).to_have_text(expected)
@@ -90,8 +90,7 @@ def verify_doll_gate(page):
  page.locator('#stage [data-target="shelf"]').click();drain(page)
  assert 'living-doll' in saved(page)['found']
  assert 'music' not in saved(page)['inventory']
- page.get_by_role('button',name='Finish Chapter One',exact=True).click()
- page.get_by_role('button',name='Complete Chapter One',exact=True).click()
+ page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
  check_card(page,2);arrival(page,2)
  assert set(saved(page)['found'])=={'mumbles','monster-under-the-bed','living-doll'}
  page.get_by_role('button',name='Continue to Next Chapter',exact=True).click()
@@ -107,7 +106,7 @@ with sync_playwright() as pw:
   page.get_by_role('button',name='Begin Adventure',exact=True).click()
   assert page.locator('#room').inner_text()=='The Study'
   assert saved(page)['tutorial']==1 and saved(page)['campaignTutorial']
-  page.locator('[data-target="study-lottie"]').click()
+  expect(page.locator('#stage .bubble')).to_be_visible()
   assert saved(page)['tutorial']==2
   page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
   assert saved(page)['tutorial']==2
@@ -157,7 +156,7 @@ with sync_playwright() as pw:
   page.reload(wait_until='domcontentloaded');prior=page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")
   page.locator('#chapter-select').click();page.get_by_role('button',name='A Little Nightmare',exact=False).click()
   assert page.locator('#room').inner_text()=='The Study'
-  page.locator('[data-target="study-lottie"]').click();drain(page)
+  expect(page.locator('#stage .bubble')).to_be_visible();drain(page)
   page.locator('#options').click();page.get_by_role('button',name='Return to Title',exact=True).click()
   assert page.evaluate("localStorage.getItem('llw-mbn-saves-v1:auto')")==prior
   assert not errors,errors

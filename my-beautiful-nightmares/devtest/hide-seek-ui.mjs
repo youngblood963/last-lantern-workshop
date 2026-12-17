@@ -1,12 +1,20 @@
-import {hideRooms,hideExitBounds} from './hide-seek-rooms.mjs';
-import {hideTitle,hideRoomCount,hideTime,hideElapsed,beginHideRound,searchHideSpot,releaseHideReveal,navigateHideRound,recordHideResult} from './hide-seek.mjs';
+import {hideRooms,hideExitBounds,hideIntroBounds} from './hide-seek-rooms.mjs';
+import {hideTitle,hideRoomCount,hideTime,hideElapsed,beginHideRound,searchHideSpot,releaseHideReveal,navigateHideRound,recordHideResult,activateHideRound,hideIntroSeen,markHideIntroSeen} from './hide-seek.mjs';
+import {createHideDialogue,hideMilestone} from './hide-seek-dialogue.mjs?v=hide-dialogue-1';
 const make=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
 const action=(label,fn,cls)=>{const b=make('button',cls,label);b.type='button';b.addEventListener('click',fn);return b;};
 const img=(src,alt,cls)=>{const i=make('img',cls);i.src=src;i.alt=alt;i.draggable=false;return i;};
 
-export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResult}){
- let round=null,revealTimer=null,clockTimer=null,closed=false,result=null,header,board,nav,stats,results,foundOutput,timeOutput,bestOutput,roomLabel,roomOutput;
- const clearTimers=()=>{clearTimeout(revealTimer);clearInterval(clockTimer);revealTimer=clockTimer=null;};
+export function openHideSeek({root,roster,bios,art,profile,reduced,voice,onExit,onResult}){
+ let round=null,revealTimer=null,clockTimer=null,introTimer=null,closed=false,result=null,header,board,nav,stats,results,foundOutput,timeOutput,bestOutput,roomLabel,roomOutput;
+ let introducing=false,introSeen=hideIntroSeen(profile),bubble=null,introSprite=null,skipButton=null;
+ const dialogue=createHideDialogue({voice,show:d=>{
+  bubble=make('div','hide-dialogue');bubble.dataset.line=d.key;bubble.setAttribute('role','status');bubble.setAttribute('aria-live','polite');
+  bubble.append(make('strong',null,'Lottie'),make('span',null,d.lines[0][1]));board.append(bubble);
+ },fade:()=>{bubble?.classList.add('hide-dialogue-fading')},remove:()=>{bubble?.remove();bubble=null;},
+ onIdle:()=>{if(introducing)finishIntro();}});
+
+ const clearTimers=()=>{clearTimeout(revealTimer);clearInterval(clockTimer);clearTimeout(introTimer);revealTimer=clockTimer=introTimer=null;dialogue.reset();};
  function exit(){if(closed)return;closed=true;clearTimers();root.replaceChildren();root.hidden=true;onExit();}
  function updateStats(){
   foundOutput.textContent='Monsters Found: '+round.found.size+'/25';
@@ -23,7 +31,7 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
   root.append(heading,artFrame,actions);actions.firstElementChild.focus({preventScroll:true});
  }
  function begin(){
-  clearTimers();result=null;round=beginHideRound(roster);
+  clearTimers();root.dataset.reduced=String(reduced());result=null;introducing=true;round=beginHideRound(roster,{now:null});
   root.replaceChildren();
   header=make('header','hide-header');roomLabel=make('h1','hide-room');
   stats=make('div','hide-stats');foundOutput=make('output','hide-counter');foundOutput.setAttribute('aria-live','polite');timeOutput=make('output');bestOutput=make('output');
@@ -33,9 +41,23 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
   nav=make('nav','hide-navigation');nav.setAttribute('aria-label','Environmental navigation');
   results=make('section','hide-results');results.hidden=true;
   root.append(header,board,nav,results);updateStats();renderRoom();
-  clockTimer=setInterval(updateStats,250);
-  // Start the timer when the first interactive room is displayed. No assets are
-  // awaited here; images are preloaded at title without altering the round.
+  introSprite=img(art('lottie'),'Lottie','hide-intro-lottie');
+  const [x,y,w,h]=hideIntroBounds;introSprite.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;board.append(introSprite);
+  skipButton=null;if(introSeen){skipButton=action('Skip Introduction',()=>{dialogue.reset();finishIntro();},'hide-skip');nav.append(skipButton);}
+  dialogue.enqueue('intro','begin');
+ }
+ function finishIntro(){
+  if(!introducing||closed||introTimer!==null)return;
+  introSprite?.classList.add('hide-intro-fading');if(skipButton)skipButton.disabled=true;
+  const active=round;
+  introTimer=setTimeout(()=>{
+   introTimer=null;if(closed||round!==active)return;
+   introducing=false;introSeen=true;markHideIntroSeen();
+   introSprite?.remove();introSprite=null;skipButton?.remove();skipButton=null;
+   activateHideRound(round); // interaction and clock start in this same render
+   renderRoom();clockTimer=setInterval(updateStats,250);
+  },reduced()?0:320);
+
  }
  function renderRoom(){
   const r=hideRooms[round.room];roomLabel.textContent=r.name;updateStats();
@@ -43,7 +65,7 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
   board.dataset.room=round.room;
   nav.replaceChildren();
   // Identical buttons before and after discovery, regardless of assignment.
-  if(round.ended===null){
+  if(round.started!==null&&round.ended===null){
    for(const [id,label,bounds] of r.spots){
     const b=action('',()=>reveal(round.room+':'+id),'hide-spot');
     b.setAttribute('aria-label',label);b.dataset.spot=id;
@@ -52,13 +74,14 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
    }
   }
 
-  for(const [to,arrow] of r.exits){
+  if(round.started!==null)for(const [to,arrow] of r.exits){
    const b=action('',()=>{if(navigateHideRound(round,to))renderRoom();},'hide-spectral');
    const name=hideRooms[to].name;
    b.setAttribute('aria-label',name);b.dataset.destination=to;b.dataset.direction=({'←':'left','→':'right','↑':'up','↓':'down'})[arrow];
    const [x,y,w,h]=hideExitBounds[round.room][to];b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
    b.append(img(art(reduced()?'navigation-spectral-static':'navigation-spectral-animated'),name,'hide-arrow'),make('span','hide-arrow-label',name));board.append(b);
   }
+  if(bubble)board.append(bubble);
  }
  function reveal(location){
   const id=searchHideSpot(round,location);if(!id)return;
@@ -71,6 +94,7 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
    clearInterval(clockTimer);clockTimer=null;
    result=recordHideResult(active,undefined,profile);profile=result.profile;onResult(result);updateStats();
   }
+  dialogue.enqueue(...hideMilestone(active.found.size,result?.improved===true));
   let started=false,finished=false;
   const finish=()=>{
    if(closed||round!==active||finished)return;
@@ -96,7 +120,7 @@ export function openHideSeek({root,roster,bios,art,profile,reduced,onExit,onResu
   const h=make('h2',null,'All 25 monsters found!');
   const copy=make('p',null,'Final time: '+hideTime(result.elapsed)+'  ·  Personal Best: '+hideTime(profile.best));
   results.append(h,copy);
-  if(result.newBest)results.append(make('p','hide-best','New personal best!'));
+  if(result.newBest)results.append(make('p','hide-best',result.improved?'New personal best!':'Personal best established!'));
   const actions=make('nav','hide-actions');actions.append(action('Play Again',begin,'start'),action('Return to Sanctuary',exit));results.append(actions);
   h.setAttribute('tabindex','-1');h.focus({preventScroll:true});
  }

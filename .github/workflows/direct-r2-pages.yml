@@ -31,7 +31,7 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,completionist-campaign-route.test,lottie-clue-voice.test,lottie-final-voice.test,old-woman-final-voice.test,original-gargoyle-final-voice.test,second-gargoyle-final-voice.test,voice-coverage.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test,independent-playtest.test,spectral-navigation.test,artistic-batch-one.test,environmental-motion.test,final-retest.test,runtime-audit.test,final-audio-quality.test,dialogue-flow.test}.mjs
+        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,completionist-campaign-route.test,lottie-clue-voice.test,lottie-final-voice.test,old-woman-final-voice.test,original-gargoyle-final-voice.test,second-gargoyle-final-voice.test,voice-coverage.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test,independent-playtest.test,spectral-navigation.test,artistic-batch-one.test,environmental-motion.test,final-retest.test,runtime-audit.test,final-audio-quality.test,dialogue-flow.test,hide-seek-dialogue.test}.mjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright pillow
@@ -50,6 +50,7 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/runtime_audit_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/final_audio_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/dialogue_flow_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/hide_seek_dialogue_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_LAYERED_SCREENSHOTS="$RUNNER_TEMP/mbn-layered-motion" python3 my-beautiful-nightmares/devtest/tests/environmental_motion_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_FINAL_ART_SCREENSHOTS="$RUNNER_TEMP/mbn-final-art" python3 my-beautiful-nightmares/devtest/tests/final_artistic_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_RETEST_SCREENSHOTS="$RUNNER_TEMP/mbn-retest" python3 my-beautiful-nightmares/devtest/tests/final_retest_browser.py
@@ -798,6 +799,31 @@ jobs:
           cmp "$archive/$track" "$RUNNER_TEMP/undertaker-verified.mp3"
           grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/undertaker-headers"
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/undertaker-headers"
+      - name: Publish and verify Lottie's seven Hide-and-Seek recordings
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/hide-seek-dialogue')
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          archive=docs/audio-archive/lottie-hide-seek
+          (cd "$archive" && sha256sum --check SHA256SUMS)
+          while read -r sha track; do
+            key="my-beautiful-nightmares/voice/$sha/$track"
+            if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" >/dev/null 2>&1; then
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket last-lantern-assets --key "$key" --body "$archive/$track" --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+            fi
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 --header 'Origin: https://lastlanternworkshop.com' --dump-header "$RUNNER_TEMP/hide-voice-headers" "https://assets.lastlanternworkshop.com/$key?v=hide-dialogue-1" -o "$RUNNER_TEMP/hide-voice-verified.mp3" && cmp "$archive/$track" "$RUNNER_TEMP/hide-voice-verified.mp3"; then break; fi
+              sleep 5
+            done
+            cmp "$archive/$track" "$RUNNER_TEMP/hide-voice-verified.mp3"
+            grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/hide-voice-headers"
+            grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/hide-voice-headers"
+            echo "Verified original $track"
+          done < "$archive/SHA256SUMS"
       - name: Upload and verify approved hide-and-seek artwork and soundtrack
         if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'vesper/lottie-hide-seek' || github.head_ref == 'vesper/layered-sofa' || github.head_ref == 'vesper/spectral-navigation'))
         env:

@@ -1444,3 +1444,12 @@ dialog.achievement-panel::after{inset:0}
 @media(prefers-reduced-motion:reduce){.bubble.ordinary-dialogue{transition:none;}}
 
 .signature-wait:empty{display:none;}
+
+/* Hide-and-seek dialogue shares the adventure voice channel, not its controls. */
+.hide-intro-lottie{position:absolute;z-index:5;object-fit:contain;object-position:bottom;pointer-events:none;filter:drop-shadow(0 .35rem .4rem #120a2066);opacity:1;transition:opacity 320ms ease;}
+.hide-intro-lottie.hide-intro-fading{opacity:0}
+.hide-dialogue{position:absolute;z-index:7;top:3%;left:50%;transform:translateX(-50%);width:max-content;max-width:86%;padding:clamp(.35rem,1.1vw,.75rem) clamp(.6rem,1.7vw,1.15rem);border:1px solid #a88cb8;border-radius:.6rem;background:#20142eee;color:#fff3e0;box-shadow:0 .2rem .7rem #10091f90;font-size:clamp(.8rem,1.5vw,1.12rem);line-height:1.3;text-align:center;pointer-events:none;opacity:1;transition:opacity 320ms ease;}
+.hide-dialogue strong{display:block;color:#f1c9e8;font-size:.9em;margin-bottom:.12rem}
+.hide-dialogue-fading{opacity:0}
+@media(prefers-reduced-motion:reduce){.hide-intro-lottie,.hide-dialogue{transition:none}}
+.hide-seek[data-reduced=true] .hide-intro-lottie,.hide-seek[data-reduced=true] .hide-dialogue{transition:none}

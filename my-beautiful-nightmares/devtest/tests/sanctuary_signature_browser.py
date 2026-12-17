@@ -32,7 +32,7 @@ def verify(page,id,name):
  pic=page.locator('.bio-portrait img');pic.evaluate('e=>e.decode()')
  p=player.bounding_box();r=pic.bounding_box()
  assert p['width']>=44 and p['height']>=44 and p['y']>=r['y']+r['height']-1,(name,p,r)
- rec=page.evaluate("""async id=>(await import('./voice.mjs?v=dialogue-flow-1')).signatureRecording(id)""",id)
+ rec=page.evaluate("""async id=>(await import('./voice.mjs?v=hide-dialogue-1')).signatureRecording(id)""",id)
  player.click()
  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
  assert player.get_attribute('aria-pressed')=='true'

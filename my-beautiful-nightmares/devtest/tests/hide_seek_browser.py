@@ -68,6 +68,10 @@ with sync_playwright() as p:
     assignments=page.evaluate("""async()=>{const {rosterIds}=await import('./postgame.mjs'),{beginHideRound}=await import('./hide-seek.mjs');Math.random=()=>.5;return [...beginHideRound(rosterIds,{rng:Math.random,now:0}).assignment];}""")
     occupied=dict(assignments)
     click(page,page.get_by_role('button',name='Begin Round',exact=True),touch)
+    expect(page.locator('.hide-intro-lottie')).to_be_visible()
+    expect(page.locator('.hide-spot')).to_have_count(0)
+    expect(page.get_by_text('Time: 00:00',exact=True)).to_be_visible()
+    expect(page.locator('.hide-intro-lottie')).to_have_count(0,timeout=30000)
     count=0;seen=set()
     for room in VISIT:
       board=page.locator('.hide-board')
@@ -112,11 +116,13 @@ with sync_playwright() as p:
     expect(page.locator('.hide-results')).to_be_visible();assert full_color(page)
     expect(page.locator('.hide-results h2')).to_have_text('All 25 monsters found!')
     assert page.evaluate(f"JSON.parse(localStorage.getItem('{KEY}')).best")>=0
-    stopped=page.locator('.hide-stats output').nth(1).inner_text()
-    page.wait_for_timeout(1200);assert page.locator('.hide-stats output').nth(1).inner_text()==stopped
+    stopped=page.locator('.hide-stats output').nth(2).inner_text()
+    page.wait_for_timeout(1200);assert page.locator('.hide-stats output').nth(2).inner_text()==stopped
     page.screenshot(path=str(OUT/f'{label}-complete.png'))
     best=page.evaluate(f"localStorage.getItem('{KEY}')")
     click(page,page.get_by_role('button',name='Play Again',exact=True),touch)
+    page.get_by_role('button',name='Skip Introduction').click()
+    expect(page.locator('.hide-spot').first).to_be_visible()
     expect(page.locator('.hide-counter')).to_have_text('Monsters Found: 0/25');assert full_color(page)
     click(page,page.get_by_role('button',name='Exit',exact=True),touch)
     expect(page.locator('#panel h2')).to_have_text('Sanctuary')
@@ -161,6 +167,7 @@ with sync_playwright() as p:
  page.wait_for_timeout(1800)
  initial=page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")
  page.get_by_role('button',name='Begin Round').click()
+ expect(page.locator('.hide-intro-lottie')).to_have_count(0,timeout=30000)
  page.locator('.hide-board [data-destination="pond"]').click()
  page.locator('.hide-board [data-destination="garden"]').click()
  page.locator('.hide-board [data-destination="exterior"]').click()

@@ -36,11 +36,11 @@ with sync_playwright() as pw:
   expect(page.locator('#stage .bubble')).to_be_hidden()
   for speaker,db in [('Neighbor',-6),('Gargoyle',-3.5),('Broken Gargoyle',0),('Abomination',0),('Undertaker',-4.5)]:
    row=undertaker if speaker=='Undertaker' else select(speaker);url=row['file']
-   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
+   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=hide-dialogue-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
    page.wait_for_function("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&a.currentTime>0&&!a.paused&&Math.abs(a.volume-volume)<.00001)""",arg=[url,.8*10**(db/20)],timeout=20000)
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.setVoiceVolume(.25)}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=hide-dialogue-1');v.setVoiceVolume(.25)}""")
    assert page.evaluate("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&Math.abs(a.volume-volume)<.00001)""",[url,.25*10**(db/20)])
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=hide-dialogue-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
   assert page.evaluate("auditVoiceGains.length===1&&Math.abs(auditVoiceGains[0]-10**(.325))<.001")
   assert page.evaluate("auditDucks.some(x=>Math.abs(x-.075)<.0001)&&auditDucks.some(x=>Math.abs(x-.3)<.0001)")
   # Replay a real, existing effect immediately after pause; its old queued pause

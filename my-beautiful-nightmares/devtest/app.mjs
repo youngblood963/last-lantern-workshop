@@ -29,6 +29,7 @@ import { showCollection } from './sanctuary.mjs?v=dialogue-flow-1';
 import { unlockHideSeek } from './hide-seek.mjs';
 import { openHideSeek } from './hide-seek-ui.mjs';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=outstanding-dialogue-1';
+import { mountApprovedAmbient } from './approved-ambient.mjs?v=owner-review-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=dialogue-flow-1';
@@ -1526,6 +1527,7 @@ function renderStage() {
     : room === 'porch' && porchOpen(state) ? 'door' : room;
   clearHighlight();
   stage.replaceChildren(image(art(background),'scene',state.tutorial ? study.name : rooms[room][0]));
+  mountApprovedAmbient(stage,background,{reduced:state.reduceMotion,tutorial:Boolean(state.tutorial)});
   const environment = actionFor('environment');
   if (environment) {
     // Append before the object and exit buttons so they take pointer priority.

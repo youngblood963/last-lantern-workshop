@@ -52,7 +52,7 @@ export function castleCharacterSprites(s) {
  if(id==='ghost') p={...p,visible:!s.found.includes(id)};
  if(id==='abomination') {
   p={...p,visible:!!q.dug&&!s.found.includes(id),grayscale:true};
-  if(!q.bloom&&!q.offered) p={...p,art:'six-abomination-peeking',bounds:[22,32,15,25],silhouette:true,grayscale:false};
+  if(!q.bloom&&!q.offered) p={...p,art:'six-abomination-silhouette',bounds:[21.23,28.38,17.35,32.94],peeking:true,silhouette:true,grayscale:false};
   else if(!q.offered)p={...p,art:'six-abomination-silhouette',bounds:[40,31,27,61],silhouette:true,grayscale:false};
   if(castleFlowerCinematic(s)) p={...p,visible:false};
  }
@@ -280,7 +280,7 @@ const specs={
  'six-storage':{'six-rusted-key':[[84,61,8,8],'Old Rusted Key']},
  'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
- 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[10,43,18,42],'Gargoyle']}
+ 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[16,35,16,38],'Gargoyle']}
 };
 export function castleTargetVisible(s,t){
  const q=castle(s);

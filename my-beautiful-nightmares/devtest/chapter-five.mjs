@@ -103,9 +103,9 @@ export const workshopTargets = {
   'factory-basement':{machine:target('Living Machine',[61,38,36,57],'five-machine'),
     cabinet:target('Jammed cabinet',[49,30,12,20],'five-cabinet'),glue:target('Glue',[54,40,6,10],'item-glue')},
   'ferris-wheel':{wheel:target('Ferris wheel upper structure',[20,0,65,48]),toolbox:target('Maintenance Toolbox',[66,70,12,14],'item-toolbox')},
-  'marionette-stage':{youngerBrother:target('Younger Brother',[36,45,13,43],'five-brother'),'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
+  'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
     'prop-chain':target('Papier-Mâché Chain',[29,56,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,55,8,10],'item-winding-crank')},
-  'carousel-rear':{puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
+  'carousel-rear':{youngerBrother:target('Younger Brother',[70,45,13,43],'five-brother'),puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
   funhouse:{children:target('Younger Brother',[20,37,15,51]),fishingChild:target('Older Brother',[68,39,15,49]),sister:target('Little Girl',[46,43,13,49]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };
 const narrate = (s,text) => speak(s,[['You',text]]);
@@ -122,12 +122,19 @@ export function startChapterFive(s) {
   lottie(s,"Look! The old toy factory is just through those trees! Imagine all the wonderful toys they used to make there. I wonder if any of them are still waiting for someone to play with. Come on! Let's go find out!");
   scene(s,'five-intro');
 }
+function youngerEncounter(s) {
+  const q=workshop(s);
+  if(!q.youngerLeft&&!q.childrenGone&&!s.dialogue){speak(s,[['Upstairs Brother','What are you looking at?']],'five-younger-left');scene(s,'five-younger-encounter');}
+}
 export function restoreWorkshop(s) {
   if (s.chapter !== 5) return;
   const q = workshop(s);
   slimeEncounter(s);
   if(s.story.farm?.flightAway&&(q.wendigoSeen||s.room==='ferris-wheel'&&!s.dialogue)) {s.story.farm.flightAway=false;q.gargoyleReturned=true;}
   if(q.childrenGone)q.youngerLeft=true;
+  // A save made during the briefly misplaced encounter resumes in its original room.
+  if(s.room==='marionette-stage'&&s.dialogue?.after==='five-younger-left')s.dialogue=null;
+  if(s.room==='carousel-rear')youngerEncounter(s);
   if (q.factoryLayout === 2) return;
   if (s.room === 'factory-interior' && !['five-crow-startle','five-cog-drop'].includes(s.dialogue?.sceneEffect)) {
     s.room = 'factory-basement';
@@ -181,7 +188,7 @@ export function enterWorkshopRoom(s,room,previous) {
     scene(s,'five-crow-startle');
   }
   if(room==='ferris-wheel'&&s.story.farm?.flightAway&&!q.gargoyleReturned){speak(s,gargoyleReturn,'five-gargoyle-return');scene(s,'five-gargoyle-return');}
-  if(room==='marionette-stage'&&!q.youngerLeft&&!s.dialogue){speak(s,[['Upstairs Brother','What are you looking at?']],'five-younger-left');scene(s,'five-younger-encounter');}
+  if(room==='carousel-rear')youngerEncounter(s);
   if (room === 'funhouse' && q.childrenGone && previous !== 'funhouse') q.funhouseReentered = true;
 }
 export function advanceSlime(s,ms,paused) {
@@ -215,7 +222,7 @@ export function workshopTargetVisible(s,id) {
   if (id === 'cog') return q.brotherLeft && !s.acquired.includes('wooden-cogwheel');
   if (id === 'glue') return q.cabinet && !s.acquired.includes('glue');
   if (id === 'puppet') return !s.acquired.includes('broken-marionette');
-  if(id==='youngerBrother')return !q.youngerLeft&&!q.childrenGone;
+  if(id==='youngerBrother')return s.room==='carousel-rear'&&!q.youngerLeft&&!q.childrenGone;
   if(id==='children')return !!q.youngerLeft&&!q.childrenGone;
   if(id==='fishingChild')return !!q.brotherLeft&&!q.childrenGone;
   if(id==='sister')return !!(q.brotherLeft&&q.youngerLeft&&q.companion&&q.witnessed&&s.found.includes('living-machine')&&!q.childrenGone);

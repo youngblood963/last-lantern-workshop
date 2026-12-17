@@ -1,6 +1,6 @@
 """Verify six new idle artwork paths and exact original fallback at normal and reduced motion."""
 from pathlib import Path
-from datetime import datetime,timezone,timedelta
+from datetime import datetime,timezone
 import os
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
@@ -25,8 +25,12 @@ with sync_playwright() as pw:
    page.evaluate("""({ids,reduce})=>{const p={version:1,chapter:6,room:'six-rooftop',inventory:['light'],acquired:['light'],found:ids,story:{castle:{gameplayVersion:2,homecoming:true,epilogue:{page:8,phase:'show',complete:true}}},hints:{},shadow:0,knocks:0,door:false,intro:true,finished:false,dialogue:null,pending:null,reduceMotion:reduce};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected campaign',progress:p}));localStorage.setItem('llw-mbn-motion-reduced-v1',reduce?'on':'off');localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');}""",{'ids':list(sprites),'reduce':reduce})
    page.reload(wait_until='domcontentloaded')
    # The ordinary curtain browser suite tests live automatic timing. This suite manually inspects each portrait.
-   page.clock.install();page.clock.pause_at(datetime.now(timezone.utc)+timedelta(seconds=2))
-   page.locator('#continue').click(force=True);page.locator('.curtain-opening').wait_for();page.locator('.curtain-next').click(force=True)
+   page.clock.install()
+   page.locator('#continue').click();page.locator('.curtain-opening').wait_for()
+   # Freeze only after the title-to-game transition has completed. Manual card inspection
+   # must not race the separate production automatic-advance timer.
+   page.clock.pause_at(datetime.fromtimestamp((page.evaluate('Date.now()')+500)/1000,timezone.utc))
+   page.locator('.curtain-next').evaluate('e=>e.click()')
    for ident,(name,still,motion) in sprites.items():
     title=page.locator('.curtain-copy h2');assert title.inner_text()==name,(ident,title.inner_text())
     image=page.locator('.curtain-portrait');image.evaluate('e=>e.decode()')
@@ -35,8 +39,8 @@ with sync_playwright() as pw:
     if name=='Abomination': assert 'Karl' in page.locator('.curtain-special').inner_text()
     if not reduce and os.getenv('MBN_VISUAL_OUT'):
      out=Path(os.getenv('MBN_VISUAL_OUT'));out.mkdir(parents=True,exist_ok=True)
-     page.clock.run_for(1050);page.locator('.curtain-page').screenshot(path=str(out/f'{w}x{h}-{ident}.png'),animations='allow')
-    page.locator('.curtain-next').click(force=True)
+     page.clock.run_for(1050);page.screenshot(path=str(out/f'{w}x{h}-{ident}.png'),clip=page.locator('.curtain-page').bounding_box(),animations='allow')
+    page.locator('.curtain-next').evaluate('e=>e.click()')
    assert not errors,errors
    print(w,h,'reduced' if reduce else 'normal','passed six portraits',flush=True)
    context.close()

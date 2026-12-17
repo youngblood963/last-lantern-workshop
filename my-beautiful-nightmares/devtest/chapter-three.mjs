@@ -1,6 +1,8 @@
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { speak, give, consume, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
+const hypnoticDepartureText = "He seems to have decided it's time to go home.";
+
 export const chapterThreeMonsters = ['gargoyle','troll','banshee','siren'];
 export const cathedral = state => state.story.cathedral ??= {};
 export const chapterThreeRooms = {
@@ -192,7 +194,7 @@ export function inspectChapterThree(s, target, mode, selection) {
       }
       if (ability('siren')) {
         q.singingAlternate = true;
-        speak(s,[['Upstairs Brother','I think I’ll go home.']], 'brother-gone');
+        speak(s,[['You',hypnoticDepartureText]], 'brother-gone');
         s.dialogue.sceneEffect = 'three-hypnosis';
         return '';
       }
@@ -363,6 +365,14 @@ export function finishChapterThreeDialogue(s, after) {
 export function restoreCathedral(s) {
   const q = s.story.cathedral;
   if (!q) return;
+  // A save already parked on this exact alternate line resumes with the
+  // approved text-only narration, without changing its departure transaction.
+  if (s.chapter===3 && s.room==='cathedral-rooftop' && q.singingAlternate &&
+      s.dialogue?.after==='brother-gone' && s.dialogue.sceneEffect==='three-hypnosis' &&
+      s.dialogue.lines.length===1 && s.dialogue.lines[0][0]==='Upstairs Brother' &&
+      s.dialogue.lines[0][1]==='I think I’ll go home.') {
+    s.dialogue.lines=[['You',hypnoticDepartureText]];
+  }
   q.introduced ??= true;
   if (q.spiderClue || q.sisterGone) q.reunited ??= true;
   if (!q.sirenReliability) {

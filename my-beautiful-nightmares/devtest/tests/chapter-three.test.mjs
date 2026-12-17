@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { newGame, advance, travel, inspect, readProgress } from '../world.mjs';
 import { bubblesActive, cathedral, cathedralPlacement, chapterThreeTargets } from '../chapter-three.mjs';
 
+import { voiceAssets } from '../voice-assets.mjs';
 import { interactionBounds } from '../interaction-geometry.mjs';
 import { interactionHighlight } from '../interaction-highlights.mjs';
 
@@ -212,4 +213,38 @@ test('cathedral digging and a successful shadow lock have their own cutaway effe
   assert.equal(s.dialogue.after,'banshee');
   finish(s);
   assert.ok(s.found.includes('banshee'));
+});
+
+test('Siren-first Hypnotic Singing uses approved unvoiced You narration and preserves rooftop departure', () => {
+  let s = start('mumbles');
+  go(s,'cathedral-interior','cathedral-rooftop');
+  act(s,'bucket',ability('mumbles'));
+  go(s,'cathedral-interior','cathedral-exterior','moonlit-dock');
+  act(s,'fisher',item('worm'));
+  go(s,'cathedral-exterior');
+  act(s,'cathedral-soil',ability('monster-under-the-bed'));
+  go(s,'moonlit-dock');
+  act(s,'dock-water',item('worm'));
+  assert(s.found.includes('siren'));
+  assert(!cathedral(s).brotherGone);
+  go(s,'cathedral-exterior','cathedral-interior','cathedral-rooftop');
+  assert.equal(inspect(s,'brother','hand',ability('siren')),'');
+  const expected=[['You',"He seems to have decided it's time to go home."]];
+  assert.deepEqual(s.dialogue.lines,expected);
+  assert.equal(s.dialogue.sceneEffect,'three-hypnosis');
+  assert.equal(s.dialogue.after,'brother-gone');
+  assert(cathedral(s).singingAlternate);
+  assert(!cathedral(s).brotherGone);
+  assert(!voiceAssets.some(r=>r.speaker===expected[0][0]&&r.text===expected[0][1]));
+  // Legacy saves already paused at the obsolete line must resume safely.
+  s.dialogue.lines=[['Upstairs Brother','I think I’ll go home.']];
+  s=save(s);
+  assert.deepEqual(s.dialogue.lines,expected);
+  assert.equal(s.dialogue.sceneEffect,'three-hypnosis');
+  finish(s);
+  assert(cathedral(s).brotherGone);
+  assert(cathedral(s).singingAlternate);
+  assert(s.found.includes('siren'));
+  act(s,'pole');
+  assert(s.inventory.includes('fishing-line'));
 });

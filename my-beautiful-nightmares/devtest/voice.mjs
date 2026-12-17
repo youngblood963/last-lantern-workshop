@@ -204,7 +204,9 @@ function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}=
     if(!recoverNative())finish();
   }, options);
   clip.addEventListener('ended', () => finish('ended'), options);
-  clip.addEventListener('pause', () => finish('failed'), options);
+  // Natural playback completion queues pause before ended in Chromium.
+  // Do not unload the media before its real ended event can be dispatched.
+  clip.addEventListener('pause', () => {if(!clip.ended)finish('failed');}, options);
   clip.play().catch(error => {
     diagnostic('audio playback failed', {speaker,text,url,error});
     if(error?.name!=='NotSupportedError'||!recoverNative())finish();

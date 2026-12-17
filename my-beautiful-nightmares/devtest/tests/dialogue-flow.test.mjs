@@ -44,6 +44,7 @@ test('voice lifecycle records natural end, failures and stale events without res
  const v=await import('../voice.mjs?dialogue-flow-test');const d={lines:[['Lottie','I don’t think that’ll work.']],index:0};
  v.syncDialogueVoice(d);assert.equal(v.dialogueVoiceStatus(d),'loading');v.syncDialogueVoice(d);assert.equal(clips.length,1);
  clips[0].dispatchEvent(new Event('playing'));assert.equal(v.dialogueVoiceStatus(d),'playing');
+ clips[0].ended=true;clips[0].dispatchEvent(new Event('pause'));assert.equal(v.dialogueVoiceStatus(d),'playing');
  clips[0].dispatchEvent(new Event('ended'));assert.equal(v.dialogueVoiceStatus(d),'ended');v.syncDialogueVoice(d);assert.equal(clips.length,1);
  const newer={...d};v.syncDialogueVoice(newer);clips[0].dispatchEvent(new Event('error'));assert.equal(v.dialogueVoiceStatus(newer),'loading');
  v.abortDialogueVoice(newer);assert.equal(v.dialogueVoiceStatus(newer),'failed');clips[1].dispatchEvent(new Event('playing'));assert.equal(v.dialogueVoiceStatus(newer),'failed');

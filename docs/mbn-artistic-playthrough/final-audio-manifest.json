@@ -1,11 +1,11 @@
 {
-  "batch": "Final Artistic Playthrough Corrections — Batch One",
-  "authorization": "No ElevenLabs generation until owner authorizes final batch. No deployment.",
+  "batch": "Final Artistic Playthrough \u2014 consolidated pending audio reconciliation",
+  "authorization": "Zero ElevenLabs credits authorized during artistic implementation. Retain all recordings until final audio work order.",
   "creditEstimateBasis": "0.5 credits/character observed in prior archived eleven_v4 generation, not a guaranteed future rate. Excludes retries and any settings/plan changes.",
   "actualCreditExpenditure": 0,
   "confirmedSubtotal": 172.5,
   "proposedNewAlternateSubtotal": 10.5,
-  "conditionalInvestigationSubtotal": 75.0,
+  "conditionalInvestigationSubtotal": 75,
   "speakersAndTextAreExactRuntimeMappingKeys": true,
   "ravenwoodReview": {
     "correction": 11,
@@ -79,7 +79,7 @@
       "existingAudioAsset": null,
       "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/undertaker-human-intro.mp3",
       "recordingStatus": "awaiting-owner-final-audio-authorization",
-      "estimatedCreditsIfRegenerated": 68.0,
+      "estimatedCreditsIfRegenerated": 68,
       "actualCreditsSpent": 0
     },
     {
@@ -99,7 +99,7 @@
       "existingAudioAsset": null,
       "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/premature-burrow.mp3",
       "recordingStatus": "awaiting-owner-final-audio-authorization",
-      "estimatedCreditsIfRegenerated": 31.0,
+      "estimatedCreditsIfRegenerated": 31,
       "actualCreditsSpent": 0
     },
     {
@@ -128,13 +128,13 @@
       "environment": "Cathedral Rooftop",
       "character": "Upstairs Brother",
       "speaker": "Upstairs Brother",
-      "dialogue": "I think I’ll go home.",
+      "dialogue": "I think I\u2019ll go home.",
       "voiceId": "ahJhBRdakOwz4PnCKKv4",
       "delivery": "Dreamy, compliant; matches the successful Hypnotic Singing alternate. New wording proposed by implementation, owner review pending.",
       "dialogueIdentifier": "singing-departure",
       "mappingKey": [
         "Upstairs Brother",
-        "I think I’ll go home."
+        "I think I\u2019ll go home."
       ],
       "existingAudioAsset": null,
       "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/singing-departure.mp3",
@@ -159,7 +159,7 @@
       "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c807d7383b2430a1ce6f8a8c26806a81ab669ca8b2696cc461ae6f19adde470a/skeleton-DX34ESMtF8JojCtUUAsq.mp3",
       "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/DX34ESMtF8JojCtUUAsq.mp3",
       "recordingStatus": "archived-voice-id-matches-approved-voice; audible-quality-unverified",
-      "estimatedCreditsIfRegenerated": 24.0,
+      "estimatedCreditsIfRegenerated": 24,
       "actualCreditsSpent": 0
     },
     {
@@ -219,8 +219,645 @@
       "existingAudioAsset": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/507671ff93eb6ab17b8e3b632cf514edd9ace7d40b4cb68bc532d9c54d724400/lottie-247f4f672eeb.mp3",
       "intendedReplacementAsset": "my-beautiful-nightmares/devtest/art/voices/artistic-final/generic-burrow.mp3",
       "recordingStatus": "conditional: existing recording mismatch reported; playback not introduced",
-      "estimatedCreditsIfRegenerated": 32.0,
+      "estimatedCreditsIfRegenerated": 32,
       "actualCreditsSpent": 0
+    }
+  ],
+  "finalPlaythroughRecords": [
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-1",
+      "speaker": "Gargoyle",
+      "dialogue": "Well, would you look at that! This is where I work on weekends.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-2",
+      "speaker": "Lottie",
+      "dialogue": "You work here too?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-3",
+      "speaker": "Gargoyle",
+      "dialogue": "Someone has to keep an eye on the place. My friend usually guards the balcony, but\u2026 but\u2026 wait, he's missing! Oh man, I hope he's not in trouble.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-4",
+      "speaker": "Lottie",
+      "dialogue": "Oh no! Can we help him?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-5",
+      "speaker": "Gargoyle",
+      "dialogue": "I'd certainly appreciate it. Just watch out for the people who live here. They're not particularly fond of visitors.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castleIntroduction",
+      "dialogueIdentifier": "castleIntroduction-6",
+      "speaker": "Lottie",
+      "dialogue": "Don't worry! We'll be very careful!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "denRetreat",
+      "dialogueIdentifier": "denRetreat-1",
+      "speaker": "Lottie",
+      "dialogue": "Quick! Back to the kitchen before they see us!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "denSafe",
+      "dialogueIdentifier": "denSafe-1",
+      "speaker": "Lottie",
+      "dialogue": "Phew! I think they're gone now. Let's have another look.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-1",
+      "speaker": "Old Woman",
+      "dialogue": "Oh, Lottie! You've come to visit! How lovely to see you, dear.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-2",
+      "speaker": "Lottie",
+      "dialogue": "Hello! I thought I'd stop by and see Gracie.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-3",
+      "speaker": "Old Woman",
+      "dialogue": "I'm afraid I've been having a little trouble with my scarecrow. The poor thing has lost some of his clothes.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-4",
+      "speaker": "Lottie",
+      "dialogue": "Oh no! That's not good!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-5",
+      "speaker": "Old Woman",
+      "dialogue": "There should be some old clothes lying about the house and barn. Would you mind finding him something to wear? The doors are unlocked now, dear. Make yourself at home.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmPermission",
+      "dialogueIdentifier": "farmPermission-6",
+      "speaker": "Lottie",
+      "dialogue": "Of course! I'll make him look wonderful!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-1",
+      "speaker": "Old Woman",
+      "dialogue": "Well, dear, did you manage to find my scarecrow something to wear?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-2",
+      "speaker": "Lottie",
+      "dialogue": "I did! He looks wonderful. I think he's much happier now.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-3",
+      "speaker": "Old Woman",
+      "dialogue": "Happier? Why, he's only a scarecrow!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-4",
+      "speaker": "Lottie",
+      "dialogue": "That's what you think!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-5",
+      "speaker": "",
+      "dialogue": "Lottie giggles.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "text-only",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-6",
+      "speaker": "Old Woman",
+      "dialogue": "Oh, one more thing, dear. Would you fetch my shawl and wheelbarrow? I've been gathering stones to mend the old garden wall.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmSecondRequest",
+      "dialogueIdentifier": "farmSecondRequest-7",
+      "speaker": "Lottie",
+      "dialogue": "I'll be right back!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmThanks",
+      "dialogueIdentifier": "farmThanks-1",
+      "speaker": "Old Woman",
+      "dialogue": "Oh, thank you, my dear. You've been such a wonderful help. I've some business to attend to around the farm. Take care of yourself!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmThanks",
+      "dialogueIdentifier": "farmThanks-2",
+      "speaker": "Lottie",
+      "dialogue": "Goodnight!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-1",
+      "speaker": "Gargoyle",
+      "dialogue": "Darn it! I completely forgot! I'm supposed to be guarding a rooftop tonight!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-2",
+      "speaker": "Lottie",
+      "dialogue": "But you've been sitting on rooftops for hundreds of years!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-3",
+      "speaker": "Gargoyle",
+      "dialogue": "Exactly! I've never been late. I'm not about to start now!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-4",
+      "speaker": "Lottie",
+      "dialogue": "You'd better hurry, then!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-5",
+      "speaker": "Gargoyle",
+      "dialogue": "Good thing you gave me that bus ticket. I'll catch up with you later!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-6",
+      "speaker": "Lottie",
+      "dialogue": "Don't work too hard!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDeparture",
+      "dialogueIdentifier": "gargoyleDeparture-7",
+      "speaker": "You",
+      "dialogue": "Flight is temporarily unavailable.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "text-only",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDiscovery",
+      "dialogueIdentifier": "gargoyleDiscovery-1",
+      "speaker": "Gargoyle",
+      "dialogue": "There you are! What on earth happened to you?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDiscovery",
+      "dialogueIdentifier": "gargoyleDiscovery-2",
+      "speaker": "Broken Gargoyle",
+      "dialogue": "Nothing. Just a minor structural disagreement with gravity.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDiscovery",
+      "dialogueIdentifier": "gargoyleDiscovery-3",
+      "speaker": "Gargoyle",
+      "dialogue": "You're missing half your face!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDiscovery",
+      "dialogueIdentifier": "gargoyleDiscovery-4",
+      "speaker": "Broken Gargoyle",
+      "dialogue": "It's my bad side anyway.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleDiscovery",
+      "dialogueIdentifier": "gargoyleDiscovery-5",
+      "speaker": "Lottie",
+      "dialogue": "Hehehe! Hold still. I think we can fix you!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleFarewell",
+      "dialogueIdentifier": "gargoyleFarewell-1",
+      "speaker": "Gargoyle",
+      "dialogue": "Well, we'd better get you home, Lottie.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleFarewell",
+      "dialogueIdentifier": "gargoyleFarewell-2",
+      "speaker": "Lottie",
+      "dialogue": "Oh! You're right. It's getting late!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleFarewell",
+      "dialogueIdentifier": "gargoyleFarewell-3",
+      "speaker": "Broken Gargoyle",
+      "dialogue": "Shall we take the bus?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleFarewell",
+      "dialogueIdentifier": "gargoyleFarewell-4",
+      "speaker": "Lottie",
+      "dialogue": "Hehehe! I think I'll fly.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleFarewell",
+      "dialogueIdentifier": "gargoyleFarewell-5",
+      "speaker": "Gargoyle",
+      "dialogue": "Suit yourself. I'll stick with the bus.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleRestored",
+      "dialogueIdentifier": "gargoyleRestored-1",
+      "speaker": "Broken Gargoyle",
+      "dialogue": "Well, I'll be! I haven't felt this good in centuries!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleRestored",
+      "dialogueIdentifier": "gargoyleRestored-2",
+      "speaker": "Gargoyle",
+      "dialogue": "Wonderful! Does that mean you can finally cover my Sunday shift?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleRestored",
+      "dialogueIdentifier": "gargoyleRestored-3",
+      "speaker": "Broken Gargoyle",
+      "dialogue": "Let's not get carried away.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleRestored",
+      "dialogueIdentifier": "gargoyleRestored-4",
+      "speaker": "Lottie",
+      "dialogue": "Hehehe! You two are funny.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleReturn",
+      "dialogueIdentifier": "gargoyleReturn-1",
+      "speaker": "Gargoyle",
+      "dialogue": "I'm back! Finished my shift without falling asleep. Well, not where anyone could see me.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleReturn",
+      "dialogueIdentifier": "gargoyleReturn-2",
+      "speaker": "Lottie",
+      "dialogue": "Hehehe! I missed you!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "gargoyleReturn",
+      "dialogueIdentifier": "gargoyleReturn-3",
+      "speaker": "Gargoyle",
+      "dialogue": "Ready for another flight, then?",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "spiderRetreat",
+      "dialogueIdentifier": "spiderRetreat-1",
+      "speaker": "Lottie",
+      "dialogue": "Quick! Downstairs before she sees us!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "spiderSafe",
+      "dialogueIdentifier": "spiderSafe-1",
+      "speaker": "Lottie",
+      "dialogue": "That was close!",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "towerIntroduction",
+      "dialogueIdentifier": "towerIntroduction-1",
+      "speaker": "Lottie",
+      "dialogue": "I wonder what's hiding up there. If only we could take a little peek through that window.",
+      "existingAudioAsset": null,
+      "generationId": null,
+      "voiceId": null,
+      "recordingStatus": "pending-new-recording",
+      "actualCreditsSpent": 0
+    }
+  ],
+  "pendingReviews": [
+    {
+      "speaker": "Skeleton",
+      "trigger": "original recruitment and other Chapter Two recordings",
+      "status": "verify original recordings against approved saved voice; audition one line before any replacement"
+    },
+    {
+      "speaker": "Spider",
+      "trigger": "Chapter Four recruitment",
+      "status": "verify original Jersey accent against approved saved voice"
+    },
+    {
+      "speaker": "Abomination",
+      "trigger": "Chapter Six recruitment and dialogue",
+      "status": "review unusually low levels; normalize existing recording wherever possible"
+    },
+    {
+      "speaker": "Broken Gargoyle",
+      "trigger": "Chapter Six discovery, restoration, farewell",
+      "status": "new voice audition pending owner authorization"
+    },
+    {
+      "speaker": "Lottie",
+      "trigger": "all revised and missing artistic playthrough dialogue",
+      "status": "recording reconciliation pending"
+    }
+  ],
+  "additionalChangedLines": [
+    {
+      "event": "farmhouse-permission-denied",
+      "speaker": "You",
+      "dialogue": "We probably shouldn't go inside without permission.",
+      "existingAudioAsset": null,
+      "recordingStatus": "text-only",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "farmhouse-scarecrow-before-request",
+      "speaker": "Lottie",
+      "dialogue": "Let's find the scarecrow something to wear first.",
+      "existingAudioAsset": null,
+      "recordingStatus": "pending-verification",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castle-dog-hand",
+      "speaker": "You",
+      "dialogue": "I wouldn't do that if I were you. He might start barking.",
+      "existingAudioAsset": null,
+      "recordingStatus": "text-only",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castle-gargoyle-departure-block",
+      "speaker": "Lottie",
+      "dialogue": "We can't leave his friend like this!",
+      "existingAudioAsset": null,
+      "recordingStatus": "pending-verification",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castle-gargoyle-restored-response",
+      "speaker": "Lottie",
+      "dialogue": "He's as good as new!",
+      "existingAudioAsset": null,
+      "recordingStatus": "pending-verification",
+      "actualCreditsSpent": 0
+    },
+    {
+      "event": "castle-gargoyle-hint",
+      "speaker": "Lottie",
+      "dialogue": "I think one of our friends can help repair him.",
+      "existingAudioAsset": null,
+      "recordingStatus": "pending-verification",
+      "actualCreditsSpent": 0
+    }
+  ],
+  "status": "Working draft; prior Batch One records retained. Final runtime diff and credits audio reconciliation remain pending.",
+  "retiredDialogue": [
+    {
+      "speaker": "Elderly Woman",
+      "dialogue": "That\u2019s everything. Thank you for helping an old woman. I\u2019ll be on my way now.",
+      "status": "superseded by approved farmThanks; retain original recording"
     }
   ]
 }

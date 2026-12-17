@@ -23,7 +23,8 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
     // The approved spelling correction retains the original archive recording and mapping.
     const displayText=x.speaker==='Troll'&&x.text==='You heading up the road? Say hi to Gracy for me!'
       ? 'You heading up the road? Say hi to Gracie for me!' : x.text;
-    assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(displayText),displayText);
+    const retired=JSON.parse(fs.readFileSync(path.join(root,'docs/mbn-artistic-playthrough/final-audio-manifest.json'),'utf8')).retiredDialogue??[];
+    assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(displayText)||retired.some(r=>r.dialogue===displayText&&r.speaker===x.speaker),displayText);
   }
   for(const x of inv.unrecovered) {
     assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(x.text));

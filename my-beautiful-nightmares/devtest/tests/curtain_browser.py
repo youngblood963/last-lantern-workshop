@@ -9,7 +9,7 @@ with sync_playwright() as pw:
   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=name!='desktop',is_mobile=name!='desktop',reduced_motion='reduce')
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(URL,wait_until='domcontentloaded')
-  page.evaluate("""ids=>{const p={version:1,chapter:6,room:'six-rooftop',inventory:['light'],acquired:['light'],found:ids,story:{castle:{gameplayVersion:2,homecoming:true,epilogue:{page:8,phase:'show',complete:true}}},hints:{},shadow:0,knocks:0,door:false,intro:true,finished:false,dialogue:null,pending:null,reduceMotion:true};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected campaign',progress:p}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');}""",ids)
+  page.evaluate("""ids=>{const p={version:1,chapter:6,room:'six-rooftop',inventory:['light'],acquired:['light'],found:ids,story:{castle:{gameplayVersion:2,homecoming:true,epilogue:{page:8,phase:'show',complete:true}}},hints:{},shadow:0,knocks:0,door:false,intro:true,finished:false,dialogue:null,pending:null,reduceMotion:true};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Protected campaign',progress:p}));localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','off');localStorage.setItem('llw-mbn-hide-notified','1');}""",ids)
   page.reload(wait_until='domcontentloaded')
   assert page.locator('#chapter-select').is_hidden()
   assert page.locator('#music-library').is_visible()==(len(ids)==25)

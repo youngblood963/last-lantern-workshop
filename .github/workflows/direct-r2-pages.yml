@@ -48,6 +48,7 @@ jobs:
             sleep 1
           done
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_LAYERED_SCREENSHOTS="$RUNNER_TEMP/mbn-layered-motion" python3 my-beautiful-nightmares/devtest/tests/environmental_motion_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_FINAL_ART_SCREENSHOTS="$RUNNER_TEMP/mbn-final-art" python3 my-beautiful-nightmares/devtest/tests/final_artistic_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_ACHIEVEMENT_SCREENSHOTS="$RUNNER_TEMP/mbn-achievements" python3 my-beautiful-nightmares/devtest/tests/achievements_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/artistic_batch_one_browser.py
       - name: Upload and verify Chapter Six castle artwork
@@ -643,6 +644,11 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/independent_playtest_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/layered_sofa_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/spectral_navigation_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbn-final-art-screenshots
+          path: ${{ runner.temp }}/mbn-final-art
       - uses: actions/upload-artifact@v4
         if: always()
         with:

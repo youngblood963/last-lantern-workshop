@@ -4,7 +4,7 @@ import { castleLocations,castleStart,castleCharacterSprites,castleFlowerCinemati
 import { newGame,readProgress,travel,inspect,advance,combine,bios } from '../world.mjs';
 import { applyCastleInventoryAbility } from '../chapter-six.mjs';
 const all=['mumbles','living-doll','monster-under-the-bed','shadow-creature','doppelganger','werewolf','undertaker','skeleton','zombie','troll','gargoyle','siren','banshee','witch','living-scarecrow','spider-creature','medusa','living-machine','marionettist','the-hollow-stag','living-slime'];
-function fresh(){const s={...newGame(),chapter:5,room:'funhouse',finished:true,found:[...all],story:{workshop:{complete:true}}};assert(startChapterSix(s));return s;}
+function fresh(){const s={...newGame(),chapter:5,room:'funhouse',finished:true,found:[...all],story:{workshop:{complete:true}}};assert(startChapterSix(s));assert.equal(s.dialogue.sceneEffect,"six-castle-intro");drain(s);return s;}
 function drain(s){let n=0;while(s.dialogue){assert(++n<30);advance(s);}return s;}
 function move(s,r){assert(travel(s,r),s.room+' -> '+r);drain(s);}
 function act(s,t,mode='hand',id=null,type='ability'){assert(castleTargetVisible(s,t),s.room+' '+t);inspect(s,t,mode,id?{id,type}:null);drain(s);}
@@ -16,7 +16,7 @@ function opening(s,alt=false){
  ability(s,'doggie-door',alt?'mumbles':'living-doll');assert(!castleExitAllowed(s,'six-kitchen'));
  for(let i=0;i<3;i++)act(s,'kitchen-window','eye');ability(s,'doggie-door',alt?'mumbles':'living-doll');move(s,'six-kitchen');
  act(s,'six-grapes');act(s,'six-dog-biscuit');move(s,'six-boiler');act(s,'six-rubber-patch');move(s,'six-kitchen');move(s,'six-tapestry');
- ability(s,'den-door',alt?'siren':'marionettist');move(s,'six-den');act(s,'six-deflated-ball');act(s,'six-bedroom-key');
+ ability(s,'den-door',alt?'siren':'marionettist');assert.equal(s.room,'six-kitchen');move(s,'six-tapestry');move(s,'six-den');act(s,'six-deflated-ball');act(s,'six-bedroom-key');
  if(alt){assert(applyCastleInventoryAbility(s,'living-slime','six-deflated-ball'));drain(s);}else{assert.equal(combine(s,'six-deflated-ball','six-rubber-patch'),'six-dog-ball');drain(s);}
  move(s,'six-tapestry');reload(s);
  assert(castleTargetVisible(s,'hellhound')); // Earlier basement visit survives the Den puzzle.
@@ -24,7 +24,7 @@ function opening(s,alt=false){
 function ghost(s,alt=false,optional=false){
  if(optional)item(s,'hellhound','six-dog-ball');assert(s.inventory.includes('six-dog-ball'));
  move(s,'six-upper');if(optional)ability(s,'housekeeper-door','hellhound');else item(s,'housekeeper-door','six-dog-ball');
- assert(castleExitAllowed(s,'six-housekeeper'));move(s,'six-housekeeper');move(s,'six-upper');act(s,'housekeeper-door');assert(s.story.castle.dogSecured);assert(!castleExitAllowed(s,'six-housekeeper'));if(alt)ability(s,'bathroom-door','spider-creature');else{move(s,'six-tapestry');move(s,'six-kitchen');move(s,'six-boiler');act(s,'boiler-control');move(s,'six-kitchen');move(s,'six-tapestry');move(s,'six-upper');}move(s,'six-bathroom');act(s,'six-empty-glass');move(s,'six-upper');move(s,'six-study');
+ assert(castleExitAllowed(s,'six-housekeeper'));move(s,'six-housekeeper');move(s,'six-upper');act(s,'housekeeper-door');assert(s.story.castle.dogSecured);assert(!castleExitAllowed(s,'six-housekeeper'));if(alt){ability(s,'bathroom-door','spider-creature');assert.equal(s.room,'six-tapestry');move(s,'six-upper');}else{move(s,'six-tapestry');move(s,'six-kitchen');move(s,'six-boiler');act(s,'boiler-control');move(s,'six-kitchen');move(s,'six-tapestry');move(s,'six-upper');}move(s,'six-bathroom');act(s,'six-empty-glass');move(s,'six-upper');move(s,'six-study');
  if(alt)ability(s,'contraption','living-machine');else ability(s,'contraption','living-scarecrow');
  move(s,'six-observatory');act(s,'telescope','eye');act(s,'telescope');if(optional){assert.equal(combine(s,'six-grapes','six-empty-glass'),'six-grape-juice');drain(s);item(s,'table','six-grape-juice');assert(s.found.includes('vampire'));}
  move(s,'six-study');move(s,'six-upper');
@@ -35,7 +35,7 @@ function finish(s,route,repair){
  if(route==='floor'){move(s,'six-caretaker');move(s,'six-upper');act(s,'floorboard','eye');ability(s,'floorboard','skeleton');}
  else if(route==='rot'){move(s,'six-caretaker');move(s,'six-upper');act(s,'floorboard','eye');ability(s,'floorboard','zombie');act(s,'floorboard');}
  else{move(s,'six-caretaker');move(s,'six-upper');move(s,'six-tapestry');move(s,'six-kitchen');move(s,'six-boiler');ability(s,'basement-wall','undertaker');ability(s,'basement-wall',route==='sonic'?'banshee':'ghost');if(route==='sonic')move(s,'six-storage');act(s,'six-rusted-key');assert(applyCastleInventoryAbility(s,route==='vampire'?'vampire':'witch','six-rusted-key'));drain(s);move(s,'six-boiler');move(s,'six-kitchen');move(s,'six-tapestry');move(s,'six-upper');}
- move(s,'six-tapestry');move(s,'six-grand-hall');act(s,'front-door');move(s,'six-entrance');item(s,'garden-gate','six-garden-key');move(s,'six-garden');ability(s,'soil','monster-under-the-bed');assert(castleCharacterSprites(s)[0].silhouette);act(s,'six-flower-bulb');assert(applyCastleInventoryAbility(s,repair==='vampire'?'vampire':'troll','six-flower-bulb'));drain(s);assert(castleCharacterSprites(s)[0].silhouette);inspect(s,'abomination','hand',{type:'item',id:'six-flower'});assert.equal(castleCharacterSprites(s)[0].art,'six-abomination');assert.deepEqual(s.dialogue.lines,abominationDialogue);assert(!s.found.includes('abomination'));for(let i=0;i<4;i++)advance(s);assert.equal(castleCharacterSprites(s).length,0);assert.equal(castleFlowerCinematic(s).art,'six-abomination-flower-holding');reload(s);drain(s);assert(s.found.includes('abomination'));move(s,'six-entrance');move(s,'six-grand-hall');move(s,'six-tapestry');move(s,'six-upper');move(s,'six-caretaker');move(s,'six-tower');assert(!castleExitAllowed(s,'six-rooftop'));ability(s,'tapestry','werewolf');ability(s,'brick-wall','abomination');move(s,'six-rooftop');ability(s,'crossing',repair);ability(s,'sky','gargoyle');assert(s.story.castle.homecoming);assert(!s.finished);reload(s);
+ move(s,'six-tapestry');move(s,'six-grand-hall');act(s,'front-door');move(s,'six-entrance');item(s,'garden-gate','six-garden-key');move(s,'six-garden');ability(s,'soil','monster-under-the-bed');assert(castleCharacterSprites(s)[0].silhouette);act(s,'six-flower-bulb');assert(applyCastleInventoryAbility(s,repair==='vampire'?'vampire':'troll','six-flower-bulb'));drain(s);assert(castleCharacterSprites(s)[0].silhouette);inspect(s,'abomination','hand',{type:'item',id:'six-flower'});assert.equal(castleCharacterSprites(s)[0].art,'six-abomination');assert.deepEqual(s.dialogue.lines,abominationDialogue);assert(!s.found.includes('abomination'));for(let i=0;i<4;i++)advance(s);assert.equal(castleCharacterSprites(s).length,0);assert.equal(castleFlowerCinematic(s).art,'six-abomination-flower-holding');reload(s);drain(s);assert(s.found.includes('abomination'));move(s,'six-entrance');move(s,'six-grand-hall');move(s,'six-tapestry');move(s,'six-upper');move(s,'six-caretaker');move(s,'six-tower');assert(!castleExitAllowed(s,'six-rooftop'));ability(s,'tapestry','werewolf');ability(s,'brick-wall','abomination');move(s,'six-rooftop');ability(s,'crossing',repair);act(s,'broken-gargoyle','talk');ability(s,'sky','gargoyle');assert(!s.story.castle.homecoming);ability(s,'broken-gargoyle','troll');assert(s.story.castle.gargoyleRestored);ability(s,'sky','gargoyle');assert(s.story.castle.homecoming);assert(!s.finished);reload(s);
 }
 test('main route without optional monsters; all three encounters queued while missed',()=>{const s=fresh();s.found=s.found.filter(id=>['living-doll','monster-under-the-bed','werewolf','undertaker','troll','gargoyle','witch','living-scarecrow','living-machine','marionettist'].includes(id));opening(s);ghost(s);finish(s,'phase','troll');assert(!s.found.includes('vampire'));assert(!s.found.includes('hellhound'));assert.deepEqual(s.story.castle.hellSeen,[1,2,3]);});
 test('all four monsters, early Furry Friends, alternate entry and Rejuvenation',()=>{const s=fresh();opening(s,true);ghost(s,true,true);finish(s,'vampire','vampire');for(const id of ['ghost','abomination','vampire','hellhound'])assert(s.found.includes(id));assert.equal(bios.hellhound[2],'Furry Friends');});
@@ -51,7 +51,7 @@ test('Den, open bedroom doorway and bathroom conditions prevent circular depende
  ability(s,'bathroom-door','spider-creature');assert(!q.bathDone);item(s,'dog','six-dog-biscuit');assert(!q.dogIn);
  item(s,'housekeeper-door','six-dog-biscuit');assert(q.dogIn&&!q.dogSecured);assert(!s.inventory.includes('six-dog-biscuit'));
  assert(castleExitAllowed(s,'six-housekeeper'));act(s,'housekeeper-door');assert(q.dogSecured);assert.equal(castleSceneArt(s),'six-upper-hallway');assert(!castleExitAllowed(s,'six-housekeeper'));
- ability(s,'bathroom-door','spider-creature');assert(q.bathDone);assert(castleExitAllowed(s,'six-bathroom'));
+ ability(s,'bathroom-door','spider-creature');assert(q.bathDone);assert.equal(s.room,'six-tapestry');move(s,'six-upper');assert(castleExitAllowed(s,'six-bathroom'));
  move(s,'six-study');assert.equal(castleSceneArt(s),'six-study-window-empty');ability(s,'contraption','living-scarecrow');assert(q.observatory);
  move(s,'six-observatory');assert(!castleExitAllowed(s,'six-upper'));assert(castleExitAllowed(s,'six-study'));
 });
@@ -137,7 +137,7 @@ test('Den Mimicry remains text-only as You; reactions and retirement are unchang
   const legacy=structuredClone(s);legacy.dialogue.lines[0][0]='Gardener';legacy.dialogue.index=index;
   const loaded=readProgress(JSON.stringify(legacy));
   assert.deepEqual(loaded.dialogue.lines,expected);assert.equal(loaded.dialogue.index,index);assert(!loaded.story.castle.retired);
-  drain(loaded);assert(loaded.story.castle.retired);assert(castleExitAllowed(loaded,'six-den'));
+  drain(loaded);assert(loaded.story.castle.retired);assert.equal(loaded.room,'six-kitchen');move(loaded,'six-tapestry');assert(castleExitAllowed(loaded,'six-den'));
  }
  const previousAudio=globalThis.Audio,previousStorage=globalThis.localStorage;const plays=[];
  globalThis.localStorage={getItem:()=>null,setItem:()=>{}};

@@ -326,6 +326,7 @@ export function inspectChapterThree(s, target, mode, selection) {
     case 'troll':
       if (mode==='eye' && !selection && !q.trollRevealed) { say(s,'Lottie',"Something furry is moving in the dark. I wonder if it's ticklish."); return ''; }
       if (!q.trollRevealed && use('crow-feather')) {
+        consume(s,'crow-feather');
         q.trollRevealed = true;
         speak(s,[['Troll','WHO DARES DISTURB MY—HAHAHAHA! STOP THAT!'],['Lottie','Well, somebody’s ticklish!']]);
         s.dialogue.sceneEffect = 'troll-laugh';

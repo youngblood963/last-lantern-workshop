@@ -40,7 +40,7 @@ test('machine & hint distinguish missing, owned, and fitted crank',()=>{
  for(const [owned,installed,expected] of [[false,false,"I think he needs winding up, but I don't see a crank anywhere."],[true,false,"We have the crank! Let's see if it fits."],[false,true,"Now I can wind him up."]]){
   const s=factory(owned?['winding-crank']:[]);
   if(installed)s.story.workshop.machineParts.push('winding-crank');
-  inspect(s,'machine','eye');assert.deepEqual(line(s),['Lottie',expected]);quiet(s);
+  inspect(s,'machine','eye');assert.deepEqual(line(s),['You','Look at the size of that thing! Someone must have had a rather ambitious idea of what a wind-up toy should be.']);quiet(s);
   hint(s);assert.deepEqual(line(s),['Lottie',expected]);
  }
 });

@@ -12,6 +12,7 @@ export const achievements=Object.freeze([
  badge('alternate','A Different Way','Complete a puzzle using an alternate solution.','item-crowbar'),
  badge('optional-first','Curious Little Thing','Discover your first optional monster.','item-crow-feather'),
  badge('optional-all','Nothing to Be Afraid Of','Discover every optional monster.','item-toy'),
+ {...badge('boiler-secret','Skeletons in the Boiler Room','Discovered the hidden room behind the boiler room wall.','six-storage'),icon:'skeleton',secret:true},
  {...badge('epilogue','Sweet Dreams','Complete the adventure through the epilogue.','bedroom','40% 50%'),icon:'mumbles'}
 ]);
 export const futureAchievements=Object.freeze([
@@ -60,6 +61,7 @@ export function completionEvidence(s,{replay=null,legacy=false}={}){
   if(s.chapter===5&&(q.workshop?.complete||s.finished))earned.push('chapter-5');
   if(s.chapter===6&&q.castle?.homecoming)earned.push('chapter-6');
  }
+ if((replay===null||replay===6)&&q.castle?.storageVisited)earned.push('boiler-secret');
  if(replay!==8&&q.castle?.epilogue?.complete)earned.push('epilogue');
  if(legacy&&(q.cathedral?.coinBarter||q.farm?.web&&q.farm?.towerAccess||q.farm?.cabinet==='pried'||q.workshop?.crossing==='web'||q.workshop?.cabinet==='shattered'||['vampire','living-slime','spider-creature','troll'].includes(q.castle?.crossing)||q.castle?.storageOpen))earned.push('alternate');
  return earned;

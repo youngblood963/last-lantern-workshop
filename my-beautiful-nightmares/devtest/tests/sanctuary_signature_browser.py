@@ -14,7 +14,7 @@ def seed(page,ids):
  page.evaluate("""ids=>{
  localStorage.clear();
  localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found:ids}));
- localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','on');
+ localStorage.setItem('llw-mbn-hide-notified','1');localStorage.setItem('llw-mbn-sound','off');localStorage.setItem('llw-mbn-voice','on');
  }""",ids)
  page.reload(wait_until='domcontentloaded')
  page.locator('#chapter-select').click()

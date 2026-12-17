@@ -110,9 +110,9 @@ export function chapterForRoom(room) {
 const dialogueActions = [
   [], ['intro','close','ending',...Object.values(mainIds)], ['open-casket',...Object.keys(chapterTwoBios)],
   ['fisher-gone','brother-gone','sister-gone',...Object.keys(chapterThreeBios)],
-  ['farm-woman-gone','farm-crow-sight','farm-complete',...Object.keys(chapterFourBios)],
-  ['five-memory','five-companion','five-brother-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
-  ['six-kitchen-eject','six-retire','six-bath','six-tower','six-homecoming','six-epilogue-page',...Object.keys(chapterSixBios)]
+  ['farm-permission','farm-second-request','farm-gargoyle-away','farm-woman-gone','farm-crow-sight','farm-complete',...Object.keys(chapterFourBios)],
+  ['five-gargoyle-return','five-memory','five-companion','five-brother-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
+  ['six-kitchen-eject','six-retire','six-retreat','six-bath','six-spider-retreat','six-gargoyle-farewell','six-tower','six-homecoming','six-epilogue-page',...Object.keys(chapterSixBios)]
 ];
 // Rewind a damaged cursor, never execute a reward callback during loading.
 // If the transaction itself cannot be verified, reject rather than drop its reward.
@@ -248,6 +248,7 @@ export function combine(state, ...parts) {
   if (!result || state.acquired.includes(result)) return null;
   consume(state,...parts);
   give(state,result);
+  if(result==='six-dog-ball')consume(state,'glue','six-rubber-patch');
   if(state.chapter===6) speak(state,[['Lottie',result==='six-grape-juice' ? 'A little squeezing and... homemade grape juice!' : 'There! Now I can blow it up again.']]);
   return result;
 }
@@ -348,6 +349,7 @@ const handLabels = {
 };
 
 export function interaction(s,target,cursor,selection) {
+  if(selection?.type==='ability'&&selection.id==='gargoyle'&&s.story.farm?.flightAway&&s.chapter<6)return null;
   const ordinary = sceneryAction(s,target,cursor,selection); if(ordinary) return ordinary;
   if (s.chapter === 6) return castleInteraction(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return workshopInteraction(s,target,cursor,selection);
@@ -390,6 +392,7 @@ const abilityPuzzles = {
 };
 
 export function inspect(s,target,cursor,selection) {
+  if(selection?.type==='ability'&&selection.id==='gargoyle'&&s.story.farm?.flightAway&&s.chapter<6)return 'Flight is temporarily unavailable.';
   if(sceneryInspect(s,target,cursor,selection)) { return ''; }
   if (s.chapter === 6) return castleInspect(s,target,cursor,selection);
   if (Object.hasOwn(chapterFiveRooms,s.room)) return inspectWorkshop(s,target,cursor,selection);

@@ -2,7 +2,7 @@ import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible
 
 export function farmBackground(state) {
   const q = farm(state);
-  if (state.room === 'farm-road' && (state.dialogue?.after === 'living-scarecrow' || state.found.includes('living-scarecrow'))) return 'farm-road-empty';
+  if (state.room === 'farm-road') return 'farm-road-empty';
   if (state.room === 'farm-interior' && state.acquired.includes('shawl')) return 'farm-interior-empty';
   if (state.room === 'farm-backyard' && q.cellarUnlocked) return 'farm-backyard-open';
   if (state.room === 'farm-study' && q.stew) return 'farm-stew';
@@ -27,14 +27,19 @@ export function renderFarm(state,sprite) {
   const object = (id,art,style) => sprite(art ?? `farm-${id}`,farmTargetBounds(state,id),style);
   if (room === 'cornfield-road') {
     if (visual === 'farm-intro') {
-      sprite('lottie',[20,33,15,59]);
+      sprite('lottie',[25,33,15,59]);
       if (line < 2) sprite(line ? 'farm-gracie' : 'farm-gracie-bone',[48,54,27,29],motion ? line ? 'farm-dog-run' : 'farm-dog-wag' : '');
       if (line===1 && motion) sprite('cornfield-road',[0,0,100,100],'farm-run-foreground cornfield-run-foreground');
     }
     if (!acquired.includes('dog-bone') && (visual !== 'farm-intro' || line > 0)) object('dog-bone');
   }
-  if (room === 'farm-road' && after === 'living-scarecrow') {
-    sprite('farm-scarecrow',[69,27,19,54],animateOnce('farm-scarecrow-appear'));
+  if (room === 'farm-road') {
+    if(after==='living-scarecrow'||found.includes('living-scarecrow')) sprite('farm-scarecrow',[24,27,19,54],after==='living-scarecrow'?animateOnce('farm-scarecrow-appear'):'');
+    else {
+      sprite('farm-scarecrow-base',[7,26,27,53]);
+      for(const [item,bounds] of Object.entries({bonnet:[15.9,28,9.2,11],'work-gloves':[14.6,47.6,11.8,6],'worn-shoes':[15.7,70,10.2,9]}))
+        if(q.scarecrowOutfit?.includes(item))sprite('farm-'+item,bounds);
+    }
   }
   if (room === 'farm-barn') {
     if (!acquired.includes('wheelbarrow')) object('wheelbarrow');
@@ -52,6 +57,7 @@ export function renderFarm(state,sprite) {
   }
   if (room === 'farm-backyard') {
     if (!acquired.includes('stick')) object('stick');
+    if(visual==='farm-gargoyle-departure'){sprite('lottie',[24,41,12,49]);sprite('gargoyle',[55,32,25,57]);}
   }
   if (room === 'farm-basement') {
     if (scarecrowPickupVisible(state,'worn-shoes')) object('worn-shoes');
@@ -68,7 +74,7 @@ export function renderFarm(state,sprite) {
     if (visual === 'farm-helping-hand') sprite('farm-helping-hand',[48,53,13,18],animate('farm-reaching-hand'));
   }
   if (room === 'farm-woods') {
-    if (!q.womanGone) object('woman','farm-woman',visual === 'farm-hypnosis' ? animate('farm-trance') : '');
+    if (!q.womanGone) object('woman','farm-woman-stones',visual === 'farm-hypnosis' ? animate('farm-trance') : '');
     else {
       const perch = farmTargetBounds(state,'crow');
       sprite('farm-nest',[20.5,10.5,9,7.5]);
@@ -86,6 +92,7 @@ export function renderFarm(state,sprite) {
     }
   }
   if (room === 'farm-tower') {
+    if(visual==='farm-tower-intro')sprite('lottie',[21,43,12,47]);
     if (q.web) sprite('farm-tower-web',[33,9,34,78]);
     if (q.towerAccess && !q.web) {
       sprite('farm-tower-vines',[42,18,16,69],visual === 'farm-climb' ? animateOnce('farm-vines-growing') : '');

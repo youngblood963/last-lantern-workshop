@@ -117,7 +117,7 @@ test('Chapter Three makes subordinate children clues reachable and gives actiona
  q.trollRevealed=true;assert.match(ask(s),/tooth/);
 });
 test('Chapter Four inventory and crow clues advance to growth without naming hidden monsters',()=>{
- const q={womanGone:true},s=stage(4,'farm-woods',{farm:q},[],['living-scarecrow','troll']);
+ const q={womanGone:true,permission:true,secondRequest:true},s=stage(4,'farm-woods',{farm:q},[],['living-scarecrow','troll']);
  assert.match(ask(s),/crow/);assert.match(ask(s),/view of the tower/);
  assert.match(observe(s,'crow','hand',{type:'ability',id:'living-scarecrow'}),/view of the tower/);assert(!q.sawTower);
  q.sawTower=true;s.room='farm-tower';assert.match(observe(s,'tower'),/vines.*window/);
@@ -172,7 +172,7 @@ test('castle passage, storage, key restoration, bulb and roof hints advance inde
  assert.match(ask(s),/frayed/);assert.match(ask(s),/Razor Claws/);q.torn=true;assert.match(ask(s),/bricks/);
  q.roof=true;s.room='six-rooftop';assert.match(observe(s,'crossing'),/split and broken/);
  assert.match(ask(s),/split and broken/);assert.match(ask(s),/Regeneration/);
- q.crossing='troll';assert.match(ask(s),/fly/);
+ q.crossing='troll';assert.match(ask(s),/friend/);q.gargoyleRestored=true;assert.match(ask(s),/fly/);
  // Observatory remains optional and never receives a global clue.
  assert(!q.observatory);s.room='six-study';assert.match(observe(s,'contraption'),/bookcase/);assert.match(ask(s),/fly/);
 });

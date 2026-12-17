@@ -43,6 +43,6 @@ test('balcony flight targeting and contextual recorded hints, with original prog
  hint(s);assert.match(s.dialogue.lines[0][1],/fly/);s.dialogue=null;
  inspect(s,'roof-flight-west','hand',flight);assert.equal(s.room,'aerial-lake');
  const c={...newGame(),chapter:6,room:'six-rooftop',intro:true,found:['gargoyle'],story:{castle:{gameplayVersion:2,roof:true}}};
- assert(!interaction(c,'sky','hand',flight));c.story.castle.crossing='stone';hint(c);assert.match(c.dialogue.lines[0][1],/fly/);c.dialogue=null;
+ assert(!interaction(c,'sky','hand',flight));c.story.castle.crossing='stone';hint(c);assert.match(c.dialogue.lines[0][1],/friend/);c.dialogue=null;c.story.castle.gargoyleRestored=true;hint(c);assert.match(c.dialogue.lines[0][1],/fly/);c.dialogue=null;
  inspect(c,'sky','hand',flight);assert.equal(c.dialogue.after,'six-homecoming');
 });

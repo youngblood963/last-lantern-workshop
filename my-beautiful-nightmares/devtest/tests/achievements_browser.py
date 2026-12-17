@@ -13,8 +13,8 @@ def gallery(page, expected, secret=False):
  if page.viewport_size['width']<1440:b.tap()
  else:b.click()
  expect(page.locator('#panel h2')).to_have_text('Achievements')
- expect(page.locator('.achievement-card')).to_have_count(20 if secret else 18)
- expect(page.locator('.achievement-summary p')).to_contain_text(f'{expected} / {20 if secret else 17} unlocked')
+ expect(page.locator('.achievement-card')).to_have_count(21 if secret else 19)
+ expect(page.locator('.achievement-summary p')).to_contain_text(f'{expected} / {21 if secret else 18} unlocked')
  if secret:
   assert page.locator('[data-achievement="hide-unlock"] h3').inner_text()=='Come Out, Come Out'
   assert page.locator('[data-achievement="hide-unlock"].earned').count()==1
@@ -87,8 +87,11 @@ with sync_playwright() as pw:
   assert page.locator('.achievement-toast').count()==0
   # Completing the collection reveals the secret achievements but cannot award a round or improved best.
   page.evaluate("""async()=>{const {rosterIds}=await import('./postgame.mjs');localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found:rosterIds}));localStorage.setItem('llw-mbn-achievements-v1',JSON.stringify({earned:['chapter-0','alternate'],found:[]}));}""")
-  page.reload(wait_until='domcontentloaded');gallery(page,18,secret=True)
-  assert '90%' in page.locator('.achievement-summary').inner_text()
+  page.reload(wait_until='domcontentloaded')
+  expect(page.locator('#panel h2')).to_have_text('Easter Egg Unlocked!')
+  page.get_by_role('button',name='OK',exact=True).click()
+  gallery(page,18,secret=True)
+  assert '86%' in page.locator('.achievement-summary').inner_text()
   assert {'hide-unlock'}<=set(earned(page)) and not {'hide-round','hide-best'}&set(earned(page))
   assert page.locator('.achievement-toast').count()==0
   if width in (1440,390):page.screenshot(path=str(OUTPUT/f'gallery-complete-{width}.png'))

@@ -1,3 +1,4 @@
+import {gargoyleReturn} from './final-narrative.mjs';
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
@@ -64,7 +65,7 @@ export const workshopExits = {
   'ferris-wheel':{'carnival-midway':['down',[37,83,26,17]]},
   'carousel-rear':{'marionette-stage':['down',[30,80,19,20]]},
   'marionette-stage':{'carnival-midway':['down',[39,85,22,15]],'carousel-rear':['right',[82,45,17,27]]},
-  funhouse:{'carnival-midway':['down',[35,82,26,18]]},
+  funhouse:{'carnival-midway':['down',[42,86,16,14]]},
 };
 export const chapterFiveItems = {
   'gloves-box':['Small Box','Something soft rustles inside. Select the box in Inventory to open it.'],
@@ -105,7 +106,7 @@ export const workshopTargets = {
   'marionette-stage':{'stage-teddy':target('Stuffed Teddy Bear',[87.5,63,7,13],'item-stage-teddy'),
     'prop-chain':target('Papier-Mâché Chain',[29,56,11,10],'item-prop-chain'),'winding-crank':target('Winding Crank',[45,55,8,10],'item-winding-crank')},
   'carousel-rear':{puppet:target('Damaged marionette',[50,66,21.25,27.5],'item-broken-marionette')},
-  funhouse:{children:target('Talk to Balcony Boy',[33,34,16,54]),fishingChild:target('Talk to Fishing Boy',[50,38,16,54]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
+  funhouse:{children:target('Talk to Balcony Boy',[20,37,15,51]),fishingChild:target('Talk to Fishing Boy',[68,39,15,49]),marionettist:target('Marionettist',[39,31,28,61],'five-marionettist')},
 };
 const narrate = (s,text) => speak(s,[['You',text]]);
 const lottie = (s,text,after) => speak(s,[['Lottie',text]],after);
@@ -119,11 +120,13 @@ export function startChapterFive(s) {
   s.finished = false;
   workshop(s).factoryLayout = 2;
   lottie(s,"Look! The old toy factory is just through those trees! Imagine all the wonderful toys they used to make there. I wonder if any of them are still waiting for someone to play with. Come on! Let's go find out!");
+  scene(s,'five-intro');
 }
 export function restoreWorkshop(s) {
   if (s.chapter !== 5) return;
   const q = workshop(s);
   slimeEncounter(s);
+  if(s.story.farm?.flightAway&&(q.wendigoSeen||s.room==='ferris-wheel'&&!s.dialogue)) {s.story.farm.flightAway=false;q.gargoyleReturned=true;}
   if (q.factoryLayout === 2) return;
   if (s.room === 'factory-interior' && !['five-crow-startle','five-cog-drop'].includes(s.dialogue?.sceneEffect)) {
     s.room = 'factory-basement';
@@ -176,6 +179,7 @@ export function enterWorkshopRoom(s,room,previous) {
       ['Fishing Boy',"Fine. I'm going to find my brother."]], 'five-brother-left');
     scene(s,'five-crow-startle');
   }
+  if(room==='ferris-wheel'&&s.story.farm?.flightAway&&!q.gargoyleReturned){speak(s,gargoyleReturn,'five-gargoyle-return');scene(s,'five-gargoyle-return');}
   if (room === 'funhouse' && q.childrenGone && previous !== 'funhouse') q.funhouseReentered = true;
 }
 export function advanceSlime(s,ms,paused) {
@@ -366,7 +370,8 @@ export function inspectWorkshop(s,id,mode,selection) {
     q.cogDropped = true; lottie(s,"Thank you, Mr. Crow!"); scene(s,'five-cog-drop');
   } else if (id === 'cog' && hand && q.cogDropped) {
     give(s,'wooden-cogwheel'); narrate(s,"I picked up the wooden cogwheel.");
-  } else if (id === 'machine') machineAction(s,use,hand);
+  } else if (id === 'machine'&&mode==='eye'&&!selection) narrate(s,"Look at the size of that thing! Someone must have had a rather ambitious idea of what a wind-up toy should be.");
+  else if (id === 'machine') machineAction(s,use,hand);
   else if (pickups.has(id) && hand) {
     give(s,id); narrate(s,`I picked up the ${chapterFiveItems[id][0].toLowerCase()}.`);
   } else if (id === 'wheel' && ability('gargoyle') && !q.wendigoSeen) {
@@ -420,6 +425,7 @@ export function inspectWorkshop(s,id,mode,selection) {
 }
 export function finishWorkshopDialogue(s,after) {
   const q = workshop(s);
+  if(after==='five-gargoyle-return'){if(s.story.farm)s.story.farm.flightAway=false;q.gargoyleReturned=true;}
   if (after === 'five-doll-return') {
     q.dollCompany = false;
     speak(s,[['Marionettist',"His hands! Look! They move again! Ah, magnificent!"],

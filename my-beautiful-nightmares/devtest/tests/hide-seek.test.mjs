@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {rosterIds} from '../postgame.mjs';
 import {bios} from '../world.mjs';
-import {hideRooms} from '../hide-seek-rooms.mjs';
-import {hideProfileKey,readHideProfile,unlockHideSeek,hideLocations,beginHideRound,navigateHideRound,searchHideSpot,releaseHideReveal,recordHideResult,hideElapsed,hideTime} from '../hide-seek.mjs';
+import {hideRooms,hideExitBounds} from '../hide-seek-rooms.mjs';
+import {hideRoomCount,hideProfileKey,readHideProfile,unlockHideSeek,hideLocations,beginHideRound,navigateHideRound,searchHideSpot,releaseHideReveal,recordHideResult,hideElapsed,hideTime} from '../hide-seek.mjs';
 import {mergeAchievements,readAchievements} from '../achievements.mjs';
 import {availableMusicLibraryTracks,hideSeekLibraryTrack,musicLibraryTracks} from '../audio.mjs';
 import {readFileSync,existsSync} from 'node:fs';
@@ -110,4 +110,20 @@ test('secret soundtrack is omitted until the same permanent collection unlock; n
  assert.equal(hideSeekLibraryTrack[1],'hide-title');
  assert.ok(hideSeekLibraryTrack[2].endsWith('/Come%20Out%2C%20Come%20Out.mp3'));
  assert.deepEqual(availableMusicLibraryTracks(false,unlockHideSeek([],rosterIds,disk).unlocked),[hideSeekLibraryTrack]);
+});
+
+test('room counters derive from actual random assignments and spectral routes never overlap search targets',()=>{
+ const r=beginHideRound(rosterIds);
+ let total=0;
+ for(const [room,data] of Object.entries(hideRooms)){
+  r.room=room;
+  const count=hideRoomCount(r);total+=count.total;assert.equal(count.found,0);
+  for(const [id] of data.spots){searchHideSpot(r,room+':'+id);releaseHideReveal(r);}
+  assert.equal(hideRoomCount(r).found,count.total);
+  for(const [dest] of data.exits){
+   const [x,y,w,h]=hideExitBounds[room][dest];assert.ok(x>=0&&y>=0&&x+w<=100&&y+h<=100);
+   for(const [id,,[X,Y,W,H]] of data.spots)assert.ok(!(x<X+W&&x+w>X&&y<Y+H&&y+h>Y),room+':'+id+' / '+dest);
+  }
+ }
+ assert.equal(total,25);assert.equal(r.found.size,25);
 });

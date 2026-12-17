@@ -56,7 +56,7 @@ const scenes = {
   'factory-basement': {cabinet:visible('five-cabinet'),glue:visible('item-glue')},
   'ferris-wheel': {wheel:secret,toolbox:visible('item-toolbox')},
   'carousel-rear': {puppet:visible('item-broken-marionette')},
-  'marionette-stage': {'stage-teddy':visible('item-stage-teddy'),'prop-chain':visible('item-prop-chain'),'winding-crank':visible('item-winding-crank')},
+  'marionette-stage': {'stage-teddy':secret,'prop-chain':visible('item-prop-chain'),'winding-crank':visible('item-winding-crank')},
   'six-side': {'env-six-side-wall-lantern-71-29':embedded('castle-side-lantern')},
 };
 

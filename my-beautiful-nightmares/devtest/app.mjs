@@ -104,10 +104,10 @@ function showAchievements(){
     const card=el('article','achievement-card '+(unlocked?'earned':'locked'));
     card.dataset.achievement=a.id;
     const copy=el('div','achievement-copy');
-    copy.append(el('h3',null,a.title));
-    if(a.description)copy.append(el('p',null,a.description));
+    copy.append(el('h3',null,a.secret&&!unlocked?'???':a.title));
+    if(a.secret&&!unlocked)copy.append(el('p',null,'???'));else if(a.description)copy.append(el('p',null,a.description));
     copy.append(el('small','achievement-status',available?(unlocked?'Unlocked':'Locked'):'Locked'));
-    card.append(achievementArtwork(a),copy);list.append(card);
+    card.append(achievementArtwork(a.secret&&!unlocked?{...a,art:'',icon:null}:a),copy);list.append(card);
   }
   openPanel('Achievements',summary,list,button(fromTitle?'Back to Main Menu':'Back to Options',fromTitle?()=>panel.close():options));
   panel.classList.add('achievement-panel');
@@ -124,6 +124,11 @@ function tickAchievements(){
     achievementToast.hidden=false;achievementElapsed+=delta;
     if(achievementElapsed>=3600){achievementToast.remove();achievementToast=null;}
     else achievementToast.classList.toggle('achievement-fade',achievementElapsed>=3250);
+    return;
+  }
+  if(eligibleHide().unlocked&&!hideUnlockAcknowledged){
+    hideUnlockAcknowledged=true;
+    openPanel('Easter Egg Unlocked!',el('p',null,'Something special is waiting for you in the Sanctuary.'),button('OK',()=>{try{localStorage.setItem('llw-mbn-hide-notified','1');}catch{}panel.close();}));
     return;
   }
   const id=achievementQueue.shift();if(!id)return;
@@ -243,7 +248,11 @@ function renderCurtain(e){
     const next=button('Continue',advanceCard,'curtain-next');if(card.type==='results')next.hidden=true;
     page.append(next);
     const tick=()=>{if(panel.open||hideActive){curtainTimer=setTimeout(tick,250);return;}advanceCard();};
-    curtainTimer=setTimeout(tick,duration);
+    const portrait=page.querySelector('img');
+    if(portrait&&!portrait.complete){
+      let started=false;const schedule=()=>{if(started||curtainState!==state||curtainKey!==key)return;started=true;clearTimeout(curtainTimer);curtainTimer=setTimeout(tick,duration);};
+      portrait.addEventListener('load',schedule,{once:true});portrait.addEventListener('error',schedule,{once:true});curtainTimer=setTimeout(schedule,4500);
+    }else curtainTimer=setTimeout(tick,duration);
   }
 }
 
@@ -388,7 +397,7 @@ const abilityAnimations = {
   'farm-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-bonnet',ext:'webp',cutaway:true},
   'five-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-glue',ext:'webp',cutaway:true},
   'six-hand-closeup':{bounds:[0,0,100,100],duration:2800,asset:'ability-hand-key',ext:'webp',cutaway:true},
-  'six-marionettist':{bounds:[0,0,100,100],duration:2600,asset:'ability-castle-puppeteer',ext:'webp',cutaway:true},
+  'six-marionettist':{bounds:[0,0,100,100],duration:2600,asset:'ability-castle-puppeteer-still',ext:'webp',cutaway:true},
 };
 let abilityPlayback = null;
 let mausoleumRattle = null;
@@ -528,6 +537,9 @@ function playAbilityAnimation(effect, cue, plan, prior) {
     if (animation.occlude) sofaReady = addSofaLayers(node,track);
     else node.append(track);
   } else node.append(gif);
+  if(effect==='six-marionettist'){
+    for(let i=0;i<3;i++){const thread=pos(el('span','puppeteer-thread'),[54+i*1.15,36+i*2.2,.13,26-i*4]);thread.style.setProperty('--thread-delay',i*140+'ms');node.append(thread);}
+  }
   if(animation.mist){
     for(let i=0;i<9;i++){
       const cloud=pos(el('span','keyhole-mist'),[15+(i%3)*4,39+Math.floor(i/3)*10,22,31]);
@@ -996,6 +1008,8 @@ function sprite(name,bounds,style = '') {
   const displayArt=gracieRun?'farm-gracie-run':animatedCrow?(state.dialogue?.sceneEffect==='crow-caw'?'ability-crow-caw':'ability-crow-idle'):name;
   const node = pos(name ? image(art(displayArt),`sprite ${style}`) : el('div',`sprite ${style}`),bounds);
   if(gracieRun){node.addEventListener('error',()=>{node.src=art(name);},{once:true});node.classList.add('farm-articulated-run');}
+  const fallback={'farm-scarecrow-base':'farm-scarecrow','farm-woman-stones':'farm-woman','six-broken-gargoyle':'gargoyle','six-restored-gargoyle':'gargoyle','six-abomination-peeking':'six-abomination-silhouette'}[name];
+  if(fallback)node.addEventListener('error',()=>{node.src=art(fallback)},{once:true});
   if (name) node.dataset.sceneArt = name;
   else node.setAttribute('aria-hidden','true');
   if(name&&abilityPlayback?.visual?.art===name){node.classList.add('ability-form-'+abilityPlayback.visual.kind);node.style.setProperty('--fx-duration',abilityPlayback.visual.duration+'ms');}
@@ -1414,7 +1428,7 @@ function renderStage() {
     const scene = castleLocations[room];
     if(state.dialogue?.after==='six-homecoming'){preloadEpilogueArt(epiloguePages[0].art);prepareEpilogueSoundtrack();}
     clearHighlight();
-    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
+    stage.replaceChildren(image(art(state.dialogue?.sceneEffect==='six-den-peek'?'six-den':state.dialogue?.sceneEffect==='six-mechanical'&&!abilityPlayback?'six-study-open-empty':castleSceneArt(state)),'scene',scene.name));
     stage.dataset.cursor = mode;
     stage.classList.remove('tutorial-study');
     $('scene-layout').style.setProperty('--ratio',rooms[room][1]);
@@ -1438,6 +1452,11 @@ function renderStage() {
       const snow=el('div','castle-snow');snow.setAttribute('aria-hidden','true');for(let i=0;i<14;i++){let f=el('i');f.style.setProperty('--x',((i*37)%100)+'%');f.style.setProperty('--delay',(-i*1.3)+'s');f.style.setProperty('--duration',(7+i%5)+'s');snow.append(f);}stage.append(snow);
     }
     const effect=state.dialogue?.sceneEffect;
+    if(effect==='six-den-peek'){sprite('six-caretaker-reading',[42,43,24,39]);sprite('six-housekeeper-standing',[69,32,15,48]);sprite('six-german-shepherd',[27,72,19,17]);}
+    if(['six-den-retreat','six-den-safe','six-spider-safe'].includes(effect)||effect==='six-spiders'&&state.dialogue.index>0)sprite('lottie',[36,45,12,47]);
+    if(effect==='six-castle-intro'||effect==='six-bridge-intro'){sprite('lottie',[29,42,14,50]);sprite('gargoyle',[59,32,23,58]);}
+    if(room==='six-rooftop'&&castle(state).crossing){sprite(castle(state).gargoyleRestored?'six-restored-gargoyle':'six-broken-gargoyle',[72,24,18,34]);sprite('gargoyle',[45,29,19,37]);sprite('lottie',[57,42,11,40]);}
+    if(effect==='six-forge-plaque')stage.append(image(art('six-forge-plaque'),'castle-plaque-closeup','Installed by Forge — Never Serviced'));
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));
     if(effect==='six-masonry')sprite('six-prop-rubble',room==='six-boiler'?[82,50,14,19]:[65,33,18,17],'castle-rubble');
@@ -1456,7 +1475,7 @@ function renderStage() {
     if (state.dialogue?.lines.length) renderDialogueBubble(state.dialogue,room);
     else {
       renderOrdinaryScenery();
-      for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination','forge-plaque'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
+      for(const target of castleTargetSpecs(state,selection)){const action=actionFor(target.id);if(action)hotspot(action.label,target.bounds,()=>activate(target.id),target.id,{highlight:!['dog','ghost','hellhound','caretaker','abomination','forge-plaque','basement-wall'].includes(target.id),secret:false,art:[target.id==='six-flower-bulb'?'six-prop-bulb':target.id.startsWith('six-')?'six-item-'+target.id.slice(4):({'tapestry':'six-prop-tapestry','bulb':'six-prop-bulb','stone-button':'six-prop-button','forge-plaque':'six-forge-plaque','floorboard':'six-prop-floorboard'})[target.id]??target.id]});}
       for (const [destination,exit] of Object.entries(scene.exits)) if(castleExitAllowed(state,destination)&&!(room==='six-upper'&&destination==='six-housekeeper'&&(selection||castle(state).dogIn&&mode==='hand')))navigationArrow(destination,exit);
     }
     return;
@@ -1786,6 +1805,7 @@ function playFarmSound(name) {
   if (name === 'farm-dog-bark') playAnimalEffect(audio);
   else playEffect(audio);
 }
+let hideUnlockAcknowledged=false;try{hideUnlockAcknowledged=localStorage.getItem('llw-mbn-hide-notified')==='1';}catch{}
 function eligibleHide(){
   // The persistent collection and achievements contain actual discoveries, including
   // legacy saves and real replay discoveries, not replay-generated prerequisites.

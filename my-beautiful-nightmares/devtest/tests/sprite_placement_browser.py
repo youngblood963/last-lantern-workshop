@@ -7,7 +7,7 @@ CASES=[
  (2,'cemetery-entrance',{},[('toe','toe',False,True)]),
  (2,'cottage-rear',{},[('rib','rib',False,True)]),
  (2,'cottage-interior',{},[('teddy','teddy',False,False)]),
- (5,'marionette-stage',{},[('stage-teddy','item-stage-teddy',True,True),('prop-chain','item-prop-chain',True,True),('winding-crank','item-winding-crank',True,True)]),
+ (5,'marionette-stage',{},[('stage-teddy','item-stage-teddy',False,True),('prop-chain','item-prop-chain',True,True),('winding-crank','item-winding-crank',True,True)]),
  (6,'six-den',{'gameplayVersion':2,'retired':True},[('six-bedroom-key','six-item-bedroom-key',True,True)]),
 ]
 with sync_playwright() as pw:

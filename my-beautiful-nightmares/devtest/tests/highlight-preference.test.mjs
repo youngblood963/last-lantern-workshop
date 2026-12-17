@@ -35,7 +35,7 @@ test('no visual gate alters hotspot registration; presentation and Easter egg ar
  assert.match(app,/if \(!interactionHighlightsActive\(\)\) return;/);
  assert.match(app,/stage\.append\(node\);\n\}/);
  assert.match(app,/cue\.highlight && !cue\.secret/);
- assert.match(app,/abomination','forge-plaque'\]\.includes\(target\.id\)/);
+ assert.match(app,/abomination','forge-plaque','basement-wall'\]\.includes\(target\.id\)/);
  assert.match(css,/\.interaction-highlights-on \.interaction-lit/);
  assert.doesNotMatch(css,/\.interaction-highlights-on \.five-gearbox-target:hover/);
  assert.doesNotMatch(css,/\.interaction-highlights-on \.five-flight-target/);

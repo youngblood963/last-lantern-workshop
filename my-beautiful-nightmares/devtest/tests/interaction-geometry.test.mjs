@@ -62,7 +62,7 @@ test('boiler wall retains discovery gate, full region and separate patch and ope
  const s=fixture('six-boiler',6,{castle:{gameplayVersion:2}});s.found.push('ghost');
  const wall=castleTargetSpecs(s,{type:'ability',id:'ghost'}).at(-1);
  assert.equal(wall.id,'basement-wall');assert(!castleExitAllowed(s,'six-storage'));
- assert.equal(wall.bounds[3],65);assert.match(interactionClip(s,wall.id,wall.bounds),/^polygon\(evenodd,/);
+ assert.equal(wall.bounds[3],74);assert.match(interactionClip(s,wall.id,wall.bounds),/^polygon\(evenodd,/);
  const patch=interactionBounds(s,'six-rubber-patch',[87,50,7,8]);
  assert(!overlaps(patch,navigationBounds(s,'six-storage',[88,23,11,48])));
  s.acquired.push('six-rubber-patch');assert.equal(interactionClip(s,wall.id,wall.bounds),null);
@@ -97,7 +97,7 @@ test('approved sprite placements stay within forgiving interaction areas and pre
   const calls=[];renderWorkshop(stage,(art,bounds)=>calls.push({art,bounds}),false,null);
   const sprite=calls.find(p=>p.art==='item-'+id);assert(sprite);
   assert(contained(interactionBounds(stage,id,workshopBounds(stage,id)),sprite.bounds),id);
-  assert(interactionHighlight(stage.room,id).art.includes(sprite.art));
+  if(id==='stage-teddy')assert(!interactionHighlight(stage.room,id).highlight);else assert(interactionHighlight(stage.room,id).art.includes(sprite.art));
   stage.acquired.push(id);assert(!workshopTargetVisible(stage,id));
  }
  const den=fixture('six-den',6,{castle:{gameplayVersion:2,retired:true}});

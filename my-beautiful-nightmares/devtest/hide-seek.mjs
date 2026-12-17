@@ -23,6 +23,10 @@ export function beginHideRound(roster,{now=performance.now(),rng=Math.random}={}
  const monsters=shuffle(roster,rng);
  return {room:'garden',assignment:new Map(monsters.map((id,i)=>[spots[i],id])),found:new Set(),started:now,ended:null,revealing:false,recorded:false};
 }
+export function hideRoomCount(round){
+ const monsters=[...round.assignment].filter(([location])=>location.startsWith(round.room+':')).map(([,id])=>id);
+ return {total:monsters.length,found:monsters.filter(id=>round.found.has(id)).length};
+}
 export function hideElapsed(round,now=performance.now()){return Math.max(0,Math.floor((round.ended??now)-round.started));}
 export function hideTime(milliseconds){
  if(milliseconds===null)return '--:--';

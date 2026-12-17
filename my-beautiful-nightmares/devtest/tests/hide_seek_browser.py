@@ -38,6 +38,10 @@ with sync_playwright() as p:
     # Full collection before credits unlocks the secret track immediately,
     # while the nine original tracks retain their pre-existing completion gate.
     before=seed(page,25,False);page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#panel h2')).to_have_text('Easter Egg Unlocked!')
+    expect(page.locator('#panel')).to_contain_text('Something special is waiting for you in the Sanctuary.')
+    click(page,page.get_by_role('button',name='OK',exact=True),touch)
+    assert page.evaluate("localStorage.getItem('llw-mbn-hide-notified')")=='1'
     assert page.locator('#chapter-select').is_hidden()
     click(page,page.locator('#music-library'),touch)
     assert page.locator('.music-tracks button').count()==1
@@ -67,7 +71,7 @@ with sync_playwright() as p:
     count=0;seen=set()
     for room in VISIT:
       board=page.locator('.hide-board')
-      if board.get_attribute('data-room')!=room:click(page,page.locator(f'.hide-navigation [data-destination="{room}"]'),touch)
+      if board.get_attribute('data-room')!=room:click(page,page.locator(f'.hide-board [data-destination="{room}"]'),touch)
       expect(board).to_have_attribute('data-room',room)
       assert full_color(page)
       assert page.evaluate("""()=>{const r=document.querySelector('.hide-board').getBoundingClientRect();return r.left>=-1&&r.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth+1}""")
@@ -140,6 +144,8 @@ with sync_playwright() as p:
  page.goto(origin+candidate.path,wait_until='domcontentloaded');seed(page,25)
  page.evaluate("localStorage.setItem('llw-mbn-sound','on');localStorage.setItem('llw-mbn-music-volume','0.45')")
  page.reload(wait_until='domcontentloaded')
+ expect(page.locator('#panel h2')).to_have_text('Easter Egg Unlocked!')
+ page.get_by_role('button',name='OK',exact=True).click()
  page.evaluate("""()=>{window.hideAudio={fetch:[],starts:[],stops:0};const orig=window.fetch;window.fetch=function(...a){if(String(a[0]).includes('Come%20Out'))hideAudio.fetch.push(String(a[0]));return orig.apply(this,a)};const start=AudioBufferSourceNode.prototype.start,stop=AudioBufferSourceNode.prototype.stop;AudioBufferSourceNode.prototype.start=function(...args){hideAudio.starts.push({loop:this.loop,duration:this.buffer?.duration});return start.apply(this,args)};AudioBufferSourceNode.prototype.stop=function(...args){hideAudio.stops++;return stop.apply(this,args)};}""")
  game_entry(page,False)
  try:
@@ -151,9 +157,9 @@ with sync_playwright() as p:
  page.wait_for_timeout(1800)
  initial=page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")
  page.get_by_role('button',name='Begin Round').click()
- page.locator('.hide-navigation [data-destination="pond"]').click()
- page.locator('.hide-navigation [data-destination="garden"]').click()
- page.locator('.hide-navigation [data-destination="exterior"]').click()
+ page.locator('.hide-board [data-destination="pond"]').click()
+ page.locator('.hide-board [data-destination="garden"]').click()
+ page.locator('.hide-board [data-destination="exterior"]').click()
  page.wait_for_timeout(1200)
  assert page.evaluate("({fetch:hideAudio.fetch.length,starts:hideAudio.starts.length})")==initial
  assert page.evaluate("localStorage.getItem('llw-mbn-music-volume')")=='0.45'

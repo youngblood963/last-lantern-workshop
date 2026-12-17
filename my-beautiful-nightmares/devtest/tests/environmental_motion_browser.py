@@ -14,7 +14,7 @@ CASES=[
  ('six-shrink',6,'six-side',['mumbles'],castle(window=3,kitchenLocked=True),[],'ability','mumbles','doggie-door','story.castle.kitchenOpen',True),
  ('six-dog-entry',6,'six-upper',[],castle(retired=True),['six-dog-ball'],'item','six-dog-ball','housekeeper-door','story.castle.dogIn',True),
  ('six-dog-entry',6,'six-upper',[],castle(retired=True),['six-dog-biscuit'],'item','six-dog-biscuit','housekeeper-door','story.castle.dogIn',True),
- ('six-spiders',6,'six-upper',['spider-creature'],castle(retired=True,dogIn=True,dogSecured=True),[],'ability','spider-creature','bathroom-door','dialogue.after','six-bath'),
+ ('six-spiders',6,'six-upper',['spider-creature'],castle(retired=True,dogIn=True,dogSecured=True),[],'ability','spider-creature','bathroom-door','dialogue.after','six-spider-retreat'),
  ('six-phase-walk',6,'six-boiler',['ghost'],castle(storageFound=True),[],'ability','ghost','basement-wall','room','six-storage'),
  ('gracie',4,'farm-porch',['troll'],{'farm':{}},['stick'],'item','stick','gracie','story.farm.gracieGone',True),
  ('gracie',4,'farm-porch',['troll'],{'farm':{}},['toy'],'item','toy','gracie','story.farm.gracieGone',True),
@@ -68,7 +68,7 @@ with sync_playwright() as pw:
     assert (actor in saved(page,'inventory'))==(actor=='six-dog-ball')
     page.locator('#stage [data-target="housekeeper-door"]').click()
     assert saved(page,'story.castle.dogSecured')
-   if name=='six-spiders':assert saved(page,'story.castle.bathDone')
+   if name=='six-spiders':assert saved(page,'story.castle.bathDone') and saved(page,'room')=='six-tapestry'
    if name=='six-phase-walk':assert saved(page,'story.castle.storageVisited') and not saved(page,'story.castle.storageOpen')
    assert not errors,errors
    ctx.close()

@@ -1405,3 +1405,18 @@ dialog.achievement-panel::after{inset:0}
 
 .environmental-motion.six-phase-walk{visibility:visible}
 .environmental-motion.six-phase-walk:not(.playing) :is(.environmental-actor,.environmental-foreground){visibility:hidden}
+
+/* Final artistic playthrough: minigame controls remain in the visible viewport. */
+.hide-seek:has(.hide-title-art){width:min(94vw,calc((100svh - 10rem)*1.7778),1000px);}
+.hide-title-art{margin:0 auto;width:100%}
+.hide-navigation:empty{display:none}
+.hide-spectral{position:absolute;z-index:4;background:none;border:0;padding:0;display:grid;place-items:center;overflow:visible;touch-action:manipulation}
+.hide-arrow{width:100%;height:auto;pointer-events:none}
+.hide-spectral[data-direction=left] .hide-arrow{rotate:180deg}.hide-spectral[data-direction=up] .hide-arrow{rotate:-90deg}.hide-spectral[data-direction=down] .hide-arrow{rotate:90deg}
+.hide-arrow-label{position:absolute;bottom:0;line-height:1.1;font-size:clamp(8px,1.3vw,14px);color:#f6eaff;text-shadow:0 1px 3px #000;background:#190d25bf;padding:2px 3px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.five-fisher-facing{transform:scaleX(-1)}
+.castle-plaque-closeup{position:absolute;inset:14% 27%;width:46%;height:65%;object-fit:contain;background:#171218e8;z-index:6}
+/* Single held Marionettist pose, with movement confined to his strings. */
+.puppeteer-thread{position:absolute;pointer-events:none;opacity:0;transform-origin:top center;background:linear-gradient(#b585ba99,#ad77d32e);filter:drop-shadow(0 0 2px #c990e0)}
+.six-marionettist.playing .puppeteer-thread{animation:puppeteer-thread-tug .7s var(--thread-delay) ease-in-out 3 both}
+@keyframes puppeteer-thread-tug{0%,100%{opacity:.2;transform:rotate(-2deg)}50%{opacity:.75;transform:rotate(2deg)}}

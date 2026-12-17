@@ -33,7 +33,7 @@ export function loadoutEntries(state, type) {
   if (type === 'item') return [...new Set(state.inventory)].filter(id => Object.hasOwn(items,id)).map(id => ({
     id, name: id === 'worm' && state.inventory.filter(item => item === id).length === 2 ? 'Worm ×2' : items[id], description: itemDescriptions[id], src: itemArt(id),
   }));
-  return state.found.filter(id => Object.hasOwn(bios,id) && !(id === 'living-doll' && state.chapter === 5 && state.story.workshop?.dollCompany)).map(id => ({
+  return state.found.filter(id => Object.hasOwn(bios,id) && !(id==='gargoyle'&&state.story.farm?.flightAway&&state.chapter<6) && !(id === 'living-doll' && state.chapter === 5 && state.story.workshop?.dollCompany)).map(id => ({
     id, name: bios[id][2], description: bios[id][3], src: abilityArt(id),
   }));
 }

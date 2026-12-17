@@ -6,11 +6,11 @@ import {newGame, inspect, advance} from '../world.mjs';
 import {newTutorial,lessons,exitStudy} from '../tutorial.mjs';
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
 const profile=()=>({earned:[],found:[]});
-test('17 base achievements and three secret minigame definitions before unlock',()=>{
- assert.equal(achievements.length,17);assert.equal(futureAchievements.length,3);assert.equal(new Set([...achievements,...futureAchievements].map(x=>x.id)).size,20);
+test('18 base achievements and three secret minigame definitions before unlock',()=>{
+ assert.equal(achievements.length,18);assert.equal(futureAchievements.length,3);assert.equal(new Set([...achievements,...futureAchievements].map(x=>x.id)).size,21);
  assert.equal(futureAchievements[0].title,'????');assert.equal(futureAchievements[0].art,'');assert.equal(futureAchievements[0].description,'');
  const result=mergeAchievements(profile(),{earned:[...achievements,...futureAchievements].map(x=>x.id)},rosterIds,storage());
- assert.equal(result.profile.earned.length,17);
+ assert.equal(result.profile.earned.length,18);
 });
 test('all six discovered milestones, deduplication, 12 optional monsters, first and all optional',()=>{
  assert.equal(rosterIds.length,25);assert.equal(optionalIds(rosterIds).length,12);

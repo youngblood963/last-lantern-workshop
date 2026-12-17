@@ -64,17 +64,17 @@ test('legacy saves migrate independently and chapter snapshots remain isolated',
     found:['troll','living-scarecrow','witch','medusa'],
   };
   const farmRecord = {version:1,name:'Farm finished',timestamp:'2026-12-01T12:00:00Z',progress:farmSave};
-  const expectedFarmRecord = {...farmRecord,progress:{...farmSave,inventory:['light']}};
+  const expectedFarmRecord = {...farmRecord,progress:{...farmSave,story:{farm:{...farmSave.story.farm,narrativeVersion:1,permission:true,towerIntro:true}},inventory:['light']}};
   for (const slot of ['auto',8]) {
     const key = `llw-mbn-saves-v1:${slot}`;
     data.set(key,JSON.stringify(farmRecord));
     assert.deepEqual(getSave(slot),expectedFarmRecord);
-    assert.deepEqual(JSON.parse(data.get(key)),expectedFarmRecord);
+    assert.deepEqual(JSON.parse(data.get(key)),{...farmRecord,progress:{...farmSave,inventory:['light']}});
     assert.deepEqual(getSave(slot),expectedFarmRecord);
   }
   const inProgress = {...farmSave, finished:false, story:{farm:{...farmSave.story.farm,complete:false}}};
   assert.ok(putSave(9,'Farm in progress',inProgress));
-  assert.deepEqual(getSave(9).progress,inProgress);
+  assert.deepEqual(getSave(9).progress,{...inProgress,story:{farm:{...inProgress.story.farm,narrativeVersion:1,permission:true,towerIntro:true}}});
 
 });
 

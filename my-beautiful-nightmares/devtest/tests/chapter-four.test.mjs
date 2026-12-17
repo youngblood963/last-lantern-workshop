@@ -54,7 +54,7 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   assert.equal(travel(s,'farm-interior'),false);
   assert.match(act(s,'cellar')[0],/locked/);
   act(s,'stick');
-  move(s,'farm-porch');
+  move(s,'farm-woods');act(s,'woman',undefined,'talk');assert(farm(s).permission);move(s,'farm-backyard','farm-porch');
   act(s,'gracie',item('stick'));
   assert.ok(!s.inventory.includes('stick'));
   move(s,'farm-backyard','farm-interior');
@@ -75,6 +75,7 @@ test('complete the farm with Regeneration and no hidden monsters, including a ro
   assert.ok(s.found.includes('living-scarecrow'));
   move(s,'farm-porch','farm-backyard','farm-woods');
   assert.equal(travel(s,'farm-tower'),false);
+  act(s,'woman',undefined,'talk');assert(farm(s).secondRequest);
   act(s,'woman',item('wheelbarrow'));
   s = restore(s);
   assert.ok(!farm(s).womanGone && farm(s).wheelbarrow);
@@ -105,7 +106,7 @@ test('toy moves Gracie, and Hypnotic Singing works with or without a partial del
   assert.ok(farm(porch).gracieGone);
   assert.deepEqual(porch.inventory,['dog-bone']);
   for (const partial of [false,true]) {
-    const woods = at('farm-woods',{},['troll','siren'],['shawl','wheelbarrow']);
+    const woods = at('farm-woods',{permission:true,secondRequest:true},['troll','siren','living-scarecrow'],['shawl','wheelbarrow']);
     if (partial) act(woods,'woman',item('shawl'));
     act(woods,'woman',ability('siren'));
     assert.ok(farm(woods).womanGone);
@@ -135,7 +136,8 @@ test('Helping Hand retrieves the bonnet once and optional cabinet openers work b
 
 test('barn encounters are spent separately and queue across visits and reloads', () => {
   for (const recruitedOn of ['initial','wheelbarrow','tower',null]) {
-    let s = start(['troll'],['shawl']);
+    let s = start(['troll','living-scarecrow'],['shawl']);
+    Object.assign(farm(s),{permission:true,secondRequest:true});
     move(s,'farm-road','farm-barn');
     act(s,'wheelbarrow');
     s = restore(s);
@@ -165,7 +167,8 @@ test('barn encounters are spent separately and queue across visits and reloads',
 
 test('wheelbarrow return can be used before reaching the tower, regardless of delivery order', () => {
   for (const delivery of [['wheelbarrow','shawl'],['shawl','wheelbarrow']]) {
-    const s = start(['troll'],['shawl','wheelbarrow']);
+    const s = start(['troll','living-scarecrow'],['shawl','wheelbarrow']);
+    Object.assign(farm(s),{permission:true,secondRequest:true});
     move(s,'farm-road','farm-barn','farm-road','farm-porch','farm-backyard','farm-woods');
     delivery.forEach(id => act(s,'woman',item(id)));
     move(s,'farm-backyard','farm-porch','farm-road','farm-barn');
@@ -179,7 +182,7 @@ test('wheelbarrow return can be used before reaching the tower, regardless of de
 });
 
 test('Singing with partial delivery preserves both remaining encounters, including legacy saves', () => {
-  let s = at('farm-woods',{barnVisits:3,spiderMissed:true},['troll','siren'],['wheelbarrow']);
+  let s = at('farm-woods',{barnVisits:3,spiderMissed:true,permission:true,secondRequest:true},['troll','siren','living-scarecrow'],['wheelbarrow']);
   act(s,'woman',item('wheelbarrow'));
   act(s,'woman',ability('siren'));
   move(s,'farm-tower');
@@ -230,10 +233,10 @@ test('mirror recruits Medusa in all cabinet states and gets consumed', () => {
 });
 
 test('both climbing solutions require a completed Crow Sight vision', () => {
-  const atBarn = at('farm-barn',{womanGone:true},['living-scarecrow','troll']);
+  const atBarn = at('farm-barn',{womanGone:true,permission:true,secondRequest:true},['living-scarecrow','troll']);
   assert.match(hint(atBarn),/crow/i);
   for (const abilityId of ['troll','spider-creature']) {
-    let s = at('farm-woods',{womanGone:true},['living-scarecrow',abilityId]);
+    let s = at('farm-woods',{womanGone:true,permission:true,secondRequest:true},['living-scarecrow',abilityId]);
     move(s,'farm-tower');
     assert.match(hint(s),/crow/i);
     finish(s);
@@ -289,7 +292,7 @@ test('Flight does not climb, Create Web persists, and Witch requires both bone a
 });
 
 test('Chapter Four abilities use dedicated icons and mandatory hints omit optional discoveries', () => {
-  const s = at('farm-woods',{womanGone:true},['living-scarecrow','spider-creature','medusa','witch']);
+  const s = at('farm-woods',{womanGone:true,permission:true,secondRequest:true},['living-scarecrow','spider-creature','medusa','witch']);
   assert.deepEqual(loadoutEntries(s,'ability').map(entry => entry.src),[
     './art/ability-scarecrow.webp','./art/ability-spider.webp','./art/ability-medusa.webp','./art/ability-witch.webp',
   ]);

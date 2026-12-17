@@ -53,3 +53,5 @@ export const hideRooms={
   ['basket','Apple basket',[33,66,12,21]]
  ]}
 };
+
+export const hideExitBounds={garden:{pond:[1,48,8,17],exterior:[88,46,12,15]},exterior:{garden:[2,84,13,14],living:[45,34,13,19]},pond:{garden:[90,40,10,25]},living:{exterior:[46,83,13,15],bedroom:[87,27,13,15],basement:[12,39,9,24]},bedroom:{living:[44,83,15,15]},basement:{living:[84,5,15,20]}};

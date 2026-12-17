@@ -1,3 +1,4 @@
+import {farmPermission,farmSecondRequest,farmThanks,gargoyleDeparture,towerIntroduction} from './final-narrative.mjs';
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
 import { consume, give, speak, progressiveClue } from './progress.mjs?v=clue-corrections-1';
 
@@ -38,7 +39,7 @@ export const farmExits = {
   'cornfield-road':{'farm-road':['up',[52,38,28,33]]},
   'farm-road':{'cornfield-road':['down',[34,88,32,12]],'farm-porch':['up',[42,22,15,20]],'farm-barn':['up',[65,28,14,20]]},
   'farm-porch':{'farm-road':['down',[31,89,33,11]],'farm-interior':['up',[46,36,17,30]],'farm-backyard':['left',[0,61,16,24]]},
-  'farm-barn':{'farm-road':['up',[59,32,20,32]],'farm-porch':['left',[1,67,18,20]]},
+  'farm-barn':{'farm-road':['up',[59,32,20,32]]},
   'farm-backyard':{'farm-porch':['right',[85,53,15,31]],'farm-interior':['up',[62,25,12,38]],'farm-basement':['down',[16,50,39,36]],'farm-woods':['down',[51,86,26,14]]},
   'farm-interior':{'farm-porch':['down',[40,87,26,13]],'farm-basement':['down',[72,57,27,34]]},
   'farm-basement':{'farm-interior':['up',[76,40,24,46]],'farm-backyard':['up',[8,40,24,37]]},
@@ -52,9 +53,9 @@ export const chapterFourRooms = Object.fromEntries(Object.entries(locations).map
 export const farmTargets = {
   'cornfield-road':{'dog-bone':['Dog Bone',[57,71,12,10]]},
   'farm-road':{scarecrow:['Scarecrow',[7,26,27,53]]},
-  'farm-porch':{gracie:['Gracie',[45,56,18,27]]},
+  'farm-porch':{'farmhouse-door':['Farmhouse Door',[46,36,17,20]],gracie:['Gracie',[45,56,18,27]]},
   'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]],'gloves-box':['Small Box',[31,77,8,9]]},
-  'farm-backyard':{stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
+  'farm-backyard':{'farmhouse-door':['Farmhouse Door',[62,25,12,38]],stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
   'farm-interior':{shawl:['Shawl',[2,42,17,38]]},
   'farm-basement':{
     cabinet:['Storage Cabinet',[47,57,29,31]],bust:['Stone Bust',[55,63,10,19]],
@@ -121,6 +122,12 @@ export function restoreFarm(s) {
   const q = farm(s);
   // A legacy save inside the study has already completed the climb.
   if (s.room === 'farm-study') q.towerAccess = true;
+  // Older saves with tangible progress have already passed the equivalent gate.
+  if(!q.narrativeVersion){if(q.gracieGone||q.womanGone||q.shawl||q.wheelbarrow||q.cellarUnlocked||s.found.includes('living-scarecrow')||['farm-interior','farm-basement','farm-tower','farm-study'].includes(s.room))q.permission=true;
+    if(q.womanGone||q.shawl||q.wheelbarrow)q.secondRequest=true;
+    if(q.towerAccess||s.room==='farm-tower')q.towerIntro=true;
+    q.narrativeVersion=1;
+  }
   if (q.complete || s.finished) s.inventory = ['light'];
   // Older versions consumed the bonnet before the old recruitment dialogue.
   // Keep that handoff if the save was made mid-conversation.
@@ -137,6 +144,8 @@ export const meshBonnet = [65,72,8,10];
 
 export function startChapterFour(s) {
   s.chapter = 4;
+  farm(s).narrativeVersion=1;
+  s.inventory=s.inventory.filter(id=>id!=='crow-feather');
   s.finished = false;
   s.room = 'cornfield-road';
   lottie(s,"Oh, look! It's Gracie!","I missed you, girl!","Aww, Gracie dropped her bone! Maybe we should take it to her.","While we're here, we should go visit some of my other friends!");
@@ -146,7 +155,7 @@ export function startChapterFour(s) {
 export function farmExitAllowed(s,destination) {
   if (s.chapter !== 4) return true;
   const q = farm(s);
-  if (destination === 'farm-interior' && ['farm-porch','farm-backyard'].includes(s.room)) return q.gracieGone;
+  if (destination === 'farm-interior' && ['farm-porch','farm-backyard'].includes(s.room)) return q.permission && q.gracieGone;
   if (destination === 'farm-basement' && s.room === 'farm-backyard') return q.cellarUnlocked;
   if (destination === 'farm-tower' && s.room === 'farm-woods') return clearedWoods(q);
   if (destination === 'farm-study') return q.towerAccess;
@@ -157,7 +166,8 @@ export function enterFarmRoom(s,room,previous) {
   const q = farm(s);
   const encounters = spiderEncounters(s);
   if (previous === 'farm-barn') encounters.active = null;
-  if (room === 'farm-tower') encounters.towerReached = true;
+  if (room === 'farm-tower') {encounters.towerReached = true;if(!q.towerIntro){q.towerIntro=true;speak(s,towerIntroduction);effect(s,'farm-tower-intro');}}
+  if(room==='farm-backyard'&&!q.gargoyleDeparted&&s.found.includes('gargoyle')){q.gargoyleDeparted=true;speak(s,gargoyleDeparture,'farm-gargoyle-away');effect(s,'farm-gargoyle-departure');}
   if (room === 'farm-barn' && !s.found.includes('spider-creature')) {
     const eligible = ['initial'];
     if (q.womanGone) eligible.push('wheelbarrow'); // Both delivery and Singing resolve this milestone.
@@ -174,6 +184,9 @@ export function enterFarmRoom(s,room,previous) {
 
 export function finishFarmDialogue(s,after) {
   const q = farm(s);
+  if(after==='farm-permission'){q.permission=true;return;}
+  if(after==='farm-second-request'){q.secondRequest=true;return;}
+  if(after==='farm-gargoyle-away'){q.flightAway=true;return;}
   if (after === 'farm-woman-gone') {
     q.womanGone = true;
     return;
@@ -202,6 +215,7 @@ function present(s,id) {
   if (Object.hasOwn(outfitPickups,id)) return scarecrowPickupVisible(s,id);
   if (id === 'silk') return silkVisible(s);
   if (id === 'scarecrow') return !s.found.includes('living-scarecrow');
+  if(id==='farmhouse-door')return !q.permission;
   if (id === 'gracie') return !q.gracieGone;
   if (id === 'cellar') return !q.cellarUnlocked;
   if (id === 'bonnet') return !q.bonnetTaken;
@@ -257,7 +271,14 @@ export function inspectFarm(s,target,mode,selection) {
     lottie(s,action === 'pried' ? "I won't tell if you don't tell!" : 'That lock won’t be bothering anybody again.');
     effect(s,'farm-cabinet-open');
   };
+  if(target==='farmhouse-door'){say(s,'You',"We probably shouldn't go inside without permission.");return '';}
   if (selection) {
+    if(target==='woman'&&(!q.permission||!s.found.includes('living-scarecrow')||!q.secondRequest)){
+      if(!q.permission){speak(s,farmPermission,'farm-permission');}
+      else if(s.found.includes('living-scarecrow'))speak(s,farmSecondRequest,'farm-second-request');
+      else lottie(s,"Let's find the scarecrow something to wear first.");
+      return '';
+    }
     if (target === 'gracie' && item('dog-bone')) {
       q.offeredBone = true;
       lottie(s,"Aw, Gracie! What's the matter? You don't want to play with the bone?");
@@ -291,8 +312,7 @@ export function inspectFarm(s,target,mode,selection) {
       request(s);
       s.dialogue.lines.unshift(['Lottie',arrival]);
       if (q.shawl && q.wheelbarrow) {
-        s.dialogue.lines[1][1] = 'That’s everything. Thank you for helping an old woman. I’ll be on my way now.';
-        s.dialogue.after = 'farm-woman-gone';
+        speak(s,[['Lottie',arrival],...farmThanks],'farm-woman-gone');
       }
     } else if (target === 'woman' && ability('siren')) {
       speak(s,[['Lottie','She’s following the song. There goes her little shortcut through the woods.']],'farm-woman-gone');
@@ -368,7 +388,12 @@ export function inspectFarm(s,target,mode,selection) {
       tower:q.towerAccess ? 'Let’s see who’s living in the tower.' : "Those vines don't reach the window yet.",
     };
     lottie(s,descriptions[target] ?? `I take a closer look at the ${farmTargets[s.room][target][0].toLowerCase()}.`);
-  } else if (target === 'woman') request(s);
+  } else if (target === 'woman') {
+    if(!q.permission)speak(s,farmPermission,'farm-permission');
+    else if(!s.found.includes('living-scarecrow'))lottie(s,"Let's find the scarecrow something to wear first.");
+    else if(!q.secondRequest)speak(s,farmSecondRequest,'farm-second-request');
+    else request(s);
+  }
   else if (target === 'gracie') {
     if (mode === 'talk') lottie(s,'Oh, Gracie! I heard you!');
     else speak(s,[['Gracie','Bark!'],['Lottie','Careful, Gracie! You’ll knock me over!']]);
@@ -423,6 +448,9 @@ export function hintFarm(s) {
   else if (s.room === 'farm-tower' && !q.towerAccess) text = progressiveClue(s,'four-climb',"Those vines don't reach the window yet.","Regeneration might help those vines grow a little taller.");
   else if (s.room === 'farm-woods' && q.womanGone && !found('living-scarecrow')) text = scarecrowClue(s);
   else if (s.room === 'farm-woods' && q.womanGone) text = q.sawTower ? 'We should go see who’s living in that old tower!' : crowClue();
+  else if(!q.permission)text='Let’s speak with the old woman on the woodland path before going inside.';
+  else if(s.room==='farm-woods'&&!found('living-scarecrow'))text=scarecrowClue(s);
+  else if(s.room==='farm-woods'&&!q.secondRequest)text='Let’s tell her we helped the scarecrow!';
   else if (s.room === 'farm-woods') text = !q.shawl ? has('shawl') ? 'We have her shawl. Let’s give it to her!' : 'Maybe we should find her shawl in the farmhouse.' : has('wheelbarrow') ? 'Let’s bring her the wheelbarrow.' : 'We still need to find her wheelbarrow in the barn!';
   else if (s.room === 'farm-basement' && !q.bonnetTaken) text = q.windowOpen ? 'Try the bonnet against the cabinet wire.' : 'That little window is awfully close to the cabinet…';
   else if (has('gloves-box') && !found('living-scarecrow')) text = 'A little box. Something soft rustles inside.';

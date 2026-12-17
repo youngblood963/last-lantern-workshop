@@ -11,7 +11,7 @@ import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapt
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
 import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=independent-playtest-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
-import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=owner-retest-2';
+import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle } from './chapter-six.mjs?v=owner-retest-3';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
   startChapterFive, workshop, workshopBounds, workshopExitAllowed, workshopExits, workshopLocations,
   workshopTargets } from './chapter-five.mjs?v=younger-rear-1';
@@ -22,7 +22,7 @@ import { interactionHighlight, highlightMasks } from './interaction-highlights.m
 import { playEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=independent-audio-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=independent-audio-1';
 import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=independent-playtest-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=owner-retest-2';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=owner-retest-3';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=independent-playtest-1';
 import { unlockHideSeek } from './hide-seek.mjs';
@@ -1464,7 +1464,7 @@ function renderStage() {
     if(effect==='six-den-peek')stage.querySelector('.scene').addEventListener('error',e=>{e.currentTarget.src=art('six-den');sprite('six-caretaker-reading',[42,43,24,39]);sprite('six-housekeeper-standing',[30,36,15,46]);sprite('six-german-shepherd',[27,72,19,17]);},{once:true});
     if(['six-den-retreat','six-den-safe','six-spider-safe'].includes(effect)||effect==='six-spiders'&&state.dialogue.index>0)sprite('lottie',[36,45,12,47]);
     if(effect==='six-castle-intro'||effect==='six-bridge-intro'){sprite('lottie',[29,42,14,50]);sprite('gargoyle',[59,32,23,58]);}
-    if(room==='six-rooftop'){sprite(castle(state).gargoyleRestored?'six-restored-gargoyle':'six-broken-gargoyle',[75,30,17,34]);sprite('gargoyle',[16,35,16,38]);sprite('lottie',[19,52,12,45]);}
+    if(room==='six-rooftop'){sprite(castle(state).gargoyleRestored?'six-restored-gargoyle':'six-broken-gargoyle',[75,30,17,34]);sprite('gargoyle',[29,35,16,38]);sprite('lottie',[19,52,12,45]);}
     if(effect==='six-forge-plaque')stage.append(image(art('six-forge-plaque'),'castle-plaque-closeup','Installed by Forge — Never Serviced'));
     if(effect==='six-telescope')stage.append(image(art('six-rooftop-battlements'),'castle-telescope','View through telescope'));
     if(['six-stone','six-masonry','six-flight'].includes(effect))stage.append(el('div','castle-cinematic '+effect));

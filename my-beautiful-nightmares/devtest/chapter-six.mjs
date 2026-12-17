@@ -280,7 +280,7 @@ const specs={
  'six-storage':{'six-rusted-key':[[84,61,8,8],'Old Rusted Key']},
  'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
- 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[16,35,16,38],'Gargoyle']}
+ 'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[29,35,16,38],'Gargoyle']}
 };
 export function castleTargetVisible(s,t){
  const q=castle(s);

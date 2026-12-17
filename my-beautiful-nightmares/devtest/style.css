@@ -1421,7 +1421,7 @@ dialog.achievement-panel::after{inset:0}
 .six-marionettist.playing .puppeteer-thread{animation:puppeteer-thread-tug .7s var(--thread-delay) ease-in-out 3 both}
 @keyframes puppeteer-thread-tug{0%,100%{opacity:.2;transform:rotate(-2deg)}50%{opacity:.75;transform:rotate(2deg)}}
 
-.castle-peeking{transform:scaleX(-1);clip-path:polygon(0% 0,100% 0,100% 100%,32% 100%,12% 87%,0% 67%)}
+.castle-peeking{transform:scaleX(-1);clip-path:ellipse(48% 48% at 50% 50%)}
 .castle-garden-foreground{object-fit:fill;clip-path:polygon(23% 33%,30% 32%,31% 60%,22% 60%);pointer-events:none}
 .bubble.plaque-dialogue{z-index:9;width:min(27rem,82%)}
 .castle-plaque-closeup{inset:29% 27% 4%;height:60%}
@@ -1432,3 +1432,6 @@ dialog.achievement-panel::after{inset:0}
 .hide-board[data-room=living] .hide-spectral[data-destination=exterior] .hide-arrow-label{right:0;left:auto}
 .hide-board[data-room=living] .hide-spectral[data-destination=basement] .hide-arrow-label{bottom:0;left:0;white-space:nowrap}
 .hide-board[data-room=living] .hide-spectral[data-destination=bedroom] .hide-arrow-label{bottom:0;left:0}
+
+.castle-garden-hedge{object-fit:fill;clip-path:polygon(29% 55%,34% 54%,39% 54%,43% 52%,43% 63%,29% 63%);pointer-events:none}
+.castle-rusted-key{transform:rotate(76deg);transform-origin:center}

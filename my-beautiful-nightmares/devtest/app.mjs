@@ -1448,7 +1448,7 @@ function renderStage() {
       node.alt=pose.name;
       if(['abomination','hellhound'].includes(pose.id)&&state.dialogue?.sceneEffect==='six-recruited-'+pose.id)node.classList.add('castle-recruit-color');
       if(pose.silhouette)node.classList.add('castle-silhouette');
-      if(pose.art==='six-abomination-peeking'){node.classList.add('castle-peeking');sprite('six-castle-garden',[0,0,100,100],'castle-garden-foreground');}
+      if(pose.art==='six-abomination-peeking'){node.classList.add('castle-peeking');sprite('six-castle-garden',[0,0,100,100],'castle-garden-foreground');sprite('six-castle-garden',[0,0,100,100],'castle-garden-hedge');}
     }
     for(const prop of castleSceneProps(state))if(!(abilityPlayback?.crow&&prop.art==='farm-crow'))sprite(prop.art,prop.bounds,prop.style);
     if(['six-bridge','six-entrance','six-side','six-garden','six-rooftop'].includes(room)&&!state.reduceMotion){

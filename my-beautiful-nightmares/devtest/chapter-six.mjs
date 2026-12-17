@@ -52,7 +52,7 @@ export function castleCharacterSprites(s) {
  if(id==='ghost') p={...p,visible:!s.found.includes(id)};
  if(id==='abomination') {
   p={...p,visible:!!q.dug&&!s.found.includes(id),grayscale:true};
-  if(!q.bloom&&!q.offered) p={...p,art:'six-abomination-peeking',bounds:[24,32,15,25],silhouette:true,grayscale:false};
+  if(!q.bloom&&!q.offered) p={...p,art:'six-abomination-peeking',bounds:[22,32,15,25],silhouette:true,grayscale:false};
   else if(!q.offered)p={...p,art:'six-abomination-silhouette',bounds:[40,31,27,61],silhouette:true,grayscale:false};
   if(castleFlowerCinematic(s)) p={...p,visible:false};
  }
@@ -277,7 +277,7 @@ const specs={
  'six-caretaker':{'caretaker':[[14,48,20,13.5],'Caretaker'],'secret-wall':[[64,18,15,46],'Stone Wall'],'stone-button':[[68,40,5,7],'Stone Button']},
  'six-observatory':{'telescope':[[31,20,42,48],'Telescope'],'table':[[67,50,13,18],'Table']},
  'six-tower':{'ghost':[[17,19,29,57],'Ghost'],'tapestry':[[67,12,17,33],'Tapestry'],'brick-wall':[[67,12,17,33],'Bricked-up Archway']},
- 'six-storage':{'six-rusted-key':[[84,61,8,6],'Old Rusted Key']},
+ 'six-storage':{'six-rusted-key':[[84,61,8,8],'Old Rusted Key']},
  'six-garden':{'soil':[[57,61,22,11],'Garden Soil'],'six-flower-bulb':[[73,62,8,12],'Flower Bulb'],'abomination':[[39,39,22,54],'Abomination']},
  'six-tapestry':{'den-door':[[1,29,15,40],'Den Door'],'hellhound':[[41,63,24,34],'Hellhound']},
  'six-rooftop':{'crossing':[[4,62,86,36],'Damaged Crossing'],'sky':[[0,0,100,43],'Open Night Sky'],'broken-gargoyle':[[75,30,17,34],'Damaged Gargoyle'],'original-gargoyle':[[10,43,18,42],'Gargoyle']}
@@ -318,7 +318,7 @@ export function castleTargetVisible(s,t){
  }
 }
 export function castleTargetSpecs(s,selection){
- const targets=Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds:id==='abomination'&&!castle(s).bloom&&!castle(s).offered?[31,32,8,25]:id==='abomination'&&!castle(s).offered?[40,31,27,61]:bounds,label}));
+ const targets=Object.entries(specs[s.room]??{}).filter(([id])=>castleTargetVisible(s,id)).map(([id,[bounds,label]])=>({id,bounds:id==='abomination'&&!castle(s).bloom&&!castle(s).offered?[31,32,6,23]:id==='abomination'&&!castle(s).offered?[40,31,27,61]:bounds,label}));
  if(s.room==='six-boiler'){
   const wall=targets.findIndex(t=>t.id==='basement-wall');
   if(wall!==-1){const [entry]=targets.splice(wall,1);
@@ -332,7 +332,7 @@ export function castleSceneProps(s){
  const q=castle(s),out=[];
  const put=(art,bounds,style='castle-grayscale')=>out.push({art,bounds,style});
  for(const {id,bounds} of castleTargetSpecs(s)){
-  if(Object.hasOwn(chapterSixItems,id))put(id==='six-flower-bulb'?'six-prop-bulb':'six-item-'+id.slice(4),bounds,id==='six-bedroom-key'?'castle-grayscale castle-bedroom-key':'castle-grayscale');
+  if(Object.hasOwn(chapterSixItems,id))put(id==='six-flower-bulb'?'six-prop-bulb':'six-item-'+id.slice(4),bounds,id==='six-bedroom-key'?'castle-grayscale castle-bedroom-key':id==='six-rusted-key'?'castle-grayscale castle-rusted-key':'castle-grayscale');
   if(id==='tapestry')put('six-prop-tapestry',bounds);
   
   if(id==='stone-button')put('six-prop-button',bounds);

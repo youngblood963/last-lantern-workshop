@@ -11,7 +11,7 @@ def seed(page,ch,room,found,flags,bag=(),reduce=True,enter=None):
  expect(page.locator('#stage .scene')).to_be_visible()
 def shot(page,label,name):
  page.locator('#stage img').evaluate_all("async imgs=>{await Promise.allSettled(imgs.map(e=>e.decode()));}")
- page.locator('#stage').screenshot(path=str(OUT/f'{label}-{name}.png'),animations='allow')
+ page.screenshot(path=str(OUT/f'{label}-{name}.png'),animations='allow',full_page=True) if label=='portrait' else page.locator('#stage').screenshot(path=str(OUT/f'{label}-{name}.png'),animations='allow')
 def cursor(page,name):page.get_by_role('button',name=name,exact=True).click()
 def target(page,t):page.locator(f'#stage [data-target="{t}"]').click()
 def pick(page,kind,id,t):

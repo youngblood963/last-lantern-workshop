@@ -1,5 +1,6 @@
 """Exercise production post-game UI in Chromium, including save isolation."""
 import os,json
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8923/my-beautiful-nightmares/devtest/')
 ROSTER=['mumbles','living-doll','monster-under-the-bed','shadow-creature','doppelganger','undertaker','werewolf','skeleton','zombie','gargoyle','troll','banshee','siren','living-scarecrow','spider-creature','medusa','witch','living-machine','marionettist','the-hollow-stag','living-slime','ghost','abomination','vampire','hellhound']
@@ -44,7 +45,7 @@ with sync_playwright() as pw:
   page.locator('#chapter-select').click()
   page.get_by_role('button',name='Chapter One — Things That Go Bump',exact=False).click()
   # Verify replay cannot overwrite the campaign; quit after initial dialogue.
-  while page.locator('#stage .bubble').count():page.locator('#stage .bubble').click()
+  while page.locator('#stage .bubble').count():advance_bubble(page.locator('#stage .bubble'))
   page.locator('#options').click()
   assert page.get_by_role('button',name='Save Game',exact=True).count()==0
   page.get_by_role('button',name='Return to Title').click()

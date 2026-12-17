@@ -1,5 +1,6 @@
 """Render and exercise the interface at desktop, portrait, and landscape sizes."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -12,7 +13,7 @@ VIEWPORTS = (
 
 def finish_dialogue(page):
     while page.locator('.bubble').count():
-        page.locator('.bubble').click()
+        advance_bubble(page.locator('.bubble'))
 
 
 def go(page, name):

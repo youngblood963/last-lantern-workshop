@@ -1,6 +1,7 @@
 """Verify Callum's five recordings at their actual native rooftop dialogue beats."""
 import json, os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 archive=Path(__file__).resolve().parents[3]/'docs/audio-archive/second-gargoyle-final-batch-four'
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
      expect(b.locator('strong')).to_have_text('Broken Gargoyle' if len(seen)<2 else 'Restored Gargoyle')
      page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&e.volume===0.8)',arg=by_text[text]['r2Url'],timeout=20000)
      seen.append(text)
-    b.click()
+    advance_bubble(b)
     # The finale now intentionally waits for the final Lottie voice to finish.
     # Do not repeatedly click (or count) the same still-visible dialogue beat.
     if text.endswith("It's almost midnight!"):

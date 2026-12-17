@@ -1,6 +1,7 @@
 """Rendered spectral-navigation checks on compiled source, including device defaults."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_NAV_SCREENSHOTS','/tmp/mbn-spectral-navigation'));OUT.mkdir(parents=True,exist_ok=True)
@@ -23,7 +24,7 @@ def set_visibility(p,value):
     p.locator('#options').click();p.get_by_role('combobox',name='Navigation Visibility').select_option(value)
     p.get_by_role('button',name='Close',exact=True).click()
 def drain(p):
-    while p.locator('.bubble').count():p.locator('.bubble').click()
+    while p.locator('.bubble').count():advance_bubble(p.locator('.bubble'))
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
     for label,w,h,touch in [('desktop',1440,900,False),('portrait',390,844,True),('landscape',844,390,True)]:

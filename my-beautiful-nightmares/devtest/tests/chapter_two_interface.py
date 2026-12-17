@@ -1,6 +1,7 @@
 """Play Chapter Two in desktop and mobile landscape through the game controls."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 url = os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 out = Path(os.environ['MBN_SCREENSHOTS']) if os.getenv('MBN_SCREENSHOTS') else None
@@ -30,7 +31,7 @@ with sync_playwright() as pw:
             else: node.click()
         def done():
             expect(page.locator(".ability-animation")).to_have_count(0, timeout=7000)
-            while page.locator('.bubble').count(): hit(page.locator('.bubble'))
+            while page.locator('.bubble').count(): advance_bubble(page.locator('.bubble'))
         def photo(name):
             page.locator('.scene').evaluate('img => img.decode()')
             page.locator('#stage img').evaluate_all('imgs => Promise.all(imgs.map(i => i.decode()))')

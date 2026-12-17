@@ -1,5 +1,6 @@
 """Check Chapter Six initial and future sprite presentation in real browser viewports."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 
 URL = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -73,14 +74,14 @@ with sync_playwright() as pw:
         flower.evaluate('e=>e.decode()')
         assert 'six-abomination.webp' in flower.get_attribute('src')
         assert "Everything I touch breaks" in page.locator('#stage .bubble').inner_text()
-        page.locator('#stage .bubble').click()
-        page.locator('#stage .bubble').click()
+        advance_bubble(page.locator('#stage .bubble'))
+        advance_bubble(page.locator('#stage .bubble'))
         closeup=page.locator('#stage .castle-flower-portrait')
         closeup.evaluate('e=>e.decode()')
         assert 'flower-holding' in closeup.get_attribute('src')
         assert flower.count()==0
         assert 'carefully places' in page.locator('#stage .bubble').inner_text()
-        for _ in range(4): page.locator('#stage .bubble').click()
+        for _ in range(4): advance_bubble(page.locator('#stage .bubble'))
         flower.evaluate('e=>e.decode()')
         assert 'castle-recruit-color' in flower.get_attribute('class')
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('abomination')")
@@ -123,9 +124,9 @@ with sync_playwright() as pw:
         page.get_by_role('button',name='Return to Scene',exact=True).click()
         door=page.locator('#stage .hotspot[data-target=housekeeper-door]')
         door.click()
-        page.locator('#stage .bubble').click()
+        advance_bubble(page.locator('#stage .bubble'))
         door.click()
-        page.locator('#stage .bubble').click()
+        advance_bubble(page.locator('#stage .bubble'))
         assert 'six-upper-hallway.webp' in page.locator('#stage .scene').get_attribute('src')
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.story.castle.dogSecured")
         # The visit counter is exercised through actual navigation, inventory and reloads.

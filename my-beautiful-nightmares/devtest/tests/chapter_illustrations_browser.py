@@ -1,5 +1,6 @@
 """Verify shared official chapter artwork and responsive navigation in real Chromium."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 with sync_playwright() as pw:
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
   page.locator('#chapter-select').click()
   cards.nth(1).click()
   assert page.locator('#game').is_visible()
-  while page.locator('#stage .bubble').count():page.locator('#stage .bubble').click()
+  while page.locator('#stage .bubble').count():advance_bubble(page.locator('#stage .bubble'))
   page.locator('.chapter-title-trigger').click()
   page.locator('#panel .chapter-illustration-image').evaluate('img=>img.decode()')
   assert page.locator('#panel .chapter-illustration-image').get_attribute('src')==sources[1]

@@ -115,7 +115,7 @@ export function showCollection({state,page,el,button,image,art,openPanel,sanctua
         speak.setAttribute('aria-label',label);
         speak.title=speak.disabled?'Voice is disabled in Options':label;
       }
-      update(false);portrait.append(speak);
+      update(false);portrait.append(speak);const wait=el('p','signature-wait');wait.setAttribute('role','status');portrait.append(wait);
     }
     bio.append(portrait,details);
     openPanel(name,bio,button('Back to Sanctuary',() => sanctuary(page)));

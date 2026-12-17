@@ -1,5 +1,6 @@
 """Isolated real browser fixtures for Batch One. No live site, no audio generation."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 URL=os.environ.get('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 def seed(page,chapter,room,story=None,found=None,inventory=None,tutorial=None):
@@ -16,7 +17,7 @@ def drain(page):
     for _ in range(30):
         b=page.locator('#stage .bubble')
         if not b.is_visible():return
-        b.click()
+        advance_bubble(b)
     raise AssertionError('Dialogue did not end')
 def hit(page,id):
     page.locator(f'#stage .hotspot[data-target="{id}"]').click()

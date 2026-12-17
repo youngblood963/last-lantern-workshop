@@ -1,6 +1,7 @@
 """Final artistic work order: verify real scene art, targeting, and save-safe quest changes."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 OUT=Path(os.getenv('MBN_FINAL_ART_SCREENSHOTS','/tmp/mbn-final-art'));OUT.mkdir(parents=True,exist_ok=True)
@@ -12,7 +13,7 @@ def drain(page):
  for _ in range(30):
   bubble=page.locator('#stage .bubble')
   if not bubble.is_visible():return
-  bubble.click()
+  advance_bubble(bubble)
  raise AssertionError('Dialog failed to clear')
 def saved(page,field):
  return page.evaluate("""field=>field.split('.').reduce((v,k)=>v?.[k],JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress)""",field)

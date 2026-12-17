@@ -1,6 +1,7 @@
 """Verify the five Ghost recordings via the real dialogue UI on desktop/mobile."""
 import os,json,zipfile
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 archive=Path(os.getenv('MBN_GHOST_ARCHIVE_DIR') or Path(__file__).resolve().parents[3]/'docs/audio-archive/chapter-six-ghost')
@@ -38,7 +39,7 @@ with sync_playwright() as pw:
             expect(page.locator('#stage .bubble strong')).to_have_text(speaker)
             if speaker in ('Ghost','Lottie') and text in by_text:
                 page.wait_for_function('(url)=>window.ghostEvents.some(e=>e.url===url&&e.duration>0)',arg=by_text[text]['r2Url'],timeout=20000)
-            page.locator('#stage .bubble').click()
+            advance_bubble(page.locator('#stage .bubble'))
         assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.found.includes('ghost')")
         assert not errors,errors
         print(f'{label}: all five Ghost recordings and three Lottie responses played and matched displayed text',flush=True)

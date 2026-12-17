@@ -1,6 +1,7 @@
 """Real media elements, music ducking and cached effect restart in three viewports."""
 import json,os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 GAME=Path(__file__).resolve().parents[1]
@@ -31,15 +32,15 @@ with sync_playwright() as pw:
   page.locator('#stage [data-target=dog]').click()
   expect(page.locator('#stage .bubble strong')).to_have_text('You')
   expect(page.locator('#stage .bubble span')).to_have_text("I wouldn't do that if I were you. He might start barking.")
-  page.locator('#stage .bubble').click()
+  advance_bubble(page.locator('#stage .bubble'))
   expect(page.locator('#stage .bubble')).to_be_hidden()
   for speaker,db in [('Neighbor',-6),('Gargoyle',-3.5),('Broken Gargoyle',0),('Abomination',0),('Undertaker',-4.5)]:
    row=undertaker if speaker=='Undertaker' else select(speaker);url=row['file']
-   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
+   page.evaluate("""async r=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.syncDialogueVoice({lines:[[r.speaker,r.text]],index:0})}""",row)
    page.wait_for_function("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&a.currentTime>0&&!a.paused&&Math.abs(a.volume-volume)<.00001)""",arg=[url,.8*10**(db/20)],timeout=20000)
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.setVoiceVolume(.25)}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.setVoiceVolume(.25)}""")
    assert page.evaluate("""([url,volume])=>auditClips.some(a=>a.auditUrl===url&&Math.abs(a.volume-volume)<.00001)""",[url,.25*10**(db/20)])
-   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=undertaker-human-intro-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
+   page.evaluate("""async()=>{const v=await import('./voice.mjs?v=dialogue-flow-1');v.setVoiceVolume(.8);v.clearDialogueVoice()}""")
   assert page.evaluate("auditVoiceGains.length===1&&Math.abs(auditVoiceGains[0]-10**(.325))<.001")
   assert page.evaluate("auditDucks.some(x=>Math.abs(x-.075)<.0001)&&auditDucks.some(x=>Math.abs(x-.3)<.0001)")
   # Replay a real, existing effect immediately after pause; its old queued pause

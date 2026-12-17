@@ -1,6 +1,7 @@
 """Live DOM tests on desktop and emulated touch viewports; fixture saves are isolated."""
 import os
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 OUTPUT=Path(os.getenv('MBN_ACHIEVEMENT_SCREENSHOTS','/tmp/mbn-achievements'))
@@ -70,7 +71,7 @@ with sync_playwright() as pw:
   for _ in range(10):
    bubble=page.locator('#stage .bubble')
    if not bubble.is_visible():break
-   bubble.click()
+   advance_bubble(bubble)
   toast=page.locator('.achievement-toast:visible')
   expect(toast).to_contain_text('A Growing Family',timeout=12000)
   if width in (1440,390):page.screenshot(path=str(OUTPUT/f'notification-{width}.png'))

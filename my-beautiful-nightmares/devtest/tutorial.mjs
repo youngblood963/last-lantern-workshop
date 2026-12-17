@@ -77,7 +77,7 @@ export function tutorialHint(state) {
 }
 
 export function examineTutorial(state,target,mode,selection) {
-  if(sceneryInspect(state,target,mode,selection)) { if(!target.startsWith('env-')) { const guidance=text[lessonNames[state.tutorial-1]]; if(guidance)state.dialogue.lines.push(['Lottie',guidance]); } return ''; }
+  if(sceneryInspect(state,target,mode,selection)) { if(target.startsWith('env-'))state.dialogue.presentation='feedback';else { const guidance=text[lessonNames[state.tutorial-1]]; if(guidance)state.dialogue.lines.push(['Lottie',guidance]); } return ''; }
   if (!tutorialInteraction(state,target,mode,selection)) return '';
   const step = state.tutorial;
   const uses = (id,type = 'item') => mode === 'hand' && selection?.id === id && selection.type === type &&
@@ -87,7 +87,7 @@ export function examineTutorial(state,target,mode,selection) {
   } else if (target === 'environment') {
     const flavor = ['You','Moonlight spills across the writing desk. The books look as though they have agreed to keep each other’s secrets.'];
     if (step === lessons.eye) next(state,'hand',flavor);
-    else speak(state,[flavor]);
+    else {speak(state,[flavor]);state.dialogue.presentation='feedback';}
   } else if (target === 'chest-key' && mode === 'hand' && !selection) {
     give(state,'chest-key'); next(state,'talk');
   } else if (target === 'mumbles' && step === lessons.talk && mode === 'talk' && !selection) {

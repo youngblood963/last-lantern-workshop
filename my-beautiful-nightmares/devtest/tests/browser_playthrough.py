@@ -1,4 +1,5 @@
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 url=os.getenv('MBN_TEST_URL','http://127.0.0.1:8865/my-beautiful-nightmares/devtest/')
@@ -46,7 +47,7 @@ with sync_playwright() as pw:
    else: expect(card).to_have_count(0)
    b('Return to Scene').click()
   def done():
-   while page.locator('.bubble').count(): page.locator('.bubble').press('Enter')
+   while page.locator('.bubble').count(): advance_bubble(page.locator('.bubble'))
   def go(name):
    arrow = b(f'Go to {name}').and_(page.locator('.exit-arrow'))
    if width==390: arrow.tap()

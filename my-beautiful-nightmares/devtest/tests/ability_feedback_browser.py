@@ -1,5 +1,6 @@
 """Rendered regression for ability visuals and interruption. Uses isolated save fixtures."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     else:expect(visual).to_have_count(0,timeout=12000)
    else:expect(page.locator(selector)).to_have_count(0)
    if name=='strings':
-    while page.locator('.bubble').count():page.locator('.bubble').click()
+    while page.locator('.bubble').count():advance_bubble(page.locator('.bubble'))
     saved(page,'story.castle.retired',True)
    assert not errors,errors
    context.close()

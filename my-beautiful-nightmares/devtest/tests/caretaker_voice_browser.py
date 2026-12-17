@@ -1,6 +1,7 @@
 """Verify the seven Caretaker recordings via the real dialogue UI on desktop/mobile."""
 import os,json
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 archive=Path(os.getenv('MBN_CARETAKER_ARCHIVE_DIR') or Path(__file__).resolve().parents[3]/'docs/audio-archive/chapter-six-caretaker')
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
             expect(page.locator('#stage .bubble span')).to_have_text(r['text'])
             expect(page.locator('#stage .bubble strong')).to_have_text('Caretaker')
             page.wait_for_function('(url)=>window.caretakerEvents.some(e=>e.url===url&&e.duration>0)',arg=r['r2Url'],timeout=20000)
-            page.locator('#stage .bubble').click()
+            advance_bubble(page.locator('#stage .bubble'))
         assert not errors,errors
         print(f'{label}: all seven actual Caretaker recordings played and matched displayed text',flush=True)
         ctx.close()

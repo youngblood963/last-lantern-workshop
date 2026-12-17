@@ -1,6 +1,7 @@
 """Exercise the actual first kitchen arrival and Bella audio on desktop and mobile."""
 import os,json
 from pathlib import Path
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
 archive=Path(__file__).resolve().parents[3]/'docs/audio-archive/chapter-six-housekeeper'
@@ -25,7 +26,7 @@ with sync_playwright() as pw:
         expect(page.locator('#stage .bubble span')).to_have_text(first['text'])
         page.wait_for_function('(url)=>window.housekeeperEvents.some(e=>e.url===url&&e.duration>0)',arg=first['r2Url'],timeout=20000)
         assert not errors,errors
-        page.locator('#stage .bubble').click()
+        advance_bubble(page.locator('#stage .bubble'))
         expect(page.locator('#room')).to_have_text('Castle Side Entrance')
         print(f'{label}: Bella first kitchen dialogue played and existing ejection preserved',flush=True)
         ctx.close()

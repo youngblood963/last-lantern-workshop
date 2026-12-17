@@ -1,5 +1,6 @@
 """Verify the illustrated ability effects through real Chapter One interactions."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright, expect
 
 url = os.getenv('MBN_TEST_URL', 'http://127.0.0.1:8878/my-beautiful-nightmares/devtest/')
@@ -49,13 +50,13 @@ with sync_playwright() as pw:
             expect(sprite).to_have_count(0,timeout=8000)
             expect(page.locator('.bubble')).to_be_visible()
             if reward == 'battery':
-                click(page.locator('.bubble'))
+                advance_bubble(page.locator('.bubble'))
                 use_ability()
                 expect(sprite).to_have_count(0)
                 expect(page.locator('#status')).to_contain_text('doesn’t seem to work')
             else:
                 while page.locator('.bubble').count():
-                    click(page.locator('.bubble'))
+                    advance_bubble(page.locator('.bubble'))
                 expect(button('Leave for the Cemetery')).to_be_visible()
             click(button('Inventory'))
             expect(page.locator(f'[data-choice="{reward}"]')).to_have_count(1)

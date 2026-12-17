@@ -62,8 +62,15 @@ export function setVoiceVolume(value){
 }
 let visitedDialogue;
 let visitedIndex;
+let visitedStatus="silent";
 let current;
 
+export function dialogueVoiceStatus(dialogue){
+  return dialogue&&dialogue===visitedDialogue&&(dialogue.index??0)===visitedIndex?visitedStatus:"silent";
+}
+export function abortDialogueVoice(dialogue){
+  if(dialogue&&dialogue===visitedDialogue&&(dialogue.index??0)===visitedIndex){if(current&&!current.signatureId)stopVoice("failed");visitedStatus="failed";}
+}
 export function dialogueVoiceActive(dialogue){
   return Boolean(enabled&&current&&!current.signatureId&&dialogue===visitedDialogue
     && (dialogue.index??0)===visitedIndex);
@@ -82,9 +89,10 @@ export function setVoiceEnabled(value) {
   clearDialogueVoice();
 }
 
-function stopVoice() {
+function stopVoice(result="failed") {
   if (!current) return;
   const {clip, events, onState, source, gain} = current;
+  if(!current.signatureId)visitedStatus=result;
   current = undefined;
   events.abort();
   source?.disconnect();gain?.disconnect();
@@ -95,10 +103,15 @@ function stopVoice() {
   onState?.(false);
 }
 
+export function forgetDialogueVoice(){
+  if(current&&!current.signatureId)stopVoice();
+  visitedDialogue=undefined;visitedIndex=undefined;visitedStatus="silent";
+}
 export function clearDialogueVoice() {
   stopVoice();
   visitedDialogue = undefined;
   visitedIndex = undefined;
+  visitedStatus="silent";
 }
 
 // Sanctuary and dialogue use one exclusive voice channel. Pausing for a panel
@@ -131,6 +144,7 @@ export function syncDialogueVoice(dialogue) {
   stopVoice();
   visitedDialogue = dialogue;
   visitedIndex = index;
+  visitedStatus="silent";
   if (!enabled) return;
   const line = dialogue.lines?.[index];
   if (!Array.isArray(line) || line.length < 2) {
@@ -165,16 +179,19 @@ function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}=
   if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
   const baseVolume=clip.volume*10**(((speakerTrimDb[speaker]??0)+(clipTrimDb.get(url)??0))/20);clip.volume=baseVolume*volume;
   current = {clip, baseVolume, events, speaker, text, url, signatureId, onState, source, gain};
+  if(!signatureId)visitedStatus="loading";
   onState?.(true);
   const options = {signal: events.signal};
   clip.addEventListener('playing', () => {
-    if (current?.clip === clip) {current.playing=true;setMusicDucked(volume>0);}
+    if (current?.clip === clip) {current.playing=true;if(!signatureId)visitedStatus="playing";setMusicDucked(volume>0);}
   }, options);
-  clip.addEventListener('waiting', () => {
-    if (current?.clip === clip) {current.playing=false;setMusicDucked(false);}
-  }, options);
-  function finish() {
-    if (current?.clip === clip) stopVoice();
+  const waiting=() => {
+    if (current?.clip === clip) {current.playing=false;if(!signatureId)visitedStatus="waiting";setMusicDucked(false);}
+  };
+  clip.addEventListener('waiting',waiting,options);
+  clip.addEventListener('stalled',()=>{if(clip.readyState<3)waiting();},options);
+  function finish(result="failed") {
+    if (current?.clip === clip) stopVoice(result);
   }
   // An origin without the CDN's CORS permission may still play the original
   // media directly. Attempt native playback once rather than losing the line.
@@ -186,8 +203,8 @@ function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}=
     diagnostic('audio loading or decoding failed', {speaker,text,url,mediaError:clip.error?.code});
     if(!recoverNative())finish();
   }, options);
-  clip.addEventListener('ended', finish, options);
-  clip.addEventListener('pause', finish, options);
+  clip.addEventListener('ended', () => finish('ended'), options);
+  clip.addEventListener('pause', () => finish('failed'), options);
   clip.play().catch(error => {
     diagnostic('audio playback failed', {speaker,text,url,error});
     if(error?.name!=='NotSupportedError'||!recoverNative())finish();

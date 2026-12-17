@@ -1,5 +1,6 @@
 """Actual UI, storage, chapter boundary and replay tests in desktop/mobile Chromium."""
 import os
+from dialogue_browser_helpers import advance_bubble
 from playwright.sync_api import sync_playwright,expect
 URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8951/')
 KEY='llw-mbn-saves-v1:auto'
@@ -28,7 +29,7 @@ def drain(page):
  for _ in range(30):
   b=page.locator('#stage .bubble')
   if not b.is_visible():return
-  b.click()
+  advance_bubble(b)
  raise AssertionError('dialogue did not end')
 def fixture(page,n):
  page.reload(wait_until='domcontentloaded')
@@ -49,7 +50,7 @@ def fixture(page,n):
  page.locator('#continue').click()
  # Final line is deliberately completed through the live dialogue control.
  page.locator('#stage .bubble').wait_for(state='visible')
- page.locator('#stage .bubble').click()
+ advance_bubble(page.locator('#stage .bubble'))
  if n==1:
   page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
 def arrival(page,n):
@@ -68,7 +69,7 @@ def verify_doll_gate(page):
  localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Autosave',timestamp:null,progress:s}));
  }""")
  page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
- page.locator('#stage .bubble').click()
+ advance_bubble(page.locator('#stage .bubble'))
  page.get_by_role('button',name='Leave for the Cemetery',exact=True).click()
  expected="Wait! We can't leave yet. I promised my little friend in the bedroom we'd take her with us."
  expect(page.locator('#stage .bubble span')).to_have_text(expected)

@@ -23,13 +23,13 @@ with sync_playwright() as pw:
   text=rows[0]['text']
   expect(page.locator('#stage .bubble')).to_contain_text(text)
   url=next(r['r2Url'] for r in rows if r['text']==text)
-  page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&e.volume===0.8)',arg=url,timeout=20000)
+  page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&Math.abs(e.volume-0.8*10**(-3.5/20))<0.00001)',arg=url,timeout=20000)
   # Verify actual decoding and playing for every MP3, not merely successful URL construction.
   page.evaluate("window.finalVoiceEvents=[]")
   for r in rows:
-   page.evaluate("""async ([speaker,text])=>{const voice=await import('./voice.mjs?v=runtime-audit-1');voice.syncDialogueVoice({lines:[[speaker,text]],index:0});}""",[r['speaker'],r['text']])
-   page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&e.volume===0.8)',arg=r['r2Url'],timeout=20000)
-  page.evaluate("async ()=>{(await import('./voice.mjs?v=runtime-audit-1')).clearDialogueVoice()}")
+   page.evaluate("""async ([speaker,text])=>{const voice=await import('./voice.mjs?v=final-audio-audit-1');voice.syncDialogueVoice({lines:[[speaker,text]],index:0});}""",[r['speaker'],r['text']])
+   page.wait_for_function('url=>window.finalVoiceEvents.some(e=>e.url===url&&e.duration>0&&Math.abs(e.volume-0.8*10**(-3.5/20))<0.00001)',arg=r['r2Url'],timeout=20000)
+  page.evaluate("async ()=>{(await import('./voice.mjs?v=final-audio-audit-1')).clearDialogueVoice()}")
   assert not errors,errors
   print(f'{w}x{h}: cathedral dialogue and all 16 original Gargoyle audio files decoded and played at approved volume',flush=True)
   ctx.close()

@@ -3632,5 +3632,40 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7592fd2867dd1b0046b994d6eb7a73eccb33cd1fbd41a434387d17ba083d166f/original-gargoyle-final-16.mp3?v=original-gargoyle-final-1",
     "generationId": "e0oFvlVr2A9MSAi12T35",
     "voiceId": "tw70uZj7FBQcBN1Ygaio"
+  },
+  {
+    "speaker": "Broken Gargoyle",
+    "text": "Nothing. Just a minor structural disagreement with gravity.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a0e59fd019456d89505d5245d67a77acf01d65e78deb89437482995e9d23d2b1/second-gargoyle-final-01.mp3?v=second-gargoyle-final-1",
+    "generationId": "ttI6fY8Manu3Z6XnOfC2",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  {
+    "speaker": "Broken Gargoyle",
+    "text": "It's my bad side anyway.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4dfa187ea1d819ad57d10641c658434675a8dc381fe055b6fea472ec2313324b/second-gargoyle-final-02.mp3?v=second-gargoyle-final-1",
+    "generationId": "bWjwuf77KAaRUDWk23Ml",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  {
+    "speaker": "Broken Gargoyle",
+    "text": "Well, I'll be! I haven't felt this good in centuries!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/615b17470681ca3ff35e5b6ce7fe7bda39b3882932cc414605791ce7b42dfee4/second-gargoyle-final-03.mp3?v=second-gargoyle-final-1",
+    "generationId": "fBzK9cUwth8WA87ZU7xC",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  {
+    "speaker": "Broken Gargoyle",
+    "text": "Let's not get carried away.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/856ebebf631a717fb4d48212f8a21df6895c8020916aaa44efa9474d1190d074/second-gargoyle-final-04.mp3?v=second-gargoyle-final-1",
+    "generationId": "VWVLpzSyUdRVODETrXkg",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
+  },
+  {
+    "speaker": "Broken Gargoyle",
+    "text": "Shall we take the bus?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/bb2bfef97ec5e70dc58b657ad5fa8fce7b413f8032e377cb8d30d19239ca33b7/second-gargoyle-final-05.mp3?v=second-gargoyle-final-1",
+    "generationId": "glu3ufqufTorX70oReTS",
+    "voiceId": "N2lVS1w4EtoT3dr4eOWO"
   }
 ];

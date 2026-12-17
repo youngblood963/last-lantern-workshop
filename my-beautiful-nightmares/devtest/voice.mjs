@@ -1,12 +1,12 @@
 import { setMusicDucked } from './audio.mjs?v=independent-audio-1';
-import { voiceAssets } from './voice-assets.mjs?v=original-gargoyle-final-1';
+import { voiceAssets } from './voice-assets.mjs?v=second-gargoyle-final-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 
 const preferenceKey = 'llw-mbn-voice';
 const approvedSpeakers = new Set([
   'Lottie','Neighbor','Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger',
-  'Werewolf','Undertaker','Skeleton','Zombie','Troll','Banshee','Siren','Gargoyle',
+  'Werewolf','Undertaker','Skeleton','Zombie','Troll','Banshee','Siren','Gargoyle','Broken Gargoyle',
   'Little Girl','Upstairs Brother','Fishing Boy','Scarecrow','Medusa','Old Woman','Elderly Woman','Spider','Witch','Mumbles',
   'Living Machine','Marionettist','Living Slime','Wendigo','Housekeeper','Abomination','Vampire','Ghost',
 ]);

@@ -23,7 +23,7 @@ test('all 16 original Gargoyle dialogue keys use the exact approved Skeleton voi
  for(const e of events)for(const [speaker,text] of narrative[e])if(speaker==='Gargoyle')assert.ok(map.has(text));
  for(const r of manifest.retiredMappings)assert.ok(!voiceAssets.some(a=>a.generationId===r.generationId||a.file===r.file));
  assert.equal(manifest.retiredMappings.length,3);
- assert.equal(voiceAssets.filter(r=>r.speaker==='Broken Gargoyle').length,0);
+ assert.equal(voiceAssets.filter(r=>r.speaker==='Broken Gargoyle'&&r.voiceId==='N2lVS1w4EtoT3dr4eOWO').length,5);
 });
 test('native transitions and all rooftop restoration alternatives reach only the intended original Gargoyle keys',()=>{
  const seen=new Set();const state=(chapter,room,story,found=[],inventory=[])=>({...newGame(),chapter,room,story,found,intro:true,inventory,acquired:[...inventory]});
@@ -49,7 +49,7 @@ test('actual voice module uses the exact recast clips for dialogue and Sanctuary
  const signature=voice.signatureRecording('gargoyle');assert.equal(signature.url,map.get(signature.text).file);assert.equal(signature.speaker,'Gargoyle');
  assert.ok(voice.toggleSignatureVoice('gargoyle',['gargoyle']));assert.equal(played.at(-1).src,signature.url);
  const skeleton=voice.signatureRecording('skeleton');assert.equal(skeleton.url,voiceAssets.find(r=>r.speaker==='Skeleton'&&r.text===skeleton.text).file);
- const count=played.length;voice.syncDialogueVoice({lines:[['Broken Gargoyle',"Nothing. Just a minor structural disagreement with gravity."]],index:0});assert.equal(played.length,count);
+ const second=voiceAssets.find(r=>r.speaker==='Broken Gargoyle');voice.syncDialogueVoice({lines:[[second.speaker,second.text]],index:0});assert.equal(played.at(-1).src,second.file);const count=played.length;
  voice.setVoiceEnabled(false);voice.syncDialogueVoice({lines:[['Gargoyle',manifest.recordings[0].text]],index:0});assert.equal(played.length,count);
  voice.clearDialogueVoice();
 });

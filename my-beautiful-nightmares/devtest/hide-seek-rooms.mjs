@@ -4,7 +4,8 @@ export const hideRooms={
  garden:{name:'Enchanted Garden',art:'hide-garden',exits:[['pond','←'],['exterior','→']],spots:[
   ['lantern','Hanging lantern',[16,10,10,20]],['birdhouse','Wooden birdhouse',[27,11,9,15]],
   ['beehive','Hanging beehive',[42,12,9,11]],['statues','Rabbit and cat statues',[47,23,12,17]],
-  ['fountain','Carved fountain',[34,40,27,28]],['bench','Garden bench',[20,34,14,16]],
+  // The fountain overlaps Lottie's foreground introduction placement.
+  ['bench','Garden bench',[20,34,14,16]],
   ['sundial','Stone sundial',[9,50,14,27]],['mushrooms','Mushroom cluster',[21,77,10,15]],
   ['wheelbarrow','Flower-filled wheelbarrow',[73,34,15,24]],['topiary','Spiral topiary',[59,11,12,29]],
   ['watering-can','Watering can',[55,69,11,16]],['flowerpot','Purple flowerpot',[67,67,11,22]],
@@ -55,3 +56,6 @@ export const hideRooms={
 };
 
 export const hideExitBounds={garden:{pond:[1,48,8,17],exterior:[88,46,12,15]},exterior:{garden:[2,84,13,14],living:[45,34,13,19]},pond:{garden:[90,40,10,25]},living:{exterior:[87,39,13,20],bedroom:[12,29,9,27],basement:[5,91,14,9]},bedroom:{living:[44,83,15,15]},basement:{living:[84,5,15,20]}};
+
+// Lottie's existing transparent color sprite stands on the foreground pathway.
+export const hideIntroBounds=[43,64,10.5,36];

@@ -23,7 +23,7 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=younger-rear-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=younger-rear-1';
-import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=ghost-alternate-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=hide-dialogue-unified-1';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
 import { playEffect, stopActiveEffects, deferredEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=final-audio-audit-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=final-audio-audit-1';
@@ -31,8 +31,8 @@ import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorial
 import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-alternate-1';
 import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 import { showCollection } from './sanctuary.mjs?v=dialogue-flow-1';
-import { unlockHideSeek } from './hide-seek.mjs';
-import { openHideSeek } from './hide-seek-ui.mjs';
+import { unlockHideSeek } from './hide-seek.mjs?v=hide-dialogue-unified-1';
+import { openHideSeek } from './hide-seek-ui.mjs?v=hide-dialogue-unified-1';
 import { itemArt, loadoutEntries } from './loadout.mjs?v=outstanding-dialogue-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
@@ -1895,7 +1895,7 @@ function enterHideSeek(){
   $('game').hidden=$('title-screen').hidden=true;syncWorkshopAnimation();
   if(panel.open)panel.close();
   selectSoundtrack('hide-seek');unlockSound();
-  hideActive=openHideSeek({root:$('hide-seek'),roster:rosterIds,bios,art,profile:access,
+  hideActive=openHideSeek({root:$('hide-seek'),roster:rosterIds,bios,art,profile:access,voice:{play:syncDialogueVoice,clear:clearDialogueVoice,status:dialogueVoiceStatus,abort:abortDialogueVoice},
     reduced:()=>motionPreference(state.reduceMotion)||reducedMotion.matches,
     onResult:result=>{if(result.completed)awardAchievements({earned:['hide-round',...(result.improved?['hide-best']:[])]});},
     onExit:()=>{hideActive=null;$('title-screen').hidden=!fromTitle;$('game').hidden=fromTitle;selectSoundtrack(fromTitle?'title':adventureSoundtrack());if(!fromTitle)render();sanctuary(collectionPage);syncWorkshopAnimation();}

@@ -3707,5 +3707,61 @@ export const voiceAssets = [
     "voiceId": "somXctfkydzjnTPwyxlG",
     "generationId": "Q83L1EyAldVvHjl7eMFv",
     "playbackTrimDb": -5.9
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Everyone's hiding! Can you help me find all twenty-five of my friends?",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/81923b5142518e2516c3faf7b9710ecf96382140eed5848ff4ffea4c8c414fad/lottie-hide-intro.mp3?v=hide-dialogue-1",
+    "generationId": "pYfAP4YEqld7Mk0Nd9RX",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -2
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Ready or not, here we come!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/f339aa92f068296242202cbace196360880d0f7c90bfb410d5f7af6faba0b654/lottie-hide-begin.mp3?v=hide-dialogue-1",
+    "generationId": "c3UxQDYi7EDPZ0jJGscL",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -2.5
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Found you!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/115d361520155ab7e5f551e175943e8488909a0ed5561101e076f7d50afaa02a/lottie-hide-first.mp3?v=hide-dialogue-1",
+    "generationId": "gIPbtLIWIFzFoVbq3iB3",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -5
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We're getting pretty good at this!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/ca2f72c30409870f9449423df0a8ba41bda5039c78cc3d92dd7a15767aa101f8/lottie-hide-half.mp3?v=hide-dialogue-1",
+    "generationId": "pwoeO7HEeKbA5hTBZrCx",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -2
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Just one more! I wonder where they're hiding.",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6c79e8d296aade7326456dacba5a1843a8ce0e6bb34a7e430966c6105af96467/lottie-hide-last.mp3?v=hide-dialogue-1",
+    "generationId": "iyziroueYzUeZIupl0bi",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -2
+  },
+  {
+    "speaker": "Lottie",
+    "text": "We found everyone! That was so much fun!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/63e1502b879ac2a0121bcdaa9a0b14d4c0d763256206f6b995c9174a628ce238/lottie-hide-complete.mp3?v=hide-dialogue-1",
+    "generationId": "wCVAYslopVebmS95BPEa",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -4
+  },
+  {
+    "speaker": "Lottie",
+    "text": "That's our fastest time yet!",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/b7b414c44298752ffb8cdd55ecfe29d5805f9ba7bb82d993b162ddf078b2d5ed/lottie-hide-best.mp3?v=hide-dialogue-1",
+    "generationId": "J63qLnyrAz0AkjoxGCdM",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -2
   }
 ];

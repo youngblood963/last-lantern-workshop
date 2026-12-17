@@ -1,5 +1,5 @@
 import { setMusicDucked, voiceGainContext } from './audio.mjs?v=final-audio-audit-1';
-import { voiceAssets } from './voice-assets.mjs?v=ghost-alternate-1';
+import { voiceAssets } from './voice-assets.mjs?v=hide-dialogue-unified-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 

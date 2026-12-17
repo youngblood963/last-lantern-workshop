@@ -51,6 +51,7 @@ const fadeSeconds = 1.5;
 const finalFadeSeconds = 2.6;
 const effects = new Set();
 const effectBases = new WeakMap();
+const effectCleanups = new WeakMap();
 function preference(key, fallback) {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 }
@@ -119,17 +120,25 @@ export function playEffect(effect) {
   effect.currentTime = 0;
   if (!effects.has(effect)) {
     effects.add(effect);
-    function forget() {
-      effects.delete(effect);
+    function forget(event) {
+      // Pause/end events arrive asynchronously. A cached effect may already
+      // have been restarted by the next interaction when the old event fires.
+      if(event?.type==='pause'&&effect.paused===false)return;
+      if(event?.type==='ended'&&effect.ended===false)return;
+      if(!event&&effect.paused===false)return;
+      effects.delete(effect);effectCleanups.delete(effect);
       effect.removeEventListener('ended', forget);
       effect.removeEventListener('pause', forget);
       effect.removeEventListener('error', forget);
     }
+    effectCleanups.set(effect,forget);
     effect.addEventListener('ended', forget);
     effect.addEventListener('pause', forget);
     effect.addEventListener('error', forget);
-    effect.play().catch(forget);
   }
+  // A stop followed immediately by replay of the same cached clip must play
+  // again even before its queued pause event has removed it from the set.
+  effect.play().catch(()=>effectCleanups.get(effect)?.());
 }
 
 function ensureAudioContext() {

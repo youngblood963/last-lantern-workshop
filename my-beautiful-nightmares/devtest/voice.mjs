@@ -1,9 +1,14 @@
-import { setMusicDucked, voiceGainContext } from './audio.mjs?v=runtime-audit-1';
+import { setMusicDucked, voiceGainContext } from './audio.mjs?v=final-audio-audit-1';
 import { voiceAssets } from './voice-assets.mjs?v=second-gargoyle-final-1';
 
 import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
 
 const preferenceKey = 'llw-mbn-voice';
+// Measured integrated loudness: Neighbor median -10.7 LUFS, original Gargoyle
+// -16.9 LUFS, Callum -23.3 LUFS, typical dialogue around -21.4 LUFS.
+// Preserve the Neighbor's shouted delivery and the Gargoyle's expressive voice
+// while reducing the large level jumps. Native attenuation needs no new graph.
+const speakerTrimDb = Object.freeze({Neighbor:-6,Gargoyle:-3.5});
 const approvedSpeakers = new Set([
   'Lottie','Neighbor','Living Doll','Monster Under the Bed','Shadow Creature','Doppelgänger',
   'Werewolf','Undertaker','Skeleton','Zombie','Troll','Banshee','Siren','Gargoyle','Broken Gargoyle',
@@ -156,7 +161,7 @@ function startVoice(speaker,text,url,{signatureId,onState,nativeFallback=false}=
   if(speaker==='Mumbles'&&text==='........'){clip.playbackRate=1.35;clip.preservesPitch=false;clip.volume=.5;}
   const events = new AbortController();
   if(signatureId==='hellhound')clip.volume=.4; // Match the gameplay bark's approved gain.
-  const baseVolume=clip.volume;clip.volume=baseVolume*volume;
+  const baseVolume=clip.volume*10**((speakerTrimDb[speaker]??0)/20);clip.volume=baseVolume*volume;
   current = {clip, baseVolume, events, speaker, text, url, signatureId, onState, source, gain};
   onState?.(true);
   const options = {signal: events.signal};

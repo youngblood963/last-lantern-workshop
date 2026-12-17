@@ -45,7 +45,7 @@ test('actual voice module uses the exact recast clips for dialogue and Sanctuary
  globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
  globalThis.Audio=class extends EventTarget {constructor(url){super();this.src=url;this.volume=1;played.push(this)}play(){this.dispatchEvent(new Event('playing'));return Promise.resolve()}pause(){this.dispatchEvent(new Event('pause'))}removeAttribute(){}load(){}};
  const voice=await import('../voice.mjs?v=original-gargoyle-test');
- for(const r of manifest.recordings){voice.syncDialogueVoice({lines:[['Gargoyle',r.text]],index:0});assert.equal(played.at(-1).src,r.r2Url);assert.equal(played.at(-1).volume,.8)}
+ for(const r of manifest.recordings){voice.syncDialogueVoice({lines:[['Gargoyle',r.text]],index:0});assert.equal(played.at(-1).src,r.r2Url);assert.equal(played.at(-1).volume,.8*10**(-3.5/20))}
  const signature=voice.signatureRecording('gargoyle');assert.equal(signature.url,map.get(signature.text).file);assert.equal(signature.speaker,'Gargoyle');
  assert.ok(voice.toggleSignatureVoice('gargoyle',['gargoyle']));assert.equal(played.at(-1).src,signature.url);
  const skeleton=voice.signatureRecording('skeleton');assert.equal(skeleton.url,voiceAssets.find(r=>r.speaker==='Skeleton'&&r.text===skeleton.text).file);

@@ -3737,14 +3737,14 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "It's pitch black in here! Do we have something that could help us see?",
-    "file": "./art/voices/lottie-storage-dark.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a897971150db8e588ea272480e7e1b09f84d66040cd099970488fdc3118c7622/lottie-storage-dark.mp3",
     "generationId": "AKg6N6TsEOP7tcAkRcHK",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE"
   },
   {
     "speaker": "Undertaker",
     "text": "What are you doing in my house?",
-    "file": "./voice-chapter-two/ch2-01.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54/ch2-01.mp3",
     "generationId": "oKHUVjivc1BMxa7r1bsw",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -4.0
@@ -3752,7 +3752,7 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "Oh! I'm terribly sorry. I was looking for something to help an injured friend. He's got a rather unfortunate skin condition...",
-    "file": "./voice-chapter-two/ch2-02.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3/ch2-02.mp3",
     "generationId": "Fmxqxj2bllVSYkunqvCO",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE",
     "playbackTrimDb": 0
@@ -3760,7 +3760,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Hmm... I might have something that could help. Now, where did I put it?",
-    "file": "./voice-chapter-two/ch2-03.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343/ch2-03.mp3",
     "generationId": "C5gZPkanTXojvLzVOAYn",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -0.5
@@ -3768,7 +3768,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Oh dear... I really hope I didn't... No, surely I couldn't have...",
-    "file": "./voice-chapter-two/ch2-04.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9/ch2-04.mp3",
     "generationId": "F0wug7JOvER3LWqy07GI",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -1.8
@@ -3776,7 +3776,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "The shovel is in the gravedigger's shed, beyond the old burial grounds behind the cottage.",
-    "file": "./voice-chapter-two/ch2-05.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2/ch2-05.mp3",
     "generationId": "KwWnJVWiiKjDpGrx9pes",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -3.9
@@ -3784,7 +3784,7 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "Is this what you were looking for?",
-    "file": "./voice-chapter-two/ch2-06.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2/ch2-06.mp3",
     "generationId": "kx09lcuS5kkrqD2QgNAJ",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE",
     "playbackTrimDb": -1.4
@@ -3792,7 +3792,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Why, yes! Where on earth did you find it?",
-    "file": "./voice-chapter-two/ch2-07.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3/ch2-07.mp3",
     "generationId": "nMGLA0MjtPiLaeQbXLzg",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -3.1
@@ -3800,7 +3800,7 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "Ohhh... around...",
-    "file": "./voice-chapter-two/ch2-08.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3/ch2-08.mp3",
     "generationId": "EWvnTxHao7Y49hlYdPNr",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE",
     "playbackTrimDb": 0
@@ -3808,7 +3808,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Well, I'm grateful you found it. You're welcome to keep it. I hope it helps your friend.",
-    "file": "./voice-chapter-two/ch2-09.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272/ch2-09.mp3",
     "generationId": "IDa9bRnhK3N1150VycxC",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -3.1
@@ -3816,7 +3816,7 @@ export const voiceAssets = [
   {
     "speaker": "Lottie",
     "text": "Would you like to come along? You certainly know a lot about dead things!",
-    "file": "./voice-chapter-two/ch2-10.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6/ch2-10.mp3",
     "generationId": "OE2dGK29MSRxyyI0TbyR",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE",
     "playbackTrimDb": -0.2
@@ -3824,7 +3824,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Well, I suppose the dead aren't going anywhere.",
-    "file": "./voice-chapter-two/ch2-11.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07/ch2-11.mp3",
     "generationId": "arCZRErl1KaoY4WjSS92",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -2.9
@@ -3832,7 +3832,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Any luck at the grave?",
-    "file": "./voice-chapter-two/ch2-12.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc/ch2-12.mp3",
     "generationId": "2juIPpDfhSXBN51gg5bE",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -3.3
@@ -3840,7 +3840,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
-    "file": "./voice-chapter-two/ch2-13.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336/ch2-13.mp3",
     "generationId": "lQ7p0Qp7EkiCXps78J3p",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -3.8
@@ -3848,7 +3848,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
-    "file": "./voice-chapter-two/ch2-14.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284/ch2-14.mp3",
     "generationId": "2DkbsqJsQipJZEvzWFds",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -1.6
@@ -3856,7 +3856,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "You found it! I suppose I owe you a favor.",
-    "file": "./voice-chapter-two/ch2-15.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7/ch2-15.mp3",
     "generationId": "DzRQIibu9F3k7HqFHcNL",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -4.8
@@ -3864,7 +3864,7 @@ export const voiceAssets = [
   {
     "speaker": "Undertaker",
     "text": "You can tell a lot by what someone leaves behind.",
-    "file": "./voice-chapter-two/ch2-16.mp3",
+    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b/ch2-16.mp3",
     "generationId": "umexDCDdYM0G3vH0oMYO",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
     "playbackTrimDb": -2.6

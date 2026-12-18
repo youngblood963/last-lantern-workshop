@@ -55,7 +55,8 @@
       "file": "voice-chapter-two/ch2-01.mp3",
       "sha256": "47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54",
       "playbackTrimDb": -4.0,
-      "durationSeconds": 2.037551
+      "durationSeconds": 2.037551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54/ch2-01.mp3"
     },
     {
       "id": "ch2-02",
@@ -108,7 +109,8 @@
       "file": "voice-chapter-two/ch2-02.mp3",
       "sha256": "778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3",
       "playbackTrimDb": 0,
-      "durationSeconds": 9.404082
+      "durationSeconds": 9.404082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3/ch2-02.mp3"
     },
     {
       "id": "ch2-03",
@@ -161,7 +163,8 @@
       "file": "voice-chapter-two/ch2-03.mp3",
       "sha256": "55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343",
       "playbackTrimDb": -0.5,
-      "durationSeconds": 5.955918
+      "durationSeconds": 5.955918,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343/ch2-03.mp3"
     },
     {
       "id": "ch2-04",
@@ -214,7 +217,8 @@
       "file": "voice-chapter-two/ch2-04.mp3",
       "sha256": "6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9",
       "playbackTrimDb": -1.8,
-      "durationSeconds": 5.485714
+      "durationSeconds": 5.485714,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9/ch2-04.mp3"
     },
     {
       "id": "ch2-05",
@@ -267,7 +271,8 @@
       "file": "voice-chapter-two/ch2-05.mp3",
       "sha256": "8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2",
       "playbackTrimDb": -3.9,
-      "durationSeconds": 5.146122
+      "durationSeconds": 5.146122,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2/ch2-05.mp3"
     },
     {
       "id": "ch2-06",
@@ -320,7 +325,8 @@
       "file": "voice-chapter-two/ch2-06.mp3",
       "sha256": "746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2",
       "playbackTrimDb": -1.4,
-      "durationSeconds": 2.115918
+      "durationSeconds": 2.115918,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2/ch2-06.mp3"
     },
     {
       "id": "ch2-07",
@@ -373,7 +379,8 @@
       "file": "voice-chapter-two/ch2-07.mp3",
       "sha256": "29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3",
       "playbackTrimDb": -3.1,
-      "durationSeconds": 3.239184
+      "durationSeconds": 3.239184,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3/ch2-07.mp3"
     },
     {
       "id": "ch2-08",
@@ -426,7 +433,8 @@
       "file": "voice-chapter-two/ch2-08.mp3",
       "sha256": "a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3",
       "playbackTrimDb": 0,
-      "durationSeconds": 2.586122
+      "durationSeconds": 2.586122,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3/ch2-08.mp3"
     },
     {
       "id": "ch2-09",
@@ -479,7 +487,8 @@
       "file": "voice-chapter-two/ch2-09.mp3",
       "sha256": "c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272",
       "playbackTrimDb": -3.1,
-      "durationSeconds": 5.067755
+      "durationSeconds": 5.067755,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272/ch2-09.mp3"
     },
     {
       "id": "ch2-10",
@@ -532,7 +541,8 @@
       "file": "voice-chapter-two/ch2-10.mp3",
       "sha256": "4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6",
       "playbackTrimDb": -0.2,
-      "durationSeconds": 5.067755
+      "durationSeconds": 5.067755,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6/ch2-10.mp3"
     },
     {
       "id": "ch2-11",
@@ -585,7 +595,8 @@
       "file": "voice-chapter-two/ch2-11.mp3",
       "sha256": "e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07",
       "playbackTrimDb": -2.9,
-      "durationSeconds": 3.004082
+      "durationSeconds": 3.004082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07/ch2-11.mp3"
     },
     {
       "id": "ch2-12",
@@ -644,7 +655,8 @@
       "file": "voice-chapter-two/ch2-12.mp3",
       "sha256": "915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc",
       "playbackTrimDb": -3.3,
-      "durationSeconds": 1.567347
+      "durationSeconds": 1.567347,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc/ch2-12.mp3"
     },
     {
       "id": "ch2-13",
@@ -703,7 +715,8 @@
       "file": "voice-chapter-two/ch2-13.mp3",
       "sha256": "13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336",
       "playbackTrimDb": -3.8,
-      "durationSeconds": 4.127347
+      "durationSeconds": 4.127347,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336/ch2-13.mp3"
     },
     {
       "id": "ch2-14",
@@ -762,7 +775,8 @@
       "file": "voice-chapter-two/ch2-14.mp3",
       "sha256": "fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284",
       "playbackTrimDb": -1.6,
-      "durationSeconds": 4.597551
+      "durationSeconds": 4.597551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284/ch2-14.mp3"
     },
     {
       "id": "ch2-15",
@@ -821,7 +835,8 @@
       "file": "voice-chapter-two/ch2-15.mp3",
       "sha256": "4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7",
       "playbackTrimDb": -4.8,
-      "durationSeconds": 3.317551
+      "durationSeconds": 3.317551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7/ch2-15.mp3"
     },
     {
       "id": "ch2-16",
@@ -880,7 +895,8 @@
       "file": "voice-chapter-two/ch2-16.mp3",
       "sha256": "5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b",
       "playbackTrimDb": -2.6,
-      "durationSeconds": 3.004082
+      "durationSeconds": 3.004082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b/ch2-16.mp3"
     }
   ],
   "retiredAfterReplacement": [
@@ -894,7 +910,7 @@
     },
     {
       "speaker": "Undertaker",
-      "text": "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?",
+      "text": "I can\u2019t find my shovel. Can\u2019t dig a grave with a coffee cup, can I?",
       "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/04c2621ebcc6f46f3f75db2f8638c5052bb5246b9500e5d68e28e9dd449ed07a/undertaker-dm7ElAApFRK9gUZnzOL5.mp3",
       "generationId": "dm7ElAApFRK9gUZnzOL5",
       "voiceId": "MFiiJSSZhEl3FDVI8TEV"
@@ -915,11 +931,20 @@
     },
     {
       "speaker": "Undertaker",
-      "text": "A deal’s a deal. If another thing has a memory to tell, you know where to find me.",
+      "text": "A deal\u2019s a deal. If another thing has a memory to tell, you know where to find me.",
       "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7862bc62426e40baf9702cb2c8508f0cdd92677bedee0aab2204daa64e82d320/undertaker-0CVUnwDZ6J8sSdAAhbsz.mp3",
       "generationId": "0CVUnwDZ6J8sSdAAhbsz",
       "voiceId": "MFiiJSSZhEl3FDVI8TEV"
     }
   ],
-  "estimatedCredits": 926
+  "estimatedCredits": 926,
+  "storageRecording": {
+    "file": "art/voices/lottie-storage-dark.mp3",
+    "sha256": "a897971150db8e588ea272480e7e1b09f84d66040cd099970488fdc3118c7622",
+    "chosenGeneration": "AKg6N6TsEOP7tcAkRcHK",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "speaker": "Lottie",
+    "text": "It's pitch black in here! Do we have something that could help us see?",
+    "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a897971150db8e588ea272480e7e1b09f84d66040cd099970488fdc3118c7622/lottie-storage-dark.mp3"
+  }
 }

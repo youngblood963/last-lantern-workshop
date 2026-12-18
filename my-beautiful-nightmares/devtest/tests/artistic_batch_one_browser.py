@@ -69,8 +69,8 @@ with sync_playwright() as pw:
         hit(page,'clapper');drain(page);page.get_by_role('button',name='Return',exact=True).click()
         assert {'broken-bell','clapper'} <= set(saved(page)['inventory'])
         page.close();page=ctx.new_page();seed(page,2,'cottage-rear')
-        hit(page,'cottage-toolbox');scene(page,'cottage-toolbox-interior');hit(page,'crowbar');drain(page)
-        expect(page.locator('[data-scene-art=crowbar]')).to_have_count(0)
+        hit(page,'cottage-toolbox');scene(page,'cottage-toolbox-filled');hit(page,'crowbar');drain(page)
+        expect(page.locator('[data-scene-art=cemetery-crowbar]')).to_have_count(0)
         page.get_by_role('button',name='Return',exact=True).click();assert 'crowbar' in saved(page)['inventory']
         page.close();page=ctx.new_page();seed(page,3,'cathedral-rooftop',{'cathedral':{}},['siren'])
         hit(page,'bucket');expect(page.locator('.bubble')).to_contain_text('Could we borrow some of your worms');drain(page)

@@ -1,6 +1,8 @@
 // Presentation only: all puzzle state is committed before these effects run.
 // Foregrounds use exact pixels of the source illustration, positioned in scene space.
 export const environmentalMotions = {
+  'doll-shed': {scene:'gravedigger-shed',transition:true,duration:2800,actor:'doll-porch-layered.webp',start:[19,70,11,18],end:[37,68,6,10],mask:'polygon(34% 64%,47% 64%,47% 79%,34% 79%)'},
+  'mumbles-shed': {scene:'gravedigger-shed',transition:true,duration:2800,actor:'mumbles-porch-layered.webp',start:[19,74,10,14],end:[37,70,5,7],mask:'polygon(34% 64%,47% 64%,47% 79%,34% 79%)'},
   'doll-porch': {scene:'cottage-front',duration:3200,actor:'doll-porch-layered.webp',start:[55,70,13,21],end:[58,64,8,11],mask:'polygon(22% 67%, 79% 67%, 80% 75%, 61% 76%, 61% 81%, 39% 81%, 39% 76%, 22% 75%)'},
   'mumbles-porch': {scene:'cottage-front',duration:3200,actor:'mumbles-porch-layered.webp',start:[55,74,12,16],end:[58,65,7,10],mask:'polygon(22% 67%, 79% 67%, 80% 75%, 61% 76%, 61% 81%, 39% 81%, 39% 76%, 22% 75%)'},
   'bucket-crawl': {scene:'cathedral-rooftop',duration:2800,actor:'doll-porch-layered.webp',start:[66,66,6,12],end:[74.1,72,2.6,4.2],prop:{art:'worm-bucket',bounds:[73,70,5,8],mask:'polygon(0 48%, 20% 54%, 50% 57%, 80% 53%, 100% 45%, 100% 100%, 0 100%)'}},

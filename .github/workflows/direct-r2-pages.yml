@@ -38,6 +38,33 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Verify six restored curtain artwork files
         run: python3 my-beautiful-nightmares/devtest/tests/six_curtain_assets.py
+      - name: Stage and verify approved environmental polish artwork and recordings
+        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'mbn-final-environment-polish-review-1')
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-final-polish-artwork.csv "$RUNNER_TEMP/final-polish-upload.csv" --jobs 7 --skip-existing
+          game=my-beautiful-nightmares/devtest
+          node -e 'const l=require("./my-beautiful-nightmares/devtest/CHAPTER-TWO-VOICE-LEDGER.json"); for(const r of [...l.recordings,l.storageRecording]) console.log([r.file,r.sha256,r.r2Url].join("\t"))' > "$RUNNER_TEMP/final-polish-voices.tsv"
+          while IFS=$'\t' read -r file sha url; do
+            printf '%s  %s\n' "$sha" "$game/$file" | sha256sum --check
+            key="my-beautiful-nightmares/voice/$sha/${file##*/}"
+            if ! aws s3api head-object --endpoint-url "$R2_ENDPOINT" --bucket "$LLW_R2_BUCKET" --key "$key" >/dev/null 2>&1; then
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --bucket "$LLW_R2_BUCKET" --key "$key" --body "$game/$file" --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+            fi
+            for attempt in 1 2 3 4 5 6; do
+              if curl --fail --silent --show-error --max-time 30 --header 'Origin: https://lastlanternworkshop.com' --dump-header "$RUNNER_TEMP/polish-voice-headers" "$url" -o "$RUNNER_TEMP/polish-voice.mp3" && cmp "$game/$file" "$RUNNER_TEMP/polish-voice.mp3"; then break; fi
+              sleep 5
+            done
+            cmp "$game/$file" "$RUNNER_TEMP/polish-voice.mp3"
+            grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/polish-voice-headers"
+            grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/polish-voice-headers"
+          done < "$RUNNER_TEMP/final-polish-voices.tsv"
       - name: Verify achievement gallery against tracked artwork before remote inventory checks
         run: |
           python3 -m http.server 8878 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/achievement-http.log" 2>&1 &

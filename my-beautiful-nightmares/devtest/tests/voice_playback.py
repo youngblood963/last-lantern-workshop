@@ -17,7 +17,6 @@ new_lines = {
     ('Living Doll', 'If you need something from a small space, you only have to ask.'),
     ('Living Doll', "A battery? That's what you needed? Do you have any idea what's living under that couch? Disgusting."),
     ('Living Doll', 'Here’s the shovel. It’s bigger than it looked.'),
-    ('Lottie', "There's something under there! I can't quite reach it, though."),
     ('Skeleton', "Hey! That's mine!"),
     ('Lottie', "Of course I did! I saw your brother fishing by the dock. I’m guessing your other brother is around here too."),
 }
@@ -166,14 +165,15 @@ with sync_playwright() as pw:
         assert_voice(page, 'Living Doll', line)
 
         page.close()
-        page = seed_and_continue(browser, width, height, mobile, progress(2, 'cottage-front', ['light'], ['light'], ['living-doll']), errors)
-        choose(page, 'item', 'light')
-        click_target(page, 'porch', mobile)
-        assert_voice(page, 'Lottie', "There's something under there! I can't quite reach it, though.")
-        advance_bubble(page.locator('.bubble'))
-        expect(page.locator('.bubble')).to_have_count(0)
+        fixture=progress(2,'gravedigger-shed',found=['living-doll'])
+        fixture['story']={'cemetery':{'treeCleared':True,'wolf':True,'memory':True}}
+        page = seed_and_continue(browser, width, height, mobile, fixture, errors)
         choose(page, 'ability', 'living-doll')
-        click_target(page, 'porch', mobile)
+        click_target(page, 'shed-opening', mobile)
+        expect(page.locator('.environmental-motion')).to_have_count(0,timeout=8000)
+        advance_bubble(page.locator('.bubble'))
+        page.get_by_role('button',name='Hand',exact=True).click()
+        click_target(page, 'shovel', mobile)
         assert_voice(page, 'Living Doll', 'Here’s the shovel. It’s bigger than it looked.')
 
         # Chapter Four Skeleton interaction.

@@ -36,7 +36,7 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
       assert.equal(replacement.priorMapping.file,x.r2Url);
       assert.ok(fs.existsSync(path.join(root,x.originalPath)));
       assert.ok(fs.existsSync(path.join(root,x.productionPath)));
-      assert.equal(a.voiceId,replacement.voiceId);assert.equal(a.generationId,replacement.chosenGeneration);assert.equal(a.file,'./'+replacement.file);
+      assert.equal(a.voiceId,replacement.voiceId);assert.equal(a.generationId,replacement.chosenGeneration);assert.equal(a.file,replacement.r2Url);
       continue;
     }
     assert.ok(a, `missing mapping: ${x.speaker}: ${x.text}`);

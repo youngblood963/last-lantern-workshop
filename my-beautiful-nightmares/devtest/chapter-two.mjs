@@ -254,7 +254,7 @@ export function inspectChapterTwo(s,target,mode,selection) {
     q.treeCleared=true;consume(s,'axe');line(s,'You','The branches are cut back. The path is clear.');effect('cemetery-chop');
   } else if(target==='shed-opening'&&(use('living-doll','ability')||use('mumbles','ability')||use('monster-under-the-bed','ability'))){
     s.room='gravedigger-shed-interior';
-    line(s,'You',selection.id==='monster-under-the-bed'?'We burrowed beneath the damaged boards. The latch is within reach.':'We made it inside. The latch is within reach.');effect('shed-entry');
+    line(s,'You',selection.id==='monster-under-the-bed'?'We burrowed beneath the damaged boards. The latch is within reach.':'We made it inside. The latch is within reach.');effect(selection.id==='living-doll'?'doll-shed':selection.id==='mumbles'?'mumbles-shed':'shed-entry');
   } else if(target==='shed-latch'&&mode==='hand'&&!selection){
     q.shedUnlocked=true;line(s,'You','The latch slides aside. The door is unlocked.');
   } else if(target==='undertaker'&&use('ointment')&&q.memory){

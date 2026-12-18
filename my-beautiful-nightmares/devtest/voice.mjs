@@ -26,7 +26,7 @@ for (const {speaker, text, file, playbackTrimDb} of voiceAssets) {
   let url;
   try {
     url = new URL(file, import.meta.url);
-    if (!['http:','https:'].includes(url.protocol) && !(url.protocol==='file:'&&/^\.\/voice-chapter-two\/ch2-\d{2}\.mp3$/.test(file))) throw new TypeError(`Unsupported protocol: ${url.protocol}`);
+    if (!['http:','https:'].includes(url.protocol)) throw new TypeError(`Unsupported protocol: ${url.protocol}`);
   } catch (error) {
     diagnostic('invalid audio URL', {speaker,text,file,error});
     continue;

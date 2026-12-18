@@ -489,7 +489,7 @@ function playLayeredMotion(effect, cue, prior) {
   const node=pos(el('div','sprite ability-animation environmental-motion '+effect),[0,0,100,100]);
   const assets=[];
   const addImage=(name,cls,bounds)=>{const img=image(assetPath('./art/'+name),'environmental-layer '+cls);if(bounds)pos(img,bounds);node.append(img);assets.push(img);return img;};
-  if(config.phase){
+  if(config.phase||config.transition){
     addImage(config.scene+'.webp','environmental-old');
     for(const old of prior??[])if(!old.classList.contains('scene'))node.append(old);
   }

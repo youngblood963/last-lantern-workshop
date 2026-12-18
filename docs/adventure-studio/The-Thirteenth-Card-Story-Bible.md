@@ -1,7 +1,7 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.0 — 2026-12-18 • **Canon through:** Chapter One, C01-P15  
+**Revision:** 1.1 — 2026-12-18 • **Canon through:** Chapter One, C01-P15  
 **Status:** Chapter One approved and implemented; Chapters Two–Ten are not written or approved. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
@@ -153,11 +153,11 @@ The last four are not active preferences: the published package has no custom li
 
 ## 9. Narrative and production standards
 
-- Target ~144 unique passages across 10 chapters, 2–3 meaningful decision points with 2–3 options each per chapter; previous scope suggests 100–150 words/passage and 14,400–21,600 unique manuscript words, flexible rather than quotas.
-- C01 has 15 unique passages, 3 decisions, 27 combinations, 9 passages per journey, 9 flags. Recorded normalized playback totals 11:20.8 across all 15 assets; a single Chapter One route is approximately 7:13–7:29 (mean 7:21), excluding UI pauses. At this pace 10 similar chapters would exceed the 30–60 minute route target. Budget later chapters for shorter paths or prose when appropriate; do **not** shorten approved C01 or speed recordings without approval.
+- Retain the ten-chapter structure and approximately 144 unique passages as planning guidelines, not hard limits. Aim for 2–3 meaningful decision points with 2–3 options each per chapter where natural; earlier word-count estimates are planning references only. Chapters may vary naturally in passage count and length.
+- C01 has 15 unique passages, 3 decisions, 27 combinations, 9 passages per journey, 9 flags. Recorded normalized playback totals 11:20.8 across all 15 assets; a single Chapter One route is approximately 7:13–7:29 (mean 7:21), excluding UI pauses. If all ten chapters had similar route lengths, a complete journey would be roughly 72–75 minutes of narration; this is an illustration, not a prediction or a target. The former 30–60 minute target is superseded by the owner amendment: report flexible duration estimates from the actual approved manuscript and recordings; prioritize narrative quality, immersion, character development and meaningful choices. Never shorten chapters, remove approved material, or accelerate narration solely to meet a predetermined runtime. **A good story that runs long is preferable to a mediocre story that ends on schedule.**
 - Write meaningful choices with consequences, reconnect natural branches and honor conditional information. Preserve second person, tone and prior possessions. Do not introduce arbitrary stats, combat, or complex inventory. Make every route coherent as uninterrupted audio; no narration of passage numbers, decision labels, or UI.
 - Use schema 1; stable package ID `witch-of-wintermere`, version 1, chapter IDs C01–C10, passage IDs Cxx-Pxx, stable asset/flag IDs. Display title **The Thirteenth Card**. Internal IDs and R2 folder names retain the former identity deliberately to protect saves and paid assets. Wintermere stays the village name.
-- Append chapter data, not a replacement adventure. Chapter import must target `adventureId: "witch-of-wintermere"`; reserve C02-P01, connect from C01-P15, retain existing passage text and files. Save records in interactive and Bedtime Mode are separate; preserve each checkpoint. Additive chapters retain version unless incompatibility requires approved migration. Future flags start false. The current validator supports up to 24 flags; plan reusable state carefully or request an engine upgrade before exceeding limits.
+- Append chapter data, not a replacement adventure. Chapter import must target `adventureId: "witch-of-wintermere"`; reserve C02-P01, connect from C01-P15, retain existing passage text and files. Save records in interactive and Bedtime Mode are separate; preserve each checkpoint. Additive chapters retain version unless incompatibility requires approved migration. Future flags start false. The current validator supports up to 128 Boolean flags; automatic routing analysis remains capped at 20,000 reachable states and 500 choices per listening run. Plan state carefully and request an engine upgrade if complex future branches approach analysis limits.
 - For each approved chapter: validate graph and condition reachability; test manual/random/guided paths, all reachable chapter states and eventual endings; compare narration text against recording; verify independent saves. Artwork and narration are separately replaceable. No new paid generation without approval.
 
 ## 10. Artwork and audio continuity
@@ -179,3 +179,4 @@ All 15 C01 passages currently use the same cover asset `wintermere-cover`; optim
 | Revision | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-12-18 | Initial living canon from 15 approved passages; mapped all choices/flags, possessions, unanswered threads, provisional roadmap/preferences, approved artwork/audio; renamed displayed project title only. |
+| 1.1 | 2026-12-18 | Owner amendment: replace fixed listening-duration target with flexible estimated duration; prioritize narrative quality, immersion, character development and meaningful decisions. Keep ten chapters and ~144 passages as planning guidelines, not quotas. |

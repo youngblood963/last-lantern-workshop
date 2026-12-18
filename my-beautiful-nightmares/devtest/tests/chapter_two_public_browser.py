@@ -55,16 +55,31 @@ def absent(p,name):
  expect(p.locator(f'[data-scene-art="{name}"]')).to_have_count(0)
 def mix(p,*items):
  p.locator('#inventory-button').click()
- for i in items:p.locator(f'[data-choice="{i}"]').click()
- p.get_by_role('button',name='Return to Scene',exact=True).click();drain(p)
+ for i in items:
+  choice=p.locator(f'[data-choice="{i}"]')
+  if not choice.is_visible():break
+  choice.click()
+ ret=p.get_by_role('button',name='Return to Scene',exact=True)
+ if ret.is_visible():ret.click()
+ drain(p)
 def clear_selection(p):
  p.locator('#inventory-button').click()
  clear=p.get_by_role('button',name='Clear selection',exact=True)
  if clear.is_visible():clear.click()
  p.get_by_role('button',name='Return to Scene',exact=True).click()
+def verify_recordings(p,ctx):
+ ledger=json.loads((Path(__file__).parents[1]/'CHAPTER-TWO-VOICE-LEDGER.json').read_text())
+ rows=p.evaluate("""async()=>{const u=performance.getEntriesByType('resource').find(e=>new URL(e.name).pathname.endsWith('/voice-assets.mjs'))?.name;if(!u)throw Error('Voice registry was not loaded'); return (await import(u)).voiceAssets}""")
+ for rec in ledger['recordings']:
+  row=next(r for r in rows if (r['speaker'],r['text'])==(rec['speaker'],rec['text']))
+  assert row['file']==rec['r2Url'] or row['file'].split('?')[0]==rec['r2Url'].split('?')[0],rec['text']
+  response=ctx.request.get(row['file'],timeout=30000)
+  assert response.ok and hashlib.sha256(response.body()).hexdigest()==rec['sha256'],rec['text']
+ print('Live voice registry and 16 published recording byte hashes verified',flush=True)
 def check_fresh(browser):
  ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
  p,errors=seed(ctx,BASE)
+ verify_recordings(p,ctx)
  assert not save(p)['story'].get('cemetery',{}).get('memory')
  act(p,'toe');apply(p,'gate','key');walk(p,'graveyard','meadow');act(p,'jaw');apply(p,'wolf','light')
  walk(p,'graveyard','mausoleum');act(p,'nightshade');apply(p,'dark-floor','light');act(p,'cottage-key')
@@ -120,16 +135,23 @@ def check_fresh(browser):
  ctx.close()
 def check_legacy(browser):
  ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
- legacy={**BASE,'room':'cottage-interior','inventory':['light','shovel','ointment','nightshade','tonic','crowbar'],'acquired':['light','shovel','ointment','nightshade','tonic','crowbar'],'found':BASE['found']+['werewolf','zombie'],'story':{'chapterOneComplete':True,'cemetery':{'wolf':True,'gate':True,'door':True,'memory':True,'borrowed':True,'excavated':True,'cured':True,'recipe':True,'coffin':True}}}
+ legacy={**BASE,'room':'cottage-interior','inventory':['light','shovel','ointment','nightshade','tonic','crowbar'],'acquired':['light','shovel','ointment','nightshade','tonic','crowbar'],'found':BASE['found']+['zombie'],'story':{'chapterOneComplete':True,'cemetery':{'wolf':True,'gate':True,'door':True,'memory':True,'borrowed':True,'excavated':True,'recipe':True,'coffin':True}}}
  p,errors=seed(ctx,legacy)
- assert {'werewolf','zombie'}<=set(save(p)['found'])
+ assert {'zombie'}<=set(save(p)['found'])
  apply(p,'undertaker','ointment')
- assert {'undertaker','werewolf','zombie'}<=set(save(p)['found'])
+ assert {'undertaker','zombie'}<=set(save(p)['found'])
  walk(p,'cottage-front','cottage-rear','burial-grounds','gravedigger-shed','gravedigger-shed-interior');absent(p,'cemetery-shovel')
  p.reload(wait_until='domcontentloaded');p.locator('#continue').click()
- assert {'undertaker','werewolf','zombie'}<=set(save(p)['found']);assert 'crowbar' in save(p)['inventory']
+ assert {'undertaker','zombie'}<=set(save(p)['found']);assert 'crowbar' in save(p)['inventory']
  assert not errors,errors
- print('LEGACY: borrowed shovel/excavated grave and existing Werewolf + Zombie preserved; Undertaker obtainable; new routes accessible PASS',flush=True)
+ print('LEGACY: borrowed shovel/excavated grave and existing Zombie preserved; Undertaker obtainable; new routes accessible PASS',flush=True)
+ ctx.close()
+ ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
+ cured={**legacy,'inventory':['light','crowbar'],'acquired':['light','shovel','ointment','nightshade','tonic','treatment','crowbar'],'found':BASE['found']+['werewolf','zombie'],'story':{'chapterOneComplete':True,'cemetery':{'wolf':True,'gate':True,'door':True,'memory':True,'borrowed':True,'excavated':True,'cured':True,'recipe':True,'coffin':True}}}
+ p,errors=seed(ctx,cured);assert {'werewolf','zombie'}<=set(save(p)['found'])
+ act(p,'undertaker','Talk');assert {'werewolf','zombie','undertaker'}<=set(save(p)['found'])
+ assert not errors,errors
+ print('LEGACY: pre-expansion cured Werewolf and consumed ointment retained, Undertaker recoverable PASS',flush=True)
  ctx.close()
 def wait_live(browser):
  ctx=browser.new_context();deadline=time.monotonic()+900

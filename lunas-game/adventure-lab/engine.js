@@ -15,7 +15,22 @@ const narrative=(p,s)=>variation(p,s)?.text??p.text;
 const narration=(p,s)=>{const v=variation(p,s);return v?v.narration||'':p.narration||'';};
 const autoChoices=(p,s)=>available(p,s).filter(c=>!c.excludeFromBedtime&&(c.weight??1)>0);
 const stateKey=(d,s)=>JSON.stringify([s.passage,...d.flags.map(f=>s.flags[f])]);
-const BED_LIMIT=500;
+const BED_LIMIT=500, SURPRISE='surprise-me';
+const preferences=d=>arr(d.listeningPreferences);
+const preference=(d,id)=>preferences(d).find(p=>p?.id===id);
+const destinationPreferences=d=>preferences(d).filter(p=>p?.category==='destination');
+// Target only compatible terminal states; an unknown or journey-only preference never falls back to Surprise Me.
+function compatible(d,id,endingId){if(id===SURPRISE)return true;const p=preference(d,id);return p?.category==='destination'&&arr(p.endings).includes(endingId);}
+function targetGraph(d,graph,id=SURPRISE){
+ if(id===SURPRISE)return graph;
+ const distance=new Map(),endingIds=new Set(),pm=map(d);
+ for(const [k,s] of graph.states){const e=pm.get(s.passage)?.ending;if(e&&compatible(d,id,e.id)){distance.set(k,0);endingIds.add(e.id);}}
+ const work=[...distance.keys()];for(let i=0;i<work.length;i++)for(const prev of graph.reverse.get(work[i])||[])if(!distance.has(prev)){distance.set(prev,distance.get(work[i])+1);work.push(prev);}
+ return {...graph,distance,endingIds};
+}
+function canFinish(d,s,graph,budget=BED_LIMIT-s.history){return graph.distance.has(stateKey(d,s))&&graph.distance.get(stateKey(d,s))<=budget;}
+function autoCandidates(d,s,graph,budget=BED_LIMIT-s.history){return (graph.edges.get(stateKey(d,s))||[]).filter(c=>graph.distance.has(c.key)&&graph.distance.get(c.key)<budget);}
+
 // Build a finite state graph with flag-sensitive edges; reverse BFS measures distance to an ending.
 function autoGraph(d,start=initial(d),limit=20000){
  const pm=map(d),states=new Map(),edges=new Map(),reverse=new Map(),distance=new Map(),endingIds=new Set();
@@ -32,10 +47,10 @@ function autoGraph(d,start=initial(d),limit=20000){
  // Kahn elimination: unremoved nodes indicate a cycle or a descendant of a cycle.
  const indegree=new Map([...states.keys()].map(k=>[k,0]));for(const out of edges.values())for(const e of out)indegree.set(e.key,indegree.get(e.key)+1);
  const zero=[...indegree].filter(([,n])=>n===0).map(([k])=>k);for(let i=0;i<zero.length;i++)for(const e of edges.get(zero[i])||[]){const n=indegree.get(e.key)-1;indegree.set(e.key,n);if(n===0)zero.push(e.key);}
- return {states,edges,distance,endingIds,truncated,cycle:zero.length<states.size};
+ return {states,edges,reverse,distance,endingIds,truncated,cycle:zero.length<states.size};
 }
 function autoSelect(d,s,graph,rng=Math.random,budget=BED_LIMIT-s.history){
- const candidates=(graph.edges.get(stateKey(d,s))||[]).filter(c=>graph.distance.has(c.key)&&graph.distance.get(c.key)<budget);
+ const candidates=autoCandidates(d,s,graph,budget);
  if(!candidates.length)return null;
  const max=Math.max(...candidates.map(c=>c.weight)),total=candidates.reduce((a,c)=>a+c.weight/max,0);let n=Math.max(0,Math.min(1-Number.EPSILON,rng()))*total;
  for(const c of candidates){n-=c.weight/max;if(n<0)return c.index;}return candidates.at(-1).index;
@@ -43,7 +58,7 @@ function autoSelect(d,s,graph,rng=Math.random,budget=BED_LIMIT-s.history){
 function advance(d,s,index){
  const p=map(d).get(s.passage), c=p?.choices[index];
  if(!c||p.ending||!matches(c.when,s.flags)||!map(d).has(c.to))throw Error('Choice is unavailable.');
- const next={passage:c.to,flags:{...s.flags},history:s.history+1};
+ const next={passage:c.to,flags:{...s.flags},history:s.history+1,...(typeof s.preference==='string'?{preference:s.preference}:{})};
  for(const e of arr(c.set))next.flags[e.flag]=e.value;
  return next;
 }
@@ -93,6 +108,25 @@ function validate(d,limit=20000,bedtime=false){
   for(const v of p.variants){if(!obj(v)||typeof v.text!=='string'){error('variant','Malformed narrative variant.',pid);continue;}conditions(v.when,pid);ref(v.narration,'audio',pid);if(bedtime&&!v.narration)warn('narration','Conditional text has no matching recording; browser speech is required.',pid);}
  }
  if(!endings)error('endings','No ending is defined.');
+ const defs=preferences(d),prefIds=new Set(),journeyIds=new Set();
+ if(d.listeningPreferences!==undefined&&(!Array.isArray(d.listeningPreferences)||defs.length>50))error('preference-format','Listening preferences must be an array of at most 50 entries.');
+ for(const p of defs){
+  if(!obj(p)||!idOK(p.id)||p.id===SURPRISE||prefIds.has(p.id)){error('preference-id','Listening preference IDs must be unique, valid, and not reserved for Surprise Me.');continue;}
+  prefIds.add(p.id);
+  if(typeof p.name!=='string'||!p.name.trim()||p.name.length>100||typeof p.description!=='string'||!p.description.trim()||p.description.length>500)error('preference-label','Provide a display name (1–100 characters) and description (1–500 characters).');
+  if(!['destination','journey'].includes(p.category)){error('preference-category','Invalid preference category: '+p.id);continue;}
+  if(p.category==='destination'){
+   if(!Array.isArray(p.endings)||!p.endings.length||new Set(p.endings).size!==p.endings.length||p.endings.some(id=>!endingIds.has(id)))error('preference-ending','Destination '+p.id+' must reference one or more distinct existing endings.');
+   if(p.incompatibleWith!==undefined&&(!Array.isArray(p.incompatibleWith)||p.incompatibleWith.length))error('preference-classification','Only journey classifications can declare incompatibilities.');
+  }else{journeyIds.add(p.id);if(p.endings!==undefined&&(!Array.isArray(p.endings)||p.endings.length))error('preference-category','Journey classifications cannot specify destination endings.');}
+ }
+ for(const p of defs.filter(p=>p?.category==='journey'))if(p.incompatibleWith!==undefined&&(!Array.isArray(p.incompatibleWith)||new Set(p.incompatibleWith).size!==p.incompatibleWith.length||p.incompatibleWith.some(x=>x===p.id||!journeyIds.has(x))))error('preference-classification','Invalid incompatible journey classification for '+p.id+'.');
+ for(const p of d.passages){
+  if(!obj(p)||p.classifications===undefined)continue;
+  if(!Array.isArray(p.classifications)||new Set(p.classifications).size!==p.classifications.length||p.classifications.some(id=>!journeyIds.has(id)))error('passage-classification','Passage refers to missing or invalid journey classifications.',p.id);
+  else for(const id of p.classifications){const def=preference(d,id);if(arr(def?.incompatibleWith).some(x=>p.classifications.includes(x)))warn('journey-conflict','Conflicting journey classifications appear on the same passage.',p.id);}
+ }
+
  if(issues.some(i=>i.level==='error'))return issues;
  const pm=map(d),seen=new Set(),queue=[initial(d)],reached=new Set(),endingReached=new Set(),traps=new Set(),reverse=new Map(),terminal=new Set(),statePassage=new Map();
  const key=s=>JSON.stringify([s.passage,...d.flags.map(f=>s.flags[f])]);
@@ -123,6 +157,18 @@ function validate(d,limit=20000,bedtime=false){
  const blocked=new Set([...auto.states].filter(([k])=>!auto.distance.has(k)).map(([,s])=>s.passage));
  for(const pid of blocked)warn('bedtime-trap','An automated flag state cannot reach a permitted ending; unsafe routes will be skipped.',pid);
  for(const p of d.passages.filter(p=>p.ending&&!auto.endingIds.has(p.ending.id)))warn('bedtime-ending','Ending is not reachable through automated choices.',p.id);
+ const autoEndingDistance=new Map();for(const s of auto.states.values()){const id=pm.get(s.passage).ending?.id;if(id)autoEndingDistance.set(id,Math.min(autoEndingDistance.get(id)??Infinity,s.history));}
+ for(const p of destinationPreferences(d)){
+  const targeted=targetGraph(d,auto,p.id),start=initial(d);
+  const possible=canFinish(d,start,targeted);
+  if(!possible)warn('preference-unreachable',p.name+': no verified automated route within the listening limit.'+(auto.truncated?' Analysis was capped.':''));
+  for(const id of p.endings){
+   const ending=d.passages.find(x=>x.ending?.id===id);
+   if(!endingReached.has(ending.id))warn('preference-conditional',p.name+': '+ending.ending.title+' is '+(truncated?'not verified (analysis capped)':'unreachable with current connections and flag conditions')+'.',ending.id);
+   else if(!auto.endingIds.has(id))warn('preference-exclusion',p.name+': '+ending.ending.title+' is '+(auto.truncated?'not verified by automatic analysis':'blocked by automated exclusions or zero weights')+'.',ending.id);
+   else if(autoEndingDistance.get(id)>BED_LIMIT)warn('preference-limit',p.name+': '+ending.ending.title+' exceeds the listening route limit.',ending.id);
+  }
+ }
  return issues;
 }
 function readPackage(text){if(typeof text!=='string'||text.length>24_000_000)throw Error('Package exceeds 24 MB.');let d;try{d=JSON.parse(text);}catch{throw Error('Invalid JSON. Existing adventure was not changed.');}const issues=validate(d);if(issues.some(i=>i.level==='error'))throw Error(issues.filter(i=>i.level==='error').map(i=>i.message).join('\n'));return d;}
@@ -130,8 +176,8 @@ function storage(d,store,scope='reader'){
  const k='llw-adventure:'+scope+':'+d.id+':v'+d.version,ek='llw-adventure:'+scope+':'+d.id+':endings',ak='llw-adventure:'+scope+':audio',ck=k+':completed';
  const get=(key,fallback)=>{try{return JSON.parse(store.getItem(key))??fallback;}catch{return fallback;}};
  const put=(key,v)=>{try{store.setItem(key,JSON.stringify(v));return true;}catch{return false;}};
- return {load(){const s=get(k,null);if(!obj(s)||!map(d).has(s.passage)||!obj(s.flags)||!Number.isInteger(s.history)||s.history<0||d.flags.some(f=>typeof s.flags[f]!=='boolean'))return null;return {passage:s.passage,flags:Object.fromEntries(d.flags.map(f=>[f,s.flags[f]])),history:s.history,...(s.finished===true?{finished:true}:{})};},save:s=>put(k,s),completed(){const n=get(ck,0);return Number.isInteger(n)&&n>=0?n:0;},finish(s,id){if(s.finished)return;s.finished=true;this.save(s);this.discover(id);put(ck,this.completed()+1);},endings(){const valid=new Set(d.passages.filter(p=>p.ending).map(p=>p.ending.id));return [...new Set(arr(get(ek,[])).filter(e=>valid.has(e)))];},discover(id){return put(ek,[...new Set([...this.endings(),id])]);},audio(){const a=get(ak,{});return {enabled:typeof a.enabled==='boolean'?a.enabled:true,...(scope==='bedtime'||scope==='bedtime-preview'||typeof a.narration==='number'?{narration:typeof a.narration==='number'&&Number.isFinite(a.narration)?Math.max(0,Math.min(100,a.narration)):80}:{}),volume:typeof a.volume==='number'&&Number.isFinite(a.volume)?Math.min(100,Math.max(0,a.volume)):30};},setAudio:a=>put(ak,a)};
+ return {load(){const s=get(k,null);if(!obj(s)||!map(d).has(s.passage)||!obj(s.flags)||!Number.isInteger(s.history)||s.history<0||d.flags.some(f=>typeof s.flags[f]!=='boolean'))return null;return {passage:s.passage,flags:Object.fromEntries(d.flags.map(f=>[f,s.flags[f]])),history:s.history,...(s.finished===true?{finished:true}:{}),...((scope==='bedtime'||scope==='bedtime-preview')&&own(s,'preference')?{preference:typeof s.preference==='string'?s.preference:'invalid-saved-preference'}:{})};},save:s=>put(k,s),completed(){const n=get(ck,0);return Number.isInteger(n)&&n>=0?n:0;},finish(s,id){if(s.finished)return;s.finished=true;this.save(s);this.discover(id);put(ck,this.completed()+1);},endings(){const valid=new Set(d.passages.filter(p=>p.ending).map(p=>p.ending.id));return [...new Set(arr(get(ek,[])).filter(e=>valid.has(e)))];},discover(id){return put(ek,[...new Set([...this.endings(),id])]);},audio(){const a=get(ak,{});return {enabled:typeof a.enabled==='boolean'?a.enabled:true,...(scope==='bedtime'||scope==='bedtime-preview'||typeof a.narration==='number'?{narration:typeof a.narration==='number'&&Number.isFinite(a.narration)?Math.max(0,Math.min(100,a.narration)):80}:{}),volume:typeof a.volume==='number'&&Number.isFinite(a.volume)?Math.min(100,Math.max(0,a.volume)):30};},setAudio:a=>put(ak,a)};
 }
-const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
+const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,autoCandidates,targetGraph,canFinish,compatible,preferences,preference,destinationPreferences,SURPRISE,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureEngine=api;
 })(globalThis);

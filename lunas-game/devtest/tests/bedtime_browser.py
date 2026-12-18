@@ -23,6 +23,8 @@ try:
    # Use independent save key from actual package ID.
    manual=page.evaluate("Object.entries(localStorage).filter(([k])=>k.includes(':reader:')&&k.includes(':v'))")
    page.locator('#mode').select_option('bedtime')
+   assert page.locator('[aria-label="Choose Your Journey"]').input_value()=='surprise-me'
+   assert page.locator('[aria-label="Choose Your Journey"] option').count()==4
    page.get_by_role('button',name='Play',exact=True).click()
    first=page.locator('.bed-chapter').inner_text();assert page.evaluate('__speech.current.text.length>0')
    page.wait_for_timeout(100);assert page.locator('.bed-chapter').inner_text()==first
@@ -45,23 +47,60 @@ try:
    page.get_by_role('button',name='Return to controls').click()
    page.reload();page.locator('#mode').select_option('bedtime');assert '1 completed listening sessions' in page.locator('.bed-records').inner_text()
    assert page.locator('[aria-label="Narration volume"]').input_value()=='60'
+   # Guided session from a completed random session: choose and explicitly restart.
+   page.once('dialog',lambda dialog:dialog.accept())
+   page.locator('[aria-label="Choose Your Journey"]').select_option('keep-your-promise')
+   assert 'courage' in page.locator('.bed-journey-description').inner_text()
+   page.get_by_role('button',name='Play',exact=True).click()
+   assert page.locator('[aria-label="Choose Your Journey"]').is_disabled()
+   for _ in range(50):
+    if page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:bedtime:last-signal:v1')).history")>0:break
+    page.evaluate('__finish()')
+   page.get_by_role('button',name='Pause',exact=True).click()
+   page.reload();page.locator('#mode').select_option('bedtime')
+   assert page.locator('[aria-label="Choose Your Journey"]').input_value()=='keep-your-promise'
+   page.get_by_role('button',name='Play',exact=True).click()
+   for _ in range(250):
+    if 'Story complete' in page.locator('.bed-status').inner_text():break
+    page.evaluate('__finish()')
+   saved=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:bedtime:last-signal:v1'))")
+   assert saved['passage']=='rescue' and saved['flags']['lantern'] and saved['flags']['promise'] and saved['preference']=='keep-your-promise'
+   assert '2 completed listening sessions' in page.locator('.bed-records').inner_text()
+   assert page.evaluate("Object.entries(localStorage).filter(([k])=>k.includes(':reader:')&&k.includes(':v'))")==manual
    page.locator('#packages').select_option('1');assert '0 completed listening sessions' in page.locator('.bed-records').inner_text()
+   assert page.locator('[aria-label="Choose Your Journey"] option').count()==3
+   page.locator('[aria-label="Choose Your Journey"]').select_option('quiet-orbit')
    page.get_by_role('button',name='Play',exact=True).click()
    for _ in range(80):
     if 'Story complete' in page.locator('.bed-status').inner_text():break
     page.evaluate('__finish()')
    assert 'Story complete' in page.locator('.bed-status').inner_text()
+   assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
    page.get_by_role('button',name='Exit Bedtime Mode').click();assert page.locator('#mode').input_value()=='adventure'
    # Use real playback of the existing short original tone as a narration fixture.
    page.locator('#mode').select_option('bedtime')
-   page.evaluate("""()=>{const d=AdventureEngine.clone(AdventurePackages[1]);d.id='recorded-fixture';const a=Object.keys(d.assets).find(k=>d.assets[k].type==='audio');d.music='';d.passages.forEach(p=>{p.audio='';p.narration=a;});const f=new File([JSON.stringify(d)],'recorded.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
+   page.evaluate("""()=>{const d=AdventureEngine.clone(AdventurePackages[1]);d.id='recorded-fixture';delete d.listeningPreferences;const a=Object.keys(d.assets).find(k=>d.assets[k].type==='audio');d.music='';d.passages.forEach(p=>{p.audio='';p.narration=a;});const f=new File([JSON.stringify(d)],'recorded.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
    page.wait_for_function("document.querySelector('.bed-records')?.textContent.includes('0 completed')")
+   assert page.locator('[aria-label="Choose Your Journey"] option').count()==1
    page.get_by_role('button',name='Play',exact=True).click()
    page.wait_for_function("document.querySelector('.bed-status')?.textContent.includes('Story complete')",timeout=25000)
    assert '1 completed listening sessions' in page.locator('.bed-records').inner_text()
+   # Imported adventure with impossible author preference and a stale session selecting it.
+   page.evaluate("""()=>{const d=AdventureEngine.clone(AdventurePackages[1]);d.id='blocked-fixture';d.passages[0].choices[0].excludeFromBedtime=true;localStorage.setItem('llw-adventure:bedtime:blocked-fixture:v1',JSON.stringify({...AdventureEngine.initial(d),preference:'reach-out'}));const f=new File([JSON.stringify(d)],'blocked.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
+   page.wait_for_function("document.querySelector('[aria-label=\"Choose Your Journey\"]')?.value==='reach-out'")
+   assert page.locator('[aria-label="Choose Your Journey"] option[value="reach-out"]').is_disabled()
+   page.get_by_role('button',name='Play',exact=True).click()
+   assert 'No compatible route' in page.locator('.bed-status').inner_text()
+   assert page.locator('[aria-label="Choose Your Journey"]').input_value()=='reach-out'
+   page.locator('[aria-label="Choose Your Journey"]').select_option('quiet-orbit')
+   page.get_by_role('button',name='Play',exact=True).click()
+   for _ in range(80):
+    if 'Story complete' in page.locator('.bed-status').inner_text():break
+    page.evaluate('__finish()')
+   assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
    assert not errors,errors
-   page.close();print(f'{width}px: narration sequencing, pause/resume, timer, levels, black screen, completion, save isolation, second package passed')
+   page.close();print(f'{width}px: narration sequencing, pause/resume, timer, levels, black screen, completion, save isolation, second package, guided save/resume, conditional ending, legacy compatibility and impossible preference recovery passed')
   browser.close()
 finally:
  if server:server.shutdown()

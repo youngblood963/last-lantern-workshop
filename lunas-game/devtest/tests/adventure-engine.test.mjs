@@ -27,3 +27,60 @@ test('weighted choices, exclusions, zero weights and finite budget',()=>{const d
 test('repeat loops forced toward ending before budget exhausted; traps never chosen',()=>{const d=E.clone(alt),p=E.map(d).get(d.start);p.choices.unshift({label:'Loop',to:p.id,when:[],set:[],weight:100});const g=E.autoGraph(d);assert(g.cycle);assert(E.validate(d).some(i=>i.code==='bedtime-loop'));let s=E.initial(d);while(!E.map(d).get(s.passage).ending){const i=E.autoSelect(d,s,g,()=>0);assert.notEqual(i,null);s=E.advance(d,s,i);assert(s.history<=E.BED_LIMIT);}assert.equal(s.history,E.BED_LIMIT);});
 test('recording variants, missing references and optional backward compatible fields',()=>{const d=fresh(),p=d.passages.find(x=>x.variants.length),s=E.initial(d);p.narration='base';p.variants[0].narration='variation';for(const c of p.variants[0].when)s.flags[c.flag]=c.is;assert.equal(E.narration(p,s),'variation');delete p.variants[0].narration;assert.equal(E.narration(p,s),'');assert(E.validate(d).some(i=>i.code==='asset'&&i.level==='error'));assert(E.validate(demo,20000,true).some(i=>i.code==='narration'));});
 test('bedtime saves, endings, sessions and narration settings isolated',()=>{const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};const a=E.storage(demo,storage),b=E.storage(demo,storage,'bedtime');a.save(E.initial(demo));const s=E.initial(demo);b.save(s);b.finish(s,'rescue');b.finish(s,'rescue');assert.equal(b.completed(),1);assert.equal(b.load().finished,true);assert.deepEqual(b.endings(),['rescue']);assert.deepEqual(a.endings(),[]);assert.deepEqual(a.load(),E.initial(demo));b.setAudio({enabled:false,volume:45,narration:77});assert.equal(b.audio().narration,77);assert.equal(a.audio().volume,30);assert.equal(E.storage(alt,storage,'bedtime').load(),null);});
+
+function seeded(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
+test('guided destination routing: 1,500 sessions across two adventures, all endings compatible and varied routes',()=>{
+ for(const d of [demo,alt]){
+  const base=E.autoGraph(d),random=seeded(972351),pm=E.map(d);
+  for(const pref of E.destinationPreferences(d)){
+   const graph=E.targetGraph(d,base,pref.id),paths=new Set(),ends=new Set();
+   for(let run=0;run<300;run++){
+    let s={...E.initial(d),preference:pref.id},path=[s.passage];assert(E.canFinish(d,s,graph));
+    while(!pm.get(s.passage).ending){const i=E.autoSelect(d,s,graph,random);assert.notEqual(i,null);assert(E.autoChoices(pm.get(s.passage),s).includes(pm.get(s.passage).choices[i]));
+      s=E.advance(d,s,i);path.push(s.passage);assert.equal(s.preference,pref.id);assert(E.canFinish(d,s,graph));assert(s.history<=E.BED_LIMIT);}
+    const id=pm.get(s.passage).ending.id;assert(pref.endings.includes(id));ends.add(id);paths.add(path.join('/'));if(id==='rescue'){assert(s.flags.lantern);assert(s.flags.promise);assert(path.includes('cottage'));}
+   }
+   assert.equal(ends.size,pref.endings.length);if(d===demo)assert(paths.size>1);
+  }
+ }
+});
+test('conditional prerequisite and author exclusion cannot be bypassed by guided routing',()=>{
+ const d=fresh(),p=E.map(d).get('cottage'),target='keep-your-promise';let g=E.targetGraph(d,E.autoGraph(d),target);
+ const start=E.initial(d);assert.equal(E.autoSelect(d,start,g,()=>.999),0); // must visit cottage
+ p.choices[0].excludeFromBedtime=true;g=E.targetGraph(d,E.autoGraph(d),target);
+ assert(!E.canFinish(d,start,g));assert.equal(E.autoSelect(d,start,g),null);
+ assert(E.validate(d).some(i=>i.code==='preference-unreachable'&&i.level==='warning'));
+ assert(E.validate(d).some(i=>i.code==='preference-exclusion'&&i.level==='warning'));
+ const d2=fresh();const rescue=E.map(d2).get('lamp').choices.find(c=>c.to==='rescue');rescue.when.push({flag:'lantern',is:false}); // conflicting conditions are confirmed structural errors
+ assert(E.validate(d2).some(i=>i.code==='condition'&&i.level==='error'));
+});
+test('flag state at resume is evaluated anew; stale or journey-only destinations refuse playback',()=>{
+ const s=go(demo,E.initial(demo),'Follow the cliff path'),g=E.autoGraph(demo,s);
+ assert(!E.canFinish(demo,s,E.targetGraph(demo,g,'keep-your-promise')));
+ assert(!E.canFinish(demo,s,E.targetGraph(demo,g,'deleted')));
+ assert(!E.canFinish(demo,s,E.targetGraph(demo,g,'atmospheric')));
+ assert(E.canFinish(demo,s,E.targetGraph(demo,g,E.SURPRISE)));
+});
+test('guided filtering retains weights, exclusions and budget even with cycles',()=>{
+ const d=E.clone(alt);const p=E.map(d).get(d.start);p.choices.unshift({label:'Wait',to:p.id,when:[],set:[],weight:5});p.choices[1].weight=1;
+ let s=E.initial(d),g=E.targetGraph(d,E.autoGraph(d),'reach-out');assert.equal(E.autoSelect(d,s,g,()=>.7),0);assert.equal(E.autoSelect(d,s,g,()=>.9),1);
+ while(!E.map(d).get(s.passage).ending){const i=E.autoSelect(d,s,g,()=>0);assert.notEqual(i,null);s=E.advance(d,s,i);}
+ assert.equal(s.history,E.BED_LIMIT);assert.equal(s.passage,'answer');
+});
+test('preference validation rejects malformed references, reserved duplicates, missing categories and classifications',()=>{
+ for(const mutate of [d=>d.listeningPreferences[0].endings=['missing'],d=>d.listeningPreferences[0].endings=[],d=>d.listeningPreferences[0].id=E.SURPRISE,d=>d.listeningPreferences.push(E.clone(d.listeningPreferences[0])),d=>d.listeningPreferences[0].category='bad',d=>d.passages[0].classifications=['missing'],d=>d.passages[0].classifications=['keep-your-promise'],d=>d.listeningPreferences[3].incompatibleWith=['missing'],d=>d.listeningPreferences=null]){
+  const d=fresh();mutate(d);assert(E.validate(d).some(i=>i.level==='error'));assert.throws(()=>E.readPackage(JSON.stringify(d)));
+ }
+ const d=fresh();d.listeningPreferences.find(p=>p.id==='atmospheric').incompatibleWith=['suspenseful'];assert(E.validate(d).some(i=>i.code==='journey-conflict'&&i.level==='warning'));
+});
+test('valid but impossible conditional destination is detected independently of other endings',()=>{
+ const d=fresh();for(const c of E.map(d).get('cottage').choices)c.set=[];
+ const issues=E.validate(d);assert(issues.some(i=>i.code==='preference-conditional'));assert(issues.some(i=>i.code==='preference-unreachable'));assert(!issues.some(i=>i.level==='error'));
+});
+test('preference saved only in bedtime, survives advancement and reload; older packages default to Surprise Me',()=>{
+ const mem=new Map(),storage={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};
+ const a=E.storage(demo,storage),bed=E.storage(demo,storage,'bedtime');a.save(E.initial(demo));let s={...E.initial(demo),preference:'keep-your-promise'};s=E.advance(demo,s,0);bed.save(s);
+ assert.equal(E.storage(demo,storage,'bedtime').load().preference,'keep-your-promise');assert.equal(a.load().preference,undefined);assert.equal(E.storage(alt,storage,'bedtime').load(),null);
+ const legacy=fresh();delete legacy.listeningPreferences;for(const p of legacy.passages)delete p.classifications;
+ assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
+});

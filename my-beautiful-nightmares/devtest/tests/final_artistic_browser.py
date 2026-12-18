@@ -33,15 +33,20 @@ with sync_playwright() as p:
   ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=label!='desktop',is_mobile=label!='desktop',reduced_motion='reduce')
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   seed(page,4,'farm-road',['troll'],{'farm':{'permission':True,'narrativeVersion':1}},['bonnet','work-gloves','worn-shoes'])
-  base=sprite(page,'farm-scarecrow-base');target=page.locator('#stage [data-target="scarecrow"]')
+  base=sprite(page,'farm-scarecrow-dormant');target=page.locator('#stage [data-target="scarecrow"]')
   assert base.evaluate("""e=>{const a=e.getBoundingClientRect(),b=document.querySelector('[data-target="scarecrow"]').getBoundingClientRect();return a.x>=b.x-2&&a.y>=b.y-2&&a.right<=b.right+2&&a.bottom<=b.bottom+2}""")
   for item in ['bonnet','work-gloves']:
-   pick(page,'item',item,'scarecrow');drain(page);sprite(page,'farm-'+item)
+   pick(page,'item',item,'scarecrow');drain(page)
+   if item=='bonnet':sprite(page,'farm-bonnet');sprite(page,'farm-scarecrow-dormant')
+   else:
+    sprite(page,'farm-scarecrow-dormant-gloves');sprite(page,'farm-bonnet')
+    expect(page.locator('[data-scene-art=farm-scarecrow-dormant]')).to_have_count(0)
    assert item in saved(page,'story.farm.scarecrowOutfit')
   page.locator('#stage').screenshot(path=str(OUT/f'{label}-scarecrow-layers.png'))
-  page.reload(wait_until='domcontentloaded');page.locator('#continue').click();sprite(page,'farm-bonnet');sprite(page,'farm-work-gloves')
+  page.reload(wait_until='domcontentloaded');page.locator('#continue').click();sprite(page,'farm-bonnet');sprite(page,'farm-scarecrow-dormant-gloves')
   pick(page,'item','worn-shoes','scarecrow');drain(page)
   assert 'living-scarecrow' in saved(page,'found');assert page.locator('[data-scene-art=farm-scarecrow]').count()==0
+  expect(page.locator('[data-scene-art=farm-scarecrow-dormant], [data-scene-art=farm-scarecrow-dormant-gloves]')).to_have_count(0)
   seed(page,6,'six-rooftop',['gargoyle','troll'],{'castle':{'gameplayVersion':2,'roof':True,'crossing':'troll'}},['light'])
   sprite(page,'six-broken-gargoyle')
   pick(page,'ability','gargoyle','sky');drain(page);assert not saved(page,'story.castle.homecoming')

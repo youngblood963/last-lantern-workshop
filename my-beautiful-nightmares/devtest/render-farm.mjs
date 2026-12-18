@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=final-polish-review-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=final-playtest-1';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -75,7 +75,7 @@ export function renderFarm(state,sprite) {
     if (visual === 'farm-helping-hand') sprite('farm-helping-hand',[48,53,13,18],animate('farm-reaching-hand'));
   }
   if (room === 'farm-woods') {
-    if (!q.womanGone) object('woman','farm-woman-stones',visual === 'farm-hypnosis' ? animate('farm-trance') : '');
+    if (!q.womanGone) {object('woman','farm-woman-stones',visual === 'farm-hypnosis' ? animate('farm-trance') : '');if(q.wheelbarrow)sprite('farm-wheelbarrow',[53,69,18,19]);}
     else {
       const perch = farmTargetBounds(state,'crow');
       sprite('farm-nest',[20.5,10.5,9,7.5]);
@@ -96,7 +96,7 @@ export function renderFarm(state,sprite) {
     if(visual==='farm-tower-intro')sprite('lottie',[21,43,12,47]);
     if (q.web) sprite('farm-tower-web',[33,9,34,78]);
     if (q.towerAccess && !q.web) {
-      sprite('farm-tower-vines',[42,18,16,69],visual === 'farm-climb' ? animateOnce('farm-vines-growing') : '');
+      sprite('farm-tower-vines-color',[42,18,16,69],visual === 'farm-climb' ? animateOnce('farm-vines-growing') : '');
     }
     if (visual === 'farm-climb' && q.web) sprite('lottie',[51,58,10,29],animate('farm-climbing-lottie'));
   }

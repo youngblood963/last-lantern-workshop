@@ -1518,3 +1518,6 @@ dialog.achievement-panel::after{inset:0}
 @keyframes cemeteryChop{0%{opacity:0;transform:rotate(-35deg)}20%{opacity:1}40%{transform:rotate(20deg)}60%{transform:rotate(-26deg)}82%{transform:rotate(22deg);opacity:1}100%{opacity:0;transform:rotate(23deg)}}
 @media(prefers-reduced-motion:reduce){.cemetery-chop-motion{display:none}}
 .reduce .cemetery-chop-motion{display:none}
+
+/* Invisible timer for original, occasional Ferris Wheel creak; no visual flashing. */
+@keyframes wheelCreakTimer{from{opacity:0}to{opacity:0}}

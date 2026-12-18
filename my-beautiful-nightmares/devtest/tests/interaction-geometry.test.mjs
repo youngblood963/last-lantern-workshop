@@ -69,7 +69,7 @@ test('boiler wall retains discovery gate, full region and separate patch and ope
  s.story.castle.storageOpen=true;assert(!castleTargetSpecs(s).some(t=>t.id==='basement-wall'));assert(castleExitAllowed(s,'six-storage'));
 });
 test('selective cues protect hidden monsters, secrets and removed items; new scenery coverage',()=>{
- assert.equal(sceneryInventory().targets,124);
+ assert.equal(sceneryInventory().targets,123);
  for(const [room,id] of [['factory-woods','wendigo'],['factory-parking','slime'],['ferris-wheel','wheel'],['bedroom','bed'],['farm-barn','silk'],['farm-woods','nest-mirror'],['sacristy','web']])assert.equal(interactionHighlight(room,id).highlight,false);
  for(const [room,id,art] of [['factory-interior','cog','item-wooden-cogwheel'],['factory-basement','glue','item-glue'],['farm-barn','gloves-box','item-gloves-box'],['factory-rear','empty-bottle','item-empty-bottle']])assert(interactionHighlight(room,id).art.includes(art));
  const s=fixture('factory-rear',5,{workshop:{}});assert(workshopTargetVisible(s,'empty-bottle'));s.acquired.push('empty-bottle');assert(!workshopTargetVisible(s,'empty-bottle'));

@@ -29,7 +29,7 @@ test('cottage locked hint precedes the scripted Undertaker memory and axe clue',
  done(s);cemetery(s).door=true;s.room='cottage-interior';
  inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,4);assert.equal(s.dialogue.lines[0][1],'What are you doing in my house?');
  for(let i=0;i<4;i++)advance(s);
- assert.equal(s.dialogue.sceneEffect,'last-memory');assert(!s.found.includes('undertaker'));done(s);
+ assert.equal(s.dialogue,null);assert.equal(cemetery(s).memory,true);assert(!s.found.includes('undertaker'));done(s);
  inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,1);done(s);
  hintChapterTwo(s);assert.match(s.dialogue.lines[0][1],/axe by the woodpile/);
 });

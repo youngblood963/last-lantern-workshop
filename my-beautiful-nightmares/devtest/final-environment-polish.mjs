@@ -1,7 +1,7 @@
 // Final environmental polish review branch. All positions are relative to actual game artwork.
 // No changes to progression: this module only reads state and mounts pointer-transparent layers.
 import {effectVolume,soundEnabled} from './audio.mjs?v=final-audio-audit-1';
-import {mountLocalizedPolish} from './localized-polish.mjs?v=1';
+import {mountLocalizedPolish} from './localized-polish.mjs?v=final-playtest-1';
 import {approvedAmbientScenes} from './approved-ambient.mjs?v=round3-private';
 export const wetFarmRooms=['cornfield-road','farm-road','farm-porch','farm-backyard','farm-woods','farm-tower'];
 export const shelteredFarmRooms=['farm-interior','farm-basement','farm-barn','farm-study'];
@@ -18,7 +18,7 @@ export const puddles={
 // Representative lamp/flame highlights, measured against each rendered background.
 export const flamePoints={
  living:[[49,31,2.3],[67,31,2.4]],
- 'cottage-interior':[[18,56,3.5],[54,14,3.5],[62,32,2.7],[87,53,6]],
+ 'cottage-interior':[[18,56,3.5],[54,14,3.5],[62,32,2.7]],
  'cottage-rear':[[64.5,48,2.5]],
  mausoleum:[[8,62,3.2],[37,34,2.1],[79,34,2.1],[94,58,2.8]],
  'moonlit-dock':[[17.5,43,4.8]],'cathedral-interior':[[34.8,55.8,1.4],[35.5,56,1.4]],
@@ -50,7 +50,7 @@ const clouds={
  'five-parking':[[51,11,23,11]],'six-stone-bridge':[[2,17,20,9],[73,9,23,9]],
  'six-rooftop':[[5,22,25,10],[52,13,28,10]],
 };
-const bulbs={bedroom:[[80,33,2]],'ferris-wheel':[[43.2,36,1.4]],'carousel-rear':[[26,37,1.7]]};
+const bulbs={bedroom:[[80,33,2]],'ferris-wheel':[[11.2,43,.95],[19.9,43,.95],[34,21,.85],[59.5,24,.85],[70.9,37,.85],[48.4,40,.85]],'carousel-rear':[[13.1,30,1.05],[29,34,1.05],[54.7,26.5,.9],[70.1,21.6,.9]]};
 const faults={'farm-barn':[[63.4,13,6]],'factory-basement':[[66,12,5],[70.5,27,4]],'carousel-rear':[[81,38,3]]};
 const steam={'cottage-front':[[65.5,4,10,14]],'cottage-rear':[[36.5,0,12,14]],'six-kitchen':[[39,39,7,8]],'farm-study':[[56,46,8,10]]};
 const rnd=(seed)=>()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
@@ -80,6 +80,9 @@ export function mountFinalPolish(stage,background,state,{reduced=false}={}){
  for(const [x,y,w] of faults[room]??[]){
   const n=element('span','polish-fault');box(n,[x-w/2,y-w*.75,w,w*1.5]);n.style.setProperty('--time',(14+random()*13)+'s');n.style.setProperty('--delay',(-random()*12)+'s');
   n.addEventListener('animationiteration',()=>playPolishCue(n,'polish-buzz.ogg',.19,random));plane.append(n);
+ }
+ if(room==='ferris-wheel'){
+  const creak=element('i','wheel-creak-timer');creak.style.animation='wheelCreakTimer '+(19+random()*13)+'s linear infinite';creak.style.animationDelay='-5s';creak.addEventListener('animationiteration',()=>playPolishCue(creak,'wheel-creak.ogg',.35,random));plane.append(creak);
  }
  if(room==='yard'){
   for(let i=0;i<3;i++){const leaf=element('img','polish-yard-leaf');leaf.src=new URL('./ambient-assets/leaf-'+i+'.webp',import.meta.url).href;leaf.alt='';box(leaf,[15+i*6,78+i*3,1.1,.9]);leaf.style.setProperty('--time',(19+random()*8)+'s');leaf.style.setProperty('--delay',(-random()*18)+'s');plane.append(leaf);}
@@ -117,9 +120,9 @@ export function finalAmbientChoice(s){
  const r=s.room,q=s.story?.castle??{},effect=s.dialogue?.sceneEffect;
  if(s.chapter===6){
   if(r==='six-upper'&&q.retired&&!q.bathDone&&!['six-boiler','six-spiders'].includes(effect))return {file:'polish-shower.ogg',gain:.15};
-  if(r==='six-caretaker'&&q.retired&&!(effect==='six-stone'&&s.dialogue?.index===0))return {file:'polish-snore.ogg',gain:.2};
-  if(r==='six-kitchen')return {file:'polish-simmer.ogg',gain:.12};
-  if(r==='six-boiler')return {file:'polish-furnace.ogg',gain:.25};
+  if(r==='six-caretaker'&&q.retired&&!(effect==='six-stone'&&s.dialogue?.index===0))return {file:'polish-snore.ogg',gain:.48};
+  if(r==='six-kitchen')return {file:'polish-simmer.ogg',gain:.88};
+  if(r==='six-boiler')return {file:'polish-furnace.ogg',gain:.37};
   if(r==='six-rooftop')return {file:'street-wind.ogg',gain:.33};
   if(r==='six-bridge')return {file:'street-wind.ogg',gain:.10};
  }

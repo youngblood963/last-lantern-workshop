@@ -1031,3 +1031,23 @@ jobs:
         id: pages
 
 
+  verify-chapter-two-public:
+    name: Verify Chapter Two on published website
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Chromium for independent live verification
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Verify fresh and legacy Chapter Two in actual public browser sessions
+        run: python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mbn-chapter-two-public
+          path: ${{ runner.temp }}/mbn-ch2-production

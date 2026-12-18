@@ -1,0 +1,181 @@
+# The Thirteenth Card — Living Story Bible
+
+**Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
+**Revision:** 1.0 — 2026-12-18 • **Canon through:** Chapter One, C01-P15  
+**Status:** Chapter One approved and implemented; Chapters Two–Ten are not written or approved. Former project display title: *The Witch of Wintermere*.
+
+## 1. How to use this document
+
+This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in approved Chapter One; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
+
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No later chapter is authored by this document.
+
+## 2. Story premise and creative direction
+
+**CANON / approved premise:** In the snow-covered mountain village of Wintermere, a solitary witch, painter and practitioner of everyday magic discovers an impossible thirteenth card among twelve handmade divination cards. The card depicts the Midnight Railway, an enchanted black locomotive whose arrival coincides with a mysterious invitation. A messenger brings a ticket and a warning that the Winter Star has vanished and a northern kingdom faces endless winter. With her companion Teddy and one chosen creative tool, the witch boards the train.
+
+**Intended audience and tone:** adult cozy winter fantasy; a genuine fantasy book that happens to be interactive. Enchantment, domestic warmth, quiet humor, mystery, wonder, occasional gentle suspense and optional romance. Mature does not require explicit content. The witch is an individual, not a stereotyped costume or caricature. Preserve second-person narration (the reader is “you”), intimate sensory details, unhurried pacing, natural dialogue and moments of affection or curiosity. Bedtime listening should remain soothing even when the stakes rise. Choices belong in metadata, not narrated prose.
+
+**Long-term dramatic question (PROVISIONAL):** What happened to the Winter Star, why was the Keeper summoned, and what resolution will she choose? Painting, cooking and divination are distinct possible gifts, not formal classes or stats. Restoring the star need not be the only possible resolution.
+
+## 3. Character registry
+
+| Character | Established appearance, personality and history | Knowledge / constraints |
+|---|---|---|
+| The witch / Keeper of the Thirteenth Card (protagonist) | Adult, unnamed in the approved text; solitary resident of a cottage near forest and railway. Artist, handmade divination-card painter, cider-maker; local people seek remedies, charms and discreet advice. Cautious but curious, wry and affectionate toward Teddy. Grandmother taught her certain traditions; for years she has painted imaginary places and wondered about the mountains. | All routes have her thirteenth card, ticket, coat, Teddy and one chosen creative tool. Neither age, fixed facial likeness, public name, lineage, nor the full extent of her powers is established. Do not assume the witch conceals her craft from absolutely everyone; neighbors already seek her help. |
+| Teddy | Feline companion; affectionate, self-possessed, curious, stubborn, expressive. Fireplace is his customary place; he treats the traveling bag as his own seat. He accompanies her on every route. Approved visual reference is a fluffy young woodland/Norwegian Forest Cat-type kitten. | Only P05 shows Teddy leading the witch to the silver bell and purring after it rings. No proven supernatural ability or transformation yet. |
+| Rowan / the messenger | Tall gentleman in a dark green traveling coat, leather satchel with brass clasp, kindly eyes (P07); appears at most about thirty-five but has an ancient expression (P09). Courteous, evasive and enigmatic. Delivers a silver-sealed envelope and escorts the witch toward the train. | His name is disclosed only on P09. His sender claim differs by route: P07 “the woman who put the stars in the sky”; P09 someone who remembers the grandmother. Do not present P07/P09 details as knowledge gained on every route. His age, allegiance, powers, romantic role and motive remain unconfirmed. |
+| Grandmother | Absent from the current action; the witch's childhood teacher. On P03, taught her to paint the seven-pointed mark of passage and spoke of doors opening at the proper moment. On P13, her worn recipe book includes unusual recipes. | P09 hears Rowan claim she traveled the railway years ago. Her name, current whereabouts, fate and reason for travel are unknown. |
+| Conductor | Unnamed, polite and businesslike; inspects ticket, bows, welcomes her as “Keeper,” permits boarding at P15. | No physical design, species, powers, allegiance or deeper identity established. |
+| Woman who put the stars in the sky | A description in Rowan's P07 account, not a confirmed name or identity. | Do not assert that she is the grandmother, a deity, or an established antagonist. |
+| Northern kingdom's residents / invitation author | No individuals named in canon. | Invitation claims the Winter Star is missing; its author is unknown. |
+
+**PROVISIONAL creative threads:** Earlier discussions contemplated an expanded magical role for Teddy (including a possible mountain-lion form), a more powerful or goddess-like adult romantic/magical arc for the protagonist, and optional romance. These are ideas for Luna and the director to confirm, not Chapter One canon, guaranteed outcomes, or instructions to write explicit material. Protagonist remains fictional and unnamed in approved prose.
+
+## 4. Worldbuilding and magical lore
+
+### Locations
+- **Wintermere:** small snow-covered village, crooked chimneys, evergreen wreaths, frosted windows, mountain setting. Cottage lies at edge of village where forest begins and old railway disappears between mountains.
+- **Cottage:** hearth, copper pot, spiced cider with orange peel, fireplace, kitchen table with pigment bottles and handmade cards, window, umbrella stand by door, painting supplies and shelves, traveling bag, candles and porch lantern. Forest path leads to tracks. At departure candles are extinguished, cider covered, door locked.
+- **Old railway / Midnight Railway:** ordinary railway has been abandoned nearly forty years (discovered P04). Magical locomotive depicted on card has golden carriage windows and silver crescent on front. It emits silver sparks rather than smoke, appears partly beyond ordinary space and casts no shadow on P04. Actual boarding occurs P15 at a forest-side carriage door; golden light, pines, a violin heard aboard, corridor. No timetable, route mechanics, passenger list or destination map established.
+- **Northern kingdom beyond the mountains:** described in invitation as facing endless winter because the Winter Star has vanished. The exact site and truth of that claim remain unverified. On P12, a sketch depicts a distant palace under falling stars; no confirmed identification.
+- All other roadmap locations are provisional, not yet visited.
+
+### Artifacts, powers and limits
+| Object / principle | Canonical facts | Not yet established |
+|---|---|---|
+| Thirteenth card | Unfamiliar card painted in witch's unmistakable brushwork, no memory of making it. Depicts Midnight Railway. P03: seven-pointed mark under crescent, windows glow as traced. P08: held above candle, image animates/transforms into messenger's portrait, golden glow in coat, warning “Trust the messenger, but not the destination.” All routes take card in coat. | Origin, creator, cost/rules of activation, reliability, sentience, what other cards can do. |
+| Mark of passage | Seven-pointed star; grandmother taught it; “some doors could not be opened until the proper moment” (P03). | Specific doors, timing, means of passage and relation to star. |
+| Divination deck | Twelve handmade cards with moons, creatures, wildflowers and symbols; on P11 bundled in dark velvet. Rarely tells what will occur; reveals possibilities rather than certainties. | Not omniscience, guaranteed prediction or universal teleportation. |
+| Silver bell | Tiny silver bell with faded blue ribbon, found under umbrella stand on P05. Rings despite barely moving; distant whistle answers. Tied to traveling-bag handle. | Origin, summon/communication powers, connection to Teddy or train. |
+| Ticket and invitation | Ivory ticket and handwritten summons in warm silver-wax-sealed envelope; addresses Keeper; says missing star threatens northern kingdom, passage arranged, bring talents/courage/companionship. Ticket held in coat and examined by conductor. | Who signed/sent it, whether ticket is retained, whether all claims are true. |
+| Sketchbook / pigments | P12: well-worn book of unfinished landscapes, creatures and unfamiliar portraits, including unremembered palace drawing; pencils and smallest paint set packed. | Whether paintings truly open portals or predict events. |
+| Grandmother's recipe book | P13: worn leather, cinnamon/cloves/woodsmoke; claimed memory-revealing cake, new-moon tea, soup requiring a secret; last recipe untried. Biscuits packed. | Recipes' actual results, ingredients, prices, magical limitations. |
+| Winter Star | Invitation says it vanished and endless winter will persist without it. | Nature, location, disappearance, culprit, whether restoration is best. |
+
+Magic is intimate, handmade and mysterious. Distinguish observations, claims and demonstrated laws; do not invent universal rules retrospectively. New magic should be foreshadowed, internally consistent and limited enough for meaningful choices.
+
+## 5. Approved Chapter One — The Thirteenth Card
+
+**Timeline:** one snowy evening, from dusk toward midnight (messenger says before midnight on P07 only). No exact date or year is established. The train starts moving at the chapter boundary.
+
+| Passage | Title | Event / continuity |
+|---|---|---|
+| C01-P01 | Wintermere | Establish snowy village, cottage, spiced cider, Teddy and their affectionate humor. |
+| C01-P02 | An Impossible Painting | Twelve cards become thirteen; railway painted on unknown card; whistle, Teddy alert. Decision 1. |
+| C01-P03 | The Painter's Mark | Recognizes grandmother's seven-pointed mark; windows briefly glow. |
+| C01-P04 | The Forgotten Railway | Observes train on long-abandoned tracks, sparks, insubstantial carriages and no shadow. |
+| C01-P05 | Teddy's Discovery | Teddy finds bell and ribbon; whistle answers; bell fixed to bag. |
+| C01-P06 | The Visitor | Three taps then fourth; stranger asks for witch who painted railway. Decision 2. |
+| C01-P07 | An Unexpected Gentleman | Welcomes messenger; learns delivery deadline and strange description of sender. |
+| C01-P08 | The Card's Warning | Sees animated card and warning; accepts envelope cautiously. |
+| C01-P09 | A Name in the Snow | Questions Rowan; hears grandmother rode train years ago. |
+| C01-P10 | The Invitation | Opens ticket and summons; missing Winter Star, endless winter, destination beyond mountains; packs lightly. Decision 3. |
+| C01-P11 | The Painted Deck | Wraps handmade deck in velvet, packs it, reflects on divination. |
+| C01-P12 | The Unfinished Painting | Packs sketchbook, pencils and paints; notices unremembered palace sketch. |
+| C01-P13 | A Taste of Home | Packs grandmother's recipe book and biscuits; magical recipes introduced. |
+| C01-P14 | An Uninvited Companion | Stores ticket and thirteenth card in coat, accepts Teddy in bag; extinguishes candles, covers cider, takes coat. |
+| C01-P15 | Beyond the Mountains | Locks cottage, follows messenger, conductor checks ticket, boards; Teddy peers down carriage corridor; train begins moving. |
+
+All routes reconverge. Chapter One is complete at P15, **not an ending**. The next chapter must begin at the reserved C02-P01 and continue from aboard the moving train without redoing the invitation or boarding. No subsequent events are canon.
+
+## 6. Branching decisions and inventory ledger
+
+```
+P01 → P02 → [P03 | P04 | P05] → P06
+           → [P07 | P08 | P09] → P10
+           → [P11 | P12 | P13] → P14 → P15
+```
+
+All IDs above are prefixed C01-. The nine persistent Boolean flags start false and are set **on the selected branch passage's continuation** (not on its incoming choice). No flags are cleared, no conditional choices or narrative variants exist in Chapter One, and all three alternatives are eligible at each decision. Exactly one flag in each group is true at completion (27 combinations).
+
+| Decision at | Player choice / destination | Flag set on reconvergence | Consequence carried forward |
+|---|---|---|---|
+| P02 | Examine the mysterious card more closely. → P03 | recognized_passage_mark | Knows seven-pointed mark and grandmother's explanation. |
+| P02 | Investigate the sound outside. → P04 | noticed_shadowless_train | Knows train's shadowless, partly otherworldly nature and old railway history. |
+| P02 | See what has caught Teddy's attention. → P05 | discovered_silver_bell | Bell with blue ribbon on traveling bag; witnessed answering whistle. |
+| P06 | Open the door and greet the visitor. → P07 | welcomed_messenger | Warm first contact, sender description, deadline. Not a formal trust/romance score. |
+| P06 | Consult the mysterious card before answering. → P08 | knows_destination_warning | Card warns to trust messenger, not destination; golden object glimpsed. |
+| P06 | Question the stranger through the closed door. → P09 | knows_grandmother_traveled | Heard Rowan's name and his claim about grandmother's railway journey. |
+| P10 | Bring your handmade divination deck. → P11 | packed_divination_deck | Carries deck in dark velvet. |
+| P10 | Bring your favorite sketchbook. → P12 | packed_sketchbook | Carries book, pencils, paints; palace sketch. |
+| P10 | Bring your grandmother's recipe book. → P13 | packed_recipe_book | Carries recipe book and biscuits. |
+
+**Shared possessions:** thirteenth card (separate from optional deck), ivory ticket, winter coat, traveling bag, Teddy accompanies. **Optional possessions:** bell only if discovered; exactly one of the deck/sketchbook/recipe book according to flags. No formal inventory subsystem; use existing Boolean flags for continuity. Do not imply she packed other tools, saw all three discoveries or learned Rowan's name if the relevant branch was skipped. A later passage may reintroduce an earlier missed fact through an on-page discovery; do not fabricate a flag. Test both presence and absence when writing conditional variants/choices.
+
+## 7. Unresolved mystery ledger
+
+| Question | First planted | Reach |
+|---|---|---|
+| Who painted the impossible card and why does she recognize the brushwork but not the act? | P02 | All |
+| What opens with the seven-pointed mark, and when is the proper moment? | P03 | recognized_passage_mark |
+| Why is the railway shadowless, and why was its ordinary predecessor abandoned? | P04 | noticed_shadowless_train |
+| Who left the bell, why did it ring, and why did the train answer? | P05 | discovered_silver_bell |
+| Who is the woman who put stars in the sky? Why the deadline? | P07 | welcomed_messenger |
+| What glows inside the messenger's coat? Why distrust the destination? | P08 | knows_destination_warning |
+| What was grandmother's journey and Rowan's connection to her? Why does he seem ancient? | P09 | knows_grandmother_traveled |
+| Who sent the ticket and knows the Keeper? What cannot be carried in ordinary luggage? What happened to the Winter Star? | P10 | All |
+| Why are some card subjects instinctively familiar? | P11 | packed_divination_deck |
+| Where is the palace beneath falling stars, and when was it drawn? | P12 | packed_sketchbook |
+| Are grandmother's unusual recipes real magic and what are their costs? | P13 | packed_recipe_book |
+| What is ahead, what is the violin melody, and how does the conductor know the Keeper? | P15 | All |
+
+Keep these threads open until Luna proposes, and the director approves, a resolution. Track newly introduced or resolved threads in every future Bible revision.
+
+## 8. Roadmap and ending framework
+
+Only C01 is approved. The remaining titles and directions are inherited from the earlier outline and **PROVISIONAL**; no chapter prose, route, character encounter or outcome is authorized here.
+
+| Chapter | Working title | Status / earlier conceptual direction |
+|---|---|---|
+| 1 | The Thirteenth Card | Approved — invitation and boarding. |
+| 2 | The Midnight Railway | TBD — unusual passengers; railway secrets. |
+| 3 | The Market of Forgotten Things | TBD — magical marketplace trading memories. |
+| 4 | A Recipe for Moonlight | TBD — enchanted kitchen and forgotten cooking magic. |
+| 5 | The Painted Door | TBD — paintings as passage to other realities. |
+| 6 | The Forest of Sleeping Stars | TBD — woodland spirits and clues about the missing star. |
+| 7 | The Masquerade of Frost | TBD — mysterious celebration, romance and discoveries. |
+| 8 | The Kingdom of Eternal Eve | TBD — discover the nature of the kingdom's endless winter. |
+| 9 | A Witch's Promise | TBD — whom to trust and how to resolve the kingdom's fate. |
+| 10 | When the Winter Star Returns | TBD — several meaningful conclusions. |
+
+**Potential ending framework (PROVISIONAL):** restoration of the star, alternate resolution to the kingdom's fate, a heartwarming outcome, romantic/companionship-focused resolution, magic/truth revealed, and bittersweet farewell are planning directions, not defined endings. Earlier target: 6–10 distinct endings, not a quota. Every ending must emerge from valid choices and consequences, not arbitrary switches; an ending may satisfy more than one preference. Establish stable ending IDs only with approved conclusions.
+
+| Bedtime preference | Status / spoiler-free direction |
+|---|---|
+| Surprise Me | Live, engine default; any valid available route. C01 stops at its checkpoint. |
+| A Little Winter Wonder | Proposed — heartwarming magical adventure. |
+| An Unexpected Romance | Proposed — companionship and romance. |
+| The Witch's Secret | Proposed — discoveries and ancient magic. |
+| A Winter's Farewell | Proposed — more bittersweet conclusion. |
+
+The last four are not active preferences: the published package has no custom listeningPreferences or permanent endings. Define destination preferences only once compatible ending IDs exist and are reachable under valid flags, weights and automated exclusions. Journey classifications are currently metadata, not a functioning route filter. No guaranteed romance or incompatible ending fallback.
+
+## 9. Narrative and production standards
+
+- Target ~144 unique passages across 10 chapters, 2–3 meaningful decision points with 2–3 options each per chapter; previous scope suggests 100–150 words/passage and 14,400–21,600 unique manuscript words, flexible rather than quotas.
+- C01 has 15 unique passages, 3 decisions, 27 combinations, 9 passages per journey, 9 flags. Recorded normalized playback totals 11:20.8 across all 15 assets; a single Chapter One route is approximately 7:13–7:29 (mean 7:21), excluding UI pauses. At this pace 10 similar chapters would exceed the 30–60 minute route target. Budget later chapters for shorter paths or prose when appropriate; do **not** shorten approved C01 or speed recordings without approval.
+- Write meaningful choices with consequences, reconnect natural branches and honor conditional information. Preserve second person, tone and prior possessions. Do not introduce arbitrary stats, combat, or complex inventory. Make every route coherent as uninterrupted audio; no narration of passage numbers, decision labels, or UI.
+- Use schema 1; stable package ID `witch-of-wintermere`, version 1, chapter IDs C01–C10, passage IDs Cxx-Pxx, stable asset/flag IDs. Display title **The Thirteenth Card**. Internal IDs and R2 folder names retain the former identity deliberately to protect saves and paid assets. Wintermere stays the village name.
+- Append chapter data, not a replacement adventure. Chapter import must target `adventureId: "witch-of-wintermere"`; reserve C02-P01, connect from C01-P15, retain existing passage text and files. Save records in interactive and Bedtime Mode are separate; preserve each checkpoint. Additive chapters retain version unless incompatibility requires approved migration. Future flags start false. The current validator supports up to 24 flags; plan reusable state carefully or request an engine upgrade before exceeding limits.
+- For each approved chapter: validate graph and condition reachability; test manual/random/guided paths, all reachable chapter states and eventual endings; compare narration text against recording; verify independent saves. Artwork and narration are separately replaceable. No new paid generation without approval.
+
+## 10. Artwork and audio continuity
+
+Approved revised Chapter One cover: snowy evergreen mountains and distant village, warmly lit stone/timber cottage, candlelight, frosted window, enchanted train with brass/crescent details and golden windows, blue-violet dusk contrasted with amber and evergreen, detailed mature painterly storybook atmosphere. Artwork first. Manuscript describes a black locomotive; blue/brass highlights in cover are visual lighting/design, not a different vehicle. Cover is environmental, first-person; no fixed likeness of the witch. Practical muted forest-green wool outerwear, oatmeal knitted scarf, comfortable winter layers/boots. No pointed hat or clichéd costume. Teddy: fluffy brown/gray tabby kitten, cream muzzle/chest, ruff, tufted ears, green-gold eyes, plume tail; approved provisional woodland-cat design, subject to owner reference when supplied. Keep Rowan's dark green coat, leather/brass satchel and reserved expression distinct from protagonist's clothing. No established conductor design yet.
+
+All 15 C01 passages currently use the same cover asset `wintermere-cover`; optimize playback separately from PNG masters. Original and revised art are permanently archived in R2. Use manifest and visual reference below, not newly generated lookalikes. Chapter One narration uses the approved Abomination cloned voice as a warm, relaxed storyteller; all 15 passage recordings stored and normalized (~-18 LUFS); fallback browser speech retained. Record manuscript body only; if a new conditional text variant is approved, assign its own recording or fallback. No recordings or artwork regenerated for this Bible/title change.
+
+## 11. Sources and maintenance
+
+- Approved original manuscript and outline: studio supplied “Original Story Bible & Chapter One Manuscript” in the Chapter One Production Prototype work order (2026-12-18). Passage text compared to implemented package; current manuscript is authoritative.
+- Runtime manuscript and flags: [lunas-game/adventure-lab/wintermere.js](../../lunas-game/adventure-lab/wintermere.js), baseline commit `b056eb8e7fb25a01fbb9b1dc32b29e2c03f50ff4` (approved artwork and all narration).
+- [Chapter One visual continuity](../artwork-archive/wintermere/chapter-01/CHARACTER-STYLE.md) and [artwork manifest](../artwork-archive/wintermere/chapter-01/artwork-manifest.json).
+- [Chapter One narration manifest](../audio-archive/wintermere/chapter-01/narration-manifest.json): per-passage master and optimized playback keys, checksums, durations. Retain these exact R2 paths.
+- Private Adventure Studio kit includes import/export schema and editable Chapter One; the Bible is also kept in ChatGPT Library for new writing conversations.
+
+**Luna handoff:** Read sections 2–8 before drafting; open the current approved manuscript if exact phrasing is needed. Begin from the established end state, establish fresh flags only where purposeful, and clearly label new story proposals until approved. Deliver the next manuscript as structured chapter data plus a continuity-change summary. Vesper updates this Bible only after approved implementation and QA; commit the same revision to GitHub and replace the existing Library copy, keeping its file identity.
+
+| Revision | Date | Changes |
+|---|---|---|
+| 1.0 | 2026-12-18 | Initial living canon from 15 approved passages; mapped all choices/flags, possessions, unanswered threads, provisional roadmap/preferences, approved artwork/audio; renamed displayed project title only. |

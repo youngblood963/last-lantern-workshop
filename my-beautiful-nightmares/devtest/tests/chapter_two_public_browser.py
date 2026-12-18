@@ -43,7 +43,7 @@ def apply(p,t,i,kind='item'):
  return drain(p)
 def walk(p,*rooms):
  for r in rooms:
-  loc=p.locator(f'#stage .exit-arrow[data-target="{r}"]')
+  loc=p.locator(f'#stage .exit-arrow[data-target="{r}"]').first
   expect(loc).to_be_visible()
   loc.click();drain(p)
   assert save(p)['room']==r,(r,save(p)['room'])

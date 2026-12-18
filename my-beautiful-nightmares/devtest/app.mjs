@@ -1667,7 +1667,10 @@ function renderStage() {
   for (const [target,bounds] of Object.entries(targets)) {
     if((state.tutorial&&['broken-bell','clapper'].includes(target))||(state.room==='cottage-rear'&&target==='crowbar'))continue;
     const action = actionFor(target);
-    const doorExit = ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
+    // Once unlocked, the shed doorway is a native exit just like the cottage.
+    // Do not let an inspection hotspot sit over the newly available arrow.
+    const doorExit = ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door) ||
+      (state.room === 'gravedigger-shed' && target === 'shed-door' && cemetery(state).shedUnlocked));
     const towerExit = !selection && (target === 'distant-tower' || target === 'tower' && farm(state).towerAccess);
     if (action && !doorExit && !towerExit) {
       hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,

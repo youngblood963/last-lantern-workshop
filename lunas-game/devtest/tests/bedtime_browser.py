@@ -12,7 +12,7 @@ else:
  Thread(target=server.serve_forever,daemon=True).start()
  origin=f'http://127.0.0.1:{server.server_port}'
 url=origin+'/lunas-game/adventure-lab/'
-mock="""window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
+mock="""window.__said=[];window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__said.push(u.text);__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
@@ -99,8 +99,47 @@ try:
     if 'Story complete' in page.locator('.bed-status').inner_text():break
     page.evaluate('__finish()')
    assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
+   # Wintermere manual narration advances linear passages, pauses at three decisions, never speaks UI labels.
+   page.locator('#mode').select_option('adventure');page.locator('#packages').select_option('2')
+   page.evaluate('__said=[]')
+   page.get_by_role('button',name='Begin Adventure',exact=True).click()
+   def finish_speech():
+    page.evaluate("()=>{for(let i=0;i<600&&__speech.current;i++)__finish();}")
+   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.']:
+    finish_speech()
+    assert page.get_by_role('button',name=label,exact=True).is_enabled()
+    page.get_by_role('button',name=label,exact=True).click()
+   finish_speech()
+   assert page.get_by_role('heading',name='Chapter complete',exact=True).is_visible()
+   manual_winter=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")
+   assert manual_winter['passage']=='C01-P15' and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   spoken=page.evaluate("__said.join(' ')")
+   for forbidden in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','End of Chapter One','C01-P15','Choose Your Journey']:
+    assert forbidden not in spoken
+   page.locator('#mode').select_option('bedtime');page.locator('[aria-label="Listening scope"]').select_option('chapter')
+   assert page.locator('[aria-label="Start chapter"]').input_value()=='C01'
+   page.evaluate('__said=[]')
+   page.get_by_role('button',name='Play',exact=True).click();finish_speech()
+   assert 'Chapter 1 complete' in page.locator('.bed-status').inner_text()
+   winter_bed=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:bedtime:witch-of-wintermere:v1'))")
+   assert winter_bed['passage']=='C01-P15' and winter_bed['chapterFinished'] and not winter_bed.get('finished')
+   assert page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")==manual_winter
+   assert 'Choose Your Journey' not in page.evaluate("__said.join(' ')")
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+   # Synthetic test-only 3-chapter package to exercise ranges without publishing further Wintermere chapters.
+   page.evaluate("""()=>{const d={schema:1,id:'chapter-range-fixture',version:1,title:'Chapter range fixture',author:'Test',description:'Test only',theme:'wintermere',cover:'',music:'',flags:['prior'],assets:{},start:'a',incomplete:true,chapters:[{id:'one',title:'One',entry:'a',completion:['a'],flags:['prior']},{id:'two',title:'Two',entry:'b',completion:['b']},{id:'three',title:'Three',entry:'c',completion:['c']}],passages:[{id:'a',chapter:'one',title:'Test one',text:'Fixture one.',art:'',ending:null,variants:[],autoAdvance:true,choices:[{label:'Test continue',to:'b',when:[],set:[{flag:'prior',value:true}]}]},{id:'b',chapter:'two',title:'Test two',text:'Fixture two.',art:'',ending:null,variants:[],autoAdvance:false,choices:[{label:'Test continue',to:'c',when:[{flag:'prior',is:true}],set:[]}]},{id:'c',chapter:'three',title:'Test three',text:'Fixture three.',art:'',ending:null,variants:[],choices:[]}]};const f=new File([JSON.stringify(d)],'chapters.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
+   page.wait_for_function("document.querySelector('.bed-panel h1')?.textContent==='Chapter range fixture'")
+   page.locator('[aria-label="Listening scope"]').select_option('range')
+   assert page.locator('[aria-label="Start chapter"] option[value="two"]').is_disabled()
+   page.locator('[aria-label="End chapter"]').select_option('two')
+   page.get_by_role('button',name='Play',exact=True).click();finish_speech()
+   assert 'Chapter 2 complete' in page.locator('.bed-status').inner_text()
+   assert page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:bedtime:chapter-range-fixture:v1')).flags.prior")
+   page.locator('[aria-label="Listening scope"]').select_option('continue')
+   page.get_by_role('button',name='Play again',exact=True).click();finish_speech()
+   assert 'Chapter 3 complete' in page.locator('.bed-status').inner_text()
    assert not errors,errors
-   page.close();print(f'{width}px: narration sequencing, pause/resume, timer, levels, black screen, completion, save isolation, second package, guided save/resume, conditional ending, legacy compatibility and impossible preference recovery passed')
+   page.close();print(f'{width}px: narration sequencing, pause/resume, timer, levels, black screen, completion, save isolation, second package, guided save/resume, conditional ending, legacy compatibility and impossible preference recovery, Wintermere narration and decisions, chapter range/checkpoints passed')
   browser.close()
 finally:
  if server:server.shutdown()

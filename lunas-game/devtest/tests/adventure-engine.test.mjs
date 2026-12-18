@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url);
-const E=require('../../adventure-lab/engine.js');require('../../adventure-lab/packages.js');
+const E=require('../../adventure-lab/engine.js');require('../../adventure-lab/packages.js');require('../../adventure-lab/wintermere.js');
 const [demo,alt]=AdventurePackages;
 const fresh=()=>E.clone(demo);
 function go(d,s,label){let p=E.map(d).get(s.passage);return E.advance(d,s,p.choices.findIndex(c=>c.label===label));}
@@ -83,4 +83,35 @@ test('preference saved only in bedtime, survives advancement and reload; older p
  assert.equal(E.storage(demo,storage,'bedtime').load().preference,'keep-your-promise');assert.equal(a.load().preference,undefined);assert.equal(E.storage(alt,storage,'bedtime').load(),null);
  const legacy=fresh();delete legacy.listeningPreferences;for(const p of legacy.passages)delete p.classifications;
  assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
+});
+
+const witch=AdventurePackages[2];
+test('Wintermere supplied manuscript: 15 passages, 9 flags, 27 distinct routes, no permanent ending',()=>{
+ assert.equal(witch.passages.length,15);assert.equal(witch.flags.length,9);assert.equal(witch.passages.filter(p=>p.choices.length===3).length,3);assert.deepEqual(E.validate(witch),[]);
+ const results=[],g=E.autoGraph(witch),pm=E.map(witch);
+ function visit(s,path){const p=pm.get(s.passage);if(E.chapterTerminal(witch,p)){results.push({s,path});return;}for(const c of E.available(p,s))visit(E.advance(witch,s,p.choices.indexOf(c)),[...path,c.to]);}
+ visit(E.initial(witch),[witch.start]);assert.equal(results.length,27);assert.equal(new Set(results.map(x=>JSON.stringify(x.s.flags))).size,27);
+ for(const {s,path} of results){assert.equal(path.length,9);assert.equal(s.passage,'C01-P15');assert.equal(Object.values(s.flags).filter(Boolean).length,3);assert(!pm.get(s.passage).ending);}
+ for(let i=0;i<160;i++){let s=E.initial(witch);while(!E.chapterTerminal(witch,pm.get(s.passage))){assert(E.canFinish(witch,s,g));s=E.advance(witch,s,E.autoSelect(witch,s,g));}assert.equal(s.history,8);}
+ assert.equal(E.destinationPreferences(witch).length,0);
+});
+function chapterFixture(d){return {schema:1,type:'chapter',adventureId:d.id,chapter:{id:'C02',title:'Test-only chapter',entry:'C02-P01',completion:['C02-P02']},flags:['test_later_flag'],assets:{},passages:[{id:'C02-P01',chapter:'C02',title:'Test entry',text:'Fixture.',art:d.cover,audio:'',ending:null,variants:[],autoAdvance:true,choices:[{label:'Continue',to:'C02-P02',when:[],set:[{flag:'test_later_flag',value:true}]}]},{id:'C02-P02',chapter:'C02',title:'Test boundary',text:'Fixture.',art:d.cover,audio:'',ending:null,variants:[],choices:[],futureDestination:'C03-P01'}]};}
+test('chapter import adds flags, links explicit boundary, preserves original manuscript and rejects bad imports transactionally',()=>{
+ const old=E.clone(witch),snap=JSON.stringify(old);const next=E.appendChapter(old,chapterFixture(old));
+ assert.equal(JSON.stringify(old),snap);assert.equal(next.passages.length,17);assert.equal(next.chapters.length,2);assert.equal(next.passages[14].choices[0].to,'C02-P01');assert.equal(next.passages[14].text,old.passages[14].text);assert(!next.passages[14].ending);assert.deepEqual(E.validate(next),[]);
+ assert.throws(()=>E.appendChapter(next,chapterFixture(old)));const bad=chapterFixture(old);bad.passages[0].choices[0].to='missing';assert.throws(()=>E.appendChapter(old,bad));assert.equal(JSON.stringify(old),snap);
+});
+test('chapter entry snapshots preserve prior decisions and migrate newly introduced flags, separate modes',()=>{
+ const mem=new Map(),store={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};const r=E.storage(witch,store),next=E.appendChapter(witch,chapterFixture(witch));let s=E.initial(witch);
+ while(s.passage!=='C01-P15')s=E.advance(witch,s,0);r.save(s);r.completeChapter('C01');const n=E.storage(next,store);assert.equal(n.load().flags.test_later_flag,false);assert.equal(n.load().flags.recognized_passage_mark,true);
+ assert.equal(n.checkpoint('C02'),null);s=E.advance(next,n.load(),0);n.save(s);assert.equal(n.checkpoint('C02').flags.recognized_passage_mark,true);assert.equal(E.storage(next,store,'bedtime').checkpoint('C02'),null);n.resetChapters('C01');assert.equal(n.checkpoint('C02'),null);assert.deepEqual(n.chapterCompletions(),[]);
+});
+test('chapter range stops at selected boundary and guided routes retain compatible future endings',()=>{
+ const d=E.appendChapter(witch,chapterFixture(witch)),base=E.autoGraph(d),g=E.routeGraph(d,base,E.SURPRISE,'C01');let s=E.initial(d);
+ while(!E.boundary(d,E.map(d).get(s.passage)))s=E.advance(d,s,E.autoSelect(d,s,g));assert.equal(s.passage,'C01-P15');assert.equal(g.distance.get(E.stateKey(d,s)),0);
+ const g2=E.routeGraph(d,E.autoGraph(d,s),E.SURPRISE,'C02');while(s.passage!=='C02-P02'){assert(E.canFinish(d,s,g2));s=E.advance(d,s,E.autoSelect(d,s,g2));}assert(s.flags.test_later_flag);
+ const p=d.passages.at(-1);p.ending={id:'test-end',title:'Test ending'};delete p.futureDestination;d.incomplete=false;d.listeningPreferences=[{id:'test-goal',name:'Test goal',description:'Test only',category:'destination',endings:['test-end']}];assert.deepEqual(E.validate(d),[]);const guided=E.routeGraph(d,E.autoGraph(d),'test-goal','C01');assert(E.canFinish(d,E.initial(d),guided));
+});
+test('chapter validation rejects unassigned passages, nonsequential connections and invalid terminal boundaries',()=>{
+ for(const mutate of [d=>d.passages[0].chapter='missing',d=>d.chapters[0].entry='C01-P02',d=>d.chapters[0].completion=['missing'],d=>d.incomplete=false,d=>d.passages[1].autoAdvance=true,d=>d.passages[14].futureDestination='C01-P01']){const d=E.clone(witch);mutate(d);assert(E.validate(d).some(i=>i.level==='error'));}
 });

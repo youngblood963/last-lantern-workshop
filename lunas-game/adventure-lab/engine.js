@@ -6,7 +6,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const idOK=x=>typeof x==='string'&&/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(x);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const arr=x=>Array.isArray(x)?x:[];
-const map=d=>new Map(arr(d.passages).map(p=>[p.id,p]));
+const map=d=>new Map(arr(d.passages).filter(obj).map(p=>[p.id,p]));
 const matches=(conditions,flags)=>arr(conditions).every(c=>flags[c.flag]===c.is);
 const initial=d=>({passage:d.start,flags:Object.fromEntries(d.flags.map(f=>[f,false])),history:0});
 const available=(p,s)=>p.ending?[]:p.choices.filter(c=>matches(c.when,s.flags));
@@ -16,6 +16,21 @@ const narration=(p,s)=>{const v=variation(p,s);return v?v.narration||'':p.narrat
 const autoChoices=(p,s)=>available(p,s).filter(c=>!c.excludeFromBedtime&&(c.weight??1)>0);
 const stateKey=(d,s)=>JSON.stringify([s.passage,...d.flags.map(f=>s.flags[f])]);
 const BED_LIMIT=500, SURPRISE='surprise-me';
+const chapters=d=>arr(d.chapters);
+const chapterOf=(d,p)=>chapters(d).find(c=>c?.id===p?.chapter);
+const boundary=(d,p)=>arr(chapterOf(d,p)?.completion).includes(p.id);
+const chapterTerminal=(d,p)=>!!d.incomplete&&boundary(d,p)&&!arr(p.choices).length;
+const terminalPassage=(d,p)=>!!p?.ending||chapterTerminal(d,p);
+const chapterIndex=(d,id)=>chapters(d).findIndex(c=>c?.id===id);
+const chapterLabel=(d,p)=>{const c=chapterOf(d,p);return c?'Chapter '+(chapterIndex(d,c.id)+1)+' — '+c.title:'';};
+function routeGraph(d,graph,journey=SURPRISE,endChapter=''){
+ const targeted=targetGraph(d,graph,journey);if(!endChapter)return targeted;
+ const distance=new Map(),endingIds=new Set(),pm=map(d);
+ for(const [k,s] of graph.states){const p=pm.get(s.passage);if(p.chapter===endChapter&&boundary(d,p)&&(journey===SURPRISE||targeted.distance.has(k))){distance.set(k,0);if(p.ending)endingIds.add(p.ending.id);}}
+ const work=[...distance.keys()];for(let i=0;i<work.length;i++)for(const prev of graph.reverse.get(work[i])||[])if(!distance.has(prev)){distance.set(prev,distance.get(work[i])+1);work.push(prev);}
+ return {...graph,distance,endingIds};
+}
+
 const preferences=d=>arr(d.listeningPreferences);
 const preference=(d,id)=>preferences(d).find(p=>p?.id===id);
 const destinationPreferences=d=>preferences(d).filter(p=>p?.category==='destination');
@@ -37,7 +52,7 @@ function autoGraph(d,start=initial(d),limit=20000){
  const key=s=>stateKey(d,s),first=key(start),queue=[start];states.set(first,start);let truncated=false;
  for(let i=0;i<queue.length;i++){
   const s=queue[i],k=key(s),p=pm.get(s.passage),out=[];edges.set(k,out);
-  if(p.ending){distance.set(k,0);endingIds.add(p.ending.id);continue;}
+  if(terminalPassage(d,p)){distance.set(k,0);if(p.ending)endingIds.add(p.ending.id);continue;}
   for(const c of autoChoices(p,s)){const index=p.choices.indexOf(c),next=advance(d,s,index),nk=key(next);
    if(!states.has(nk)){if(states.size>=limit){truncated=true;continue;}states.set(nk,next);queue.push(next);}
    out.push({index,key:nk,weight:c.weight??1});if(!reverse.has(nk))reverse.set(nk,[]);reverse.get(nk).push(k);
@@ -58,7 +73,7 @@ function autoSelect(d,s,graph,rng=Math.random,budget=BED_LIMIT-s.history){
 function advance(d,s,index){
  const p=map(d).get(s.passage), c=p?.choices[index];
  if(!c||p.ending||!matches(c.when,s.flags)||!map(d).has(c.to))throw Error('Choice is unavailable.');
- const next={passage:c.to,flags:{...s.flags},history:s.history+1,...(typeof s.preference==='string'?{preference:s.preference}:{})};
+ const next={passage:c.to,flags:{...s.flags},history:s.history+1,...(typeof s.preference==='string'?{preference:s.preference}:{}),...(obj(s.range)?{range:clone(s.range)}:{})};
  for(const e of arr(c.set))next.flags[e.flag]=e.value;
  return next;
 }
@@ -72,8 +87,8 @@ function validate(d,limit=20000,bedtime=false){
  if(d.schema!==1)error('format','Unsupported schema version.');
  if(!idOK(d.id)||!Number.isInteger(d.version)||d.version<1||typeof d.title!=='string'||!d.title.trim())error('metadata','A valid adventure ID, positive integer version, and title are required.');
  if(typeof d.author!=='string'||typeof d.description!=='string')error('metadata','Author and description must be text.');
- if(!['coastal','parchment','midnight','signal'].includes(d.theme))error('theme','Choose a supported theme.');
- if(!Array.isArray(d.flags)||d.flags.length>24||d.flags.some(f=>!idOK(f))||new Set(d.flags).size!==d.flags.length)error('flags','Flags must have unique, valid identifiers.');
+ if(!['coastal','parchment','midnight','signal','wintermere'].includes(d.theme))error('theme','Choose a supported theme.');
+ if(!Array.isArray(d.flags)||d.flags.length>128||d.flags.some(f=>!idOK(f))||new Set(d.flags).size!==d.flags.length)error('flags','Flags must have unique, valid identifiers.');
  const flagSet=new Set(arr(d.flags));
  if(!obj(d.assets))error('assets','Assets must be an object.');
  const assets=obj(d.assets)?d.assets:{};
@@ -86,6 +101,18 @@ function validate(d,limit=20000,bedtime=false){
  const ids=new Set();
  for(const p of d.passages){if(!obj(p)||!idOK(p.id)){error('identifier','Invalid passage identifier.');continue;}if(ids.has(p.id))error('duplicate','Duplicate passage ID: '+p.id,p.id);ids.add(p.id);}
  if(!ids.has(d.start))error('start','Starting passage is missing.');
+ const chs=chapters(d),chapterIds=new Set(),pm0=map(d);
+ if(d.chapters!==undefined&&(!Array.isArray(d.chapters)||chs.length>50))error('chapter-format','Chapters must be an ordered array of at most 50 entries.');
+ if(d.incomplete!==undefined&&typeof d.incomplete!=='boolean')error('chapter-format','Incomplete must be Boolean.');
+ for(const [i,c] of chs.entries()){
+  if(!obj(c)||!idOK(c.id)||chapterIds.has(c.id)||typeof c.title!=='string'||!c.title.trim()){error('chapter-id','Chapter IDs must be unique and each chapter needs a title.');continue;}
+  chapterIds.add(c.id);
+  if(pm0.get(c.entry)?.chapter!==c.id)error('chapter-entry','Chapter entry must be a passage assigned to '+c.title+'.');
+  if(!Array.isArray(c.completion)||!c.completion.length||new Set(c.completion).size!==c.completion.length||c.completion.some(id=>pm0.get(id)?.chapter!==c.id))error('chapter-boundary','Chapter '+c.title+' requires distinct completion passages within the chapter.');
+  if(c.flags!==undefined&&(!Array.isArray(c.flags)||new Set(c.flags).size!==c.flags.length||c.flags.some(f=>!flagSet.has(f))))error('chapter-flags','Chapter flag declarations must refer to defined flags.');
+  if(i===0&&c.entry!==d.start)error('chapter-entry','First chapter entry must equal the adventure starting passage.');
+ }
+
  const conditions=(list,p,effect=false)=>{
   if(!Array.isArray(list)){error('condition','Condition/action list must be an array.',p);return;}
   const seen=new Map();
@@ -99,15 +126,22 @@ function validate(d,limit=20000,bedtime=false){
  let endings=0;const endingIds=new Set();
  for(const p of d.passages){
   if(!obj(p))continue;const pid=p.id;
+  if(chs.length&&!chapterIds.has(p.chapter))error('chapter-assignment','Assign this passage to an existing chapter.',pid);
+  if(p.chapter!==undefined&&!chapterIds.has(p.chapter))error('chapter-assignment','Unknown chapter.',pid);
+
   if(typeof p.title!=='string'||!p.title.trim()||typeof p.text!=='string')error('passage','Passage requires a title and narrative text.',pid);
   ref(p.art,'image',pid,true);ref(p.audio,'audio',pid);ref(p.narration,'audio',pid);if(bedtime&&!p.narration)warn('narration','No base recording; browser speech is required in Bedtime Mode.',pid);
   if(!Array.isArray(p.choices)||p.choices.length>100||!Array.isArray(p.variants)||p.variants.length>100){error('passage','Choices and variants must be arrays.',pid);continue;}
   if(p.ending){if(!obj(p.ending)||!idOK(p.ending.id)||typeof p.ending.title!=='string'||!p.ending.title.trim())error('ending','Invalid ending definition.',pid);else{endings++;if(endingIds.has(p.ending.id))error('ending','Duplicate ending ID.',pid);endingIds.add(p.ending.id);}if(p.choices.length)error('ending','Endings cannot contain choices.',pid);}
-  else if(!p.choices.length)error('dead-end','Non-ending passage has no choices.',pid);
+  else if(!p.choices.length&&!(chapterTerminal(d,p)&&chapterIndex(d,p.chapter)===chs.length-1))error('dead-end','Non-ending passage has no choices or valid unfinished chapter boundary.',pid);
+  if(p.autoAdvance!==undefined&&(typeof p.autoAdvance!=='boolean'||(p.autoAdvance&&(p.choices.length!==1||arr(p.choices[0]?.when).length))))error('auto-advance','Automatic passages must have exactly one unconditional choice.',pid);
+  if(p.futureDestination!==undefined&&(!idOK(p.futureDestination)||!chapterTerminal(d,p)||ids.has(p.futureDestination)))error('chapter-future','A future destination is only allowed on an unfinished terminal chapter boundary and must not already exist.',pid);
+  if(chs.length)for(const c of p.choices){const t=pm0.get(c?.to);if(t&&t.chapter!==p.chapter){const j=chapterIndex(d,p.chapter);if(!boundary(d,p)||chs[j+1]?.entry!==t.id)error('chapter-connection','Cross-chapter choices must connect a completion boundary to the next chapter entry.',pid);}else if(t&&boundary(d,p))error('chapter-connection','Chapter completion choices must enter the next chapter.',pid);}
+
   for(const c of p.choices){if(!obj(c)){error('choice','Malformed choice.',pid);continue;}if(typeof c.label!=='string'||!c.label.trim())error('choice','Choice label is missing.',pid);if(!ids.has(c.to))error('connection','Choice points to missing passage: '+c.to,pid);conditions(c.when,pid);conditions(c.set,pid,true);if(c.weight!==undefined&&(typeof c.weight!=='number'||!Number.isFinite(c.weight)||c.weight<0))error('bedtime-weight','Bedtime weight must be a finite nonnegative number.',pid);if(c.excludeFromBedtime!==undefined&&typeof c.excludeFromBedtime!=='boolean')error('bedtime-exclusion','Bedtime exclusion must be boolean.',pid);}
   for(const v of p.variants){if(!obj(v)||typeof v.text!=='string'){error('variant','Malformed narrative variant.',pid);continue;}conditions(v.when,pid);ref(v.narration,'audio',pid);if(bedtime&&!v.narration)warn('narration','Conditional text has no matching recording; browser speech is required.',pid);}
  }
- if(!endings)error('endings','No ending is defined.');
+ if(!endings&&!d.passages.some(p=>obj(p)&&chapterTerminal(d,p)))error('endings','No ending or unfinished chapter boundary is defined.');
  const defs=preferences(d),prefIds=new Set(),journeyIds=new Set();
  if(d.listeningPreferences!==undefined&&(!Array.isArray(d.listeningPreferences)||defs.length>50))error('preference-format','Listening preferences must be an array of at most 50 entries.');
  for(const p of defs){
@@ -136,10 +170,11 @@ function validate(d,limit=20000,bedtime=false){
   if(seen.size>=limit){truncated=true;break;}
   const s=queue[n],k=key(s);if(seen.has(k))continue;seen.add(k);statePassage.set(k,s.passage);
   const p=pm.get(s.passage);reached.add(p.id);
-  if(p.ending){endingReached.add(p.id);terminal.add(k);continue;}
+  if(terminalPassage(d,p)){if(p.ending)endingReached.add(p.id);terminal.add(k);continue;}
   const choices=available(p,s);if(!choices.length)traps.add(p.id);
   for(const c of choices){const next=advance(d,s,p.choices.indexOf(c)),nk=key(next);if(!reverse.has(nk))reverse.set(nk,new Set());reverse.get(nk).add(k);if(!queued.has(nk)){if(queued.size>=limit)truncated=true;else{queued.add(nk);queue.push(next);}}}
  }
+ for(const c of chs)if(!reached.has(c.entry))warn('chapter-unreachable','Chapter entry is not reachable: '+c.title,c.entry);
  for(const p of d.passages)if(!reached.has(p.id))warn('unreachable',(truncated?'Not explored: ':'Unreachable passage: ')+p.title,p.id);
  for(const pid of traps)warn('conditional-trap','A reachable flag state leaves no available choice.',pid);
  if(truncated)warn('analysis-limit','State exploration capped; conditional reachability is incomplete.');
@@ -148,7 +183,7 @@ function validate(d,limit=20000,bedtime=false){
   for(let i=0;i<work.length;i++)for(const prev of reverse.get(work[i])||[])if(!exit.has(prev)){exit.add(prev);work.push(prev);}
   const trapped=new Set([...seen].filter(k=>!exit.has(k)).map(k=>statePassage.get(k)));
   for(const pid of trapped)if(!traps.has(pid))warn('loop-trap','A reachable state cannot reach an ending; review intentional loops.',pid);
-  if(!endingReached.size)error('endings','No ending is reachable from the starting passage.');
+  if(!terminal.size)error('endings','No ending or unfinished chapter boundary is reachable from the starting passage.');
  }
  const auto=autoGraph(d,initial(d),limit);
  if(auto.truncated)warn('bedtime-limit','Automated route analysis is incomplete.');
@@ -172,12 +207,37 @@ function validate(d,limit=20000,bedtime=false){
  return issues;
 }
 function readPackage(text){if(typeof text!=='string'||text.length>24_000_000)throw Error('Package exceeds 24 MB.');let d;try{d=JSON.parse(text);}catch{throw Error('Invalid JSON. Existing adventure was not changed.');}const issues=validate(d);if(issues.some(i=>i.level==='error'))throw Error(issues.filter(i=>i.level==='error').map(i=>i.message).join('\n'));return d;}
+function appendChapter(d,packageData){
+ const z=typeof packageData==='string'?JSON.parse(packageData):packageData;
+ if(!obj(z)||z.schema!==1||z.type!=='chapter'||z.adventureId!==d.id||!obj(z.chapter)||!Array.isArray(z.passages)||!Array.isArray(z.flags)||!obj(z.assets))throw Error('Invalid chapter package or wrong adventure ID.');
+ if(!z.passages.length||z.passages.some(p=>!obj(p)||p.chapter!==z.chapter.id))throw Error('Every imported passage must belong to the imported chapter.');
+ const out=clone(d);out.chapters??=[];if(out.passages.length&&!out.chapters.length)throw Error('Organize existing passages into chapters before appending.');
+ if(out.chapters.some(c=>c.id===z.chapter.id))throw Error('Duplicate chapter ID.');
+ const oldIds=new Set(out.passages.map(p=>p.id));if(z.passages.some(p=>oldIds.has(p.id)))throw Error('Duplicate passage ID; existing content preserved.');
+ const newFlags=z.flags.filter(f=>!out.flags.includes(f));out.flags=[...out.flags,...newFlags];
+ for(const [id,a] of Object.entries(z.assets)){if(own(out.assets,id)&&JSON.stringify(out.assets[id])!==JSON.stringify(a))throw Error('Asset ID collision: '+id);out.assets[id]=clone(a);}
+ const previous=out.chapters.at(-1);const chapter=clone(z.chapter);chapter.flags=newFlags;out.chapters.push(chapter);
+ if(!out.passages.length)out.start=chapter.entry;
+ if(previous){const links=new Set(arr(z.connectFrom));for(const p of out.passages.filter(p=>previous.completion.includes(p.id)&&!p.ending&&!p.choices.length)){
+  if(p.futureDestination===chapter.entry||links.has(p.id)){p.choices=[{label:'Continue',to:chapter.entry,when:[],set:[]}];p.autoAdvance=true;delete p.futureDestination;links.delete(p.id);}
+ }if(links.size)throw Error('Invalid connectFrom boundary.');}
+ out.passages.push(...clone(z.passages));out.incomplete=z.complete!==true;
+ const problems=validate(out);const bad=problems.filter(i=>i.level==='error'||i.code==='chapter-unreachable');if(bad.length)throw Error(bad.map(i=>i.message).join('\n'));
+ return out;
+}
 function storage(d,store,scope='reader'){
  const k='llw-adventure:'+scope+':'+d.id+':v'+d.version,ek='llw-adventure:'+scope+':'+d.id+':endings',ak='llw-adventure:'+scope+':audio',ck=k+':completed';
  const get=(key,fallback)=>{try{return JSON.parse(store.getItem(key))??fallback;}catch{return fallback;}};
  const put=(key,v)=>{try{store.setItem(key,JSON.stringify(v));return true;}catch{return false;}};
- return {load(){const s=get(k,null);if(!obj(s)||!map(d).has(s.passage)||!obj(s.flags)||!Number.isInteger(s.history)||s.history<0||d.flags.some(f=>typeof s.flags[f]!=='boolean'))return null;return {passage:s.passage,flags:Object.fromEntries(d.flags.map(f=>[f,s.flags[f]])),history:s.history,...(s.finished===true?{finished:true}:{}),...((scope==='bedtime'||scope==='bedtime-preview')&&own(s,'preference')?{preference:typeof s.preference==='string'?s.preference:'invalid-saved-preference'}:{})};},save:s=>put(k,s),completed(){const n=get(ck,0);return Number.isInteger(n)&&n>=0?n:0;},finish(s,id){if(s.finished)return;s.finished=true;this.save(s);this.discover(id);put(ck,this.completed()+1);},endings(){const valid=new Set(d.passages.filter(p=>p.ending).map(p=>p.ending.id));return [...new Set(arr(get(ek,[])).filter(e=>valid.has(e)))];},discover(id){return put(ek,[...new Set([...this.endings(),id])]);},audio(){const a=get(ak,{});return {enabled:typeof a.enabled==='boolean'?a.enabled:true,...(scope==='bedtime'||scope==='bedtime-preview'||typeof a.narration==='number'?{narration:typeof a.narration==='number'&&Number.isFinite(a.narration)?Math.max(0,Math.min(100,a.narration)):80}:{}),volume:typeof a.volume==='number'&&Number.isFinite(a.volume)?Math.min(100,Math.max(0,a.volume)):30};},setAudio:a=>put(ak,a)};
+ const cp=k+':chapters',done=k+':chapter-completions';
+ const normalize=s=>{if(!obj(s)||!map(d).has(s.passage)||!obj(s.flags)||!Number.isInteger(s.history)||s.history<0)return null;
+ const p=map(d).get(s.passage),i=chapterIndex(d,p.chapter);
+ const later=new Set(chapters(d).slice(i+1).flatMap(c=>arr(c.flags)));
+ if(d.flags.some(f=>typeof s.flags[f]!=='boolean'&&!(s.flags[f]===undefined&&i>=0&&later.has(f))))return null;
+ return {passage:s.passage,flags:Object.fromEntries(d.flags.map(f=>[f,s.flags[f]??false])),history:s.history,...(s.finished===true?{finished:true}:{}),...((scope==='bedtime'||scope==='bedtime-preview')&&own(s,'preference')?{preference:typeof s.preference==='string'?s.preference:'invalid-saved-preference'}:{}),...(obj(s.range)?{range:clone(s.range)}:{}),...(s.chapterFinished===true?{chapterFinished:true}:{})};};
+
+ return {load(){return normalize(get(k,null));},save(s){const p=map(d).get(s.passage),c=chapterOf(d,p);if(c&&p.id===c.entry){const entries=get(cp,{});entries[c.id]={passage:s.passage,flags:{...s.flags},history:s.history};put(cp,entries);}return put(k,s);},checkpoint(id){const c=chapters(d).find(x=>x.id===id);if(!c)return null;if(c.entry===d.start)return initial(d);const s=normalize(get(cp,{})[id]);return s?.passage===c.entry?s:null;},chapterCompletions(){return arr(get(done,[])).filter(id=>chapters(d).some(c=>c.id===id));},completeChapter(id){if(chapters(d).some(c=>c.id===id))put(done,[...new Set([...this.chapterCompletions(),id])]);},resetChapters(id){const i=chapterIndex(d,id);if(i<0)return;const entries=get(cp,{});for(const c of chapters(d).slice(i+1))delete entries[c.id];put(cp,entries);put(done,this.chapterCompletions().filter(x=>chapterIndex(d,x)<i));},completed(){const n=get(ck,0);return Number.isInteger(n)&&n>=0?n:0;},finish(s,id){if(s.finished)return;s.finished=true;this.save(s);this.discover(id);put(ck,this.completed()+1);},endings(){const valid=new Set(d.passages.filter(p=>p.ending).map(p=>p.ending.id));return [...new Set(arr(get(ek,[])).filter(e=>valid.has(e)))];},discover(id){return put(ek,[...new Set([...this.endings(),id])]);},audio(){const a=get(ak,{});return {enabled:typeof a.enabled==='boolean'?a.enabled:true,...(scope==='bedtime'||scope==='bedtime-preview'||typeof a.narration==='number'?{narration:typeof a.narration==='number'&&Number.isFinite(a.narration)?Math.max(0,Math.min(100,a.narration)):80}:{}),volume:typeof a.volume==='number'&&Number.isFinite(a.volume)?Math.min(100,Math.max(0,a.volume)):30};},setAudio:a=>put(ak,a)};
 }
-const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,autoCandidates,targetGraph,canFinish,compatible,preferences,preference,destinationPreferences,SURPRISE,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
+const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,autoCandidates,targetGraph,routeGraph,canFinish,chapters,chapterOf,boundary,chapterTerminal,chapterIndex,chapterLabel,appendChapter,compatible,preferences,preference,destinationPreferences,SURPRISE,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureEngine=api;
 })(globalThis);

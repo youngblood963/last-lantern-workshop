@@ -69,6 +69,9 @@ jobs:
       - name: Test game progression, navigation and saves
         if: steps.scope.outputs.mbn == 'true'
         run: node --test my-beautiful-nightmares/devtest/tests/*.test.mjs
+      - name: Luna prototype word mechanics
+        if: steps.scope.outputs.luna == 'true'
+        run: node --test lunas-game/devtest/tests/*.test.mjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright pillow
@@ -1089,6 +1092,9 @@ jobs:
         run: |
           mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.stdout.write("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern") if s[g]))' "$RUNNER_TEMP/scope.json")
           python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site" "${games[@]}"
+      - name: Luna prototype desktop and touch checks on staged Pages
+        if: steps.scope.outputs.luna == 'true'
+        run: python3 lunas-game/devtest/tests/browser.py "$RUNNER_TEMP/site"
       - name: Chapter Two shed reentry and legacy progression
         if: steps.scope.outputs.mbn == 'true'
         run: |

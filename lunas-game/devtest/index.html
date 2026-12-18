@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Luna's Game — The World Between Words</title>
+<link rel="stylesheet" href="./courtyard.css">
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div><p class="studio">Last Lantern Workshop™ · Development prototype</p><h1>Luna's Game</h1><p class="subtitle">The World Between Words</p></div>
+    <div class="tools"><button id="undo" disabled>↶ Undo</button><button id="reset">Reset</button><button id="hint">Hint</button></div>
+  </header>
+  <section class="intro"><div><h2>The Forgotten Courtyard</h2><p>Find a way beyond the courtyard.</p></div><p class="law">“Words cannot be created or destroyed, only transferred.”</p></section>
+  <div class="game-layout">
+    <section class="scene-wrap" aria-label="Courtyard">
+      <div id="scene" class="scene"><canvas id="art" width="960" height="600" aria-hidden="true"></canvas>
+        <button class="object gate" data-id="gate" aria-pressed="false"><span>Iron Gate</span></button>
+        <button class="object guard" data-id="guard" aria-pressed="false"><span>Guard</span></button>
+        <button class="object statue" data-id="statue" aria-pressed="false"><span>Stone Statue</span></button>
+        <button class="object brazier" data-id="brazier" aria-pressed="false"><span>Brazier</span></button>
+        <button class="object vase" data-id="vase" aria-pressed="false"><span>Ceramic Vase</span></button>
+        <button class="object crystal" data-id="crystal" aria-pressed="false"><span>Crystal</span></button>
+      </div>
+      <div class="scene-caption"><span>Choose an object to inspect it.</span><span>Six words · One courtyard</span></div>
+      <p class="feedback" role="status" id="feedback">Your book is empty. Examine the courtyard to begin.</p>
+      <section id="hint-box" class="hint-box" hidden><h3>Hint</h3><p id="hint-text"></p></section>
+      <section id="victory" class="victory" hidden><h2>The way is yours.</h2><p>You escaped the Forgotten Courtyard. Explore more possibilities with Undo or Reset.</p></section>
+    </section>
+    <aside class="panel" aria-label="Magic and inspection">
+      <section class="book"><div class="book-top"><span class="book-mark" aria-hidden="true">✧</span><div><h2>Magical Book</h2><p id="word-count">0 words held</p></div></div>
+        <div id="words" class="words"></div><p class="selection-note" id="selection-note">Extract a word to hold it here.</p>
+      </section>
+      <section class="inspect"><p class="eyebrow">Inspect</p><h2 id="object-name">Choose an object</h2><p id="object-description">Click or tap anything marked in the courtyard.</p><div id="properties"></div><div id="actions"></div></section>
+    </aside>
+  </div>
+  <footer><p>Inspect an object → extract a word → choose a word from the book → inspect a recipient → apply.</p><a href="/support.html" rel="nofollow">Return to Support</a></footer>
+</main>
+<script type="module" src="./game.mjs"></script>
+</body>
+</html>

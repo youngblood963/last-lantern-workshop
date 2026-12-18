@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Game,OBJECTS,ORIGINAL,WORDS,wordsAt,book,has,canEscape,initial} from '../engine.mjs';
+const extract=(g,id,word)=>g.act({type:'extract',id,word});
+const apply=(g,id,word)=>g.act({type:'apply',id,word});
+const conservation=g=>{
+ assert.deepEqual(Object.keys(g.state.owners).sort(),[...WORDS].sort());
+ assert.equal(new Set([...Object.keys(OBJECTS).flatMap(id=>wordsAt(g.state,id)),...book(g.state)]).size,6);
+ assert.equal(Object.keys(OBJECTS).flatMap(id=>wordsAt(g.state,id)).length+book(g.state).length,6);
+};
+test('initial state and six identities',()=>{let g=new Game();assert.deepEqual(g.state,initial());assert.equal(book(g.state).length,0);conservation(g);});
+test('extraction and source changes',()=>{let g=new Game();for(const [word,id] of Object.entries(ORIGINAL)){assert(extract(g,id,word).ok);assert(!has(g.state,id,word));assert(book(g.state).includes(word));conservation(g);}});
+test('all supported recipients and restoration',()=>{for(const [word,source] of Object.entries(ORIGINAL))for(const [id,o] of Object.entries(OBJECTS)){let g=new Game();assert(extract(g,source,word).ok);let r=apply(g,id,word);assert.equal(r.ok,o.words.includes(word));if(r.ok){assert(has(g.state,id,word));assert(!book(g.state).includes(word));assert(!apply(g,id,word).ok);assert(extract(g,id,word).ok);}assert(apply(g,source,word).ok);assert.deepEqual(g.state,initial());conservation(g);}});
+test('invalid operations never mutate or consume tokens',()=>{let g=new Game();assert(extract(g,'vase','FRAGILE').ok);let state=JSON.stringify(g.state),history=g.history.length;for(const a of [{type:'apply',id:'guard',word:'FRAGILE'},{type:'apply',id:'vase',word:'FAKE'},{type:'extract',id:'vase',word:'FRAGILE'},{type:'apply',id:'fake',word:'FRAGILE'},{type:'exit'}]){assert(!g.act(a).ok);assert.equal(JSON.stringify(g.state),state);assert.equal(g.history.length,history);conservation(g);}});
+test('gate alone does not complete courtyard',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(!canEscape(g.state));assert(!g.act({type:'exit'}).ok);});
+test('solution route A and undo completion',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(extract(g,'statue','HEAVY').ok);assert(g.act({type:'move'}).ok);assert(g.act({type:'exit'}).ok);assert(g.state.escaped);conservation(g);assert(g.undo().ok);assert(!g.state.escaped);assert(g.undo().ok);assert(!g.state.moved);assert(!canEscape(g.state));});
+test('solution route B and reversible obstacle state',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(extract(g,'crystal','FLOATING').ok);assert(apply(g,'statue','FLOATING').ok);assert(canEscape(g.state));assert(extract(g,'statue','FLOATING').ok);assert(!canEscape(g.state));assert(g.undo().ok);assert(g.act({type:'exit'}).ok);conservation(g);});
+test('undo restores extracted and applied words in order; reset clears history',()=>{let g=new Game();extract(g,'guard','SLEEPING');apply(g,'guard','SLEEPING');assert(g.undo().ok);assert.deepEqual(book(g.state),['SLEEPING']);assert(g.undo().ok);assert.deepEqual(g.state,initial());assert(!g.undo().ok);extract(g,'brazier','BURNING');g.hint();g.reset();assert.deepEqual(g.state,initial());assert(!g.history.length);assert.equal(g.hintLevel,0);conservation(g);});
+test('multiple words coexist and remain individually transferable',()=>{let g=new Game();extract(g,'statue','HEAVY');apply(g,'vase','HEAVY');extract(g,'crystal','FLOATING');apply(g,'vase','FLOATING');assert.deepEqual(wordsAt(g.state,'vase'),['HEAVY','FRAGILE','FLOATING']);conservation(g);extract(g,'vase','FRAGILE');assert.deepEqual(wordsAt(g.state,'vase'),['HEAVY','FLOATING']);conservation(g);});
+test('progressive hints are only requested and reset',()=>{let g=new Game();assert.notEqual(g.hint(),g.hint());let final=g.hint();assert.equal(g.hint(),final);g.reset();assert.notEqual(g.hint(),final);});

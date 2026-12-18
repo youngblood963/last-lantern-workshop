@@ -11,6 +11,14 @@ class DeploymentScopeTest(unittest.TestCase):
         scope = classify(['my-beautiful-nightmares/devtest/app.mjs','combat-chess/devtest/game.mjs'])
         self.assertTrue(scope['mbn'] and scope['chess'])
         self.assertFalse(scope['neon'] or scope['route127'])
+    def test_luna_isolation(self):
+        for path in ("lunas-game/devtest/game.mjs", "lunas-game/devtest/tests/browser.py", "support.html"):
+            scope = classify([path])
+            self.assertTrue(scope["luna"])
+            self.assertFalse(any(scope[game] for game in GAMES if game != "luna"))
+            self.assertFalse(scope["artwork"] or scope["full"])
+        scope = classify(["lunas-game/devtest/game.mjs", "my-beautiful-nightmares/devtest/app.mjs"])
+        self.assertTrue(scope["luna"] and scope["mbn"])
     def test_shared(self):
         for path in ('tools/artwork-hosting/release.py','assets/common.js','workshop-nav.js'):
             self.assertTrue(all(classify([path])[game] for game in GAMES))

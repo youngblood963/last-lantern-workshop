@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import subprocess
 
-GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep', 'lantern')
+GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep', 'lantern', 'luna')
 PREFIXES = {'my-beautiful-nightmares': 'mbn', 'route127': 'route127',
             'neon-in-the-snow': 'neon', 'combat-chess': 'chess',
-            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern'}
+            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern', 'lunas-game': 'luna'}
 BATCHES = {
     'chapter_five_music': 'docs/audio-archive/the-toy-factory-waltz.mp3',
     'chapter_six_music': 'docs/audio-archive/the-keeps-lullaby.mp3',
@@ -41,7 +41,10 @@ def classify(paths, full=False):
     for path in paths:
         parts = path.split('/')
         top = parts[0]
-        if top in PREFIXES:
+        if path == 'support.html':
+            # The unlisted entrance is part of the prototype's integration.
+            result['luna'] = True
+        elif top in PREFIXES:
             # Landing-page files are website-only; unknown directories within a
             # project are conservatively considered game runtime dependencies.
             if len(parts) > 2 or top in ('veiled-moon', 'metalkeep', 'lantern'):

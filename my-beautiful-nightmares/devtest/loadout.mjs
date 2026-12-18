@@ -1,10 +1,10 @@
-import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=independent-flight-1';
+import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=final-polish-review-1';
 import { assetPath } from './asset-path.mjs';
 import { chapterFiveItems } from './chapter-five.mjs?v=sprite-placement-1';
-import { chapterTwoItems } from './chapter-two.mjs?v=sprite-placement-1';
-import { chapterThreeItems } from './chapter-three.mjs?v=outstanding-dialogue-1';
-import { chapterFourItems } from './chapter-four.mjs?v=environmental-1';
-import { items, bios } from './world.mjs?v=outstanding-dialogue-1';
+import { chapterTwoItems } from './chapter-two.mjs?v=chapter-two-rework-1';
+import { chapterThreeItems } from './chapter-three.mjs?v=final-polish-review-1';
+import { chapterFourItems } from './chapter-four.mjs?v=final-polish-review-1';
+import { items, bios } from './world.mjs?v=chapter-two-rework-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),
@@ -31,7 +31,7 @@ export const abilityArt = id => assetPath(Object.hasOwn(chapterSixBios,id)?`./ar
 
 export function loadoutEntries(state, type) {
   if (type === 'item') return [...new Set(state.inventory)].filter(id => Object.hasOwn(items,id)).map(id => ({
-    id, name: id === 'worm' && state.inventory.filter(item => item === id).length === 2 ? 'Worm ×2' : items[id], description: itemDescriptions[id], src: itemArt(id),
+    id, name: id === 'worm' && state.inventory.filter(item => item === id).length > 1 ? 'Worm ×'+state.inventory.filter(item=>item===id).length : items[id], description: itemDescriptions[id], src: itemArt(id),
   }));
   return state.found.filter(id => Object.hasOwn(bios,id) && !(id==='gargoyle'&&state.story.farm?.flightAway&&state.chapter<6) && !(id === 'living-doll' && state.chapter === 5 && state.story.workshop?.dollCompany)).map(id => ({
     id, name: bios[id][2], description: bios[id][3], src: abilityArt(id),

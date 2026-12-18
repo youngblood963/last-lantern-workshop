@@ -942,6 +942,36 @@
       "speaker": "Elderly Woman",
       "dialogue": "That’s everything. Thank you for helping an old woman. I’ll be on my way now.",
       "status": "superseded by approved farmThanks; retain original recording"
+    },
+    {
+      "speaker": "Undertaker",
+      "dialogue": "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
+    },
+    {
+      "speaker": "Undertaker",
+      "dialogue": "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
+    },
+    {
+      "speaker": "Undertaker",
+      "dialogue": "My shovel! Hang on. Things remember more than folks think.",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
+    },
+    {
+      "speaker": "Undertaker",
+      "dialogue": "For crying out loud! You just found it for me! Oh, alright...",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
+    },
+    {
+      "speaker": "Undertaker",
+      "dialogue": "A deal’s a deal. If another thing has a memory to tell, you know where to find me.",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
+    },
+    {
+      "speaker": "Lottie",
+      "dialogue": "Come on, silly! We need to find the Undertaker's shovel first.",
+      "reason": "Chapter Two shed and ointment narrative replaced this beat; archive retained for interrupted legacy saves."
     }
   ],
   "retestAudioDecisions": {
@@ -1068,5 +1098,13 @@
     "accountCreditDelta": 93,
     "scope": "Final audio production batch four: five supporting second Gargoyle dialogue keys. No recruit or Sanctuary signature; original Gargoyle and all other mappings preserved.",
     "archive": "docs/audio-archive/second-gargoyle-final-batch-four/manifest.json"
+  },
+  "chapterTwoRework": {
+    "voice": "Kendall - Comforting",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "model": "eleven_v4",
+    "creditsConsumed": 926,
+    "ledger": "my-beautiful-nightmares/devtest/CHAPTER-TWO-VOICE-LEDGER.json",
+    "status": "draft review; local audio, R2 promotion pending"
   }
 }

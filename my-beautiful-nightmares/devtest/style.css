@@ -1453,3 +1453,68 @@ dialog.achievement-panel::after{inset:0}
 .hide-dialogue-fading{opacity:0}
 @media(prefers-reduced-motion:reduce){.hide-intro-lottie,.hide-dialogue{transition:none}}
 .hide-seek[data-reduced=true] .hide-intro-lottie,.hide-seek[data-reduced=true] .hide-dialogue{transition:none}
+
+/* Final polish review: exact room-relative target; no motion in reduced mode. */
+.storage-blackout{position:absolute;inset:0;background:#000;pointer-events:none}
+.casket-worm{filter:grayscale(.88) brightness(.78);transform-origin:50% 60%;animation:casketWriggle 2.7s ease-in-out infinite}
+@keyframes casketWriggle{0%,100%{transform:scale(1,1) rotate(-3deg)}35%{transform:scale(.85,1.08) rotate(5deg)}70%{transform:scale(1.06,.91) rotate(-1deg)}}
+.reduce .casket-worm{animation:none}
+@media(prefers-reduced-motion:reduce){.casket-worm{animation:none}}
+/* Provisional final-environment layers; original scene remains stationary. */
+.final-polish-ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:layout paint}
+.final-polish-ambient>*{position:absolute;pointer-events:none;user-select:none}
+.polish-flame{background:radial-gradient(ellipse,rgba(255,247,227,.42),rgba(241,235,221,.08) 42%,transparent 72%);mix-blend-mode:screen;animation:polishFlame var(--time) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes polishFlame{0%,100%{opacity:.21}24%{opacity:.58}43%{opacity:.31}67%{opacity:.85}79%{opacity:.45}}
+.polish-bulb{background:radial-gradient(ellipse,#060606a6 5%,#15151544 40%,transparent 72%);animation:polishBulb var(--time) ease-in-out infinite;animation-delay:var(--delay)}
+@keyframes polishBulb{0%,57%,90%,100%{opacity:0}66%,78%{opacity:.75}82%{opacity:.25}}
+.polish-cloud{opacity:.36;animation:polishCloud var(--time) ease-in-out infinite alternate;animation-delay:var(--delay)}
+@keyframes polishCloud{0%{transform:translateX(-13%)}100%{transform:translateX(13%)}}
+.polish-steam{background:radial-gradient(ellipse at 50% 73%,#d8d8d855,transparent 65%);animation:polishSteam var(--time) ease-out infinite}
+@keyframes polishSteam{0%{transform:translate(0,30%) scale(.55);opacity:0}25%{opacity:.65}100%{transform:translate(20%,-35%) scale(1.55);opacity:0}}
+.polish-rain{background:linear-gradient(transparent,#d1d4dc7a);transform:rotate(12deg);animation:polishRain var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes polishRain{0%{transform:translate(0,-1200%) rotate(12deg);opacity:0}15%,65%{opacity:.5}100%{transform:translate(-800%,1200%) rotate(12deg);opacity:0}}
+.polish-ripple{border:1px solid #e1e3e37d;border-radius:50%;animation:polishRipple var(--time) ease-out infinite;animation-delay:var(--delay)}
+@keyframes polishRipple{0%{transform:scale(.15);opacity:.8}27%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}
+.polish-lake-mist{background:radial-gradient(ellipse,#c1c1c134,transparent 72%);animation:polishMist 39s ease-in-out infinite alternate}
+@keyframes polishMist{0%{transform:translateX(-7%)}100%{transform:translateX(7%)}}
+.ambient-hidden .final-polish-ambient>*{animation-play-state:paused}
+.reduce .final-polish-ambient{display:none}
+@media(prefers-reduced-motion:reduce){.final-polish-ambient{display:none}}
+
+/* Final polish pass 2: confined, feathered artwork patches. Never transform the scene. */
+.polish-local-patch{overflow:hidden;mask-image:radial-gradient(ellipse,#000 42%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse,#000 42%,transparent 75%)}
+.polish-local-patch img{position:absolute;max-width:none;max-height:none;display:block;pointer-events:none;user-select:none;animation-delay:var(--delay);animation-duration:var(--time);animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+.polish-local-foliage img,.polish-local-corn img{animation-name:polishLocalSway}
+.polish-local-web img{animation-name:polishLocalWeb}
+.polish-local-fire img{animation-name:polishLocalFire}
+.polish-local-water img{animation-name:polishLocalWater}
+@keyframes polishLocalSway{0%,25%,85%,100%{transform:translate(0,0)}43%{transform:translate(.28%,.15%)}59%{transform:translate(-.2%,-.12%)}}
+@keyframes polishLocalWeb{0%,30%,85%,100%{transform:none}48%{transform:translate(.1%,.09%)}65%{transform:translate(-.08%,.02%)}}
+@keyframes polishLocalFire{0%,100%{transform:none;filter:brightness(.82)}19%{transform:translate(.12%,-.16%);filter:brightness(1.24)}38%{transform:translate(-.09%,.12%);filter:brightness(.95)}71%{transform:translate(.08%,-.2%);filter:brightness(1.18)}}
+@keyframes polishLocalWater{0%{transform:translateY(-.38%);opacity:0}20%{opacity:.58}78%{opacity:.58}100%{transform:translateY(.38%);opacity:0}}
+.ambient-hidden .polish-local-patch img{animation-play-state:paused}
+.polish-post-drop{width:1px!important;background:linear-gradient(transparent,#bfc6c9 80%,#e6e8e8);animation:polishPostDrop var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes polishPostDrop{0%,88%{opacity:0;transform:translateY(var(--travel))}90%{opacity:.55;transform:translateY(var(--travel))}99.9%{opacity:.7;transform:translateY(0)}100%{opacity:0;transform:translateY(0)}}
+.polish-post-ring{animation-name:polishPostRing}
+@keyframes polishPostRing{0%{transform:scale(.1);opacity:.8}13%{transform:scale(1);opacity:0}100%{transform:scale(1);opacity:0}}
+.polish-fault{background:radial-gradient(ellipse,#000c 2%,#1117 35%,transparent 73%);animation:polishFault var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes polishFault{0%,4%{opacity:.85}8%,100%{opacity:0}5%{opacity:.38}}
+.polish-barn-rain{overflow:hidden;clip-path:polygon(0 4%,94% 0,100% 100%,3% 100%)}
+.polish-barn-rain i{position:absolute;pointer-events:none}
+.farm-silk{transform-origin:50% 0;animation:polishSilk 9s ease-in-out infinite}
+.sacristy-collectible-web{transform-origin:top right;animation:polishSilk 12s ease-in-out infinite}
+@keyframes polishSilk{0%,25%,90%,100%{transform:rotate(0)}43%{transform:rotate(.9deg)}64%{transform:rotate(-.8deg)}}
+@media(prefers-reduced-motion:reduce){.farm-silk,.sacristy-collectible-web{animation:none}}
+.reduce .farm-silk,.reduce .sacristy-collectible-web{animation:none}
+.farm-woman-departure{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background-size:400% 100%;background-repeat:no-repeat;user-select:none}
+@media(prefers-reduced-motion:reduce){.farm-woman-departure{display:none}}
+.reduce .farm-woman-departure{display:none}
+
+.polish-held-steam{position:absolute;pointer-events:none;background:radial-gradient(ellipse,#d1d1d16b,transparent 70%);animation:polishSteam 4.8s ease-out infinite}
+.polish-yard-leaf{animation:polishYardLeaf var(--time) linear infinite;animation-delay:var(--delay)}
+@keyframes polishYardLeaf{0%,52%{opacity:0;transform:translate(0,0) rotate(0)}56%{opacity:.8}78%{opacity:.8;transform:translate(1080%,-190%) rotate(260deg)}90%,100%{opacity:0;transform:translate(1750%,15%) rotate(460deg)}}
+
+.cemetery-chop-motion{pointer-events:none;transform-origin:70% 70%;animation:cemeteryChop .85s ease-in-out both}
+@keyframes cemeteryChop{0%{opacity:0;transform:rotate(-35deg)}20%{opacity:1}40%{transform:rotate(20deg)}60%{transform:rotate(-26deg)}82%{transform:rotate(22deg);opacity:1}100%{opacity:0;transform:rotate(23deg)}}
+@media(prefers-reduced-motion:reduce){.cemetery-chop-motion{display:none}}
+.reduce .cemetery-chop-motion{display:none}

@@ -36,7 +36,7 @@ test('exactly 25 recruited monster ids resolve to existing approved R2 sources',
   const r=signatureRecording(id);assert.ok(r,id);
   assert.match(r.url,/^https:\/\/assets\.lastlanternworkshop\.com\/my-beautiful-nightmares\/(voice|audio)\/[a-f0-9]{64}\//);
   if(id==='hellhound')assert.equal(r.url,hellhoundBark);
-  else assert.equal(voiceAssets.find(v=>v.speaker===r.speaker&&v.text===r.text)?.file,r.url);
+  else assert.equal(voiceAssets.find(v=>v.speaker===r.speaker&&v.text===r.text)?.file?.startsWith('./') ? new URL(voiceAssets.find(v=>v.speaker===r.speaker&&v.text===r.text).file,new URL('../voice.mjs',import.meta.url)).href : voiceAssets.find(v=>v.speaker===r.speaker&&v.text===r.text)?.file,r.url);
   urls.add(r.url);
  }
  assert.equal(urls.size,25);

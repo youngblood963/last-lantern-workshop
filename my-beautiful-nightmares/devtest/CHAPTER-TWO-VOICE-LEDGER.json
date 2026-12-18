@@ -1,0 +1,950 @@
+{
+  "model": "eleven_v4",
+  "approvedHumanVoice": "Kendall - Comforting",
+  "archivedGeneration": "vyfbaPGRY4sgRgKTNf2r",
+  "creditsSpent": 926,
+  "recordings": [
+    {
+      "id": "ch2-01",
+      "speaker": "Undertaker",
+      "text": "What are you doing in my house?",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 31,
+        "price_cents": 0.62,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "oD4eewTcgDph5MuIxZvU",
+        "session_ids": [
+          "jibRitww0MlgcPyTsbpP",
+          "0A9fVoGuxIbSRkW6o07S"
+        ]
+      },
+      "takes": [
+        {
+          "id": "oKHUVjivc1BMxa7r1bsw",
+          "status": "completed",
+          "credits": 15.5,
+          "duration": 2.037551,
+          "downloadVerified": true,
+          "alignmentText": "What are you doing in my house?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.0,
+          "truePeakDb": -2.6,
+          "sha256": "47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54"
+        },
+        {
+          "id": "LrtvRVkUOf8MRpKl36K2",
+          "status": "completed",
+          "credits": 15.5,
+          "duration": 2.194286,
+          "downloadVerified": true,
+          "alignmentText": "What are you doing in my house?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -16.9,
+          "truePeakDb": -3.0,
+          "sha256": "18177fa09933d6494e27bde91b69b194668eac149047fa11cf39da6a8887b0fd"
+        }
+      ],
+      "chosenGeneration": "oKHUVjivc1BMxa7r1bsw",
+      "file": "voice-chapter-two/ch2-01.mp3",
+      "sha256": "47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54",
+      "playbackTrimDb": -4.0,
+      "durationSeconds": 2.037551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/47a070aa24715593095c09b7697d48a5a3ceb96e8f2f83f07e48512718535a54/ch2-01.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-02",
+      "speaker": "Lottie",
+      "text": "Oh! I'm terribly sorry. I was looking for something to help an injured friend. He's got a rather unfortunate skin condition...",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 126,
+        "price_cents": 2.52,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "fC5CFfadCg0o20kGZXXM",
+        "session_ids": [
+          "yvMcG5CqdYmR76zMAYIW",
+          "ecleLTsYJdHLGIQL3vIU"
+        ]
+      },
+      "takes": [
+        {
+          "id": "Fmxqxj2bllVSYkunqvCO",
+          "status": "completed",
+          "credits": 63,
+          "duration": 9.404082,
+          "downloadVerified": true,
+          "alignmentText": "Oh! I'm terribly sorry. I was looking for something to help an injured friend. He's got a rather unfortunate skin condition...",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -22.3,
+          "truePeakDb": -2.2,
+          "sha256": "778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3"
+        },
+        {
+          "id": "L5UQGi3EkHo9l6GmprNN",
+          "status": "completed",
+          "credits": 63,
+          "duration": 9.247347,
+          "downloadVerified": true,
+          "alignmentText": "Oh! I'm terribly sorry. I was looking for something to help an injured friend. He's got a rather unfortunate skin condition...",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -22.5,
+          "truePeakDb": -5.8,
+          "sha256": "508e0a2551c76752e3b0c9499c970879d2bc56b8df226b8504ce4106f10315ed"
+        }
+      ],
+      "chosenGeneration": "Fmxqxj2bllVSYkunqvCO",
+      "file": "voice-chapter-two/ch2-02.mp3",
+      "sha256": "778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3",
+      "playbackTrimDb": 0,
+      "durationSeconds": 9.404082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/778ac80f8829580b1d17ad9fe66dbb71d1ef0115bb3f63fc4caa3f1b67a6fae3/ch2-02.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-03",
+      "speaker": "Undertaker",
+      "text": "Hmm... I might have something that could help. Now, where did I put it?",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 71,
+        "price_cents": 1.42,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "CD3il6OMnGy281R3PCb3",
+        "session_ids": [
+          "J1Xe3Zx3piafbIwhlA6p",
+          "gu3H0EAHRJx9s2MwVMOs"
+        ]
+      },
+      "takes": [
+        {
+          "id": "C5gZPkanTXojvLzVOAYn",
+          "status": "completed",
+          "credits": 35.5,
+          "duration": 5.955918,
+          "downloadVerified": true,
+          "alignmentText": "Hmm... I might have something that could help. Now, where did I put it?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -20.5,
+          "truePeakDb": -3.2,
+          "sha256": "55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343"
+        },
+        {
+          "id": "R4cz9P62HJTykbPz1gdN",
+          "status": "completed",
+          "credits": 35.5,
+          "duration": 5.564082,
+          "downloadVerified": true,
+          "alignmentText": "Hmm... I might have something that could help. Now, where did I put it?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -20.3,
+          "truePeakDb": -3.0,
+          "sha256": "eddfc620634f3d9d0cf128e7601dd86c9d9fa286feab9b59d54091b77b99a3e8"
+        }
+      ],
+      "chosenGeneration": "C5gZPkanTXojvLzVOAYn",
+      "file": "voice-chapter-two/ch2-03.mp3",
+      "sha256": "55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343",
+      "playbackTrimDb": -0.5,
+      "durationSeconds": 5.955918,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/55c7c590bc13bf7864b64cf4b8237431d3825d37426dabdd5310c1f5b9c72343/ch2-03.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-04",
+      "speaker": "Undertaker",
+      "text": "Oh dear... I really hope I didn't... No, surely I couldn't have...",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 66,
+        "price_cents": 1.32,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "sVlRnY8bDVQkwP3oW5pi",
+        "session_ids": [
+          "oCQZoQkGdq5C4mkwybMk",
+          "QgUtZKwVs8Ag120Ub2FJ"
+        ]
+      },
+      "takes": [
+        {
+          "id": "F0wug7JOvER3LWqy07GI",
+          "status": "completed",
+          "credits": 33,
+          "duration": 5.485714,
+          "downloadVerified": true,
+          "alignmentText": "Oh dear... I really hope I didn't... No, surely I couldn't have...",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -19.2,
+          "truePeakDb": -2.4,
+          "sha256": "6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9"
+        },
+        {
+          "id": "kMpQZwfoYFDic8GF9siO",
+          "status": "completed",
+          "credits": 33,
+          "duration": 5.250612,
+          "downloadVerified": true,
+          "alignmentText": "Oh dear... I really hope I didn't... No, surely I couldn't have...",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -18.8,
+          "truePeakDb": -2.5,
+          "sha256": "e2247736a3de7127e2612762f241cac2d55f2ead68c5ac7479a6d735b02d574c"
+        }
+      ],
+      "chosenGeneration": "F0wug7JOvER3LWqy07GI",
+      "file": "voice-chapter-two/ch2-04.mp3",
+      "sha256": "6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9",
+      "playbackTrimDb": -1.8,
+      "durationSeconds": 5.485714,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/6020af0ae3f791ffc00fc28b22e3753d05aba691ff5c09b595a8d7d51dedbae9/ch2-04.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-05",
+      "speaker": "Undertaker",
+      "text": "The shovel is in the gravedigger's shed, beyond the old burial grounds behind the cottage.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 89.99999999999999,
+        "price_cents": 1.7999999999999998,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "hxCw2xKBtqiud1Mv6ElU",
+        "session_ids": [
+          "dSs1NvbbCJckVqCYfOSL",
+          "BDk8OuVuwG3893MIjJoE"
+        ]
+      },
+      "takes": [
+        {
+          "id": "KwWnJVWiiKjDpGrx9pes",
+          "status": "completed",
+          "credits": 44.99999999999999,
+          "duration": 5.146122,
+          "downloadVerified": true,
+          "alignmentText": "The shovel is in the gravedigger's shed, beyond the old burial grounds behind the cottage.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.1,
+          "truePeakDb": -2.5,
+          "sha256": "8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2"
+        },
+        {
+          "id": "OZpkdiToWZX9jre7tr50",
+          "status": "completed",
+          "credits": 44.99999999999999,
+          "duration": 5.146122,
+          "downloadVerified": true,
+          "alignmentText": "The shovel is in the gravedigger's shed, beyond the old burial grounds behind the cottage.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.0,
+          "truePeakDb": -2.0,
+          "sha256": "20a87afd45d75f61fa4d9ad546eee57691d5e7e0457c3070827777d3ed20eb25"
+        }
+      ],
+      "chosenGeneration": "KwWnJVWiiKjDpGrx9pes",
+      "file": "voice-chapter-two/ch2-05.mp3",
+      "sha256": "8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2",
+      "playbackTrimDb": -3.9,
+      "durationSeconds": 5.146122,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/8db036533a380812ae4f024afbbdb9dbd82359ce20e2eeaae170406cb5bc7ac2/ch2-05.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-06",
+      "speaker": "Lottie",
+      "text": "Is this what you were looking for?",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 34,
+        "price_cents": 0.68,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "V4d4CnW96Ma6KkqphqIN",
+        "session_ids": [
+          "PM4rd11mCs2I8cJrfC5v",
+          "bFRhcLS8BVXSl5yOsOfH"
+        ]
+      },
+      "takes": [
+        {
+          "id": "kx09lcuS5kkrqD2QgNAJ",
+          "status": "completed",
+          "credits": 17,
+          "duration": 2.115918,
+          "downloadVerified": true,
+          "alignmentText": "Is this what you were looking for?",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -19.6,
+          "truePeakDb": -6.3,
+          "sha256": "746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2"
+        },
+        {
+          "id": "Xt76kEzJg1KY16PV62vq",
+          "status": "completed",
+          "credits": 17,
+          "duration": 2.037551,
+          "downloadVerified": true,
+          "alignmentText": "Is this what you were looking for?",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -19.6,
+          "truePeakDb": -6.7,
+          "sha256": "728b9549a3532febd63cc9cb04d0bd71e776cda7d027898bd610cb7f1bf156dd"
+        }
+      ],
+      "chosenGeneration": "kx09lcuS5kkrqD2QgNAJ",
+      "file": "voice-chapter-two/ch2-06.mp3",
+      "sha256": "746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2",
+      "playbackTrimDb": -1.4,
+      "durationSeconds": 2.115918,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/746a965933d1a0d7c9291c1dfa989124f2ff302f9402cbf8c8fb1bc184ee84e2/ch2-06.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-07",
+      "speaker": "Undertaker",
+      "text": "Why, yes! Where on earth did you find it?",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 41,
+        "price_cents": 0.8200000000000001,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "P9BgmNIYfV97yyBmk2WG",
+        "session_ids": [
+          "dreOzSPtdoEv9i6ftI25",
+          "L0VCK0seFn0LPXJxfGSw"
+        ]
+      },
+      "takes": [
+        {
+          "id": "nMGLA0MjtPiLaeQbXLzg",
+          "status": "completed",
+          "credits": 20.5,
+          "duration": 3.239184,
+          "downloadVerified": true,
+          "alignmentText": "Why, yes! Where on earth did you find it?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.9,
+          "truePeakDb": -1.1,
+          "sha256": "29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3"
+        },
+        {
+          "id": "yyoqfOaJglsp2Tg5Q6HZ",
+          "status": "completed",
+          "credits": 20.5,
+          "duration": 3.395918,
+          "downloadVerified": true,
+          "alignmentText": "Why, yes! Where on earth did you find it?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.5,
+          "truePeakDb": -1.3,
+          "sha256": "b53ce28c24560747cfe2eb3e3bbd9082d50111f7c496a35b941577ae5c3cbd08"
+        }
+      ],
+      "chosenGeneration": "nMGLA0MjtPiLaeQbXLzg",
+      "file": "voice-chapter-two/ch2-07.mp3",
+      "sha256": "29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3",
+      "playbackTrimDb": -3.1,
+      "durationSeconds": 3.239184,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/29eb1e74a017fc7df177b5e514bf8aef497b14a638675d49a99cf6af24c8d8c3/ch2-07.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-08",
+      "speaker": "Lottie",
+      "text": "Ohhh... around...",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 17,
+        "price_cents": 0.34,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "rfkYvDhCShzC9lfNDYC5",
+        "session_ids": [
+          "mluwx0lazn21pyfYZewm",
+          "WbWWJlCTG3P7tnDNkjB5"
+        ]
+      },
+      "takes": [
+        {
+          "id": "EWvnTxHao7Y49hlYdPNr",
+          "status": "completed",
+          "credits": 8.5,
+          "duration": 2.586122,
+          "downloadVerified": true,
+          "alignmentText": "Ohhh... around...",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -25.1,
+          "truePeakDb": -11.8,
+          "sha256": "a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3"
+        },
+        {
+          "id": "lvhIsgcutI293CSbAWRz",
+          "status": "completed",
+          "credits": 8.5,
+          "duration": 2.586122,
+          "downloadVerified": true,
+          "alignmentText": "Ohhh... around...",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -26.0,
+          "truePeakDb": -12.8,
+          "sha256": "a895aee0399cb0ab264a70d297bbcdff3b8a64b8f259cbdb489eb12134b162a7"
+        }
+      ],
+      "chosenGeneration": "EWvnTxHao7Y49hlYdPNr",
+      "file": "voice-chapter-two/ch2-08.mp3",
+      "sha256": "a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3",
+      "playbackTrimDb": 0,
+      "durationSeconds": 2.586122,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a558f1cf8d32c9f145dddf2506d53878217c9cfc9edb7e08a838065c567968d3/ch2-08.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-09",
+      "speaker": "Undertaker",
+      "text": "Well, I'm grateful you found it. You're welcome to keep it. I hope it helps your friend.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 87.99999999999999,
+        "price_cents": 1.7599999999999998,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "qUtfAgWZJKaX7uFF3UmO",
+        "session_ids": [
+          "T9FaJIAkzxbwaIfu72Mt",
+          "w9Rugsl774QL4di0fjEp"
+        ]
+      },
+      "takes": [
+        {
+          "id": "dn1jXQtraKz5cXi7SQGK",
+          "status": "completed",
+          "credits": 43.99999999999999,
+          "duration": 5.250612,
+          "downloadVerified": true,
+          "alignmentText": "Well, I'm grateful you found it. You're welcome to keep it. I hope it helps your friend.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.8,
+          "truePeakDb": -1.5,
+          "sha256": "51ecc682d095103418c4894ecc3955041fc734f5d02f9fcfdb9d89332dc40957"
+        },
+        {
+          "id": "IDa9bRnhK3N1150VycxC",
+          "status": "completed",
+          "credits": 43.99999999999999,
+          "duration": 5.067755,
+          "downloadVerified": true,
+          "alignmentText": "Well, I'm grateful you found it. You're welcome to keep it. I hope it helps your friend.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.9,
+          "truePeakDb": -1.6,
+          "sha256": "c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272"
+        }
+      ],
+      "chosenGeneration": "IDa9bRnhK3N1150VycxC",
+      "file": "voice-chapter-two/ch2-09.mp3",
+      "sha256": "c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272",
+      "playbackTrimDb": -3.1,
+      "durationSeconds": 5.067755,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c97b55bbe5975e994fe69beacdba234b5eca83fa9f7059e3d59e887bad829272/ch2-09.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-10",
+      "speaker": "Lottie",
+      "text": "Would you like to come along? You certainly know a lot about dead things!",
+      "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 73,
+        "price_cents": 1.46,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "xLPIMuGLMWyqxzHkQ3Dq",
+        "session_ids": [
+          "XnB6nPCa9Pneei6884jI",
+          "I4hFJt6wvHmOFmiXJsOg"
+        ]
+      },
+      "takes": [
+        {
+          "id": "EDC4b6wn3UwPODRsIpmA",
+          "status": "completed",
+          "credits": 36.5,
+          "duration": 4.989388,
+          "downloadVerified": true,
+          "alignmentText": "Would you like to come along? You certainly know a lot about dead things!",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -20.1,
+          "truePeakDb": -2.5,
+          "sha256": "4506f0d6223dc629b9da4dcfe5415adf078e54be7fd94f203cfebe99a610da04"
+        },
+        {
+          "id": "OE2dGK29MSRxyyI0TbyR",
+          "status": "completed",
+          "credits": 36.5,
+          "duration": 5.067755,
+          "downloadVerified": true,
+          "alignmentText": "Would you like to come along? You certainly know a lot about dead things!",
+          "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+          "lufs": -20.8,
+          "truePeakDb": -4.0,
+          "sha256": "4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6"
+        }
+      ],
+      "chosenGeneration": "OE2dGK29MSRxyyI0TbyR",
+      "file": "voice-chapter-two/ch2-10.mp3",
+      "sha256": "4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6",
+      "playbackTrimDb": -0.2,
+      "durationSeconds": 5.067755,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4a12b480dda170265a87ccb08a31ae0f0fb2570a287ffcc8986f2adbc0b5ecf6/ch2-10.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-11",
+      "speaker": "Undertaker",
+      "text": "Well, I suppose the dead aren't going anywhere.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": null,
+      "estimate": {
+        "credits": 47,
+        "price_cents": 0.94,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "pSzoLOfG8pCANFE3CvPL",
+        "session_ids": [
+          "aJuIPwP0O6YI1nXIWbkj",
+          "z4A3jg1GO5XzUc8ScGl5"
+        ]
+      },
+      "takes": [
+        {
+          "id": "arCZRErl1KaoY4WjSS92",
+          "status": "completed",
+          "credits": 23.5,
+          "duration": 3.004082,
+          "downloadVerified": true,
+          "alignmentText": "Well, I suppose the dead aren't going anywhere.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -18.1,
+          "truePeakDb": -1.5,
+          "sha256": "e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07"
+        },
+        {
+          "id": "XXUAh4JZFP6NBiTY1QtX",
+          "status": "completed",
+          "credits": 23.5,
+          "duration": 3.004082,
+          "downloadVerified": true,
+          "alignmentText": "Well, I suppose the dead aren't going anywhere.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.7,
+          "truePeakDb": -1.5,
+          "sha256": "abb33fccdf59ec561e8154a105224d3d5fbf4f26d3e3653f0af02af6efe19d3c"
+        }
+      ],
+      "chosenGeneration": "arCZRErl1KaoY4WjSS92",
+      "file": "voice-chapter-two/ch2-11.mp3",
+      "sha256": "e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07",
+      "playbackTrimDb": -2.9,
+      "durationSeconds": 3.004082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/e3ce0b05f50bb66c12ac4b7b0a275779afb9b01c825cea50b27116041ec85e07/ch2-11.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-12",
+      "speaker": "Undertaker",
+      "text": "Any luck at the grave?",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": {
+        "speaker": "Undertaker",
+        "text": "Any luck at the grave?",
+        "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c4d71b693acb4240b285da8637890a61ca2d763092d80c5e8bc464d70a3fdb32/undertaker-caQC8LRJyhRj6osmTiol.mp3",
+        "generationId": "caQC8LRJyhRj6osmTiol",
+        "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+      },
+      "estimate": {
+        "credits": 21.999999999999996,
+        "price_cents": 0.43999999999999995,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "WYRebpMaEm9GTcs916ld",
+        "session_ids": [
+          "lbmHbZHruPVXaHXwcq9u",
+          "3w2TVlvBFlbNilGuqlnj"
+        ]
+      },
+      "takes": [
+        {
+          "id": "2juIPpDfhSXBN51gg5bE",
+          "status": "completed",
+          "credits": 10.999999999999998,
+          "duration": 1.567347,
+          "downloadVerified": true,
+          "alignmentText": "Any luck at the grave?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.7,
+          "truePeakDb": -1.2,
+          "sha256": "915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc"
+        },
+        {
+          "id": "wGPuUV2P28cVs0z2FTLD",
+          "status": "completed",
+          "credits": 10.999999999999998,
+          "duration": 1.567347,
+          "downloadVerified": true,
+          "alignmentText": "Any luck at the grave?",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.1,
+          "truePeakDb": -1.5,
+          "sha256": "3832f8172851b058c86c31ec5a911052b30038fe740e50ad13a0952ac25dc2f6"
+        }
+      ],
+      "chosenGeneration": "2juIPpDfhSXBN51gg5bE",
+      "file": "voice-chapter-two/ch2-12.mp3",
+      "sha256": "915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc",
+      "playbackTrimDb": -3.3,
+      "durationSeconds": 1.567347,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/915543c297a5a3aa93f8434af7105497254e5b04c06b63ce7dd5c52881bce4cc/ch2-12.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-13",
+      "speaker": "Undertaker",
+      "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": {
+        "speaker": "Undertaker",
+        "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
+        "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/757ca652241c127bf2a9e15f8d4eeafb86efd3d2cbabdb0f2e3b63ecbbd89d24/undertaker-c6oCzHx9vcrduFfHUz3c.mp3",
+        "generationId": "c6oCzHx9vcrduFfHUz3c",
+        "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+      },
+      "estimate": {
+        "credits": 62,
+        "price_cents": 1.24,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "4RGuQE2rkoTiOPagOeBX",
+        "session_ids": [
+          "voOLettVnlvhh2v7ubV1",
+          "2oa32mayA26gG89eNhOs"
+        ]
+      },
+      "takes": [
+        {
+          "id": "kABHkt0Ibg4LrnskXTHC",
+          "status": "completed",
+          "credits": 31,
+          "duration": 4.127347,
+          "downloadVerified": true,
+          "alignmentText": "Alright, Teddy. Come along, old friend. It's time we were off.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -16.8,
+          "truePeakDb": -1.5,
+          "sha256": "3377214819d323e23550235317c4d3cf09c2fba022892627b6c00e1743e1f892"
+        },
+        {
+          "id": "lQ7p0Qp7EkiCXps78J3p",
+          "status": "completed",
+          "credits": 31,
+          "duration": 4.127347,
+          "downloadVerified": true,
+          "alignmentText": "Alright, Teddy. Come along, old friend. It's time we were off.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -17.2,
+          "truePeakDb": -1.8,
+          "sha256": "13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336"
+        }
+      ],
+      "chosenGeneration": "lQ7p0Qp7EkiCXps78J3p",
+      "file": "voice-chapter-two/ch2-13.mp3",
+      "sha256": "13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336",
+      "playbackTrimDb": -3.8,
+      "durationSeconds": 4.127347,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/13c5fe5cec70ee5653b4b5ab95c022e30444c700a59e44baa54256506e94c336/ch2-13.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-14",
+      "speaker": "Undertaker",
+      "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": {
+        "speaker": "Undertaker",
+        "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+        "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/df1bd17e546fd2696f15a433fcfce1bdf976b9b82f95d068406abb0499eef4e7/undertaker-4DprUNqQCFDjgfOu0xSk.mp3",
+        "generationId": "4DprUNqQCFDjgfOu0xSk",
+        "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+      },
+      "estimate": {
+        "credits": 67,
+        "price_cents": 1.34,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "mgFx9nzBhxAPTErFN2Qb",
+        "session_ids": [
+          "tHOVbsVWY6eb7cXVgnh9",
+          "7SBt90WNPDHNbjhHid5h"
+        ]
+      },
+      "takes": [
+        {
+          "id": "C2IGpCjPWzXIE8DyyYAF",
+          "status": "completed",
+          "credits": 33.5,
+          "duration": 4.519184,
+          "downloadVerified": true,
+          "alignmentText": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -19.1,
+          "truePeakDb": -1.8,
+          "sha256": "c45a27e18bd8bacb1a868f497f33df52273899177e399b1df91c6804dcd7bc7a"
+        },
+        {
+          "id": "2DkbsqJsQipJZEvzWFds",
+          "status": "completed",
+          "credits": 33.5,
+          "duration": 4.597551,
+          "downloadVerified": true,
+          "alignmentText": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -19.4,
+          "truePeakDb": -3.0,
+          "sha256": "fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284"
+        }
+      ],
+      "chosenGeneration": "2DkbsqJsQipJZEvzWFds",
+      "file": "voice-chapter-two/ch2-14.mp3",
+      "sha256": "fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284",
+      "playbackTrimDb": -1.6,
+      "durationSeconds": 4.597551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/fd1904bc220f096eb2a8cd5c09202cff21c988243e3cb7f0fa8780db55cb7284/ch2-14.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-15",
+      "speaker": "Undertaker",
+      "text": "You found it! I suppose I owe you a favor.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": {
+        "speaker": "Undertaker",
+        "text": "You found it! I suppose I owe you a favor.",
+        "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/00cfaca3d36428323ed8aeec0cb91211720e044ba5eda1c156201fabb1091d2e/undertaker-faC0M6aRRTkTJIyzq6Ed.mp3",
+        "generationId": "faC0M6aRRTkTJIyzq6Ed",
+        "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+      },
+      "estimate": {
+        "credits": 42.00000000000001,
+        "price_cents": 0.8400000000000001,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "wA5TRWbR9eeJNmh4HasJ",
+        "session_ids": [
+          "ipkoQCsrZLtmGLBmGucF",
+          "sKg3OYyG5U45wbRA1J9T"
+        ]
+      },
+      "takes": [
+        {
+          "id": "9zxasimiwdRl2C3R1JVC",
+          "status": "completed",
+          "credits": 21.000000000000004,
+          "duration": 3.317551,
+          "downloadVerified": true,
+          "alignmentText": "You found it! I suppose I owe you a favor.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -16.0,
+          "truePeakDb": -1.2,
+          "sha256": "1f08f046d27358b3ebf469015ce7d3f814497ca0f46ee29e56d53c64e4dccf38"
+        },
+        {
+          "id": "DzRQIibu9F3k7HqFHcNL",
+          "status": "completed",
+          "credits": 21.000000000000004,
+          "duration": 3.317551,
+          "downloadVerified": true,
+          "alignmentText": "You found it! I suppose I owe you a favor.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -16.2,
+          "truePeakDb": -1.8,
+          "sha256": "4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7"
+        }
+      ],
+      "chosenGeneration": "DzRQIibu9F3k7HqFHcNL",
+      "file": "voice-chapter-two/ch2-15.mp3",
+      "sha256": "4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7",
+      "playbackTrimDb": -4.8,
+      "durationSeconds": 3.317551,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/4ac3ddf0ca0bf3a1292ae0ed60f65cb659a1ec95e1d374821d939deb355061e7/ch2-15.mp3?v=chapter-two-release-2"
+    },
+    {
+      "id": "ch2-16",
+      "speaker": "Undertaker",
+      "text": "You can tell a lot by what someone leaves behind.",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "status": "verified alignment and decoded audio",
+      "priorMapping": {
+        "speaker": "Undertaker",
+        "text": "You can tell a lot by what someone leaves behind.",
+        "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a8790bdeb9886f45addf206e9af322fc4761da20d22ad631d49fba3ed1661175/undertaker-7G7TnAC9dqvEtJDV44jP.mp3",
+        "generationId": "7G7TnAC9dqvEtJDV44jP",
+        "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+      },
+      "estimate": {
+        "credits": 49,
+        "price_cents": 0.98,
+        "generations_count": 2,
+        "currency": "usd",
+        "estimated_runtime_seconds": 5
+      },
+      "run": {
+        "flow_id": "cOHIfFJO9wUCWhthvPTp",
+        "session_ids": [
+          "t64e2Snr3K9r40zdnK0g",
+          "QW9MukEJllnfs3Ud9wtB"
+        ]
+      },
+      "takes": [
+        {
+          "id": "ZNyKStMDXmgR6fkAufEb",
+          "status": "completed",
+          "credits": 24.5,
+          "duration": 3.082449,
+          "downloadVerified": true,
+          "alignmentText": "You can tell a lot by what someone leaves behind.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -18.1,
+          "truePeakDb": -2.9,
+          "sha256": "65f73c73933979c5fe867b36db31811e2f41c73c0c6bba4f7b3e19c70466f019"
+        },
+        {
+          "id": "umexDCDdYM0G3vH0oMYO",
+          "status": "completed",
+          "credits": 24.5,
+          "duration": 3.004082,
+          "downloadVerified": true,
+          "alignmentText": "You can tell a lot by what someone leaves behind.",
+          "voiceId": "EHv5lWelUfHBY3RU1D50",
+          "lufs": -18.4,
+          "truePeakDb": -2.8,
+          "sha256": "5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b"
+        }
+      ],
+      "chosenGeneration": "umexDCDdYM0G3vH0oMYO",
+      "file": "voice-chapter-two/ch2-16.mp3",
+      "sha256": "5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b",
+      "playbackTrimDb": -2.6,
+      "durationSeconds": 3.004082,
+      "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/5bfee94e4d08dd60bf2dec1ac90d2fa76df73d182ef39c69d628163d7250a83b/ch2-16.mp3?v=chapter-two-release-2"
+    }
+  ],
+  "retiredAfterReplacement": [
+    {
+      "speaker": "Undertaker",
+      "text": "Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.",
+      "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77ae6fe2be574854ced4bb5d1a85ae54d624d7a18c3943ecd70a8c68337b5de0/undertaker-human-intro.mp3?v=undertaker-human-intro-1",
+      "generationId": "vyfbaPGRY4sgRgKTNf2r",
+      "voiceId": "EHv5lWelUfHBY3RU1D50",
+      "playbackTrimDb": -4.5
+    },
+    {
+      "speaker": "Undertaker",
+      "text": "I can\u2019t find my shovel. Can\u2019t dig a grave with a coffee cup, can I?",
+      "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/04c2621ebcc6f46f3f75db2f8638c5052bb5246b9500e5d68e28e9dd449ed07a/undertaker-dm7ElAApFRK9gUZnzOL5.mp3",
+      "generationId": "dm7ElAApFRK9gUZnzOL5",
+      "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    },
+    {
+      "speaker": "Undertaker",
+      "text": "My shovel! Hang on. Things remember more than folks think.",
+      "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0491d7b266c5d2f7852c94f3830605ea1ba89f7354e2581ea01e38d42968735c/undertaker-PvWYTxbrjBBn3wCn2PFv.mp3",
+      "generationId": "PvWYTxbrjBBn3wCn2PFv",
+      "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    },
+    {
+      "speaker": "Undertaker",
+      "text": "For crying out loud! You just found it for me! Oh, alright...",
+      "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c7d46e5ba2ef9bf7c3c3380608147277237114d23587c5277458766d106f7663/undertaker-aWgoVqgFYfwjpylcCiU3.mp3",
+      "generationId": "aWgoVqgFYfwjpylcCiU3",
+      "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    },
+    {
+      "speaker": "Undertaker",
+      "text": "A deal\u2019s a deal. If another thing has a memory to tell, you know where to find me.",
+      "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7862bc62426e40baf9702cb2c8508f0cdd92677bedee0aab2204daa64e82d320/undertaker-0CVUnwDZ6J8sSdAAhbsz.mp3",
+      "generationId": "0CVUnwDZ6J8sSdAAhbsz",
+      "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    }
+  ],
+  "estimatedCredits": 926,
+  "storageRecording": {
+    "file": "art/voices/lottie-storage-dark.mp3",
+    "sha256": "a897971150db8e588ea272480e7e1b09f84d66040cd099970488fdc3118c7622",
+    "chosenGeneration": "AKg6N6TsEOP7tcAkRcHK",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "speaker": "Lottie",
+    "text": "It's pitch black in here! Do we have something that could help us see?",
+    "r2Url": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a897971150db8e588ea272480e7e1b09f84d66040cd099970488fdc3118c7622/lottie-storage-dark.mp3?v=chapter-two-release-2"
+  }
+}

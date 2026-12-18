@@ -11,6 +11,7 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
   const manifest=JSON.parse(manifestText.slice(manifestText.indexOf('['),manifestText.lastIndexOf(';')).trim());
   const map=new Map(manifest.map(x=>[`${x.speaker}\0${x.text}`,x]));
   const recasts=['old-woman-final-batch-two','original-gargoyle-final-batch-three'].map(d=>JSON.parse(fs.readFileSync(path.join(root,'docs/audio-archive',d,'manifest.json'),'utf8')));
+  const chapterTwo=JSON.parse(fs.readFileSync(path.join(root,'my-beautiful-nightmares/devtest/CHAPTER-TWO-VOICE-LEDGER.json'),'utf8'));
   assert.equal(inv.recovered.length,78);
   assert.equal(inv.unrecovered.length,0);
   for(const x of inv.recovered) {
@@ -26,6 +27,16 @@ test('all recovered dialogue has exact source and R2 mappings; remaining gaps st
       const replacement=recast.recordings.find(r=>r.speaker===x.speaker&&r.text===x.text);
       if(replacement){assert.equal(a.voiceId,recast.voiceId);assert.equal(a.generationId,replacement.generationId);assert.equal(a.file,replacement.r2Url);assert.ok(fs.readFileSync(path.join(root,x.sourceFile),'utf8').includes(x.text));}
       else assert.equal(a,undefined,'superseded original must not be an active mapping');
+      continue;
+    }
+    const replacement=chapterTwo.recordings.find(r=>r.speaker===x.speaker&&r.text===x.text&&r.priorMapping);
+    if(replacement){
+      assert.equal(replacement.priorMapping.generationId,x.generationId);
+      assert.equal(replacement.priorMapping.voiceId,x.voiceId);
+      assert.equal(replacement.priorMapping.file,x.r2Url);
+      assert.ok(fs.existsSync(path.join(root,x.originalPath)));
+      assert.ok(fs.existsSync(path.join(root,x.productionPath)));
+      assert.equal(a.voiceId,replacement.voiceId);assert.equal(a.generationId,replacement.chosenGeneration);assert.equal(a.file,replacement.r2Url);
       continue;
     }
     assert.ok(a, `missing mapping: ${x.speaker}: ${x.text}`);

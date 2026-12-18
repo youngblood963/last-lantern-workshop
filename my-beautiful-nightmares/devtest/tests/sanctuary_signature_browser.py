@@ -34,13 +34,21 @@ def verify(page,id,name):
  assert p['width']>=44 and p['height']>=44 and p['y']>=r['y']+r['height']-1,(name,p,r)
  rec=page.evaluate("""async id=>(await import('./voice.mjs?v=hide-dialogue-unified-1')).signatureRecording(id)""",id)
  player.click()
- page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
+ try:
+  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
+ except Exception:
+  print('Signature media diagnostics',rec,page.evaluate("""()=>window.__sanctuaryAudio.slice(-4).map(a=>({initial:a.initial,src:a.src,network:a.networkState,ready:a.readyState,error:a.error?.message,time:a.currentTime,paused:a.paused}))"""),flush=True)
+  raise
  assert player.get_attribute('aria-pressed')=='true'
  assert page.evaluate("""url=>window.__sanctuaryAudio.filter(a=>a.initial===url&&!a.paused).length""",rec['url'])==1
  player.click();assert player.get_attribute('aria-pressed')=='false'
  assert page.evaluate("""url=>window.__sanctuaryAudio.every(a=>a.initial!==url||a.paused)""",rec['url'])
  player.click()
- page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
+ try:
+  page.wait_for_function("""url=>window.__sanctuaryAudio.some(a=>a.initial===url&&a.currentTime>0&&!a.paused)""",arg=rec['url'],timeout=20000)
+ except Exception:
+  print('Signature media diagnostics',rec,page.evaluate("""()=>window.__sanctuaryAudio.slice(-4).map(a=>({initial:a.initial,src:a.src,network:a.networkState,ready:a.readyState,error:a.error?.message,time:a.currentTime,paused:a.paused}))"""),flush=True)
+  raise
  page.get_by_role('button',name='Back to Sanctuary').click()
  assert page.evaluate("""url=>window.__sanctuaryAudio.every(a=>a.initial!==url||a.paused)""",rec['url'])
  print(name,'actual R2 playback, stop, replay, exit verified',flush=True)

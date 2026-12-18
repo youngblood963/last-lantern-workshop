@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,15 @@ for (const asset of manifest) {
   const key = `${asset.speaker}\0${asset.text}`;
   if (mapping.has(key)) errors.push(`duplicate exact dialogue mapping: ${asset.speaker}: ${asset.text}`);
   mapping.set(key, asset);
+}
+const game='my-beautiful-nightmares/devtest';
+const chapterTwo=JSON.parse(fs.readFileSync(path.join(root,game,'CHAPTER-TWO-VOICE-LEDGER.json'),'utf8'));
+const retired=JSON.parse(fs.readFileSync(path.join(root,'docs/mbn-artistic-playthrough/final-audio-manifest.json'),'utf8')).retiredDialogue??[];
+for(const r of [...chapterTwo.recordings,chapterTwo.storageRecording]){
+  const a=mapping.get(`${r.speaker}\0${r.text}`);
+  const file=path.join(root,game,r.file);
+  const expected=`https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/${r.sha256}/${path.basename(r.file)}?v=chapter-two-release-2`;
+  if(!a||a.file!==expected||r.r2Url!==expected||a.generationId!==r.chosenGeneration||a.voiceId!==r.voiceId||!fs.existsSync(file)||createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==r.sha256) errors.push(`new recording mismatch: ${r.text}`);
 }
 function sourceContains(file, text) {
   try { return fs.readFileSync(path.join(root, file), 'utf8').includes(text); }
@@ -36,11 +46,17 @@ for (const item of inventory.recovered) {
     }else if(asset) errors.push(`superseded mapping still active: ${item.text}`);
     continue;
   }
+  const updated=chapterTwo.recordings.find(r=>r.speaker===item.speaker&&r.text===item.text&&r.priorMapping);
+  if(updated){
+    const old=updated.priorMapping;
+    if(old.generationId!==item.generationId||old.voiceId!==item.voiceId||old.file!==item.r2Url||!fs.existsSync(path.join(root,item.originalPath))||!fs.existsSync(path.join(root,item.productionPath))) errors.push(`replacement archive mismatch: ${item.text}`);
+    continue;
+  }
   // Owner-approved subtitle spelling correction; the archived recording and its exact
   // registry key remain unchanged. The narrative regression verifies the live alias.
   const displayText = item.speaker === 'Troll' && item.text === 'You heading up the road? Say hi to Gracy for me!'
     ? 'You heading up the road? Say hi to Gracie for me!' : item.text;
-  if (!sourceContains(item.sourceFile, displayText)) errors.push(`source line changed or missing: ${item.speaker}: ${displayText}`);
+  if (!sourceContains(item.sourceFile, displayText) && !(retired.some(r=>r.speaker===item.speaker&&r.dialogue===item.text)&&asset?.legacySaveOnly)) errors.push(`source line changed or missing: ${item.speaker}: ${displayText}`);
   if (!asset) errors.push(`recovered line is unregistered: ${item.speaker}: ${item.text}`);
   else {
     if (asset.generationId !== item.generationId || asset.voiceId !== item.voiceId) errors.push(`history/voice mismatch: ${item.speaker}: ${item.text}`);

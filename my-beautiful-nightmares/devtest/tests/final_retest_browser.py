@@ -41,9 +41,15 @@ def check_street_gust(page):
  expect(page.locator('.street-gust-foliage')).to_be_visible(timeout=10000)
  page.wait_for_function("(before)=>document.querySelector('.street-gust-leaf').style.left!==before",arg=before,timeout=10000)
  expect(page.locator('.approved-ambient .cloud')).to_be_visible()
+ # The new yard ambience deliberately uses the same wind asset as a loop.
+ # Snapshot the actual Street one-shot before navigation, then verify its cleanup
+ # independently of the newly mounted yard room loop.
+ page.evaluate("window.streetGustClips=windClips.filter(a=>!a.loop)")
+ assert page.evaluate("streetGustClips.length>0")
  page.locator('[data-target=yard]').click()
  expect(page.locator('.street-gust-leaf')).to_have_count(0)
- page.wait_for_function("windClips.every(a=>a.paused)")
+ page.wait_for_function("streetGustClips.every(a=>a.paused)")
+ page.wait_for_function("windClips.some(a=>a.loop&&!a.paused&&a.volume>0)")
  print('Street gust: real browser audio, canvas, delayed leaves, independent cloud, navigation cleanup passed',flush=True)
 
 with sync_playwright() as pw:
@@ -67,7 +73,7 @@ with sync_playwright() as pw:
   seed(page,6,'six-tapestry',[],castle(window=3));cursor(page,'Eye');target(page,'den-door');expect(page.locator('#stage .scene')).to_have_attribute('src',__import__('re').compile('six-den-occupied'));shot(page,label,'08-occupied-den')
   seed(page,6,'six-upper',[],castle(retired=True),['six-dog-ball'],reduce=False);sprite(page,'six-dog-awake');shot(page,label,'17-shepherd-standing');pick(page,'item','six-dog-ball','housekeeper-door');motion=page.locator('.environmental-motion.six-dog-entry.playing');expect(motion).to_be_visible();actor=motion.locator('.environmental-actor');assert actor.evaluate("e=>parseFloat(e.style.getPropertyValue('--start-w'))===29");page.wait_for_timeout(500);shot(page,label,'18-shepherd-running');page.wait_for_timeout(1000);shot(page,label,'19-shepherd-doorway');expect(motion).to_have_count(0,timeout=8000);drain(page)
   seed(page,6,'six-upper',['hellhound'],castle(retired=True),reduce=False);pick(page,'ability','hellhound','housekeeper-door');expect(page.locator('.ability-animation.six-furry-friends')).to_be_visible();page.wait_for_timeout(350);shot(page,label,'09-furry-friends')
-  seed(page,6,'six-storage',['ghost'],castle(storageFound=True));sprite(page,'six-item-rusted-key');shot(page,label,'10-rusted-key')
+  seed(page,6,'six-storage',['ghost'],castle(storageFound=True,storageLit=True));sprite(page,'six-item-rusted-key');shot(page,label,'10-rusted-key')
   seed(page,6,'six-boiler',[],castle());cursor(page,'Eye');target(page,'forge-plaque');advance_bubble(page.locator('.bubble'));expect(page.locator('.bubble')).to_contain_text("Well, I hope");shot(page,label,'11-forge-plaque')
   seed(page,6,'six-garden',[],castle(dug=True));sprite(page,'six-abomination-silhouette');expect(page.locator('.castle-peeking')).to_be_visible();expect(page.locator('.castle-garden-foreground')).to_be_visible();assert page.locator('.castle-peeking').evaluate("e=>getComputedStyle(e).clipPath==='none'");expect(page.locator('[data-target=six-entrance]')).to_be_visible();shot(page,label,'12-abomination-peeking')
   seed(page,6,'six-garden',[],castle(dug=True,bloom=True));sprite(page,'six-abomination-silhouette');shot(page,label,'13-abomination-emerged')

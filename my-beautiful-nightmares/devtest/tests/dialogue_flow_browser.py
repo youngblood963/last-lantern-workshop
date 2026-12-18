@@ -7,24 +7,26 @@ URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devt
 GAME=Path(__file__).resolve().parents[1]
 ARCHIVE=GAME.parents[1]/'docs/audio-archive'
 rows=json.loads((GAME/'voice-assets.mjs').read_text().split('=',1)[1].strip().rstrip(';'))
-row=next(r for r in rows if r.get('generationId')=='dm7ElAApFRK9gUZnzOL5')
-file=ARCHIVE/'voice-recovery/originals/undertaker/dm7ElAApFRK9gUZnzOL5.mp3'
+ledger=json.loads((GAME/'CHAPTER-TWO-VOICE-LEDGER.json').read_text())
+recording=next(r for r in ledger['recordings'] if r['id']=='ch2-12')
+row=next(r for r in rows if r.get('generationId')==recording['chosenGeneration'])
+file=GAME/recording['file']
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
  for w,h,mobile in [(1440,900,False),(390,844,True),(844,390,True)]:
   ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=mobile,has_touch=mobile,reduced_motion='reduce' if mobile else 'no-preference')
   ctx.route(row['file'],lambda r:r.fulfill(path=file,content_type='audio/mpeg',headers={'Access-Control-Allow-Origin':'*'}))
   ctx.add_init_script("""localStorage.setItem('llw-mbn-voice','on');localStorage.setItem('llw-mbn-music-enabled','off');localStorage.setItem('llw-mbn-sfx-enabled','off');
-  window.flowClips=[];const Native=window.Audio;window.Audio=function(...args){const a=new Native(...args);const play=a.play;a.play=function(...p){a.flowUrl=a.src;a.flowPlays=(a.flowPlays||0)+1;a.playbackRate=.5;return play.apply(a,p)};a.addEventListener('ended',()=>a.flowEnded=performance.now());flowClips.push(a);return a};window.Audio.prototype=Native.prototype;""")
+  window.flowClips=[];const Native=window.Audio;window.Audio=function(...args){const a=new Native(...args);const play=a.play;a.play=function(...p){a.flowUrl=a.src;a.flowPlays=(a.flowPlays||0)+1;a.playbackRate=.25;return play.apply(a,p)};a.addEventListener('ended',()=>a.flowEnded=performance.now());flowClips.push(a);return a};window.Audio.prototype=Native.prototype;""")
   page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto(URL,wait_until='domcontentloaded')
   def seed(met):
-   page.evaluate("""async met=>{const {newGame}=await import('./world.mjs');const s={...newGame(),chapter:2,room:'cottage-interior',intro:true,found:['mumbles'],story:{cemetery:{door:true,metUndertaker:met}}};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Dialogue flow fixture',progress:s}));}""",met)
+   page.evaluate("""async met=>{const {newGame}=await import('./world.mjs');const s={...newGame(),chapter:2,room:'cottage-interior',intro:true,found:['mumbles'],inventory:met?['ointment']:[],acquired:met?['shovel','ointment']:[],story:{cemetery:{door:true,wolf:true,memory:met,excavated:met,metUndertaker:met}}};localStorage.setItem('llw-mbn-saves-v1:auto',JSON.stringify({version:1,name:'Dialogue flow fixture',progress:s}));}""",met)
    page.reload(wait_until='domcontentloaded');page.locator('#continue').click()
   seed(True)
   bubble=page.locator('#stage .ordinary-dialogue')
   def talk():
    page.get_by_role('button',name='Talk',exact=True).click();page.locator('#stage [data-target=undertaker]').click()
-   expect(bubble).to_contain_text('coffee cup');expect(bubble.locator('small')).to_have_count(0)
+   expect(bubble).to_contain_text('Any luck at the grave?');expect(bubble.locator('small')).to_have_count(0)
   talk()
   page.wait_for_function("url=>flowClips.some(a=>a.flowUrl===url&&a.currentTime>0&&!a.paused)",arg=row['file'],timeout=15000)
   for menu in ('inventory-button','abilities-button','sanctuary','options'):
@@ -43,8 +45,8 @@ with sync_playwright() as pw:
   assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.room")=='cottage-front'
   # First conversation must retain manual sequencing and never auto-advance.
   seed(False);page.get_by_role('button',name='Talk',exact=True).click();page.locator('#stage [data-target=undertaker]').click()
-  protected=page.locator('#stage button.bubble');expect(protected).to_contain_text('Children breaking into my cottage');expect(protected.locator('small')).to_have_text('Continue')
-  page.wait_for_timeout(2500);expect(protected).to_contain_text('Children breaking into my cottage');protected.click();expect(protected).to_contain_text('coffee cup')
+  protected=page.locator('#stage button.bubble');expect(protected).to_contain_text('What are you doing in my house?');expect(protected.locator('small')).to_have_text('Continue')
+  page.wait_for_timeout(2500);expect(protected).to_contain_text('What are you doing in my house?');protected.click();expect(protected).to_contain_text("Oh! I'm terribly sorry")
   assert not errors,errors
   print(f'{w}x{h}: real voiced response, four menus, end + tail, replacement, navigation, and protected conversation passed',flush=True)
   ctx.close()

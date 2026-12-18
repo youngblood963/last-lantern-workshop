@@ -145,7 +145,7 @@ export const meshBonnet = [65,72,8,10];
 export function startChapterFour(s) {
   s.chapter = 4;
   farm(s).narrativeVersion=1;
-  s.inventory=s.inventory.filter(id=>id!=='crow-feather');
+  s.inventory=s.inventory.filter(id=>!['crow-feather','worm'].includes(id));
   s.finished = false;
   s.room = 'cornfield-road';
   lottie(s,"Oh, look! It's Gracie!","I missed you, girl!","Aww, Gracie dropped her bone! Maybe we should take it to her.","While we're here, we should go visit some of my other friends!");

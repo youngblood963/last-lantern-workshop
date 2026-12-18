@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=environmental-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=final-polish-review-1';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -37,8 +37,8 @@ export function renderFarm(state,sprite) {
     if(visual==='farm-crow-explanation')sprite('lottie',[37,40,13,49]);
     if(after==='living-scarecrow') sprite('farm-scarecrow',[36,27,19,54],animateOnce('farm-scarecrow-appear'));
     else if(!found.includes('living-scarecrow')) {
-      sprite('farm-scarecrow-base',[7,26,27,53]);
-      for(const [item,bounds] of Object.entries({bonnet:[15.9,28,9.2,11],'work-gloves':[14.6,47.6,11.8,6],'worn-shoes':[15.7,70,10.2,9]}))
+      sprite(q.scarecrowOutfit?.includes('work-gloves')?'farm-scarecrow-dormant-gloves':'farm-scarecrow-dormant',[7,26,27,53]);
+      for(const [item,bounds] of Object.entries({bonnet:[15.9,28,9.2,11],'worn-shoes':[15.7,70,10.2,9]}))
         if(q.scarecrowOutfit?.includes(item))sprite('farm-'+item,bounds);
     }
   }

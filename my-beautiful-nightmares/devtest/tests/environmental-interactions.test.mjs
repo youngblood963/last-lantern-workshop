@@ -24,12 +24,13 @@ function fixture(room,done=false){
  else s.chapter=[null,null,chapterTwoRooms,chapterThreeRooms,chapterFourRooms,chapterFiveRooms,chapterSixRooms].findIndex(x=>x&&Object.hasOwn(x,room));
  if(s.chapter<1)s.chapter=1;
  if(done){s.story=structuredClone(completed);s.acquired=[...pickups];s.found=['living-doll','monster-under-the-bed','skeleton','living-scarecrow','witch','living-machine','marionettist','vampire','ghost','abomination'];}
+ if(room==='six-storage')(s.story.castle??={}).storageLit=true;
  return s;
 }
 const act=(s,t,m,sel)=>s.tutorial?tutorialInteraction(s,t,m,sel):interaction(s,t,m,sel);
 const click=(s,t,m,sel)=>s.tutorial?examineTutorial(s,t,m,sel):inspect(s,t,m,sel);
-test('all 64 explorable environments have repeatable, ordinary Eye and Hand responses before and after completion',()=>{
- const ids=['study',...Object.keys(rooms)];assert.equal(ids.length,64);
+test('all 67 explorable environments have repeatable, ordinary Eye and Hand responses before and after completion',()=>{
+ const ids=['study',...Object.keys(rooms)];assert.equal(ids.length,67);
  for(const room of ids)for(const done of [false,true])for(const mode of ['eye','hand']){
    const s=fixture(room,done);
    const ts=sceneryTargets(s,mode);
@@ -55,7 +56,7 @@ test('all 64 explorable environments have repeatable, ordinary Eye and Hand resp
 test('six audited state corrections and ball pickup preserve inventory and dialogue',()=>{
  const cases=[
  ['bedroom','bed','eye',s=>{s.story.bedSeen=true},/patchwork quilt/],
- ['cottage-front','porch','hand',s=>{s.acquired.push('shovel');s.story.cemetery={shovelLit:true}},/dust beneath/],
+ ['burial-grounds','fallen-tree','hand',s=>{},/too thick/],
  ['cathedral-rooftop','pole','eye',s=>s.acquired.push('fishing-line'),/already taken/],
  ['farm-basement','bonnet','eye',s=>s.story.farm={windowOpen:true},/within reach/],
  ['farm-study','environment','eye',s=>{},/Shelves of bottles/],

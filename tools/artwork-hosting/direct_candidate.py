@@ -131,6 +131,13 @@ def selected(root):
             if row['path'] in verified or row['project'] != 'My Beautiful Nightmares':
                 raise ValueError(f"Unexpected ability artwork path: {row['path']}")
             verified[row['path']] = row
+    polish_art = docs / 'mbn-final-polish-artwork.csv'
+    if polish_art.exists():
+        for row in manifest(polish_art):
+            if (not row['path'].startswith('my-beautiful-nightmares/devtest/art/')
+                    or row['path'] in verified or row['project'] != 'My Beautiful Nightmares'):
+                raise ValueError(f"Unexpected environmental polish artwork path: {row['path']}")
+            verified[row['path']] = row
     return [row for path, row in verified.items() if path != LOCAL_STENCIL]
 
 def publish_combat_chess(site):

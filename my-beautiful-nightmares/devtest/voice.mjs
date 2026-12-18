@@ -1,7 +1,7 @@
 import { setMusicDucked, voiceGainContext } from './audio.mjs?v=final-audio-audit-1';
-import { voiceAssets } from './voice-assets.mjs?v=hide-dialogue-unified-1';
+import { voiceAssets } from './voice-assets.mjs?v=chapter-two-rework-1';
 
-import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
+import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=chapter-two-rework-1';
 
 const preferenceKey = 'llw-mbn-voice';
 // Measured integrated loudness: Neighbor median -10.7 LUFS, original Gargoyle

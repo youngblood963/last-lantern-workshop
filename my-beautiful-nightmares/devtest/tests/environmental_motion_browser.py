@@ -7,8 +7,8 @@ URL=os.getenv('MBN_TEST_URL','http://127.0.0.1:8878/my-beautiful-nightmares/devt
 OUT=Path(os.getenv('MBN_LAYERED_SCREENSHOTS','/tmp/mbn-layered-motion'));OUT.mkdir(parents=True,exist_ok=True)
 def castle(**flags):return {'castle':{'gameplayVersion':2,**flags}}
 CASES=[
- ('doll-porch',2,'cottage-front',['living-doll'],{'cemetery':{'shovelLit':True}},[],'ability','living-doll','porch','acquired','shovel'),
- ('mumbles-porch',2,'cottage-front',['mumbles'],{'cemetery':{'shovelLit':True}},[],'ability','mumbles','porch','acquired','shovel'),
+ ('doll-shed',2,'gravedigger-shed',['living-doll'],{'cemetery':{'treeCleared':True,'wolf':True,'memory':True}},[],'ability','living-doll','shed-opening','room','gravedigger-shed-interior'),
+ ('mumbles-shed',2,'gravedigger-shed',['mumbles'],{'cemetery':{'treeCleared':True,'wolf':True,'memory':True}},[],'ability','mumbles','shed-opening','room','gravedigger-shed-interior'),
  ('bucket-crawl',3,'cathedral-rooftop',['living-doll'],{'cathedral':{'introduced':True}},[],'ability','living-doll','bucket','story.cathedral.bucketWorm',True),
  ('bucket-shrink',3,'cathedral-rooftop',['mumbles'],{'cathedral':{'introduced':True}},[],'ability','mumbles','bucket','story.cathedral.bucketWorm',True),
  ('six-crawl',6,'six-side',['living-doll'],castle(window=3,kitchenLocked=True),[],'ability','living-doll','doggie-door','story.castle.kitchenOpen',True),
@@ -64,6 +64,9 @@ with sync_playwright() as pw:
      page.wait_for_timeout(350);page.locator('#stage').screenshot(path=str(OUT/f'{label}-{name}-{actor}.png'))
    else:expect(visual).to_have_count(0)
    drain(page)
+   if name in ('doll-shed','mumbles-shed'):
+    page.get_by_role('button',name='Hand',exact=True).click();page.locator('#stage [data-target=shed-latch]').click();drain(page);assert saved(page,'story.cemetery.shedUnlocked')
+    page.locator('#stage [data-target=shovel]').click();drain(page);assert 'shovel' in saved(page,'acquired')
    if name=='six-dog-entry':
     assert not saved(page,'story.castle.dogSecured')
     assert (actor in saved(page,'inventory'))==(actor=='six-dog-ball')
@@ -77,8 +80,9 @@ with sync_playwright() as pw:
  # Deliberately fail decorative artwork loading; transaction and dialogue must survive.
  ctx=browser.new_context();page=ctx.new_page()
  page.route('**/doll-porch-layered.webp',lambda route:route.abort())
- seed(page,2,'cottage-front',['living-doll'],{'cemetery':{'shovelLit':True}},[],False)
- activate(page,'ability','living-doll','porch');expect(page.locator('.environmental-motion')).to_have_count(0,timeout=8000)
- assert 'shovel' in saved(page,'acquired');drain(page)
+ seed(page,2,'gravedigger-shed',['living-doll'],{'cemetery':{'treeCleared':True,'wolf':True,'memory':True}},[],False)
+ activate(page,'ability','living-doll','shed-opening');expect(page.locator('.environmental-motion')).to_have_count(0,timeout=8000)
+ assert saved(page,'room')=='gravedigger-shed-interior';drain(page)
+ page.get_by_role('button',name='Hand',exact=True).click();page.locator('#stage [data-target=shovel]').click();drain(page);assert 'shovel' in saved(page,'acquired')
  page.reload(wait_until='domcontentloaded');page.locator('#continue').click();assert saved(page,'acquired').count('shovel')==1
  ctx.close();browser.close()

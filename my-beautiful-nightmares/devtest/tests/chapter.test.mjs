@@ -99,7 +99,7 @@ function double(s) {
   return s;
 }
 test('canonical roster and return routes',() => {
-  assert.equal(Object.keys(rooms).length,63);
+  assert.equal(Object.keys(rooms).length,66);
   assert.equal(new Set(roster.flat()).size,24);
   for (const [room,[,,neighbors]] of Object.entries(rooms))
     for (const neighbor of neighbors) {
@@ -286,7 +286,7 @@ test('All rooms offer unique, repeatable Eye scenery examinations', () => {
   for (const [room,[label,,,description]] of Object.entries(rooms)) {
     // Chapter Six currently provides unrestricted navigation, not scenery dialogue.
     if (room.startsWith('six-')) {
-      const state = {...newGame(),chapter:6,room};
+      const state = {...newGame(),chapter:6,room,story:{castle:{storageLit:true}}};
       assert.equal(interaction(state,'environment','eye'),null);
       continue;
     }

@@ -70,7 +70,7 @@ export function completionEvidence(s,{replay=null,legacy=false}={}){
 const rules=[
  [1,'couch','mumbles',s=>s.acquired.includes('battery')],
  [2,'cottage-door','shadow-creature',s=>s.story.cemetery?.door],
- [2,'porch','mumbles',s=>s.acquired.includes('shovel')],
+ [2,'shed-opening','mumbles',s=>s.room==='gravedigger-shed-interior'],
  [2,'grave','monster-under-the-bed',s=>s.story.cemetery?.excavated],
  [2,'wolf','toy',s=>s.story.cemetery?.wolf],
  [3,'brother','siren',s=>s.story.cathedral?.singingAlternate],

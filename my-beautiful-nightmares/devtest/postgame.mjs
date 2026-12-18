@@ -1,9 +1,9 @@
-import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=ghost-alternate-1';
-import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=sprite-placement-1';
-import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=outstanding-dialogue-1';
-import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=environmental-1';
+import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=chapter-two-rework-1';
+import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=chapter-two-rework-1';
+import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=final-polish-review-1';
+import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=final-polish-review-1';
 import {chapterFiveMonsters,chapterFiveRooms,startChapterFive} from './chapter-five.mjs?v=sprite-placement-1';
-import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=ghost-alternate-1';
+import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=final-polish-review-1';
 import {newTutorial} from './tutorial.mjs?v=outstanding-dialogue-1';
 import {startEpilogue} from './epilogue.mjs?v=look-closer-1';
 export const groups=[['mumbles'],Object.values(mainIds),chapterTwoMonsters,chapterThreeMonsters,chapterFourMonsters,chapterFiveMonsters,['ghost','abomination','vampire','hellhound']];

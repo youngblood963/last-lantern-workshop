@@ -41,9 +41,15 @@ def check_street_gust(page):
  expect(page.locator('.street-gust-foliage')).to_be_visible(timeout=10000)
  page.wait_for_function("(before)=>document.querySelector('.street-gust-leaf').style.left!==before",arg=before,timeout=10000)
  expect(page.locator('.approved-ambient .cloud')).to_be_visible()
+ # The new yard ambience deliberately uses the same wind asset as a loop.
+ # Snapshot the actual Street one-shot before navigation, then verify its cleanup
+ # independently of the newly mounted yard room loop.
+ page.evaluate("window.streetGustClips=windClips.filter(a=>!a.loop)")
+ assert page.evaluate("streetGustClips.length>0")
  page.locator('[data-target=yard]').click()
  expect(page.locator('.street-gust-leaf')).to_have_count(0)
- page.wait_for_function("windClips.every(a=>a.paused)")
+ page.wait_for_function("streetGustClips.every(a=>a.paused)")
+ page.wait_for_function("windClips.some(a=>a.loop&&!a.paused&&a.volume>0)")
  print('Street gust: real browser audio, canvas, delayed leaves, independent cloud, navigation cleanup passed',flush=True)
 
 with sync_playwright() as pw:

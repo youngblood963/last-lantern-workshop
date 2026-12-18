@@ -1666,7 +1666,9 @@ function renderStage() {
   for (const [target,bounds] of Object.entries(targets)) {
     if((state.tutorial&&['broken-bell','clapper'].includes(target))||(state.room==='gravedigger-shed-interior'&&target==='crowbar'))continue;
     const action = actionFor(target);
-    const doorExit = ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door));
+    // An unlocked shed door is native navigation, not an overlapping inspection.
+    const doorExit = ((target === 'gate' && cemetery(state).gate) || (target === 'cottage-door' && cemetery(state).door) ||
+      (state.room === 'gravedigger-shed' && target === 'shed-door' && cemetery(state).shedUnlocked));
     const towerExit = !selection && (target === 'distant-tower' || target === 'tower' && farm(state).towerAccess);
     if (action && !doorExit && !towerExit) {
       hotspot(action.label,enlargedTargets?.has(target) ? enlarged(bounds) : bounds,() => activate(target),target,

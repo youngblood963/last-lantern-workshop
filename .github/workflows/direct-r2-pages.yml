@@ -6,6 +6,10 @@ on:
     branches: [main, infra/permanent-direct-r2-pages]
   workflow_dispatch:
     inputs:
+      full:
+        description: Run comprehensive historical browser and asset verification
+        type: boolean
+        default: true
       publish:
         description: Publish the verified main revision to the existing Pages site
         type: boolean
@@ -13,35 +17,70 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
+    outputs:
+      mbn: ${{ steps.scope.outputs.mbn }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Determine release scope from the last successful main build
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          FULL: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
+        run: |
+          base="$PR_BASE"
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/direct-r2-pages.yml/runs?branch=main&event=push&status=success&per_page=30" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .run_number < $GITHUB_RUN_NUMBER) | .head_sha" | head -1) || base=""
+          fi
+          if [[ -n "$base" ]]; then
+            git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base" || base=""
+          fi
+          args=()
+          [[ "$FULL" != true ]] || args+=(--full)
+          python3 -B tools/artwork-hosting/deployment_scope.py --base "$base" "${args[@]}" --output "$RUNNER_TEMP/scope.json"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify compiler and Neon resource behavior
+      - name: Verify compiler and release scope
         run: |
           npm ci --prefix tools/artwork-hosting --ignore-scripts --no-audit --no-fund
           python3 -B -m unittest discover -s tools/artwork-hosting
-          node --test tools/artwork-hosting/*.test.* neon-in-the-snow/devtest/tests/*.test.mjs
+          node --test tools/artwork-hosting/*.test.*
+      - name: Neon regression tests
+        if: steps.scope.outputs.neon == 'true'
+        run: node --test neon-in-the-snow/devtest/tests/*.test.mjs
+      - name: Combat Chess regression tests
+        if: steps.scope.outputs.chess == 'true'
+        run: node --test combat-chess/devtest/tests/*.test.mjs
+      - name: Route 127 gameplay regression tests
+        if: steps.scope.outputs.route127 == 'true'
+        run: |
+          node route127/devtest/tests/gameplay-rendering-repairs.cjs
+          node route127/devtest/tests/public-turn-isolation.cjs
+          node route127/devtest/tests/wo67_vendor_clicks.cjs
       - name: Test game progression, navigation and saves
-        run: node --test my-beautiful-nightmares/devtest/tests/{chapter.test,chapter-two.test,chapter-three.test,chapter-four.test,chapter-five.test,chapter-six.test,chapter-six-audio.test,lottie-finale-voice.test,lottie-audit-voice.test,housekeeper-voice.test,abomination-voice.test,caretaker-voice.test,vampire-voice.test,ghost-voice.test,hints.test,loadout.test,presentation.test,saves.test,postgame.test,playtest-polish.test,sanctuary-signatures.test,chapter-illustrations.test,campaign-flow.test,mandatory-campaign-route.test,completionist-campaign-route.test,lottie-clue-voice.test,lottie-final-voice.test,old-woman-final-voice.test,original-gargoyle-final-voice.test,second-gargoyle-final-voice.test,voice-coverage.test,environmental-interactions.test,highlight-preference.test,interaction-geometry.test,narrative-corrections.test,late-environment-sfx.test,achievements.test,hide-seek.test,ability-feedback.test,progression-interruption.test,independent-playtest.test,spectral-navigation.test,artistic-batch-one.test,environmental-motion.test,final-retest.test,runtime-audit.test,final-audio-quality.test,dialogue-flow.test,hide-seek-dialogue.test}.mjs
+        if: steps.scope.outputs.mbn == 'true'
+        run: node --test my-beautiful-nightmares/devtest/tests/*.test.mjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install --with-deps chromium
       - name: Verify consolidated playtest on desktop and mobile Chromium
+        if: steps.scope.outputs.mbn == 'true'
         run: MBN_PREVIEW_DIR="$RUNNER_TEMP/mbn-consolidated-preview" python3 my-beautiful-nightmares/devtest/tests/final_playtest_browser.py
       - name: Verify six restored curtain artwork files
+        if: steps.scope.outputs.full == 'true'
         run: python3 my-beautiful-nightmares/devtest/tests/six_curtain_assets.py
-      - name: Stage and verify approved environmental polish artwork and recordings
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'mbn-final-environment-polish-review-1')
+      - name: Publish changed Chapter Two voice ledger
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.chapter_two_voice == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -50,7 +89,6 @@ jobs:
           AWS_DEFAULT_REGION: auto
           AWS_PAGER: ''
         run: |
-          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-final-polish-artwork.csv "$RUNNER_TEMP/final-polish-upload.csv" --jobs 7 --skip-existing
           game=my-beautiful-nightmares/devtest
           node -e 'const l=require("./my-beautiful-nightmares/devtest/CHAPTER-TWO-VOICE-LEDGER.json"); for(const r of [...l.recordings,l.storageRecording]) console.log([r.file,r.sha256,r.r2Url].join("\t"))' > "$RUNNER_TEMP/final-polish-voices.tsv"
           while IFS=$'\t' read -r file sha url; do
@@ -71,7 +109,8 @@ jobs:
             grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/polish-voice-headers"
             grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/polish-voice-headers"
           done < "$RUNNER_TEMP/final-polish-voices.tsv"
-      - name: Verify achievement gallery against tracked artwork before remote inventory checks
+      - name: Full historical artwork and audio browser audit
+        if: steps.scope.outputs.full == 'true'
         run: |
           python3 -m http.server 8878 --bind 127.0.0.1 --directory . > "$RUNNER_TEMP/achievement-http.log" 2>&1 &
           server_pid=$!
@@ -91,53 +130,12 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/hide_seek_dialogue_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ MBN_LAYERED_SCREENSHOTS="$RUNNER_TEMP/mbn-layered-motion" python3 my-beautiful-nightmares/devtest/tests/environmental_motion_browser.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-owner-retest-screenshots
           path: ${{ runner.temp }}/mbn-retest
-      - name: Upload and verify Chapter Six castle artwork
-        if: github.ref == 'refs/heads/main'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          LLW_R2_BUCKET: last-lantern-assets
-          AWS_PAGER: ''
-        run: python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-chapter-six-artwork.csv "$RUNNER_TEMP/chapter-six-upload.csv" --jobs 10 --skip-existing
-      - name: Upload and verify official chapter illustrations
-        if: github.ref == 'refs/heads/main'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          LLW_R2_BUCKET: last-lantern-assets
-          AWS_PAGER: ''
-        run: python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-chapter-title-artwork.csv "$RUNNER_TEMP/chapter-title-upload.csv" --jobs 10 --skip-existing
-      - name: Upload and verify approved alternate web artwork (sprite-placement candidate)
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/sprite-placement'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          LLW_R2_BUCKET: last-lantern-assets
-          AWS_PAGER: ''
-        run: |
-          manifest=docs/artwork-hosting/mbn-chapter-five-artwork.csv
-          { head -n 1 "$manifest"; grep '^my-beautiful-nightmares/devtest/art/five-web.webp,' "$manifest"; } > "$RUNNER_TEMP/sprite-web.csv"
-          python3 -B tools/artwork-hosting/release.py upload "$RUNNER_TEMP/sprite-web.csv" "$RUNNER_TEMP/sprite-web-upload.csv" --skip-existing
-      - name: Ensure Chapter Five artwork is published
-        if: github.ref == 'refs/heads/main'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
-          LLW_R2_BUCKET: last-lantern-assets
-          AWS_PAGER: ''
-        run: |
-          manifest=docs/artwork-hosting/mbn-chapter-five-artwork.csv
-          python3 -B tools/artwork-hosting/release.py upload "$manifest" "$RUNNER_TEMP/chapter-five-upload.csv" --jobs 10 --skip-existing
       - name: Publish and verify the Chapter Five soundtrack
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.chapter_five_music == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -162,7 +160,7 @@ jobs:
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/chapter-five-music-headers"
           cmp "$original" "$RUNNER_TEMP/$track"
       - name: Publish and verify the Chapter Six soundtrack
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.chapter_six_music == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -188,7 +186,7 @@ jobs:
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/chapter-six-music-headers"
           cmp "$original" "$RUNNER_TEMP/$track"
       - name: Publish and verify the official epilogue soundtrack
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.epilogue_music == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -215,7 +213,7 @@ jobs:
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/epilogue-music-headers"
           cmp "$original" "$RUNNER_TEMP/$track"
       - name: Publish and verify the Monsters’ Curtain Call soundtrack
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.curtain_music == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -243,7 +241,7 @@ jobs:
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/curtain-music-headers"
           cmp "$original" "$RUNNER_TEMP/verified-$track"
       - name: Publish and verify Chapter Five voice recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.chapter_five_voice == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -270,7 +268,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six and epilogue Lottie recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.chapter_six_lottie == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -312,7 +310,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six Housekeeper recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.housekeeper == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -354,7 +352,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six Abomination recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.abomination == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -396,7 +394,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six Caretaker recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.caretaker == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -440,7 +438,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six Vampire recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.vampire == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -484,7 +482,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Chapter Six Ghost recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.ghost == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -528,7 +526,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify four alternate Ghost dialogue recordings
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/ghost-alternate-dialogue')
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.ghost_alt == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -557,7 +555,7 @@ jobs:
             grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$verified.headers"
           done < "$archive/SHA256SUMS"
       - name: Publish and verify Lottie dialogue audit recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.lottie_audit == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -601,7 +599,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Lottie mandatory clue correction recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.lottie_clue == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -645,7 +643,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Lottie final batch one recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.lottie_final == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -689,7 +687,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Old Woman Alice final batch two recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.old_woman == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -739,7 +737,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Original Gargoyle final batch three recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.original_gargoyle == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -789,7 +787,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify Second Gargoyle Callum final batch four recordings
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.second_gargoyle == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -839,7 +837,7 @@ jobs:
           export -f publish_clip
           xargs -n 2 -P 8 bash -e -c 'publish_clip "$@"' _ < "$archive/SHA256SUMS"
       - name: Publish and verify owner-confirmed Human Undertaker introduction
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/undertaker-human-intro')
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.human_undertaker == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -863,7 +861,7 @@ jobs:
           grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/undertaker-headers"
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/undertaker-headers"
       - name: Publish and verify Lottie's seven Hide-and-Seek recordings
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'vesper/hide-seek-dialogue')
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.hide_voice == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -887,8 +885,8 @@ jobs:
             grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/hide-voice-headers"
             echo "Verified original $track"
           done < "$archive/SHA256SUMS"
-      - name: Upload and verify approved hide-and-seek artwork and soundtrack
-        if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'vesper/lottie-hide-seek' || github.head_ref == 'vesper/layered-sofa' || github.head_ref == 'vesper/spectral-navigation'))
+      - name: Upload and verify approved Hide-and-Seek soundtrack
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.hide_music == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -897,8 +895,6 @@ jobs:
           AWS_DEFAULT_REGION: auto
           AWS_PAGER: ''
         run: |
-          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-ability-artwork.csv "$RUNNER_TEMP/ability-art-upload.csv" --jobs 7 --skip-existing
-          python3 -B tools/artwork-hosting/release.py upload docs/artwork-hosting/mbn-hide-seek-artwork.csv "$RUNNER_TEMP/hide-seek-upload.csv" --jobs 7 --skip-existing
           track='Come Out, Come Out.mp3'
           original="$RUNNER_TEMP/$track"
           cat docs/audio-archive/hide-seek/part-* > "$original"
@@ -916,24 +912,196 @@ jobs:
           cmp "$original" "$RUNNER_TEMP/verified-hide.mp3"
           grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/hide-music-headers"
           grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/hide-music-headers"
-      - name: Publish only the six approved curtain portraits for the reconciliation candidate
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'mbn-curtain-six-idles'
+      - name: Upload immutable animal sound effects and verify public delivery
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.animal_sfx == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          manifest="docs/audio-hosting/animal-sfx.csv"
+          tail -n +2 "$manifest" | while IFS=, read -r path sha bytes content_type; do
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/(gracie-bark|teddy-purr|crow-caw|player-hum)\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            key="my-beautiful-nightmares/audio/$sha/${path##*/}"
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+              --content-type "$content_type" --cache-control "public, max-age=31536000, immutable"
+            url="https://assets.lastlanternworkshop.com/$key"
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error "$url" --output "$tmp"
+            [[ "$(stat -c %s "$tmp")" == "$bytes" ]]
+            echo "$sha  $tmp" | sha256sum --check --status
+            rm -f "$tmp"
+            echo "Published and checksum-verified $url"
+          done
+      - name: Upload immutable Chapter Four voices and verify public delivery
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.character_voice == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          manifest="docs/audio-hosting/chapter-four-voices.csv"
+          tail -n +2 "$manifest" | while IFS=, read -r path sha bytes content_type; do
+            [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/voices/(spider-[a-z-]+|witch-[a-z-]+)\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            key="my-beautiful-nightmares/voice/$sha/${path##*/}"
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+              --content-type "$content_type" --cache-control "public, max-age=31536000, immutable"
+            url="https://assets.lastlanternworkshop.com/$key"
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error "$url" --output "$tmp"
+            [[ "$(stat -c %s "$tmp")" == "$bytes" ]]
+            echo "$sha  $tmp" | sha256sum --check --status
+            rm -f "$tmp"
+            echo "Published and checksum-verified $url"
+          done
+      - name: Upload licensed audio and verify public delivery
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.environment_sfx == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          downloaded=$(mktemp)
+          trap 'rm -f "$downloaded"' EXIT
+          tail -n +2 docs/audio-hosting/environment-sfx.tsv |
+          while IFS=$'\t' read -r path key sha bytes; do
+            [[ "$path" =~ ^docs/audio-hosting/environment-sfx/[a-z0-9-]+\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ ]]
+            [[ "$key" == "my-beautiful-nightmares/audio/sfx/$sha/${path##*/}" ]]
+            [[ "$(stat -c %s "$path")" == "$bytes" ]]
+            echo "$sha  $path" | sha256sum --check --status
+            # Never probe an unpublished public key: Cloudflare can cache a 404.
+            # Authenticated R2 HEAD does not prime the public CDN cache.
+            url="https://assets.lastlanternworkshop.com/$key"
+            case "${path##*/}" in
+              cemetery-gate.mp3|doll-crawl.mp3|dig-earth.mp3|chest-open.mp3|basement-window.mp3) ;;
+              *) url="$url?v=late-environment-sfx-1" ;;
+            esac
+            if aws s3api head-object --endpoint-url "$R2_ENDPOINT" --region auto \
+                --cli-connect-timeout 20 --cli-read-timeout 30 \
+                --bucket "$LLW_R2_BUCKET" --key "$key" >/dev/null 2>&1; then
+              echo "Found existing $key"
+            else
+              aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+                --cli-connect-timeout 20 --cli-read-timeout 40 \
+                --bucket "$LLW_R2_BUCKET" --key "$key" --body "$path" \
+                --content-type audio/mpeg --cache-control 'public, max-age=31536000, immutable'
+            fi
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 30 \
+              "$url" --output "$downloaded"
+            cmp "$path" "$downloaded"
+            echo "Verified $key"
+          done
+      - name: Upload recordings and verify public delivery
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.voice_recovery == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_PAGER: ""
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${AWS_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${AWS_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          : "${R2_ENDPOINT:?Missing R2 endpoint}"
+          manifest="docs/audio-hosting/voice-recovery-r2.tsv"
+          tail -n +2 "$manifest" | while IFS=$'\t' read -r path key sha bytes content_type; do
+            if [[ "$path" =~ ^my-beautiful-nightmares/devtest/art/voices/recovered/[A-Za-z0-9-]+\.mp3$ ]]; then
+              body="$path"
+              cleanup=""
+            elif [[ "$path" =~ ^docs/audio-hosting/mumbles-generated/[A-Za-z0-9-]+\.mp3\.b64$ ]]; then
+              body="$(mktemp)"
+              cleanup="$body"
+              base64 --decode "$path" > "$body"
+            else
+              echo "Rejected manifest path: $path" >&2
+              exit 1
+            fi
+            [[ "$key" =~ ^my-beautiful-nightmares/voice/[a-f0-9]{64}/[A-Za-z0-9-]+\.mp3$ ]]
+            [[ "$sha" =~ ^[a-f0-9]{64}$ && "$bytes" =~ ^[0-9]+$ && "$content_type" == "audio/mpeg" ]]
+            [[ "$(stat -c %s "$body")" == "$bytes" ]]
+            echo "$sha  $body" | sha256sum --check --status
+            aws s3api put-object --endpoint-url "$R2_ENDPOINT" --region auto \
+              --bucket "$LLW_R2_BUCKET" --key "$key" --body "$body" \
+              --content-type "$content_type" --cache-control "public, max-age=31536000, immutable"
+            url="https://assets.lastlanternworkshop.com/$key"
+            tmp="$(mktemp)"
+            curl --fail --silent --show-error "$url" --output "$tmp"
+            [[ "$(stat -c %s "$tmp")" == "$bytes" ]]
+            echo "$sha  $tmp" | sha256sum --check --status
+            rm -f "$tmp"
+            if [[ -n "$cleanup" ]]; then rm -f "$cleanup"; fi
+            echo "Published and checksum-verified $url"
+          done
+      - name: Publish and verify new or changed resolver artwork only
+        if: steps.scope.outputs.artwork == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          LLW_R2_BUCKET: last-lantern-assets
+          AWS_DEFAULT_REGION: auto
           AWS_PAGER: ''
+          BASE: ${{ steps.scope.outputs.base }}
+          FULL: ${{ steps.scope.outputs.full }}
         run: |
-          manifest=docs/artwork-hosting/mbn-chapter-six-artwork.csv
-          { head -n 1 "$manifest"; grep -E '/curtain-(abomination-blink|bed-claws|doll-blink|machine-furnace|medusa-tongue|spider-twitch)\.webp,' "$manifest"; } > "$RUNNER_TEMP/curtain-six.csv"
-          test "$(wc -l < "$RUNNER_TEMP/curtain-six.csv")" = 7
-          python3 -B tools/artwork-hosting/release.py upload "$RUNNER_TEMP/curtain-six.csv" "$RUNNER_TEMP/curtain-six-upload.csv" --jobs 6 --skip-existing
-      - name: Verify artwork inventory and build the current source
+          flags=()
+          [[ "$GITHUB_REF" != refs/heads/main ]] || flags+=(--publish)
+          [[ "$FULL" != true ]] || flags+=(--full)
+          python3 -B tools/artwork-hosting/publish_changed.py --base "$BASE" --receipt "$RUNNER_TEMP/changed-artwork.csv" "${flags[@]}"
+      - name: Build source using pinned and locally checked artwork
         run: |
-          python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --jobs 8
+          python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --reuse-verified
           python3 -B tools/artwork-hosting/validate_pages.py "$RUNNER_TEMP/site"
-      - name: Verify completed credits, save-safe replay and soundtrack library
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/release-revision.txt"
+      - name: Website links, layout and affected game entry points
+        run: |
+          mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern") if s[g]))' "$RUNNER_TEMP/scope.json")
+          python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site" "${games[@]}"
+      - name: Chapter Two shed reentry and legacy progression
+        if: steps.scope.outputs.mbn == 'true'
+        run: |
+          python3 -m http.server 8878 --bind 127.0.0.1 > "$RUNNER_TEMP/shed-http.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ >/dev/null; then break; fi
+            sleep 1
+          done
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py
+          MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/campaign_flow_browser.py
+      - name: Full historical staged browser audit
+        if: steps.scope.outputs.full == 'true'
         env:
           MBN_CURTAIN_AUDIO: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
           MBN_CLUE_R2: ${{ github.ref == 'refs/heads/main' && '1' || '0' }}
@@ -970,32 +1138,32 @@ jobs:
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/layered_sofa_browser.py
           MBN_TEST_URL=http://127.0.0.1:8878/my-beautiful-nightmares/devtest/ python3 my-beautiful-nightmares/devtest/tests/spectral_navigation_browser.py
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-final-art-screenshots
           path: ${{ runner.temp }}/mbn-final-art
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-layered-motion-screenshots
           path: ${{ runner.temp }}/mbn-layered-motion
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-achievement-screenshots
           path: ${{ runner.temp }}/mbn-achievements
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-ability-feedback-screenshots
           path: ${{ runner.temp }}/mbn-ability-feedback
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-hide-seek-screenshots
           path: ${{ runner.temp }}/mbn-hide-seek
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.scope.outputs.full == 'true'
         with:
           name: mbn-curtain-six-screenshots
           path: ${{ runner.temp }}/mbn-curtain-six
@@ -1030,5 +1198,30 @@ jobs:
       - name: Publish to GitHub Pages
         uses: actions/deploy-pages@v4
         id: pages
+      - name: Verify public website serves this exact revision
+        run: |
+          for attempt in $(seq 1 30); do
+            if [[ "$(curl --fail --silent --max-time 15 "https://lastlanternworkshop.com/release-revision.txt?run=$GITHUB_RUN_ID-$attempt")" == "$GITHUB_SHA" ]]; then exit 0; fi
+            sleep 5
+          done
+          echo "Public revision did not match deployment" >&2
+          exit 1
 
 
+
+  verify-public-shed:
+    needs: [build, publish]
+    if: needs.build.outputs.mbn == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: my-beautiful-nightmares/devtest/tests
+          persist-credentials: false
+      - name: Install Chromium for public shed smoke
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Confirm unlocked shed reentry on the actual deployed game
+        run: MBN_SHED_ONLY=1 python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py

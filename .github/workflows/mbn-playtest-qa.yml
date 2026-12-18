@@ -1,7 +1,7 @@
 name: MBN playtest visual release candidate
 on:
-  push:
-    branches: [mbn-playtest-polish, mbn-curtain-six-idles]
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

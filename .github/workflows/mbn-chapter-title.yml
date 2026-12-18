@@ -1,11 +1,7 @@
 name: MBN official chapter illustration checks
 on:
-  pull_request:
-    paths:
-      - 'my-beautiful-nightmares/devtest/**'
-      - 'docs/artwork-hosting/mbn-chapter-title-artwork.csv'
-  push:
-    branches: [mbn-official-chapter-illustrations]
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

@@ -75,3 +75,8 @@ test('CSS independent opacity and labels, sprites shared and source stays fixed 
  function matchWebp(n){const b=readFileSync(new URL('../art/'+n+'.webp',import.meta.url));return b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WEBP';}
  assert(!source.includes('createElementNS(icon.namespaceURI'));assert.match(source,/setNavigationPreference\(navSelect.value\)/);
 });
+
+test('unlocked shed door is a navigation exit instead of an overlapping inspection hotspot',()=>{
+ assert.match(source,/state\.room === 'gravedigger-shed' && target === 'shed-door' && cemetery\(state\)\.shedUnlocked/);
+ assert.match(source,/if \(action && !doorExit && !towerExit\)/);
+});

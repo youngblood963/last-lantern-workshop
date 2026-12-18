@@ -159,7 +159,7 @@ def verify(root, rows, receipt, put, jobs=1, *, skip_existing=False):
     if len(verified) != len(files):
         raise SystemExit(f'{len(files) - len(verified):,} objects failed verification.')
 
-def reviewed_rows(root, receipt, omissions, jobs=1, *, metadata_only=False):
+def reviewed_rows(root, receipt, omissions, jobs=1, *, metadata_only=False, remote=True):
     rows = list(checked_artwork(root, manifest(receipt)))
     by_path = {row['path']: row for row in rows}
     reviewed = set(omissions.read_text().splitlines())
@@ -169,6 +169,9 @@ def reviewed_rows(root, receipt, omissions, jobs=1, *, metadata_only=False):
     for row in selected:
         if row['url'] != asset_url(row):
             raise ValueError(f'Receipt has an unexpected URL for {row["path"]}')
+    if not remote:
+        yield from selected
+        return
     def check(row):
         if metadata_only:
             verify_remote(row, metadata_only=True)
@@ -178,10 +181,10 @@ def reviewed_rows(root, receipt, omissions, jobs=1, *, metadata_only=False):
         for row, _ in zip(selected, pool.map(check, selected)):
             yield row
 
-def stage(root, receipt, output, omissions, jobs=1, *, metadata_only=False):
+def stage(root, receipt, output, omissions, jobs=1, *, metadata_only=False, remote=True):
     if output.exists():
         raise FileExistsError(output)
-    artwork = list(reviewed_rows(root, receipt, omissions, jobs, metadata_only=metadata_only))
+    artwork = list(reviewed_rows(root, receipt, omissions, jobs, metadata_only=metadata_only, remote=remote))
     reviewed = {row['path'] for row in artwork}
     paths = [path for path in tracked(root)
              if path.as_posix() not in reviewed and not development_file(path)]

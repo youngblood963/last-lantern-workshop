@@ -1,15 +1,6 @@
 name: Upload animal touch effects to R2
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/animal-sfx-r2.yml
-      - docs/audio-hosting/animal-sfx.csv
-      - my-beautiful-nightmares/devtest/art/gracie-bark.mp3
-      - my-beautiful-nightmares/devtest/art/teddy-purr.mp3
-      - my-beautiful-nightmares/devtest/art/crow-caw.mp3
-      - my-beautiful-nightmares/devtest/art/player-hum.mp3
   workflow_dispatch:
 
 permissions:

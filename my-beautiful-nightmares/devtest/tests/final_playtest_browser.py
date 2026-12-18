@@ -39,6 +39,14 @@ with sync_playwright() as pw:
    if room in ('farm-road','cornfield-road'):expect(p.locator('.polish-local-corn')).to_have_count(1)
    p.locator('#stage').screenshot(path=str(out/f'{label}-{room}.png'));p.close()
   st={'cemetery':{'rework':2,'door':True,'treeCleared':True,'shedUnlocked':True}}
+  p=seed(ctx,2,'gravedigger-shed',st)
+  expect(p.locator('.hotspot[data-target=shed-door]')).to_have_count(0)
+  for _ in range(2):
+   p.locator('.exit-arrow[data-target=gravedigger-shed-interior]').click()
+   expect(p.locator('.scene')).to_have_attribute('src',re.compile('gravedigger-shed-interior-toolbox'))
+   p.locator('.exit-arrow[data-target=gravedigger-shed]').click()
+   expect(p.locator('.exit-arrow[data-target=gravedigger-shed-interior]')).to_be_visible()
+  p.close()
   p=seed(ctx,2,'gravedigger-shed-interior',st);expect(p.locator('.scene')).to_have_attribute('src',re.compile('gravedigger-shed-interior-toolbox'))
   expect(p.locator('[data-target=gravedigger-shed].exit-arrow')).to_have_attribute('data-direction','left')
   p.locator('.hotspot[data-target=cottage-toolbox]').click();expect(p.locator('.scene')).to_have_attribute('src',re.compile('cottage-toolbox-filled'))

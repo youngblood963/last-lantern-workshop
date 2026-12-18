@@ -1,16 +1,7 @@
 name: Recover approved MBN voices to R2
 
 on:
-  push:
-    branches:
-      - main
-      - fix/mbn-lottie-voice-20261213
-      - fix/mbn-ch1-voices-20261213
-    paths:
-      - '.github/workflows/voice-recovery-r2.yml'
-      - 'docs/audio-hosting/voice-recovery-r2.tsv'
-      - 'docs/audio-hosting/mumbles-generated/*.mp3.b64'
-      - 'my-beautiful-nightmares/devtest/art/voices/recovered/*.mp3'
+  workflow_dispatch:
 
 permissions:
   contents: read

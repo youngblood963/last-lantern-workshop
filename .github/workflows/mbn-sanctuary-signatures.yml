@@ -1,12 +1,7 @@
 name: MBN Sanctuary signature audio
 on:
-  push:
-    branches: [mbn-sanctuary-signatures]
-  pull_request:
-    branches: [main]
-    paths:
-      - 'my-beautiful-nightmares/devtest/**'
-      - '.github/workflows/mbn-sanctuary-signatures.yml'
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

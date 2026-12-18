@@ -153,7 +153,7 @@ def publish_combat_chess(site):
         '<link rel="canonical" href="https://lastlanternworkshop.com/combat-chess/play/">',
         1), encoding='utf-8')
 
-def build(root, output, jobs, *, verify_bytes=False):
+def build(root, output, jobs, *, verify_bytes=False, remote=True):
     rows = selected(root)
     with TemporaryDirectory() as directory:
         receipt = Path(directory) / 'handoff.csv'
@@ -163,7 +163,7 @@ def build(root, output, jobs, *, verify_bytes=False):
             writer.writeheader()
             writer.writerows({**row, 'url': asset_url(row)} for row in rows)
         omissions.write_text(''.join(row['path'] + '\n' for row in rows))
-        stage(root, receipt, output, omissions, jobs, metadata_only=not verify_bytes)
+        stage(root, receipt, output, omissions, jobs, metadata_only=not verify_bytes, remote=remote)
     publish_combat_chess(output)
     print(f'Direct R2 manifest: {len(rows):,} paths, {sum(int(row["bytes"]) for row in rows):,} bytes.')
 
@@ -173,6 +173,7 @@ if __name__ == '__main__':
     parser.add_argument('--root', type=Path, default=Path('.'))
     parser.add_argument('--jobs', type=int, choices=range(1, 17), default=10)
     parser.add_argument('--verify-bytes', action='store_true', help='Download and hash each published artwork object.')
+    parser.add_argument('--reuse-verified', action='store_true', help='Use pinned locally checked manifest; changed rows must be published/verified separately.')
     args = parser.parse_args()
-    build(args.root, args.output, args.jobs, verify_bytes=args.verify_bytes)
+    build(args.root, args.output, args.jobs, verify_bytes=args.verify_bytes, remote=not args.reuse_verified)
 

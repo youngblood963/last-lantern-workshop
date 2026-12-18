@@ -1,0 +1,22 @@
+name: Route 127 legacy diagnostics
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legacy-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - node route127/devtest/tests/fresh_save_prompt.cjs
+          - node --test route127/playtest/tests/wo26-road-network.test.mjs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: ${{ matrix.script }}

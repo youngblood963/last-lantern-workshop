@@ -1,12 +1,6 @@
 name: Upload Chapter Four character voices to R2
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - .github/workflows/character-voice-r2.yml
-      - docs/audio-hosting/chapter-four-voices.csv
-      - my-beautiful-nightmares/devtest/art/voices/*.mp3
   workflow_dispatch:
 
 permissions:

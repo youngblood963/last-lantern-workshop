@@ -1,0 +1,45 @@
+(function(root){
+'use strict';
+const E=root.AdventureEngine;
+const q=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+function mount(host,d,options={}){
+ const store=E.storage(d,options.store||localStorage,options.scope||'bedtime'),prefs=store.audio();
+ let state=store.load()||E.initial(d),graph=E.autoGraph(d,state),running=false,disposed=false,deadline=0,timer=0,fade=1,music=null,track='',musicCtx=null,musicGain=null,preloads=[],dark=false;
+ const pm=E.map(d),asset=id=>d.assets[id]?.src||'',passage=()=>pm.get(state.passage);
+ host.className='adventure-reader bedtime-reader theme-'+d.theme;
+ const header=q('header',undefined,'reader-top'),brand=q('span','BEDTIME MODE','brand'),title=q('span',d.title,'project-name');
+ header.append(brand,title);const exit=button('Exit Bedtime Mode',()=>options.onExit?.());header.append(exit);
+ const scene=q('figure',undefined,'scene'),img=q('img');scene.append(img);
+ const panel=q('section',undefined,'bed-panel'),h=q('h1',d.title),chapter=q('p','','bed-chapter'),status=q('p','','bed-status');status.setAttribute('role','status');
+ const actions=q('div',undefined,'bed-actions'),play=button('Play',()=>running?pause():start()),restart=button('Restart',()=>{if(confirm('Restart this listening session?'))reset();}),screen=button('Black screen',()=>setDark(true));
+ actions.append(play,restart,screen);const controls=q('div',undefined,'bed-controls'),timerLabel=q('label','Sleep timer '),duration=q('select');duration.setAttribute('aria-label','Sleep timer');
+ for(const m of [0,15,30,45,60])duration.append(new Option(m?m+' minutes':'Off',String(m)));
+ const countdown=q('output','');timerLabel.append(duration,countdown);duration.onchange=()=>{deadline=Number(duration.value)?Date.now()+Number(duration.value)*60000:0;fade=1;applyVolume();};
+ const musicToggle=button(prefs.enabled?'Music ON':'Music OFF',()=>{prefs.enabled=!prefs.enabled;store.setAudio(prefs);musicToggle.textContent=prefs.enabled?'Music ON':'Music OFF';musicToggle.setAttribute('aria-pressed',prefs.enabled);refreshMusic();});musicToggle.setAttribute('aria-pressed',prefs.enabled);
+ controls.append(volume('Narration volume','narration',80),volume('Music volume','volume',30),musicToggle,timerLabel);
+ const info=q('p','','bed-records'),note=q('p','Browser voice is a temporary prototype. Screen lock and background playback depend on your device and browser.','bed-note');
+ panel.append(h,chapter,status,actions,controls,info,note);host.replaceChildren(header,scene,panel);
+ const blackout=q('div',undefined,'bed-blackout');blackout.hidden=true;blackout.append(button('Return to controls',()=>setDark(false)));host.append(blackout);
+ const voice=root.AdventureNarration.create({onEnd:next,onError:message=>{pause();status.textContent=message;},onStatus:message=>{status.textContent=message;}});
+ function button(t,fn){const b=q('button',t);b.type='button';b.onclick=fn;return b;}
+ function volume(label,key,def){const l=q('label',label+' '),slider=q('input'),output=q('output',(prefs[key]??def)+'%');slider.type='range';slider.min=0;slider.max=100;slider.value=prefs[key]??def;slider.setAttribute('aria-label',label);slider.oninput=()=>{prefs[key]=Number(slider.value);output.textContent=prefs[key]+'%';store.setAudio(prefs);applyVolume();};l.append(slider,output);return l;}
+ function stopMusic(){if(music){music.pause();music.removeAttribute('src');music.load();}if(musicCtx)musicCtx.close().catch(()=>{});music=null;musicCtx=null;musicGain=null;track='';}
+ function applyVolume(){voice.setVolume((prefs.narration??80)/100*fade);if(music){const v=prefs.enabled?prefs.volume/100*fade:0;if(musicGain)musicGain.gain.value=v;else music.volume=v;music.muted=!prefs.enabled;}}
+ function refreshMusic(){const url=asset(passage().audio||d.music);if(!url||!prefs.enabled){stopMusic();return;}if(track!==url){stopMusic();track=url;music=new Audio(url);music.loop=true;try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(url.startsWith('data:')||new URL(url,location.href).origin===location.origin)){musicCtx=new C();const src=musicCtx.createMediaElementSource(music);musicGain=musicCtx.createGain();src.connect(musicGain);musicGain.connect(musicCtx.destination);}}catch{musicGain=null;}}applyVolume();if(running){musicCtx?.resume().catch(()=>{});music.play().catch(()=>{});}else music.pause();}
+ function preload(){for(const a of preloads){a.removeAttribute('src');a.load();}preloads=[];for(const c of E.autoChoices(passage(),state).slice(0,4)){const ns=E.advance(d,state,passage().choices.indexOf(c)),p=pm.get(ns.passage),url=asset(E.narration(p,ns));if(url){const a=new Audio();a.preload='auto';a.src=url;preloads.push(a);}}}
+ function draw(){const p=passage();const url=asset(p.art||d.cover);if(url){img.src=url;img.alt=p.title;scene.hidden=false;}else scene.hidden=true;chapter.textContent=p.title;info.textContent=store.completed()+' completed listening sessions · '+store.endings().length+' / '+d.passages.filter(p=>p.ending).length+' listening endings';play.textContent=state.finished?'Play again':running?'Pause':'Play';play.setAttribute('aria-pressed',running);if(state.finished)status.textContent='Story complete · '+p.ending.title;else if(!running)status.textContent=state.history?'Ready to resume this passage':'Ready to listen';if(navigator.mediaSession){try{navigator.mediaSession.metadata=new MediaMetadata({title:p.title,artist:d.title,album:'Last Lantern Workshop'});navigator.mediaSession.playbackState=running?'playing':'paused';}catch{}}}
+ function read(){if(!running||disposed)return;draw();applyVolume();refreshMusic();preload();voice.play(d,passage(),state);}
+ function start(){if(disposed||running)return;if(state.finished){reset(false);}if(!graph.distance.has(E.stateKey(d,state))||graph.distance.get(E.stateKey(d,state))>E.BED_LIMIT-state.history){status.textContent='No verified automated route to an ending. Review this adventure in the editor.';return;}if(Number(duration.value)&&!deadline)deadline=Date.now()+Number(duration.value)*60000;running=true;fade=1;draw();applyVolume();refreshMusic();if(!voice.resume())read();}
+ function pause(){running=false;voice.pause();music?.pause();store.save(state);draw();}
+ function next(){if(!running||disposed)return;const p=passage();if(p.ending){store.finish(state,p.ending.id);running=false;deadline=0;stopMusic();draw();return;}
+ const index=E.autoSelect(d,state,graph);if(index===null){pause();status.textContent='Listening stopped safely: no remaining route to an ending.';return;}
+ state=E.advance(d,state,index);store.save(state);read();}
+ function reset(paint=true){voice.stop();running=false;deadline=0;fade=1;stopMusic();state=E.initial(d);graph=E.autoGraph(d,state);store.save(state);if(paint)draw();}
+ function setDark(v){dark=v;blackout.hidden=!v;if(v)blackout.querySelector('button').focus();else screen.focus();}
+ function tick(){if(!deadline)return;const remaining=deadline-Date.now();countdown.textContent=remaining>0?Math.ceil(remaining/60000)+' min left':'';if(remaining<=0){deadline=0;fade=0;applyVolume();if(voice.tts)voice.stop();pause();status.textContent='Sleep timer ended. Press Play to resume.';return;}if(remaining<5000){fade=remaining/5000;applyVolume();}}
+ timer=setInterval(tick,200);
+ if(navigator.mediaSession)for(const [action,fn] of [['play',start],['pause',pause],['stop',pause]])try{navigator.mediaSession.setActionHandler(action,fn);}catch{}
+ draw();return {destroy(){disposed=true;clearInterval(timer);voice.stop();stopMusic();for(const a of preloads){a.removeAttribute('src');a.load();}if(navigator.mediaSession){for(const action of ['play','pause','stop'])try{navigator.mediaSession.setActionHandler(action,null);}catch{}try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';}catch{}}host.replaceChildren();}};
+}
+root.AdventureBedtime={mount};
+})(globalThis);

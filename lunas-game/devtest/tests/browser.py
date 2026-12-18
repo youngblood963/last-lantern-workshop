@@ -129,3 +129,8 @@ try:
         browser.close()
 finally:
     if server:server.shutdown()
+
+# Bedtime controls and recorded-audio progression on the same staged site.
+import subprocess, sys
+subprocess.run([sys.executable, str(Path(__file__).with_name('bedtime_browser.py')), args.site], check=True)
+

@@ -1,0 +1,67 @@
+"""Bedtime reader browser tests; synthetic speech events allow deterministic timing without a voice service."""
+import os, sys
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+server=None
+if sys.argv[1].startswith(('http://','https://')):origin=sys.argv[1].rstrip('/')
+else:
+ server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(Path(sys.argv[1]).resolve())))
+ Thread(target=server.serve_forever,daemon=True).start()
+ origin=f'http://127.0.0.1:{server.server_port}'
+url=origin+'/lunas-game/adventure-lab/'
+mock="""window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
+  for width,height,mobile in [(1440,900,False),(390,844,True)]:
+   page=browser.new_page(viewport={'width':width,'height':height},is_mobile=mobile,has_touch=mobile)
+   page.add_init_script(mock);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page.goto(url);page.get_by_role('button',name='Begin Adventure',exact=True).click();page.get_by_role('button',name='Visit the keeper’s cottage').click()
+   # Use independent save key from actual package ID.
+   manual=page.evaluate("Object.entries(localStorage).filter(([k])=>k.includes(':reader:')&&k.includes(':v'))")
+   page.locator('#mode').select_option('bedtime')
+   page.get_by_role('button',name='Play',exact=True).click()
+   first=page.locator('.bed-chapter').inner_text();assert page.evaluate('__speech.current.text.length>0')
+   page.wait_for_timeout(100);assert page.locator('.bed-chapter').inner_text()==first
+   page.get_by_role('button',name='Pause',exact=True).click();assert page.evaluate('__speech.paused')
+   page.evaluate('__finish()');assert page.locator('.bed-chapter').inner_text()==first
+   page.get_by_role('button',name='Play',exact=True).click();assert not page.evaluate('__speech.paused')
+   page.locator('[aria-label="Narration volume"]').fill('60');page.locator('[aria-label="Music volume"]').fill('42')
+   page.get_by_role('button',name='Music ON').click();assert page.get_by_role('button',name='Music OFF').is_visible()
+   page.locator('[aria-label="Sleep timer"]').select_option('15');page.evaluate('__clock=15*60000+1000');page.wait_for_timeout(350)
+   assert 'Sleep timer ended' in page.locator('.bed-status').inner_text();assert page.evaluate('__speech.current===null')
+   page.locator('[aria-label="Sleep timer"]').select_option('0')
+   page.get_by_role('button',name='Play',exact=True).click()
+   for _ in range(250):
+    if 'Story complete' in page.locator('.bed-status').inner_text():break
+    page.evaluate('__finish()')
+   assert 'Story complete' in page.locator('.bed-status').inner_text()
+   assert '1 completed listening sessions' in page.locator('.bed-records').inner_text()
+   assert page.evaluate("Object.entries(localStorage).filter(([k])=>k.includes(':reader:')&&k.includes(':v'))")==manual
+   page.get_by_role('button',name='Black screen').click();assert page.locator('.bed-blackout').is_visible()
+   page.get_by_role('button',name='Return to controls').click()
+   page.reload();page.locator('#mode').select_option('bedtime');assert '1 completed listening sessions' in page.locator('.bed-records').inner_text()
+   assert page.locator('[aria-label="Narration volume"]').input_value()=='60'
+   page.locator('#packages').select_option('1');assert '0 completed listening sessions' in page.locator('.bed-records').inner_text()
+   page.get_by_role('button',name='Play',exact=True).click()
+   for _ in range(80):
+    if 'Story complete' in page.locator('.bed-status').inner_text():break
+    page.evaluate('__finish()')
+   assert 'Story complete' in page.locator('.bed-status').inner_text()
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+   page.get_by_role('button',name='Exit Bedtime Mode').click();assert page.locator('#mode').input_value()=='adventure'
+   # Use real playback of the existing short original tone as a narration fixture.
+   page.locator('#mode').select_option('bedtime')
+   page.evaluate("""()=>{const d=AdventureEngine.clone(AdventurePackages[1]);d.id='recorded-fixture';const a=Object.keys(d.assets).find(k=>d.assets[k].type==='audio');d.music='';d.passages.forEach(p=>{p.audio='';p.narration=a;});const f=new File([JSON.stringify(d)],'recorded.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
+   page.wait_for_function("document.querySelector('.bed-records')?.textContent.includes('0 completed')")
+   page.get_by_role('button',name='Play',exact=True).click()
+   page.wait_for_function("document.querySelector('.bed-status')?.textContent.includes('Story complete')",timeout=25000)
+   assert '1 completed listening sessions' in page.locator('.bed-records').inner_text()
+   assert not errors,errors
+   page.close();print(f'{width}px: narration sequencing, pause/resume, timer, levels, black screen, completion, save isolation, second package passed')
+  browser.close()
+finally:
+ if server:server.shutdown()

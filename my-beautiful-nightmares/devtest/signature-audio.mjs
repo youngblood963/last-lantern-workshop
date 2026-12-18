@@ -22,7 +22,7 @@ export const signatureSelections=Object.freeze({
   ],
   "undertaker": [
     "Undertaker",
-    "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?"
+    "You can tell a lot by what someone leaves behind."
   ],
   "werewolf": [
     "Werewolf",

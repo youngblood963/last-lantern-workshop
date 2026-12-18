@@ -15,8 +15,8 @@ import {containsPoint,center,spectralClickBounds,spectralRevealBounds,fitNavigat
 const maps={...exits,...chapterTwoExits,...chapterThreeExits,...farmExits,...workshopExits,...Object.fromEntries(Object.entries(castleLocations).map(([id,scene])=>[id,scene.exits]))};
 const css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
 const source=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');
-test('every 63 chapter room and tutorial routes retain identity, direction, bounds contained by reveal; 127 defined arrows',()=>{
- assert.equal(Object.keys(maps).length,63);assert.equal(Object.keys(rooms).length,63);
+test('every 66 chapter room and tutorial routes retain identity, direction, bounds contained by reveal; 133 defined arrows',()=>{
+ assert.equal(Object.keys(maps).length,66);assert.equal(Object.keys(rooms).length,66);
  let count=1,changed=[];
  for(const [room,links] of Object.entries(maps)){
   const pairs=Object.entries(links);
@@ -34,7 +34,7 @@ test('every 63 chapter room and tutorial routes retain identity, direction, boun
    assert(reveal[0]>=0&&reveal[1]>=0&&reveal[0]+reveal[2]<=100.001&&reveal[1]+reveal[3]<=100.001);
   }
  }
- assert.equal(count,127);assert.deepEqual(changed,['six-upper/six-housekeeper','cornfield-road/farm-road'].sort((a,b)=>Object.keys(maps).indexOf(a.split('/')[0])-Object.keys(maps).indexOf(b.split('/')[0])));
+ assert.equal(count,133);assert.deepEqual(changed,['six-upper/six-housekeeper','cornfield-road/farm-road'].sort((a,b)=>Object.keys(maps).indexOf(a.split('/')[0])-Object.keys(maps).indexOf(b.split('/')[0])));
  assert(containsPoint(spectralRevealBounds('study','study-exit',studyExit[1]),center(studyExit[1])));
 });
 test('bedroom rocking horse lies in generous reveal but outside click; road bone stays accessible',()=>{

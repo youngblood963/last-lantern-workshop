@@ -1176,70 +1176,40 @@ export const voiceAssets = [
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/77ae6fe2be574854ced4bb5d1a85ae54d624d7a18c3943ecd70a8c68337b5de0/undertaker-human-intro.mp3?v=undertaker-human-intro-1",
     "generationId": "vyfbaPGRY4sgRgKTNf2r",
     "voiceId": "EHv5lWelUfHBY3RU1D50",
-    "playbackTrimDb": -4.5
+    "playbackTrimDb": -4.5,
+    "legacySaveOnly": true
   },
   {
     "speaker": "Undertaker",
     "text": "I can’t find my shovel. Can’t dig a grave with a coffee cup, can I?",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/04c2621ebcc6f46f3f75db2f8638c5052bb5246b9500e5d68e28e9dd449ed07a/undertaker-dm7ElAApFRK9gUZnzOL5.mp3",
     "generationId": "dm7ElAApFRK9gUZnzOL5",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
-  },
-  {
-    "speaker": "Undertaker",
-    "text": "Any luck at the grave?",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c4d71b693acb4240b285da8637890a61ca2d763092d80c5e8bc464d70a3fdb32/undertaker-caQC8LRJyhRj6osmTiol.mp3",
-    "generationId": "caQC8LRJyhRj6osmTiol",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV",
+    "legacySaveOnly": true
   },
   {
     "speaker": "Undertaker",
     "text": "My shovel! Hang on. Things remember more than folks think.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/0491d7b266c5d2f7852c94f3830605ea1ba89f7354e2581ea01e38d42968735c/undertaker-PvWYTxbrjBBn3wCn2PFv.mp3",
     "generationId": "PvWYTxbrjBBn3wCn2PFv",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV",
+    "legacySaveOnly": true
   },
   {
     "speaker": "Undertaker",
     "text": "For crying out loud! You just found it for me! Oh, alright...",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/c7d46e5ba2ef9bf7c3c3380608147277237114d23587c5277458766d106f7663/undertaker-aWgoVqgFYfwjpylcCiU3.mp3",
     "generationId": "aWgoVqgFYfwjpylcCiU3",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV",
+    "legacySaveOnly": true
   },
   {
     "speaker": "Undertaker",
     "text": "A deal’s a deal. If another thing has a memory to tell, you know where to find me.",
     "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/7862bc62426e40baf9702cb2c8508f0cdd92677bedee0aab2204daa64e82d320/undertaker-0CVUnwDZ6J8sSdAAhbsz.mp3",
     "generationId": "0CVUnwDZ6J8sSdAAhbsz",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
-  },
-  {
-    "speaker": "Undertaker",
-    "text": "You found it! I suppose I owe you a favor.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/00cfaca3d36428323ed8aeec0cb91211720e044ba5eda1c156201fabb1091d2e/undertaker-faC0M6aRRTkTJIyzq6Ed.mp3",
-    "generationId": "faC0M6aRRTkTJIyzq6Ed",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
-  },
-  {
-    "speaker": "Undertaker",
-    "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/757ca652241c127bf2a9e15f8d4eeafb86efd3d2cbabdb0f2e3b63ecbbd89d24/undertaker-c6oCzHx9vcrduFfHUz3c.mp3",
-    "generationId": "c6oCzHx9vcrduFfHUz3c",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
-  },
-  {
-    "speaker": "Undertaker",
-    "text": "You can tell a lot by what someone leaves behind.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/a8790bdeb9886f45addf206e9af322fc4761da20d22ad631d49fba3ed1661175/undertaker-7G7TnAC9dqvEtJDV44jP.mp3",
-    "generationId": "7G7TnAC9dqvEtJDV44jP",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
-  },
-  {
-    "speaker": "Undertaker",
-    "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
-    "file": "https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/df1bd17e546fd2696f15a433fcfce1bdf976b9b82f95d068406abb0499eef4e7/undertaker-4DprUNqQCFDjgfOu0xSk.mp3",
-    "generationId": "4DprUNqQCFDjgfOu0xSk",
-    "voiceId": "MFiiJSSZhEl3FDVI8TEV"
+    "voiceId": "MFiiJSSZhEl3FDVI8TEV",
+    "legacySaveOnly": true
   },
   {
     "speaker": "Werewolf",
@@ -3770,5 +3740,133 @@ export const voiceAssets = [
     "file": "./art/voices/lottie-storage-dark.mp3",
     "generationId": "AKg6N6TsEOP7tcAkRcHK",
     "voiceId": "GQNFiEnrzP0WCUrsW5tE"
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "What are you doing in my house?",
+    "file": "./voice-chapter-two/ch2-01.mp3",
+    "generationId": "oKHUVjivc1BMxa7r1bsw",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -4.0
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Oh! I'm terribly sorry. I was looking for something to help an injured friend. He's got a rather unfortunate skin condition...",
+    "file": "./voice-chapter-two/ch2-02.mp3",
+    "generationId": "Fmxqxj2bllVSYkunqvCO",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": 0
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Hmm... I might have something that could help. Now, where did I put it?",
+    "file": "./voice-chapter-two/ch2-03.mp3",
+    "generationId": "C5gZPkanTXojvLzVOAYn",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -0.5
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Oh dear... I really hope I didn't... No, surely I couldn't have...",
+    "file": "./voice-chapter-two/ch2-04.mp3",
+    "generationId": "F0wug7JOvER3LWqy07GI",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -1.8
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "The shovel is in the gravedigger's shed, beyond the old burial grounds behind the cottage.",
+    "file": "./voice-chapter-two/ch2-05.mp3",
+    "generationId": "KwWnJVWiiKjDpGrx9pes",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -3.9
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Is this what you were looking for?",
+    "file": "./voice-chapter-two/ch2-06.mp3",
+    "generationId": "kx09lcuS5kkrqD2QgNAJ",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -1.4
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Why, yes! Where on earth did you find it?",
+    "file": "./voice-chapter-two/ch2-07.mp3",
+    "generationId": "nMGLA0MjtPiLaeQbXLzg",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -3.1
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Ohhh... around...",
+    "file": "./voice-chapter-two/ch2-08.mp3",
+    "generationId": "EWvnTxHao7Y49hlYdPNr",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": 0
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Well, I'm grateful you found it. You're welcome to keep it. I hope it helps your friend.",
+    "file": "./voice-chapter-two/ch2-09.mp3",
+    "generationId": "IDa9bRnhK3N1150VycxC",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -3.1
+  },
+  {
+    "speaker": "Lottie",
+    "text": "Would you like to come along? You certainly know a lot about dead things!",
+    "file": "./voice-chapter-two/ch2-10.mp3",
+    "generationId": "OE2dGK29MSRxyyI0TbyR",
+    "voiceId": "GQNFiEnrzP0WCUrsW5tE",
+    "playbackTrimDb": -0.2
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Well, I suppose the dead aren't going anywhere.",
+    "file": "./voice-chapter-two/ch2-11.mp3",
+    "generationId": "arCZRErl1KaoY4WjSS92",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -2.9
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Any luck at the grave?",
+    "file": "./voice-chapter-two/ch2-12.mp3",
+    "generationId": "2juIPpDfhSXBN51gg5bE",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -3.3
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Alright, Teddy. Come along, old friend. It's time we were off.",
+    "file": "./voice-chapter-two/ch2-13.mp3",
+    "generationId": "lQ7p0Qp7EkiCXps78J3p",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -3.8
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "Oh, I'd be careful around Teddy. I think he might have fleas again.",
+    "file": "./voice-chapter-two/ch2-14.mp3",
+    "generationId": "2DkbsqJsQipJZEvzWFds",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -1.6
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "You found it! I suppose I owe you a favor.",
+    "file": "./voice-chapter-two/ch2-15.mp3",
+    "generationId": "DzRQIibu9F3k7HqFHcNL",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -4.8
+  },
+  {
+    "speaker": "Undertaker",
+    "text": "You can tell a lot by what someone leaves behind.",
+    "file": "./voice-chapter-two/ch2-16.mp3",
+    "generationId": "umexDCDdYM0G3vH0oMYO",
+    "voiceId": "EHv5lWelUfHBY3RU1D50",
+    "playbackTrimDb": -2.6
   }
 ];

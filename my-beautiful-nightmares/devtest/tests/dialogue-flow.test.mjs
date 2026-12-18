@@ -16,9 +16,9 @@ test('real scene feedback can be replaced without resolving a reward or changing
  const saved=readProgress(JSON.stringify(s));assert.deepEqual(saved.dialogue,first);assert(ordinaryDialogue(saved));
  assert(interaction(interactionView(s),'flashlight','hand'));assert(retireOrdinaryDialogue(s,first));inspect(s,'flashlight','hand');assert(s.inventory.includes('flashlight'));assert(ordinaryDialogue(s));
  assert(!retireOrdinaryDialogue(s,first));const snapshot=structuredClone(s);assert(retireOrdinaryDialogue(s));assert.deepEqual(s,{...snapshot,dialogue:null});assert(travel(s,'living'));
- const c={...newGame(),chapter:2,room:'cottage-interior',intro:true,story:{cemetery:{door:true}}};
- inspect(c,'undertaker','talk');assert(dialogueBlocks(c));advance(c);assert(dialogueBlocks(c));advance(c);
- inspect(c,'undertaker','talk');assert(ordinaryDialogue(c));assert(retireOrdinaryDialogue(c));assert(c.story.cemetery.metUndertaker);
+ const c={...newGame(),chapter:2,room:'cottage-interior',intro:true,story:{cemetery:{door:true,wolf:true}}};
+ inspect(c,'undertaker','talk');assert(dialogueBlocks(c));advance(c);assert(dialogueBlocks(c));while(c.dialogue)advance(c);
+ c.acquired.push('shovel');c.story.cemetery.excavated=true;inspect(c,'undertaker','talk');assert(ordinaryDialogue(c));assert(retireOrdinaryDialogue(c));assert(c.story.cemetery.metUndertaker);
 });
 function fixture(){
  let clock=0,serial=0,queue=new Map(),phases=new Map(),events=[];

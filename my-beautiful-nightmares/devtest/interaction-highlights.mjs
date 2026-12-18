@@ -21,8 +21,11 @@ const scenes = {
   porch: {neighbor:secret, elbow:secret},
   'cemetery-entrance': {toy:visible('toy'), toe:secret},
   graveyard: {grave:visible('grave-filled','grave-open')},
-  'cottage-front': {porch:secret},
-  'cottage-rear': {rib:secret, crowbar:visible('crowbar')},
+  'cottage-front': {},
+  'cottage-rear': {rib:secret, axe:visible('cemetery-axe'),'cottage-toolbox':visible('toolbox'),crowbar:visible('cemetery-crowbar')},
+  'burial-grounds':{'fallen-tree':plain},
+  'gravedigger-shed':{'shed-opening':plain},
+  'gravedigger-shed-interior':{shovel:visible('cemetery-shovel'),'shed-latch':plain},
   'cottage-interior': {
     recipe:embedded('recipe'), tonic:visible('tonic'), teddy:plain,
   },

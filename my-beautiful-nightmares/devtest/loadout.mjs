@@ -1,10 +1,10 @@
 import { chapterSixItems, chapterSixBios } from './chapter-six.mjs?v=final-polish-review-1';
 import { assetPath } from './asset-path.mjs';
 import { chapterFiveItems } from './chapter-five.mjs?v=sprite-placement-1';
-import { chapterTwoItems } from './chapter-two.mjs?v=final-polish-review-1';
+import { chapterTwoItems } from './chapter-two.mjs?v=chapter-two-rework-1';
 import { chapterThreeItems } from './chapter-three.mjs?v=final-polish-review-1';
 import { chapterFourItems } from './chapter-four.mjs?v=final-polish-review-1';
-import { items, bios } from './world.mjs?v=final-polish-review-1';
+import { items, bios } from './world.mjs?v=chapter-two-rework-1';
 
 export const itemDescriptions = {
   ...Object.fromEntries(Object.entries(chapterSixItems).map(([id,[,description]])=>[id,description])),

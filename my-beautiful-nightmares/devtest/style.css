@@ -1513,3 +1513,8 @@ dialog.achievement-panel::after{inset:0}
 .polish-held-steam{position:absolute;pointer-events:none;background:radial-gradient(ellipse,#d1d1d16b,transparent 70%);animation:polishSteam 4.8s ease-out infinite}
 .polish-yard-leaf{animation:polishYardLeaf var(--time) linear infinite;animation-delay:var(--delay)}
 @keyframes polishYardLeaf{0%,52%{opacity:0;transform:translate(0,0) rotate(0)}56%{opacity:.8}78%{opacity:.8;transform:translate(1080%,-190%) rotate(260deg)}90%,100%{opacity:0;transform:translate(1750%,15%) rotate(460deg)}}
+
+.cemetery-chop-motion{pointer-events:none;transform-origin:70% 70%;animation:cemeteryChop .85s ease-in-out both}
+@keyframes cemeteryChop{0%{opacity:0;transform:rotate(-35deg)}20%{opacity:1}40%{transform:rotate(20deg)}60%{transform:rotate(-26deg)}82%{transform:rotate(22deg);opacity:1}100%{opacity:0;transform:rotate(23deg)}}
+@media(prefers-reduced-motion:reduce){.cemetery-chop-motion{display:none}}
+.reduce .cemetery-chop-motion{display:none}

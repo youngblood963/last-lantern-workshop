@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {hint,inspect,newGame} from '../world.mjs';
+import {hint,inspect,newGame,advance,readProgress} from '../world.mjs';
 import {lessons,newTutorial,tutorialHint} from '../tutorial.mjs';
 
 function ask(state,request=hint) {
@@ -59,13 +59,14 @@ test('Chapter Two hints follow mandatory progress independent of which secret mo
   state.room = 'cottage-front'; expect(/cottage door seems to be locked/);
   q.keyLit = true; expect(/shiny/);
   state.inventory.push('cottage-key'); expect(/little key/);
-  q.door = true; q.metUndertaker=true; expect(/dark underneath/);
-  q.shovelLit = true; expect(/little friends/);
-  state.inventory.push('shovel'); expect(/what we found/);
-  q.memory = q.borrowed = true; expect(/tin fell/);
+  q.door = true; expect(/ask the Undertaker/);
+  q.memory = true; expect(/axe by the woodpile/);
+  state.inventory.push('axe'); expect(/fallen branches/);
+  q.treeCleared = true; expect(/little opening/);
+  q.shedUnlocked = true; expect(/shovel is inside/);
+  state.acquired.push('shovel'); expect(/tin fell/);
   q.excavated = true; expect(/casket/);
-  state.acquired.push('ointment'); state.inventory.push('ointment'); expect(/owe.*shovel/);
-  q.borrowed = false; expect(/see the Undertaker again/);
+  state.acquired.push('ointment'); state.inventory.push('ointment'); expect(/return the ointment/);
   state.found.push('undertaker'); expect(/book in the cottage/);
   q.recipe = true; expect(/sprig/);
   state.inventory.push('nightshade'); expect(/empty bottle/);
@@ -76,16 +77,16 @@ test('Chapter Two hints follow mandatory progress independent of which secret mo
 });
 
 test('the hedge requires both recruits and gives a return reminder that matches the excavation',()=>{
-  const state = {...newGame(),chapter:2,room:'meadow',found:['werewolf'],acquired:['ointment'],
-    story:{cemetery:{door:true,memory:true,excavated:true,cured:true}}};
+  const state = readProgress(JSON.stringify({...newGame(),chapter:2,room:'meadow',found:['werewolf'],acquired:['ointment'],
+    story:{cemetery:{door:true,memory:true,excavated:true,cured:true}}}));
   const claws = {id:'werewolf',type:'ability'};
   const before = structuredClone(state);
-  assert.match(inspect(state,'hedge','hand',claws),/see the Undertaker again/);
+  assert.match(inspect(state,'hedge','hand',claws),/return the ointment/);
   assert.deepEqual(state,before);
   state.room = 'cottage-interior';
   inspect(state,'undertaker','talk',null);
+  while(state.dialogue) advance(state);
   assert.ok(state.found.includes('undertaker'));
-  state.dialogue = null;
   state.room = 'meadow';
   assert.equal(inspect(state,'hedge','hand',claws),'');
   assert.equal(state.story.cemetery.hedge,true);

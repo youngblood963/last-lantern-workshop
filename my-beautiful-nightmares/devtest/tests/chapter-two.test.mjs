@@ -48,13 +48,36 @@ for (const alternate of [false,true]) {
     go(game,'cottage-front');
     assert.equal(travel(game,'cottage-interior'),false);
     act(game,'cottage-door',alternate ? 'shadow-creature' : 'cottage-key',alternate ? 'ability' : 'item');
-    act(game,'porch','light');
-    act(game,'porch',alternate ? 'mumbles' : 'living-doll','ability');
     go(game,'cottage-interior');
-    act(game,'undertaker','shovel');
-    assert.match(inspect(game,'undertaker','hand',{id:'shovel',type:'item'}),/find the tin/);
-    assert.ok(game.inventory.includes('shovel'));
+    assert.equal(inspect(game,'undertaker','talk'), '');
+    assert.equal(game.dialogue.lines.length,4);
+    assert.equal(game.dialogue.after,'undertaker-memory');
+    assert.equal(cemetery(game).memory,undefined);
+    clear(game);
+    assert.equal(cemetery(game).memory,true);
+    assert.ok(!game.found.includes('undertaker'));
+    act(game,'recipe',null,'item','eye');
     act(game,'tonic');
+    go(game,'cottage-front');
+    go(game,'cottage-rear');
+    act(game,'axe');
+    go(game,'burial-grounds');
+    assert.equal(travel(game,'gravedigger-shed'),false);
+    act(game,'fallen-tree','axe');
+    assert.ok(!game.inventory.includes('axe'));
+    assert.equal(cemetery(readProgress(JSON.stringify(game))).treeCleared,true);
+    go(game,'gravedigger-shed');
+    assert.equal(travel(game,'gravedigger-shed-interior'),false);
+    act(game,'shed-opening',alternate?'mumbles':'living-doll','ability');
+    assert.equal(game.room,'gravedigger-shed-interior');
+    act(game,'shed-latch');
+    act(game,'shovel');
+    assert.ok(game.inventory.includes('shovel'));
+    go(game,'gravedigger-shed');
+    go(game,'gravedigger-shed-interior');
+    go(game,'gravedigger-shed');
+    go(game,'burial-grounds');
+    go(game,'cottage-rear');
     go(game,'cottage-front');
     go(game,'graveyard');
     act(game,'grave',alternate ? 'monster-under-the-bed' : 'shovel',alternate ? 'ability' : 'item');
@@ -64,7 +87,10 @@ for (const alternate of [false,true]) {
     go(game,'graveyard');
     go(game,'cottage-front');
     go(game,'cottage-interior');
-    act(game,'recipe',null,'item','eye');
+    assert.equal(combine(game,'tonic','ointment','nightshade'),null);
+    act(game,'undertaker','ointment');
+    assert.ok(game.found.includes('undertaker'));
+    assert.ok(game.inventory.includes('ointment'));
     assert.equal(combine(game,'nightshade','ointment'),null);
     assert.equal(combine(game,'tonic','ointment','nightshade'),'treatment');
     go(game,'cottage-front');
@@ -74,17 +100,11 @@ for (const alternate of [false,true]) {
     go(game,'graveyard');
     go(game,'meadow');
     act(game,'wolf','treatment');
-    assert.match(inspect(game,'hedge','hand',{id:'werewolf',type:'ability'}),/owe the Undertaker his shovel/);
     assert.equal(cemetery(game).hedge,undefined);
     go(game,'graveyard');
     go(game,'mausoleum');
     assert.equal(cemetery(game).zombieActive,3);
     const earlier = JSON.stringify(game);
-    go(game,'graveyard');
-    go(game,'cottage-front');
-    go(game,'cottage-interior');
-    act(game,'undertaker','shovel');
-    go(game,'cottage-front');
     go(game,'graveyard');
     go(game,'meadow');
     act(game,'hedge','werewolf','ability');
@@ -146,6 +166,7 @@ test('All component orders restore Skeleton without leaking state to earlier sav
     const original = JSON.stringify(game);
     assert.equal(combine(game,...order),'bones');
     cemetery(game).memory = true;
+    game.acquired.push('shovel');
     go(game,'graveyard');
     act(game,'grave','monster-under-the-bed','ability');
     act(game,'remains',null,'item','eye');
@@ -192,4 +213,31 @@ test('Zombie remains discoverable after opening the hedge and collecting the cro
  const saved=readProgress(JSON.stringify(s));assert.equal(cemetery(saved).zombieActive,1);
  act(saved,'coffin','crowbar');assert(saved.found.includes('zombie'));
  go(saved,'graveyard');go(saved,'mausoleum');assert.equal(cemetery(saved).zombieActive,0);
+});
+
+test('old shovel, excavated grave, crafted treatment and recruited Werewolf saves remain viable',()=>{
+ for(const data of [
+  {inventory:['shovel'],acquired:['shovel'],story:{cemetery:{wolf:true,door:true,borrowed:true,memory:true}}},
+  {inventory:['ointment'],acquired:['shovel','ointment'],story:{cemetery:{wolf:true,door:true,excavated:true}}},
+  {inventory:['treatment'],acquired:['shovel','ointment','treatment'],story:{cemetery:{wolf:true,door:true,excavated:true,recipe:true}}},
+  {inventory:[],acquired:['shovel','ointment','treatment'],story:{cemetery:{wolf:true,door:true,excavated:true,cured:true}},found:['werewolf']},
+  {inventory:['ointment'],acquired:['shovel','ointment'],story:{cemetery:{wolf:true,door:true,excavated:true}},found:['undertaker']}
+ ]){
+  const s=readProgress(JSON.stringify({...newGame(),chapter:2,room:'cottage-interior',intro:true,...data}));
+  assert.ok(s);const q=cemetery(s);
+  assert(q.treeCleared);assert(q.shedUnlocked);assert(q.memory);
+  for(const id of (data.found??[]))assert(s.found.includes(id));
+  if(s.inventory.includes('ointment')&&!s.found.includes('undertaker'))act(s,'undertaker','ointment');
+  else if(q.legacyTinProof&&!s.found.includes('undertaker'))act(s,'undertaker',null,'item','talk');
+  if(s.inventory.includes('ointment'))assert(s.found.includes('undertaker')&&q.ointmentApproved);
+  if(q.legacyTinProof)assert(s.found.includes('undertaker'));
+ }
+});
+test('items, latch and tree preserve collection state across saves without duplicates',()=>{
+ const s={...newGame(),chapter:2,room:'cottage-rear',intro:true,story:{cemetery:{rework:2}},found:['living-doll','mumbles','monster-under-the-bed']};
+ act(s,'axe');act(s,'axe');act(s,'crowbar');act(s,'crowbar');
+ assert.equal(s.inventory.filter(x=>x==='axe').length,1);assert.equal(s.inventory.filter(x=>x==='crowbar').length,1);
+ go(s,'burial-grounds');act(s,'fallen-tree','axe');const loaded=readProgress(JSON.stringify(s));assert(!loaded.inventory.includes('axe'));
+ go(loaded,'gravedigger-shed');act(loaded,'shed-opening','mumbles','ability');act(loaded,'shed-latch');act(loaded,'shovel');act(loaded,'shovel');
+ assert.equal(loaded.inventory.filter(x=>x==='shovel').length,1);
 });

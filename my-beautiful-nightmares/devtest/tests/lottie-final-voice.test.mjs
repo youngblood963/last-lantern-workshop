@@ -14,7 +14,7 @@ test('all 36 final Lottie recordings have exact, unique archived mappings and pr
  assert.equal(manifest.finalAvailableCredits,5664);
  assert.equal(new Set(manifest.recordings.map(r=>r.generationId)).size,36);
  assert.equal(new Set(manifest.recordings.map(r=>r.sha256)).size,36);
- assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&!r.file.includes('/lottie-hide-')).length,460);
+ assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&!r.file.includes('/lottie-hide-')).length,464);
  assert.equal(voiceAssets.filter(r=>r.speaker==='Lottie'&&r.text==="I don't think so."&&r.voiceId===manifest.voiceId).length,1);
  for(const r of manifest.recordings){
   assert.equal(r.speaker,'Lottie');assert.equal(r.voiceId,manifest.voiceId);assert.equal(r.model,manifest.model);
@@ -22,7 +22,7 @@ test('all 36 final Lottie recordings have exact, unique archived mappings and pr
   assert.equal(crypto.createHash('sha256').update(fs.readFileSync(new URL(r.filename,archive))).digest('hex'),r.sha256);
   assert.deepEqual(map.get('Lottie\0'+r.text),{speaker:'Lottie',text:r.text,file:r.r2Url,generationId:r.generationId});
   const locations=r.locations.filter(l=>l.endsWith('.mjs:0')||/\.mjs:\d+$/.test(l));
-  assert.ok(locations.some(l=>fs.readFileSync(new URL('../'+l.split(':')[0],import.meta.url),'utf8').includes(r.text)),r.text);
+  assert.ok(locations.some(l=>fs.readFileSync(new URL('../'+l.split(':')[0],import.meta.url),'utf8').includes(r.text))||pending.retiredDialogue?.some(x=>x.speaker===r.speaker&&x.dialogue===r.text),r.text);
  }
  assert.equal(pending.finalPlaythroughRecords.filter(r=>r.speaker==='Lottie'&&r.recordingStatus==='recorded-and-mapped-lottie-final-batch-one').length,24);
  assert.ok(pending.finalPlaythroughRecords.filter(r=>!['Lottie','Old Woman','Gargoyle','Broken Gargoyle'].includes(r.speaker)).every(r=>!r.completedAudioAsset));

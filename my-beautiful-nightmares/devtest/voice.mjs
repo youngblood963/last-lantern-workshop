@@ -1,7 +1,7 @@
 import { setMusicDucked, voiceGainContext } from './audio.mjs?v=final-audio-audit-1';
-import { voiceAssets } from './voice-assets.mjs?v=final-polish-review-1';
+import { voiceAssets } from './voice-assets.mjs?v=chapter-two-rework-1';
 
-import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
+import { signatureSelections, hellhoundBark } from './signature-audio.mjs?v=chapter-two-rework-1';
 
 const preferenceKey = 'llw-mbn-voice';
 // Measured integrated loudness: Neighbor median -10.7 LUFS, original Gargoyle
@@ -26,7 +26,7 @@ for (const {speaker, text, file, playbackTrimDb} of voiceAssets) {
   let url;
   try {
     url = new URL(file, import.meta.url);
-    if (!['http:','https:'].includes(url.protocol)) throw new TypeError(`Unsupported protocol: ${url.protocol}`);
+    if (!['http:','https:'].includes(url.protocol) && !(url.protocol==='file:'&&/^\.\/voice-chapter-two\/ch2-\d{2}\.mp3$/.test(file))) throw new TypeError(`Unsupported protocol: ${url.protocol}`);
   } catch (error) {
     diagnostic('invalid audio URL', {speaker,text,file,error});
     continue;

@@ -1,10 +1,10 @@
-import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=chapter-two-rework-1";
 import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue, storageDark, storageDarkLine } from './chapter-six.mjs?v=final-polish-review-1';
 import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=younger-rear-1';
 import { give, consume, speak } from './progress.mjs?v=clue-corrections-1';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo } from './chapter-two.mjs?v=final-polish-review-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo, restoreCemetery, finishChapterTwoDialogue, ointmentApproved } from './chapter-two.mjs?v=chapter-two-rework-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
@@ -108,7 +108,7 @@ export function chapterForRoom(room) {
   return i<0?1:i+2;
 }
 const dialogueActions = [
-  [], ['intro','close','ending',...Object.values(mainIds)], ['open-casket',...Object.keys(chapterTwoBios)],
+  [], ['intro','close','ending',...Object.values(mainIds)], ['open-casket','undertaker-memory',...Object.keys(chapterTwoBios)],
   ['fisher-gone','brother-gone','sister-gone',...Object.keys(chapterThreeBios)],
   ['farm-permission','farm-second-request','farm-gargoyle-away','farm-woman-gone','farm-crow-sight','farm-complete',...Object.keys(chapterFourBios)],
   ['five-gargoyle-return','five-memory','five-companion','five-brother-left','five-younger-left','five-doll-return','five-children-gone','five-complete',...Object.keys(chapterFiveBios)],
@@ -207,6 +207,7 @@ export function readProgress(raw) {
         Array.isArray(row)&&['Lottie','Troll'].includes(row[0])&&typeof row[1]==='string'
           ? [row[0],row[1].replace(/\bGracy\b/g,'Gracie').replace(/\bGRACY\b/g,'GRACIE')] : row);
 
+      restoreCemetery(state);
       restoreCathedral(state);
       restoreFarm(state);
       restoreWorkshop(state);
@@ -234,7 +235,7 @@ export function consumeQuestItem(state, id) {
 
 export function combinationPlan(state, parts) {
   if (state.tutorial || parts.length < 2 || new Set(parts).size !== parts.length) return null;
-  return (state.chapter === 6 ? castleRecipes : state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id))) ?? null;
+  return (state.chapter === 6 ? castleRecipes : state.chapter === 5 ? workshopRecipes : chapterTwoRecipes).find(recipe => parts.every(id => recipe.parts.includes(id)) && (recipe.result!=='treatment'||ointmentApproved(state))) ?? null;
 }
 
 export function combine(state, ...parts) {
@@ -258,6 +259,7 @@ export function advance(state) {
   if (!dialogue || ++dialogue.index < dialogue.lines.length) return;
   state.dialogue = null;
   if (state.chapter === 6) finishCastleDialogue(state,dialogue.after);
+  if (state.chapter === 2) finishChapterTwoDialogue(state,dialogue.after);
   if (state.chapter === 3) finishChapterThreeDialogue(state,dialogue.after);
   if (state.chapter === 5 || dialogue.after === 'living-slime') finishWorkshopDialogue(state,dialogue.after);
   if (state.chapter === 4) finishFarmDialogue(state,dialogue.after);

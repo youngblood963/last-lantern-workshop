@@ -31,22 +31,22 @@ test('a queued old pause event cannot suppress immediate cached effect replay or
  await new Promise(r=>setImmediate(r));a.setEffectVolume(.2);close(c.volume,.1);a.stopActiveEffects();assert(c.paused);
  await new Promise(r=>setImmediate(r));a.playEffect(c);assert.equal(c.plays,3);close(c.volume,.1);a.setEffectsEnabled(false);assert(c.paused);
 });
-test('owner-approved Human Undertaker greeting is mapped once, level-matched and leaves the nine original recordings intact',async t=>{
- const intro="Oh, wonderful. Children breaking into my cottage. Just what I needed. Well, since you're here, you might as well make yourselves useful.";
- const s={...newGame(),chapter:2,room:'cottage-interior',intro:true,story:{cemetery:{door:true}}};
- inspect(s,'undertaker','talk');assert.deepEqual(s.dialogue.lines[0],['Undertaker',intro]);
- const rows=voiceAssets.filter(x=>x.speaker==='Undertaker');
- assert.equal(rows.length,10);const originals=rows.filter(x=>x.voiceId==='MFiiJSSZhEl3FDVI8TEV');
- assert.equal(originals.length,9);assert.deepEqual(originals.map(x=>x.generationId),['dm7ElAApFRK9gUZnzOL5','caQC8LRJyhRj6osmTiol','PvWYTxbrjBBn3wCn2PFv','aWgoVqgFYfwjpylcCiU3','0CVUnwDZ6J8sSdAAhbsz','faC0M6aRRTkTJIyzq6Ed','c6oCzHx9vcrduFfHUz3c','7G7TnAC9dqvEtJDV44jP','4DprUNqQCFDjgfOu0xSk']);
- const row=rows.find(x=>x.text===intro);assert.equal(row.voiceId,'EHv5lWelUfHBY3RU1D50');assert.equal(row.generationId,'vyfbaPGRY4sgRgKTNf2r');
+test('revised Undertaker and Lottie dialogue matches approved voices; original recordings are archived for legacy saves',async t=>{
  const {readFileSync}=await import('node:fs');const {createHash}=await import('node:crypto');
- const file=readFileSync(new URL('../../../docs/audio-archive/undertaker-human-intro/undertaker-human-intro.mp3',import.meta.url));
- assert.ok(row.file.includes(createHash('sha256').update(file).digest('hex')));
+ const ledger=JSON.parse(readFileSync(new URL('../CHAPTER-TWO-VOICE-LEDGER.json',import.meta.url)));
+ assert.equal(ledger.creditsSpent,926);
+ for(const r of ledger.recordings){
+  const row=voiceAssets.find(v=>v.speaker===r.speaker&&v.text===r.text);
+  assert.equal(row.voiceId,r.voiceId);assert.equal(row.generationId,r.chosenGeneration);
+  assert.equal(createHash('sha256').update(readFileSync(new URL('../'+r.file,import.meta.url))).digest('hex'),r.sha256);
+  assert.equal(r.takes.find(t=>t.id===r.chosenGeneration).alignmentText,r.text);
+ }
+ const legacy=voiceAssets.find(x=>x.generationId==='vyfbaPGRY4sgRgKTNf2r');assert(legacy.legacySaveOnly);assert.equal(legacy.playbackTrimDb,-4.5);
+ const s={...newGame(),chapter:2,room:'cottage-interior',intro:true,story:{cemetery:{door:true,wolf:true}}};
+ inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines[0][1],'What are you doing in my house?');
  const saved={localStorage:globalThis.localStorage,Audio:globalThis.Audio};t.after(()=>Object.assign(globalThis,saved));globalThis.localStorage={getItem:()=>null,setItem(){}};
  const clips=[];globalThis.Audio=class extends EventTarget{volume=1;paused=false;constructor(url){super();this.src=url;clips.push(this)}play(){this.dispatchEvent(new Event('playing'));return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}load(){}};
- const v=await import('../voice.mjs?undertaker-intro-test');v.syncDialogueVoice(s.dialogue);
- assert.equal(clips.at(-1).src,row.file);close(clips.at(-1).volume,.8*10**(-4.5/20));v.setVoiceVolume(.25);close(clips.at(-1).volume,.25*10**(-4.5/20));
- const first=clips.at(-1);advance(s);v.syncDialogueVoice(s.dialogue);assert.ok(first.paused);assert.equal(clips.at(-1).src,originals[0].file);close(clips.at(-1).volume,.25);
- assert.equal(v.signatureRecording('undertaker').url,originals[0].file);
- while(s.dialogue)advance(s);inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,1);assert.notEqual(s.dialogue.lines[0][1],intro);v.clearDialogueVoice();
+ const v=await import('../voice.mjs?undertaker-rework-test');v.syncDialogueVoice(s.dialogue);
+ assert.match(clips.at(-1).src,/ch2-01\.mp3$/);advance(s);v.syncDialogueVoice(s.dialogue);assert.match(clips.at(-1).src,/ch2-02\.mp3$/);
+ assert.match(v.signatureRecording('undertaker').url,/ch2-16\.mp3$/);v.clearDialogueVoice();
 });

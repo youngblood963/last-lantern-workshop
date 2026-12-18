@@ -2,7 +2,7 @@ import {beginWomanDeparture,mountWomanDeparture} from './farm-woman-departure.mj
 import {mountFinalPolish,finalAmbientChoice} from './final-environment-polish.mjs?v=2';
 import {createStreetGust} from './street-gust.mjs?v=1';
 import {beginSiblingDeparture,cancelSiblingDeparture,mountSiblingDeparture} from './sibling-departure.mjs?v=final-1';
-import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-polish-review-1';
+import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=chapter-two-rework-1';
 import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
 import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
 import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
@@ -11,13 +11,13 @@ import {center,spectralClickBounds,spectralRevealBounds,fitNavigationBounds,near
 import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
 import {environmentalMotions,phaseWalkEffect} from './environmental-motion.mjs?v=layered-2';
 import {abilityFeedback,inventoryFeedback} from './ability-feedback.mjs';
-import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=hide-seek-1';
+import {achievements,futureAchievements,hideAchievements,readAchievements,mergeAchievements,completionEvidence,alternateProbe,alternateDialogue,alternateInventory} from './achievements.mjs?v=chapter-two-rework-1';
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=final-polish-review-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
-import {sceneryTargets} from "./environmental-interactions.mjs?v=environmental-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=final-polish-review-1';
+import {sceneryTargets} from "./environmental-interactions.mjs?v=chapter-two-rework-1";
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=chapter-two-rework-1';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=final-polish-review-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=chapter-two-rework-1';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle, storageDark } from './chapter-six.mjs?v=final-polish-review-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -25,22 +25,22 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=younger-rear-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=younger-rear-1';
-import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=final-polish-review-1';
-import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=hotspot-corrections-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=chapter-two-rework-1';
+import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=chapter-two-rework-1';
 import { playEffect, stopActiveEffects, deferredEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=final-audio-audit-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=final-audio-audit-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=ghost-alternate-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=ghost-alternate-1';
-import { hellhoundBark } from './signature-audio.mjs?v=sanctuary-signatures-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=chapter-two-rework-1';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=chapter-two-rework-1';
+import { hellhoundBark } from './signature-audio.mjs?v=chapter-two-rework-1';
 import { showCollection } from './sanctuary.mjs?v=dialogue-flow-1';
 import { unlockHideSeek } from './hide-seek.mjs?v=hide-dialogue-unified-1';
 import { openHideSeek } from './hide-seek-ui.mjs?v=hide-dialogue-unified-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=final-polish-review-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=chapter-two-rework-1';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
   examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=dialogue-flow-1';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
-  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=final-polish-review-1';
+  chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=chapter-two-rework-1';
 
 import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThreeMonsters,
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=final-polish-review-1';
@@ -757,6 +757,7 @@ function activate(target) {
   const opensGearbox = state.room === 'factory-basement' && target === 'machine' &&
     selection?.id === 'screwdriver' && state.inventory.includes('screwdriver') && workshop(state).panel && !state.dialogue && !workshop(state).awake;
   const effect = phaseWalkEffect(previous,state,target,visualAbility)??state.dialogue?.sceneEffect;
+  if(effect==='cemetery-chop')playEffect(cemeteryChop);
   if (effect === 'five-slime-restore') playSlimePresentation('reveal',720);
   if (effect === 'teddy-purr' || (target === 'teddy' && mode === 'hand' && !selection && !state.dialogue)) {
     playAnimalEffect(teddyPurr);
@@ -1103,6 +1104,7 @@ function finishDialogue(slimeFadeComplete = false) {
   const boyDeparting=isLastLine&&d.after==='five-younger-left'&&state.room==='carousel-rear'&&!state.reduceMotion&&!reducedMotion.matches;
   const siblingsDeparting=isLastLine&&d.after==='five-children-gone'&&state.room==='funhouse';
   advance(state);
+  const scriptedMemory=d?.after==='undertaker-memory'&&state.dialogue?.sceneEffect==='last-memory';
   if(siblingsDeparting){const adventure=state;beginSiblingDeparture(adventure,()=>{if(state===adventure&&state.room==='funhouse'&&!$('game').hidden)render();},{reduced:state.reduceMotion||reducedMotion.matches});}
   if(boyDeparting){const adventure=state;beginDeparture(adventure,()=>{if(state===adventure&&state.room==='carousel-rear'&&!$('game').hidden)render();});}
   if(alternateDialogue(state,d))awardAchievements({earned:['alternate']});
@@ -1115,6 +1117,7 @@ function finishDialogue(slimeFadeComplete = false) {
     state.story.endingOffered = true;
   }
   render();
+  if(scriptedMemory)openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   if (departure && (!state.dialogue || state.chapter === 5)) {
     departure.className = 'sprite encounter-departure';
     stage.append(departure);
@@ -1174,6 +1177,8 @@ function renderStudy(dialogue) {
 
 const studyChapterTwo = room => Object.hasOwn(chapterTwoRooms,room);
 function chapterTwoBackground(room,q) {
+  if(room==='burial-grounds')return q.treeCleared&&!(state.dialogue?.sceneEffect==='cemetery-chop'&&!state.reduceMotion&&!reducedMotion.matches)?'burial-grounds-cleared':'burial-grounds-blocked';
+  if(room==='cottage-rear')return 'cottage-rear-axe-free';
   if (room === 'cemetery-entrance' && q.gate) return 'cemetery-entrance-open';
   if (room === 'casket' && state.found.includes('skeleton')) return 'casket-empty';
   if (room === 'meadow' && q.hedge && !abilityPlayback) return 'meadow-cleared';
@@ -1201,8 +1206,10 @@ function renderCemetery(room,dialogue) {
   if(room==='casket'&&q.excavated&&!q.casketWorm)sprite('item-worm',[10,56,6,5],'casket-worm');
   if(room==='cottage-rear'){
     prop('toolbox',[46,76,10,11]);
-    if(!dialogueBlocks(state)&&mode==='hand'&&!selection)hotspot('Open Toolbox',[45,74,14,15],()=>activate('cottage-toolbox'),'cottage-toolbox',{highlight:false,secret:false,art:[]});
+    if(!state.acquired.includes('axe')&&!q.treeCleared)sprite('cemetery-axe',[26,68,9,13]);
   }
+  if(room==='gravedigger-shed-interior'&&!state.acquired.includes('shovel'))sprite('cemetery-shovel',[54,34,22,57]);
+  if(room==='burial-grounds'&&dialogue?.sceneEffect==='cemetery-chop'&&!state.reduceMotion&&!reducedMotion.matches)sprite('cemetery-axe',[38,40,20,36],'cemetery-chop-motion');
   if (room === 'graveyard') sprite(q.excavated ? 'grave-open' : 'grave-filled',[48,52,26,36]);
   if (room === 'graveyard' && dialogue?.lines[dialogue.index]?.[0] === 'Lottie' && !dialogue.hint && !abilityPlayback) sprite('lottie',[22,41,16,46]);
   if (room === 'cottage-interior') {
@@ -1244,6 +1251,7 @@ const playerHum = deferredEffect('https://assets.lastlanternworkshop.com/my-beau
 playerHum.volume = 0.42;
 const activeAnimalEffects = new Set([teddyPurr, gracieTouchBark, crowCaw]);
 const farmEffectInstances = new Map();
+const cemeteryChop=deferredEffect('./ambient-assets/cemetery-chop.ogg');cemeteryChop.volume=.45;
 const polishSlurp=deferredEffect('./ambient-assets/polish-slurp.ogg');polishSlurp.volume=.20;
 function playAnimalEffect(effect) {
   for (const active of activeAnimalEffects) if (active !== effect) active.pause();
@@ -1449,14 +1457,16 @@ function renderSingingNotes(dialogue){
 
 function renderContainerInspection(){
   const chest=containerInspection==='study-chest';
-  clearHighlight();stage.replaceChildren(image(art(chest?'study-chest-interior':'cottage-toolbox-interior'),'scene',chest?'Inside the Chest':'Inside the Toolbox'));
+  clearHighlight();stage.replaceChildren(image(art(chest?'study-chest-interior':'cottage-toolbox-filled'),'scene',chest?'Inside the Chest':'Inside the Toolbox'));
   stage.dataset.cursor=mode; $('scene-layout').style.setProperty('--ratio',16/9);
-  const contents=chest?{'broken-bell':[28,49,15,20],clapper:[60,54,9,12]}:{crowbar:[31,47,35,26]};
+  const contents=chest?{'broken-bell':[28,49,15,20],clapper:[60,54,9,12]}:{crowbar:[48,39,38,44]};
   for(const [id,bounds] of Object.entries(contents)){
     if(state.acquired.includes(id))continue;
-    prop(id,bounds);
-    if(id==='crowbar')stage.lastElementChild.classList.add('toolbox-crowbar');
-    if(!dialogueBlocks(state)&&mode==='hand'&&!selection){const action=actionFor(id);if(action)hotspot(action.label,bounds,()=>activate(id),id,{highlight:true,secret:false,art:[id]});}
+    if(id==='crowbar')sprite('cemetery-crowbar',bounds);else prop(id,bounds);
+    if(!dialogueBlocks(state)&&['hand','eye'].includes(mode)&&!selection){const action=actionFor(id);if(action)hotspot(action.label,bounds,()=>activate(id),id,{highlight:true,secret:false,art:[id==='crowbar'?'cemetery-crowbar':id]});}
+  }
+  if(!chest&&!dialogueBlocks(state)&&['eye','hand'].includes(mode)&&!selection){
+    hotspot('Other tools',[9,27,34,35],()=>{retireFeedback();speak(state,[['You',mode==='eye'?'A hammer, wrench and pliers lie in the old toolbox.':'These tools can stay here.']]);render();},'toolbox-ordinary',{highlight:false,secret:false,art:[]});
   }
   if(state.dialogue)renderDialogueBubble(state.dialogue,state.room);
   if(!dialogueBlocks(state)) {const back=pos(button('↓ Return',()=>{retireFeedback();containerInspection=null;selection=null;render();},'container-return'),[39,84,22,12]);back.setAttribute('aria-label','Return');stage.append(back);}
@@ -1561,8 +1571,8 @@ function renderStage() {
   clearHighlight();
   const finalBackground=({'cathedral-interior':'cathedral-interior-dim','cottage-interior':'cottage-interior-no-cup'})[background]??background;
   stage.replaceChildren(image(art(finalBackground),'scene',state.tutorial ? study.name : rooms[room][0]));
-  mountApprovedAmbient(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
-  mountRoundFour(stage,background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
+  mountApprovedAmbient(stage,background==='cottage-rear-axe-free'?'cottage-rear':background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
+  mountRoundFour(stage,background==='cottage-rear-axe-free'?'cottage-rear':background,{reduced:state.reduceMotion||reducedMotion.matches,tutorial:!!state.tutorial});
   mountFinalPolish(stage,background,state,{reduced:state.reduceMotion||reducedMotion.matches});
   const environment = actionFor('environment');
   if (environment) {
@@ -1985,6 +1995,7 @@ function launch(progress, source) {
   if ((source===undefined||source==='replay')&&state.tutorial===lessons.meet&&!state.dialogue) {
     const fresh=state; setTimeout(()=>{if(state===fresh&&!$('game').hidden&&!state.dialogue&&state.tutorial===lessons.meet){examineTutorial(state,'study-lottie','talk',null);render();}},350);
   }
+  if(state.chapter===2&&state.dialogue?.sceneEffect==='last-memory')openPanel('Last Memory',image(art('last-memory'),'memory-art','The Undertaker digs. His ointment tin slips into the grave.'));
   if (state.dialogue?.sceneEffect === 'chest-memory') {
     openPanel('Last Memory',image(art('chest-memory'),'memory-art','A priest sits beside the water in the moonlight.'));
   }

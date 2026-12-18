@@ -6,7 +6,7 @@ import { interactionHighlight, highlightMasks } from '../interaction-highlights.
 test('hidden encounters and concealed items stay unlit in every chapter', () => {
   const hidden = {
     street:['shadow'], bedroom:['shelf','bed'], porch:['neighbor','elbow'], backyard:['soil'],
-    'cemetery-entrance':['toe'], 'cottage-rear':['rib'], 'cottage-front':['porch'],
+    'cemetery-entrance':['toe'], 'cottage-rear':['rib'],
     mausoleum:['coffin','dark-floor'], meadow:['wolf','jaw'], casket:['remains'],
     'cathedral-exterior':['cathedral-soil'], sacristy:['web','sacristy-chest'],
     'moonlit-dock':['dock-water','dock-steps'], 'under-bridge':['troll'],

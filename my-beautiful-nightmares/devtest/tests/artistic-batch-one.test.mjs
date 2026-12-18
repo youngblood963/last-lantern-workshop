@@ -23,18 +23,19 @@ test('cemetery display names are secret-safe without changing room keys',()=>{
  assert.equal(rooms.meadow[0],'Meadow');
  assert.equal(rooms['cottage-front'][0],'Cottage');
 });
-test('cottage locked hint precedes shovel hint and Undertaker introduction is one-time',()=>{
+test('cottage locked hint precedes the scripted Undertaker memory and axe clue',()=>{
  let s=state(2,'cottage-front',{cemetery:{gate:true,wolf:true}});
- hintChapterTwo(s);assert.equal(s.dialogue.lines[0][1],"The cottage door seems to be locked. I wonder if there's a key around here?");
+ hintChapterTwo(s);assert.match(s.dialogue.lines[0][1],/cottage door seems to be locked/);
  done(s);cemetery(s).door=true;s.room='cottage-interior';
- inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,2);assert.match(s.dialogue.lines[0][1],/Children breaking into my cottage/);done(s);
+ inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,4);assert.equal(s.dialogue.lines[0][1],'What are you doing in my house?');
+ for(let i=0;i<4;i++)advance(s);
+ assert.equal(s.dialogue.sceneEffect,'last-memory');assert(!s.found.includes('undertaker'));done(s);
  inspect(s,'undertaker','talk');assert.equal(s.dialogue.lines.length,1);done(s);
- hintChapterTwo(s);assert.match(s.dialogue.lines[0][1],/underneath/);
+ hintChapterTwo(s);assert.match(s.dialogue.lines[0][1],/axe by the woodpile/);
 });
-test('premature Burrow warning requires meeting Undertaker and missing shovel',()=>{
- let s=state(2,'graveyard',{cemetery:{metUndertaker:true}},['monster-under-the-bed']);
- inspect(s,'grave','hand',ability('monster-under-the-bed'));
- assert.deepEqual(s.dialogue.lines,[['Lottie',"Come on, silly! We need to find the Undertaker's shovel first."]]);
+test('premature Burrow cannot excavate before retrieving the shovel',()=>{
+ let s=state(2,'graveyard',{cemetery:{metUndertaker:true,memory:true}},['monster-under-the-bed']);
+ assert.match(inspect(s,'grave','hand',ability('monster-under-the-bed')),/retrieve the shovel/);
  assert.equal(cemetery(s).excavated,undefined);
 });
 test('boy and bucket share exact request, and line cannot be taken until departure',()=>{

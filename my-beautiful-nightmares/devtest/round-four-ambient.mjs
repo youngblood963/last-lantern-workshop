@@ -8,13 +8,16 @@ export const roomLayers = Object.freeze({
   {file:'fog-0.webp',box:[4,52,55,18],fog:0},
   {file:'fog-1.webp',box:[30,60,64,15],fog:1},
   {file:'fog-2.webp',box:[53,68,44,15],fog:2}],
+ 'burial-grounds': [
+  {file:'fog-0.webp',box:[1,55,42,12],fog:0},
+  {file:'fog-2.webp',box:[63,58,35,10],fog:2}],
  'cottage-rear': [
   {file:'fog-3.webp',box:[0,55,35,18],fog:0},
   {file:'fog-4.webp',box:[62,56,37,17],fog:1},
   {file:'fog-5.webp',box:[8,71,60,13],fog:2}],
  'backyard':[{file:'swing.webp',box:[650/9.6,37/5.4,85/9.6,281/5.4]}]
 });
-const resolved = name=>name==='meadow-cleared'?'wolf-meadow':name;
+const resolved = name=>name==='meadow-cleared'?'wolf-meadow':name.startsWith('burial-grounds-')?'burial-grounds':name;
 export const ambientLayers = name=>roomLayers[resolved(name)]??[];
 export const leavesEnabled=name=>['street'].includes(name);
 const leafPoints=[ [51.6,84.9],[209.3,72.2],[334.0,90.8],[451.5,88.3],[564.1,90.3] ];

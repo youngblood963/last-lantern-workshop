@@ -1,5 +1,5 @@
-import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=ghost-alternate-1';
-import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=final-polish-review-1';
+import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=chapter-two-rework-1';
+import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=chapter-two-rework-1';
 import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=final-polish-review-1';
 import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=final-polish-review-1';
 import {chapterFiveMonsters,chapterFiveRooms,startChapterFive} from './chapter-five.mjs?v=sprite-placement-1';

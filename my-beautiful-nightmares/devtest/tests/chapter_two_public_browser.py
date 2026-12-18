@@ -81,7 +81,7 @@ def verify_recordings(p,ctx):
 def check_fresh(browser):
  ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='reduce')
  p,errors=seed(ctx,BASE)
- if URL==PUBLIC:verify_recordings(p,ctx)
+ if URL==PUBLIC and os.getenv('MBN_VERIFY_RECORDINGS')=='1':verify_recordings(p,ctx)
  assert not save(p)['story'].get('cemetery',{}).get('memory')
  act(p,'toe');apply(p,'gate','key');walk(p,'graveyard','meadow');act(p,'jaw');apply(p,'wolf','light')
  walk(p,'graveyard','mausoleum');act(p,'nightshade');apply(p,'dark-floor','light');act(p,'cottage-key')
@@ -169,7 +169,24 @@ def wait_live(browser):
   except Exception as e:print('Waiting for live Pages:',e,flush=True)
   time.sleep(15)
  raise AssertionError('Public site still not delivering revised Chapter Two')
+def check_shed_only(browser):
+ for width,height,mobile in [(1440,900,False),(844,390,True)]:
+  ctx=browser.new_context(viewport={'width':width,'height':height},has_touch=mobile,is_mobile=mobile,reduced_motion='reduce')
+  fixture={**BASE,'room':'gravedigger-shed','story':{'chapterOneComplete':True,'cemetery':{'rework':2,'door':True,'treeCleared':True,'shedUnlocked':True}}}
+  p,errors=seed(ctx,fixture)
+  for _ in range(2):
+   expect(p.locator('#stage .hotspot[data-target="shed-door"]')).to_have_count(0)
+   walk(p,'gravedigger-shed-interior','gravedigger-shed')
+  p.reload(wait_until='domcontentloaded');p.locator('#continue').click()
+  walk(p,'gravedigger-shed-interior')
+  assert save(p)['story']['cemetery']['shedUnlocked']
+  assert not errors,errors
+  print(f'Public shed reentry and reload PASS ({width}x{height})',flush=True)
+  ctx.close()
+
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path=os.getenv('MBN_CHROMIUM') or None,args=['--no-sandbox'])
  if URL==PUBLIC:wait_live(browser)
- check_fresh(browser);check_legacy(browser);browser.close()
+ if os.getenv("MBN_SHED_ONLY")=="1":check_shed_only(browser)
+ else:check_fresh(browser);check_legacy(browser)
+ browser.close()

@@ -21,6 +21,8 @@ permissions:
 
 jobs:
   build:
+    outputs:
+      mbn: ${{ steps.scope.outputs.mbn }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -1207,3 +1209,20 @@ jobs:
           exit 1
 
 
+
+  verify-public-shed:
+    needs: [build, publish]
+    if: needs.build.outputs.mbn == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: my-beautiful-nightmares/devtest/tests
+          persist-credentials: false
+      - name: Install Chromium for public shed smoke
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Confirm unlocked shed reentry on the actual deployed game
+        run: MBN_SHED_ONLY=1 python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py

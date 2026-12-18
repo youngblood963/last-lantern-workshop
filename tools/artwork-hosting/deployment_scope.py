@@ -52,6 +52,9 @@ def classify(paths, full=False):
                 result[game] = True
         elif path.startswith(('docs/audio-archive/', 'docs/audio-hosting/', 'docs/my-beautiful-nightmares/', 'docs/mbn-artistic-playthrough/')):
             result['mbn'] = True
+        elif path.startswith('assets/workshop/'):
+            # Homepage/landing assets, not a game runtime dependency.
+            pass
         elif top in ('tools', '.github', 'assets') or path.endswith(('.js', '.mjs', '.cjs', '.json')):
             for game in GAMES:
                 result[game] = True

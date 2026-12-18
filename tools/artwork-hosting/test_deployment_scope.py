@@ -4,7 +4,7 @@ from publish_changed import changed_rows
 
 class DeploymentScopeTest(unittest.TestCase):
     def test_website_only(self):
-        scope = classify(['index.html','styles.css','my-beautiful-nightmares/index.html'])
+        scope = classify(['index.html','styles.css','assets/workshop/homepage.css','my-beautiful-nightmares/index.html'])
         self.assertTrue(scope['website'])
         self.assertFalse(any(scope[key] for key in (*GAMES,*BATCHES,'artwork')))
     def test_game_and_combined(self):

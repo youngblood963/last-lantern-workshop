@@ -1083,6 +1083,15 @@ jobs:
           [[ "$GITHUB_REF" != refs/heads/main ]] || flags+=(--publish)
           [[ "$FULL" != true ]] || flags+=(--full)
           python3 -B tools/artwork-hosting/publish_changed.py --base "$BASE" --receipt "$RUNNER_TEMP/changed-artwork.csv" "${flags[@]}"
+      - name: Preserve Wintermere narration masters and verify studio R2 audio
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.luna == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: python3 tools/artwork-hosting/publish_wintermere_audio.py
       - name: Build source using pinned and locally checked artwork
         run: |
           python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --reuse-verified
@@ -1231,3 +1240,4 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Confirm unlocked shed reentry on the actual deployed game
         run: MBN_SHED_ONLY=1 python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py
+

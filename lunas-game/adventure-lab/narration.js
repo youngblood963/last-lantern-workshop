@@ -5,7 +5,7 @@ const clean=t=>String(t).replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g
 function create({onEnd=()=>{},onError=()=>{},onStatus=()=>{}}={}){
  let audio=null,ctx=null,gain=null,utterance=null,token=0,volume=.8,playing=false,paused=false,segments=[],segment=0,tts=false;
  const synth=root.speechSynthesis;
- function stop(){token++;playing=false;paused=false;if(audio){audio.pause();audio.removeAttribute('src');audio.load();audio=null;}if(ctx){ctx.close().catch(()=>{});ctx=null;gain=null;}if(utterance){synth?.cancel();utterance=null;}segments=[];}
+ function stop(){token++;playing=false;paused=false;if(audio){const a=audio;audio=null;a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if(ctx){ctx.close().catch(()=>{});ctx=null;gain=null;}if(utterance){synth?.cancel();utterance=null;}segments=[];}
  function end(t){if(t!==token)return;playing=false;paused=false;onEnd();}
  function fail(t,message){if(t!==token)return;playing=false;paused=false;onError(message);}
  function speak(t){if(t!==token||paused)return;if(segment>=segments.length){end(t);return;}try{
@@ -15,7 +15,12 @@ function create({onEnd=()=>{},onError=()=>{},onStatus=()=>{}}={}){
   synth.speak(utterance);
  }catch{fail(t,'Browser narration is unavailable. Assign a recorded narration asset.');}}
  function play(d,p,s){stop();playing=true;const t=token,src=d.assets[E.narration(p,s)]?.src;
-  if(src){tts=false;onStatus('Recorded narration');audio=new Audio(src);audio.preload='auto';try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(src.startsWith('data:')||new URL(src,location.href).origin===location.origin)){ctx=new C();const source=ctx.createMediaElementSource(audio);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;ctx.resume().catch(()=>{});}}catch{gain=null;}if(!gain)audio.volume=volume;audio.onended=()=>end(t);audio.onerror=()=>fail(t,'Recording could not be loaded. Check the narration asset.');audio.play().catch(()=>fail(t,'Recording could not start. Press Play to retry.'));return;}
+  if(src){tts=false;onStatus('Recorded narration');const a=audio=new Audio(src);audio.preload='auto';try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(src.startsWith('data:')||new URL(src,location.href).origin===location.origin)){ctx=new C();const source=ctx.createMediaElementSource(audio);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;ctx.resume().catch(()=>{});}}catch{gain=null;}if(!gain)audio.volume=volume;audio.onended=()=>end(t);
+   const fallback=()=>{if(t!==token||audio!==a)return;const wasPaused=paused;stop();playing=true;paused=wasPaused;startSpeech(d,p,s,token);};
+   audio.onerror=fallback;audio.play().catch(fallback);return;}
+  startSpeech(d,p,s,t);
+ }
+ function startSpeech(d,p,s,t){
   tts=true;onStatus('Browser voice · prototype');if(!synth||!root.SpeechSynthesisUtterance){fail(t,'No browser voice available. Assign a recorded narration asset.');return;}
   const text=clean(E.narrative(p,s)).trim();if(!text){end(t);return;}
   // Short chunks avoid long-utterance limits and allow volume changes between segments.

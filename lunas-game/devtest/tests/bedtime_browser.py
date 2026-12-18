@@ -12,7 +12,9 @@ else:
  Thread(target=server.serve_forever,daemon=True).start()
  origin=f'http://127.0.0.1:{server.server_port}'
 url=origin+'/lunas-game/adventure-lab/'
-mock="""window.__said=[];window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__said.push(u.text);__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
+mock="""window.__said=[];window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__said.push(u.text);__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__recordings=[];window.__recorded=null;window.__recordingFail=false;window.__realWinter=false;
+const NativeAudio=window.Audio;window.Audio=function(src){if(src&&!String(src).includes('/adventure-studio/the-witch-of-wintermere/')||window.__realWinter)return new NativeAudio(src);return {src:src||'',paused:true,volume:1,play(){this.paused=false;__recorded=this;__recordings.push(this.src);if(__recordingFail){__recordingFail=false;return Promise.reject(new Error('test missing file'))}return Promise.resolve()},pause(){this.paused=true},load(){},removeAttribute(){this.src=''}}};window.__finishRecording=()=>{const a=__recorded;if(a&&!a.paused){a.paused=true;__recorded=null;a.onended?.();}};
+window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
 try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE') or None,args=['--no-sandbox'])
@@ -104,7 +106,7 @@ try:
    page.evaluate('__said=[]')
    page.get_by_role('button',name='Begin Adventure',exact=True).click()
    def finish_speech():
-    page.evaluate("()=>{for(let i=0;i<600&&__speech.current;i++)__finish();}")
+    page.evaluate("()=>{for(let i=0;i<600;i++){if(__speech.current)__finish();else if(__recorded&&!__recorded.paused)__finishRecording();else break;}}")
    for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.']:
     finish_speech()
     assert page.get_by_role('button',name=label,exact=True).is_enabled()
@@ -125,6 +127,24 @@ try:
    assert winter_bed['passage']=='C01-P15' and winter_bed['chapterFinished'] and not winter_bed.get('finished')
    assert page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")==manual_winter
    assert 'Choose Your Journey' not in page.evaluate("__said.join(' ')")
+   # All 27 branch combinations in each UI, with deterministic ended events from recording elements.
+   routes=page.evaluate("""()=>{const d=AdventurePackages[2],E=AdventureEngine,pm=E.map(d),results=[];
+      const host=document.createElement('div');document.body.append(host);const originalRandom=Math.random;
+      function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[];let state=E.initial(d),n=0;while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(E.chapterTerminal(d,p))break;state=E.advance(d,state,p.choices.length===3?picks[n++]:0)}
+       const expectedFlags=JSON.stringify(state.flags);__recordings=[];__said=[];__recorded=null;
+       const rng=[];for(let i=0,j=0;i<8;i++)rng.push(i===1||i===3||i===5?(picks[j++]+.5)/3:.5);Math.random=()=>rng.shift()??.5;
+       const view=mode==='adventure'?AdventureReader.mount(host,d,{store:storage,scope}):AdventureBedtime.mount(host,d,{store:storage,scope});
+       const button=t=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===t);
+       button(mode==='adventure'?'Begin Adventure':'Play').click();let choice=0;for(let i=0;i<9;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
+        if(mode==='adventure'&&[1,3,5].includes(i)){const choices=host.querySelectorAll('.choices button');if(choices.length!==3||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[picks[choice++]].click()}}
+       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C01-P15'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
+      try{for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[a,b,c]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
+   assert routes==54,routes
+   # Simulate failed recording; fall back to the matching manuscript, never to choice labels.
+   page.evaluate("""()=>{const d=AdventurePackages[2],v=AdventureNarration.create();window.__fallbackVoice=v;__said=[];__recordingFail=true;v.play(d,d.passages[0],AdventureEngine.initial(d));}""")
+   page.wait_for_function("__speech.current!==null")
+   assert page.evaluate("__said[0].startsWith('Snow had been falling')")
+   page.evaluate("__fallbackVoice.stop()")
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
    # Synthetic test-only 3-chapter package to exercise ranges without publishing further Wintermere chapters.
    page.evaluate("""()=>{const d={schema:1,id:'chapter-range-fixture',version:1,title:'Chapter range fixture',author:'Test',description:'Test only',theme:'wintermere',cover:'',music:'',flags:['prior'],assets:{},start:'a',incomplete:true,chapters:[{id:'one',title:'One',entry:'a',completion:['a'],flags:['prior']},{id:'two',title:'Two',entry:'b',completion:['b']},{id:'three',title:'Three',entry:'c',completion:['c']}],passages:[{id:'a',chapter:'one',title:'Test one',text:'Fixture one.',art:'',ending:null,variants:[],autoAdvance:true,choices:[{label:'Test continue',to:'b',when:[],set:[{flag:'prior',value:true}]}]},{id:'b',chapter:'two',title:'Test two',text:'Fixture two.',art:'',ending:null,variants:[],autoAdvance:false,choices:[{label:'Test continue',to:'c',when:[{flag:'prior',is:true}],set:[]}]},{id:'c',chapter:'three',title:'Test three',text:'Fixture three.',art:'',ending:null,variants:[],choices:[]}]};const f=new File([JSON.stringify(d)],'chapters.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(f);const input=document.querySelector('#import');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")

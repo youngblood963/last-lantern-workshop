@@ -115,3 +115,8 @@ test('chapter range stops at selected boundary and guided routes retain compatib
 test('chapter validation rejects unassigned passages, nonsequential connections and invalid terminal boundaries',()=>{
  for(const mutate of [d=>d.passages[0].chapter='missing',d=>d.chapters[0].entry='C01-P02',d=>d.chapters[0].completion=['missing'],d=>d.incomplete=false,d=>d.passages[1].autoAdvance=true,d=>d.passages[14].futureDestination='C01-P01']){const d=E.clone(witch);mutate(d);assert(E.validate(d).some(i=>i.level==='error'));}
 });
+
+test('all 15 Wintermere passages map to distinct permanent normalized narration assets',()=>{
+ const seen=new Set();for(const p of witch.passages){const a=witch.assets[p.narration];assert(a&&a.type==='audio');assert(a.src.startsWith('https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-01/playback/'));assert(a.src.endsWith('/'+p.id+'.mp3'));seen.add(a.src);assert.equal(E.narration(p,E.initial(witch)),p.narration)}assert.equal(seen.size,15);
+ assert.deepEqual(E.validate(witch,20000,true),[]);
+});

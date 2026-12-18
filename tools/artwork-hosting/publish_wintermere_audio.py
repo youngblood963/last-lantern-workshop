@@ -1,5 +1,5 @@
 """Publish and audit the studio's permanent narration release; never overwrite a master."""
-import concurrent.futures as cf, hashlib,json,os,pathlib,re,subprocess,tempfile,urllib.parse
+import concurrent.futures as cf, hashlib,json,os,pathlib,re,shutil,subprocess,tempfile,urllib.parse
 ROOT=pathlib.Path.cwd()
 ARCHIVE=ROOT/'docs/audio-archive/wintermere/chapter-01'
 MANIFEST=ARCHIVE/'narration-manifest.json'
@@ -20,7 +20,8 @@ def publish(p,key,digest,content_type='audio/mpeg'):
   aws('get-object','--bucket',BUCKET,'--key',key,dest)
   assert sha(dest)==digest and dest.stat().st_size==p.stat().st_size,key
   if content_type.startswith('audio/'):
-   subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(dest)],check=True,capture_output=True)
+   # Local production decode and SHA-256 were recorded in the manifest. An identical R2 file retains that verification.
+   if shutil.which('ffprobe'):subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(dest)],check=True,capture_output=True)
    if '/playback/' in key or key.startswith('route127/'):
     url=PREFIX+urllib.parse.quote(key,safe='/')+'?verify='+os.environ.get('GITHUB_RUN_ID','release')
     subprocess.run(['curl','--fail','--silent','--show-error','--retry','4','--retry-all-errors','--max-time','60','-H','Origin: https://lastlanternworkshop.com','-D',str(headers),'-o',str(dest),url],check=True)

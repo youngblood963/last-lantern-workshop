@@ -13,7 +13,7 @@ else:
  origin=f'http://127.0.0.1:{server.server_port}'
 url=origin+'/lunas-game/adventure-lab/'
 mock="""window.__said=[];window.__speech={current:null,paused:false};Object.defineProperty(window,'speechSynthesis',{value:{speak(u){__said.push(u.text);__speech.current=u;__speech.paused=false;},pause(){__speech.paused=true;},resume(){__speech.paused=false;},cancel(){__speech.current=null;__speech.paused=false;}}});window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};window.__finish=()=>{const u=__speech.current;if(u&&!__speech.paused){__speech.current=null;u.onend?.();}};window.__recordings=[];window.__recorded=null;window.__recordingFail=false;window.__realWinter=false;
-const NativeAudio=window.Audio;window.Audio=function(src){if(src&&!String(src).includes('/adventure-studio/the-witch-of-wintermere/')||window.__realWinter)return new NativeAudio(src);return {src:src||'',paused:true,volume:1,play(){this.paused=false;__recorded=this;__recordings.push(this.src);if(__recordingFail){__recordingFail=false;return Promise.reject(new Error('test missing file'))}return Promise.resolve()},pause(){this.paused=true},load(){},removeAttribute(){this.src=''}}};window.__finishRecording=()=>{const a=__recorded;if(a&&!a.paused){a.paused=true;__recorded=null;a.onended?.();}};
+const NativeAudio=window.Audio;window.Audio=function(src){if(src&&!String(src).includes('/adventure-studio/the-witch-of-wintermere/')||window.__realWinter){const a=new NativeAudio(src);if(src&&window.__realWinter)__realRecorded=a;return a;}return {src:src||'',paused:true,volume:1,play(){this.paused=false;__recorded=this;__recordings.push(this.src);if(__recordingFail){__recordingFail=false;return Promise.reject(new Error('test missing file'))}return Promise.resolve()},pause(){this.paused=true},load(){},removeAttribute(){this.src=''}}};window.__finishRecording=()=>{const a=__recorded;if(a&&!a.paused){a.paused=true;__recorded=null;a.onended?.();}};
 window.__clock=0;const real=Date.now;Date.now=()=>real()+__clock;"""
 try:
  with sync_playwright() as pw:
@@ -140,6 +140,14 @@ try:
        const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C01-P15'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
       try{for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[a,b,c]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
    assert routes==54,routes
+   # All production assets must decode in the browser, and a real user-gesture playback must advance.
+   page.evaluate("""()=>{window.__realWinter=true;const host=document.createElement('div');document.body.append(host);window.__realHost=host;const mem=new Map();window.__realView=AdventureReader.mount(host,AdventurePackages[2],{store:{getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)},scope:'real-recorded-test'});host.id='real-recorded-test';}""")
+   page.locator('#real-recorded-test').get_by_role('button',name='Begin Adventure').click()
+   page.wait_for_function("window.__realRecorded?.currentTime>0 && __realRecorded.readyState>=2",timeout=30000)
+   page.evaluate("()=>{__realRecorded.currentTime=__realRecorded.duration-.25;}")
+   page.wait_for_function("window.__realRecorded?.src.endsWith('/C01-P02.mp3') && __realRecorded.currentTime>0",timeout=15000)
+   page.evaluate("()=>{__realView.destroy();__realHost.remove();__realWinter=false;}")
+   assert page.evaluate("""async()=>{const d=AdventurePackages[2];const outcomes=await Promise.all(d.passages.map(p=>new Promise(resolve=>{const a=new NativeAudio();let timer=setTimeout(()=>resolve(false),20000);a.preload='metadata';a.onloadedmetadata=()=>{clearTimeout(timer);resolve(Number.isFinite(a.duration)&&a.duration>1);a.removeAttribute('src');a.load()};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=d.assets[p.narration].src;})));return outcomes.every(Boolean)}""")
    # Simulate failed recording; fall back to the matching manuscript, never to choice labels.
    page.evaluate("""()=>{const d=AdventurePackages[2],v=AdventureNarration.create();window.__fallbackVoice=v;__said=[];__recordingFail=true;v.play(d,d.passages[0],AdventureEngine.initial(d));}""")
    page.wait_for_function("__speech.current!==null")

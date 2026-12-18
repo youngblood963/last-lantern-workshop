@@ -1,6 +1,11 @@
-name: Publish pinned Direct R2 release
+name: Historical pinned Direct R2 release (retired)
 on:
   workflow_dispatch:
+    inputs:
+      acknowledgment:
+        description: Historical workflow is retired; use Build Direct R2 Pages from source instead.
+        required: true
+        type: string
 
 permissions:
   actions: read
@@ -12,6 +17,7 @@ concurrency:
 
 jobs:
   package:
+    if: ${{ false }}
     runs-on: ubuntu-latest
     permissions:
       actions: read

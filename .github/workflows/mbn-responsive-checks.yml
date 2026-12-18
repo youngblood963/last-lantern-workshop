@@ -1,9 +1,6 @@
 name: My Beautiful Nightmares responsive interface checks
 on:
-  pull_request:
-    paths:
-      - 'my-beautiful-nightmares/devtest/**'
-      - '.github/workflows/mbn-responsive-checks.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

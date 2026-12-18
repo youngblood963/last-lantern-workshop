@@ -1,12 +1,6 @@
 name: Upload licensed environmental SFX to R2
 
 on:
-  push:
-    branches: [main, fix/mbn-environment-sfx, vesper/late-environment-sfx]
-    paths:
-      - .github/workflows/environment-sfx-r2.yml
-      - docs/audio-hosting/environment-sfx.tsv
-      - docs/audio-hosting/environment-sfx/*.mp3
   workflow_dispatch:
 
 permissions:

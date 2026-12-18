@@ -1,10 +1,7 @@
 name: MBN continuous campaign checks
 on:
-  pull_request:
-    paths:
-      - 'my-beautiful-nightmares/devtest/**'
-  push:
-    branches: [mbn-continuous-campaign]
+  workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

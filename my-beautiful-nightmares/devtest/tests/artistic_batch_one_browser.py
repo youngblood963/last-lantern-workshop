@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         expect(page.locator('#stage .bubble')).to_contain_text("You've never been inside a nightmare before")
         drain(page)
         for chapter,room,story,expected in [
-          (1,'street',{},'street'),(1,'yard',{},'yard'),(1,'living',{},'living'),
+          (1,'street',{},'street'),(1,'yard',{},'yard'),(1,'living',{},'living-fire-static'),
           (2,'cemetery-entrance',{'cemetery':{}},'cemetery-entrance'),
           (2,'cemetery-entrance',{'cemetery':{'gate':True}},'cemetery-entrance-open'),
           (2,'graveyard',{'cemetery':{'introduced':True}},'graveyard'),
@@ -68,9 +68,9 @@ with sync_playwright() as pw:
         hit(page,'study-chest');expect(page.locator('[data-target=broken-bell]')).to_have_count(0)
         hit(page,'clapper');drain(page);page.get_by_role('button',name='Return',exact=True).click()
         assert {'broken-bell','clapper'} <= set(saved(page)['inventory'])
-        page.close();page=ctx.new_page();seed(page,2,'cottage-rear')
+        page.close();page=ctx.new_page();seed(page,2,'gravedigger-shed-interior',{'cemetery':{'rework':2,'treeCleared':True,'shedUnlocked':True}})
         hit(page,'cottage-toolbox');scene(page,'cottage-toolbox-filled');hit(page,'crowbar');drain(page)
-        expect(page.locator('[data-scene-art=cemetery-crowbar]')).to_have_count(0)
+        expect(page.locator('[data-scene-art=cemetery-crowbar-horizontal]')).to_have_count(0)
         page.get_by_role('button',name='Return',exact=True).click();assert 'crowbar' in saved(page)['inventory']
         page.close();page=ctx.new_page();seed(page,3,'cathedral-rooftop',{'cathedral':{}},['siren'])
         hit(page,'bucket');expect(page.locator('.bubble')).to_contain_text('Could we borrow some of your worms');drain(page)

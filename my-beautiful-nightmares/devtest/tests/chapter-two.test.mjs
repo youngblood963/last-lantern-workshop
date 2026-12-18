@@ -28,6 +28,15 @@ function start(extra = []) {
   return game;
 }
 
+function shedCrowbar(s) {
+  if(!cemetery(s).treeCleared){act(s,'axe');go(s,'burial-grounds');act(s,'fallen-tree','axe');}
+  else go(s,'burial-grounds');
+  go(s,'gravedigger-shed');
+  if(!cemetery(s).shedUnlocked){act(s,'shed-opening','living-doll','ability');act(s,'shed-latch');}
+  else go(s,'gravedigger-shed-interior');
+  act(s,'crowbar');
+  go(s,'gravedigger-shed');go(s,'burial-grounds');go(s,'cottage-rear');
+}
 for (const alternate of [false,true]) {
   test(`Chapter Two completes through ${alternate ? 'optional ability alternatives' : 'the main path with no optional recruits'}`,() => {
     const game = start(alternate ? ['shadow-creature','mumbles'] : []);
@@ -129,7 +138,7 @@ test('Zombie milestone overlap preserves each opportunity and preserves the crow
   const game = start();
   go(game,'cottage-front');
   go(game,'cottage-rear');
-  act(game,'crowbar');
+  shedCrowbar(game);
   go(game,'cottage-front');
   go(game,'graveyard');
   go(game,'mausoleum');
@@ -208,7 +217,7 @@ test('Zombie remains discoverable after opening the hedge and collecting the cro
  const s=start();go(s,'mausoleum');act(s,'nightshade');go(s,'graveyard');go(s,'mausoleum');go(s,'graveyard');
  cemetery(s).cured=true;cemetery(s).hedge=true;
  go(s,'mausoleum');assert.equal(cemetery(s).zombieActive,3);go(s,'graveyard');
- go(s,'cottage-front');go(s,'cottage-rear');act(s,'crowbar');go(s,'cottage-front');go(s,'graveyard');
+ go(s,'cottage-front');go(s,'cottage-rear');shedCrowbar(s);go(s,'cottage-front');go(s,'graveyard');
  go(s,'mausoleum');assert.equal(cemetery(s).zombieActive,1);
  const saved=readProgress(JSON.stringify(s));assert.equal(cemetery(saved).zombieActive,1);
  act(saved,'coffin','crowbar');assert(saved.found.includes('zombie'));
@@ -235,9 +244,14 @@ test('old shovel, excavated grave, crafted treatment and recruited Werewolf save
 });
 test('items, latch and tree preserve collection state across saves without duplicates',()=>{
  const s={...newGame(),chapter:2,room:'cottage-rear',intro:true,story:{cemetery:{rework:2}},found:['living-doll','mumbles','monster-under-the-bed']};
- act(s,'axe');act(s,'axe');act(s,'crowbar');act(s,'crowbar');
- assert.equal(s.inventory.filter(x=>x==='axe').length,1);assert.equal(s.inventory.filter(x=>x==='crowbar').length,1);
+ act(s,'axe');act(s,'axe');assert.equal(s.inventory.filter(x=>x==='axe').length,1);
  go(s,'burial-grounds');act(s,'fallen-tree','axe');const loaded=readProgress(JSON.stringify(s));assert(!loaded.inventory.includes('axe'));
- go(loaded,'gravedigger-shed');act(loaded,'shed-opening','mumbles','ability');act(loaded,'shed-latch');act(loaded,'shovel');act(loaded,'shovel');
+ go(loaded,'gravedigger-shed');act(loaded,'shed-opening','mumbles','ability');act(loaded,'shed-latch');act(loaded,'crowbar');act(loaded,'crowbar');assert.equal(loaded.inventory.filter(x=>x==='crowbar').length,1);act(loaded,'shovel');act(loaded,'shovel');
  assert.equal(loaded.inventory.filter(x=>x==='shovel').length,1);
+});
+
+test('rear cottage navigation honors original unlock; toolbox relocated, west shed exit',()=> {
+ const s=start();go(s,'cottage-front');go(s,'cottage-rear');
+ assert.equal(travel(s,'cottage-interior'),false);assert.equal(s.inventory.includes('crowbar'),false);
+ cemetery(s).door=true;go(s,'cottage-interior');go(s,'cottage-rear');shedCrowbar(s);assert(s.inventory.includes('crowbar'));
 });

@@ -1,17 +1,17 @@
-import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=chapter-two-rework-1";
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=final-playtest-1";
 import { chapterSixRooms, castleChapterName, castleTravel, chapterSixItems, chapterSixBios, castleRecipes, finishCastleDialogue, enterCastleRoom, hintCastle, castleTargetVisible, castleInteraction, castleInspect, restoreCastleProgress, restoreCastleDialogue, storageDark, storageDarkLine } from './chapter-six.mjs?v=final-polish-review-1';
-import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=younger-rear-1';
+import { chapterFiveRooms, chapterFiveItems, chapterFiveBios, workshopRecipes, restoreWorkshop, workshopExitAllowed, enterWorkshopRoom, finishWorkshopDialogue, workshopInteraction, inspectWorkshop, hintWorkshop } from './chapter-five.mjs?v=final-playtest-1';
 import { give, consume, speak } from './progress.mjs?v=clue-corrections-1';
 export { give, speak };
 import { chapterTwoRooms, chapterTwoItems, chapterTwoBios, chapterTwoRecipes, cemetery, chapterTwoExitAllowed,
-  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo, restoreCemetery, finishChapterTwoDialogue, ointmentApproved } from './chapter-two.mjs?v=chapter-two-rework-1';
+  enterChapterTwoRoom, canEnterChapterTwo, chapterOneDepartureReady, hasChapterOneRecruits, requestChapterOneDeparture, chapterTwoInteraction, inspectChapterTwo, hintChapterTwo, restoreCemetery, finishChapterTwoDialogue, ointmentApproved } from './chapter-two.mjs?v=final-playtest-1';
 
 // Room records include name, artwork aspect ratio, exits, and Eye scenery text.
 import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThreeRoom,
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=final-polish-review-1';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=final-polish-review-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=final-playtest-1';
 
 export const rooms = {
   ...chapterSixRooms,

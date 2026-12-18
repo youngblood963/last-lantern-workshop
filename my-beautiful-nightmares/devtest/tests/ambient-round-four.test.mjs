@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ambientLayers,leavesEnabled,roomSound,createRoomAmbience,createBirdScheduler,mountRoundFour} from '../round-four-ambient.mjs';
 test('round four approved scene assignments and alternate meadow art use correct layers',()=>{
- assert.equal(ambientLayers('six-den')[0].file,'six-den-fire.webp');
- assert.equal(ambientLayers('six-den-occupied').length,0);
- assert.equal(ambientLayers('living')[0].file,'living-fire.webp');
+ assert.equal(ambientLayers('six-den')[0].file,'six-den-fire-corrected.webp');
+ assert.equal(ambientLayers('six-den-occupied')[0].file,'six-den-occupied-fire-corrected.webp');
+ assert.equal(ambientLayers('living')[0].file,'living-fire-corrected.webp');
  assert.equal(ambientLayers('wolf-meadow').length,3);
  assert.deepEqual(ambientLayers('wolf-meadow'),ambientLayers('meadow-cleared'));
  assert.equal(ambientLayers('cottage-rear').length,3);

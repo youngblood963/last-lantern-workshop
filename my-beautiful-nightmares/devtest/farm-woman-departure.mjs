@@ -4,7 +4,7 @@ const active=new WeakMap();
 export const womanDepartureDuration=5000;
 export function womanDeparturePose(ms){
  const u=Math.max(0,Math.min(1,ms/womanDepartureDuration));
- return {x:49+15*u,y:85-21*u,h:38-24*u,frame:Math.floor(ms/210)%4,opacity:Math.min(1,(1-u)*5)};
+ return {x:49+8*u,y:85-16*u,h:38-24*u,frame:Math.floor(ms/210)%4,opacity:Math.min(1,(1-u)*5)};
 }
 export function beginWomanDeparture(s,{reduced=false,now=performance.now()}={}){
  const q=s.story?.farm;

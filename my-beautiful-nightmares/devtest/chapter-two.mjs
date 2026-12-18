@@ -1,4 +1,4 @@
-import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=chapter-two-rework-1";
+import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=final-playtest-1";
 import { speak, give, consume } from './progress.mjs';
 
 export const chapterTwoMonsters = ['undertaker','werewolf','skeleton','zombie'];
@@ -38,7 +38,7 @@ export const undertakerShedClue="The shovel is in the gravedigger's shed, beyond
 export function finishChapterTwoDialogue(s,after){
  const q=cemetery(s);
  if(after==='undertaker-memory'){
-  q.memory=true;line(s,'Undertaker',undertakerShedClue);s.dialogue.sceneEffect='last-memory';
+  q.memory=true;
  }
  if(after==='undertaker'){
   q.ointmentApproved=true;q.borrowed=false;consume(s,'shovel');
@@ -49,11 +49,11 @@ export const chapterTwoRooms = {
   'cemetery-entrance':['Cemetery Entrance',1672/941,['street','graveyard'],'Ivy clings to the iron gate. Someone has gone to a lot of trouble to keep the dead in.'],
   graveyard:['Ash Cemetery',1672/941,['cemetery-entrance','cottage-front','mausoleum','meadow'],'The headstones lean every which way, like a crowd trying to hear a secret.'],
   'cottage-front':['Cottage',1670/941,['graveyard','cottage-rear','cottage-interior'],'The porch boards creak all by themselves. How considerate.'],
-  'cottage-rear':['Behind the Cottage',1670/942,['cottage-front','burial-grounds'],'Someone has stacked the firewood rather neatly for a place this gloomy.'],
+  'cottage-rear':['Behind the Cottage',1670/942,['cottage-front','burial-grounds','cottage-interior'],'Someone has stacked the firewood rather neatly for a place this gloomy.'],
   'burial-grounds':['Old Burial Grounds',1672/941,['cottage-rear','gravedigger-shed'],'Moonlight finds the crooked stones along the old burial path.'],
   'gravedigger-shed':['Gravedigger’s Shed',1672/941,['burial-grounds','gravedigger-shed-interior'],'The little shed is weathered by years of cemetery winters.'],
   'gravedigger-shed-interior':['Inside the Gravedigger’s Shed',1672/941,['gravedigger-shed'],'Old tools and ropes line the walls; the air smells of damp wood.'],
-  'cottage-interior':['Inside the Cottage',1670/941,['cottage-front'],'The fire smells of old wood and the room smells of coffee. Somebody’s been up a while.'],
+  'cottage-interior':['Inside the Cottage',1670/941,['cottage-front','cottage-rear'],'The fire smells of old wood and the room smells of coffee. Somebody’s been up a while.'],
   mausoleum:['Mausoleum',1672/941,['graveyard'],'Stone angels watch the room. None of them seem in any hurry to look away.'],
   meadow:['Meadow',1672/941,['graveyard','cathedral-exterior'],'The hedges rustle even when the wind stops.'],
   casket:['Open Casket',1536/1024,['graveyard'],'There’s an awful lot of room in here for someone who’s already lying down.'],
@@ -62,11 +62,11 @@ export const chapterTwoExits = {
   'cemetery-entrance':{street:['down',[35,86,30,14]],graveyard:['up',[32,15,37,59]]},
   graveyard:{'cemetery-entrance':['left',[1,12,24,48]],'cottage-front':['right',[80,18,20,31]],mausoleum:['up',[47,12,17,31]],meadow:['down',[26,88,44,12]]},
   'cottage-front':{graveyard:['down',[34,90,34,10]],'cottage-rear':['right',[87,58,13,24]],'cottage-interior':['up',[43,42,18,25]]},
-  'cottage-rear':{'cottage-front':['left',[0,59,16,25]],'burial-grounds':['down',[40,88,24,12]]},
+  'cottage-rear':{'cottage-front':['left',[0,59,16,25]],'burial-grounds':['down',[40,88,24,12]],'cottage-interior':['up',[69,43,12,31]]},
   'burial-grounds':{'cottage-rear':['down',[39,89,23,11]],'gravedigger-shed':['up',[53,23,12,14]]},
   'gravedigger-shed':{'burial-grounds':['down',[38,89,25,11]],'gravedigger-shed-interior':['up',[66,35,15,34]]},
-  'gravedigger-shed-interior':{'gravedigger-shed':['down',[38,89,24,11]]},
-  'cottage-interior':{'cottage-front':['down',[42,87,29,13]]},
+  'gravedigger-shed-interior':{'gravedigger-shed':['left',[2,67,12,22]]},
+  'cottage-interior':{'cottage-front':['down',[42,87,29,13]],'cottage-rear':['up',[46,25,10,40]]},
   mausoleum:{graveyard:['up',[60,17,15,31]]},
   meadow:{graveyard:['down',[35,88,30,12]],'cathedral-exterior':['right',[75,28,20,40]]},
   casket:{graveyard:['down',[35,86,30,14]]},
@@ -125,7 +125,7 @@ export function requestChapterOneDeparture(s) {
 export function chapterTwoExitAllowed(s, room) {
   if (room === 'cemetery-entrance' && s.room === 'street') return canEnterChapterTwo(s);
   if (room === 'graveyard' && s.room === 'cemetery-entrance') return Boolean(cemetery(s).gate);
-  if (room === 'cottage-interior') return Boolean(cemetery(s).door);
+  if (room === 'cottage-interior' || (s.room==='cottage-interior'&&room==='cottage-rear')) return Boolean(cemetery(s).door);
   if (room === 'cathedral-exterior' && s.room === 'meadow') return Boolean(cemetery(s).hedge);
   if(room==='gravedigger-shed'&&s.room==='burial-grounds')return Boolean(cemetery(s).treeCleared);
   if(room==='gravedigger-shed-interior')return Boolean(cemetery(s).shedUnlocked);
@@ -172,10 +172,10 @@ const objects = {
   'cemetery-entrance':{gate:['Cemetery Gate',[31,15,39,61]],toy:['Squeaky Toy',[80,78,7,9]],toe:['Toe Bone',[12,84,6,7]]},
   graveyard:{grave:['Grave',[49,55,24,31]]},
   'cottage-front':{'cottage-door':['Cottage Door',[43,42,18,25]]},
-  'cottage-rear':{rib:['Rib',[25,82,6,8]],axe:['Axe',[26,68,9,13]],'cottage-toolbox':['Toolbox',[45,74,14,15]],crowbar:['Crowbar',[49,60,6,16]]},
+  'cottage-rear':{rib:['Rib',[25,82,6,8]],axe:['Axe',[26,68,9,13]]},
   'burial-grounds':{'fallen-tree':['Fallen Tree',[20,37,67,39]],'old-monument':['Weathered Monument',[5,18,16,42]],'chopped-timber':['Chopped Timber',[69,47,24,27]]},
   'gravedigger-shed':{'shed-door':['Shed Door',[65,30,15,42]],'shed-opening':['Broken Opening',[34,64,13,15]],'shed-window':['Small Window',[44,34,12,20]]},
-  'gravedigger-shed-interior':{shovel:['Shovel',[54,34,22,57]],'shed-latch':['Door Latch',[9,40,8,18]],'shed-workbench':['Workbench',[23,37,25,44]],'shed-tools':['Garden Tools',[76,33,19,44]]},
+  'gravedigger-shed-interior':{shovel:['Shovel',[54,34,22,57]],'shed-latch':['Door Latch',[10,48,7,13]],'cottage-toolbox':['Toolbox',[27,43,20,15]],crowbar:['Crowbar',[48,44,42,25]],'shed-workbench':['Workbench',[23,59,25,23]],'shed-tools':['Garden Tools',[76,33,19,44]]},
   'cottage-interior':{undertaker:['Undertaker',[57,33,19,54]],recipe:['Cottage Book',[3,61,14,13]],tonic:['Tonic Container',[35,38,8,11]],teddy:['Teddy',teddyBounds]},
   mausoleum:{'dark-floor':['Under the Stone Bench',[16,61,15,12]],'cottage-key':['Cottage Key',[19,62,10,10]],nightshade:['Nightshade',[5,38,12,35]],coffin:['Sarcophagus',[37,50,37,26]]},
   meadow:{wolf:['Bushes',[48,37,17,46]],hedge:['Hedge',[65,25,23,48]],jaw:['Jawbone',[14,79,8,7]]},
@@ -323,13 +323,13 @@ export function inspectChapterTwo(s,target,mode,selection) {
     if(!q.wolf&&!q.cured&&!q.legacyTinProof){line(s,'You','Perhaps we should find out what is bothering the friend in the meadow first.');}
     else if(!q.memory){q.metUndertaker=true;speak(s,undertakerIntro,'undertaker-memory');}
     else if(s.inventory.includes('ointment')){line(s,'Undertaker','Any luck at the grave?');}
-    else if(!s.acquired.includes('shovel')){line(s,'Undertaker',undertakerShedClue);s.dialogue.sceneEffect='last-memory';}
+    else if(!s.acquired.includes('shovel')){line(s,'Undertaker','Any luck at the grave?');s.dialogue.sceneEffect='last-memory';}
     else {line(s,'Undertaker','Any luck at the grave?');if(!q.excavated)s.dialogue.sceneEffect='last-memory';}
   }
   else if (!selection && target === 'remains' && mode === 'talk') line(s,'You','Well, you’re a good listener. I’ll give you that.');
   else if (!selection && target === 'coffin') line(s,'You',q.coffin ? 'The lid is open.' : 'An old stone lid seals the sarcophagus.');
   else if (!selection && mode === 'eye') {
-    const descriptions = {'fallen-tree':'A fallen tree is blocking the path. I might be able to clear some of these branches.','shed-door':q.shedUnlocked?'The door is unlocked.':'The old wooden door is fastened on the inside.','shed-opening':'A low gap in the broken boards leads inside. Something very small could fit.','shed-latch':'The latch can be lifted from here.','old-monument':'Moss obscures the old inscription.','chopped-timber':'The cut branches no longer block the path.','shed-window':'Dust clouds the little window.','shed-workbench':'Ropes and ordinary tools are scattered across the workbench.','shed-tools':'Rakes and garden tools lean against the wall.','cottage-toolbox':'A battered toolbox rests on the ground.','axe':'An old axe rests beside the woodpile.','shovel':'A sturdy shovel leans against the wall.','dark-floor':q.keyLit ? 'The light reaches beneath the stone bench.' : "It's too dark beneath the bench to see anything clearly.",gate:q.gate ? 'The gate stands open.' : 'The iron lock has a familiar symbol.',grave:q.excavated ? 'The casket is open below.' : 'The soil here is freshly turned.','cottage-door':q.door ? 'The door is unlocked.' : 'An old iron lock holds it shut.',wolf:q.wolf ? 'That fur looks like it could hide a hundred fleas.' : 'Two eyes stare back from the bushes.',hedge:q.hedge ? 'A passage leads onward.' : 'Thick brambles choke the arch.',remains:'Dust has settled over the bones. It looks like someone is taking their rest very seriously.'};
+    const descriptions = {'fallen-tree':'A fallen tree is blocking the path. I might be able to clear some of these branches.','shed-door':q.shedUnlocked?'The door is unlocked.':'The old wooden door is fastened on the inside.','shed-opening':'A low gap in the broken boards leads inside. Something very small could fit.','shed-latch':'The latch can be lifted from here.','old-monument':'Moss obscures the old inscription.','chopped-timber':'The cut branches no longer block the path.','shed-window':'Dust clouds the little window.','shed-workbench':'The old workbench supports a sturdy toolbox.','shed-tools':'Rakes and garden tools lean against the wall.','cottage-toolbox':'A battered toolbox rests on the workbench.','axe':'An old axe rests beside the woodpile.','shovel':'A sturdy shovel leans against the wall.','dark-floor':q.keyLit ? 'The light reaches beneath the stone bench.' : "It's too dark beneath the bench to see anything clearly.",gate:q.gate ? 'The gate stands open.' : 'The iron lock has a familiar symbol.',grave:q.excavated ? 'The casket is open below.' : 'The soil here is freshly turned.','cottage-door':q.door ? 'The door is unlocked.' : 'An old iron lock holds it shut.',wolf:q.wolf ? 'That fur looks like it could hide a hundred fleas.' : 'Two eyes stare back from the bushes.',hedge:q.hedge ? 'A passage leads onward.' : 'Thick brambles choke the arch.',remains:'Dust has settled over the bones. It looks like someone is taking their rest very seriously.'};
     line(s,'You',descriptions[target] ?? `I take a closer look at the ${objects[s.room][target][0].toLowerCase()}.`);
   } else return 'That doesn’t seem to work here.';
   return '';

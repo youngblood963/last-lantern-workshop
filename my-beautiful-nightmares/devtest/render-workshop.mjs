@@ -1,4 +1,4 @@
-import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=younger-rear-1';
+import { workshop, workshopBounds, workshopTargets, workshopTargetVisible } from './chapter-five.mjs?v=final-playtest-1';
 
 export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
   const q = workshop(s);
@@ -41,6 +41,7 @@ export function renderWorkshop(s,sprite,transitioning,foliagePhase) {
     }
     else sprite(art,bounds,id === 'overgrowth' ? 'five-natural' : '');
   }
+  if(s.room==='carousel-rear'&&q.youngerLeft&&!s.acquired.includes('broken-marionette')&&!workshopTargetVisible(s,'puppet'))sprite('item-broken-marionette',workshopBounds(s,'puppet'),'five-natural');
   if (s.room === 'factory-front' && q.boards) {
     sprite('five-front-open',[48,44,13,24],'five-open-door');
     if (effect === 'five-rot') sprite('five-boards',[48,44,13,24],'five-board-fall');

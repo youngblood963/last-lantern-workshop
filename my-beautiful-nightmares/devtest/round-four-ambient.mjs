@@ -1,8 +1,18 @@
 // Owner-approved round-three refinements, development-only. No puzzle or save dependencies.
 export const assetHref = name => new URL('./ambient-assets/'+name,import.meta.url).href;
 export const roomLayers = Object.freeze({
- 'living': [{file:'living-fire.webp',box:[54.5,43,14,20]}],
- 'six-den': [{file:'six-den-fire.webp',box:[24.7,47.2,13,19]}],
+ 'living': [{file:'living-fire-corrected.webp',box:[815/15,360/8.44,195/15,188/8.44]}],
+ 'six-den-occupied': [{file:'six-den-occupied-fire-corrected.webp',box:[395/16.72,426/9.41,247/16.72,243/9.41]}],
+ 'six-den': [{file:'six-den-fire-corrected.webp',box:[395/16.72,426/9.41,247/16.72,243/9.41]}],
+ 'cornfield-road': [{file:'cornfield-road-windmill.webp',box:[1350/15,113/8.44,77/15,77/8.44]}],
+ 'farm-road-empty': [{file:'farm-road-empty-windmill.webp',box:[1354/15,19/8.44,119/15,119/8.44]}],
+ 'farm-barn': [{file:'farm-barn-windmill.webp',box:[1036/15,294/8.45,47/15,47/8.45]}],
+ 'five-wheel': [
+  {file:'wheel-gondola-0.webp',box:[25.625,22.0715,7.9167,14.4266]},
+  {file:'wheel-gondola-1.webp',box:[26.875,38.8409,8.75,15.783]},
+  {file:'wheel-gondola-2.webp',box:[69.8611,23.4279,8.8194,14.9199]},
+  {file:'wheel-gondola-3.webp',box:[69.0972,38.8409,8.75,15.9063]}],
+ 'cottage-interior': [{file:'cottage-fire-corrected.webp',box:[1396/16.7,447/9.41,107/16.7,108/9.41]}],
  'six-castle-garden': [{file:'fountain.webp',box:[735/9.6,193/5.4,115/9.6,97/5.4]}],
  'wolf-meadow': [
   {file:'fog-0.webp',box:[4,52,55,18],fog:0},

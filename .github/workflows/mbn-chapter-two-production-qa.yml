@@ -1,0 +1,25 @@
+name: Chapter Two live production gameplay QA
+on:
+  push:
+    branches: [mbn-chapter-two-production-verification]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install actual browser
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Verify deployed public Chapter Two in two isolated browser sessions
+        run: python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chapter-two-public-qa
+          path: ${{ runner.temp }}/mbn-ch2-production

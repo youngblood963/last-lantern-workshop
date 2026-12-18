@@ -103,6 +103,8 @@ try:
    assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
    # Wintermere manual narration advances linear passages, pauses at three decisions, never speaks UI labels.
    page.locator('#mode').select_option('adventure');page.locator('#packages').select_option('2')
+   page.wait_for_function("document.querySelector('.scene img')?.naturalWidth===1439")
+   assert page.locator('.scene img').get_attribute('src').startswith('data:image/webp;base64,')
    page.evaluate('__said=[]')
    page.get_by_role('button',name='Begin Adventure',exact=True).click()
    def finish_speech():

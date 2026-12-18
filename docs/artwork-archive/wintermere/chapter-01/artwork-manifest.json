@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "adventure": "the-witch-of-wintermere",
+  "chapter": "C01",
+  "date": "2026-12-18",
+  "assetId": "wintermere-cover",
+  "usedBy": "cover and all 15 Chapter One passages",
+  "activeRevision": "revised",
+  "notes": "Original and refined full-resolution PNG masters plus WebP playback copies. Refined cover is embedded in the chapter package for private/offline authoring; R2 stores permanent copies. No Teddy owner photograph supplied; visual approximation.",
+  "assets": [
+    {
+      "revision": "original",
+      "role": "master",
+      "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-01/original/344a65f84c17409b178b8fde997d43c006e368133891fb6fae0e7941fb5efae5/wintermere-cover.png",
+      "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-01/original/344a65f84c17409b178b8fde997d43c006e368133891fb6fae0e7941fb5efae5/wintermere-cover.png",
+      "sha256": "344a65f84c17409b178b8fde997d43c006e368133891fb6fae0e7941fb5efae5",
+      "bytes": 3757980,
+      "width": 1672,
+      "height": 941,
+      "mime": "image/png",
+      "parts": [
+        "original/wintermere-cover.png.part-00",
+        "original/wintermere-cover.png.part-01",
+        "original/wintermere-cover.png.part-02",
+        "original/wintermere-cover.png.part-03",
+        "original/wintermere-cover.png.part-04",
+        "original/wintermere-cover.png.part-05"
+      ]
+    },
+    {
+      "revision": "original",
+      "role": "playback",
+      "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-01/original/2b102ac1e35698a6c3ad78ebf89443fd7b5beea05fc699d337e2875c8ed14c94/wintermere-cover.webp",
+      "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-01/original/2b102ac1e35698a6c3ad78ebf89443fd7b5beea05fc699d337e2875c8ed14c94/wintermere-cover.webp",
+      "sha256": "2b102ac1e35698a6c3ad78ebf89443fd7b5beea05fc699d337e2875c8ed14c94",
+      "bytes": 122004,
+      "width": 960,
+      "height": 540,
+      "mime": "image/webp",
+      "parts": [
+        "original/wintermere-cover.webp"
+      ]
+    },
+    {
+      "revision": "revised",
+      "role": "master",
+      "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-01/revised/e00ceb94ad1d795c03a9d27886f892ed2e10029fc6e94d6a997e8912c8bec48a/wintermere-cover.png",
+      "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-01/revised/e00ceb94ad1d795c03a9d27886f892ed2e10029fc6e94d6a997e8912c8bec48a/wintermere-cover.png",
+      "sha256": "e00ceb94ad1d795c03a9d27886f892ed2e10029fc6e94d6a997e8912c8bec48a",
+      "bytes": 3518539,
+      "width": 1672,
+      "height": 941,
+      "mime": "image/png",
+      "parts": [
+        "revised/wintermere-cover.png.part-00",
+        "revised/wintermere-cover.png.part-01",
+        "revised/wintermere-cover.png.part-02",
+        "revised/wintermere-cover.png.part-03",
+        "revised/wintermere-cover.png.part-04"
+      ]
+    },
+    {
+      "revision": "revised",
+      "role": "playback",
+      "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-01/revised/f721604448d1360d7cc7ebe904aa894b6505abaa190d21df7f7eb33711bffd8c/wintermere-cover.webp",
+      "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-01/revised/f721604448d1360d7cc7ebe904aa894b6505abaa190d21df7f7eb33711bffd8c/wintermere-cover.webp",
+      "sha256": "f721604448d1360d7cc7ebe904aa894b6505abaa190d21df7f7eb33711bffd8c",
+      "bytes": 417584,
+      "width": 1439,
+      "height": 810,
+      "mime": "image/webp",
+      "parts": [
+        "revised/wintermere-cover.webp"
+      ]
+    }
+  ]
+}

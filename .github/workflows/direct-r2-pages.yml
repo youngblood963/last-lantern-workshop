@@ -1087,7 +1087,7 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/release-revision.txt"
       - name: Website links, layout and affected game entry points
         run: |
-          mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); print("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern") if s[g]))' "$RUNNER_TEMP/scope.json")
+          mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.stdout.write("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern") if s[g]))' "$RUNNER_TEMP/scope.json")
           python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site" "${games[@]}"
       - name: Chapter Two shed reentry and legacy progression
         if: steps.scope.outputs.mbn == 'true'

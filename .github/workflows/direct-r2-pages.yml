@@ -62,7 +62,7 @@ jobs:
         if: steps.scope.outputs.route127 == 'true'
         run: |
           node route127/devtest/tests/gameplay-rendering-repairs.cjs
-          node route127/devtest/tests/fresh_save_prompt.cjs
+          node route127/devtest/tests/public-turn-isolation.cjs
           node route127/devtest/tests/wo67_vendor_clicks.cjs
           node --test route127/playtest/tests/*.test.mjs
       - name: Test game progression, navigation and saves

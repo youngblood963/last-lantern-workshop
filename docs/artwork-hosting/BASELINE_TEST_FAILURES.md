@@ -9,3 +9,7 @@ These failures reproduced on the original baseline and the Direct R2 candidate d
 | `cloud_storage_quota.cjs` | Both builds threw while the fixture tried to read `player` from an undefined value at line 77. This is distinct from the passing Worker authentication and save-suite results. |
 
 [Direct R2 candidate review](DIRECT_R2_CANDIDATE.md)
+
+## Deployment scope rollout
+
+The first candidate for PR #429 ran the unchanged Route 127 `fresh_save_prompt.cjs` fixture and failed its expected title-screen text assertion (GitHub Actions run 50232002028). No Route 127 runtime files changed in the candidate. The fixture remains tracked for dedicated investigation; the routine Route 127 gate instead uses the public turn/save isolation check and the gameplay/rendering, vendor, and road-network regressions. This is not a claim that the legacy fixture has been repaired.

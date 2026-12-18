@@ -25,7 +25,7 @@ const retired=JSON.parse(fs.readFileSync(path.join(root,'docs/mbn-artistic-playt
 for(const r of [...chapterTwo.recordings,chapterTwo.storageRecording]){
   const a=mapping.get(`${r.speaker}\0${r.text}`);
   const file=path.join(root,game,r.file);
-  const expected=`https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/${r.sha256}/${path.basename(r.file)}`;
+  const expected=`https://assets.lastlanternworkshop.com/my-beautiful-nightmares/voice/${r.sha256}/${path.basename(r.file)}?v=chapter-two-release-2`;
   if(!a||a.file!==expected||r.r2Url!==expected||a.generationId!==r.chosenGeneration||a.voiceId!==r.voiceId||!fs.existsSync(file)||createHash('sha256').update(fs.readFileSync(file)).digest('hex')!==r.sha256) errors.push(`new recording mismatch: ${r.text}`);
 }
 function sourceContains(file, text) {

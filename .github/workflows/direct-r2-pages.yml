@@ -62,6 +62,10 @@ jobs:
               sleep 5
             done
             cmp "$game/$file" "$RUNNER_TEMP/polish-voice.mp3"
+            # Browser media uses byte-range requests; verify the same public URL supports them.
+            curl --fail --silent --show-error --max-time 30 --range 0-1023 --dump-header "$RUNNER_TEMP/polish-range-headers" "$url" -o "$RUNNER_TEMP/polish-range.mp3"
+            grep -Eiq '^HTTP/[^ ]+ 206' "$RUNNER_TEMP/polish-range-headers"
+            head -c 1024 "$game/$file" | cmp - "$RUNNER_TEMP/polish-range.mp3"
             grep -Eiq '^content-type: audio/mpeg' "$RUNNER_TEMP/polish-voice-headers"
             grep -Eiq '^access-control-allow-origin: (\*|https://lastlanternworkshop\.com)[[:space:]]*$' "$RUNNER_TEMP/polish-voice-headers"
           done < "$RUNNER_TEMP/final-polish-voices.tsv"

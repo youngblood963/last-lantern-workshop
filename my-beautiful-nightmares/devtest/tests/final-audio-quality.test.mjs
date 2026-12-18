@@ -47,6 +47,6 @@ test('revised Undertaker and Lottie dialogue matches approved voices; original r
  const saved={localStorage:globalThis.localStorage,Audio:globalThis.Audio};t.after(()=>Object.assign(globalThis,saved));globalThis.localStorage={getItem:()=>null,setItem(){}};
  const clips=[];globalThis.Audio=class extends EventTarget{volume=1;paused=false;constructor(url){super();this.src=url;clips.push(this)}play(){this.dispatchEvent(new Event('playing'));return Promise.resolve()}pause(){this.paused=true}removeAttribute(){}load(){}};
  const v=await import('../voice.mjs?undertaker-rework-test');v.syncDialogueVoice(s.dialogue);
- assert.match(clips.at(-1).src,/ch2-01\.mp3$/);advance(s);v.syncDialogueVoice(s.dialogue);assert.match(clips.at(-1).src,/ch2-02\.mp3$/);
- assert.match(v.signatureRecording('undertaker').url,/ch2-16\.mp3$/);v.clearDialogueVoice();
+ assert.match(clips.at(-1).src,/ch2-01\.mp3\?v=chapter-two-release-2$/);advance(s);v.syncDialogueVoice(s.dialogue);assert.match(clips.at(-1).src,/ch2-02\.mp3\?v=chapter-two-release-2$/);
+ assert.match(v.signatureRecording('undertaker').url,/ch2-16\.mp3\?v=chapter-two-release-2$/);v.clearDialogueVoice();
 });

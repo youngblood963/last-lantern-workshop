@@ -108,15 +108,16 @@ try:
             choose('Answer the signal')
             assert '1 / 2 endings discovered' in text('.records')
             click('.audio-options summary')
-            choose('OFF') if page.get_by_role('button',name='OFF',exact=True).is_visible() else choose('ON')
-            assert page.get_by_role('button',name='OFF',exact=True).is_visible()
+            assert text('.audio-options button')=='ON'
+            click('.audio-options button')
+            assert text('.audio-options button')=='OFF'
             page.locator('input[aria-label="Music volume"]').fill('67')
             assert '67%' in text('.audio-options')
             page.reload()
             page.locator('#packages').select_option('1')
             choose('Continue Adventure')
             click('.audio-options summary')
-            assert page.get_by_role('button',name='OFF',exact=True).is_visible()
+            assert text('.audio-options button')=='OFF'
             assert '67%' in text('.audio-options')
             page.locator('#packages').select_option('0')
             assert '3 / 3 endings discovered' in text('.records')

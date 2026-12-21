@@ -34,17 +34,17 @@ function createRaw({onEnd=()=>{},onError=()=>{},onStatus=()=>{}}={}){
 }
 const gap=(d,from,to,mode)=>{const cfg=d.pacing;if(!cfg)return 0;if(from.chapter!==to.chapter)return cfg.chapter||0;if(mode==='reader'&&!from.autoAdvance)return 0;return cfg.transitions?.[from.id+'>'+to.id]??(from.autoAdvance?cfg.automatic:cfg.decision)??0;};
 function create(opts={}){
- const {onEnd=()=>{},onError=()=>{},onStatus=()=>{},onPhase=()=>{}}=opts;
+ const {onEnd=()=>{},onError=()=>{},onStatus=()=>{},onPhase=()=>{},beforeStep=()=>true}=opts;
  let d,p,s,phase='',pending=null,timer=0,remaining=0,started=0,active=false,paused=false,serial=0;
- const raw=createRaw({onEnd:()=>{if(!active)return;if(phase==='title')afterTitle();else{active=false;phase='';onEnd();}},onError:m=>{if(!active)return;if(phase==='title')afterTitle();else{active=false;phase='';onError(m);}},onStatus});
+ const raw=createRaw({onEnd:()=>{if(!active||!beforeStep())return;if(phase==='title')afterTitle();else{active=false;phase='';onEnd();}},onError:m=>{if(!active||!beforeStep())return;if(phase==='title')afterTitle();else{active=false;phase='';onError(m);}},onStatus});
  function mark(value,wait=0){phase=value;onPhase(value,wait);}
  function stop(){serial++;clearTimeout(timer);timer=0;pending=null;remaining=0;active=false;paused=false;phase='';raw.stop();}
- function schedule(ms,fn){remaining=ms;pending=fn;const id=serial;started=Date.now();if(ms<=0){pending=null;if(active&&id===serial)fn();return;}timer=setTimeout(()=>{timer=0;pending=null;remaining=0;if(active&&!paused&&id===serial)fn();},ms);}
+ function schedule(ms,fn){remaining=ms;pending=fn;const id=serial;started=Date.now();if(ms<=0){pending=null;if(active&&id===serial&&beforeStep())fn();return;}timer=setTimeout(()=>{timer=0;pending=null;remaining=0;if(active&&!paused&&id===serial&&beforeStep())fn();},ms);}
  function story(){mark('story');raw.play(d,p,s);}
  function afterTitle(){mark('afterTitle');onStatus('A moment of quiet');schedule(d.pacing?.afterTitle??0,story);}
  function title(c){mark('title');onStatus('Chapter announcement');raw.play(d,{title:c.title,text:c.announcement.text,narration:c.announcement.asset},s,{skipFallback:true});}
  function play(pkg,passage,state){stop();d=pkg;p=passage;s=state;active=true;const c=E.chapterOf(d,p),entry=c?.entry===p.id&&c?.announcement;
-  const begin=()=>{if(entry&&s.audioPhase!=='story'){if(s.audioPhase==='afterTitle')afterTitle();else title(c);}else story();};
+  const begin=()=>{if(!beforeStep())return;if(entry&&s.audioPhase!=='story'){if(s.audioPhase==='afterTitle')afterTitle();else title(c);}else story();};
   if(d.pacing&&s.audioWait>0){mark(s.audioPhase||'title',s.audioWait);onStatus('A moment of quiet');schedule(s.audioWait,begin);}else begin();
  }
  function pause(){if(!active||paused)return;paused=true;if(pending){clearTimeout(timer);timer=0;remaining=Math.max(0,remaining-(Date.now()-started));}else raw.pause();}

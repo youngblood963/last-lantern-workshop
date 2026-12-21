@@ -1,0 +1,26 @@
+name: Gift reader isolated preflight
+on:
+  push:
+    branches: [vesper-gift-preflight]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p stage/screenshots
+          python3 -m http.server 8769 > /tmp/gift-server.log 2>&1 &
+          node stage/gift-qa.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gift-preflight-screenshots
+          path: stage/screenshots/

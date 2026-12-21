@@ -1,0 +1,837 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C10",
+    "title": "When the Winter Star Returns",
+    "entry": "C10-P01",
+    "completion": [
+      "C10-P20",
+      "C10-P22",
+      "C10-P25"
+    ]
+  },
+  "flags": [],
+  "assets": {
+    "wintermere-chapter-10": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d7e31a96733e4f9bd7c9a15e1782b7e944a73551d248e0775f55e04cb1ba499a-C10-tower.webp"
+    },
+    "wintermere-chapter-10-star": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d24bea6cabb4443086d4bf7a0be5b45f587c2dabf65d2e861184ffb4ce8def04-C10-star.webp"
+    },
+    "wintermere-chapter-10-dawns": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/e292165736b63cf4e09fec165aa6a624a007b82f4ebcb929c992dae351192825-C10-dawns.webp"
+    },
+    "wintermere-chapter-10-card": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d9a9b11ba42cac9949ac76458d73f2197da43f1e1c38cf1cdffed30ae1057e9c-C10-card.webp"
+    },
+    "narration-c10-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/9bad4692fc18b755193aa08ab696cf7a31ce49f61841c9f96a5ceece58cd15d8-C10-P01.mp3"
+    },
+    "narration-c10-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/7bda8d91de35e891e52b388979e711e1c996ac2b69369c2b6cbf6dcc36d919ec-C10-P02.mp3"
+    },
+    "narration-c10-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/6361525e85e5d29951fdbdb69b871c98abed592ee2d62c1185c923a023b3da5e-C10-P03.mp3"
+    },
+    "narration-c10-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/27553a855b6dedbfb439e6fa25aecc389d9f469c11a78a58eb132ee34b19038c-C10-P04.mp3"
+    },
+    "narration-c10-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/2d1187f53d8da53ab10604f99a45271aef0e26c8d023df29614f117df471b8bb-C10-P05.mp3"
+    },
+    "narration-c10-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/8df9992f1ca9ad5d8f7b9cb533d99e94669af078bd0b13aded13de99e1439274-C10-P06.mp3"
+    },
+    "narration-c10-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/81505b81b4c6016c6d5a0e4ca8d93cee8a36c727376eeb891899af99a64491e1-C10-P07.mp3"
+    },
+    "narration-c10-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/e4366504fdb72456776091002dc621a20c7abc9b4138465f411e54b17a51e368-C10-P08.mp3"
+    },
+    "narration-c10-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/cd61defbb1678af6bb9a08623bef6fecd1e4c4063bcd75c0ab66831a3dc15b44-C10-P09.mp3"
+    },
+    "narration-c10-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/1615bbf987675af9df2c33cd870223eac797660eb208c8e94bb9c2dd8c07204d-C10-P10.mp3"
+    },
+    "narration-c10-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/441799f00993e5028ca91d70bf30f3c78d701cbd180e1f03043b7d78ab8c30a9-C10-P11.mp3"
+    },
+    "narration-c10-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/50d61dfa8d080353ba8fb75a0bf52766f895c62576e5089f627aa2d9428c39d4-C10-P12.mp3"
+    },
+    "narration-c10-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/0954263380324265645444ba1cc6cc24eb6f82b39b1499058cf14392b870d190-C10-P13.mp3"
+    },
+    "narration-c10-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/e1fe6289e39ece9b7a355bb3960da0423993be7ac8cdcdce1d194b3a858155b7-C10-P14.mp3"
+    },
+    "narration-c10-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/779d3781cdc8930d1c1c015fa7bf888e47939808211147ae3379ab516b3ce4f4-C10-P15.mp3"
+    },
+    "narration-c10-p16": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/50f0369405856612dfee64dab42095aa47dfbdf77ed74c669a23c08966c2fd88-C10-P16.mp3"
+    },
+    "narration-c10-p17": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/1d7e85f27495820770f674d520eb74d89224c4f1355e5307d9def7545a909a63-C10-P17.mp3"
+    },
+    "narration-c10-p18": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/54cbf68d2b9fed9a3284afbf2cb5b3e79e4a8f90ae8e844a7214599bb2b0add4-C10-P18.mp3"
+    },
+    "narration-c10-p19": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/6363d143351b2fef164242b5587cf8b480e7216836d66433f78072c6e9ee9d70-C10-P19.mp3"
+    },
+    "narration-c10-p20": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/0cfb29494eaa89f3d23b2aeae62a66c529f5288ff9e71dac05fcebf707c576a7-C10-P20.mp3"
+    },
+    "narration-c10-p21": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/cf9953bef3c2e53a4b774ad3d9ff714edf6a37a140ba9d74b49d8da8ce56cc74-C10-P21.mp3"
+    },
+    "narration-c10-p22": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/2dc5663a7cce9adc00c8d20766bc437f39f01b6cd0f4c2ab48a36c6c24b2004f-C10-P22.mp3"
+    },
+    "narration-c10-p23": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/b1fba340b1e1c52213bd1975c970bcba59b1b1bebcead866a3260ea89ee7af0f-C10-P23.mp3"
+    },
+    "narration-c10-p24": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/c9873ab2036bc2284f5d46e4c3f96e92adf2f0abbae87d540146eacca036085a-C10-P24.mp3"
+    },
+    "narration-c10-p25": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-10/playback/5320dac814f1c58da1272f535659ca9147c2f002a8127cb9c5653ba05ee891f5-C10-P25.mp3"
+    }
+  },
+  "connectFrom": [
+    "C09-P17"
+  ],
+  "complete": true,
+  "passages": [
+    {
+      "id": "C10-P01",
+      "title": "The Seven Roads",
+      "text": "The chamber at the heart of the tower was quieter than you had expected.\n\nBeneath its glass floor, tiny lines of light wound between seven painted points. Above you, several narrow channels gathered within a ring of brass.\n\nSera brought the lamp nearer.\n\n“These are the roads by which the tower was meant to guide the first light,” she explained. “One leads upward. The others reach different parts of the kingdom.”\n\nYou thought of the golden line you had painted in the morning room, and of the lamps that had brightened beyond the court's wall.\n\nHere was the place from which far more of those roads began.\n\nThere was a little empty mount near the centre of the platform, shaped rather like a frame for a playing card. Its edges bore the same seven-pointed pattern as the floor.\n\nYou knelt beside it.\n\nSomewhere in the room behind you, the Winter Star rested within its repaired enclosure.\n\nIt was so close now.\n\nAfter everything you had seen, you wanted to be sure that whatever you did next would help it find a safe way forward.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p01",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P02",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20000
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P02",
+      "title": "A Map of Morning",
+      "text": "Sera explained that the old directing chamber had been designed with several safeguards.\n\nIts glass passages could be tested with an ordinary inspection light before any larger source was sent through them.\n\n“We must not use the star to discover whether a broken channel is safe,” she said. “We can learn far more from a little lamp, provided we know what we're looking for.”\n\nRowan helped set the inspection lamp beside the platform. Teddy regarded the moving brightness with great curiosity, but was persuaded to stay on the other side of the railing.\n\nYou unfolded the notes you had made while studying the tower.\n\nThe arrangement before you resembled the plans you had seen upstairs, although some of its painted marks had become almost invisible.\n\nYou brought the notes closer to the light.\n\nAt last you were able to compare what you had learned with the place where the keepers actually directed the morning.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p02",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P03",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "examined_skyward_channel",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P04",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "traced_lantern_network",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20150
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P03",
+      "title": "The Pattern Above the Tower",
+      "text": "You studied the alignment marks you had copied beneath the fractured channel.\n\nOn the platform, a small painted circle corresponded exactly with the undamaged portion of the guide above.\n\nYou pointed it out to Sera.\n\nShe drew a fresh pane of prepared glass from a padded wooden cabinet. The previous keepers had kept several replacement panels for emergencies, but the alignment and the painted connections had to be completed correctly.\n\nTogether, you tested the replacement with the little inspection lamp.\n\nThe pale circle appeared on the far wall, at first slightly crooked, then round and steady as Sera adjusted its position.\n\n“The glass itself is sound,” she said. “With the right guide marks, it ought to be possible to carry the light through again.”\n\nYou looked toward the channel above.\n\nThere would be no need to ask the Winter Star to pass through a damaged road.\n\nYou now had a plan for repairing the road first.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p03",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P05",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20300
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P04",
+      "title": "The Roads Under the Kingdom",
+      "text": "You unfolded the map of the old network, with its working connections and the places where the little inspection light had stopped.\n\nThe platform's smaller painted points corresponded with several of those routes.\n\nSera showed you a series of narrow regulators intended to divide warmth among the villages. They had never been used to send the whole star down one road.\n\n“Perhaps they don't need to,” you said.\n\nYou placed the inspection lamp beside the central guide while she opened the regulators a little at a time.\n\nTiny pools of light appeared along several of the painted tiles. The lamp remained steady.\n\nThe old roads would need careful maintenance, but there was a way to share the light without sending its source through any single fragile connection.\n\nYou studied the map again.\n\nInstead of trying to make the tower behave exactly as it once had, you might be able to help it do something different.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p04",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P05",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20450
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P05",
+      "title": "What You Brought From Home",
+      "text": "Near the platform stood a shallow recess containing a panel of dark glass.\n\nWhen you drew nearer, the marks along its edges glimmered.\n\nYou brought the thirteenth card from your coat. The dark star in its painted sky showed a faint point of color.\n\nSera examined the empty mounting recess without touching your card.\n\n“I've seen drawings of that kind of bridge,” she said. “It would have been used when a painted connection could no longer remember where it was meant to lead.”\n\nShe suggested you examine the glass in a little adjoining alcove, sheltered from the movement of the instruments.\n\nRowan offered to stay with Teddy while you worked with Sera.\n\nYou spread your belongings upon the small table.\n\nBefore attempting to change the tower itself, you wanted to understand the pattern the dark glass was trying to show you.\n\nYou looked at the familiar things you had brought all the way from your cottage.\n\nPerhaps one of them could help.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p05",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P06",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "packed_divination_deck",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P07",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "packed_sketchbook",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P08",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "packed_recipe_book",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20600
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P06",
+      "title": "The Lantern and the Bridge",
+      "text": "You unwrapped the little deck of painted cards.\n\nThe lantern card, with its tiny door beneath the flame, caught your attention.\n\nYou placed it beside the thirteenth card and drew two more cards from the deck. One showed a branch bending beneath snow, the other an old bridge.\n\nAs you considered the pictures, the marks within the dark glass began to arrange themselves.\n\nA line of gold joined two points, then another appeared beside it. The shapes resembled the little paths you had seen in the tower.\n\nYou did not suppose that your cards were telling you an unalterable future.\n\nThey were showing possibilities, as they always had.\n\nYou arranged them to represent the roads you had studied, then copied the guide pattern that appeared upon the glass.\n\nSera watched with quiet fascination.\n\n“A picture that helps another picture remember,” she said.\n\nYou smiled.\n\nIt was lovely to discover that the little deck you had carried from home could still surprise you.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p06",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P09",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20750
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P07",
+      "title": "A Picture Completed",
+      "text": "You opened your sketchbook.\n\nBetween its pages lay the drawing of the railway station that you had made aboard the train, along with your other familiar paintings and sketches.\n\nYou remembered how the lines of that lost station had appeared beneath your pencil, and how the railway platform had emerged from the snow.\n\nNow you began to sketch the dark glass.\n\nAt first you drew only what you could see. Then you added the guide lines from the diagram Sera had shown you.\n\nAt a place where the pattern seemed to stop, you paused.\n\nA fine golden stroke appeared on the glass itself.\n\nYou followed its direction with your pencil until the image was complete.\n\nSera looked between the two pictures.\n\n“That is the missing guide.”\n\nYou rested your pencil upon the table.\n\nYou had brought the sketchbook because you loved to paint unfamiliar places. You could never have imagined that drawing one small picture after another might eventually help an entire kingdom find its morning.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p07",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P09",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 20900
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P08",
+      "title": "The Taste of a Morning",
+      "text": "You took out your grandmother's recipe book.\n\nThe note you had made beside the railway tea recipe still lay within its pages.\n\nSera fetched a kettle and a few of the kitchen ingredients you requested. You prepared a small pot of tea, following the familiar instructions that had helped you remember a missing station aboard the train.\n\nAs the steam rose, you thought of the warm light that once filled your grandmother's kitchen.\n\nFor a moment, the scent of the tea reminded you so vividly of those mornings that you could almost remember the sunlight upon her table.\n\nA pale brightness moved behind the dark glass.\n\nYou watched it gather into a pattern, following the paths your eyes had not been able to distinguish before.\n\nSera copied the guide onto a sheet of paper.\n\nYou were not certain whether the tea had reminded the glass of the morning or merely helped your own thoughts become clearer.\n\nEither way, you were rather glad you had brought the recipe book.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p08",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P09",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21050
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P09",
+      "title": "A Letter in Her Hand",
+      "text": "Footsteps sounded in the passage.\n\nNeris arrived with Edda, carrying a packet of records sent ahead after their message from Sera. Rowan had met them near the entrance and helped carry their things.\n\nEdda joined you and Sera in the alcove.\n\n“I found something in the old painters' records,” she said.\n\nShe unfolded a letter.\n\nYou recognized the handwriting before you had finished reading the first sentence.\n\nIt was your grandmother's.\n\nShe had written about a special blank card she had prepared, connected to the pigments and the place where she had taught you to paint. If the tower ever lost its light, the card would find the painter who could help it remember its roads.\n\nIt would take on the appearance of a painting made in that person's own hand.\n\nYou thought of the thirteenth card appearing among the twelve on your table.\n\nYou had not forgotten painting it. The unfinished little work of your grandmother had borrowed the familiar shape of your craft, drawing an image that only you would recognize as your own.\n\nHer gift had been waiting all that time.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p09",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P10",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21200
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P10",
+      "title": "The Painter Who Remembered",
+      "text": "There was more in the letter.\n\nYour grandmother had once painted in the little workshop beyond the blue door, a place she and other keepers used to remember the roads between their homes and the northern kingdom.\n\nPaint the door to a place you can find, not merely a place you wish existed.\n\nThe same words you had found beneath the jar of brushes were written there.\n\nYou remembered her teaching you that a picture was more than a collection of colors.\n\nAt the time, you had thought she meant only that an artist ought to understand what she was painting.\n\nPerhaps she had meant that, too.\n\nEdda showed Sera the adjoining maintenance records. The old skyward glass had needed renewal for some time; its fine fractures had accumulated through many seasons, until the passage could no longer carry the star safely.\n\nThere had been no single act of malice that brought the long winter.\n\nThere had been a fragile old road, a gathering of little failures and, finally, a keeper who had closed it to save the light.\n\nYou rested your hand upon the letter.\n\nYour grandmother had left a way to help, not an obligation. The choice to use it had always been yours.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p10",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P11",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21350
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P11",
+      "title": "The Light You Learned to Carry",
+      "text": "Sera placed a copy of the recovered guide beside the empty mount on the platform.\n\nThe letter explained the purpose of that recess.\n\nIt was an emergency bridge for a prepared traveling picture, capable of joining a broken passage when the usual guide could not be made whole. The thirteenth card had been prepared for that possibility.\n\n“If it is fixed here as part of the tower,” Sera said carefully, “we may not be able to recover it afterward. A picture that becomes a permanent passage is no longer the little traveling picture it once was.”\n\nYou looked at the card.\n\nThere was another way to approach the problem. The pattern you had already recovered could be used to complete the repair you had studied, with the help of the tower's instruments.\n\nNeither course required you to move the Winter Star until its road was ready.\n\nYou considered what you had learned about the strange lights of the north, about preserving them and giving them somewhere to travel.\n\nThe old glass before you seemed a little less mysterious than it had when you entered the chamber.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p11",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P12",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "loaned_gate_color",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P13",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "learned_named_light",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21500
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P12",
+      "title": "Beneath the Glass",
+      "text": "You remembered the market merchant and the little lantern-shaped box in the memory you had witnessed.\n\nKeep the light beneath glass.\n\nYou had deposited the color of your cottage gate to discover that image, and the receipt was still safely among your belongings.\n\nNow the words seemed especially appropriate.\n\nThe star had been protected behind glass for so long. What it needed was not simply to be set free, but to be guided without losing the very thing people hoped to recover.\n\nYou asked Sera to keep the enclosure closed while you tested the guide.\n\nShe agreed.\n\nTogether, you watched the small inspection light travel across the glass, confirming that its passage could be directed and stopped without disturbing the Winter Star itself.\n\nYou thought of the missing little memory and smiled.\n\nYou had given up a small thing in order to learn something that might help preserve something enormous.\n\nOne day you hoped to reclaim that memory at the market. For now, you put the receipt back in its safe place.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p12",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P14",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21650
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P13",
+      "title": "When Light Has a Name",
+      "text": "You remembered reading the instruction in the merchant's ledger.\n\nDo not open until the light has a name.\n\nLater, aboard the Moonlight Kitchen, you had named a little portion of moonlight Evening's warmth, and watched it settle more readily into the dough.\n\nYou did not suppose that every kind of light obeyed the same rules.\n\nBut the tower's painted guides were marked with the names of roads and places, and you wondered whether the purpose of those marks mattered as much as their shape.\n\nYou asked Sera to read the names associated with the two ends of the connection you were testing.\n\nTogether, you traced the guide and watched the little inspection light settle into its intended passage.\n\nIt was not proof that naming the light alone had made it move.\n\nYet you were glad to be reminded that a light was never merely something that shone. It belonged somewhere, and the direction in which it traveled could make all the difference.\n\nYou tucked the copy of the guide beside your other papers.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p13",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P14",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21800
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P14",
+      "title": "The First Turning",
+      "text": "Sera and the archivists prepared the instruments while you stood beside the little mounting frame.\n\nThe work you had done so far had given you two ways to help.\n\nYou could complete the pattern of the road you had been studying, using the guide that your own creative tool had helped uncover. The tower had the necessary materials, and Sera and the archivists could assist you.\n\nOr you could use the thirteenth card itself to form an emergency bridge across the damaged skyward connection. Your grandmother had prepared the card with that eventuality in mind. Once bound into the frame, it might never leave the tower again.\n\nYou looked at the two sets of materials.\n\nBehind the wall, the Winter Star remained steady within its enclosure.\n\nYou thought of the night you had first looked beyond the railway and wondered what existed on the other side of the mountains.\n\nNo one had been able to tell you what you ought to find there.\n\nAnd now that you had found it, no one could make this decision for you.\n\nYou considered the work before you and reached for what you needed.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p14",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P15",
+          "label": "Complete the repair using the pattern you have been studying.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P18",
+          "label": "Fit the thirteenth card into the empty bridge mount.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 21950
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C10-P15",
+      "title": "The Work Already Begun",
+      "text": "You placed the card safely back in your coat and picked up the guide you had helped recover.\n\n“I think we should make the road itself work again.”\n\nSera nodded.\n\nNeris held the drawings flat while Edda compared the old records to the current markings. Rowan brought a tray of brushes, and you prepared the colors.\n\nYou thought about your grandmother's work.\n\nShe had not left you every answer. She had left you the means to discover them, and perhaps that had been the more generous gift.\n\nYou followed the guide slowly, making each little connection with care.\n\nWhen one stroke joined another, a faint glow traveled through the glass.\n\nSera brought the inspection lamp nearer.\n\nThere was no hurry now. You would test the pattern and be certain of its shape before you allowed anything more powerful than a little light to pass through.\n\nAt last, she inspected the completed work and gave you an encouraging smile.\n\n“Shall we see where your road leads?”",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p15",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P16",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "examined_skyward_channel",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C10-P17",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "traced_lantern_network",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 22100
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P16",
+      "title": "A Road Made Whole",
+      "text": "Together, you fitted the newly prepared pane into the skyward passage.\n\nSera secured its fastenings and aligned the inspection ring with the marks you had studied. The little circle of light passed through the new glass and appeared high upon the wall, unbroken.\n\nShe tested the shutter in both directions.\n\nIt closed smoothly, then opened again.\n\nThe new guide held steady.\n\nOnly then did she bring the instruments into position to release the Winter Star.\n\nYou watched the protected enclosure glow as the inner opening slowly parted.\n\nA thread of gold rose into the repaired passage. It gathered brightness, becoming a slender beam, and then the star itself moved through the tower's upper channel.\n\nFor a moment it filled the chamber with delicate reflected colors.\n\nSera watched the dials and waited until the light was clear of the last pane.\n\nFar above the tower, a brilliant point appeared within the violet sky.\n\nThe old road had been made whole.\n\nAnd the Winter Star had returned.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p16",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P19",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 22250
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P17",
+      "title": "The Lamps Awaken",
+      "text": "Together, you connected the recovered guide to the smaller distribution regulators.\n\nSera placed the inspection lamp beside the first opening and checked each route independently. The light passed through the working connections without any single road becoming too bright.\n\nNeris contacted the keepers along the restored paths, asking them to inspect their own lamps before receiving more warmth.\n\nOnly after they had confirmed the connections did Sera begin to admit the star's light into the smaller channels.\n\nThe star itself remained inside its protective enclosure.\n\nLittle points of gold spread across the platform, one following another into the old roads beneath the town.\n\nAt the far windows, lanterns beside the nearest houses began to glow. Beyond them, more lights answered from the outer streets and distant hills.\n\nSera adjusted the regulators until the brightness was steady and the star's enclosure remained calm.\n\nIt was different from the system the old keepers had known.\n\nThe kingdom would no longer depend upon one fragile passage into the sky.\n\nYou looked at the many lines of light flowing outward and felt a quiet sense of wonder.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p17",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P21",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 22400
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P18",
+      "title": "The Card in the Frame",
+      "text": "You took the thirteenth card in your hands.\n\nIt had brought you the image of a railway you had never seen, an invitation into the unknown and a question that had carried you beyond the mountains.\n\nNow you turned it toward the empty mount.\n\nThe seven-pointed border glimmered as its edge approached the recess.\n\nSera held the supporting ring steady while you fitted the card into place.\n\nFor the first time, the dark star upon its surface became bright.\n\nYou watched the bridge of golden lines unfold across the glass, reaching from the protected enclosure toward the upper passage. Where the fractured road had once disappeared, the painted bridge took a different path around the damage.\n\nSera tested it with the inspection lamp.\n\nThe little light passed cleanly through.\n\nShe looked at you.\n\n“The bridge will need to remain part of the frame. I don't believe the card can be removed once the star passes through it.”\n\nYou touched its paper edge.\n\nYou had understood that possibility when you reached for it.\n\nYou rested your fingertips against the frame, and nodded.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p18",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P23",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 22550
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P19",
+      "title": "The First Sunrise",
+      "text": "You stood beside the highest window, watching the Winter Star settle above the mountains.\n\nFor a time the sky remained violet.\n\nThen a faint silver color appeared along the horizon.\n\nYou heard Sera draw a breath.\n\nThe silver became pale gold. Little by little, the edges of the snowy mountains emerged into the light, their slopes and distant trees taking shape.\n\nBelow the tower, people came out of their houses.\n\nA shopkeeper stood in the middle of the street without her coat. Children gathered beside a fountain, pointing toward the sky. The bells of the court began to ring, and somewhere a musician attempted the Waltz of First Light.\n\nYou watched the golden brightness travel slowly across the rooftops.\n\nIt was the first real sunrise the kingdom had known in years.\n\nRowan stood beside you, smiling without speaking.\n\nYou thought of Iona beneath her pines and Mara in her little railway kitchen.\n\nYou hoped they were looking at the sky, too.\n\nYou had no great speech to make.\n\nYou were quite content to stand in the light.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10-star",
+      "audio": "",
+      "narration": "narration-c10-p19",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P20",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 22700
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P20",
+      "title": "When the Winter Star Returns",
+      "text": "In the days that followed, the northern kingdom began to remember its mornings.\n\nThe old keepers inspected the repaired tower, recorded its new guide and began a careful program of maintenance, so that no one would have to wait so long for help again.\n\nYou received word that the garden at First Light was enjoying its first natural sunlight. The market opened beneath a pale blue sky, and the railway began carrying travelers toward the mountains.\n\nOn the morning of your departure, Sera gave you a little picture of the tower beneath the restored star.\n\nYou thanked her and told the keepers that they ought to visit Wintermere if the railway ever brought them that far south.\n\nThen you and Teddy boarded the train with Rowan, who was pleased to have a chance to see the village again.\n\nYou carried your own thirteenth card, still safely in your coat.\n\nBy the time you saw the familiar evergreens outside your cottage, you were already imagining the pictures you would paint.\n\nThere were many stories to tell, and many people to thank.\n\nBut first, you lit your hearth, warmed the cider and opened the curtains a little wider.\n\nOutside, the sun was rising.\n\nAnd far beyond your window, beneath the same gentle sky, another kingdom was waking.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10-star",
+      "audio": "",
+      "narration": "narration-c10-p20",
+      "ending": {
+        "id": "ending-when-the-winter-star-returns",
+        "title": "When the Winter Star Returns"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 22850
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C10-P21",
+      "title": "The Dawn of Many Places",
+      "text": "You watched the light spread across the old network.\n\nIt moved more slowly than the morning you remembered, finding a path through the lantern roads and the repaired connections before reaching the farthest villages.\n\nAs the keepers adjusted their lamps, soft pools of brightness appeared among the houses.\n\nIn some places, the warmth reached the glasshouses and the gardens. In others, it illuminated the streets and bridges.\n\nAbove the towns, the gathered light reflected upon the snow and rose in a pale golden glow.\n\nThe sky had not returned to its old familiar pattern.\n\nInstead, there were dozens of little mornings, held by the people who lived beneath them.\n\nSera checked the instruments once more.\n\nThe Winter Star was still steady, and the regulators kept its light from overwhelming any individual road.\n\nThe old network would need tending. More routes would need repair.\n\nBut now the keepers knew how to share the star's living light rather than depending entirely upon what one fragile channel could provide.\n\n“We can build from this,” Neris said quietly.\n\nYou looked down at the illuminated gardens and smiled.\n\nThe kingdom had found a different way to wake.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10-dawns",
+      "audio": "",
+      "narration": "narration-c10-p21",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P22",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 23000
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P22",
+      "title": "A Thousand Little Dawns",
+      "text": "Over the following days, you worked with the keepers as they tended the new roads of light.\n\nArtists painted fresh guide marks, craftsmen repaired the lamps, and gardeners began gathering beneath the warm glass of their greenhouses.\n\nYou helped them make pictures of the places they wished to connect, careful to include the homes and small villages that were sometimes overlooked.\n\nIn the letters that arrived from First Light, Iona described flowers opening beneath the steady glow of the new network.\n\nFor the first time, the kingdom's future would belong to more than the few people who watched the highest tower.\n\nYou made a small collection of paintings to record what the keepers had accomplished. In each picture, you placed a little light in the window of a house.\n\nWhen you finally returned to Wintermere, you brought those paintings with you.\n\nYou hung one above your table, where your neighbors could see it when they came for a cup of tea or a little advice.\n\nTeddy settled upon his familiar hearth rug.\n\nThe star was still shining in the tower far away, and all across the northern kingdom, the roads carried its light.\n\nYou had not returned the world to what it once was.\n\nYou had helped it become something different.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10-dawns",
+      "audio": "",
+      "narration": "narration-c10-p22",
+      "ending": {
+        "id": "ending-a-thousand-little-dawns",
+        "title": "A Thousand Little Dawns"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 23150
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C10-P23",
+      "title": "The Last Painter's Mark",
+      "text": "Sera opened the inner shutter.\n\nA gentle thread of light moved into the painted bridge, passing over the thirteenth card and through the new path you had helped it find.\n\nThe little railway image began to change.\n\nIts golden windows became points of brightness, its silver crescent faded, and the unfamiliar landscape dissolved into fine lines of light.\n\nYou watched the colors travel into the glass.\n\nThe card had become part of the tower.\n\nIts paper softened into a clear impression beneath the frame, held within the seven-pointed border your grandmother had once prepared.\n\nSera checked the instruments. The bridge remained steady.\n\nThen the Winter Star rose through its new passage, traveling safely around the fractured channel and out beneath the open sky.\n\nYou watched it gather above the mountains.\n\nWhen you turned back to the frame, there was no little painting left for you to carry.\n\nThe card had completed the road for which it had been made.\n\nYou felt a quiet sadness.\n\nThere were some things, you reflected, that could only be given once.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p23",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P24",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 23300
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P24",
+      "title": "A Morning Bought With Magic",
+      "text": "The first hints of dawn appeared beyond the tower windows.\n\nYou watched the snow take on a golden color as the bells began to ring somewhere below.\n\nSera stood beside the permanent bridge, holding the notes that would help the next keepers maintain it.\n\n“I wish I could return the card to you,” she said.\n\nYou looked at the place where the little railway painting had dissolved into its frame.\n\n“So do I,” you answered honestly.\n\nYou knew that it would no longer call you toward unfamiliar roads or lend you the peculiar magic of its invitation. It belonged to the tower now, keeping the new passage whole.\n\nBut your hands were still your own. You could still paint, make tea, practice the little everyday magic you had learned and remember the people who had helped you on your journey.\n\nRowan rested a hand upon your shoulder.\n\nYou watched the morning spread across the town.\n\nSome of the doors you had discovered might never open for you in quite the same way again.\n\nBut across the mountains, people were waking beneath a sky that had finally brightened.\n\nAnd the road your grandmother had left behind was carrying the light.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10",
+      "audio": "",
+      "narration": "narration-c10-p24",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C10-P25",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 23450
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C10-P25",
+      "title": "The Thirteenth Card",
+      "text": "You returned to Wintermere aboard the railway, carrying a letter in your grandmother's handwriting and a small copy of the guide she had once prepared.\n\nThe conductor wished you well when you left the carriage. Rowan accompanied you as far as the cottage gate, where you thanked him for all the roads you had shared.\n\nThen you opened your familiar door and set down your traveling bag.\n\nTeddy hurried straight to the hearth.\n\nYou lit the fire, warmed the cider and sat at your painting table.\n\nYou gathered your twelve handmade cards and laid them out beside your pigments.\n\nFor a moment you missed the thirteenth.\n\nYou thought of the little painting that had appeared upon your table one snowy evening, and of your grandmother, who had left you a gift without demanding anything in return.\n\nThe card's enchantment was no longer yours to carry. It had become part of a road that would bring morning to people you might never meet again.\n\nYou took a fresh sheet of paper.\n\nWith your own paint and your own hands, you made a picture of the tower standing beneath its little golden star.\n\nIt did not glow. No window opened, and no railway whistle answered.\n\nIt was simply a painting.\n\nYou set it beside your grandmother's letter and smiled.\n\nOutside, soft sunlight fell upon the snow.\n\nTeddy stretched beside the fire.\n\nAnd one little picture, made with love, was quite enough.",
+      "chapter": "C10",
+      "art": "wintermere-chapter-10-card",
+      "audio": "",
+      "narration": "narration-c10-p25",
+      "ending": {
+        "id": "ending-the-thirteenth-card",
+        "title": "The Thirteenth Card"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 23600
+      },
+      "autoAdvance": false
+    }
+  ]
+}

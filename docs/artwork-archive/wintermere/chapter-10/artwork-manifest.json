@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "chapter": "C10",
+  "illustrations": [
+    {
+      "assetId": "wintermere-chapter-10",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/6bdcbd6c21288a5a2f4eba39f7288d06c284b92cd7e8f0e8ed61b010f1b77052-C10-tower-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/6bdcbd6c21288a5a2f4eba39f7288d06c284b92cd7e8f0e8ed61b010f1b77052-C10-tower-master.png",
+        "sha256": "6bdcbd6c21288a5a2f4eba39f7288d06c284b92cd7e8f0e8ed61b010f1b77052",
+        "bytes": 3774749,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d7e31a96733e4f9bd7c9a15e1782b7e944a73551d248e0775f55e04cb1ba499a-C10-tower.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d7e31a96733e4f9bd7c9a15e1782b7e944a73551d248e0775f55e04cb1ba499a-C10-tower.webp",
+        "sha256": "d7e31a96733e4f9bd7c9a15e1782b7e944a73551d248e0775f55e04cb1ba499a",
+        "bytes": 642264,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-10-star",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/3408fc1fc3f07e945f507fa9a53ee533e92c5ee4bbbb6cdd1cf7af1469e68686-C10-star-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/3408fc1fc3f07e945f507fa9a53ee533e92c5ee4bbbb6cdd1cf7af1469e68686-C10-star-master.png",
+        "sha256": "3408fc1fc3f07e945f507fa9a53ee533e92c5ee4bbbb6cdd1cf7af1469e68686",
+        "bytes": 3105052,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d24bea6cabb4443086d4bf7a0be5b45f587c2dabf65d2e861184ffb4ce8def04-C10-star.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d24bea6cabb4443086d4bf7a0be5b45f587c2dabf65d2e861184ffb4ce8def04-C10-star.webp",
+        "sha256": "d24bea6cabb4443086d4bf7a0be5b45f587c2dabf65d2e861184ffb4ce8def04",
+        "bytes": 459528,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-10-dawns",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/0513803df86dd1ce6a9c0639115b55f0ad15aa48ff97400e1cb9af09440c6cb4-C10-dawns-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/0513803df86dd1ce6a9c0639115b55f0ad15aa48ff97400e1cb9af09440c6cb4-C10-dawns-master.png",
+        "sha256": "0513803df86dd1ce6a9c0639115b55f0ad15aa48ff97400e1cb9af09440c6cb4",
+        "bytes": 3611650,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/e292165736b63cf4e09fec165aa6a624a007b82f4ebcb929c992dae351192825-C10-dawns.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/e292165736b63cf4e09fec165aa6a624a007b82f4ebcb929c992dae351192825-C10-dawns.webp",
+        "sha256": "e292165736b63cf4e09fec165aa6a624a007b82f4ebcb929c992dae351192825",
+        "bytes": 599216,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-10-card",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/42df42275309eb97dd52253daf5421b66f9cd38a52a54aa1c7e5a45f84693967-C10-card-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/42df42275309eb97dd52253daf5421b66f9cd38a52a54aa1c7e5a45f84693967-C10-card-master.png",
+        "sha256": "42df42275309eb97dd52253daf5421b66f9cd38a52a54aa1c7e5a45f84693967",
+        "bytes": 3391630,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d9a9b11ba42cac9949ac76458d73f2197da43f1e1c38cf1cdffed30ae1057e9c-C10-card.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-10/d9a9b11ba42cac9949ac76458d73f2197da43f1e1c38cf1cdffed30ae1057e9c-C10-card.webp",
+        "sha256": "d9a9b11ba42cac9949ac76458d73f2197da43f1e1c38cf1cdffed30ae1057e9c",
+        "bytes": 546644,
+        "format": "image/webp"
+      }
+    }
+  ]
+}

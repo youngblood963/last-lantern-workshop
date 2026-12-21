@@ -114,10 +114,12 @@ try:
     assert page.get_by_role('button',name=label,exact=True).is_enabled()
     page.get_by_role('button',name=label,exact=True).click()
    finish_speech()
-   assert page.get_by_role('heading',name='Chapter complete',exact=True).is_visible()
+   page.get_by_role('button',name='Complete the repair using the pattern you have been studying.',exact=True).click()
+   finish_speech()
+   assert page.get_by_role('button',name='Play Again',exact=True).is_visible()
    manual_winter=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")
-   assert manual_winter['passage']=='C09-P17' and manual_winter['flags']['heard_first_light_witness'] and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
-   page.wait_for_function("document.querySelector('.scene img')?.src.includes('/artwork/chapter-09/') && document.querySelector('.scene img')?.naturalWidth>0")
+   assert manual_winter['passage']=='C10-P20' and manual_winter['finished'] and manual_winter['flags']['heard_first_light_witness'] and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   page.wait_for_function("document.querySelector('.scene img')?.src.includes('/artwork/chapter-10/') && document.querySelector('.scene img')?.naturalWidth>0")
    spoken=page.evaluate("__said.join(' ')")
    for forbidden in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','End of Chapter One','C01-P15','Choose Your Journey']:
     assert forbidden not in spoken
@@ -133,20 +135,20 @@ try:
    # All eight C05 sequences and both C06 choices in both UIs; historical paths are exhaustively tested by the engine suite.
    routes=page.evaluate("""()=>{const d=AdventurePackages[2],E=AdventureEngine,pm=E.map(d),results=[];
       const host=document.createElement('div');document.body.append(host);const originalRandom=Math.random;
-      function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[],decisions=[],rng=[];let state=E.initial(d),n=0;const selection=picks;while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(E.chapterTerminal(d,p))break;const av=E.available(p,state);let i=av.length>1?selection[n++]:0;if(p.id==='C07-P12'||p.id==='C08-P12')i=0;else if(p.id==='C08-P07')i=selection.at(-2);else if(p.id==='C09-P08')i=1;else if(p.id==='C09-P12')i=selection.at(-3);if(!p.autoAdvance)decisions.push({step:expected.length-1,index:i,count:av.length});rng.push((i+.5)/av.length);state=E.advance(d,state,p.choices.indexOf(av[i]))}
+      function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[],decisions=[],rng=[];let state=E.initial(d),n=0;const selection=picks;while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(p.ending)break;const av=E.available(p,state);let i=av.length>1?selection[n++]:0;if(p.id==='C10-P14')i=0;else if(p.id==='C07-P12'||p.id==='C08-P12')i=0;else if(p.id==='C08-P07')i=selection.at(-2);else if(p.id==='C09-P08')i=1;else if(p.id==='C09-P12')i=selection.at(-3);if(!p.autoAdvance)decisions.push({step:expected.length-1,index:i,count:av.length});rng.push((i+.5)/av.length);state=E.advance(d,state,p.choices.indexOf(av[i]))}
        const expectedFlags=JSON.stringify(state.flags);__recordings=[];__said=[];__recorded=null;
        Math.random=()=>rng.shift()??.5;
        const view=mode==='adventure'?AdventureReader.mount(host,d,{store:storage,scope}):AdventureBedtime.mount(host,d,{store:storage,scope});
        const button=t=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===t);
        button(mode==='adventure'?'Begin Adventure':'Play').click();for(let i=0;i<expected.length;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
         const decision=decisions.find(x=>x.step===i);if(mode==='adventure'&&decision){const choices=host.querySelectorAll('.choices button');if(choices.length!==decision.count||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[decision.index].click()}}
-       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C09-P17'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
+       const saved=E.storage(d,storage,scope).load();if(saved.passage!==state.passage||!saved.finished||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.finished)throw Error('No bedtime completion');view.destroy();return true}
       try{for(let f=0;f<2;f++)for(let a=0;a<2;a++)for(let h=0;h<2;h++)for(let w=0;w<2;w++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[(f+a+h)%3,(f+h)%3,(a+h)%3,(f+a)%3,(f+h)%2,(a+h)%2,(f+a)%2,f,a,h,w,(f+h)%2,0,(a+w)%2,0]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
    assert routes==32,routes
    if mobile:
     cdp=page.context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
-   perf=page.evaluate("""()=>{let t=[],d=AdventurePackages[2],E=AdventureEngine;for(let i=0;i<20;i++){let start=performance.now();let errors=E.validate(d),graph=E.autoGraph(d);if(errors.length||graph.states.size!==1405||graph.truncated)throw Error('Invalid analysis');t.push(performance.now()-start)}return t.sort((a,b)=>a-b)[18]}""")
-   assert perf<1000,perf
+   perf=page.evaluate("""()=>{let t=[],d=AdventurePackages[2],E=AdventureEngine;for(let i=0;i<20;i++){let start=performance.now();let errors=E.validate(d),graph=E.autoGraph(d);if(errors.length||graph.states.size!==4829||graph.truncated)throw Error('Invalid analysis');t.push(performance.now()-start)}return t.sort((a,b)=>a-b)[18]}""")
+   assert perf<2500,perf
    print(f'{width}px optimized analysis p95 {perf:.2f}ms',flush=True)
    if mobile:cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
 

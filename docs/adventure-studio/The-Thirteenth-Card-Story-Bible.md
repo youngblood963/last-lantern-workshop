@@ -1,14 +1,14 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.9 — 2026-12-21 • **Canon through:** Chapter Nine, C09-P17 / C09-P22  
-**Status:** Chapters One–Nine approved; Chapter Nine production verification is documented below. Owner listening and playtest pending. Chapter Ten remains provisional. Former project display title: *The Witch of Wintermere*.
+**Revision:** 2.0 — 2026-12-21 • **Canon through:** all ten chapters and six permanent endings  
+**Status:** Complete ten-chapter story produced; six permanent endings. Technical release verification is recorded in the Chapter Ten production report. Owner listening, visual review, playtest and separate final polish remain pending. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
 This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in the approved chapters; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
 
-The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C09 is authored by this document.
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. Sections 2–19 preserve historical canon snapshots; the final Chapter Ten extension below supersedes their unresolved or provisional statements on continuing paths only. No Chapter Eleven is planned.
 
 ## 2. Story premise and creative direction
 
@@ -392,3 +392,41 @@ Media-enabled isolated Chromium preflight: 98 execution cases per viewport (desk
 **Narration and archive:** 22 original single-take recordings and 22 optimized playbacks; 11,751.8247 receipts against the authorized 12,500-credit ceiling. Balance 62,770 → 51,023. All 50 archive objects and 22 playback range requests verified. Unique C09 narration 25:08; total unique narration 2:40:10. Average continuation 1:46:18 and railway ending 1:49:53 cumulatively; earlier endings unchanged.
 
 **Media-enabled preflight:** run 50898509534, 39 tests passed, 100 route execution cases each on desktop and 4× CPU-throttled mobile; 22 audio metadata checks per viewport and five playback samples. Desktop P95 67.6 ms, mobile 293.7 ms. Final production gate and exact live verification recorded separately. Owner complete listening/playtest still pending.
+
+
+## 20. Chapter Ten — When the Winter Star Returns (complete canon)
+
+**Continuing paths only:** The tower failed gradually as old skyward glass accumulated fractures; Sera closed the shutter to safeguard the intact Star, not out of malice. In the central chamber, the chosen tool (deck, sketchbook or recipe book) and prior evidence/memory provide a useful guide. Neris and Edda bring a letter in the grandmother's own hand and maintenance records. The grandmother prepared a blank traveling card associated with the protagonist's pigments and familiar craft, designed to summon a suitable painter if the tower lost its light; its railway image took the appearance of her own work. The grandmother helped maintain painted roads beyond the blue door. Her fate and exact present whereabouts, the railway's larger origins and Rowan's precise lifespan remain deliberately unknown. She left a gift, not an obligation.
+
+The letter explains the emergency bridge mount; the card may become a permanent part of the tower, losing its traveling enchantment, or the witch may retain it and complete the recovered guide. The two investigation choices retain their distinct evidence and determine practical repairs. P12/P13 recall the earlier loaned-color or named-light experiences only on applicable routes. No new flag is added; 38 historical flags are preserved. No forced romance, loss of Teddy or new powers without established precedent.
+
+**Final choice (P14):** complete the studied repair, or freely offer the thirteenth card to the bridge. The practical decision automatically routes through the previously examined sky channel or ground network. The card offering is independent of that inquiry and is always viable. Six permanent conclusions, none with onward links:
+
+- **A Light in the Window** — `C07-P21`, `ending-light-in-the-window`. C07 homecoming choice preserves inherited home-hearth route.
+- **The Garden of Little Stars** — `C08-P19`, `ending-garden-of-little-stars`. C08 garden choice, requires returned_forgotten_bird.
+- **Where the Railway Takes Us** — `C09-P22`, `ending-where-the-railway-takes-us`. Explicit romantic promise to Rowan; automatic route.
+- **When the Winter Star Returns** — `C10-P20`, `ending-when-the-winter-star-returns`. Practical repair; examined_skyward_channel.
+- **A Thousand Little Dawns** — `C10-P22`, `ending-a-thousand-little-dawns`. Practical repair; traced_lantern_network.
+- **The Thirteenth Card** — `C10-P25`, `ending-the-thirteenth-card`. Voluntarily offer thirteenth card; either inquiry.
+
+On the sky repair, the recovered guide and newly prepared pane allow safe return of the Star to the sky; normal mornings resume and keepers commit to maintenance. On the distributed repair, the Star remains safe in the tower and gives its light through the restored ground network; local keepers collectively maintain the new dawn. On the card offering, the prepared card permanently becomes a transparent impression inside the bridge, allowing the Star to return safely via a new route. The witch returns home with twelve original cards, her grandmother's letter and a copy of the guide; a newly painted tower picture is ordinary art, not a replacement enchantment. Earlier C07/C08/C09 permanent conclusions remain complete personal resolutions without inheriting knowledge or events from C10.
+
+**Structure and production:** 25 new passages, 176 total, 38 flags, 3,403,781 historical states reduced to 4,829 analytical states, 238,464 terminal histories; 24 distinct finale sequences (6 sky, 6 ground, 12 card). Exact C09 checkpoint link appended; all earlier passage prose, assets and saved terminal keys remain intact. 40 deterministic tests passed locally. Mock preflight 50905759072 passed in both viewports before credits. Four new original illustrations and 25 single-take recordings; all 60 immutable objects and 25 byte-range media checks verified in archive run 50908998413. Provider receipts 13,196.6802, ceiling 14,000; 803.3198 headroom; actual displayed balance 51,023 → 37,830. No retakes. All narration decoded, normalized and checksum verified; no full word-for-word listening or provider alignment. Final media-enabled isolated run 50909727038 passed all 40 regression tests, 25 metadata and four artwork checks, seven actual playback samples and 12 genuine ending-completion events per viewport (desktop and 4× throttled mobile). Exact live verification status is documented separately.
+
+**Recorded narration lengths (min/mean/max, no pauses or choice time):**
+
+| Ending (terminal) | Histories | C10 min/mean/max | Full-book min/mean/max |
+|---|---:|---|---|
+| A Light in the Window (C07-P21) | 10,368 | N/A | 1:21:25 / 1:22:07 / 1:22:54 |
+| The Garden of Little Stars (C08-P19) | 20,736 | N/A | 1:34:47 / 1:35:33 / 1:36:24 |
+| Where the Railway Takes Us (C09-P22) | 41,472 | N/A | 1:49:02 / 1:49:53 / 1:50:50 |
+| When the Winter Star Returns (C10-P20) | 41,472 | 15:23 / 15:28 / 15:34 | 2:01:03 / 2:01:51 / 2:02:44 |
+| A Thousand Little Dawns (C10-P22) | 41,472 | 15:36 / 15:41 / 15:47 | 2:01:07 / 2:01:54 / 2:02:47 |
+| The Thirteenth Card (C10-P25) | 82,944 | 15:29 / 15:35 / 15:41 | 2:01:00 / 2:01:53 / 2:02:51 |
+
+Unique C10 audio 28:16; complete unique recorded audio 3:08:26.
+
+
+**Production references:** [Chapter Ten import](chapter-10.json); [route QA](chapter-10-qa.json); [artwork manifest](../artwork-archive/wintermere/chapter-10/artwork-manifest.json); [narration manifest](../audio-archive/wintermere/chapter-10/narration-manifest.json). The integrated package remains at `lunas-game/adventure-lab/wintermere.js`. All six ending IDs are eligible for future guided-preference consideration, but no new public preference labels were introduced. Final polish remains independently authorized: review chapter introductions/pacing, C07/C08 ending-trigger presentation, guided preference labels, owner listening and visual feedback. Do not change approved prose or regenerate assets without authorization.
+
+**The End.**

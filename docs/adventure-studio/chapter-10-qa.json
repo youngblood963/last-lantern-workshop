@@ -1,0 +1,257 @@
+{
+  "passages": 176,
+  "flags": 38,
+  "incoming": 82944,
+  "sky": 41472,
+  "ground": 41472,
+  "actions": 82944,
+  "counts": {
+    "C07-P21": 10368,
+    "C08-P19": 20736,
+    "C09-P22": 41472,
+    "C10-P20": 41472,
+    "C10-P22": 41472,
+    "C10-P25": 82944
+  },
+  "total": 238464,
+  "sequences": {
+    "C07-P21": 0,
+    "C08-P19": 0,
+    "C09-P22": 0,
+    "C10-P20": 6,
+    "C10-P22": 6,
+    "C10-P25": 12
+  },
+  "fullHistoricalStates": 3403781,
+  "optimizedStates": 4829,
+  "issues": [],
+  "allAutoCandidatesMatch": true,
+  "guidedPreferenceInternalOnly": true,
+  "priorPassagesUnchanged": 150,
+  "priorBoundaryTextUnchanged": true,
+  "priorAssetsUnchanged": 163,
+  "runtime": {
+    "C09-P22": {
+      "count": 41472,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 6542.156921999998,
+        "max": 6649.624675999998,
+        "mean": 6593.265329666656
+      }
+    },
+    "C10-P20": {
+      "count": 41472,
+      "chapter": {
+        "min": 923.2457140000001,
+        "max": 934.4783669999999,
+        "mean": 928.483264999972
+      },
+      "cumulative": {
+        "min": 7263.083674999999,
+        "max": 7363.760185999999,
+        "mean": 7310.849001666662
+      }
+    },
+    "C10-P25": {
+      "count": 82944,
+      "chapter": {
+        "min": 929.3844899999999,
+        "max": 941.322449,
+        "mean": 934.974693999917
+      },
+      "cumulative": {
+        "min": 7260.393063999998,
+        "max": 7370.604267999998,
+        "mean": 7312.925737166666
+      }
+    },
+    "C10-P22": {
+      "count": 41472,
+      "chapter": {
+        "min": 935.5755099999999,
+        "max": 946.8081629999999,
+        "mean": 940.8130609999049
+      },
+      "cumulative": {
+        "min": 7266.584083999999,
+        "max": 7367.260594999999,
+        "mean": 7314.349410666686
+      }
+    },
+    "C08-P19": {
+      "count": 20736,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 5687.4303899999995,
+        "max": 5783.587124999999,
+        "mean": 5732.883288166667
+      }
+    },
+    "C07-P21": {
+      "count": 10368,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 4885.105491999999,
+        "max": 4973.765083999999,
+        "mean": 4926.809818666667
+      }
+    },
+    "uniqueChapter": 1696.4440820000004,
+    "uniqueCumulative": 11306.316108000003
+  },
+  "terminalMatrix": [
+    {
+      "passage": "C07-P21",
+      "endingId": "ending-light-in-the-window",
+      "title": "A Light in the Window",
+      "mechanism": "C07 homecoming choice preserves inherited home-hearth route",
+      "count": 10368,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 4885.105491999999,
+        "max": 4973.765083999999,
+        "mean": 4926.809818666667
+      }
+    },
+    {
+      "passage": "C08-P19",
+      "endingId": "ending-garden-of-little-stars",
+      "title": "The Garden of Little Stars",
+      "mechanism": "C08 garden choice, requires returned_forgotten_bird",
+      "count": 20736,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 5687.4303899999995,
+        "max": 5783.587124999999,
+        "mean": 5732.883288166667
+      }
+    },
+    {
+      "passage": "C09-P22",
+      "endingId": "ending-where-the-railway-takes-us",
+      "title": "Where the Railway Takes Us",
+      "mechanism": "Explicit romantic promise to Rowan; automatic route",
+      "count": 41472,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 6542.156921999998,
+        "max": 6649.624675999998,
+        "mean": 6593.265329666656
+      }
+    },
+    {
+      "passage": "C10-P20",
+      "endingId": "ending-when-the-winter-star-returns",
+      "title": "When the Winter Star Returns",
+      "mechanism": "Practical repair; examined_skyward_channel",
+      "count": 41472,
+      "chapter": {
+        "min": 923.2457140000001,
+        "max": 934.4783669999999,
+        "mean": 928.483264999972
+      },
+      "cumulative": {
+        "min": 7263.083674999999,
+        "max": 7363.760185999999,
+        "mean": 7310.849001666662
+      }
+    },
+    {
+      "passage": "C10-P22",
+      "endingId": "ending-a-thousand-little-dawns",
+      "title": "A Thousand Little Dawns",
+      "mechanism": "Practical repair; traced_lantern_network",
+      "count": 41472,
+      "chapter": {
+        "min": 935.5755099999999,
+        "max": 946.8081629999999,
+        "mean": 940.8130609999049
+      },
+      "cumulative": {
+        "min": 7266.584083999999,
+        "max": 7367.260594999999,
+        "mean": 7314.349410666686
+      }
+    },
+    {
+      "passage": "C10-P25",
+      "endingId": "ending-the-thirteenth-card",
+      "title": "The Thirteenth Card",
+      "mechanism": "Voluntarily offer thirteenth card; either inquiry",
+      "count": 82944,
+      "chapter": {
+        "min": 929.3844899999999,
+        "max": 941.322449,
+        "mean": 934.974693999917
+      },
+      "cumulative": {
+        "min": 7260.393063999998,
+        "max": 7370.604267999998,
+        "mean": 7312.925737166666
+      }
+    }
+  ],
+  "tests": {
+    "localDeterministic": 40,
+    "prepaidMockBrowserRun": 50905759072,
+    "prepaidCasesPerViewport": 54,
+    "prepaidDesktopP95ms": 261.8,
+    "prepaidMobileP95ms": 1056,
+    "archiveRun": 50908998413,
+    "archiveObjects": 60,
+    "rangeChecks": 25,
+    "finalMediaPreflight": {
+      "run": 50909727038,
+      "status": "success",
+      "deterministicTests": 40,
+      "metadataPerViewport": 25,
+      "artChecksPerViewport": 4,
+      "newPlaybackSamplesPerViewport": 7,
+      "realEndingEventsPerViewport": 12,
+      "viewports": [
+        1440,
+        390
+      ],
+      "mobileCPUThrottle": 4
+    }
+  },
+  "cumulativeManifestReceipts": {
+    "C01": "5214",
+    "C02": "7086",
+    "C03": "7609.239",
+    "C04": "6776.3223",
+    "C05": "6025.89735",
+    "C06": "6982.3017",
+    "C07": "11367.36315",
+    "C08": "10436.45625",
+    "C09": "11751.8247",
+    "C10": "13196.6802"
+  },
+  "cumulativeReceiptTotal": "86446.08465",
+  "totalNarratedPassages": 176
+}

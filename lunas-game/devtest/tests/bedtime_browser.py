@@ -109,14 +109,14 @@ try:
    page.get_by_role('button',name='Begin Adventure',exact=True).click()
    def finish_speech():
     page.evaluate("()=>{for(let i=0;i<600;i++){if(__speech.current)__finish();else if(__recorded&&!__recorded.paused)__finishRecording();else break;}}")
-   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.']:
+   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','Join the woman with the silver birdcage.','Offer to return the forgotten wooden bird.']:
     finish_speech()
     assert page.get_by_role('button',name=label,exact=True).is_enabled()
     page.get_by_role('button',name=label,exact=True).click()
    finish_speech()
    assert page.get_by_role('heading',name='Chapter complete',exact=True).is_visible()
    manual_winter=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")
-   assert manual_winter['passage']=='C01-P15' and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   assert manual_winter['passage']=='C02-P15' and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
    spoken=page.evaluate("__said.join(' ')")
    for forbidden in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','End of Chapter One','C01-P15','Choose Your Journey']:
     assert forbidden not in spoken
@@ -129,17 +129,17 @@ try:
    assert winter_bed['passage']=='C01-P15' and winter_bed['chapterFinished'] and not winter_bed.get('finished')
    assert page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")==manual_winter
    assert 'Choose Your Journey' not in page.evaluate("__said.join(' ')")
-   # All 27 branch combinations in each UI, with deterministic ended events from recording elements.
+   # All 27 original branch combinations, extended to cover all 18 new chapter sequences in both UIs.
    routes=page.evaluate("""()=>{const d=AdventurePackages[2],E=AdventureEngine,pm=E.map(d),results=[];
       const host=document.createElement('div');document.body.append(host);const originalRandom=Math.random;
-      function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[];let state=E.initial(d),n=0;while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(E.chapterTerminal(d,p))break;state=E.advance(d,state,p.choices.length===3?picks[n++]:0)}
+      function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[],decisions=[],rng=[];let state=E.initial(d),n=0;const selection=[...picks,picks[0],picks[1]%2];while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(E.chapterTerminal(d,p))break;const av=E.available(p,state),i=av.length>1?selection[n++]:0;if(av.length>1)decisions.push({step:expected.length-1,index:i,count:av.length});rng.push((i+.5)/av.length);state=E.advance(d,state,p.choices.indexOf(av[i]))}
        const expectedFlags=JSON.stringify(state.flags);__recordings=[];__said=[];__recorded=null;
-       const rng=[];for(let i=0,j=0;i<8;i++)rng.push(i===1||i===3||i===5?(picks[j++]+.5)/3:.5);Math.random=()=>rng.shift()??.5;
+       Math.random=()=>rng.shift()??.5;
        const view=mode==='adventure'?AdventureReader.mount(host,d,{store:storage,scope}):AdventureBedtime.mount(host,d,{store:storage,scope});
        const button=t=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===t);
-       button(mode==='adventure'?'Begin Adventure':'Play').click();let choice=0;for(let i=0;i<9;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
-        if(mode==='adventure'&&[1,3,5].includes(i)){const choices=host.querySelectorAll('.choices button');if(choices.length!==3||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[picks[choice++]].click()}}
-       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C01-P15'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
+       button(mode==='adventure'?'Begin Adventure':'Play').click();for(let i=0;i<expected.length;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
+        const decision=decisions.find(x=>x.step===i);if(mode==='adventure'&&decision){const choices=host.querySelectorAll('.choices button');if(choices.length!==decision.count||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[decision.index].click()}}
+       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C02-P15'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
       try{for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[a,b,c]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
    assert routes==54,routes
    # All production assets must decode in the browser, and a real user-gesture playback must advance.

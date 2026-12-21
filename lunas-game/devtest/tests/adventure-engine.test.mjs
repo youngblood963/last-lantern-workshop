@@ -85,7 +85,8 @@ test('preference saved only in bedtime, survives advancement and reload; older p
  assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
 });
 
-const six=AdventurePackages[2];
+const seven=AdventurePackages[2];
+const six=E.clone(seven);six.chapters=six.chapters.slice(0,6);six.flags=six.chapters.flatMap(c=>c.flags);six.passages=six.passages.filter(p=>p.chapter!=='C07');const c06End=six.passages.at(-1);c06End.choices=[];c06End.autoAdvance=false;c06End.futureDestination='C07-P01';for(const k of Object.keys(six.assets))if(k.startsWith('wintermere-chapter-07')||k.startsWith('narration-c07-'))delete six.assets[k];
 const five=E.clone(six);five.chapters=five.chapters.slice(0,5);five.flags=five.chapters.flatMap(c=>c.flags);five.passages=five.passages.filter(p=>p.chapter!=='C06');const c05End=five.passages.at(-1);c05End.choices=[];c05End.autoAdvance=false;c05End.futureDestination='C06-P01';for(const k of Object.keys(five.assets))if(k==='wintermere-chapter-06'||k.startsWith('narration-c06-'))delete five.assets[k];
 const production=E.clone(five);production.chapters=production.chapters.slice(0,4);production.flags=production.chapters.flatMap(c=>c.flags);production.passages=production.passages.filter(p=>p.chapter!=='C05');const c04End=production.passages.at(-1);c04End.choices=[];delete c04End.autoAdvance;c04End.futureDestination='C05-P01';for(const k of Object.keys(production.assets))if(k==='wintermere-chapter-05'||k.startsWith('narration-c05-'))delete production.assets[k];
 const three=E.clone(production);three.chapters=three.chapters.slice(0,3);three.flags=three.chapters.flatMap(c=>c.flags);three.passages=three.passages.filter(p=>p.chapter!=='C04');const c03End=three.passages.at(-1);c03End.choices=[];delete c03End.autoAdvance;c03End.futureDestination='C04-P01';for(const k of Object.keys(three.assets))if(k==='wintermere-chapter-04'||k.startsWith('narration-c04-'))delete three.assets[k];
@@ -215,4 +216,14 @@ test('Chapter Six: 10,368 exhaustive routes, inherited gates, historical flags a
  walk(E.initial(d));assert.equal(routes,10368);assert.equal(incoming.size,5184);assert.equal(paths.size,8);assert.equal(states.size,137861);
  for(const s of incoming.values()){const legacy={...s,flags:Object.fromEntries(five.flags.map(f=>[f,s.flags[f]]))};for(const scope of ['reader','bedtime']){const mem=new Map(),store={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};E.storage(five,store,scope).save(legacy);const loaded=E.storage(d,store,scope).load();assert.equal(loaded.passage,'C05-P14');assert.deepEqual(loaded.flags,s.flags);assert.equal(E.advance(d,loaded,0).passage,'C06-P01');}}
  assert.equal(new Set(d.passages.filter(p=>p.chapter==='C06').map(p=>d.assets[p.narration].src)).size,14);
+});
+
+test('Chapter Seven: first permanent ending and continuation coexist; 31,104 histories',()=>{
+ const d=seven,pm=E.map(d),g=E.autoGraph(d),paths=new Set();let incoming=0,cont=0,home=0;
+ assert.deepEqual(E.validate(d,20000,true),[]);assert.equal(g.states.size,476);assert.equal(d.passages.length,110);assert.equal(d.flags.length,33);
+ function walk(s){const p=pm.get(s.passage),av=E.available(p,s);assert.deepEqual(E.autoCandidates(d,s,g).map(x=>x.index),av.map(c=>p.choices.indexOf(c)));
+ if(p.id==='C06-P14')incoming++;if(p.id==='C07-P12')assert.equal(av.length,s.flags.painted_home_hearth?2:1);
+ if(!av.length){assert.equal(Object.values(s.flags).filter(Boolean).length,14);if(p.ending){assert.equal(p.id,'C07-P21');assert(!E.chapterTerminal(d,p));assert(s.flags.painted_home_hearth);home++;}else{assert.equal(p.id,'C07-P14');assert(E.chapterTerminal(d,p));assert.equal(p.futureDestination,'C08-P01');cont++;}return;}
+ for(const c of av)walk(E.advance(d,s,p.choices.indexOf(c)));}
+ walk(E.initial(d));assert.deepEqual([incoming,cont,home],[10368,20736,10368]);
 });

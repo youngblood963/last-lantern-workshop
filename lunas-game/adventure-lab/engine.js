@@ -41,7 +41,7 @@ const BED_LIMIT=500, SURPRISE='surprise-me';
 const chapters=d=>arr(d.chapters);
 const chapterOf=(d,p)=>chapters(d).find(c=>c?.id===p?.chapter);
 const boundary=(d,p)=>arr(chapterOf(d,p)?.completion).includes(p.id);
-const chapterTerminal=(d,p)=>!!d.incomplete&&boundary(d,p)&&!arr(p.choices).length;
+const chapterTerminal=(d,p)=>!!d.incomplete&&!p.ending&&boundary(d,p)&&!arr(p.choices).length;
 const terminalPassage=(d,p)=>!!p?.ending||chapterTerminal(d,p);
 const chapterIndex=(d,id)=>chapters(d).findIndex(c=>c?.id===id);
 const chapterLabel=(d,p)=>{const c=chapterOf(d,p);return c?'Chapter '+(chapterIndex(d,c.id)+1)+' — '+c.title:'';};

@@ -1,14 +1,14 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.6 — 2026-12-21 • **Canon through:** Chapter Six, C06-P14  
-**Status:** Chapters One–Six approved; Chapter Six integrated and deterministically validated, owner playtest pending. Chapters Seven–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
+**Revision:** 1.7 — 2026-12-21 • **Canon through:** Chapter Seven, C07-P14 / C07-P21  
+**Status:** Chapters One–Seven approved; Chapter Seven integrated and deterministically validated, owner listening and playtest pending. Chapters Eight–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
 This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in the approved chapters; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
 
-The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C06 is authored by this document.
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C07 is authored by this document.
 
 ## 2. Story premise and creative direction
 
@@ -134,22 +134,22 @@ C01 through C06 are approved. The remaining titles and directions are inherited 
 | 4 | A Recipe for Moonlight | Approved — enchanted kitchen and forgotten cooking magic. |
 | 5 | The Painted Door | Approved — paintings as passage to other realities. |
 | 6 | The Forest of Sleeping Stars | Approved — woodland lantern keeper, clues about the missing star, masquerade invitation. |
-| 7 | The Masquerade of Frost | TBD — mysterious celebration, romance and discoveries. |
+| 7 | The Masquerade of Frost | Approved — restore local warmth, then continue or choose the first permanent ending. |
 | 8 | The Kingdom of Eternal Eve | TBD — discover the nature of the kingdom's endless winter. |
 | 9 | A Witch's Promise | TBD — whom to trust and how to resolve the kingdom's fate. |
 | 10 | When the Winter Star Returns | TBD — several meaningful conclusions. |
 
-**Potential ending framework (PROVISIONAL):** restoration of the star, alternate resolution to the kingdom's fate, a heartwarming outcome, romantic/companionship-focused resolution, magic/truth revealed, and bittersweet farewell are planning directions, not defined endings. Earlier target: 6–10 distinct endings, not a quota. Every ending must emerge from valid choices and consequences, not arbitrary switches; an ending may satisfy more than one preference. Establish stable ending IDs only with approved conclusions.
+**Potential ending framework (PROVISIONAL):** restoration of the star, alternate resolution to the kingdom's fate, a heartwarming outcome, romantic/companionship-focused resolution, magic/truth revealed, and bittersweet farewell are planning directions, not defined endings. Owner-approved planning direction: one ending in C07 (implemented), potentially one each in C08 and C09 and approximately three in C10; never a quota. Every ending must emerge from valid choices and consequences, not arbitrary switches; an ending may satisfy more than one preference. Establish stable ending IDs only with approved conclusions.
 
 | Bedtime preference | Status / spoiler-free direction |
 |---|---|
-| Surprise Me | Live, engine default; any valid available route. The implemented adventure stops at the C06 checkpoint. |
+| Surprise Me | Live, engine default; any valid available route. The implemented adventure reaches the C07 continuation checkpoint or the permanent homecoming. |
 | A Little Winter Wonder | Proposed — heartwarming magical adventure. |
 | An Unexpected Romance | Proposed — companionship and romance. |
 | The Witch's Secret | Proposed — discoveries and ancient magic. |
 | A Winter's Farewell | Proposed — more bittersweet conclusion. |
 
-The last four are not active preferences: the published package has no custom listeningPreferences or permanent endings. Define destination preferences only once compatible ending IDs exist and are reachable under valid flags, weights and automated exclusions. Journey classifications are currently metadata, not a functioning route filter. No guaranteed romance or incompatible ending fallback.
+The last four are not active preferences: the package has no custom listeningPreferences; one approved permanent ending exists, A Light in the Window. Define destination preferences only once compatible ending IDs exist and are reachable under valid flags, weights and automated exclusions. Journey classifications are currently metadata, not a functioning route filter. No guaranteed romance or incompatible ending fallback.
 
 ## 9. Narrative and production standards
 
@@ -185,6 +185,7 @@ All 15 C01 passages currently use the same cover asset `wintermere-cover`; optim
 | 1.4 | 2026-12-20 | Owner-approved Chapter Four canon, four new flags, R2 manifests, route validation and timing; owner playtest pending. |
 | 1.5 | 2026-12-21 | Owner-approved Chapter Five canon, two new flags, analysis-only engine optimization, archived assets and QA; owner playtest pending. |
 | 1.6 | 2026-12-21 | Owner-approved Chapter Six canon, two new flags, 10,368 complete routes, archived narration and artwork, owner playtest pending. |
+| 1.7 | 2026-12-21 | Chapter Seven, first permanent ending, 31,104 completed histories, two flags, 21 recordings and two illustrations; future chapters remain provisional. |
 
 ## 12. Approved Chapter Two — The Midnight Railway (canon extension)
 
@@ -292,3 +293,33 @@ Preserve all prior flags, remaining possessions, private-card status, creative t
 **Graph:** C06-P01 → [P02/P03 gated by C05 painting] → P04 → [P05/P06 gated by C03 errand] → P07 → P08 → [P09/P10 equal-weight player choice] → P11 → P12 → P13 → P14; C05-P14 now continues automatically and C06-P14 reserves C07-P01. Fourteen new passages, eleven per journey, 89 accumulated passages; two new mutually exclusive Boolean flags, exactly one true on completed routes; 31 cumulative flags with thirteen true. 10,368 full journeys, eight C06 sequences, 5,184 incoming C05 save states. Full historical state count 137,861; optimized analysis state count 249. Engine analysis unchanged; cap 20,000 states and 500 automated choices; schema/package version 1 preserved. Mock-media isolated desktop/mobile preflight P95 validation+graph 14.9 ms desktop at 1440px / 38.6 ms mobile 390px with 4x CPU throttle; legacy save, both modes, refresh and chapter completion validated. Final media-enabled browser validation P95 27.4 ms desktop and 61.3 ms throttled mobile; all 14 media metadata loads, illustration decode and first recording playback verified.
 
 **Production:** [Chapter Six import](chapter-06.json); [route QA](chapter-06-qa.json); [narration manifest](../audio-archive/wintermere/chapter-06/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-06/artwork-manifest.json). Shared original woodland illustration: snowy evergreens, sleeping amber/blue lights, warm cottage and green-glass lantern, ordinary fluffy woodland kitten Teddy; no fixed protagonist portrait. Master PNG, optimized WebP, 14 single-take original MP3s and 14 normalized mono playback files with immutable checksum keys. Abomination clone, multilingual v2. Receipt total 6,982.3017 credits; dashboard displayed 91,545 → 84,565, deduction 6,980, difference not reconciled. No retakes. All recordings decoded; no provider word alignment returned; full listening and owner playtest pending. Chapter Six min/mean/max 11:56 / 12:02 / 12:07; cumulative C01–C06 1:02:11 / 1:02:51 / 1:03:35, excluding pauses and choices. Unique C06 recordings 15:21; cumulative unique narration 1:27:22. No fixed duration target, no Chapter Seven production.
+
+## 17. Approved Chapter Seven — The Masquerade of Frost (canon extension)
+
+
+**Shared new canon:**
+- Frost court masquerade invitation is used to admit the party; visitors receive masks (Teddy exempt); masks retained unless otherwise stated.
+- Neris is a new archivist in a deep blue velvet coat. She takes evidence seriously, distinguishes testimony from fact, has access to court records but not unrestricted power over the upper archive. She witnesses and documents the witch's repair, involves craftsmen, and is credibly willing to continue investigating.
+- The old painted golden distribution road once carried stored warmth, separate from the missing Winter Star. The witch repairs an incomplete painted line with provided supplies, restoring actual lamps in streets outside the palace. Stored warmth is finite; no dawn or star restoration.
+- The archive is beyond the inner gates. An inner passage leads toward the older quarter with the upper archive and towers of morning.
+- No universal ability to create arbitrary portals: the homecoming demonstrates one specific familiar painting, a preexisting prepared archway, careful assistance from Neris and a tested threshold, with no guarantee it can be repeated. The door closes after crossing. Retain the painting.
+- All earlier inventory and facts stay route-specific. In shared text, the witch can discuss the missing station discovered by every C02 route without claiming the erased record was obtained by everyone. Do not disclose the dark star to Rowan on private-card routes. The explicit C06 clue shown to Neris is only the one obtained.
+- No forced romance, new pet powers, confirmation of grandmother's identity, revelation of Rowan's origins, confirmation of lantern contents or answer to the central mystery.
+
+| Flag or terminal condition | Consequence |
+|---|---|
+| danced_with_rowan | A pleasant dance; Rowan remembers tune once played when court opened windows toward first light. No automatic romantic commitment. |
+| learned_court_lamp_reserve | Lamplighter explains stored warmth and former distribution routes; knowledge may matter later. |
+| heard_first_light_witness | Iona's account annotated as testimony by Neris; possible relation to tower shutters, not established fact. |
+| copied_first_light_ledger | Neris sees the copied entry, finds a same-date reference to a sealed vessel in custody of upper archive, and returns original; identity/signature unproven. |
+| Continuing | Letter of introduction from Neris retained; Rowan, Teddy and the witch proceed to the older quarter. C08 begins at C07-P14's exact location. |
+| A Light in the Window | Neris and Rowan undertake the remaining investigation; witch and Teddy return home via tested painting passage. Hearth painting and thirteenth card retained. Loaned memory route explicitly acknowledges retained receipt and missing memory without falsely reclaiming it; named-light route recalls Evening's warmth. No permanent romantic commitment. Narrative ends at cottage. |
+
+Preserve prior seed/record, memory receipt/named-light knowledge, food and tools without granting nonexistent belongings. Do not narrate either C07-P19 or P20 for the wrong branch. Homecoming is a complete personal ending; minor unresolved mysteries and possible later real-world adventures are not hidden continuation prompts.
+
+
+**Branch structure:** C07-P01 → P02 → P03 → [P04/P05] → P06 → [P07/P08 according to the C06 clue] → P09 → P10 → P11 → P12. Continuing: P13 → P14, temporary checkpoint reserved for C08-P01. Homecoming (requires painted_home_hearth): P15 → P16 → P17 → P18 → [P19/P20 according to earlier market choice] → P21, permanent ending `ending-light-in-the-window`. Two new flags; 33 cumulative. Exactly 14 true at either terminal. Four continuing and eight homecoming chapter sequences. Every incoming history can continue; none is obliged to go home.
+
+**Future entry:** C08 begins only for continuing routes, in the older quarter on the way toward the upper archive and towers of morning. Retain Neris's introduction and all flags and belongings. Do not bring homecoming routes into C08. A Little Winter Wonder remains a proposed association with the homecoming; no new custom preferences published. Later endings are provisional.
+
+**Production:** [Chapter Seven import](chapter-07.json); [route QA](chapter-07-qa.json); [narration manifest](../audio-archive/wintermere/chapter-07/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-07/artwork-manifest.json). 21 new passages and single-take recordings, 110 cumulative passages; 31,104 completed histories (20,736 continuing and 10,368 homecoming), 476 optimized analysis states. Two new illustrations (frost court and cottage hearth), home art appears only at P18–P21. Abomination clone, multilingual v2. Receipt total 11,367.36315 credits; balance 84,565 → 73,202 (display deduction 11,363; difference 4.36315 unreconciled). No retakes, no earlier narration alterations. All audio decoded; no provider alignment; owner listening pending. Narration duration excluding pauses and choices: continuing C07 14:21 / 14:24 / 14:28; cumulative 1:16:32 / 1:17:15 / 1:18:03. Homecoming C07 19:14 / 19:20 / 19:26; cumulative 1:21:25 / 1:22:07 / 1:22:54. Unique Chapter Seven 24:53; cumulative 1:52:15. No Chapter Eight manuscript or production.

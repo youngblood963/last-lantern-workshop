@@ -1,0 +1,693 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C07",
+    "title": "The Masquerade of Frost",
+    "entry": "C07-P01",
+    "completion": [
+      "C07-P14",
+      "C07-P21"
+    ]
+  },
+  "flags": [
+    "danced_with_rowan",
+    "learned_court_lamp_reserve"
+  ],
+  "assets": {
+    "wintermere-chapter-07": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/0c92813cd671bdb363be3d9d8696356a845d0d93cb6888d02acf3ec9466e08d9-C07-masquerade.webp"
+    },
+    "wintermere-chapter-07-homecoming": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/ea50cdc8bd606f8f95556fb0dc5dd24531aa873853aacf42dda02a1b2f8bb004-C07-homecoming.webp"
+    },
+    "narration-c07-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/d403d492a1cded3e701c17380b279f5a1b60564aa2a17cd97089a2f7e1b6259c-C07-P01.mp3"
+    },
+    "narration-c07-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/0993f280a7ba895eb5b7fd14468c3550b7f95fd89a05a221d3de9453cf391d84-C07-P02.mp3"
+    },
+    "narration-c07-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/bd74254f113fd6f49b8e8bd0ddc4f802421084615dca35b85497e621745137a1-C07-P03.mp3"
+    },
+    "narration-c07-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/ff0b6c4b6b4ca2aea4f2aaa7bb6926321d19b79ab771faca2ac6be3384cc0c1b-C07-P04.mp3"
+    },
+    "narration-c07-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/cd3e4ff7e036ec8019bed90f6b66e458116f0d896eb62210bc809b27c981af07-C07-P05.mp3"
+    },
+    "narration-c07-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/bb64909cbabdb590b79b695021e31c1f07208a4589add043f6ff1801a1734494-C07-P06.mp3"
+    },
+    "narration-c07-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/83f7bbabe9073866cc1e2aeec18bbee3c298e4f94f54f2c7693909d8eb2cc74f-C07-P07.mp3"
+    },
+    "narration-c07-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/f332999dff5b14eff2c2857f065ebec673fce2c353a4f27aad3463790f29a68b-C07-P08.mp3"
+    },
+    "narration-c07-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/5c522ec04324faa99014a2ba86a9d3341da9c1c900f427ebecc07e7a8524abd6-C07-P09.mp3"
+    },
+    "narration-c07-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/41c513f7dd0c9b084e62546ec5de4594ab9f3586258906b882f06cd03648f254-C07-P10.mp3"
+    },
+    "narration-c07-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/e55b95b8ef53b193a577eed086c722be2d2ca7a3aae5b530a326b95e41d1007f-C07-P11.mp3"
+    },
+    "narration-c07-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/83d25d71585254eecc840079abae769545bc24caf029d0c769b7122c6d5fd7e1-C07-P12.mp3"
+    },
+    "narration-c07-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/0a68c81def97cb0d8caf9b43b7b83d6a4355e8c064242a04774a587dd905ba07-C07-P13.mp3"
+    },
+    "narration-c07-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/a9f7845512e3412ad5562a3941a3c4f35d5a301d9d4b3f85e056c2f90a2e59c7-C07-P14.mp3"
+    },
+    "narration-c07-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/99d2909086098dc05a8b1dc91cc176786578b9cde1f68bbe04b8ddbd943c392b-C07-P15.mp3"
+    },
+    "narration-c07-p16": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/696fc2fafa04511af7f8fb355dab61282d2f939e11f79e955cc6908719627de4-C07-P16.mp3"
+    },
+    "narration-c07-p17": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/54c2ed94e68570844808103e02ea8d8499a6503189fb51766b7ef32a3602d916-C07-P17.mp3"
+    },
+    "narration-c07-p18": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/0b458c77d584d580aee1dfa31dd10190139ccf7d242eaf6b94ce4ee0ffcb70eb-C07-P18.mp3"
+    },
+    "narration-c07-p19": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/0f405648516c8827c856d90eccc76031f304c48c815e07c05207f75609e7ed98-C07-P19.mp3"
+    },
+    "narration-c07-p20": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/bfdfdc595a251478292d09cf40779c418145759fd21f7ac0963e5f6b827669c7-C07-P20.mp3"
+    },
+    "narration-c07-p21": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-07/playback/b807b9e1697e7b58aa0f974a51a60195d39ef7da0ae674fc3958af38a580dcd4-C07-P21.mp3"
+    }
+  },
+  "connectFrom": [
+    "C06-P14"
+  ],
+  "passages": [
+    {
+      "id": "C07-P01",
+      "title": "The Road to the Frost Court",
+      "text": "The road led gently uphill, following a line of iron lanterns toward the towers.\n\nAs you drew closer, the sound of music grew clearer. You could make out a fiddle, a little drum and something that might have been a collection of bells. Carriages passed with their lamps glowing through the snow, carrying passengers whose bright masks were almost as varied as their winter coats.\n\nTeddy watched them from the traveling bag.\n\nYou had been to celebrations in Wintermere, of course. There were dances at the village hall, festivals beneath the evergreen trees and evenings when somebody would produce a bottle of cider and persuade even the most reluctant neighbors to sing.\n\nYou had never attended anything quite like this.\n\nAt the gates, an attendant in a long silver scarf examined the invitation Iona had given you.\n\n“One witch, one gentleman,” he said. “And...”\n\nTeddy lifted his head.\n\n“An extremely distinguished guest.”\n\nThe attendant bowed gravely to the kitten and offered you and Rowan a tray of little masks. Teddy, mercifully, was excused from wearing one.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p01",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P02",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10440
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P02",
+      "title": "A Thousand Little Moons",
+      "text": "Within the courtyard, an avenue of glass lanterns illuminated the snow.\n\nSome were shaped like little houses, others like birds or flowers. A great crescent moon hung above the entrance to the hall, rotating slowly on an invisible thread.\n\nBeyond the doors, hundreds of candles floated beneath a vaulted ceiling painted with constellations. Their lights were reflected in tall windows and polished floors, until it seemed as though a thousand small moons had gathered for the celebration.\n\nYou chose a mask from those the attendant had offered, a simple silver one edged with tiny leaves. Rowan fitted his own, looking rather amused.\n\n“You look very mysterious,” you told him.\n\n“I had hoped to look respectable.”\n\n“That might have been a little ambitious.”\n\nHe laughed.\n\nThere was warm apple cider at a nearby table and a great arrangement of sugared cakes. People in colorful masks passed beneath the candlelight, some in fine clothes, others in coats that had plainly seen several winters.\n\nFor all its elegance, the masquerade was full of ordinary people finding a reason to celebrate.\n\nYou were glad of that.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p02",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P03",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10590
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P03",
+      "title": "An Evening of Possibilities",
+      "text": "A group of musicians had gathered at one end of the hall. A woman with a silver fox mask played a tune on a harp, while couples moved slowly across the polished floor.\n\nAt the opposite end, glass doors opened onto a gallery displaying the lanterns made by the kingdom's craftsmen. You could see delicate flowers, tiny houses and miniature brass mechanisms shining behind the glass.\n\nTeddy regarded the cakes with considerably more interest than either the dancing or the artistry.\n\nRowan looked toward the musicians and offered his hand.\n\n“Would you care for a dance?”\n\nYou smiled. You had not expected to be asked that question when you first stepped aboard the Midnight Railway.\n\nThere was still the mystery of the Winter Star, of course. But for a little while, you could allow yourself to enjoy the evening rather than hurry through it.\n\nThe lantern makers' gallery looked fascinating, too. If anybody understood the strange lights of the north, perhaps they did.\n\nThere was time for one before you sought out the people who might help with your investigation.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p03",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P04",
+          "label": "Accept Rowan's invitation to dance.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C07-P05",
+          "label": "Visit the lantern makers' gallery.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10740
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C07-P04",
+      "title": "A Dance Beneath the Moon",
+      "text": "You took Rowan's hand.\n\nHe led you onto the floor as the musicians began a slower tune. There was nothing especially formal about his dancing; he moved with the comfortable certainty of someone who had done it many times and was in no great hurry to impress anyone.\n\nYou found that reassuring.\n\n“I ought to warn you,” you said, “I haven't danced at a palace before.”\n\n“Then it is fortunate that most of the floor behaves exactly like a village hall.”\n\nFor a while you followed the music, watching silver light drift across the windows.\n\nAs the final notes faded, Rowan stood very still.\n\n“That tune used to be played when the court opened its windows toward the first light,” he said.\n\n“You remember it?”\n\n“From a long time ago.”\n\nYou did not press him. You had learned that his silences were sometimes questions rather than answers.\n\nHe bowed, and you smiled in return.\n\nWhatever else the evening might bring, you were glad you had shared this small, unhurried moment.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p04",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "danced_with_rowan",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10890
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P05",
+      "title": "The Lamplighter's Gallery",
+      "text": "You wandered into the gallery, where a man wearing a woolen apron was polishing a delicate pane of amber glass.\n\n“Good evening,” you said. “These are beautiful.”\n\nHe looked pleased.\n\n“Made the little houses myself. The birds are my daughter's.”\n\nHe showed you how several of the lanterns contained tiny chambers designed to hold warmth even after their flames had dimmed.\n\nYou asked whether they worked without the Winter Star.\n\n“For a while. The court keeps a reserve of warmth collected from the old stores. There was a time when we shared it down the roads to the villages.”\n\n“And now?”\n\nHe rubbed a thumb against the glass.\n\n“Since the morning stopped coming, the old routes have been shut. We carry what we can by hand, but there never seem to be enough of us.”\n\nYou thanked him and studied a little enamel sign hanging beside the lanterns: a row of lamps connected by a winding golden road.\n\nHe had given you something more useful than an explanation of his craft. You had a reason to ask where that road once led.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p05",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "learned_court_lamp_reserve",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11040
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P06",
+      "title": "The Keeper of the Old Maps",
+      "text": "You met Rowan again near a table of maps, where a woman in a deep blue velvet coat was arguing gently with a young court official.\n\n“These are roads,” she said, tapping the paper. “They are of no use to anyone if you insist upon folding them away.”\n\nThe official took his leave with a rather embarrassed bow.\n\nThe woman turned toward you.\n\n“Forgive me. The maps have become somewhat unfashionable since the kingdom stopped waking up.”\n\nYou introduced yourself and explained that Iona had sent you.\n\n“Iona? Then I am particularly glad you came. I'm Neris, archivist of the court. I've been trying to persuade someone to investigate the old distribution rooms for quite some time.”\n\nShe showed you a map covered with small golden lines.\n\n“Once, the lantern keepers received warmth from several places, not merely from the sky. Some of those connections failed on the same night the morning did. I'm not convinced that all of them failed for the same reason.”\n\nYou looked at the map and considered what you had learned in the forest.\n\nPerhaps you finally had someone with whom to share it.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p06",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P07",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "heard_first_light_witness",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C07-P08",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "copied_first_light_ledger",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11190
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P07",
+      "title": "The Window That Closed",
+      "text": "You told Neris about Iona's account of the night the brightest light disappeared.\n\nWhen you described the way it seemed to draw inward, like a curtain being pulled closed, the archivist stopped folding her map.\n\n“Inward,” she repeated.\n\nShe showed you a drawing of two shutters built into a high tower.\n\n“These once opened toward the morning. When the sky brightened, the old mechanisms carried light through a number of glass-lined passages. We have no certainty what happened at the tower, but I've been told for years that something outside simply stopped working.”\n\nShe traced a line from the tower to a smaller set of rooms.\n\n“If Iona really saw a light being drawn inward, the explanation may not be quite so simple.”\n\nYou reminded her that Iona had not seen anybody responsible.\n\n“Quite right,” Neris said. “We shall preserve that distinction.”\n\nShe wrote a few careful words on the edge of the map, marking them as a witness's recollection rather than a proven fact.\n\nYou liked the care she took.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p07",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P09",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11340
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P08",
+      "title": "The Lantern in the Ledger",
+      "text": "You retrieved the entry you had copied from Iona's ledger and placed it beside Neris's map.\n\nThe archivist studied the words and the seven-pointed mark.\n\n“A sealed lantern,” she murmured.\n\nShe looked through several smaller papers in her satchel before producing an inventory of court deliveries.\n\n“Here is a reference to a sealed vessel placed in the custody of the upper archive. The date is the same. But the inventory does not say who brought it, and I cannot tell you whether these are certainly the same object.”\n\n“Can we see the upper archive?”\n\n“Not tonight. It lies beyond the old inner gates, and only the keeper of that archive can grant access.”\n\nShe carefully copied your entry onto a fresh sheet and returned your original.\n\n“Still, this gives me something specific to ask for, rather than another general request to look through a room full of mysteries.”\n\nYou glanced at the little mark again.\n\nIt was comforting to have found somebody who considered an unanswered question worth pursuing.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p08",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P09",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11490
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P09",
+      "title": "The Morning Room",
+      "text": "Neris led you away from the hall, through a narrow corridor lined with faded paintings.\n\nAt the end was a circular chamber beneath a glass dome. Its walls were covered with small landscapes, each connected to the next by a painted golden line. There were villages, forests, a little railway station and a bridge over a frozen river.\n\nAt the centre stood a cabinet of warm glass bulbs.\n\n“This is one of the old morning rooms,” she explained. “It used to distribute whatever warmth the court had stored. The lanterns outside the palace still receive some, but those farther away have been dark for a very long time.”\n\nTeddy jumped onto a low stool, greatly intrigued by the cabinet.\n\nRowan inspected a copper pipe that disappeared into the wall.\n\nThe bulbs were not all extinguished. Several glowed faintly, and a small dial still moved when Neris turned a handle.\n\nThe mechanism, whatever its nature, had not died altogether.\n\nYou stood before the painted wall.\n\nSomething about the arrangement of its lines reminded you of the work you had done in the painter's workshop.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p09",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P10",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11640
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P10",
+      "title": "The Missing Road",
+      "text": "At the edge of a painted village, the golden line ended abruptly beneath a narrow strip of uncolored plaster.\n\nYou bent close.\n\nThe neighboring pictures were connected by a continuous stroke, sometimes vanishing behind a painted hill and appearing again on the other side. Here, however, there was no continuation. The tiny lanterns in the village beyond remained unlit.\n\n“Has that always been like this?” you asked.\n\nNeris shook her head.\n\n“I have older drawings in which the line continues. A panel was repaired after a leak, and nobody could make the replacement behave as the original did.”\n\nOn a shelf beneath the painting rested a little box containing brushes and several pots of mineral pigments.\n\nYou asked if you might try something.\n\nWith Neris's permission, you mixed a warm golden color and traced the missing stroke, following the way the road curved across the landscape.\n\nFor a moment nothing happened.\n\nThen a tiny light appeared in the window of a painted house.\n\nAnother woke beside it.\n\nYou set down the brush and waited.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p10",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P11",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11790
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P11",
+      "title": "The Lamps Beyond the Wall",
+      "text": "A soft clicking sound traveled through the cabinet.\n\nThe glowing bulbs became a little dimmer. In the painting, however, a row of small yellow lanterns began to shine along the golden road.\n\nNeris crossed to a window overlooking the outer wall.\n\n“Look.”\n\nBelow, in the streets beyond the courtyard, several glass lamps brightened one after another.\n\nA woman standing beside a market stall lifted her face toward the nearest one. She called to a companion, who put both hands beneath the lamp and smiled.\n\nNeris laughed in quiet astonishment.\n\n“It will not last forever. There is only so much warmth in the reserve. But we can maintain the road again, and send some of what we have to the people who need it.”\n\nShe summoned the attendant from the corridor, showed him the repaired connection and asked him to fetch the lamplighters. She also recorded the repair so they would know how to inspect it.\n\nYou had not returned the Winter Star. You had not made the sun rise.\n\nBut below you, real people were warming their hands beneath lamps that had been dark.\n\nFor tonight, that mattered.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p11",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P12",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 11940
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P12",
+      "title": "A Place You Can Find",
+      "text": "Neris was still making notes when she invited you into the adjoining gallery.\n\nThere were several paintings set within tall wooden archways. One depicted a rain-soaked orchard; another, a narrow street in a town you could not name. Beside each hung a small brass plate with the name of a place.\n\nAt the end stood an empty frame.\n\n“Old traveling pictures,” Neris explained. “The ones that still work lead to places the painter knew. We don't understand the craft nearly as well as we once did.”\n\nYou remembered the words on the note in the workshop.\n\nPaint the door to a place you can find, not merely a place you wish existed.\n\n“Could somebody make a new one?” you asked.\n\n“Perhaps. A true picture of a familiar place, and someone who knows how to finish the frame. We would have to test it carefully. I could not promise it would open.”\n\nYou looked toward the far windows. Beyond them lay another part of the kingdom, and somewhere within it, the answers you had crossed the mountains to find.\n\nFor the first time since leaving Wintermere, however, you found yourself considering what you wanted to do next, rather than what the invitation seemed to require.\n\nYou had already helped the people here. Neris was willing to continue the investigation, and she had the authority to pursue the records. Rowan was ready to accompany you farther, if that was your wish.\n\nYou took a breath and considered the road ahead.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p12",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P13",
+          "label": "Continue the search for the Winter Star.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C07-P15",
+          "label": "Offer your discoveries to the archivist and choose the way home.",
+          "when": [
+            {
+              "flag": "painted_home_hearth",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 12090
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C07-P13",
+      "title": "Another Morning to Find",
+      "text": "You looked once more at the paintings, then toward the dark windows.\n\n“I think I'd like to see what lies beyond the inner gates,” you said. “There's still a great deal I don't understand.”\n\nNeris nodded.\n\n“Then let me give you something useful.”\n\nShe drew a small card from her satchel and wrote her name beneath a stamped impression of the court seal. It was a letter of introduction to the keeper of the upper archive.\n\n“I cannot guarantee that they will answer every question. But they will know that you helped restore the road of lamps, and that you came to me in good faith.”\n\nYou thanked her and put the letter away.\n\nRowan smiled at Teddy, who had taken advantage of the pause to climb back into your traveling bag.\n\n“Apparently we're traveling again.”\n\n“Apparently.”\n\nYou told Neris you would share whatever you discovered and took one last look through the window. The restored lamps were still burning below.\n\nThere was something encouraging about leaving a place a little warmer than you had found it.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p13",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P14",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 12240
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P14",
+      "title": "The Kingdom Beyond the Court",
+      "text": "You stepped out into the courtyard just as a fresh song began inside the hall.\n\nBeyond the palace wall, the restored lamps formed a winding line through the nearest streets. Their gold light reflected upon the snow.\n\nA little farther on, a stone passage led toward an inner gate. Neris had told you to follow it until you reached the older quarter of the kingdom, where the upper archive and the towers of morning stood somewhere beyond the houses.\n\nYou could already see the silhouettes of the roofs, their chimneys rising against a sky that had not changed since you arrived.\n\nRowan carried his mask in one hand now. You had tucked yours into the traveling bag beside Teddy, who was finding it an admirable object upon which to rest his paws.\n\nYou looked back once at the masquerade.\n\nThe music was still playing. The people were still dancing.\n\nYou hoped they would have a real morning soon.\n\nThen you turned toward the stone passage and began the next part of your journey.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p14",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 12390
+      },
+      "autoAdvance": false,
+      "futureDestination": "C08-P01"
+    },
+    {
+      "id": "C07-P15",
+      "title": "The Painting of Home",
+      "text": "You unfolded the cloth around the little picture you had painted in the workshop.\n\nNeris studied the familiar copper pot, the little table and the frosted window. You had painted them from the very particular memories of a place you had known for years.\n\n“This is home,” you told her.\n\n“Then let's see whether it remembers the way.”\n\nShe brought the picture to the empty archway and fitted it into a small recess at its centre. Along the wooden frame ran a thin painted border that had faded almost entirely away.\n\nWith a brush from the morning room, you completed the border while Neris held the picture steady.\n\nFor a moment the familiar cottage was no larger than the sheet of paper upon which you had painted it.\n\nThen a breath of air moved through the archway, carrying the scent of pine needles and distant woodsmoke.\n\nYou recognized the dark outline of the trees outside your cottage. Beyond them stood the gate, half buried beneath snow.\n\nNeris placed a little wooden ruler across the threshold and withdrew it safely. A dusting of cold snow rested upon its tip.\n\n“It appears you have found your way,” she said.\n\nYou looked at the open passage.\n\nYou could go home.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p15",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P16",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 12540
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P16",
+      "title": "A Promise Kept",
+      "text": "Before you left, there was something you wanted to do.\n\nYou sat with Neris and Rowan at the table of maps. You told the archivist what you had learned about the missing station, the forest and the night morning failed, taking care to distinguish the things you had witnessed from the things others had told you.\n\nShe made a record of your account, including the evidence you had already shared with her, and promised to take it to the upper archive herself. The repaired road of lamps would be maintained by the craftsmen while she continued the inquiry.\n\nRowan volunteered to accompany her.\n\n“I've traveled a great many roads without knowing why,” he said. “This seems a particularly good reason to travel another.”\n\nYou were grateful.\n\nNeris promised to send word to Wintermere through the railway if she learned something she could share.\n\nRowan walked with you back to the gallery.\n\n“I'm glad you answered the door that evening,” he said.\n\n“So am I.”\n\nYou gave him a warm embrace. No promises were made that neither of you knew how to keep.\n\nAnd yet, when you stepped back, you felt that the two of you had become friends in a way that would not end simply because your paths had separated.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p16",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P17",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 12690
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P17",
+      "title": "Through the Painted Door",
+      "text": "You retrieved your traveling bag and settled Teddy inside it.\n\nNeris checked the frame once more. The snowy path beyond it remained steady, and a familiar branch stirred in the cold air.\n\nShe showed you how the little picture could be withdrawn from the recess without disturbing the doorway for the few moments you needed to cross. You wrapped it carefully in its cloth.\n\nThen you stood before the opening and looked back.\n\nThe lamps were glowing in the corridor. Somewhere far away, the masquerade had begun another dance.\n\nYou had imagined a thousand things you might discover beyond the mountains, but none of those daydreams had quite prepared you for a world in which you could mend a road with a brushstroke and travel through a picture of your own hearth.\n\n“Goodnight, then,” Neris said.\n\n“Goodnight.”\n\nYou stepped through the frame.\n\nThe snow beneath your boots gave its familiar soft crunch. The scent of evergreens surrounded you, and the wind moved the branches of the old trees.\n\nWhen you turned, the opening was no longer there.\n\nYou had returned to Wintermere.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07",
+      "audio": "",
+      "narration": "narration-c07-p17",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P18",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 12840
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P18",
+      "title": "The Cottage in the Snow",
+      "text": "For a moment you simply stood in the path.\n\nThere was your cottage, its little roof covered with snow, and the crooked branches of the evergreens leaning over the fence. The dark porch lantern waited beside the door where you had left it.\n\nNothing about the place appeared especially remarkable.\n\nYou had never been so delighted to see it.\n\nTeddy climbed out of the traveling bag and trotted toward the doorstep with the confidence of a creature who had been convinced all along that he knew the way home.\n\nYou found your key, opened the door and carried your belongings inside.\n\nThe rooms were cold, of course. You had put out the candles and covered the cider before you left. There was still a faint scent of spices in the kitchen.\n\nYou lit the hearth, added another piece of wood and brought the little copper pot back to the stove.\n\nAs the flames began to catch, the familiar corners of the room gradually emerged from the darkness.\n\nThere had been a time when you wondered whether a quiet life here was enough.\n\nLooking around now, you no longer thought that quiet had to mean empty.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07-homecoming",
+      "audio": "",
+      "narration": "narration-c07-p18",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P19",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "loaned_gate_color",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C07-P20",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "learned_named_light",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 12990
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P19",
+      "title": "The Color of the Gate",
+      "text": "The market receipt was still safely tucked among your belongings.\n\nYou unfolded it for a moment and thought of the little memory you had deposited beneath the merchant's glass. The exact color of the gate on that particular autumn afternoon was still missing.\n\nYou opened the cottage door and looked out.\n\nThere, beneath the snow, a small stretch of painted wood was visible in the light from your hearth.\n\nYou could see its color as it was tonight, although you knew that seeing it was not the same thing as recovering the memory you had left behind.\n\nYou smiled.\n\nYou would keep the receipt in a safe place. If another journey brought you back to the market, you knew what you wished to reclaim.\n\nFor now, you made yourself a fresh memory of the gate in the snow, with a single paw print beside it and warm light spilling from the cottage door.\n\nThere was something rather wonderful about the fact that life went on offering new memories, even while the old ones waited to be found.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07-homecoming",
+      "audio": "",
+      "narration": "narration-c07-p19",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P21",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 13140
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P20",
+      "title": "Evening's Warmth",
+      "text": "As the cider warmed, a little curl of steam drifted across the kitchen.\n\nYou remembered Mara's moonlight and the name you had given it.\n\nEvening's warmth.\n\nYou had found the phrase in a railway kitchen, far beyond the mountains. Yet here it seemed to belong just as naturally beside the copper pot and the glow of your own hearth.\n\nYou placed the cloth-wrapped picture upon the kitchen table and considered all the things that had brought you home.\n\nThe paint had not been expensive. The paper had not been unusual. And the place it remembered was not a palace or an enchanted kingdom.\n\nIt was a cottage in the snow.\n\nYou supposed you had always understood something of this particular kind of magic. You made tea for people who came to you with their troubles. You painted cards and gave them to people who thought they had lost their way. You kept a fire burning for a little creature who had decided long ago that your hearth belonged to him.\n\nIt was lovely to discover that those small things might matter farther from home than you had ever imagined.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07-homecoming",
+      "audio": "",
+      "narration": "narration-c07-p20",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C07-P21",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 13290
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C07-P21",
+      "title": "A Light in the Window",
+      "text": "You carried the little hearth painting to your table and set it beside the bottles of pigment.\n\nBeside it you placed the thirteenth card.\n\nThere was still a great deal about it that you did not understand. Somewhere beyond the mountains, Rowan and Neris would be following the roads you had helped uncover. You hoped that there would be a morning for the northern kingdom again.\n\nBut you no longer felt that every question had to be answered before you were allowed to rest.\n\nYou had learned what your hands could do. You had seen strangers share warmth, and small lights kept burning through an impossible winter. You had crossed worlds and found your way back to the place you loved.\n\nYou took up a brush and painted the first line of a new picture.\n\nNot a palace, nor a railway, nor a mysterious door.\n\nA winding road, with little golden lamps leading toward a cottage in the snow.\n\nTeddy had already settled on the hearth rug. You watched him stretch, yawn and tuck his paws beneath his chest.\n\nOutside, the wind moved gently among the evergreens.\n\nYou set down the brush, poured yourself a cup of cider and sat beside the fire.\n\nAnd in the window of the little cottage at the edge of Wintermere, a light burned warmly in the winter night.",
+      "chapter": "C07",
+      "art": "wintermere-chapter-07-homecoming",
+      "audio": "",
+      "narration": "narration-c07-p21",
+      "ending": {
+        "id": "ending-light-in-the-window",
+        "title": "A Light in the Window"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 13440
+      },
+      "autoAdvance": false
+    }
+  ]
+}

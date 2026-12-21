@@ -1,0 +1,98 @@
+{
+  "incoming": 10368,
+  "decision": 20736,
+  "eligible": 10368,
+  "continuing": 20736,
+  "homecoming": 10368,
+  "total": 31104,
+  "continuingSequences": 4,
+  "homecomingSequences": 8,
+  "passages": 110,
+  "flags": 33,
+  "fullHistoricalStates": 417797,
+  "optimizedStates": 476,
+  "issues": [],
+  "guidedPreferenceInternalOnly": true,
+  "allAutoCandidatesMatch": true,
+  "runtimeSeconds": {
+    "continuing": {
+      "chapter": {
+        "min": 860.9697960000001,
+        "mean": 864.235102000052,
+        "max": 867.5004080000001
+      },
+      "cumulative": {
+        "min": 4592.037735999999,
+        "mean": 4634.74777716667,
+        "max": 4682.7087569999985
+      },
+      "histories": 20736
+    },
+    "homecoming": {
+      "chapter": {
+        "min": 1154.037552,
+        "mean": 1160.0718374999456,
+        "max": 1166.106123
+      },
+      "cumulative": {
+        "min": 4885.105491999999,
+        "mean": 4926.809818666667,
+        "max": 4973.765083999999
+      },
+      "histories": 10368
+    },
+    "uniqueChapter": 1493.0546940000002,
+    "uniqueCumulative": 6734.600186
+  },
+  "approvedManuscriptMatches": 21,
+  "priorPassagesUnchanged": 88,
+  "priorBoundaryTextUnchanged": true,
+  "priorAssetsUnchanged": 95,
+  "engineNodeTests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "prepaidBrowserPreflight": {
+    "run": 50867718297,
+    "desktop": {
+      "routes": 48,
+      "p95Ms": 18.6
+    },
+    "mobile4x": {
+      "routes": 48,
+      "p95Ms": 71.9
+    },
+    "progressionMediaMocked": true
+  },
+  "archive": {
+    "run": 50869485880,
+    "status": "success",
+    "audioObjects": 42,
+    "imageObjects": 4,
+    "manifests": 2,
+    "byteRanges": 21,
+    "checksumVerification": "R2 and CDN"
+  },
+  "creditReceipts": 11367.36315,
+  "displayedCreditDeduction": 11363,
+  "finalMediaBrowserPreflight": {
+    "run": 50870537917,
+    "status": "success",
+    "desktop": {
+      "routes": 48,
+      "p95Ms": 44.5,
+      "audioMetadataCount": 21
+    },
+    "mobile4x": {
+      "routes": 48,
+      "p95Ms": 113.3,
+      "audioMetadataCount": 21
+    },
+    "realPlaybackSamples": [
+      "C07-P01",
+      "C07-P21"
+    ],
+    "realIllustrationsDecoded": 2,
+    "progressionNarrationMocked": true
+  }
+}

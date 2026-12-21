@@ -1,0 +1,4 @@
+const fs=require('fs'),path=require('path');global.AdventurePackages=[];require('./base-wintermere.js');const d=AdventurePackages[0];const manifest=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2])):null;const words=['One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'];
+d.pacing={automatic:1000,decision:1500,chapter:3000,afterTitle:2000,final:3000,transitions:{}};
+for(const [i,c] of d.chapters.entries()){let id='announcement-'+c.id.toLowerCase();c.announcement={text:'Chapter '+words[i]+'. '+c.title+'.',asset:id};d.assets[id]={type:'audio',src:manifest?manifest.passages.find(p=>p.chapter===c.id).playback.url:'https://example.invalid/'+id+'.mp3'};}
+fs.writeFileSync(path.join(__dirname,'app/wintermere.js'),'globalThis.AdventurePackages.push('+JSON.stringify(d)+');\n');

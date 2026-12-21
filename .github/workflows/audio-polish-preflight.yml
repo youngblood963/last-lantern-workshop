@@ -1,0 +1,24 @@
+name: Audio polish isolated no-credit preflight
+on:
+  push:
+    branches: [vesper-audio-polish-preflight]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p stage/app
+          cp lunas-game/adventure-lab/* stage/app/
+          cp stage/app/wintermere.js stage/base-wintermere.js
+          python stage/patch.py
+          node stage/build.cjs
+          cp stage/app/* lunas-game/adventure-lab/
+          node --test lunas-game/devtest/tests/adventure-engine.test.mjs
+          node stage/mock.cjs

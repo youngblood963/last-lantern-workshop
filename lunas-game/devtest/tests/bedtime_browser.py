@@ -102,6 +102,7 @@ try:
     page.evaluate('__finish()')
    assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
    # Wintermere manual narration advances linear passages, pauses at every discretionary decision, never speaks UI labels.
+   page.evaluate("[AdventurePackages[2],packages[2]].forEach(d=>{delete d.pacing;d.chapters.forEach(c=>delete c.announcement);for(const k of Object.keys(d.assets))if(k.startsWith('announcement-'))delete d.assets[k]})")
    page.locator('#mode').select_option('adventure');page.locator('#packages').select_option('2')
    page.wait_for_function("document.querySelector('.scene img')?.naturalWidth===1439")
    assert page.locator('.scene img').get_attribute('src').startswith('data:image/webp;base64,')

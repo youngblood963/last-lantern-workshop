@@ -1,8 +1,8 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 2.0 — 2026-12-21 • **Canon through:** all ten chapters and six permanent endings  
-**Status:** Complete ten-chapter story produced; six permanent endings. Technical release verification is recorded in the Chapter Ten production report. Owner listening, visual review, playtest and separate final polish remain pending. Former project display title: *The Witch of Wintermere*.
+**Revision:** 2.1 — 2026-12-21 • **Canon through:** all ten chapters and six permanent endings  
+**Status:** Complete ten-chapter story produced; six permanent endings. Technical release verification is recorded in the Chapter Ten production report. Chapter announcement and runtime pacing production documented in the audio-polish addendum; owner listening, visual review, playtest and the separate dedicated gift-reader assignment remain pending. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
@@ -430,3 +430,14 @@ Unique C10 audio 28:16; complete unique recorded audio 3:08:26.
 **Production references:** [Chapter Ten import](chapter-10.json); [route QA](chapter-10-qa.json); [artwork manifest](../artwork-archive/wintermere/chapter-10/artwork-manifest.json); [narration manifest](../audio-archive/wintermere/chapter-10/narration-manifest.json). The integrated package remains at `lunas-game/adventure-lab/wintermere.js`. All six ending IDs are eligible for future guided-preference consideration, but no new public preference labels were introduced. Final polish remains independently authorized: review chapter introductions/pacing, C07/C08 ending-trigger presentation, guided preference labels, owner listening and visual feedback. Do not change approved prose or regenerate assets without authorization.
 
 **The End.**
+
+
+## 21. Audio polish addendum — Chapter announcements and natural transition spacing
+
+Canon, passages, routes, flags, artwork, original recordings and all six ending IDs remain unchanged from revision 2.0. The optional player metadata `chapter.announcement` references ten reusable spoken chapter heading assets, separate from the 176 passage recordings. The same narrator voice and multilingual v2 model produced one take per heading; no existing recording was regenerated. The importable adventure schema and version remain unchanged. A package without optional metadata retains its prior behavior. Playback phases and pending gaps are saved as optional data in existing mode-specific storage without altering historical decisions.
+
+**Pacing defaults:** 1,000 ms ordinary automatic continuation; 1,500 ms Bedtime automatic discretionary decision; 3,000 ms between chapters before title, 2,000 ms after title before first story clip; no initial artificial gap; no manual-choice delay in Adventure Mode except a chapter transition; 3,000 ms Bedtime final presentation hold after completion is recorded. Optional transition overrides use a central map. No silence is synthesized or baked into existing files. The final quiet hold does not delay saving completion. Titles are announced only at chapter entry and an unfinished title can restart after reload; a completed title is not repeated. The optional stop/skip control cancels queued narration and pauses.
+
+**Production:** ten original paid recordings, ten separate normalized playback copies, stable chapter IDs and immutable R2 checksum-versioned object paths; [chapter announcement manifest](../audio-archive/wintermere/chapter-announcement-manifest.json). Provider estimate and receipts 188.9811 credits, displayed balance 37,830 → 37,643 (187 deducted; 1.9811 unreconciled difference). No duplicates or retakes. Exact word alignment verified for all ten headings. Original 176 recordings remain unchanged. The new title audio adds approximately 24 seconds of unique recorded material; full Chapter Ten journeys average about 2:05 in Bedtime Mode including programmed quiet but excluding network delay and user pauses.
+
+Archive verification run 50914816592 succeeded: 21 immutable objects byte-for-byte and ten playback byte-range checks. Final isolated run 50914927890 passed 40 regression tests, 43 mock playback cases per viewport, all ten title metadata checks, representative real transitions and genuine completion of all six endings in both modes and viewports. No new public navigation, preference labels, analytics, personal dedication or separate gift-reader link is introduced. The gift-reader separation and owner creative listening remain separate assignments. Platform screen locking/background behavior is not guaranteed by desktop and CPU-throttled Chromium tests. Final technical verification and release reference are in the audio-polish production report.

@@ -1,0 +1,148 @@
+{
+  "incoming": 41472,
+  "eligible": 20736,
+  "decision": 62208,
+  "continuing": 82944,
+  "romance": 41472,
+  "home": 10368,
+  "garden": 20736,
+  "total": 155520,
+  "continuingSequences": 8,
+  "romanticSequences": 8,
+  "passages": 151,
+  "flags": 38,
+  "fullHistoricalStates": 1910789,
+  "optimizedStates": 1405,
+  "issues": [],
+  "allAutoCandidatesMatch": true,
+  "guidedPreferenceInternalOnly": true,
+  "priorPassagesUnchanged": 128,
+  "priorBoundaryTextUnchanged": true,
+  "priorAssetsUnchanged": 139,
+  "runtime": {
+    "C09-P22": {
+      "count": 41472,
+      "chapter": {
+        "min": 1116.577961,
+        "max": 1126.478368,
+        "mean": 1121.5281644999623
+      },
+      "cumulative": {
+        "min": 6542.156921999998,
+        "max": 6649.624675999998,
+        "mean": 6593.265329666656
+      }
+    },
+    "C09-P17": {
+      "count": 82944,
+      "chapter": {
+        "min": 895.2685719999998,
+        "max": 912.6922449999998,
+        "mean": 903.9804084999579
+      },
+      "cumulative": {
+        "min": 6324.974879999999,
+        "max": 6436.178144999999,
+        "mean": 6377.9510431666495
+      }
+    },
+    "C08-P19": {
+      "count": 20736,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 5687.4303899999995,
+        "max": 5783.587124999999,
+        "mean": 5732.883288166667
+      }
+    },
+    "C07-P21": {
+      "count": 10368,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 4885.105491999999,
+        "max": 4973.765083999999,
+        "mean": 4926.809818666667
+      }
+    },
+    "uniqueChapter": 1507.6049000000003,
+    "uniqueCumulative": 9609.872026000001
+  },
+  "mockPreflight": {
+    "runId": 50895465043,
+    "conclusion": "success",
+    "tests": 38,
+    "desktop": {
+      "runs": 100,
+      "cpuThrottle": 1,
+      "p95ms": 151.1
+    },
+    "mobile": {
+      "runs": 100,
+      "cpuThrottle": 4,
+      "p95ms": 528.7
+    }
+  },
+  "fixtureSimulation": {
+    "continuingHistories": 16,
+    "success": true
+  },
+  "mediaReferenceCheck": {
+    "priorAssetsUnchanged": 139,
+    "newNarrationReferences": 22,
+    "newArtworkReferences": 2,
+    "exactApprovedProse": true
+  },
+  "artworkArchive": {
+    "runId": 50896019645,
+    "conclusion": "success"
+  },
+  "narrationArchive": {
+    "runId": 50898058480,
+    "conclusion": "success",
+    "objectsVerified": 50,
+    "mp3Objects": 44,
+    "imageObjects": 4,
+    "manifests": 2,
+    "rangeRequestsVerified": 22
+  },
+  "localFinalRegression": {
+    "tests": 39,
+    "passed": 39,
+    "failed": 0,
+    "durationSeconds": 34.115661808
+  },
+  "mediaPreflight": {
+    "runId": 50898509534,
+    "conclusion": "success",
+    "testsPassed": 39,
+    "desktop": {
+      "routeCases": 100,
+      "cpuThrottle": 1,
+      "p95ms": 67.6,
+      "audioMetadataValidated": 22
+    },
+    "mobile": {
+      "routeCases": 100,
+      "cpuThrottle": 4,
+      "p95ms": 293.7,
+      "audioMetadataValidated": 22
+    },
+    "samplePlayback": [
+      "C09-P01",
+      "C09-P17",
+      "C09-P22",
+      "C08-P19",
+      "C07-P21"
+    ],
+    "routeProgressionMocked": true
+  },
+  "releaseStatus": "Ready for production deployment; exact-live results recorded separately"
+}

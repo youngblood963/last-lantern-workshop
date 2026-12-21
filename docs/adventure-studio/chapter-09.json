@@ -1,0 +1,757 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C09",
+    "title": "A Witch's Promise",
+    "entry": "C09-P01",
+    "completion": [
+      "C09-P17",
+      "C09-P22"
+    ]
+  },
+  "flags": [
+    "promised_journey_with_rowan",
+    "examined_skyward_channel",
+    "traced_lantern_network"
+  ],
+  "assets": {
+    "wintermere-chapter-09": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/f85abc7aafd122d8d4c7cee5d169fd50d6d1d266b26314f03415923e8fb78de9-C09-tower.webp"
+    },
+    "wintermere-chapter-09-railway": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/45d57836948518a5b5416b5cbf1bac4bc6a86287c5aab116a219d85f3fc201b3-C09-railway.webp"
+    },
+    "narration-c09-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/3a21366ad40bab09d64d69578184f08c633670e4fe31d104cefdc496bae3091a-C09-P01.mp3"
+    },
+    "narration-c09-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/c632aafb85ded2b8dcbe49f1a246643bac165ea7249364b4300c70ecbc5947cf-C09-P02.mp3"
+    },
+    "narration-c09-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/501f6462eb434ae4c9438d0997bbbf4b6e76b35fd14a757f6bf6fe3510206b4b-C09-P03.mp3"
+    },
+    "narration-c09-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8993f4d7076606d2b17e8ad752c1158987f21af085db9c78b9894a41a7918cae-C09-P04.mp3"
+    },
+    "narration-c09-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/9f9baf7c4bb4584a28ba01338179c2724b8504eb534f9cdfc820d73b615018d1-C09-P05.mp3"
+    },
+    "narration-c09-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8f8d28ac671af643ae8fa98a9357d534d75a9eb3f5c22342e6d0bc76f25f91c3-C09-P06.mp3"
+    },
+    "narration-c09-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/42e5da5dddf73b68450b04526ffe9272f8d9452131a88239aff74982d090af08-C09-P07.mp3"
+    },
+    "narration-c09-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/36ba6fda82b1f5ccdfba2596c0ed5344bdc32466905db8956dc3a0784730a4ae-C09-P08.mp3"
+    },
+    "narration-c09-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/5b43ccc2128135453c31b0473c5e05a5789a95c3c66151f725029dd8fd7a1ebf-C09-P09.mp3"
+    },
+    "narration-c09-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6c438a788bc1073e5da6dc8064fdcec00b2ce24304a9b42a6e86b92418c776b7-C09-P10.mp3"
+    },
+    "narration-c09-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/82d0d0820efd1936fe1cc954fb0be556d56256e7a4107704b89127faea140e55-C09-P11.mp3"
+    },
+    "narration-c09-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a1f193ee8c623cb25b8b666edd7f5e70d0b928043030860d782e87ccbb7b81c4-C09-P12.mp3"
+    },
+    "narration-c09-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/75098b6afc6f42beeafa6e409042c8c6e3a1a34cd587428b723631e53a031091-C09-P13.mp3"
+    },
+    "narration-c09-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a562a330ce4e8b8a22469d2f5332c4f43c16fe8ee4d44cf10046ae5d3af3f8a4-C09-P14.mp3"
+    },
+    "narration-c09-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2cd9ebf72b62f125c8284553162d5a99a9d5e2b262e0c386dc829d35f17c723f-C09-P15.mp3"
+    },
+    "narration-c09-p16": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/d0c4c18ecf77eec0766c60f3b3fdcce5ab4131bc9116e26090dc091517d43ddb-C09-P16.mp3"
+    },
+    "narration-c09-p17": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/79a76ae6c4fe21cb4a5283e45b5a111e0b414def408df33938b91a69665d0214-C09-P17.mp3"
+    },
+    "narration-c09-p18": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6430de24310d36b7f1f55a5def0fa151e145c9d78f8d08116fd65b10d6a5eafb-C09-P18.mp3"
+    },
+    "narration-c09-p19": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/462a3d46ec3c6011b0310f1298ca25e7fe545f40f2fa649700fd4f53bf4baf79-C09-P19.mp3"
+    },
+    "narration-c09-p20": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/0104f302fcd759c3c20190d7658532ebf172505ed5b9e686bd43bc9f24326699-C09-P20.mp3"
+    },
+    "narration-c09-p21": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2632a132dfcb6150158582021e8bbd5cef8f898777e5ec2ccaa47b7f01e48974-C09-P21.mp3"
+    },
+    "narration-c09-p22": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/fa6940104c31bc010162ca2d944e8c14e6045e3852517103aa9140d24f5b3e76-C09-P22.mp3"
+    }
+  },
+  "connectFrom": [
+    "C08-P14"
+  ],
+  "passages": [
+    {
+      "id": "C09-P01",
+      "title": "The Bronze Door",
+      "text": "The steps curved gently upward beneath a covering of snow.\n\nYou followed Rowan to the bronze door and stopped beside the seven-pointed star carved into the stone above it.\n\nThere was no handle that you could reach. Instead, a small bell hung beside the arch, its surface tarnished by years of winter weather.\n\nYou rang it.\n\nFor several moments nothing happened.\n\nTeddy lifted his nose from the traveling bag, evidently interested in the sound.\n\nThen a warm light appeared behind a narrow window, and the bronze door opened a little.\n\nA woman in a heavy woolen cardigan stood on the other side. Her dark hair was tied loosely behind her head, and a pair of spectacles rested upon a chain around her neck.\n\n“Visitors,” she said, sounding rather surprised. “I'm afraid the tower is not presently admitting sightseers.”\n\nYou explained that you had come from the upper archive and had brought something the keeper might wish to see.\n\nShe looked toward the papers in your hand.\n\n“Then perhaps we ought to talk somewhere warmer.”",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p01",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P02",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 16440
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P02",
+      "title": "The Keeper of the Tower",
+      "text": "The circular entrance hall was filled with instruments.\n\nBrass wheels turned behind glass panels, copper pipes disappeared into the ceiling and little dials moved slowly from one unmarked line to the next.\n\nThe woman introduced herself as Sera, keeper of the tower of morning.\n\nYou gave her the account Edda had copied for you, and told her how Neris had helped you at the court.\n\nWhen you mentioned the repaired lantern road, she set down the paper.\n\n“You repaired one of the old painted connections?”\n\n“With a little paint.”\n\nShe looked at you for a long moment.\n\n“Well,” she said finally, “that is something I have been hoping someone might still remember how to do.”\n\nShe showed you a bench where Teddy could investigate a small basket without interfering with the instruments.\n\nThen she brought a lamp to the table and asked to see what else you had learned in the archive.\n\nYou unfolded your papers. The drawing of the tower seemed quite different now that you were standing inside it.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p02",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P03",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 16590
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P03",
+      "title": "Evidence Beneath Glass",
+      "text": "Sera read the record of the first morning that had failed.\n\nThe inner chamber was found closed.\n\n“That is accurate,” she said quietly.\n\nYou waited for her to continue.\n\nShe moved to a cabinet and brought out a drawing of a high window framed by two metal shutters. Behind them was a smaller chamber lined with glass.\n\n“The tower is made to hold and guide light. The innermost parts of it were built long before I became keeper.”\n\nShe placed the diagram beside your papers.\n\n“After the morning failed, everyone seemed to have a different explanation. Some believed the tower had broken. Others said something in the sky had simply ceased to exist.”\n\nHer finger rested upon the drawing.\n\n“Neither explanation is quite complete.”\n\nYou looked through what you had brought from the archive, hoping one of your discoveries might help you understand what she was telling you.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p03",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P04",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "witnessed_inward_shutter",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P05",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "learned_tower_release_mechanism",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 16740
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P04",
+      "title": "The Shutter in the Reflection",
+      "text": "You unfolded the drawing you had made while examining the sealed witness lantern.\n\nYou showed Sera the little point of brightness, the outline of the tower and the shutter moving across its opening.\n\nShe studied the picture.\n\n“That is remarkably close to what happened,” she said.\n\n“You were there?”\n\nShe nodded.\n\n“I was inside the chamber. The channel beyond the shutter began to fracture. The light changed, and I shut the inner opening before something worse could happen.”\n\nYou looked again at your drawing.\n\nYou had seen no face in the reflection. Now you knew at least who claimed to have moved the shutter.\n\n“Did closing it make the star disappear?”\n\n“From the sky, yes. I drew it back into the tower. But I would have lost it altogether if I had allowed it to pass through the damaged channel.”\n\nShe touched the edge of the picture.\n\n“I am sorry that the lantern could not tell you why.”\n\nYou thanked her for telling you herself. It was good to have found an answer that was more than another rumor.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p04",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 16890
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P05",
+      "title": "The Keeper's Mechanism",
+      "text": "You brought out the diagram you had copied in the archive.\n\nSera recognized the counterweight and release lever immediately.\n\n“That's the old inner shutter,” she said.\n\nShe took you to a panel beside the stairway, lifted a small brass cover and pointed toward a mechanism very much like the one on your paper.\n\nYou could see where a narrow passage beyond the shutter had been sealed.\n\n“Did someone close it deliberately?” you asked.\n\n“Yes. I did.”\n\nShe explained that the channel above the tower had fractured on the last morning. The inner shutter was designed to draw the light back before the damage could scatter it.\n\n“I couldn't tell what would happen if I let it pass through,” she said. “So I used the release.”\n\nYou studied the counterweight. The record you had found did not suggest a person had forced it open or damaged it afterward.\n\n“If you closed the shutter to save the light,” you said, “then perhaps it hasn't been lost.”\n\nSera glanced toward the stair.\n\n“That is what I wish to show you.”",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p05",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17040
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P06",
+      "title": "The Star That Never Fell",
+      "text": "You climbed a winding stair into a chamber beneath the highest windows.\n\nAt its centre stood an extraordinary arrangement of glass rings, suspended around a small dark enclosure. Within, separated from the room by several layers of clear material, a light shimmered like a star seen through deep water.\n\nSera dimmed the nearest lamp.\n\nThe whole chamber glowed.\n\nYou stepped closer.\n\n“The Winter Star,” she said.\n\nFor a moment you had no words.\n\nIt was not a jewel or an ordinary flame. Its brightness seemed to move within itself, gathering into points of gold and silver before becoming still again.\n\nAbove it, the channel toward the sky bore a long, pale fracture.\n\n“I brought it back before the fracture widened,” Sera explained. “I believed I could repair the passage and release it when it was safe. But the damage was greater than I understood, and it has been waiting here ever since.”\n\nOutside, the northern sky remained violet.\n\nThe Winter Star had not been destroyed. It had been kept safe at a terrible cost.\n\nYou looked at Sera and wondered how many evenings she had stood alone in this room, trying to decide what to do.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p06",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P07",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17190
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P07",
+      "title": "The Messenger's Promise",
+      "text": "Beside the chamber was a small room with a table, a kettle and a window overlooking the dark town.\n\nWhile Sera went to collect her repair drawings, Rowan looked at a faded painting hanging on the wall.\n\nIt showed seven stars above a winding railway.\n\n“I knew the woman who helped restore that painting,” he said. “I ought to have told you more about her.”\n\nYou waited.\n\n“Your grandmother.”\n\nHe explained that he had once worked aboard the Midnight Railway, when many of the old routes were still in use. The railway did not measure years quite as a village calendar did, and his travels had become longer and stranger than he had expected.\n\nYour grandmother had known the tower and the places beyond the mountains. She had helped repair some of the painted passages. She had also asked him to remember a promise: if a Keeper was needed again, he was to carry the summons the railway placed in his hands.\n\n“Did she write my invitation?” you asked.\n\n“I cannot say. The conductor gave me the envelope. But your grandmother's instructions had been waiting for years.”\n\nHe smiled faintly.\n\n“I've been keeping that promise for rather a long time.”\n\nYou thought of the many unanswered questions that still lay between you.\n\nAt least now, you understood a little more of the gentleman who had knocked upon your door.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p07",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P08",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "shared_dark_star_with_rowan",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P09",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "received_rowan_route_diagram",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17340
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P08",
+      "title": "Something Beyond the Invitation",
+      "text": "You took out the thirteenth card and set it upon the table between you.\n\nRowan recognized the dark star you had shown him before.\n\n“Perhaps this is what the card was trying to tell us,” he said. “Not that the light had ceased to exist, but that it was somewhere the sky could no longer show it.”\n\nYou were not certain. But you were glad you had trusted him with the card when you first noticed the change.\n\nFor a while you sat together, looking out over the small lights of the town.\n\n“May I tell you something quite unrelated to the Winter Star?” he asked.\n\nYou nodded.\n\n“I've spent a great many years going wherever somebody else's promises sent me. I find that I should rather like to take a journey of my own.”\n\nHe rested his hand on the table, near yours.\n\n“With you, if you would like that. Not because of a card, or a summons, or anything the railway expects.”\n\nHis expression was gentle.\n\n“And if friendship is what you wish, I would be very glad of that, too.”\n\nYou looked at him and considered what you felt.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p08",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P10",
+          "label": "Tell Rowan you would like to share a journey of your own.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P11",
+          "label": "Thank him for his honesty and tell him you value his friendship.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17490
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C09-P09",
+      "title": "The Things We Keep",
+      "text": "You listened as Rowan explained his old promise.\n\nThe thirteenth card remained safely inside your coat. There were still things about it that you wished to understand privately, and you had not yet decided when or whether you would share all of them.\n\nRowan did not ask to see it.\n\nInstead, he stood at the window and watched the distant lights of the town.\n\n“I suppose I thought that if I kept my promise long enough, I would eventually understand why it mattered,” he said.\n\n“And do you?”\n\n“A little more than I did when I arrived in Wintermere.”\n\nYou smiled.\n\nYou were glad of his company, and you appreciated that he had finally told you more about the road that had brought him to your door.\n\nThere would be time for further questions.\n\nFor now, a small star was waiting behind its glass enclosure, and the woman responsible for keeping it safe had spent far too long trying to repair a broken tower alone.\n\nYou heard Sera returning along the passage.\n\nTogether, you went to see what she needed.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p09",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P11",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17640
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P10",
+      "title": "A Journey of Our Own",
+      "text": "You placed your hand over Rowan's.\n\n“I think,” you said, “that I'd rather like to see where a journey of our own might take us.”\n\nHis smile was slow and rather lovely.\n\n“Then I shall have something to look forward to that has nothing whatsoever to do with the delivery of mysterious envelopes.”\n\nYou laughed.\n\nThere was still work to do in the tower. The Winter Star had been found, but finding it had not returned the morning. Neither of you wished to leave Sera without the help you could offer.\n\nFor the first time, however, the thought of the railway seemed different.\n\nYou were no longer imagining only the places an invitation might send you. You were thinking of places you could visit because you wished to see them. Little stations, new landscapes, unfamiliar towns. Perhaps even familiar places seen differently because you had somebody beside you.\n\nYou gave Rowan's hand a gentle squeeze.\n\nA promise had brought him to Wintermere.\n\nYou had just made a rather different one.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p10",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P11",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "promised_journey_with_rowan",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17790
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P11",
+      "title": "A Witch's Promise",
+      "text": "Sera returned with several drawings and a tray of small tools.\n\n“The star is safe for the moment,” she said. “But the frame that holds the inner chamber needs attention. The old protective markings are wearing away, and I have been afraid to disturb the remaining connections.”\n\nShe showed you a small section of the chamber's outer ring. The painted line around its surface had faded to almost nothing.\n\nYou recognized the kind of work you had done in the painter's workshop and in the court's morning room.\n\n“Perhaps I can help with that part.”\n\nShe looked at you with quiet gratitude.\n\n“If we can strengthen the protective frame, we will have more time to decide what can be done with the star itself.”\n\nYou thought of all the people you had met beneath the endless evening.\n\nYou could not yet promise them a morning. You knew too little about the damaged tower to promise such a thing.\n\nBut you could promise to leave the light safer than you had found it.\n\nYou set down your traveling bag, washed your hands and asked Sera to show you the old drawings.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p11",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P12",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 17940
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P12",
+      "title": "The Two Roads of Morning",
+      "text": "Sera unrolled two plans across the table.\n\nOne showed the channel rising through the very top of the tower, where the star had once passed into the sky.\n\nThe other depicted a network beneath the building, golden lines spreading toward the houses and villages, the lantern roads and the old gardens.\n\n“The morning system was built with more than one means of carrying light,” she said. “The skyward channel gave the whole kingdom its dawn. The smaller roads carried warmth and little reserves to the places that needed them.”\n\nHer expression grew thoughtful.\n\n“The main channel is damaged, but some of the smaller connections may still work. I cannot yet say whether either could safely carry the Winter Star itself.”\n\nYou looked from one plan to the other.\n\nBefore attempting to reinforce the protective frame, you wanted to understand a little more about what it was protecting.\n\nYou might inspect the fracture above the chamber and discover how the old skyward passage was aligned.\n\nOr you might follow the network beneath the tower and learn whether the light had another way to travel.\n\nThere was time to study one of the two before Sera needed your help.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p12",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P13",
+          "label": "Examine the damaged channel that once carried light to the sky.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P14",
+          "label": "Trace the old network that distributed light beneath the snow.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18090
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C09-P13",
+      "title": "The Road to the Sky",
+      "text": "Sera led you to a narrow gallery beneath the tower's highest window.\n\nFrom there, you could see the damaged channel at a better angle. Fine cracks traveled across one of its glass panels, gathering around a place where several painted lines had broken.\n\nBeside the opening stood an adjustable ring.\n\nSera showed you how a separate inspection ring reproduced the alignment of the channel with the star's position without moving the active mechanism.\n\nYou held up a small inspection lamp. A circle of light moved across the wall as she adjusted the ring, until it settled neatly against the undamaged portion of the old painted design.\n\n“If the glass passage could be made whole,” you said, “the lines would need to meet here.”\n\n“Precisely.”\n\nYou copied the alignment marks onto a fresh piece of paper and added a small drawing of the fracture.\n\nYou would not attempt to release the star yet. But you now understood how the original skyward road was intended to fit together, and where the repair would need to begin.\n\nThrough the window, the distant mountains waited in the darkness.\n\nYou imagined what they might look like when morning found them again.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p13",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P15",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "examined_skyward_channel",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18240
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P14",
+      "title": "The Road Beneath the Snow",
+      "text": "Sera opened a small inspection hatch near the floor.\n\nBelow it, a shallow copper passage carried a faint glow toward a row of painted tiles. Each tile depicted a place: a house, a bridge, a village or a little garden beneath the trees.\n\nYou crouched beside the opening.\n\nOne of the lines resembled the road you had restored at the court.\n\nSera gave you a harmless inspection light and showed you how to place it beside the first connection. When you did so, a succession of little points glowed across the tiles.\n\nSome stopped at broken lines. Others continued until they disappeared beneath the next section of wall.\n\n“The network remembers at least part of its route,” you said.\n\n“We would need to know whether all the connections are able to share the light without taking too much.”\n\nYou made a careful copy of the working paths and the places where they ended.\n\nIt was not yet an answer to the kingdom's missing morning. But the old roads still existed, and they reached rather more places than you had expected.\n\nPerhaps a light did not always need to be in the sky to reach the people beneath it.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p14",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P15",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "traced_lantern_network",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18390
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P15",
+      "title": "The Light Held Safely",
+      "text": "Together, you prepared the little protective ring.\n\nSera held the repair drawing beside the enclosure while you mixed a pigment to match the worn line.\n\nWith a small brush, you followed the remaining marks, completing the parts that had faded.\n\nA delicate brightness traveled around the ring.\n\nThe faint tremor of the glass began to ease.\n\nWhen Sera checked the instruments, she smiled for what seemed like the first time since showing you the Winter Star.\n\n“The frame is steady again.”\n\nShe waited to be certain. The star continued to gather and release its quiet radiance within the enclosure.\n\nYou put down your brush.\n\nIt was a small repair to something very old and very important. You could not yet send its light into the sky, but the risk of losing it while the keepers sought an answer had been reduced.\n\nSera wrote down what you had done and agreed that Neris and Edda should have copies of the findings. She had another keeper arriving to help, and a trusted station courier could carry the news.\n\nYou stood beside Rowan, watching the light.\n\nThe promise you had made to Sera had been kept.\n\nThere were still other promises in the world.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p15",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P18",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "promised_journey_with_rowan",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P16",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "promised_journey_with_rowan",
+              "is": false
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18540
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P16",
+      "title": "The Next Turning",
+      "text": "Sera showed you a second door leading deeper into the tower.\n\n“Beyond that is the chamber from which the older channels are directed,” she explained. “We would need to inspect the remaining possibilities before attempting anything with the star.”\n\nYou looked toward it.\n\nYou had come all this way to find the missing light. Now that you knew where it was, you wanted to understand how it could safely be brought to the people who had been waiting for it.\n\nSera arranged for the courier to carry her notes to the archivists while you continued.\n\nYou checked that your own papers were safely packed.\n\nRowan lifted Teddy's bag as you gathered your things.\n\n“I presume we're not quite finished with the morning.”\n\n“Not quite.”\n\nThe keeper brought another lamp and placed it in your hands.\n\nYou had found the Winter Star. The question that remained was more difficult than you had once imagined.\n\nWhat should be done with it?\n\nYou followed Sera toward the inner door.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p16",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P17",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18690
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P17",
+      "title": "At the Heart of Morning",
+      "text": "The door opened onto a chamber of pale stone and painted glass.\n\nBeneath the floor ran the small roads of light. Above, the broken passage rose toward the winter sky.\n\nAt the centre was a circular platform bearing a seven-pointed design. Its lines continued toward several mechanisms, and a little golden brightness moved among them.\n\nSera stopped beside the platform.\n\n“The tower can guide the star,” she said. “But it must be directed with care. If one passage is unsafe, we must not simply send the light down it and hope.”\n\nYou stepped into the room.\n\nTeddy peered out from his bag, studying the little moving brightness upon the floor.\n\nYou could hear the quiet hum of the protected star in the chamber behind you.\n\nFor so long, the kingdom had waited for something to change.\n\nYou thought of its people, of Iona and her lights, of Mara's warm kitchen and the roads you had traveled. You thought of Wintermere and the things your grandmother had once taught you without explaining why they mattered.\n\nAll the roads had brought you here.\n\nNow you would have to decide what kind of morning this kingdom needed.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p17",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 18840
+      },
+      "autoAdvance": false,
+      "futureDestination": "C10-P01"
+    },
+    {
+      "id": "C09-P18",
+      "title": "The Promise You Made",
+      "text": "Rowan was looking at the little window when Sera finished her notes.\n\n“The courier leaves from the railway platform,” she told him. “If you're heading that way, it would be helpful to have another person carry these.”\n\nHe glanced at you.\n\nYou remembered the promise you had made in the quiet room, and asked whether he still meant it.\n\n“Very much,” he said.\n\nYou spoke with Sera about what remained to be done. You made sure she had your findings and understood the work you had completed. The other keeper would help with the investigation, and Neris and Edda could bring their records to the tower.\n\nYou were pleased to know that the star was no longer being protected by one exhausted person alone.\n\nWhen the papers were ready, you and Rowan set off toward the station together.\n\nFor once you were not following him because he happened to know the way.\n\nYou were walking beside him because you had chosen to.\n\nThe snow had begun to fall again, and the restored lamps made little golden circles in the street.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p18",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P19",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "danced_with_rowan",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C09-P20",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "learned_court_lamp_reserve",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 18990
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P19",
+      "title": "One More Waltz",
+      "text": "As you crossed the older quarter, music drifted from one of the houses.\n\nSomebody was playing a fiddle, slowly and with a few rather determined mistakes.\n\nRowan paused.\n\n“The Waltz of First Light.”\n\nYou recognized the tune from the masquerade and smiled.\n\n“Are you going to ask me to dance in the snow?”\n\nHe considered the street.\n\n“I had thought I might ask you to dance somewhere with a considerably more reliable floor.”\n\nYou laughed.\n\nNevertheless, he offered his hand and you took it. For a few moments you made your way along the snowy pavement in time with the music.\n\nThere was neither a palace nor a crowd of beautifully dressed strangers. There were only the two of you, the little lamps and the sound of someone practicing a song that the kingdom had not forgotten.\n\nIt seemed, somehow, a much more intimate kind of dance.\n\nWhen the music faded, you continued toward the railway.\n\nYou were still holding his hand.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p19",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P21",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 19140
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P20",
+      "title": "A Lantern for the Road",
+      "text": "You passed a little shop whose window was filled with glass birds.\n\nOne of the lamps reminded you of the lantern maker you had met at the masquerade, and of the daughter who made the little birds.\n\nYou stopped to admire them.\n\nRowan asked the woman behind the counter whether she had something small enough to carry upon a journey.\n\nShe produced a modest traveling lantern with an amber pane and a brass handle. Inside was an ordinary little wick.\n\n“No special enchantment,” she said apologetically.\n\n“I think that will do very nicely,” you replied.\n\nRowan bought it, and you watched the woman light it from the flame upon her counter.\n\nThe lantern smelled faintly of warm oil.\n\nIt would not lead you through another world. It would not tell you where to find the Winter Star. It was simply something to carry when a road became dark.\n\nYou liked it enormously.\n\nRowan held it between you as you walked, and the little golden circle of light traveled beside your footsteps through the snow.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09",
+      "audio": "",
+      "narration": "narration-c09-p20",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P21",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 19290
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P21",
+      "title": "Two Tickets",
+      "text": "The railway platform stood a short distance beyond the older houses.\n\nAt its small station office, you delivered the reports to the courier. The man stamped the packet, wrote the archivists' names in his ledger and assured you that he would take it to the upper archive.\n\nRowan watched him put it safely away.\n\n“Well,” he said. “I believe that is the last envelope I am obliged to carry for a little while.”\n\nOutside, an old railway bell rang.\n\nA black locomotive moved slowly into the station, its golden windows glowing through the snow. A silver crescent shone on its front.\n\nYou recognized it at once.\n\nThe conductor greeted Rowan and bowed courteously to you.\n\n“Where are you traveling this evening?”\n\nRowan looked at you rather than answering.\n\n“Somewhere with a morning,” you said after a moment. “Somewhere we haven't seen.”\n\nThe conductor smiled and produced two tickets.\n\nTeddy mewed from the traveling bag.\n\n“And, naturally, your companion.”\n\nYou accepted the tickets. There was no summons written upon them, no instruction to find a star or open a door.\n\nOnly a destination that you and Rowan could discover together.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09-railway",
+      "audio": "",
+      "narration": "narration-c09-p21",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C09-P22",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 19440
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C09-P22",
+      "title": "Where the Railway Takes Us",
+      "text": "The carriage was warm.\n\nTeddy found a place upon the green velvet seat and immediately began to settle himself.\n\nYou sat beside the window with Rowan, watching the station lights drift past as the train began to move.\n\nHe poured tea from a little pot that the conductor had left upon the table.\n\n“I suppose you should know that I am rather fond of quiet journeys,” he said.\n\n“That is fortunate. I am rather fond of quiet evenings.”\n\n“And painting?”\n\n“Very fond.”\n\n“And cats, evidently.”\n\nTeddy opened one eye.\n\nYou laughed.\n\nRowan looked at you with the same gentle expression you had first noticed in Wintermere.\n\n“May I kiss you?”\n\n“Yes,” you said.\n\nIt was a small and tender kiss, and when you settled beside him afterward, the warmth of his shoulder felt wonderfully ordinary.\n\nYou hoped that Sera and the archivists would find a safe way to return the morning. You would write to them, and to the people of Wintermere, when you reached the next station.\n\nBut you had found something you had not known you were looking for when you boarded the train that first snowy evening.\n\nSomeone with whom you could share the road.\n\nBeyond the window, the northern mountains began to give way to unfamiliar hills.\n\nTeddy sighed in his sleep.\n\nYou took Rowan's hand and watched the quiet world drift by.\n\nThere was no need to know every place the railway might take you.\n\nFor once, you were simply looking forward to the journey.",
+      "chapter": "C09",
+      "art": "wintermere-chapter-09-railway",
+      "audio": "",
+      "narration": "narration-c09-p22",
+      "ending": {
+        "id": "ending-where-the-railway-takes-us",
+        "title": "Where the Railway Takes Us"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 19590
+      },
+      "autoAdvance": false
+    }
+  ]
+}

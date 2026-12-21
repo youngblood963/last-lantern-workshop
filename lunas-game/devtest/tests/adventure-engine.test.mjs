@@ -85,7 +85,8 @@ test('preference saved only in bedtime, survives advancement and reload; older p
  assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
 });
 
-const eight=AdventurePackages[2];
+const nine=AdventurePackages[2];
+const eight=E.clone(nine);eight.chapters=eight.chapters.slice(0,8);eight.flags=eight.chapters.flatMap(c=>c.flags);eight.passages=eight.passages.filter(p=>p.chapter!=='C09');const c08End=eight.passages.find(p=>p.id==='C08-P14');c08End.choices=[];c08End.autoAdvance=false;c08End.futureDestination='C09-P01';for(const k of Object.keys(eight.assets))if(k.startsWith('wintermere-chapter-09')||k.startsWith('narration-c09-'))delete eight.assets[k];
 const seven=E.clone(eight);seven.chapters=seven.chapters.slice(0,7);seven.flags=seven.chapters.flatMap(c=>c.flags);seven.passages=seven.passages.filter(p=>p.chapter!=='C08');const c07End=seven.passages.find(p=>p.id==='C07-P14');c07End.choices=[];c07End.autoAdvance=false;c07End.futureDestination='C08-P01';for(const k of Object.keys(seven.assets))if(k.startsWith('wintermere-chapter-08')||k.startsWith('narration-c08-'))delete seven.assets[k];
 const six=E.clone(seven);six.chapters=six.chapters.slice(0,6);six.flags=six.chapters.flatMap(c=>c.flags);six.passages=six.passages.filter(p=>p.chapter!=='C07');const c06End=six.passages.at(-1);c06End.choices=[];c06End.autoAdvance=false;c06End.futureDestination='C07-P01';for(const k of Object.keys(six.assets))if(k.startsWith('wintermere-chapter-07')||k.startsWith('narration-c07-'))delete six.assets[k];
 const five=E.clone(six);five.chapters=five.chapters.slice(0,5);five.flags=five.chapters.flatMap(c=>c.flags);five.passages=five.passages.filter(p=>p.chapter!=='C06');const c05End=five.passages.at(-1);c05End.choices=[];c05End.autoAdvance=false;c05End.futureDestination='C06-P01';for(const k of Object.keys(five.assets))if(k==='wintermere-chapter-06'||k.startsWith('narration-c06-'))delete five.assets[k];
@@ -233,4 +234,13 @@ test('Chapter Eight: 72,576 complete histories including prior homecoming',()=>{
  const d=eight,pm=E.map(d),g=E.autoGraph(d);let cont=0,garden=0,home=0;assert.deepEqual(E.validate(d,20000,true),[]);assert.equal(g.states.size,703);assert.equal(d.passages.length,129);assert.equal(d.flags.length,35);
  function walk(s){const p=pm.get(s.passage),av=E.available(p,s);assert.deepEqual(E.autoCandidates(d,s,g).map(x=>x.index),av.map(c=>p.choices.indexOf(c)));if(p.id==='C08-P12')assert.equal(av.length,s.flags.returned_forgotten_bird?2:1);if(!av.length){if(p.id==='C07-P21'){home++;assert.equal(Object.values(s.flags).filter(Boolean).length,14)}else{assert.equal(Object.values(s.flags).filter(Boolean).length,15);if(p.id==='C08-P19'){garden++;assert(p.ending&&s.flags.returned_forgotten_bird)}else{cont++;assert.equal(p.id,'C08-P14');assert(E.chapterTerminal(d,p))}}return}for(const c of av)walk(E.advance(d,s,p.choices.indexOf(c)))}
  walk(E.initial(d));assert.deepEqual([cont,garden,home],[41472,20736,10368]);
+});
+
+test('Chapter Nine: optional promise routes to third permanent ending; prior endings and C10 checkpoint preserved',()=>{
+ const d=nine,pm=E.map(d),g=E.autoGraph(d);
+ assert.equal(d.passages.length,151);assert.equal(d.flags.length,38);assert.equal(d.version,1);assert.equal(g.states.size,1405);assert(!g.truncated&&!g.cycle);assert.deepEqual(E.validate(d,20000,true),[]);
+ for(const id of ['C07-P21','C08-P19','C09-P22'])assert(pm.get(id).ending&&!pm.get(id).choices.length&&!pm.get(id).futureDestination);
+ assert(E.chapterTerminal(d,pm.get('C09-P17')));assert.equal(pm.get('C09-P17').futureDestination,'C10-P01');
+ for(const promise of [false,true]){const s=E.initial(d);s.passage='C09-P15';s.flags.promised_journey_with_rowan=promise;const p=pm.get(s.passage);assert(p.autoAdvance);assert.deepEqual(E.available(p,s).map(c=>c.to),[promise?'C09-P18':'C09-P16']);}
+ const art=d.passages.filter(p=>p.chapter==='C09');assert.equal(art.length,22);assert(art.slice(0,20).every(p=>p.art==='wintermere-chapter-09'));assert(art.slice(20).every(p=>p.art==='wintermere-chapter-09-railway'));
 });

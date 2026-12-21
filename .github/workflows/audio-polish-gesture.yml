@@ -1,0 +1,24 @@
+name: Audio polish mobile gesture verification
+on:
+  push:
+    branches: [vesper-audio-polish-gesture]
+    paths: ['stage/gesture.cjs']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for exact deployed source revision
+        run: |
+          for attempt in $(seq 1 100); do
+            if [[ "$(curl --fail --silent --max-time 10 https://lastlanternworkshop.com/release-revision.txt?audio-polish=$attempt)" == "b7a39d1f3af00e21cec18aa9aa882a018519ab67" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - run: LIVE=1 node stage/gesture.cjs

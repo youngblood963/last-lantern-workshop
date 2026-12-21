@@ -1,0 +1,711 @@
+{
+  "schema": 1,
+  "adventure": "the-witch-of-wintermere",
+  "chapter": "chapter-announcements",
+  "voice": "Abomination",
+  "voiceId": "IoYzRS12X8pWOx3EMbOu",
+  "model": "eleven_multilingual_v2",
+  "date": "2026-12-21",
+  "notes": "Approved chapter-heading single takes; 10 exact provider word alignments. Unmodified original MP3s and separate normalized 44.1 kHz mono 96 kbps playback, level-matched for short clips using gain and peak limiting. Actual audible review unavailable in this agent runtime; owner listening remains pending.",
+  "estimatedCredits": 188.9811,
+  "generationReceiptCredits": 188.9811,
+  "passages": [
+    {
+      "chapter": "C01",
+      "prompt": "Chapter One. The Thirteenth Card.",
+      "nodeId": "Us1AM0vyZMJgDcc33hNj",
+      "sessionIds": [
+        "JY7cYL0Es4jir9z7RPCK"
+      ],
+      "textSha256": "621b6de51c283e31d24527bd3c991a65378984067c0cabcccf748f39493ac415",
+      "generationId": "58kNvvc9sF9GOWfJWXP8",
+      "credits": 16.498350000000002,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/b909873af1e8a3d75f5fadc4dd7e74d3fb78f1ff1eb845fcea6b4a2f5edcb051-C01-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/b909873af1e8a3d75f5fadc4dd7e74d3fb78f1ff1eb845fcea6b4a2f5edcb051-C01-title.mp3",
+        "sha256": "b909873af1e8a3d75f5fadc4dd7e74d3fb78f1ff1eb845fcea6b4a2f5edcb051",
+        "bytes": 49351,
+        "seconds": 1.985306,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/87828b528c0e689b7d149ee2c74898f3d94aec81a69a4ebaa1dec428a9bbf351-C01-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/87828b528c0e689b7d149ee2c74898f3d94aec81a69a4ebaa1dec428a9bbf351-C01-title.mp3",
+        "sha256": "87828b528c0e689b7d149ee2c74898f3d94aec81a69a4ebaa1dec428a9bbf351",
+        "bytes": 24181,
+        "seconds": 1.985306,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.12,
+        "truePeakDBTP": -2.39
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.395
+        },
+        {
+          "text": "One.",
+          "type": "word",
+          "start": 0.488,
+          "end": 0.743
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 0.778,
+          "end": 0.882
+        },
+        {
+          "text": "Thirteenth",
+          "type": "word",
+          "start": 0.94,
+          "end": 1.393
+        },
+        {
+          "text": "Card.",
+          "type": "word",
+          "start": 1.44,
+          "end": 1.95
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 1.9504761904761905
+    },
+    {
+      "chapter": "C02",
+      "prompt": "Chapter Two. The Midnight Railway.",
+      "nodeId": "3weZ5nadBxsMCv0YOEWy",
+      "sessionIds": [
+        "nh5ZvVbDsNRa7eVXs6EG"
+      ],
+      "textSha256": "d7a77a09fe0757c7dfc04ac275343b97dffdaf4cd9084f635b4f4d29a262e963",
+      "generationId": "rP7effi8VI5G6v8qtmTL",
+      "credits": 16.9983,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/8b53ec13f3c76b2a8bbeb9703a8e6f59b35c6128ef767da014fcdb82d9f92726-C02-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/8b53ec13f3c76b2a8bbeb9703a8e6f59b35c6128ef767da014fcdb82d9f92726-C02-title.mp3",
+        "sha256": "8b53ec13f3c76b2a8bbeb9703a8e6f59b35c6128ef767da014fcdb82d9f92726",
+        "bytes": 60636,
+        "seconds": 2.690612,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/cc91be18a072eb974d6297d09994710aaf3572399e7ee59175bef9d08d16da0f-C02-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/cc91be18a072eb974d6297d09994710aaf3572399e7ee59175bef9d08d16da0f-C02-title.mp3",
+        "sha256": "cc91be18a072eb974d6297d09994710aaf3572399e7ee59175bef9d08d16da0f",
+        "bytes": 32644,
+        "seconds": 2.690612,
+        "format": "audio/mpeg",
+        "integratedLUFS": -17.98,
+        "truePeakDBTP": -2.85
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.418
+        },
+        {
+          "text": "Two.",
+          "type": "word",
+          "start": 0.464,
+          "end": 0.906
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 1.289,
+          "end": 1.428
+        },
+        {
+          "text": "Midnight",
+          "type": "word",
+          "start": 1.498,
+          "end": 1.892
+        },
+        {
+          "text": "Railway.",
+          "type": "word",
+          "start": 1.95,
+          "end": 2.647
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 2.647074829931973
+    },
+    {
+      "chapter": "C03",
+      "prompt": "Chapter Three. The Market of Forgotten Things.",
+      "nodeId": "uFEGsyKbAsuxi9HGrSyq",
+      "sessionIds": [
+        "rUUiHVqO1xrAB0hy335z"
+      ],
+      "textSha256": "6e340486b8aa7653c7c6aee9d9ef2bfaec2ec586a705060434133f9d79b47e66",
+      "generationId": "QwNmrK1Vsj43XWVmSUHR",
+      "credits": 22.997700000000002,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/9e1a4be47603e583f49b9827ba899f83c76d28d69ff9d1d6e81cd1af52534f3d-C03-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/9e1a4be47603e583f49b9827ba899f83c76d28d69ff9d1d6e81cd1af52534f3d-C03-title.mp3",
+        "sha256": "9e1a4be47603e583f49b9827ba899f83c76d28d69ff9d1d6e81cd1af52534f3d",
+        "bytes": 80698,
+        "seconds": 3.94449,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/a0550313478d6901bb15902802a43fddcdfcfebdbc4a2ab8ba23f5443699f1c4-C03-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/a0550313478d6901bb15902802a43fddcdfcfebdbc4a2ab8ba23f5443699f1c4-C03-title.mp3",
+        "sha256": "a0550313478d6901bb15902802a43fddcdfcfebdbc4a2ab8ba23f5443699f1c4",
+        "bytes": 47691,
+        "seconds": 3.94449,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.2,
+        "truePeakDBTP": -2.27
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.488
+        },
+        {
+          "text": "Three.",
+          "type": "word",
+          "start": 0.569,
+          "end": 0.998
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 1.324,
+          "end": 1.463
+        },
+        {
+          "text": "Market",
+          "type": "word",
+          "start": 1.533,
+          "end": 1.997
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 2.113,
+          "end": 2.276
+        },
+        {
+          "text": "Forgotten",
+          "type": "word",
+          "start": 2.392,
+          "end": 3.019
+        },
+        {
+          "text": "Things.",
+          "type": "word",
+          "start": 3.1,
+          "end": 3.901
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 3.900952380952381
+    },
+    {
+      "chapter": "C04",
+      "prompt": "Chapter Four. A Recipe for Moonlight.",
+      "nodeId": "Rq0MNJof668j4gtK7wLi",
+      "sessionIds": [
+        "VlUdM598VOsDpsHMksWE"
+      ],
+      "textSha256": "fd18d1ec9c4175aa533879cb874424856d86b7c7f6e826e9a4a77c6ac459d315",
+      "generationId": "t80WiQ2dM1QVtZl0CFmO",
+      "credits": 18.49815,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/e4760c01d614203d591afbbc3b631f3eff80482ab45d6df1c09672da4b690d1c-C04-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/e4760c01d614203d591afbbc3b631f3eff80482ab45d6df1c09672da4b690d1c-C04-title.mp3",
+        "sha256": "e4760c01d614203d591afbbc3b631f3eff80482ab45d6df1c09672da4b690d1c",
+        "bytes": 53113,
+        "seconds": 2.220408,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/1e1043a3dd14c4a37e62df9c49d5ff35f891f4f4f706e00f08f0029af75e2f2f-C04-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/1e1043a3dd14c4a37e62df9c49d5ff35f891f4f4f706e00f08f0029af75e2f2f-C04-title.mp3",
+        "sha256": "1e1043a3dd14c4a37e62df9c49d5ff35f891f4f4f706e00f08f0029af75e2f2f",
+        "bytes": 27002,
+        "seconds": 2.220408,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.18,
+        "truePeakDBTP": -2.22
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.383
+        },
+        {
+          "text": "Four.",
+          "type": "word",
+          "start": 0.453,
+          "end": 0.801
+        },
+        {
+          "text": "A",
+          "type": "word",
+          "start": 0.975,
+          "end": 1.045
+        },
+        {
+          "text": "Recipe",
+          "type": "word",
+          "start": 1.126,
+          "end": 1.486
+        },
+        {
+          "text": "for",
+          "type": "word",
+          "start": 1.544,
+          "end": 1.649
+        },
+        {
+          "text": "Moonlight.",
+          "type": "word",
+          "start": 1.695,
+          "end": 2.183
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 2.182675736961451
+    },
+    {
+      "chapter": "C05",
+      "prompt": "Chapter Five. The Painted Door.",
+      "nodeId": "Ot1o5ieW7DMn04MgrgQB",
+      "sessionIds": [
+        "SpIQSi3wBNsRSZykIPmg"
+      ],
+      "textSha256": "ab90d7b9e19183a6b766392c8961439683921c4a22609d04b7867b09a272208e",
+      "generationId": "QuatsQO6M1Xsb2GAgFy5",
+      "credits": 15.498449999999998,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/825f717a6734ec9cc4e7e4cd68252a88efd7e796adf75ba56e9d8f5341df9dfe-C05-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/825f717a6734ec9cc4e7e4cd68252a88efd7e796adf75ba56e9d8f5341df9dfe-C05-title.mp3",
+        "sha256": "825f717a6734ec9cc4e7e4cd68252a88efd7e796adf75ba56e9d8f5341df9dfe",
+        "bytes": 48098,
+        "seconds": 1.906939,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/917a51bb7358ad7e2f9979b83e2f2d4ed3c9f22148648ecb79f0ca20264aa51f-C05-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/917a51bb7358ad7e2f9979b83e2f2d4ed3c9f22148648ecb79f0ca20264aa51f-C05-title.mp3",
+        "sha256": "917a51bb7358ad7e2f9979b83e2f2d4ed3c9f22148648ecb79f0ca20264aa51f",
+        "bytes": 23240,
+        "seconds": 1.906939,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.14,
+        "truePeakDBTP": -2.42
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.372
+        },
+        {
+          "text": "Five.",
+          "type": "word",
+          "start": 0.441,
+          "end": 0.801
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 0.836,
+          "end": 0.929
+        },
+        {
+          "text": "Painted",
+          "type": "word",
+          "start": 0.987,
+          "end": 1.382
+        },
+        {
+          "text": "Door.",
+          "type": "word",
+          "start": 1.44,
+          "end": 1.858
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 1.8575963718820863
+    },
+    {
+      "chapter": "C06",
+      "prompt": "Chapter Six. The Forest of Sleeping Stars.",
+      "nodeId": "NwXODuAcoQDuRhVZkbCb",
+      "sessionIds": [
+        "TSIKQo0TpbLYK8XSou5Y"
+      ],
+      "textSha256": "f460fc1d1577471e12a24f83f623abb11e4ac314155d1bc28f4d5116517eb9c0",
+      "generationId": "9N7l2XfAV1A48az7PBom",
+      "credits": 20.9979,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/6eb70389f21f070049141f39d8ea2a4aab4163b3f0473aeace1968af2b3fd1a2-C06-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/6eb70389f21f070049141f39d8ea2a4aab4163b3f0473aeace1968af2b3fd1a2-C06-title.mp3",
+        "sha256": "6eb70389f21f070049141f39d8ea2a4aab4163b3f0473aeace1968af2b3fd1a2",
+        "bytes": 57711,
+        "seconds": 2.507755,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/c7da3567bb1691ed7e9f57b329d8d256a7569db0866a352f29ca0ba915ddf2bc-C06-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/c7da3567bb1691ed7e9f57b329d8d256a7569db0866a352f29ca0ba915ddf2bc-C06-title.mp3",
+        "sha256": "c7da3567bb1691ed7e9f57b329d8d256a7569db0866a352f29ca0ba915ddf2bc",
+        "bytes": 30450,
+        "seconds": 2.507755,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.01,
+        "truePeakDBTP": -2.46
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.383
+        },
+        {
+          "text": "Six.",
+          "type": "word",
+          "start": 0.441,
+          "end": 0.836
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 0.952,
+          "end": 1.068
+        },
+        {
+          "text": "Forest",
+          "type": "word",
+          "start": 1.126,
+          "end": 1.428
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 1.474,
+          "end": 1.533
+        },
+        {
+          "text": "Sleeping",
+          "type": "word",
+          "start": 1.567,
+          "end": 1.892
+        },
+        {
+          "text": "Stars.",
+          "type": "word",
+          "start": 1.939,
+          "end": 2.461
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 2.461315192743764
+    },
+    {
+      "chapter": "C07",
+      "prompt": "Chapter Seven. The Masquerade of Frost.",
+      "nodeId": "sRxB2dOFKIfEX8q5cUkZ",
+      "sessionIds": [
+        "fti0zadFShK0FekcyQOC"
+      ],
+      "textSha256": "fca5dd39706e3b0d3549508da69f714ce322dd67cde646b50855770e946d45a1",
+      "generationId": "JXV4sRvLvpzczFEpoGay",
+      "credits": 19.49805,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/0529bbe4c0445271d2bf2912474330bf996c421580f7350ae53933736e9a6063-C07-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/0529bbe4c0445271d2bf2912474330bf996c421580f7350ae53933736e9a6063-C07-title.mp3",
+        "sha256": "0529bbe4c0445271d2bf2912474330bf996c421580f7350ae53933736e9a6063",
+        "bytes": 50187,
+        "seconds": 2.037551,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/b45acf6a9979a1e1e5a719213dfd9135ba1df50c57d04187d725e80fb9903315-C07-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/b45acf6a9979a1e1e5a719213dfd9135ba1df50c57d04187d725e80fb9903315-C07-title.mp3",
+        "sha256": "b45acf6a9979a1e1e5a719213dfd9135ba1df50c57d04187d725e80fb9903315",
+        "bytes": 24808,
+        "seconds": 2.037551,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.2,
+        "truePeakDBTP": -2.06
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.348
+        },
+        {
+          "text": "Seven.",
+          "type": "word",
+          "start": 0.406,
+          "end": 0.743
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 0.766,
+          "end": 0.859
+        },
+        {
+          "text": "Masquerade",
+          "type": "word",
+          "start": 0.906,
+          "end": 1.393
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 1.416,
+          "end": 1.474
+        },
+        {
+          "text": "Frost.",
+          "type": "word",
+          "start": 1.521,
+          "end": 1.997
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 1.9969160997732427
+    },
+    {
+      "chapter": "C08",
+      "prompt": "Chapter Eight. The Kingdom of Eternal Eve.",
+      "nodeId": "f0DpK15Mhtri4a2O5LCh",
+      "sessionIds": [
+        "ubnbBdtX2pubYQoh0F4R"
+      ],
+      "textSha256": "20de29ac1d42a138dd53cc01a08572a13bef38be9f0d4fbea0c29cfe9923e111",
+      "generationId": "fOWuweTWTzTrQWYVq51q",
+      "credits": 20.9979,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/6056e9de1d9969d9421e797e458a7eac48561aecfcd2565dc5bc1ba1e57f1f61-C08-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/6056e9de1d9969d9421e797e458a7eac48561aecfcd2565dc5bc1ba1e57f1f61-C08-title.mp3",
+        "sha256": "6056e9de1d9969d9421e797e458a7eac48561aecfcd2565dc5bc1ba1e57f1f61",
+        "bytes": 57711,
+        "seconds": 2.507755,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/08df6a969503996f0fbadc8ed99b0e45375399231a36ffdba5a75fb2aac27a57-C08-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/08df6a969503996f0fbadc8ed99b0e45375399231a36ffdba5a75fb2aac27a57-C08-title.mp3",
+        "sha256": "08df6a969503996f0fbadc8ed99b0e45375399231a36ffdba5a75fb2aac27a57",
+        "bytes": 30450,
+        "seconds": 2.507755,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.06,
+        "truePeakDBTP": -2.37
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.36
+        },
+        {
+          "text": "Eight.",
+          "type": "word",
+          "start": 0.43,
+          "end": 0.72
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 0.894,
+          "end": 1.033
+        },
+        {
+          "text": "Kingdom",
+          "type": "word",
+          "start": 1.103,
+          "end": 1.44
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 1.486,
+          "end": 1.556
+        },
+        {
+          "text": "Eternal",
+          "type": "word",
+          "start": 1.625,
+          "end": 2.02
+        },
+        {
+          "text": "Eve.",
+          "type": "word",
+          "start": 2.101,
+          "end": 2.461
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 2.461315192743764
+    },
+    {
+      "chapter": "C09",
+      "prompt": "Chapter Nine. A Witch's Promise.",
+      "nodeId": "1kvn67awOSCD4hrTchfZ",
+      "sessionIds": [
+        "hthyP3ir6x9uj8Z8ZgOI"
+      ],
+      "textSha256": "6aabec25f60f84833aa4cc3d407b5158589361a53483447fb43192ca82977460",
+      "generationId": "Qfv1DGE7mTmUHPbvtsHh",
+      "credits": 15.998400000000002,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/cd78d9c1ce0072c2adb1a4889ee255bbad7d017827839bf2805d3a30ad0845eb-C09-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/cd78d9c1ce0072c2adb1a4889ee255bbad7d017827839bf2805d3a30ad0845eb-C09-title.mp3",
+        "sha256": "cd78d9c1ce0072c2adb1a4889ee255bbad7d017827839bf2805d3a30ad0845eb",
+        "bytes": 50187,
+        "seconds": 2.037551,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/6eb65d325c4df634f5435541f63b831d8a99db35953203932af7a2e105b55f04-C09-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/6eb65d325c4df634f5435541f63b831d8a99db35953203932af7a2e105b55f04-C09-title.mp3",
+        "sha256": "6eb65d325c4df634f5435541f63b831d8a99db35953203932af7a2e105b55f04",
+        "bytes": 24808,
+        "seconds": 2.037551,
+        "format": "audio/mpeg",
+        "integratedLUFS": -17.98,
+        "truePeakDBTP": -2.53
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.36
+        },
+        {
+          "text": "Nine.",
+          "type": "word",
+          "start": 0.418,
+          "end": 0.708
+        },
+        {
+          "text": "A",
+          "type": "word",
+          "start": 0.801,
+          "end": 0.882
+        },
+        {
+          "text": "Witch's",
+          "type": "word",
+          "start": 0.952,
+          "end": 1.277
+        },
+        {
+          "text": "Promise.",
+          "type": "word",
+          "start": 1.335,
+          "end": 1.997
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 1.9969160997732427
+    },
+    {
+      "chapter": "C10",
+      "prompt": "Chapter Ten. When the Winter Star Returns.",
+      "nodeId": "q0CNc5g5kppELrAQarb2",
+      "sessionIds": [
+        "LjLltqvtuekht9A4iIQH"
+      ],
+      "textSha256": "fca6d302c559f0ee56ea8db3f0c00256d44eace3a393130f3b2d94be02304e2a",
+      "generationId": "3w3ahICC3GYS8R8GBfIu",
+      "credits": 20.9979,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/fcfe24f6db782ae21f255e4df9867f2818dca4d72029ff06a10ee518b793ed66-C10-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/fcfe24f6db782ae21f255e4df9867f2818dca4d72029ff06a10ee518b793ed66-C10-title.mp3",
+        "sha256": "fcfe24f6db782ae21f255e4df9867f2818dca4d72029ff06a10ee518b793ed66",
+        "bytes": 58964,
+        "seconds": 2.586122,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/0e5d1dffdee2658b3b92e4bdf70e524153dac88e30abbb64bad5c39ef003ab4a-C10-title.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-announcements/playback/0e5d1dffdee2658b3b92e4bdf70e524153dac88e30abbb64bad5c39ef003ab4a-C10-title.mp3",
+        "sha256": "0e5d1dffdee2658b3b92e4bdf70e524153dac88e30abbb64bad5c39ef003ab4a",
+        "bytes": 31390,
+        "seconds": 2.586122,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.0,
+        "truePeakDBTP": -2.47
+      },
+      "alignment": [
+        {
+          "text": "Chapter",
+          "type": "word",
+          "start": 0,
+          "end": 0.476
+        },
+        {
+          "text": "Ten.",
+          "type": "word",
+          "start": 0.534,
+          "end": 0.824
+        },
+        {
+          "text": "When",
+          "type": "word",
+          "start": 0.848,
+          "end": 0.987
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 1.022,
+          "end": 1.091
+        },
+        {
+          "text": "Winter",
+          "type": "word",
+          "start": 1.126,
+          "end": 1.37
+        },
+        {
+          "text": "Star",
+          "type": "word",
+          "start": 1.416,
+          "end": 1.637
+        },
+        {
+          "text": "Returns.",
+          "type": "word",
+          "start": 1.707,
+          "end": 2.554
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "providerDuration": 2.5541950113378684
+    }
+  ],
+  "balanceBeforeDisplayed": 37830,
+  "balanceAfterDisplayed": 37643,
+  "displayedDeduction": 187,
+  "receiptToDisplayDifference": 1.9811,
+  "ceiling": 1000,
+  "headroom": 811.0189,
+  "flowId": "ts2A5CbWa30BWq46oiUb"
+}

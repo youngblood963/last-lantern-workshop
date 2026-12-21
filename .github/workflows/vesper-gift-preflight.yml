@@ -19,7 +19,10 @@ jobs:
           mkdir -p stage/screenshots
           python3 -m http.server 8769 > /tmp/gift-server.log 2>&1 &
           node stage/gift-qa.cjs
-      - run: node stage/real-gift.cjs
+      - run: |
+          for i in $(seq 1 40); do if curl -fsSL --range 0-1023 -o /tmp/night-ready 'https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/playback/20e24b8344c0cd4c8abbd46b43b7fffa73b656b5f2b17d17ee41cb1e05cd6a17-a-quiet-night.mp3'; then break; fi; sleep 15; done
+          test -s /tmp/night-ready
+          node stage/real-gift.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

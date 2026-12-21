@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "chapter": "C08",
+  "illustrations": [
+    {
+      "assetId": "wintermere-chapter-08",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-08/f16bc629de9b23d4b74215ed21a6b2f81153f735fb19687b2f9ac3f668f529e4-C08-archive-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/f16bc629de9b23d4b74215ed21a6b2f81153f735fb19687b2f9ac3f668f529e4-C08-archive-master.png",
+        "sha256": "f16bc629de9b23d4b74215ed21a6b2f81153f735fb19687b2f9ac3f668f529e4",
+        "bytes": 2801917,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-08/8c59dd193f3ac4776f991ef69f0f0bc6f4aa70c799155c2dbc5d58afae9a6aab-C08-archive.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/8c59dd193f3ac4776f991ef69f0f0bc6f4aa70c799155c2dbc5d58afae9a6aab-C08-archive.webp",
+        "sha256": "8c59dd193f3ac4776f991ef69f0f0bc6f4aa70c799155c2dbc5d58afae9a6aab",
+        "bytes": 408388,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-08-garden",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-08/9e88c3454b8106656b2f83e44f4835fa7ee7c2e7eedc6b87fe38498aa568c569-C08-garden-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/9e88c3454b8106656b2f83e44f4835fa7ee7c2e7eedc6b87fe38498aa568c569-C08-garden-master.png",
+        "sha256": "9e88c3454b8106656b2f83e44f4835fa7ee7c2e7eedc6b87fe38498aa568c569",
+        "bytes": 2933508,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-08/0cbd049cb14c4e85ac6f88e1897a0db3d30603d7da71e07879041087cf6d4f56-C08-garden.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/0cbd049cb14c4e85ac6f88e1897a0db3d30603d7da71e07879041087cf6d4f56-C08-garden.webp",
+        "sha256": "0cbd049cb14c4e85ac6f88e1897a0db3d30603d7da71e07879041087cf6d4f56",
+        "bytes": 426828,
+        "format": "image/webp"
+      }
+    }
+  ]
+}

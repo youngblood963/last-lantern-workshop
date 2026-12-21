@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "adventure": "the-witch-of-wintermere",
+  "chapter": "C08",
+  "voice": "Abomination",
+  "voiceId": "IoYzRS12X8pWOx3EMbOu",
+  "model": "eleven_multilingual_v2",
+  "date": "2026-12-21",
+  "notes": "Approved prose only, single takes, default model settings. Original masters untouched; normalized 44.1 kHz mono 96 kbps playback. Decoded and measured; full owner listening review pending.",
+  "estimatedCredits": 10436.45625,
+  "generationReceiptCredits": 10436.45625,
+  "passages": [
+    {
+      "passage": "C08-P01",
+      "textSha256": "51ad589cd868ae38a5423cc41478e56e59ddc6080ee6f6602268c0909d3cf86f",
+      "generationId": "UldP1PwroihZFIiNBkEc",
+      "credits": 525.44745,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/f39b57bd19d440c302c81d8cc441125919b10d288b1fc330476c3216d156c467-C08-P01.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/f39b57bd19d440c302c81d8cc441125919b10d288b1fc330476c3216d156c467-C08-P01.mp3",
+        "sha256": "f39b57bd19d440c302c81d8cc441125919b10d288b1fc330476c3216d156c467",
+        "bytes": 1140225,
+        "seconds": 70.164898,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/881bbd575b4c0838c2eff297af2cfa2e72e22c042bddc41cad4a33acba2d9b3b-C08-P01.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/881bbd575b4c0838c2eff297af2cfa2e72e22c042bddc41cad4a33acba2d9b3b-C08-P01.mp3",
+        "sha256": "881bbd575b4c0838c2eff297af2cfa2e72e22c042bddc41cad4a33acba2d9b3b",
+        "bytes": 842336,
+        "seconds": 70.164898,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.48,
+        "truePeakDBTP": -1.29
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P02",
+      "textSha256": "f52a8cd2aa734abf1811054bdbfaae11ca08ba77647102805b4c965ed557dc29",
+      "generationId": "4Jl0wiOxVfRFex3cIDVU",
+      "credits": 553.44465,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/b73260d742c1ecec126cc8b8250d78d5ac6effcd9ce5193edd06caf1772d45c0-C08-P02.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/b73260d742c1ecec126cc8b8250d78d5ac6effcd9ce5193edd06caf1772d45c0-C08-P02.mp3",
+        "sha256": "b73260d742c1ecec126cc8b8250d78d5ac6effcd9ce5193edd06caf1772d45c0",
+        "bytes": 1194978,
+        "seconds": 73.586939,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d5dbfb81cc4809309004917963a661fc6f0d50ffc93eaf683deb0104536b5d53-C08-P02.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d5dbfb81cc4809309004917963a661fc6f0d50ffc93eaf683deb0104536b5d53-C08-P02.mp3",
+        "sha256": "d5dbfb81cc4809309004917963a661fc6f0d50ffc93eaf683deb0104536b5d53",
+        "bytes": 883400,
+        "seconds": 73.586939,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.45,
+        "truePeakDBTP": -1.64
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P03",
+      "textSha256": "f62c7293be869983a235b87ec10ac2a253114c0a9c7a53c062a4b402b27045c7",
+      "generationId": "ByH6wNEk0sWNCcmiAJB9",
+      "credits": 536.4463499999999,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/650adbfd12801079a765846bc14d5e52598ca1e6d23b53b0227a3fdffaf2844d-C08-P03.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/650adbfd12801079a765846bc14d5e52598ca1e6d23b53b0227a3fdffaf2844d-C08-P03.mp3",
+        "sha256": "650adbfd12801079a765846bc14d5e52598ca1e6d23b53b0227a3fdffaf2844d",
+        "bytes": 1201247,
+        "seconds": 73.978776,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/18bf7d83f7fea5ae7e3c61efbfcc9c0f2fcff4925c8612ae5c8a1e8edb645780-C08-P03.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/18bf7d83f7fea5ae7e3c61efbfcc9c0f2fcff4925c8612ae5c8a1e8edb645780-C08-P03.mp3",
+        "sha256": "18bf7d83f7fea5ae7e3c61efbfcc9c0f2fcff4925c8612ae5c8a1e8edb645780",
+        "bytes": 888102,
+        "seconds": 73.978776,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.54,
+        "truePeakDBTP": -1.22
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P04",
+      "textSha256": "333906890205af98fa0f09119de032de898b700fa086a727a55ee87a4cb940ce",
+      "generationId": "HHLKo3YA9DBD9NZxjKpi",
+      "credits": 533.44665,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/131ee72617701980a275cf82ed7f13c85398c0f96b134a03163b7f3d18791718-C08-P04.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/131ee72617701980a275cf82ed7f13c85398c0f96b134a03163b7f3d18791718-C08-P04.mp3",
+        "sha256": "131ee72617701980a275cf82ed7f13c85398c0f96b134a03163b7f3d18791718",
+        "bytes": 1140225,
+        "seconds": 70.164898,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/e21530c5fddd45734cb93117b627b0956fc4817675532ac79b1f271d22ef18d9-C08-P04.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/e21530c5fddd45734cb93117b627b0956fc4817675532ac79b1f271d22ef18d9-C08-P04.mp3",
+        "sha256": "e21530c5fddd45734cb93117b627b0956fc4817675532ac79b1f271d22ef18d9",
+        "bytes": 842336,
+        "seconds": 70.164898,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.55,
+        "truePeakDBTP": -1.53
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P05",
+      "textSha256": "23b696b3d844739531d57f930d51468f89b1b36529735422d025f0d964d5d36a",
+      "generationId": "JGruenV2aEjGefqRJiel",
+      "credits": 552.44475,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/2f7c7a36f9cf556000017d8ea93441ab7a26aaf1568af690851cec118e9f0df4-C08-P05.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/2f7c7a36f9cf556000017d8ea93441ab7a26aaf1568af690851cec118e9f0df4-C08-P05.mp3",
+        "sha256": "2f7c7a36f9cf556000017d8ea93441ab7a26aaf1568af690851cec118e9f0df4",
+        "bytes": 1302811,
+        "seconds": 80.326531,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/5a58372fa5cf2ce2ef706f680731aa0fe8f3373b5dc50bd44d8fe32a1ded5a4b-C08-P05.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/5a58372fa5cf2ce2ef706f680731aa0fe8f3373b5dc50bd44d8fe32a1ded5a4b-C08-P05.mp3",
+        "sha256": "5a58372fa5cf2ce2ef706f680731aa0fe8f3373b5dc50bd44d8fe32a1ded5a4b",
+        "bytes": 964275,
+        "seconds": 80.326531,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.48,
+        "truePeakDBTP": -1.6
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P06",
+      "textSha256": "7bba7f3b77c9eb7bd842e833d2332b3457c1f57ee1ca85fff00110d046e179d1",
+      "generationId": "e36VSw9OWqzMVzrWlhiM",
+      "credits": 554.4445499999999,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/9ad486fc61a7cd5a9bec5cf1c857711c5a9b2e632a9eead4bf92eeeb0cd942e4-C08-P06.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/9ad486fc61a7cd5a9bec5cf1c857711c5a9b2e632a9eead4bf92eeeb0cd942e4-C08-P06.mp3",
+        "sha256": "9ad486fc61a7cd5a9bec5cf1c857711c5a9b2e632a9eead4bf92eeeb0cd942e4",
+        "bytes": 1197485,
+        "seconds": 73.743673,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/833babd6e82ba5bc732f1e4daf2632d5e2028dc76d24a3161b0ade66fedd33f6-C08-P06.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/833babd6e82ba5bc732f1e4daf2632d5e2028dc76d24a3161b0ade66fedd33f6-C08-P06.mp3",
+        "sha256": "833babd6e82ba5bc732f1e4daf2632d5e2028dc76d24a3161b0ade66fedd33f6",
+        "bytes": 885281,
+        "seconds": 73.743673,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.61
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P07",
+      "textSha256": "6d30a60549f14ea677249b06ad5676b4fcc4774b8a85686d64317fc78810bd50",
+      "generationId": "tL6z1SIrBhCU4T3SLnlI",
+      "credits": 530.44695,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/2206223c119aaaf03268dc9d12107ad5c8d41f054518fcc24d1137b9f539024f-C08-P07.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/2206223c119aaaf03268dc9d12107ad5c8d41f054518fcc24d1137b9f539024f-C08-P07.mp3",
+        "sha256": "2206223c119aaaf03268dc9d12107ad5c8d41f054518fcc24d1137b9f539024f",
+        "bytes": 1013165,
+        "seconds": 62.223673,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0bdd5749e4d7422ae91a6f22c8c7be61f17deacaf8cd36a2c75b155b9f747493-C08-P07.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0bdd5749e4d7422ae91a6f22c8c7be61f17deacaf8cd36a2c75b155b9f747493-C08-P07.mp3",
+        "sha256": "0bdd5749e4d7422ae91a6f22c8c7be61f17deacaf8cd36a2c75b155b9f747493",
+        "bytes": 747041,
+        "seconds": 62.223673,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.52,
+        "truePeakDBTP": -1.69
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P08",
+      "textSha256": "dccbb65c61fb75401bf76c3fbd1f7b1f23b67fca904397b66b5b553612949134",
+      "generationId": "X7OB0VL4sozzqQCyCPbA",
+      "credits": 538.44615,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/3399879df016c1b38bb942c0a15c2cbde0cbf5e732da77f082ce90bc703dc74e-C08-P08.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/3399879df016c1b38bb942c0a15c2cbde0cbf5e732da77f082ce90bc703dc74e-C08-P08.mp3",
+        "sha256": "3399879df016c1b38bb942c0a15c2cbde0cbf5e732da77f082ce90bc703dc74e",
+        "bytes": 1087980,
+        "seconds": 66.899592,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0044acd245a5b2285a79c8307fd50234d2361551b2b111a984cdfd1763d8b81e-C08-P08.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0044acd245a5b2285a79c8307fd50234d2361551b2b111a984cdfd1763d8b81e-C08-P08.mp3",
+        "sha256": "0044acd245a5b2285a79c8307fd50234d2361551b2b111a984cdfd1763d8b81e",
+        "bytes": 803152,
+        "seconds": 66.899592,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.49,
+        "truePeakDBTP": -1.57
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P09",
+      "textSha256": "75f949fb1e8d9ac9330c4449b9e1a5318093e54e79364b5812a0059e38ebf027",
+      "generationId": "6u1SrR4b1qsNSMhWh9yn",
+      "credits": 540.9459,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/fd15c0062013017bb8f5cd4c8469d00c3bc9b9949a7a4589758ecb9b08f889b0-C08-P09.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/fd15c0062013017bb8f5cd4c8469d00c3bc9b9949a7a4589758ecb9b08f889b0-C08-P09.mp3",
+        "sha256": "fd15c0062013017bb8f5cd4c8469d00c3bc9b9949a7a4589758ecb9b08f889b0",
+        "bytes": 1057887,
+        "seconds": 65.018776,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d7d450a1da1b5522f1c5c0cc558fe90649f395feea9885bb6431b2ed80458f8a-C08-P09.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d7d450a1da1b5522f1c5c0cc558fe90649f395feea9885bb6431b2ed80458f8a-C08-P09.mp3",
+        "sha256": "d7d450a1da1b5522f1c5c0cc558fe90649f395feea9885bb6431b2ed80458f8a",
+        "bytes": 780582,
+        "seconds": 65.018776,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.52,
+        "truePeakDBTP": -1.76
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P10",
+      "textSha256": "9ffae070fd54ecf7d14f3dc1540ddb713655a23eff0357ad9d41b2d2a1046ea2",
+      "generationId": "mcEmkVmjpwy9xYHVMkAB",
+      "credits": 557.4442499999999,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/7e2eb3e8db693625eba0ead2673db16d7b8157709ec0119d61be2b57770ed88a-C08-P10.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/7e2eb3e8db693625eba0ead2673db16d7b8157709ec0119d61be2b57770ed88a-C08-P10.mp3",
+        "sha256": "7e2eb3e8db693625eba0ead2673db16d7b8157709ec0119d61be2b57770ed88a",
+        "bytes": 1192052,
+        "seconds": 73.404082,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/bae428cd391c9890639fb64a2d17be0157c594929f91812ebedcf1c22f49fbae-C08-P10.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/bae428cd391c9890639fb64a2d17be0157c594929f91812ebedcf1c22f49fbae-C08-P10.mp3",
+        "sha256": "bae428cd391c9890639fb64a2d17be0157c594929f91812ebedcf1c22f49fbae",
+        "bytes": 881206,
+        "seconds": 73.404082,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.52,
+        "truePeakDBTP": -1.33
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P11",
+      "textSha256": "4707d6df2051fdefaf567418c89242b7f2f11fe99bf88894224c8a356bfdccdd",
+      "generationId": "CXHTZovAhcBZugguORwk",
+      "credits": 512.9487,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/d4920283ab2810ff51b51e21e81e22304554cabae2cdd8c00180a6940b8ecc6f-C08-P11.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/d4920283ab2810ff51b51e21e81e22304554cabae2cdd8c00180a6940b8ecc6f-C08-P11.mp3",
+        "sha256": "d4920283ab2810ff51b51e21e81e22304554cabae2cdd8c00180a6940b8ecc6f",
+        "bytes": 1074187,
+        "seconds": 66.037551,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/6d5c578ea59579a9f2d57674b3b001e88c416be7ff2361f5b7e3266adadf5063-C08-P11.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/6d5c578ea59579a9f2d57674b3b001e88c416be7ff2361f5b7e3266adadf5063-C08-P11.mp3",
+        "sha256": "6d5c578ea59579a9f2d57674b3b001e88c416be7ff2361f5b7e3266adadf5063",
+        "bytes": 792808,
+        "seconds": 66.037551,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.57,
+        "truePeakDBTP": -1.45
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P12",
+      "textSha256": "b3c261b47e5e0694f4bfce27ed269fa8c60ba1376349d7f171499ee11faf7b29",
+      "generationId": "iNVvt0NEaxHdTfBvURTM",
+      "credits": 559.9440000000001,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/b4c391c682819fcad806212b9e220ccb7ea56695d94c193f251ef3962aaa018b-C08-P12.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/b4c391c682819fcad806212b9e220ccb7ea56695d94c193f251ef3962aaa018b-C08-P12.mp3",
+        "sha256": "b4c391c682819fcad806212b9e220ccb7ea56695d94c193f251ef3962aaa018b",
+        "bytes": 1294870,
+        "seconds": 79.830204,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/89d96fa9dedb9b1b84756acee78f6615725e66674cd22b8f476736bb5c7bdb45-C08-P12.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/89d96fa9dedb9b1b84756acee78f6615725e66674cd22b8f476736bb5c7bdb45-C08-P12.mp3",
+        "sha256": "89d96fa9dedb9b1b84756acee78f6615725e66674cd22b8f476736bb5c7bdb45",
+        "bytes": 958319,
+        "seconds": 79.830204,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.13
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P13",
+      "textSha256": "2ec5713148263981d693bc68d7716a3c07fe5f300e6f2bc6b225ff8e96b911ee",
+      "generationId": "WpuDLRXiijQuZBQX8nQZ",
+      "credits": 494.95050000000003,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/448786e5b67c73ad8a4ff16063f2505c18f24871310d2c09e2033cd7217262fd-C08-P13.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/448786e5b67c73ad8a4ff16063f2505c18f24871310d2c09e2033cd7217262fd-C08-P13.mp3",
+        "sha256": "448786e5b67c73ad8a4ff16063f2505c18f24871310d2c09e2033cd7217262fd",
+        "bytes": 962592,
+        "seconds": 59.062857,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/55202143e439d08746fb3a840daf866fc2dd97990ac8916c9c648127c6e11c27-C08-P13.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/55202143e439d08746fb3a840daf866fc2dd97990ac8916c9c648127c6e11c27-C08-P13.mp3",
+        "sha256": "55202143e439d08746fb3a840daf866fc2dd97990ac8916c9c648127c6e11c27",
+        "bytes": 709111,
+        "seconds": 59.062857,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.46,
+        "truePeakDBTP": -1.78
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P14",
+      "textSha256": "9e878354a67d494e6e96b43a7b4e5bf421efada7a5cb58e2c1520a726e5f9449",
+      "generationId": "UPpPCsuakIIFdA4hpNOv",
+      "credits": 476.45235,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/d519130b6ca6b8d3df9e62449cedb2e762e00c4bfda199df8a626d1d78944959-C08-P14.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/d519130b6ca6b8d3df9e62449cedb2e762e00c4bfda199df8a626d1d78944959-C08-P14.mp3",
+        "sha256": "d519130b6ca6b8d3df9e62449cedb2e762e00c4bfda199df8a626d1d78944959",
+        "bytes": 1073351,
+        "seconds": 65.985306,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/81af0d8f3ca03ba3adddfaffff35d1c7b3952d8dac88cb1566e4460962d02267-C08-P14.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/81af0d8f3ca03ba3adddfaffff35d1c7b3952d8dac88cb1566e4460962d02267-C08-P14.mp3",
+        "sha256": "81af0d8f3ca03ba3adddfaffff35d1c7b3952d8dac88cb1566e4460962d02267",
+        "bytes": 792181,
+        "seconds": 65.985306,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.34
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P15",
+      "textSha256": "4cf2bde49b5ca552325a418d15b1d8dc018fda607010d83ef4fc753e93376c68",
+      "generationId": "beX0tBnpbtRpj015oIfL",
+      "credits": 514.9485,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/455d567f3856f1fc3e89840b200811e3b1b0aee0109457c91d5949d4840d67c6-C08-P15.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/455d567f3856f1fc3e89840b200811e3b1b0aee0109457c91d5949d4840d67c6-C08-P15.mp3",
+        "sha256": "455d567f3856f1fc3e89840b200811e3b1b0aee0109457c91d5949d4840d67c6",
+        "bytes": 1047856,
+        "seconds": 64.391837,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0f57fce6be7e82aab6cd3f0b8727eccb8665d222a3d68c70f5c6c15970bb85d1-C08-P15.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0f57fce6be7e82aab6cd3f0b8727eccb8665d222a3d68c70f5c6c15970bb85d1-C08-P15.mp3",
+        "sha256": "0f57fce6be7e82aab6cd3f0b8727eccb8665d222a3d68c70f5c6c15970bb85d1",
+        "bytes": 773059,
+        "seconds": 64.391837,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.58,
+        "truePeakDBTP": -1.28
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P16",
+      "textSha256": "dce4745310162016b9d23c6e2395e9986a4b6767f0de5b6a748c2ec3a9e9a533",
+      "generationId": "gcnybB9eZI6Kjwrxn9sy",
+      "credits": 559.44405,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/90e24002a663c951b66b3146e4a857e193b64a29e8506084dd83a1c01f02bb5a-C08-P16.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/90e24002a663c951b66b3146e4a857e193b64a29e8506084dd83a1c01f02bb5a-C08-P16.mp3",
+        "sha256": "90e24002a663c951b66b3146e4a857e193b64a29e8506084dd83a1c01f02bb5a",
+        "bytes": 1276062,
+        "seconds": 78.654694,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/413f9a12d77a17c2ff37ae9283642750f6b8264bf886e3ebe858cc36d9d54255-C08-P16.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/413f9a12d77a17c2ff37ae9283642750f6b8264bf886e3ebe858cc36d9d54255-C08-P16.mp3",
+        "sha256": "413f9a12d77a17c2ff37ae9283642750f6b8264bf886e3ebe858cc36d9d54255",
+        "bytes": 944213,
+        "seconds": 78.654694,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.62
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P17",
+      "textSha256": "080598d545de2b69fb1239ecf066fc1c03e0c0676c25d35d65ac63d17c9c82e1",
+      "generationId": "8joyDfS1nRxnLM98jGfv",
+      "credits": 557.9442,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/1d17db45f37c8315ef1141aebd5fdee2b8de44c7a0a347d6eb63e1442a538978-C08-P17.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/1d17db45f37c8315ef1141aebd5fdee2b8de44c7a0a347d6eb63e1442a538978-C08-P17.mp3",
+        "sha256": "1d17db45f37c8315ef1141aebd5fdee2b8de44c7a0a347d6eb63e1442a538978",
+        "bytes": 1210860,
+        "seconds": 74.579592,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/a7676d404aee80fea6e1ef78c0aff3ba81fe021f209f949dcfb4eebbc90c4195-C08-P17.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/a7676d404aee80fea6e1ef78c0aff3ba81fe021f209f949dcfb4eebbc90c4195-C08-P17.mp3",
+        "sha256": "a7676d404aee80fea6e1ef78c0aff3ba81fe021f209f949dcfb4eebbc90c4195",
+        "bytes": 895312,
+        "seconds": 74.579592,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.5,
+        "truePeakDBTP": -1.27
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P18",
+      "textSha256": "34128384ee915bc8d53c8b50d8449495963cf60839148c202d4bba94f70762d3",
+      "generationId": "S7CXPGPrbJIUdqhIEJLL",
+      "credits": 599.9399999999999,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/22bc9bb0e23ba9014fe22f2299637f7f02d4f3e73b07d49982954528d2ebc651-C08-P18.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/22bc9bb0e23ba9014fe22f2299637f7f02d4f3e73b07d49982954528d2ebc651-C08-P18.mp3",
+        "sha256": "22bc9bb0e23ba9014fe22f2299637f7f02d4f3e73b07d49982954528d2ebc651",
+        "bytes": 1189126,
+        "seconds": 73.221224,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d0fe3e052feaf843118166b2ca00fc4563a0701042e11528b72e3fe18ebe1598-C08-P18.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d0fe3e052feaf843118166b2ca00fc4563a0701042e11528b72e3fe18ebe1598-C08-P18.mp3",
+        "sha256": "d0fe3e052feaf843118166b2ca00fc4563a0701042e11528b72e3fe18ebe1598",
+        "bytes": 879012,
+        "seconds": 73.221224,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.44,
+        "truePeakDBTP": -1.81
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    },
+    {
+      "passage": "C08-P19",
+      "textSha256": "2f85c27630bf07eb66f6fe0205aa71ad922860eb45b998754929b3f8b4ca55f5",
+      "generationId": "TYyNVzE48bDlKGSeWlpw",
+      "credits": 736.9263,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/604c6a2e7417727e7226aa8abab11ccd97a066d2d1b11c946ce8f66cffc431aa-C08-P19.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/604c6a2e7417727e7226aa8abab11ccd97a066d2d1b11c946ce8f66cffc431aa-C08-P19.mp3",
+        "sha256": "604c6a2e7417727e7226aa8abab11ccd97a066d2d1b11c946ce8f66cffc431aa",
+        "bytes": 1559856,
+        "seconds": 96.391837,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/9f0c5ab8e779491746183e0007dfc349e442f1f66963df26ff42918235caabf5-C08-P19.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/9f0c5ab8e779491746183e0007dfc349e442f1f66963df26ff42918235caabf5-C08-P19.mp3",
+        "sha256": "9f0c5ab8e779491746183e0007dfc349e442f1f66963df26ff42918235caabf5",
+        "bytes": 1157059,
+        "seconds": 96.391837,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.5,
+        "truePeakDBTP": -1.42
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2"
+    }
+  ],
+  "balanceBeforeDisplayed": 73202,
+  "balanceAfterDisplayed": 62770,
+  "displayedDeduction": 10432,
+  "receiptVsDisplayedDifference": 4.45625,
+  "recoveryNote": "Recovered 19 original receipts and all 38 audio files. All receipt and asset hashes verified; live dashboard balance verified. Text-to-speech history search did not expose the MCP-generated recording; no extra generation attempted."
+}

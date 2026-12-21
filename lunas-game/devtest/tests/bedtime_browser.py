@@ -109,15 +109,15 @@ try:
    page.get_by_role('button',name='Begin Adventure',exact=True).click()
    def finish_speech():
     page.evaluate("()=>{for(let i=0;i<600;i++){if(__speech.current)__finish();else if(__recorded&&!__recorded.paused)__finishRecording();else break;}}")
-   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','Join the woman with the silver birdcage.','Offer to return the forgotten wooden bird.',"Temporarily leave a small memory and examine the traveler's recollection.",'Show Rowan the dark star on the thirteenth card.','Bake a moonlit loaf to share with the passengers.','Examine the painted door and its unfamiliar details.','Paint a small image of home to carry on your journey.','Ask the lantern keeper what she witnessed when morning failed.',"Accept Rowan's invitation to dance.",'Continue the search for the Winter Star.']:
+   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','Join the woman with the silver birdcage.','Offer to return the forgotten wooden bird.',"Temporarily leave a small memory and examine the traveler's recollection.",'Show Rowan the dark star on the thirteenth card.','Bake a moonlit loaf to share with the passengers.','Examine the painted door and its unfamiliar details.','Paint a small image of home to carry on your journey.','Ask the lantern keeper what she witnessed when morning failed.',"Accept Rowan's invitation to dance.",'Continue the search for the Winter Star.','Examine the reflection held by the sealed lantern.','Continue with Rowan to investigate the tower of morning.']:
     finish_speech()
     assert page.get_by_role('button',name=label,exact=True).is_enabled()
     page.get_by_role('button',name=label,exact=True).click()
    finish_speech()
    assert page.get_by_role('heading',name='Chapter complete',exact=True).is_visible()
    manual_winter=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")
-   assert manual_winter['passage']=='C07-P14' and manual_winter['flags']['heard_first_light_witness'] and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
-   page.wait_for_function("document.querySelector('.scene img')?.src.includes('/artwork/chapter-07/') && document.querySelector('.scene img')?.naturalWidth>0")
+   assert manual_winter['passage']=='C08-P14' and manual_winter['flags']['heard_first_light_witness'] and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   page.wait_for_function("document.querySelector('.scene img')?.src.includes('/artwork/chapter-08/') && document.querySelector('.scene img')?.naturalWidth>0")
    spoken=page.evaluate("__said.join(' ')")
    for forbidden in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','End of Chapter One','C01-P15','Choose Your Journey']:
     assert forbidden not in spoken
@@ -140,12 +140,12 @@ try:
        const button=t=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===t);
        button(mode==='adventure'?'Begin Adventure':'Play').click();for(let i=0;i<expected.length;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
         const decision=decisions.find(x=>x.step===i);if(mode==='adventure'&&decision){const choices=host.querySelectorAll('.choices button');if(choices.length!==decision.count||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[decision.index].click()}}
-       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C07-P14'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
-      try{for(let f=0;f<2;f++)for(let a=0;a<2;a++)for(let h=0;h<2;h++)for(let w=0;w<2;w++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[(f+a+h)%3,(f+h)%3,(a+h)%3,(f+a)%3,(f+h)%2,(a+h)%2,(f+a)%2,f,a,h,w,(f+h)%2,0]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
+       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C08-P14'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
+      try{for(let f=0;f<2;f++)for(let a=0;a<2;a++)for(let h=0;h<2;h++)for(let w=0;w<2;w++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[(f+a+h)%3,(f+h)%3,(a+h)%3,(f+a)%3,(f+h)%2,(a+h)%2,(f+a)%2,f,a,h,w,(f+h)%2,0,(a+w)%2,0]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
    assert routes==32,routes
    if mobile:
     cdp=page.context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
-   perf=page.evaluate("""()=>{let t=[],d=AdventurePackages[2],E=AdventureEngine;for(let i=0;i<20;i++){let start=performance.now();let errors=E.validate(d),graph=E.autoGraph(d);if(errors.length||graph.states.size!==476||graph.truncated)throw Error('Invalid analysis');t.push(performance.now()-start)}return t.sort((a,b)=>a-b)[18]}""")
+   perf=page.evaluate("""()=>{let t=[],d=AdventurePackages[2],E=AdventureEngine;for(let i=0;i<20;i++){let start=performance.now();let errors=E.validate(d),graph=E.autoGraph(d);if(errors.length||graph.states.size!==703||graph.truncated)throw Error('Invalid analysis');t.push(performance.now()-start)}return t.sort((a,b)=>a-b)[18]}""")
    assert perf<1000,perf
    print(f'{width}px optimized analysis p95 {perf:.2f}ms',flush=True)
    if mobile:cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})

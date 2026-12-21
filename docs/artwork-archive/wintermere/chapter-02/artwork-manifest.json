@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "chapter": "C02",
+  "assetId": "wintermere-chapter-02",
+  "playback": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-02/9d30ad6f0b342cc0d5e084288e5756994abc3fade5c6495e399a20f48c10a81e-C02-railway.webp",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-02/9d30ad6f0b342cc0d5e084288e5756994abc3fade5c6495e399a20f48c10a81e-C02-railway.webp",
+    "sha256": "9d30ad6f0b342cc0d5e084288e5756994abc3fade5c6495e399a20f48c10a81e",
+    "bytes": 253066
+  },
+  "master": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-02/C02-railway-master.png",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-02/C02-railway-master.png",
+    "sha256": "f64b088e989e0d029abd93c4cf6a04209498003af97fc55f59d508c2500a6c04",
+    "bytes": 2475626
+  }
+}

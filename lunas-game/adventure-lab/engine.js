@@ -134,7 +134,7 @@ function validate(d,limit=20000,bedtime=false){
   if(!Array.isArray(p.choices)||p.choices.length>100||!Array.isArray(p.variants)||p.variants.length>100){error('passage','Choices and variants must be arrays.',pid);continue;}
   if(p.ending){if(!obj(p.ending)||!idOK(p.ending.id)||typeof p.ending.title!=='string'||!p.ending.title.trim())error('ending','Invalid ending definition.',pid);else{endings++;if(endingIds.has(p.ending.id))error('ending','Duplicate ending ID.',pid);endingIds.add(p.ending.id);}if(p.choices.length)error('ending','Endings cannot contain choices.',pid);}
   else if(!p.choices.length&&!(chapterTerminal(d,p)&&chapterIndex(d,p.chapter)===chs.length-1))error('dead-end','Non-ending passage has no choices or valid unfinished chapter boundary.',pid);
-  if(p.autoAdvance!==undefined&&(typeof p.autoAdvance!=='boolean'||(p.autoAdvance&&(p.choices.length!==1||arr(p.choices[0]?.when).length))))error('auto-advance','Automatic passages must have exactly one unconditional choice.',pid);
+  if(p.autoAdvance!==undefined&&(typeof p.autoAdvance!=='boolean'||(p.autoAdvance&&(!p.choices.length||p.ending))))error('auto-advance','Automatic passages must have a continuation.',pid);
   if(p.futureDestination!==undefined&&(!idOK(p.futureDestination)||!chapterTerminal(d,p)||ids.has(p.futureDestination)))error('chapter-future','A future destination is only allowed on an unfinished terminal chapter boundary and must not already exist.',pid);
   if(chs.length)for(const c of p.choices){const t=pm0.get(c?.to);if(t&&t.chapter!==p.chapter){const j=chapterIndex(d,p.chapter);if(!boundary(d,p)||chs[j+1]?.entry!==t.id)error('chapter-connection','Cross-chapter choices must connect a completion boundary to the next chapter entry.',pid);}else if(t&&boundary(d,p))error('chapter-connection','Chapter completion choices must enter the next chapter.',pid);}
 
@@ -172,6 +172,7 @@ function validate(d,limit=20000,bedtime=false){
   const p=pm.get(s.passage);reached.add(p.id);
   if(terminalPassage(d,p)){if(p.ending)endingReached.add(p.id);terminal.add(k);continue;}
   const choices=available(p,s);if(!choices.length)traps.add(p.id);
+  if(p.autoAdvance&&choices.length!==1&&!issues.some(i=>i.code==='auto-advance'&&i.passage===p.id))error('auto-advance','Automatic passages must have exactly one eligible choice in every reachable state.',p.id);
   for(const c of choices){const next=advance(d,s,p.choices.indexOf(c)),nk=key(next);if(!reverse.has(nk))reverse.set(nk,new Set());reverse.get(nk).add(k);if(!queued.has(nk)){if(queued.size>=limit)truncated=true;else{queued.add(nk);queue.push(next);}}}
  }
  for(const c of chs)if(!reached.has(c.entry))warn('chapter-unreachable','Chapter entry is not reachable: '+c.title,c.entry);
@@ -241,3 +242,4 @@ function storage(d,store,scope='reader'){
 const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,autoCandidates,targetGraph,routeGraph,canFinish,chapters,chapterOf,boundary,chapterTerminal,chapterIndex,chapterLabel,appendChapter,compatible,preferences,preference,destinationPreferences,SURPRISE,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureEngine=api;
 })(globalThis);
+

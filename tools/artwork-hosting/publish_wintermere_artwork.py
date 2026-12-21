@@ -45,5 +45,6 @@ d=json.loads(pkg.removeprefix('globalThis.AdventurePackages.push(').removesuffix
 import base64
 active=next(a for a in data['assets'] if a['revision']==data['activeRevision'] and a['role']=='playback')
 assert hashlib.sha256(base64.b64decode(d['assets'][data['assetId']]['src'].split(',',1)[1])).hexdigest()==active['sha256']
-assert d['cover']==data['assetId'] and len(d['passages'])==15 and all(p['art']==data['assetId'] for p in d['passages'])
+c01=[p for p in d['passages'] if p['chapter']=='C01']
+assert d['cover']==data['assetId'] and len(c01)==15 and all(p['art']==data['assetId'] for p in c01)
 print('Verified cover and all 15 passage artwork references match R2 archive.',flush=True)

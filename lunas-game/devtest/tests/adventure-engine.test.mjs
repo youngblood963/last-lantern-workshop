@@ -85,7 +85,11 @@ test('preference saved only in bedtime, survives advancement and reload; older p
  assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
 });
 
-const witch=AdventurePackages[2];
+const production=AdventurePackages[2];
+// Preserve the exact prior chapter-only state for legacy insertion and save-migration tests.
+const witch=E.clone(production);witch.chapters=witch.chapters.slice(0,1);witch.flags=witch.chapters[0].flags.slice();
+witch.passages=witch.passages.filter(p=>p.chapter==='C01');const c01End=witch.passages.at(-1);c01End.choices=[];delete c01End.autoAdvance;c01End.futureDestination='C02-P01';
+for(const key of Object.keys(witch.assets))if(key==='wintermere-chapter-02'||key.startsWith('narration-c02-'))delete witch.assets[key];
 test('Wintermere supplied manuscript: 15 passages, 9 flags, 27 distinct routes, no permanent ending',()=>{
  assert.equal(witch.passages.length,15);assert.equal(witch.flags.length,9);assert.equal(witch.passages.filter(p=>p.choices.length===3).length,3);assert.deepEqual(E.validate(witch),[]);
  const results=[],g=E.autoGraph(witch),pm=E.map(witch);
@@ -119,4 +123,20 @@ test('chapter validation rejects unassigned passages, nonsequential connections 
 test('all 15 Wintermere passages map to distinct permanent normalized narration assets',()=>{
  const seen=new Set();for(const p of witch.passages){const a=witch.assets[p.narration];assert(a&&a.type==='audio');assert(a.src.startsWith('https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-01/playback/'));assert(a.src.endsWith('/'+p.id+'.mp3'));seen.add(a.src);assert.equal(E.narration(p,E.initial(witch)),p.narration)}assert.equal(seen.size,15);
  assert.deepEqual(E.validate(witch,20000,true),[]);
+});
+
+test('Chapter Two production: all 162 combined routes, exactly one legal automatic tool continuation, independent flags',()=>{
+ const d=production,pm=E.map(d),results=[],routes=new Set(),c2=new Set(),incoming=new Set();
+ assert.equal(d.passages.length,30);assert.equal(d.flags.length,17);assert.deepEqual(E.validate(d,20000,true),[]);
+ const toolFlags=['packed_divination_deck','packed_sketchbook','packed_recipe_book'];
+ const learned=['learned_memory_trade','learned_northern_time','learned_homeward_melody'],toolResults=['awakened_lantern_card','awakened_station_sketch','learned_railway_tea'],errands=['carrying_forgotten_bird','carrying_erased_station_record'];
+ function visit(s,path){const p=pm.get(s.passage),choices=E.available(p,s);if(p.id==='C01-P15')incoming.add(E.stateKey(d,s));
+ if(p.id==='C02-P06'){assert(p.autoAdvance);assert.equal(choices.length,1);assert.equal(choices[0].to,['C02-P07','C02-P08','C02-P09'][toolFlags.findIndex(f=>s.flags[f])]);}
+ if(E.chapterTerminal(d,p)){assert.equal(p.id,'C02-P15');assert.equal(p.futureDestination,'C03-P01');assert(!p.ending);assert.equal(path.length,19);const second=path.filter(x=>x.startsWith('C02-'));assert.equal(second.length,10);routes.add(second.join('/'));second.forEach(x=>c2.add(x));for(const group of [learned,toolResults,errands])assert.equal(group.filter(f=>s.flags[f]).length,1);assert(s.flags[toolResults[toolFlags.findIndex(f=>s.flags[f])]]);results.push(s);return;}
+ for(const c of choices)visit(E.advance(d,s,p.choices.indexOf(c)),[...path,c.to]);}
+ visit(E.initial(d),[d.start]);assert.equal(results.length,162);assert.equal(routes.size,18);assert.equal(c2.size,15);assert.equal(incoming.size,27);
+ const g=E.autoGraph(d);assert(!g.cycle&&!g.truncated);assert.equal(E.destinationPreferences(d).length,0);
+ for(let i=0;i<162;i++){let s=E.initial(d);while(!E.chapterTerminal(d,pm.get(s.passage))){assert(E.canFinish(d,s,g));s=E.advance(d,s,E.autoSelect(d,s,g));}assert.equal(s.history,18);}
+ const broken=E.clone(d);E.map(broken).get('C02-P06').choices[0].when=[];assert(E.validate(broken).some(x=>x.code==='auto-advance'&&x.level==='error'));
+ const urls=new Set();for(const p of d.passages.filter(p=>p.chapter==='C02')){let a=d.assets[p.narration];assert.equal(p.art,'wintermere-chapter-02');assert(a.src.includes('/chapter-02/playback/'));urls.add(a.src);}assert.equal(urls.size,15);
 });

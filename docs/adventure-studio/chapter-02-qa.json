@@ -1,0 +1,18 @@
+{
+  "routes": 162,
+  "uniqueC02Sequences": 18,
+  "incoming": 27,
+  "newPassages": 15,
+  "graphStates": 1133,
+  "issues": [],
+  "chapterTwoSeconds": {
+    "min": 632.8163270000001,
+    "mean": 645.4378238333335,
+    "max": 657.2669400000001
+  },
+  "cumulativeSeconds": {
+    "min": 1067.7014080000001,
+    "mean": 1086.3134905000004,
+    "max": 1104.50794
+  }
+}

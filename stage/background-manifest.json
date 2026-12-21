@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "acquired": "2026-12-21",
+  "tracks": [
+    {
+      "id": "strings",
+      "label": "Wintermere Strings",
+      "source": "Owner-selected original Suno export, track id 9f7b6ccb-341f-4026-a8a3-f9610b1780df; owner confirmed rights for gift 2026-12-21. Future public use not verified.",
+      "master": {
+        "file": "wintermere-strings-original.mp3",
+        "key": "adventure-studio/the-witch-of-wintermere/audio/background/masters/3eeedb389825c691bf9482cb71ba4ee9fe3644c8e2d23b4c49defee142d28680-wintermere-strings-original.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/masters/3eeedb389825c691bf9482cb71ba4ee9fe3644c8e2d23b4c49defee142d28680-wintermere-strings-original.mp3",
+        "sha256": "3eeedb389825c691bf9482cb71ba4ee9fe3644c8e2d23b4c49defee142d28680",
+        "bytes": 4116681,
+        "format": "audio/mpeg",
+        "duration": 177.36
+      },
+      "playback": {
+        "file": "wintermere-strings.mp3",
+        "key": "adventure-studio/the-witch-of-wintermere/audio/background/playback/58cddc79a0b43ab181671ba69bf158ef6a5f5f5527ae8f34e5659b2a247de6d9-wintermere-strings.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/playback/58cddc79a0b43ab181671ba69bf158ef6a5f5f5527ae8f34e5659b2a247de6d9-wintermere-strings.mp3",
+        "sha256": "58cddc79a0b43ab181671ba69bf158ef6a5f5f5527ae8f34e5659b2a247de6d9",
+        "bytes": 2128814,
+        "format": "audio/mpeg",
+        "duration": 177.371429
+      },
+      "processing": "No content trim; 5.3 dB attenuation, 2s fade in, 3s fade out, 44.1 kHz stereo MP3 96k; owner listening still required."
+    }
+  ],
+  "pending": [
+    {
+      "id": 320145,
+      "creator": "OwlStorm",
+      "title": "Night Crickets Ambience on Rural Property",
+      "license": "CC0",
+      "source": "https://freesound.org/people/OwlStorm/sounds/320145/",
+      "duration": 82.517
+    },
+    {
+      "id": 436528,
+      "creator": "KikeVilaplana",
+      "title": "Night ambience with crickets",
+      "license": "CC0",
+      "source": "https://freesound.org/people/KikeVilaplana/sounds/436528/",
+      "duration": 51.066
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "chapter": "C06",
+  "assetId": "wintermere-chapter-06",
+  "master": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-06/46234ac863f067e9e707c131343dd424f4ba85dd195fff688779f8b15d79f7a2-C06-forest-master.png",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-06/46234ac863f067e9e707c131343dd424f4ba85dd195fff688779f8b15d79f7a2-C06-forest-master.png",
+    "sha256": "46234ac863f067e9e707c131343dd424f4ba85dd195fff688779f8b15d79f7a2",
+    "bytes": 3480915,
+    "format": "image/png"
+  },
+  "playback": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-06/8579832c27c98bb39f3a8ac4d92f450788e2da5a5161733f7eecfaabf9e4c0c4-C06-forest.webp",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-06/8579832c27c98bb39f3a8ac4d92f450788e2da5a5161733f7eecfaabf9e4c0c4-C06-forest.webp",
+    "sha256": "8579832c27c98bb39f3a8ac4d92f450788e2da5a5161733f7eecfaabf9e4c0c4",
+    "bytes": 527188,
+    "format": "image/webp"
+  }
+}

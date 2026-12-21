@@ -1,14 +1,14 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.5 — 2026-12-21 • **Canon through:** Chapter Five, C05-P14  
-**Status:** Chapters One–Five approved; Chapter Five integrated and deterministically validated, owner playtest pending. Chapters Six–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
+**Revision:** 1.6 — 2026-12-21 • **Canon through:** Chapter Six, C06-P14  
+**Status:** Chapters One–Six approved; Chapter Six integrated and deterministically validated, owner playtest pending. Chapters Seven–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
 This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in the approved chapters; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
 
-The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C05 is authored by this document.
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C06 is authored by this document.
 
 ## 2. Story premise and creative direction
 
@@ -124,16 +124,16 @@ Keep these threads open until Luna proposes, and the director approves, a resolu
 
 ## 8. Roadmap and ending framework
 
-C01 and C02 are approved. The remaining titles and directions are inherited from the earlier outline and **PROVISIONAL**; no chapter prose, route, character encounter or outcome is authorized here.
+C01 through C06 are approved. The remaining titles and directions are inherited from the earlier outline and **PROVISIONAL**; no chapter prose, route, character encounter or outcome is authorized here.
 
 | Chapter | Working title | Status / earlier conceptual direction |
 |---|---|---|
 | 1 | The Thirteenth Card | Approved — invitation and boarding. |
 | 2 | The Midnight Railway | Approved — passengers, missing station, tool consequence, arrival at market. |
-| 3 | The Market of Forgotten Things | TBD — magical marketplace trading memories. |
-| 4 | A Recipe for Moonlight | TBD — enchanted kitchen and forgotten cooking magic. |
-| 5 | The Painted Door | TBD — paintings as passage to other realities. |
-| 6 | The Forest of Sleeping Stars | TBD — woodland spirits and clues about the missing star. |
+| 3 | The Market of Forgotten Things | Approved — magical marketplace trading memories. |
+| 4 | A Recipe for Moonlight | Approved — enchanted kitchen and forgotten cooking magic. |
+| 5 | The Painted Door | Approved — paintings as passage to other realities. |
+| 6 | The Forest of Sleeping Stars | Approved — woodland lantern keeper, clues about the missing star, masquerade invitation. |
 | 7 | The Masquerade of Frost | TBD — mysterious celebration, romance and discoveries. |
 | 8 | The Kingdom of Eternal Eve | TBD — discover the nature of the kingdom's endless winter. |
 | 9 | A Witch's Promise | TBD — whom to trust and how to resolve the kingdom's fate. |
@@ -143,7 +143,7 @@ C01 and C02 are approved. The remaining titles and directions are inherited from
 
 | Bedtime preference | Status / spoiler-free direction |
 |---|---|
-| Surprise Me | Live, engine default; any valid available route. The implemented adventure stops at the C02 checkpoint. |
+| Surprise Me | Live, engine default; any valid available route. The implemented adventure stops at the C06 checkpoint. |
 | A Little Winter Wonder | Proposed — heartwarming magical adventure. |
 | An Unexpected Romance | Proposed — companionship and romance. |
 | The Witch's Secret | Proposed — discoveries and ancient magic. |
@@ -157,7 +157,7 @@ The last four are not active preferences: the published package has no custom li
 - C01 has 15 unique passages, 3 decisions, 27 combinations, 9 passages per journey, 9 flags. Recorded normalized playback totals 11:20.8 across all 15 assets; a single Chapter One route is approximately 7:13–7:29 (mean 7:21), excluding UI pauses. If all ten chapters had similar route lengths, a complete journey would be roughly 72–75 minutes of narration; this is an illustration, not a prediction or a target. The former 30–60 minute target is superseded by the owner amendment: report flexible duration estimates from the actual approved manuscript and recordings; prioritize narrative quality, immersion, character development and meaningful choices. Never shorten chapters, remove approved material, or accelerate narration solely to meet a predetermined runtime. **A good story that runs long is preferable to a mediocre story that ends on schedule.**
 - Write meaningful choices with consequences, reconnect natural branches and honor conditional information. Preserve second person, tone and prior possessions. Do not introduce arbitrary stats, combat, or complex inventory. Make every route coherent as uninterrupted audio; no narration of passage numbers, decision labels, or UI.
 - Use schema 1; stable package ID `witch-of-wintermere`, version 1, chapter IDs C01–C10, passage IDs Cxx-Pxx, stable asset/flag IDs. Display title **The Thirteenth Card**. Internal IDs and R2 folder names retain the former identity deliberately to protect saves and paid assets. Wintermere stays the village name.
-- Append chapter data, not a replacement adventure. Chapter import must target `adventureId: "witch-of-wintermere"`; reserve C03-P01, connect from C02-P15, retain existing passage text and files. Save records in interactive and Bedtime Mode are separate; preserve each checkpoint. Additive chapters retain version unless incompatibility requires approved migration. Future flags start false. The current validator supports up to 128 Boolean flags; automatic routing analysis remains capped at 20,000 reachable states and 500 choices per listening run. Plan state carefully and request an engine upgrade if complex future branches approach analysis limits.
+- Append chapter data, not a replacement adventure. Chapter import must target `adventureId: "witch-of-wintermere"`; reserve C07-P01, connect from C06-P14 for the next approved chapter, retain existing passage text and files. Save records in interactive and Bedtime Mode are separate; preserve each checkpoint. Additive chapters retain version unless incompatibility requires approved migration. Future flags start false. The current validator supports up to 128 Boolean flags; automatic routing analysis remains capped at 20,000 reachable states and 500 choices per listening run. Plan state carefully and request an engine upgrade if complex future branches approach analysis limits.
 - For each approved chapter: validate graph and condition reachability; test manual/random/guided paths, all reachable chapter states and eventual endings; compare narration text against recording; verify independent saves. Artwork and narration are separately replaceable. No new paid generation without approval.
 
 ## 10. Artwork and audio continuity
@@ -184,6 +184,7 @@ All 15 C01 passages currently use the same cover asset `wintermere-cover`; optim
 | 1.3 | 2026-12-20 | Owner-approved Chapter Three canon, six new flags, R2 manifests, route validation and timing; owner playtest pending. |
 | 1.4 | 2026-12-20 | Owner-approved Chapter Four canon, four new flags, R2 manifests, route validation and timing; owner playtest pending. |
 | 1.5 | 2026-12-21 | Owner-approved Chapter Five canon, two new flags, analysis-only engine optimization, archived assets and QA; owner playtest pending. |
+| 1.6 | 2026-12-21 | Owner-approved Chapter Six canon, two new flags, 10,368 complete routes, archived narration and artwork, owner playtest pending. |
 
 ## 12. Approved Chapter Two — The Midnight Railway (canon extension)
 
@@ -272,3 +273,22 @@ Never grant both new drawings, both latch techniques or both food pathways. The 
 **Approved engine scalability:** Analysis only uses per-passage equivalence of flags that cannot influence any statically reachable choice condition or narrative variant, including excluded or zero-weight choices and cycles. Backward fixed-point relevance is recomputed for each graph, so future appended chapters can read old flags. No actual gameplay or saved flags are removed; full state keys remain available for exhaustive QA. 182 optimized analysis states; original 20,000 cap and 500-choice listening limit retained. Identical route candidates and shortest distances verified across historical states against full graph. Isolated no-publish Chromium preflight: P95 validation+graph 8.4 ms desktop at 1440px / 26.7 ms mobile at 390px with 4x CPU throttle. No schema or package version bump. Prior saves and separate mode keys preserved.
 
 **Production:** [Chapter Five import](chapter-05.json); [route QA](chapter-05-qa.json); [narration manifest](../audio-archive/wintermere/chapter-05/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-05/artwork-manifest.json). Shared painterly workshop illustration includes rain-washed garden, snowy woodland canvas and Teddy near brushes; no fixed protagonist likeness. Master PNG, optimized WebP, 14 original MP3s, 14 optimized mono MP3s and two manifests byte-verified in permanent R2; checksum-prefixed filenames include both masters and playback. Existing Abomination clone, multilingual v2, single take per passage. Actual account deduction 6,024 (97,569 → 91,545), estimate 6,025.89735. Six available speech word alignments matched text; all files decoded and measured; full listening review pending. C05 min/mean/max recorded route 10:19 / 10:28 / 10:37; cumulative C01–C05 50:14 / 50:49 / 51:29 excluding pauses/choices. Unique C05 recordings 13:18. No fixed duration target; no C06 production.
+
+## 16. Approved Chapter Six — The Forest of Sleeping Stars (canon extension)
+
+**Shared canon and Chapter Seven entry:** The witch, Rowan and Teddy continue through the forest after stepping out of the woodland painting. Mara stays behind. Iona, the woodland lantern keeper, wears a long gray wool coat, has silver at her temples, and carries a green-glass lantern. She tends sleeping lights near a three-star clearing and small greenhouse labeled First Light. Her testimony is that the lights once awaited being carried into morning; now she keeps them from going out. This is not a universal magical law. She recalls two successive mornings failing and gives the party a silver-white envelope with a card embossed with silver branches and a little mask, allowing entry to the frost court's winter masquerade. The invitation is in the witch's coat beside the thirteenth card. Iona stays behind at the bridge; the travelers emerge onto the road toward the frost court, with distant towers, music, silver/blue-decorated iron lantern posts and a passing carriage of masked passengers. **Begin C07 on this road, not in the ballroom.** The Winter Star remains missing; no permanent ending or romance is guaranteed.
+
+| Flag or inherited context | Canon and inventory consequence |
+|---|---|
+| painted_home_hearth | Cloth-wrapped hearth painting retained; the amber point in its window resembles a forest light. Directional or reflective magic remains unproven. |
+| mapped_three_star_clearing | Route sketch retained; it depicts the stream and clearing accurately, before the witch had visited. No hearth painting. |
+| returned_forgotten_bird | Primrose seed glows near warm greenhouse earth; a brass label reads Evening primrose. Hold until dawn. Deliver to the keeper of First Light. Seed retained, unplanted. |
+| decoded_erased_station_record | Annotated record retained; old notice lists moonrise, midnight and crossed-out dawn, with Await collection. Bakery-door symbol and delivery clues retained. No seed. |
+| heard_first_light_witness | Iona says the brightest light appeared to draw inward, as if a curtain closed, rather than fall. She cannot say who changed it or whether anyone did. Testimony only. |
+| copied_first_light_ledger | Copy of ledger entry for sealed lantern delivered unopened to frost court on the last night; receipt marked with a seven-pointed star. Signer unknown. Recognition of the mark is not automatic on routes missing C01-P03. |
+
+Preserve all prior flags, remaining possessions, private-card status, creative tools, moon crescents or recipe, and memory receipt or named-light knowledge. Do not grant both branch rewards. Keep unresolved the origin of the missing Winter Star, any connection between the sealed lantern and the star, the seven-pointed mark and grandmother, what caused morning to fail, Iona's lights and why they sleep, the previous painter and whether the woodland frame will remain accessible. The possible alternative to returning the star remains a question, not an outcome.
+
+**Graph:** C06-P01 → [P02/P03 gated by C05 painting] → P04 → [P05/P06 gated by C03 errand] → P07 → P08 → [P09/P10 equal-weight player choice] → P11 → P12 → P13 → P14; C05-P14 now continues automatically and C06-P14 reserves C07-P01. Fourteen new passages, eleven per journey, 89 accumulated passages; two new mutually exclusive Boolean flags, exactly one true on completed routes; 31 cumulative flags with thirteen true. 10,368 full journeys, eight C06 sequences, 5,184 incoming C05 save states. Full historical state count 137,861; optimized analysis state count 249. Engine analysis unchanged; cap 20,000 states and 500 automated choices; schema/package version 1 preserved. Mock-media isolated desktop/mobile preflight P95 validation+graph 14.9 ms desktop at 1440px / 38.6 ms mobile 390px with 4x CPU throttle; legacy save, both modes, refresh and chapter completion validated. Final media-enabled browser validation P95 27.4 ms desktop and 61.3 ms throttled mobile; all 14 media metadata loads, illustration decode and first recording playback verified.
+
+**Production:** [Chapter Six import](chapter-06.json); [route QA](chapter-06-qa.json); [narration manifest](../audio-archive/wintermere/chapter-06/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-06/artwork-manifest.json). Shared original woodland illustration: snowy evergreens, sleeping amber/blue lights, warm cottage and green-glass lantern, ordinary fluffy woodland kitten Teddy; no fixed protagonist portrait. Master PNG, optimized WebP, 14 single-take original MP3s and 14 normalized mono playback files with immutable checksum keys. Abomination clone, multilingual v2. Receipt total 6,982.3017 credits; dashboard displayed 91,545 → 84,565, deduction 6,980, difference not reconciled. No retakes. All recordings decoded; no provider word alignment returned; full listening and owner playtest pending. Chapter Six min/mean/max 11:56 / 12:02 / 12:07; cumulative C01–C06 1:02:11 / 1:02:51 / 1:03:35, excluding pauses and choices. Unique C06 recordings 15:21; cumulative unique narration 1:27:22. No fixed duration target, no Chapter Seven production.

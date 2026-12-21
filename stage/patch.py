@@ -36,6 +36,7 @@ s=s.replace("choose(p,p.choices.indexOf(E.available(p,state)[0]));", "choose(p,p
 s=s.replace("if(chapterMode)for(const b of choiceButtons)b.disabled=true;if(listenButton)listenButton.textContent='Stop narration';", "if(chapterMode&&!d.pacing)for(const b of choiceButtons)b.disabled=true;if(listenButton)listenButton.textContent=d.pacing?'Pause narration':'Stop narration';")
 s=s.replace("function choose(p,index){if(disposed||state?.passage!==p.id)return;start(E.advance(d,state,index));", "function choose(p,index,automatic=false){if(disposed||state?.passage!==p.id)return;const ns=E.advance(d,state,index),np=E.map(d).get(ns.passage);if(d.pacing)ns.audioWait=root.AdventureNarration.gap(d,p,np,'reader');start(ns);")
 s=s.replace("if(voice.active){voice.stop();listenButton.textContent='Listen to passage';enableChoices();}else narrate();", "if(d.pacing&&voice.active){if(voice.paused){voice.resume();listenButton.textContent='Pause narration';}else{voice.pause();listenButton.textContent='Resume narration';}}else if(voice.active){voice.stop();listenButton.textContent='Listen to passage';enableChoices();}else narrate();")
+s=s.replace("main.append(listenButton);", "main.append(listenButton);if(d.pacing)main.append(button('Stop narration',()=>{voice.stop();state.audioPhase='story';state.audioWait=0;save();listenButton.textContent='Listen to passage';enableChoices();},'quiet'));")
 p.write_text(s)
 p=app/'bedtime.js';s=p.read_text()
 s=s.replace("let state=loaded", "let finishTimer=0;let state=loaded",1)

@@ -1,4 +1,4 @@
-name: Audio polish isolated no-credit preflight
+name: Audio polish final isolated media preflight
 on:
   push:
     branches: [vesper-audio-polish-preflight]
@@ -22,3 +22,5 @@ jobs:
           cp stage/app/* lunas-game/adventure-lab/
           node --test lunas-game/devtest/tests/adventure-engine.test.mjs
           node stage/mock.cjs
+          node stage/build.cjs stage/announcement-manifest.json
+          node stage/real.cjs

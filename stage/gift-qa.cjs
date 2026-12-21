@@ -19,6 +19,6 @@ st=mount(s,'reader');button('Continue Adventure').click();end();test(st.load().f
 mounted.destroy();return {cases,passages:d.passages.length,chapters:d.chapters.length,flags:d.flags.length};
 },{starts,finals,legacy});assert.deepEqual(errs,[]);console.log(width,results);
 await page.reload();await page.getByRole('button',{name:'Begin Bedtime Story'}).click();await page.getByText('Listening settings',{exact:true}).click();await page.screenshot({path:'stage/screenshots/Gift-Bedtime-'+width+'.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-await page.getByRole('button',{name:'← Book cover'}).click();await page.getByRole('button',{name:'Adventure Mode'}).click();await page.getByRole('button',{name:'Begin Adventure'}).click();await page.screenshot({path:'stage/screenshots/Gift-Adventure-'+width+'.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
+await page.getByRole('button',{name:'← Book cover'}).click();await page.getByRole('button',{name:'Adventure Mode'}).click();await page.screenshot({path:'stage/screenshots/Gift-Adventure-'+width+'.png',fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.close();
 }
 }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});

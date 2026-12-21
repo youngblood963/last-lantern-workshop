@@ -5,9 +5,23 @@ def ff(*args): subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y',
 # Build continuous quiet cricket texture, avoiding repeated sharp starts.
 # Main meadow is 299s. 4-second loop seam is an equal-power blend of tail/start.
 # Solo layer is mixed much lower than the existing meadow, with slow varying gain.
-ff('-i',audio/'campaign-at-night-4.wav','-stream_loop','-1','-i',audio/'field-cricket.flac','-filter_complex',
-   "[0:a]atrim=0:299,asetpts=PTS-STARTPTS,highpass=f=70[a];[1:a]atrim=0:299,asetpts=PTS-STARTPTS,highpass=f=150,lowpass=f=6500,volume='0.055+0.022*sin(2*PI*t/113)':eval=frame,pan=stereo|c0=c0|c1=c0[b];[a][b]amix=inputs=2:normalize=0,volume=0.68,asplit=3[mid][first][last];[mid]atrim=4:295,asetpts=PTS-STARTPTS[m];[first]atrim=0:4,asetpts=PTS-STARTPTS[f];[last]atrim=295:299,asetpts=PTS-STARTPTS[l];[l][f]acrossfade=d=4:c1=qsin:c2=qsin[x];[m][x]concat=n=2:v=0:a=1[out]",
-   '-map','[out]','-ar','44100','-ac','2','-c:a','libmp3lame','-b:a','96k',audio/'a-quiet-night.mp3')
+import numpy as np
+# Process both source layers into a temporary 44.1 kHz floating-point stereo stream.
+def pcm(p,filters,loop=False):
+ args=['ffmpeg','-hide_banner','-loglevel','error']
+ if loop: args+=['-stream_loop','-1']
+ args+=['-i',str(p),'-af',filters,'-t','299','-ar','44100','-ac','2','-f','f32le','-']
+ return np.frombuffer(subprocess.check_output(args),dtype='<f4').reshape(-1,2)
+a=pcm(audio/'campaign-at-night-4.wav','highpass=f=70')
+b=pcm(audio/'field-cricket.flac','highpass=f=150,lowpass=f=6500',True)
+n=min(len(a),len(b)); a=a[:n].copy(); t=np.arange(n,dtype=np.float32)/44100
+a+=b[:n]*(0.055+0.022*np.sin(2*np.pi*t/113))[:,None];a*=0.68
+# Loop starts after the first 4 s, then ends by blending last 4 s into first 4 s.
+k=4*44100;theta=np.linspace(0,np.pi/2,k,dtype=np.float32)[:,None]
+blend=a[-k:]*np.cos(theta)+a[:k]*np.sin(theta)
+out=np.concatenate([a[k:-k],blend]);assert len(out)==n-k
+assert np.max(np.abs(out))<1
+subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','f32le','-ar','44100','-ac','2','-i','-','-c:a','libmp3lame','-b:a','96k',str(audio/'a-quiet-night.mp3')],input=out.astype('<f4').tobytes(),check=True)
 def item(name,folder,format):
  p=audio/name; sha=hashlib.sha256(p.read_bytes()).hexdigest(); key=f'adventure-studio/the-witch-of-wintermere/audio/background/{folder}/{sha}-{name}'
  return dict(file=name,key=key,url='https://assets.lastlanternworkshop.com/'+key,sha256=sha,bytes=p.stat().st_size,format=format,duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p])))

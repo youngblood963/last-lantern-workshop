@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "acquired": "2026-12-21",
   "tracks": [
     {
@@ -25,24 +25,53 @@
         "duration": 177.371429
       },
       "processing": "No content trim; 5.3 dB attenuation, 2s fade in, 3s fade out, 44.1 kHz stereo MP3 96k; owner listening still required."
-    }
-  ],
-  "pending": [
-    {
-      "id": 320145,
-      "creator": "OwlStorm",
-      "title": "Night Crickets Ambience on Rural Property",
-      "license": "CC0",
-      "source": "https://freesound.org/people/OwlStorm/sounds/320145/",
-      "duration": 82.517
     },
     {
-      "id": 436528,
-      "creator": "KikeVilaplana",
-      "title": "Night ambience with crickets",
-      "license": "CC0",
-      "source": "https://freesound.org/people/KikeVilaplana/sounds/436528/",
-      "duration": 51.066
+      "id": "night",
+      "label": "A Quiet Night",
+      "source": "Joseph Sardin, BigSoundBank, CC0 public domain; owner approved equivalent sources 2026-12-21",
+      "sources": [
+        {
+          "title": "Campaign at night 4",
+          "creator": "Joseph Sardin",
+          "license": "CC0-1.0",
+          "url": "https://bigsoundbank.com/campaign-at-night-4-s1880.html",
+          "master": {
+            "file": "campaign-at-night-4.wav",
+            "key": "adventure-studio/the-witch-of-wintermere/audio/background/masters/fadf592cbf454e854c708673d0abcb916413a020b08598cd1860a62985e5add1-campaign-at-night-4.wav",
+            "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/masters/fadf592cbf454e854c708673d0abcb916413a020b08598cd1860a62985e5add1-campaign-at-night-4.wav",
+            "sha256": "fadf592cbf454e854c708673d0abcb916413a020b08598cd1860a62985e5add1",
+            "bytes": 86142608,
+            "format": "audio/wav",
+            "duration": 299.102229
+          }
+        },
+        {
+          "title": "Field cricket",
+          "creator": "Joseph Sardin",
+          "license": "CC0-1.0",
+          "url": "https://bigsoundbank.com/field-cricket-s1020.html",
+          "master": {
+            "file": "field-cricket.flac",
+            "key": "adventure-studio/the-witch-of-wintermere/audio/background/masters/20732c71e5e85a1274273dc704c70bbbb87d8938b85cb34f031b3b8b72441b6b-field-cricket.flac",
+            "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/masters/20732c71e5e85a1274273dc704c70bbbb87d8938b85cb34f031b3b8b72441b6b-field-cricket.flac",
+            "sha256": "20732c71e5e85a1274273dc704c70bbbb87d8938b85cb34f031b3b8b72441b6b",
+            "bytes": 1753383,
+            "format": "audio/flac",
+            "duration": 36.763646
+          }
+        }
+      ],
+      "playback": {
+        "file": "a-quiet-night.mp3",
+        "key": "adventure-studio/the-witch-of-wintermere/audio/background/playback/20e24b8344c0cd4c8abbd46b43b7fffa73b656b5f2b17d17ee41cb1e05cd6a17-a-quiet-night.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/playback/20e24b8344c0cd4c8abbd46b43b7fffa73b656b5f2b17d17ee41cb1e05cd6a17-a-quiet-night.mp3",
+        "sha256": "20e24b8344c0cd4c8abbd46b43b7fffa73b656b5f2b17d17ee41cb1e05cd6a17",
+        "bytes": 3540680,
+        "format": "audio/mpeg",
+        "duration": 295.026939
+      },
+      "processing": "Natural meadow with heavily attenuated slowly varied field cricket layer; high-pass filters, 4s equal-power end-to-start loop blend, stereo 44.1 kHz 96 kbps MP3."
     }
   ]
 }

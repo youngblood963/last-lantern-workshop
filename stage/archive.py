@@ -29,7 +29,7 @@ def assemble(p):
  return p
 m=root/'background-manifest.json';data=json.loads(m.read_text())
 night=next(t for t in data['tracks'] if t['id']=='night')
-jobs=[(root/'audio'/a['file'],a) for a in [*(s['master'] for s in night['sources']),night['playback']]]
+jobs=[(assemble(root/'audio'/a['file']),a) for a in [*(s['master'] for s in night['sources']),night['playback']]]
 with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(lambda x:publish(*x),jobs))
 h=sha(m);key=f'adventure-studio/the-witch-of-wintermere/audio/background/manifests/background-{h}.json'
 publish(m,{'key':key,'sha256':h,'bytes':m.stat().st_size,'url':'https://assets.lastlanternworkshop.com/'+key,'format':'application/json'})

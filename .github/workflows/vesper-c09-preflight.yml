@@ -17,7 +17,7 @@ jobs:
       - run: cp lunas-game/adventure-lab/{packages.js,bedtime.js,app.js,narration.js,style.css} stage/app/
       - run: node stage/browser.cjs
         env:
-          MEDIA: "0"
+          MEDIA: "1"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -235,3 +235,12 @@ test('Chapter Eight: 72,576 complete histories including prior homecoming',()=>{
  function walk(s){const p=pm.get(s.passage),av=E.available(p,s);assert.deepEqual(E.autoCandidates(d,s,g).map(x=>x.index),av.map(c=>p.choices.indexOf(c)));if(p.id==='C08-P12')assert.equal(av.length,s.flags.returned_forgotten_bird?2:1);if(!av.length){if(p.id==='C07-P21'){home++;assert.equal(Object.values(s.flags).filter(Boolean).length,14)}else{assert.equal(Object.values(s.flags).filter(Boolean).length,15);if(p.id==='C08-P19'){garden++;assert(p.ending&&s.flags.returned_forgotten_bird)}else{cont++;assert.equal(p.id,'C08-P14');assert(E.chapterTerminal(d,p))}}return}for(const c of av)walk(E.advance(d,s,p.choices.indexOf(c)))}
  walk(E.initial(d));assert.deepEqual([cont,garden,home],[41472,20736,10368]);
 });
+
+test('Chapter Nine: optional promise routes to third permanent ending; prior endings and C10 checkpoint preserved',()=>{
+ const d=nine,pm=E.map(d),g=E.autoGraph(d);
+ assert.equal(d.passages.length,151);assert.equal(d.flags.length,38);assert.equal(d.version,1);assert.equal(g.states.size,1405);assert(!g.truncated&&!g.cycle);assert.deepEqual(E.validate(d,20000,true),[]);
+ for(const id of ['C07-P21','C08-P19','C09-P22'])assert(pm.get(id).ending&&!pm.get(id).choices.length&&!pm.get(id).futureDestination);
+ assert(E.chapterTerminal(d,pm.get('C09-P17')));assert.equal(pm.get('C09-P17').futureDestination,'C10-P01');
+ for(const promise of [false,true]){const s=E.initial(d);s.passage='C09-P15';s.flags.promised_journey_with_rowan=promise;const p=pm.get(s.passage);assert(p.autoAdvance);assert.deepEqual(E.available(p,s).map(c=>c.to),[promise?'C09-P18':'C09-P16']);}
+ const art=d.passages.filter(p=>p.chapter==='C09');assert.equal(art.length,22);assert(art.slice(0,20).every(p=>p.art==='wintermere-chapter-09'));assert(art.slice(20).every(p=>p.art==='wintermere-chapter-09-railway'));
+});

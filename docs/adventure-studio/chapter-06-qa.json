@@ -1,0 +1,46 @@
+{
+  "status": "structural and media preflight; deployment pending",
+  "routes": 10368,
+  "incoming": 5184,
+  "uniqueC06Sequences": 8,
+  "passagesPerC06Route": 11,
+  "passages": 89,
+  "flags": 31,
+  "historicalStates": 137861,
+  "priorStates": 54917,
+  "optimizedStates": 249,
+  "analysisLimit": 20000,
+  "issues": [],
+  "sequenceCounts": {
+    "C06-P01,C06-P02,C06-P04,C06-P05,C06-P07,C06-P08,C06-P09,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P02,C06-P04,C06-P05,C06-P07,C06-P08,C06-P10,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P03,C06-P04,C06-P05,C06-P07,C06-P08,C06-P09,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P03,C06-P04,C06-P05,C06-P07,C06-P08,C06-P10,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P02,C06-P04,C06-P06,C06-P07,C06-P08,C06-P09,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P02,C06-P04,C06-P06,C06-P07,C06-P08,C06-P10,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P03,C06-P04,C06-P06,C06-P07,C06-P08,C06-P09,C06-P11,C06-P12,C06-P13,C06-P14": 1296,
+    "C06-P01,C06-P03,C06-P04,C06-P06,C06-P07,C06-P08,C06-P10,C06-P11,C06-P12,C06-P13,C06-P14": 1296
+  },
+  "legacySaveTests": 10378,
+  "chapterSixSeconds": {
+    "min": 716.094693,
+    "mean": 721.7240804999702,
+    "max": 727.353468
+  },
+  "cumulativeSeconds": {
+    "min": 3731.0679399999995,
+    "mean": 3770.5126751666667,
+    "max": 3815.208348999998
+  },
+  "uniqueChapterSixSeconds": 921.0775499999999,
+  "cumulativeUniqueSeconds": 5241.545491999999,
+  "chromiumPreflight": {
+    "desktop1440p95Ms": 14.9,
+    "mobile390With4xCpuThrottleP95Ms": 38.6,
+    "bothModesLegacyResume": true,
+    "readerCheckpointRefresh": true,
+    "bedtimeRouteComplete": true,
+    "mediaMocked": true,
+    "runId": 50836250282
+  }
+}

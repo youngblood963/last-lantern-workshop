@@ -15,6 +15,10 @@ def publish(p,a):
   dest=pathlib.Path(t)/'verified';aws('get-object','--bucket',bucket,'--key',key,dest);assert sha(dest)==a['sha256']
   subprocess.run(['curl','--fail','--silent','--show-error','--retry','4','--max-time','60','-o',str(dest),a['url']],check=True)
   assert sha(dest)==a['sha256'],key
+  if '/playback/' in key and typ=='audio/mpeg':
+   headers=pathlib.Path(t)/'headers'
+   subprocess.run(['curl','--fail','--silent','--show-error','--retry','3','--max-time','30','--range','0-1023','-D',str(headers),'-o',str(dest),a['url']],check=True)
+   assert re.search(r'(?m)^HTTP/[^ ]+ 206',headers.read_text()) and dest.read_bytes()==p.read_bytes()[:1024],key
  print('Verified',key,a['sha256'],flush=True)
 def manifest(p,kind):
  digest=sha(p);key=f'adventure-studio/the-witch-of-wintermere/manifests/chapter-06-{kind}-{digest}.json'

@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "chapter": "C09",
+  "illustrations": [
+    {
+      "assetId": "wintermere-chapter-09",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-09/1a5962efa2b53b9bde59bf4b5ed921d6cef58912236c2af9a2b7f0c3e816929f-C09-tower-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/1a5962efa2b53b9bde59bf4b5ed921d6cef58912236c2af9a2b7f0c3e816929f-C09-tower-master.png",
+        "sha256": "1a5962efa2b53b9bde59bf4b5ed921d6cef58912236c2af9a2b7f0c3e816929f",
+        "bytes": 3662017,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-09/f85abc7aafd122d8d4c7cee5d169fd50d6d1d266b26314f03415923e8fb78de9-C09-tower.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/f85abc7aafd122d8d4c7cee5d169fd50d6d1d266b26314f03415923e8fb78de9-C09-tower.webp",
+        "sha256": "f85abc7aafd122d8d4c7cee5d169fd50d6d1d266b26314f03415923e8fb78de9",
+        "bytes": 544702,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-09-railway",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-09/f90d941b0371ae24365a85b690676cd0688073da87b29576bed196a7eadac80d-C09-railway-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/f90d941b0371ae24365a85b690676cd0688073da87b29576bed196a7eadac80d-C09-railway-master.png",
+        "sha256": "f90d941b0371ae24365a85b690676cd0688073da87b29576bed196a7eadac80d",
+        "bytes": 3028019,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-09/45d57836948518a5b5416b5cbf1bac4bc6a86287c5aab116a219d85f3fc201b3-C09-railway.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-09/45d57836948518a5b5416b5cbf1bac4bc6a86287c5aab116a219d85f3fc201b3-C09-railway.webp",
+        "sha256": "45d57836948518a5b5416b5cbf1bac4bc6a86287c5aab116a219d85f3fc201b3",
+        "bytes": 377536,
+        "format": "image/webp"
+      }
+    }
+  ]
+}

@@ -1,0 +1,512 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C04",
+    "title": "A Recipe for Moonlight",
+    "entry": "C04-P01",
+    "completion": [
+      "C04-P15"
+    ],
+    "flags": [
+      "baked_shared_moonloaf",
+      "packed_moon_crescents",
+      "copied_painted_latch_pattern",
+      "learned_painted_door_invitation"
+    ]
+  },
+  "flags": [
+    "baked_shared_moonloaf",
+    "packed_moon_crescents",
+    "copied_painted_latch_pattern",
+    "learned_painted_door_invitation"
+  ],
+  "assets": {
+    "wintermere-chapter-04": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-04/932ba63e4ce25ad79ced0de91b1bb5effb32330e56aa7b5125e49b495918e279-C04-kitchen.webp"
+    },
+    "narration-c04-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/19552ef1ed6796e7db8f67f4db3bae2ef67fb754c58ea7ac34fa2a827ed41c85-C04-P01.mp3"
+    },
+    "narration-c04-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/018871e32aae4ffb5af219afb66c97eb7a8e5c6158a4fa1ec526fdeb98bdb08e-C04-P02.mp3"
+    },
+    "narration-c04-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/ee7a2c587d3b6ff10368479304cd8317bf38ad4a84047e0f9b7ab51f24c82cbf-C04-P03.mp3"
+    },
+    "narration-c04-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/bc86404a95f134f3a87f7ec84d5def0dbad4ea47ff820a51d267726def85e333-C04-P04.mp3"
+    },
+    "narration-c04-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/ed18fa2bb850759ee155098cee7c90f3f237cfbefd31b82e0e955d1d9da5c89e-C04-P05.mp3"
+    },
+    "narration-c04-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/caa6379db4e258b85b3df372ed53bc04530024281b74ac1a60cab41ff112fd0f-C04-P06.mp3"
+    },
+    "narration-c04-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/1349289edfc0df1c22c9964127b11d658b7fb8fc538a36cce4395562d627e78f-C04-P07.mp3"
+    },
+    "narration-c04-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/1029ad83225a77f95402aa7effdd36f955694f71ae2e33ef7ab12a14bd635367-C04-P08.mp3"
+    },
+    "narration-c04-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/8a37c8718ccccb34c0c5353c9cd44ca0f39e24c2dde8341e27931bf5c10ebee7-C04-P09.mp3"
+    },
+    "narration-c04-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/9d2f194f393689d70835547136abfb1cc7694feede548eea89a3989f65981e56-C04-P10.mp3"
+    },
+    "narration-c04-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/ebe630eb416bb413451afa994e857313d9810c940ff077eed62d8df02e7fffc0-C04-P11.mp3"
+    },
+    "narration-c04-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/24cfb122550c4ebff5b295cbc462762b8b8b77471816d6e3e11a5ed7c9dcf010-C04-P12.mp3"
+    },
+    "narration-c04-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/120c3b26d01e67cad77a4ff78fd5a4da9eaa0ca8f97baef29ecee4ab5093f305-C04-P13.mp3"
+    },
+    "narration-c04-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/bda11698d59e3fd8eb01d3685b386f577aa2765191c0af59fa23241e2b2c127b-C04-P14.mp3"
+    },
+    "narration-c04-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-04/playback/7bac309ea5575875f9251c924202986ec59154b90f2fe454b285619bb3f74ea3-C04-P15.mp3"
+    }
+  },
+  "passages": [
+    {
+      "id": "C04-P01",
+      "title": "The Moonlight Kitchen",
+      "text": "The woman wiped her hands on her apron.\n\n\"I'm Mara. Come in, before you let all the warmth out.\"\n\nYou stepped farther into the carriage, and Rowan followed, closing the door behind him.\n\nThe kitchen stretched considerably farther than its little windows had suggested. Copper pans hung from the ceiling, and rows of shelves held jars of honey, dried flowers, preserves and spices. A broad wooden table stood beneath a wonderfully extravagant chandelier made from old teapots.\n\nAt the far end, a black iron stove radiated warmth.\n\nTeddy made straight for a little braided rug in front of it.\n\n\"Ah,\" Mara said. \"Our most distinguished passenger.\"\n\n\"Please don't encourage him.\"\n\nShe laughed and placed a shallow bowl of fresh water beside the rug.\n\nBeyond the windows, the market lanterns began to drift away. The familiar whistle sounded, and the Moonlight Kitchen rocked gently as the railway resumed its journey.\n\nMara drew out a chair for you.\n\n\"Now. Whatever brings a witch so far from home?\"",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P02",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p01",
+      "position": {
+        "x": 300,
+        "y": 5000
+      }
+    },
+    {
+      "id": "C04-P02",
+      "title": "An Invitation to Cook",
+      "text": "You told Mara about the strange invitation and the missing Winter Star.\n\nShe listened while cutting a fresh loaf into thick slices.\n\n\"The north hasn't had a proper spring in rather a long time,\" she said. \"We've sent provisions whenever the railway could find the way. But lately the roads have become unreliable.\"\n\nShe served the bread with a little dish of butter and a bowl of steaming vegetable stew.\n\nThere was something wonderfully reassuring about sitting at a kitchen table, even on an enchanted train.\n\nRowan took the seat opposite you.\n\n\"How did you know to expect us?\" you asked Mara.\n\n\"The conductor sends word whenever there's a witch aboard. I was hoping for someone who might help with a slightly unusual recipe.\"\n\nShe tilted her head toward your traveling bag.\n\n\"But first, you look as though you've come with a question of your own.\"\n\nYou remembered the errand that had brought you her way.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P03",
+          "when": [
+            {
+              "flag": "returned_forgotten_bird",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C04-P04",
+          "when": [
+            {
+              "flag": "decoded_erased_station_record",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p02",
+      "position": {
+        "x": 300,
+        "y": 5120
+      }
+    },
+    {
+      "id": "C04-P03",
+      "title": "A Favor Repaid",
+      "text": "You placed the little copper token on the table.\n\nMara turned it over.\n\n\"Well, now. Where did you get that?\"\n\nYou told her about the wooden bird, the woman in the market and the granddaughter who had made it.\n\nMara smiled.\n\n\"I gave that token to her years ago, when she helped me recover a lost recipe. It's about time somebody claimed the favor.\"\n\nShe reached for a small tin decorated with bluebells.\n\nInside lay a carefully folded piece of cloth. When Mara unwrapped it, you saw a tiny seed, pale and luminous as a pearl.\n\n\"An evening primrose from my old garden. Plant it somewhere that hasn't seen a proper dawn, and give it a little warmth.\"\n\n\"What will it do?\"\n\n\"Honestly, I'm not entirely sure anymore. But once, a whole bed of them opened beneath a sky that wouldn't brighten.\"\n\nYou accepted the folded cloth.\n\nMara tucked the copper token into her apron.\n\n\"Favor repaid.\"",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P05",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p03",
+      "position": {
+        "x": 50,
+        "y": 5240
+      }
+    },
+    {
+      "id": "C04-P04",
+      "title": "Bread for First Light",
+      "text": "You unfolded the paper the mapmaker had annotated.\n\nMara's knife stopped midway through slicing another piece of bread.\n\n\"The Station of First Light.\"\n\nShe spoke the name so quietly that you almost missed it.\n\n\"I used to bake for them. Every morning there'd be a delivery of warm loaves, and every evening they'd send back the empty baskets.\"\n\n\"What happened?\"\n\nShe crossed to a shelf and retrieved a battered delivery ledger.\n\nBeside the last entry for the station, someone had drawn a little door beneath a rising sun. The space where the date should have been was completely blank.\n\n\"That was the final delivery,\" Mara said. \"I can remember making the bread, but nothing about the morning it was collected.\"\n\nShe copied the little drawing onto your paper.\n\n\"If you ever find the station, look for that mark. It belonged to the bakery beside the platform.\"\n\nYou folded the annotated record carefully.\n\nSomewhere beyond the mountains, a place that had once welcomed the morning had disappeared.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P05",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p04",
+      "position": {
+        "x": 550,
+        "y": 5360
+      }
+    },
+    {
+      "id": "C04-P05",
+      "title": "The Jar Beneath the Glass",
+      "text": "Mara finished clearing the table.\n\n\"Now then. I promised you a recipe.\"\n\nShe opened the uppermost cupboard and brought down a glass jar. Beneath its lid, a soft white light moved like a little cloud.\n\n\"Is that moonlight?\"\n\n\"Collected from a mountain spring on a clear night. It won't substitute for morning, mind you, but a little of it can carry warmth farther than an ordinary fire.\"\n\nShe placed the jar beside a bowl of flour and a small jug of cream.\n\n\"There's a trick to cooking with it. Last time I tried, most of it floated straight through the chimney.\"\n\nYou watched the light drift toward the lid.\n\nThere was something about the way it pressed against the glass that reminded you of the curious discovery you had made at the market.\n\nYou leaned closer.\n\n\"Perhaps I can help.\"",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P06",
+          "when": [
+            {
+              "flag": "loaned_gate_color",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C04-P07",
+          "when": [
+            {
+              "flag": "learned_named_light",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p05",
+      "position": {
+        "x": 300,
+        "y": 5480
+      }
+    },
+    {
+      "id": "C04-P06",
+      "title": "Keep the Light Beneath the Glass",
+      "text": "You explained the traveler's recollection you had seen in the market.\n\nA snowy courtyard, a distant tower and the warning you could still hear quite clearly.\n\n\"Keep the light beneath the glass. Don't let it rise.\"\n\nMara considered the jar.\n\n\"Sounds like very sensible advice.\"\n\nTogether, you searched her shelves until you found a wide glass mixing bowl and a little copper funnel. Mara tipped the jar beneath the bowl while you held it steady, letting a thin ribbon of moonlight spill into the flour without escaping into the room.\n\nFor a moment, the mixture glimmered like freshly fallen snow.\n\nThen the light settled.\n\nMara beamed.\n\n\"Well, look at that.\"\n\nYou weren't entirely sure what the traveler's lantern had contained, or whether it was the same kind of light. But the advice had certainly proved useful here.\n\nAnd the moonlight, rather than disappearing into the chimney, was now waiting patiently in the mixing bowl.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P08",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p06",
+      "position": {
+        "x": 50,
+        "y": 5600
+      }
+    },
+    {
+      "id": "C04-P07",
+      "title": "Give the Light a Name",
+      "text": "You remembered the note in the merchant's ledger.\n\n*Witness requests that no one open the vessel until the light has been given a name.*\n\n\"Have you ever tried naming it?\"\n\nMara looked at the jar.\n\n\"Usually I just call it a nuisance.\"\n\nYou both laughed.\n\nYou considered the little cloud of light.\n\n\"Evening's warmth,\" you said at last.\n\nThe moonlight stirred. Its pale edges softened into a golden glow.\n\nMara lifted the lid just enough to allow a ribbon of light to curl toward the bowl of flour.\n\nInstead of rising to the ceiling, it settled gently into the mixture.\n\n\"Evening's warmth,\" Mara repeated.\n\nYou watched the light disappear beneath the cream as she stirred.\n\nWhether the instruction in the ledger had been intended for moonlight or something entirely different remained a mystery.\n\nStill, you suspected there was something rather important about giving a thing a name before asking it to become something else.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P08",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p07",
+      "position": {
+        "x": 550,
+        "y": 5720
+      }
+    },
+    {
+      "id": "C04-P08",
+      "title": "A Recipe of Your Own",
+      "text": "Together, you worked the glowing mixture into a smooth dough.\n\nIt smelled faintly of vanilla and fresh rain.\n\nMara dusted the table with flour.\n\n\"Moonlight can make different things, depending on what the cook wants to give.\"\n\nShe placed a round bread tin beside a little tray of crescent-shaped biscuit molds.\n\n\"We can bake a loaf and share its warmth with our traveling companions. Or we can make small biscuits that hold their warmth until they're needed.\"\n\nYou looked at the dough.\n\nOutside, snow swept past the carriage windows. On the other side of the room, Teddy was sleeping soundly in front of the stove, one paw stretched toward the fire.\n\nYou thought of all the people traveling tonight, and all the places still waiting beyond the mountains.\n\nMara smiled.\n\n\"I've never known a witch who couldn't decide what to do with a bit of dough. Go on. Make something your way.\"",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Bake a moonlit loaf to share with the passengers.",
+          "to": "C04-P09",
+          "when": [],
+          "set": []
+        },
+        {
+          "label": "Make crescent biscuits to carry warmth into the winter ahead.",
+          "to": "C04-P10",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "narration": "narration-c04-p08",
+      "position": {
+        "x": 300,
+        "y": 5840
+      }
+    },
+    {
+      "id": "C04-P09",
+      "title": "Bread to Share",
+      "text": "You shaped the dough into a round loaf and marked its surface with the curve of a crescent moon.\n\nWhen Mara opened the oven, a soft golden light filled the carriage.\n\nThe loaf baked far more quickly than any ordinary bread. Before long, the crust had turned a lovely amber color, and the scent made even Teddy raise his head.\n\nMara placed it on the table.\n\n\"Go on,\" she said.\n\nYou carried the loaf through the adjoining carriage, offering a piece to each traveler you passed.\n\nA tired woman smiled as warmth spread through her hands. An elderly passenger tucked his blanket more comfortably around his knees. When you returned, a small portion remained.\n\nYou divided it between yourself, Rowan and Mara.\n\nThe warmth lingered long after the bread had been eaten.\n\nBack in the kitchen, Mara handed you a handwritten copy of the recipe.\n\n\"Perhaps you'll make it again when someone needs it.\"",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P11",
+          "when": [],
+          "set": [
+            {
+              "flag": "baked_shared_moonloaf",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p09",
+      "position": {
+        "x": 50,
+        "y": 5960
+      }
+    },
+    {
+      "id": "C04-P10",
+      "title": "Little Crescents",
+      "text": "You rolled out the dough and pressed the crescent molds into its soft surface.\n\nEach little biscuit shimmered faintly as you lifted it onto the tray.\n\nTeddy wandered over to investigate, but quickly decided that flour on his paws was incompatible with his dignity.\n\nMara slid the tray into the oven.\n\nBefore long, the crescents emerged golden at the edges, with a delicate white glow nestled in their centers.\n\nYou tasted one.\n\nWarmth spread gently through you, reminiscent of sitting beside your cottage fireplace after a long walk in the snow.\n\nMara packed the remaining five biscuits in a little tin.\n\n\"Keep them dry. They won't heat a whole room, but one will warm a pair of cold hands surprisingly well.\"\n\nShe slipped a handwritten copy of the recipe beneath the lid.\n\nYou placed the tin into your traveling bag.\n\nWhatever the winter had in store for you, you rather liked having a little warmth tucked away for it.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P11",
+          "when": [],
+          "set": [
+            {
+              "flag": "packed_moon_crescents",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p10",
+      "position": {
+        "x": 550,
+        "y": 6080
+      }
+    },
+    {
+      "id": "C04-P11",
+      "title": "The Door Above the Flour",
+      "text": "While you helped Mara wash the bowls, you noticed a painting on the kitchen wall.\n\nIt depicted a blue wooden door set into a low stone arch. Snow lay upon its threshold, and a little window nearby glowed with candlelight.\n\nYou set down the dishcloth.\n\nThere was something about the brushwork. A familiar way the blue pigment had gathered along the edges of the panels, the little uneven stars in the glass.\n\nYou had spent enough years painting to recognize your own habits.\n\nBut you had no memory of painting this door.\n\n\"Mara?\"\n\nShe followed your gaze.\n\n\"Oh, that. It arrived years ago. Used to be a landscape, if you can believe it. One evening the landscape disappeared and there was a door instead.\"\n\nYou stepped closer.\n\n\"Has anyone ever opened it?\"\n\n\"Not that I've seen.\"\n\nYou could examine the brushwork more carefully, or ask Mara what she remembered about the painting's arrival.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Examine the painted door and its unfamiliar details.",
+          "to": "C04-P12",
+          "when": [],
+          "set": []
+        },
+        {
+          "label": "Ask Mara about the painting and its previous owner.",
+          "to": "C04-P13",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "narration": "narration-c04-p11",
+      "position": {
+        "x": 300,
+        "y": 6200
+      }
+    },
+    {
+      "id": "C04-P12",
+      "title": "The Unfinished Latch",
+      "text": "You lifted the painting carefully from its hook.\n\nThe frame was light, and across the back of the canvas someone had drawn a little arrangement of lines in charcoal. A horizontal stroke, a curve and several faint marks that resembled the edge of a key.\n\nYou turned the painting over again.\n\nThe door itself had been rendered beautifully, except for the latch. Its handle was little more than a suggestion in blue-gray paint.\n\nYou traced the edge of the unfinished detail without touching the canvas.\n\nA tiny fleck of yellow appeared where your fingertip passed.\n\nYou tried once more, and another fleck settled into place.\n\nCurious.\n\nYou asked Mara for a scrap of paper and copied the charcoal pattern onto it.\n\nYou returned the painting to its hook. Whatever the painting required, you suspected the answer might lie in the one part of the door the artist had apparently left incomplete.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P14",
+          "when": [],
+          "set": [
+            {
+              "flag": "copied_painted_latch_pattern",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p12",
+      "position": {
+        "x": 50,
+        "y": 6320
+      }
+    },
+    {
+      "id": "C04-P13",
+      "title": "The Stranger Who Stayed for Supper",
+      "text": "Mara dried her hands and leaned against the table.\n\n\"A traveler gave me that painting when I was much younger. She had no money for supper, although she had such a lovely way with a paintbrush that I hardly minded.\"\n\n\"Do you remember her name?\"\n\nMara frowned.\n\n\"That's the odd thing. I remember everything about the evening, except her name. She painted beside the stove while I made soup.\"\n\n\"Did she say anything about the door?\"\n\n\"There wasn't one yet. But she told me that if a door ever appeared in one of her paintings, I shouldn't try to unlock it. I should ask who was waiting on the other side.\"\n\nYou glanced toward the little painted window.\n\nMara smiled.\n\n\"She also said never to serve soup without bread. That was advice I found rather easier to follow.\"\n\nYou thanked her.\n\nAn unnamed traveling painter, a door and a question worth remembering.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P14",
+          "when": [],
+          "set": [
+            {
+              "flag": "learned_painted_door_invitation",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p13",
+      "position": {
+        "x": 550,
+        "y": 6440
+      }
+    },
+    {
+      "id": "C04-P14",
+      "title": "A Handle of Blue and Gold",
+      "text": "You stood before the painting once more.\n\nTeddy had left his rug and was peering up at the little blue door.\n\nSomewhere behind you, the kettle began to sing. The kitchen's lanterns flickered with the gentle motion of the railway.\n\nMara turned toward the stove.\n\n\"That's strange.\"\n\nYou glanced down.\n\nThe painting was no longer hanging flat against the wall. Its frame had begun to widen, revealing the edge of a stone arch where the wooden paneling ought to have been.\n\nWithin the arch stood the little blue door, still impossibly painted, its colors shifting as though the brushstrokes had only just dried.\n\nRowan rose from his seat.\n\n\"Well,\" he said quietly. \"That doesn't happen every evening.\"\n\nFrom somewhere beyond the painted door came the sound of a spoon tapping against a porcelain cup.\n\nYou took a cautious step closer.\n\nTeddy sat down and waited.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C04-P15",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "autoAdvance": true,
+      "narration": "narration-c04-p14",
+      "position": {
+        "x": 300,
+        "y": 6560
+      }
+    },
+    {
+      "id": "C04-P15",
+      "title": "Beyond the Canvas",
+      "text": "You held out your hand, stopping just short of the blue door.\n\nThe scent of bread and rosemary drifted behind you. From beyond the canvas came the scent of rain upon leaves, a smell so unexpected amid the snow that you closed your eyes for a moment simply to breathe it in.\n\nMara approached with a clean dishcloth draped over one shoulder.\n\n\"Whatever's behind that door, don't be afraid to take your time.\"\n\nYou nodded.\n\nRowan retrieved your traveling bag and placed it beside you.\n\nTeddy inspected the stone threshold, then glanced back at his warm rug, apparently weighing the relative merits of adventure and a perfectly good nap.\n\nYou smiled and crouched to stroke his soft fur.\n\n\"I know. Difficult decision.\"\n\nBeyond the door, the quiet tapping sounded once more.\n\nYou rose and took a last look at the kitchen, its copper pans and generous warmth.\n\nThen you turned back toward the painting, wondering what sort of place could wait all those years inside a canvas.",
+      "chapter": "C04",
+      "art": "wintermere-chapter-04",
+      "audio": "",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "futureDestination": "C05-P01",
+      "narration": "narration-c04-p15",
+      "position": {
+        "x": 300,
+        "y": 6680
+      }
+    }
+  ],
+  "connectFrom": [
+    "C03-P16"
+  ],
+  "complete": false
+}

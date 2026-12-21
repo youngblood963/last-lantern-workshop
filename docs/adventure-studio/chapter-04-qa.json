@@ -1,0 +1,18 @@
+{
+  "routes": 2592,
+  "uniqueC04Sequences": 16,
+  "incoming": 648,
+  "newPassages": 15,
+  "graphStates": 18629,
+  "issues": [],
+  "chapterFourSeconds": {
+    "min": 648.542042,
+    "mean": 655.5428580000116,
+    "max": 662.543674
+  },
+  "cumulativeSeconds": {
+    "min": 2395.1397779999998,
+    "mean": 2420.7134921666625,
+    "max": 2451.5381449999995
+  }
+}

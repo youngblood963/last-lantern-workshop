@@ -86,7 +86,8 @@ test('preference saved only in bedtime, survives advancement and reload; older p
 });
 
 const production=AdventurePackages[2];
-const two=E.clone(production);two.chapters=two.chapters.slice(0,2);two.flags=two.chapters.flatMap(c=>c.flags);two.passages=two.passages.filter(p=>p.chapter!=='C03');const c02End=two.passages.at(-1);c02End.choices=[];delete c02End.autoAdvance;c02End.futureDestination='C03-P01';for(const k of Object.keys(two.assets))if(k==='wintermere-chapter-03'||k.startsWith('narration-c03-'))delete two.assets[k];
+const three=E.clone(production);three.chapters=three.chapters.slice(0,3);three.flags=three.chapters.flatMap(c=>c.flags);three.passages=three.passages.filter(p=>p.chapter!=='C04');const c03End=three.passages.at(-1);c03End.choices=[];delete c03End.autoAdvance;c03End.futureDestination='C04-P01';for(const k of Object.keys(three.assets))if(k==='wintermere-chapter-04'||k.startsWith('narration-c04-'))delete three.assets[k];
+const two=E.clone(three);two.chapters=two.chapters.slice(0,2);two.flags=two.chapters.flatMap(c=>c.flags);two.passages=two.passages.filter(p=>p.chapter!=='C03');const c02End=two.passages.at(-1);c02End.choices=[];delete c02End.autoAdvance;c02End.futureDestination='C03-P01';for(const k of Object.keys(two.assets))if(k==='wintermere-chapter-03'||k.startsWith('narration-c03-'))delete two.assets[k];
 // Preserve the exact prior chapter-only state for legacy insertion and save-migration tests.
 const witch=E.clone(two);witch.chapters=witch.chapters.slice(0,1);witch.flags=witch.chapters[0].flags.slice();
 witch.passages=witch.passages.filter(p=>p.chapter==='C01');const c01End=witch.passages.at(-1);c01End.choices=[];delete c01End.autoAdvance;c01End.futureDestination='C02-P01';
@@ -143,7 +144,7 @@ test('Chapter Two production: all 162 combined routes, exactly one legal automat
 });
 
 test('Chapter Three: all 648 full routes, 24 distinct new paths, inherited gates and save compatibility',()=>{
- const d=production,pm=E.map(d),passenger=['learned_memory_trade','learned_northern_time','learned_homeward_melody'],errand=['carrying_forgotten_bird','carrying_erased_station_record'];
+ const d=three,pm=E.map(d),passenger=['learned_memory_trade','learned_northern_time','learned_homeward_melody'],errand=['carrying_forgotten_bird','carrying_erased_station_record'];
  const flags=['returned_forgotten_bird','decoded_erased_station_record','loaned_gate_color','learned_named_light','shared_dark_star_with_rowan','received_rowan_route_diagram'];
  assert.equal(d.passages.length,46);assert.equal(d.flags.length,23);assert.equal(d.version,1);assert.deepEqual(E.validate(d,20000,true),[]);
  const incoming=new Map(),paths=new Set(),reached=new Set();let count=0;
@@ -156,4 +157,18 @@ test('Chapter Three: all 648 full routes, 24 distinct new paths, inherited gates
  const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert.equal(graph.states.size,4373);assert(E.canFinish(d,E.initial(d),graph));
  for(const s of incoming.values()){const old={...s,flags:Object.fromEntries(two.flags.map(f=>[f,s.flags[f]]))},mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};for(const scope of ['reader','bedtime']){E.storage(two,storage,scope).save(old);const loaded=E.storage(d,storage,scope).load();assert.equal(loaded.passage,'C02-P15');assert.equal(E.advance(d,loaded,0).passage,'C03-P01');for(const f of flags)assert.equal(loaded.flags[f],false);}}
  const urls=new Set();for(const p of d.passages.filter(p=>p.chapter==='C03')){const a=d.assets[p.narration];assert.equal(p.art,'wintermere-chapter-03');assert(a.src.includes('/chapter-03/playback/'));urls.add(a.src);}assert.equal(urls.size,16);
+});
+
+test('Chapter Four: all 2592 journeys, 16 chapter sequences, conditional gates and legacy saves within graph ceiling',()=>{
+ const d=production,pm=E.map(d),err=['returned_forgotten_bird','decoded_erased_station_record'],memory=['loaned_gate_color','learned_named_light'],flags=['baked_shared_moonloaf','packed_moon_crescents','copied_painted_latch_pattern','learned_painted_door_invitation'];
+ assert.equal(d.passages.length,61);assert.equal(d.flags.length,27);assert.equal(d.version,1);assert.deepEqual(E.validate(d,20000,true),[]);
+ const incoming=new Map(),paths=new Set(),reached=new Set();let count=0;
+ function visit(s,route){const p=pm.get(s.passage),av=E.available(p,s),path=[...route,p.id];if(p.id==='C03-P16')incoming.set(E.stateKey(d,s),s);
+ if(p.id==='C04-P02'||p.id==='C04-P05'){const f=p.id==='C04-P02'?err:memory,start=p.id==='C04-P02'?3:6;assert(p.autoAdvance);assert.equal(av.length,1);assert.equal(av[0].to,'C04-P'+String(start+f.findIndex(k=>s.flags[k])).padStart(2,'0'));}
+ if(E.chapterTerminal(d,p)){count++;assert.equal(path.length,41);assert.equal(p.id,'C04-P15');assert.equal(p.futureDestination,'C05-P01');const c4=path.filter(x=>x.startsWith('C04-'));assert.equal(c4.length,11);paths.add(c4.join('/'));c4.forEach(x=>reached.add(x));assert.equal(Object.values(s.flags).filter(Boolean).length,11);assert.equal(s.flags[err[0]],c4.includes('C04-P03'));assert.equal(s.flags[err[1]],c4.includes('C04-P04'));assert.equal(s.flags[memory[0]],c4.includes('C04-P06'));assert.equal(s.flags[memory[1]],c4.includes('C04-P07'));for(let i=0;i<4;i++)assert.equal(s.flags[flags[i]],c4.includes('C04-P'+String([9,10,12,13][i]).padStart(2,'0')));return;}
+ for(const c of av)visit(E.advance(d,s,p.choices.indexOf(c)),path);}
+ visit(E.initial(d),[]);assert.equal(count,2592);assert.equal(paths.size,16);assert.equal(incoming.size,648);assert.equal(reached.size,15);
+ const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert.equal(graph.states.size,18629);assert(E.canFinish(d,E.initial(d),graph));
+ for(const s of incoming.values()){const old={...s,flags:Object.fromEntries(three.flags.map(f=>[f,s.flags[f]]))},mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};for(const scope of ['reader','bedtime']){E.storage(three,storage,scope).save(old);const loaded=E.storage(d,storage,scope).load();assert.equal(loaded.passage,'C03-P16');assert.equal(E.advance(d,loaded,0).passage,'C04-P01');for(const f of flags)assert.equal(loaded.flags[f],false);}}
+ const urls=new Set();for(const p of d.passages.filter(p=>p.chapter==='C04')){const a=d.assets[p.narration];assert.equal(p.art,'wintermere-chapter-04');assert(a.src.includes('/chapter-04/playback/'));urls.add(a.src);}assert.equal(urls.size,15);
 });

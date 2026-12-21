@@ -101,7 +101,7 @@ try:
     if 'Story complete' in page.locator('.bed-status').inner_text():break
     page.evaluate('__finish()')
    assert 'Silent Orbit' in page.locator('.bed-status').inner_text()
-   # Wintermere manual narration advances linear passages, pauses at all seven discretionary decisions, never speaks UI labels.
+   # Wintermere manual narration advances linear passages, pauses at all nine discretionary decisions, never speaks UI labels.
    page.locator('#mode').select_option('adventure');page.locator('#packages').select_option('2')
    page.wait_for_function("document.querySelector('.scene img')?.naturalWidth===1439")
    assert page.locator('.scene img').get_attribute('src').startswith('data:image/webp;base64,')
@@ -109,14 +109,15 @@ try:
    page.get_by_role('button',name='Begin Adventure',exact=True).click()
    def finish_speech():
     page.evaluate("()=>{for(let i=0;i<600;i++){if(__speech.current)__finish();else if(__recorded&&!__recorded.paused)__finishRecording();else break;}}")
-   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','Join the woman with the silver birdcage.','Offer to return the forgotten wooden bird.',"Temporarily leave a small memory and examine the traveler's recollection.",'Show Rowan the dark star on the thirteenth card.']:
+   for label in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','Join the woman with the silver birdcage.','Offer to return the forgotten wooden bird.',"Temporarily leave a small memory and examine the traveler's recollection.",'Show Rowan the dark star on the thirteenth card.','Bake a moonlit loaf to share with the passengers.','Examine the painted door and its unfamiliar details.']:
     finish_speech()
     assert page.get_by_role('button',name=label,exact=True).is_enabled()
     page.get_by_role('button',name=label,exact=True).click()
    finish_speech()
    assert page.get_by_role('heading',name='Chapter complete',exact=True).is_visible()
    manual_winter=page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")
-   assert manual_winter['passage']=='C03-P16' and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   assert manual_winter['passage']=='C04-P15' and manual_winter['flags']['recognized_passage_mark'] and manual_winter['flags']['packed_divination_deck']
+   page.wait_for_function("document.querySelector('.scene img')?.src.includes('/artwork/chapter-04/') && document.querySelector('.scene img')?.naturalWidth>0")
    spoken=page.evaluate("__said.join(' ')")
    for forbidden in ['Examine the mysterious card more closely.','Open the door and greet the visitor.','Bring your handmade divination deck.','End of Chapter One','C01-P15','Choose Your Journey']:
     assert forbidden not in spoken
@@ -129,7 +130,7 @@ try:
    assert winter_bed['passage']=='C01-P15' and winter_bed['chapterFinished'] and not winter_bed.get('finished')
    assert page.evaluate("JSON.parse(localStorage.getItem('llw-adventure:reader:witch-of-wintermere:v1'))")==manual_winter
    assert 'Choose Your Journey' not in page.evaluate("__said.join(' ')")
-   # All 27 original branch combinations plus three cases, covering all 24 C03 sequences in both UIs.
+   # All 16 C04 sequences in both UIs; earlier routes are exhaustively tested by the engine suite.
    routes=page.evaluate("""()=>{const d=AdventurePackages[2],E=AdventureEngine,pm=E.map(d),results=[];
       const host=document.createElement('div');document.body.append(host);const originalRandom=Math.random;
       function run(mode,picks){const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};const scope='route-test';const expected=[],decisions=[],rng=[];let state=E.initial(d),n=0;const selection=picks;while(true){const p=pm.get(state.passage);expected.push(d.assets[p.narration].src);if(E.chapterTerminal(d,p))break;const av=E.available(p,state),i=av.length>1?selection[n++]:0;if(av.length>1)decisions.push({step:expected.length-1,index:i,count:av.length});rng.push((i+.5)/av.length);state=E.advance(d,state,p.choices.indexOf(av[i]))}
@@ -139,9 +140,9 @@ try:
        const button=t=>Array.from(host.querySelectorAll('button')).find(b=>b.textContent===t);
        button(mode==='adventure'?'Begin Adventure':'Play').click();for(let i=0;i<expected.length;i++){if(!__recorded||__recorded.paused)throw Error('Missing live recording '+mode+' '+i);const current=__recorded.src;if(current!==expected[i])throw Error('Wrong recording '+current+' != '+expected[i]);__finishRecording();
         const decision=decisions.find(x=>x.step===i);if(mode==='adventure'&&decision){const choices=host.querySelectorAll('.choices button');if(choices.length!==decision.count||Array.from(choices).some(b=>b.disabled))throw Error('Decision unavailable');choices[decision.index].click()}}
-       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C03-P16'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
-      try{for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[a,b,c,a,b%2,c%2,(c===2?1:0)^(b===2?1:0)]));for(let a=0;a<3;a++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[a,1,1,a,1,1,1]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
-   assert routes==60,routes
+       const saved=E.storage(d,storage,scope).load();if(saved.passage!=='C04-P15'||JSON.stringify(saved.flags)!==expectedFlags||__said.length||JSON.stringify(__recordings)!==JSON.stringify(expected))throw Error('Route mismatch '+mode+' '+picks);if(mode==='bedtime'&&!saved.chapterFinished)throw Error('No bedtime completion');view.destroy();return true}
+      try{for(let e=0;e<2;e++)for(let m=0;m<2;m++)for(let f=0;f<2;f++)for(let a=0;a<2;a++)for(const mode of ['adventure','bedtime'])results.push(run(mode,[(e+m+f+a)%3,(e+f)%3,(m+a)%3,(e+m+a)%3,e,m,(e+a)%2,f,a]));}finally{Math.random=originalRandom;host.remove()}return results.length;}""")
+   assert routes==32,routes
    # All production assets must decode in the browser, and a real user-gesture playback must advance.
    page.evaluate("""()=>{window.__realWinter=true;const host=document.createElement('div');document.body.append(host);window.__realHost=host;const mem=new Map();window.__realView=AdventureReader.mount(host,AdventurePackages[2],{store:{getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)},scope:'real-recorded-test'});host.id='real-recorded-test';}""")
    page.locator('#real-recorded-test').get_by_role('button',name='Begin Adventure').click()
@@ -149,7 +150,7 @@ try:
    page.evaluate("()=>{__realRecorded.currentTime=__realRecorded.duration-.25;}")
    page.wait_for_function("window.__realRecorded?.src.endsWith('/C01-P02.mp3') && __realRecorded.currentTime>0",timeout=15000)
    page.evaluate("()=>{__realView.destroy();__realHost.remove();__realWinter=false;}")
-   assert page.evaluate("""async()=>{const d=AdventurePackages[2];const outcomes=await Promise.all(d.passages.map(p=>new Promise(resolve=>{const a=new window.__NativeAudio();let timer=setTimeout(()=>resolve(false),40000);a.preload='metadata';a.onloadedmetadata=()=>{clearTimeout(timer);resolve(Number.isFinite(a.duration)&&a.duration>1);a.removeAttribute('src');a.load()};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=d.assets[p.narration].src;})));return outcomes.every(Boolean)}""")
+   assert page.evaluate("""async()=>{const d=AdventurePackages[2];const outcomes=await Promise.all(d.passages.map(p=>new Promise(resolve=>{const a=new window.__NativeAudio();let timer=setTimeout(()=>resolve(false),60000);a.preload='metadata';a.onloadedmetadata=()=>{clearTimeout(timer);resolve(Number.isFinite(a.duration)&&a.duration>1);a.removeAttribute('src');a.load()};a.onerror=()=>{clearTimeout(timer);resolve(false)};a.src=d.assets[p.narration].src;})));return outcomes.every(Boolean)}""")
    # Simulate failed recording; fall back to the matching manuscript, never to choice labels.
    page.evaluate("""()=>{const d=AdventurePackages[2],v=AdventureNarration.create();window.__fallbackVoice=v;__said=[];__recordingFail=true;v.play(d,d.passages[0],AdventureEngine.initial(d));}""")
    page.wait_for_function("__speech.current!==null")

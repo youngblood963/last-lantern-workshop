@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "chapter": "C04",
+  "assetId": "wintermere-chapter-04",
+  "playback": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-04/932ba63e4ce25ad79ced0de91b1bb5effb32330e56aa7b5125e49b495918e279-C04-kitchen.webp",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-04/932ba63e4ce25ad79ced0de91b1bb5effb32330e56aa7b5125e49b495918e279-C04-kitchen.webp",
+    "sha256": "932ba63e4ce25ad79ced0de91b1bb5effb32330e56aa7b5125e49b495918e279",
+    "bytes": 487496
+  },
+  "master": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-04/C04-kitchen-master.png",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-04/C04-kitchen-master.png",
+    "sha256": "03aa005fc984535014ba1773a15f53828061d0375cd3fac9267bf2d2b54f63df",
+    "bytes": 3295965
+  }
+}

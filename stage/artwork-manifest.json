@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "chapter": "C07",
+  "illustrations": [
+    {
+      "assetId": "wintermere-chapter-07",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-07/b88b60f5be8c7658ea20d01c71dbbda17daa7693fac17b0aab67ba8bd4aaafaa-C07-masquerade-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/b88b60f5be8c7658ea20d01c71dbbda17daa7693fac17b0aab67ba8bd4aaafaa-C07-masquerade-master.png",
+        "sha256": "b88b60f5be8c7658ea20d01c71dbbda17daa7693fac17b0aab67ba8bd4aaafaa",
+        "bytes": 3489204,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-07/0c92813cd671bdb363be3d9d8696356a845d0d93cb6888d02acf3ec9466e08d9-C07-masquerade.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/0c92813cd671bdb363be3d9d8696356a845d0d93cb6888d02acf3ec9466e08d9-C07-masquerade.webp",
+        "sha256": "0c92813cd671bdb363be3d9d8696356a845d0d93cb6888d02acf3ec9466e08d9",
+        "bytes": 534958,
+        "format": "image/webp"
+      }
+    },
+    {
+      "assetId": "wintermere-chapter-07-homecoming",
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-07/a5291bbd560c35345c25149305e95bca07dea19ee6e0293442eb05ff22540efa-C07-homecoming-master.png",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/a5291bbd560c35345c25149305e95bca07dea19ee6e0293442eb05ff22540efa-C07-homecoming-master.png",
+        "sha256": "a5291bbd560c35345c25149305e95bca07dea19ee6e0293442eb05ff22540efa",
+        "bytes": 3537655,
+        "format": "image/png"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-07/ea50cdc8bd606f8f95556fb0dc5dd24531aa873853aacf42dda02a1b2f8bb004-C07-homecoming.webp",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-07/ea50cdc8bd606f8f95556fb0dc5dd24531aa873853aacf42dda02a1b2f8bb004-C07-homecoming.webp",
+        "sha256": "ea50cdc8bd606f8f95556fb0dc5dd24531aa873853aacf42dda02a1b2f8bb004",
+        "bytes": 514932,
+        "format": "image/webp"
+      }
+    }
+  ]
+}

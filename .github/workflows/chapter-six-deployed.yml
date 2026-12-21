@@ -1,0 +1,27 @@
+name: Chapter Six deployed hidden adventure verification
+on:
+  push:
+    branches: [workshop/chapter-six-preflight]
+    paths:
+      - 'docs/adventure-studio/chapter-06-deployed.cjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify real hidden access, artwork, narration and both modes
+        run: |
+          mkdir -p stage
+          cp docs/adventure-studio/chapter-06-example-save.json stage/old-save.json
+          node docs/adventure-studio/chapter-06-deployed.cjs

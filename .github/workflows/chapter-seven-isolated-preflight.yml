@@ -14,6 +14,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
       - run: node --test lunas-game/devtest/tests/adventure-engine.test.mjs
+      - run: cp lunas-game/adventure-lab/{packages.js,bedtime.js,app.js,narration.js,style.css} stage/app/
       - run: node stage/browser.cjs
         env:
           MEDIA: "1"

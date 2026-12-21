@@ -1,3 +1,4 @@
+// Release verification after checkpoint regression correction.
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 (async()=>{const b=await chromium.launch({args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});try{const old=JSON.parse(fs.readFileSync('stage/legacy.json')).find(s=>s.flags.returned_forgotten_bird);delete old.flags.witnessed_inward_shutter;delete old.flags.learned_tower_release_mechanism;for(const [width,height,rate] of [[1440,900,1],[390,844,4]]){const page=await b.newPage({viewport:{width,height}});const errs=[];page.on('pageerror',e=>errs.push(e.message));const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate});
 await page.goto('https://lastlanternworkshop.com/support.html');await page.locator('a[aria-label="p"]').click();await page.waitForURL('**/adventure-lab/**');await page.selectOption('#packages',{label:'The Thirteenth Card'});

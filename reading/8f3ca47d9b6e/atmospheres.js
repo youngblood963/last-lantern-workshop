@@ -1,1 +1,1 @@
-globalThis.GiftAtmospheres={strings:{label:'Wintermere Strings',url:'/test-strings.mp3'},night:{label:'A Quiet Night',url:''}};
+globalThis.GiftAtmospheres={"strings": {"label": "Wintermere Strings", "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/background/playback/58cddc79a0b43ab181671ba69bf158ef6a5f5f5527ae8f34e5659b2a247de6d9-wintermere-strings.mp3"}, "night": {"label": "A Quiet Night", "url": ""}};

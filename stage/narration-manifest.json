@@ -1,0 +1,1591 @@
+{
+  "schema": 1,
+  "adventure": "the-witch-of-wintermere",
+  "chapter": "C09",
+  "voice": "Abomination",
+  "voiceId": "IoYzRS12X8pWOx3EMbOu",
+  "model": "eleven_multilingual_v2",
+  "date": "2026-12-21",
+  "notes": "Approved prose only, single takes, default model settings. Original masters untouched; normalized 44.1 kHz mono 96 kbps playback. Decoded and measured; full owner listening review pending.",
+  "estimatedCredits": 11751.8247,
+  "generationReceiptCredits": 11751.8247,
+  "passages": [
+    {
+      "passage": "C09-P01",
+      "textSha256": "1ff57b2757c8e391b35888775df585624ad7438d5ab46469feee7e4243c10890",
+      "generationId": "skaWm8eR4BQZCWK9TxdT",
+      "credits": 510.9489,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/a0d7d1ddd6dc1c51d9ff9f60df21ccac3f0a997dc90cc4ee83cf87bb1c13f6fb-C09-P01.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/a0d7d1ddd6dc1c51d9ff9f60df21ccac3f0a997dc90cc4ee83cf87bb1c13f6fb-C09-P01.mp3",
+        "sha256": "a0d7d1ddd6dc1c51d9ff9f60df21ccac3f0a997dc90cc4ee83cf87bb1c13f6fb",
+        "bytes": 1018181,
+        "seconds": 62.537143,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/3a21366ad40bab09d64d69578184f08c633670e4fe31d104cefdc496bae3091a-C09-P01.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/3a21366ad40bab09d64d69578184f08c633670e4fe31d104cefdc496bae3091a-C09-P01.mp3",
+        "sha256": "3a21366ad40bab09d64d69578184f08c633670e4fe31d104cefdc496bae3091a",
+        "bytes": 750803,
+        "seconds": 62.537143,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.63
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "MKNemV2HCfU4WcQJ60RS",
+      "sessionIds": [
+        "Sk0h6kKDu916zowQZzwu"
+      ],
+      "providerDuration": 62.5081179138322
+    },
+    {
+      "passage": "C09-P02",
+      "textSha256": "ef3a7d30965a3c884b0adf6fecd7bb36ae36cda33690c3b5b472ed871a6ac10f",
+      "generationId": "p0I0C9I7uicHxKssJBT9",
+      "credits": 495.45044999999993,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/1d2fb9ee272e4ce4d87a4f95eeda1ecfe45555792b01c95847a683bd4fd425fc-C09-P02.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/1d2fb9ee272e4ce4d87a4f95eeda1ecfe45555792b01c95847a683bd4fd425fc-C09-P02.mp3",
+        "sha256": "1d2fb9ee272e4ce4d87a4f95eeda1ecfe45555792b01c95847a683bd4fd425fc",
+        "bytes": 1141479,
+        "seconds": 70.243265,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/c632aafb85ded2b8dcbe49f1a246643bac165ea7249364b4300c70ecbc5947cf-C09-P02.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/c632aafb85ded2b8dcbe49f1a246643bac165ea7249364b4300c70ecbc5947cf-C09-P02.mp3",
+        "sha256": "c632aafb85ded2b8dcbe49f1a246643bac165ea7249364b4300c70ecbc5947cf",
+        "bytes": 843276,
+        "seconds": 70.243265,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.47,
+        "truePeakDBTP": -1.74
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "fM2msR1KKnJ42HTY4dH4",
+      "sessionIds": [
+        "GQ80phX8pN6eodMYMnjJ"
+      ],
+      "providerDuration": 70.21714285714286
+    },
+    {
+      "passage": "C09-P03",
+      "textSha256": "7d32a34f1ba343602c631e8b65a30891f90ed813088dee1a7171f28f8c87ae78",
+      "generationId": "XwtfTZDbzVJTtzK4ITXt",
+      "credits": 433.9566,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/8755807809b23fc4c1a0e2a9789918508de35e9e9e213c9d859a33a45e10252b-C09-P03.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/8755807809b23fc4c1a0e2a9789918508de35e9e9e213c9d859a33a45e10252b-C09-P03.mp3",
+        "sha256": "8755807809b23fc4c1a0e2a9789918508de35e9e9e213c9d859a33a45e10252b",
+        "bytes": 986416,
+        "seconds": 60.551837,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/501f6462eb434ae4c9438d0997bbbf4b6e76b35fd14a757f6bf6fe3510206b4b-C09-P03.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/501f6462eb434ae4c9438d0997bbbf4b6e76b35fd14a757f6bf6fe3510206b4b-C09-P03.mp3",
+        "sha256": "501f6462eb434ae4c9438d0997bbbf4b6e76b35fd14a757f6bf6fe3510206b4b",
+        "bytes": 726979,
+        "seconds": 60.551837,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.55,
+        "truePeakDBTP": -1.72
+      },
+      "alignment": [
+        {
+          "text": "Sera",
+          "type": "word",
+          "start": 0,
+          "end": 0.662
+        },
+        {
+          "text": "read",
+          "type": "word",
+          "start": 0.778,
+          "end": 1.022
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 1.091,
+          "end": 1.184
+        },
+        {
+          "text": "record",
+          "type": "word",
+          "start": 1.277,
+          "end": 1.637
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 1.683,
+          "end": 1.753
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 1.811,
+          "end": 1.881
+        },
+        {
+          "text": "first",
+          "type": "word",
+          "start": 1.95,
+          "end": 2.241
+        },
+        {
+          "text": "morning",
+          "type": "word",
+          "start": 2.322,
+          "end": 2.694
+        },
+        {
+          "text": "that",
+          "type": "word",
+          "start": 2.752,
+          "end": 2.902
+        },
+        {
+          "text": "had",
+          "type": "word",
+          "start": 2.949,
+          "end": 3.065
+        },
+        {
+          "text": "failed.",
+          "type": "word",
+          "start": 3.146,
+          "end": 3.75
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 3.959,
+          "end": 4.098
+        },
+        {
+          "text": "inner",
+          "type": "word",
+          "start": 4.18,
+          "end": 4.412
+        },
+        {
+          "text": "chamber",
+          "type": "word",
+          "start": 4.481,
+          "end": 4.888
+        },
+        {
+          "text": "was",
+          "type": "word",
+          "start": 4.969,
+          "end": 5.155
+        },
+        {
+          "text": "found",
+          "type": "word",
+          "start": 5.271,
+          "end": 5.608
+        },
+        {
+          "text": "closed.",
+          "type": "word",
+          "start": 5.724,
+          "end": 6.583
+        },
+        {
+          "text": "\u201cThat",
+          "type": "word",
+          "start": 7.279,
+          "end": 7.558
+        },
+        {
+          "text": "is",
+          "type": "word",
+          "start": 7.616,
+          "end": 7.709
+        },
+        {
+          "text": "accurate,\u201d",
+          "type": "word",
+          "start": 7.79,
+          "end": 8.533
+        },
+        {
+          "text": "she",
+          "type": "word",
+          "start": 8.707,
+          "end": 8.847
+        },
+        {
+          "text": "said",
+          "type": "word",
+          "start": 8.928,
+          "end": 9.183
+        },
+        {
+          "text": "quietly.",
+          "type": "word",
+          "start": 9.253,
+          "end": 10.136
+        },
+        {
+          "text": "You",
+          "type": "word",
+          "start": 10.461,
+          "end": 10.646
+        },
+        {
+          "text": "waited",
+          "type": "word",
+          "start": 10.716,
+          "end": 11.053
+        },
+        {
+          "text": "for",
+          "type": "word",
+          "start": 11.122,
+          "end": 11.273
+        },
+        {
+          "text": "her",
+          "type": "word",
+          "start": 11.355,
+          "end": 11.54
+        },
+        {
+          "text": "to",
+          "type": "word",
+          "start": 11.656,
+          "end": 11.749
+        },
+        {
+          "text": "continue.",
+          "type": "word",
+          "start": 11.842,
+          "end": 12.678
+        },
+        {
+          "text": "She",
+          "type": "word",
+          "start": 13.061,
+          "end": 13.235
+        },
+        {
+          "text": "moved",
+          "type": "word",
+          "start": 13.328,
+          "end": 13.642
+        },
+        {
+          "text": "to",
+          "type": "word",
+          "start": 13.677,
+          "end": 13.769
+        },
+        {
+          "text": "a",
+          "type": "word",
+          "start": 13.862,
+          "end": 13.897
+        },
+        {
+          "text": "cabinet",
+          "type": "word",
+          "start": 13.967,
+          "end": 14.501
+        },
+        {
+          "text": "and",
+          "type": "word",
+          "start": 14.559,
+          "end": 14.652
+        },
+        {
+          "text": "brought",
+          "type": "word",
+          "start": 14.71,
+          "end": 14.988
+        },
+        {
+          "text": "out",
+          "type": "word",
+          "start": 15.023,
+          "end": 15.174
+        },
+        {
+          "text": "a",
+          "type": "word",
+          "start": 15.221,
+          "end": 15.255
+        },
+        {
+          "text": "drawing",
+          "type": "word",
+          "start": 15.325,
+          "end": 15.778
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 15.848,
+          "end": 15.929
+        },
+        {
+          "text": "a",
+          "type": "word",
+          "start": 15.999,
+          "end": 16.033
+        },
+        {
+          "text": "high",
+          "type": "word",
+          "start": 16.115,
+          "end": 16.381
+        },
+        {
+          "text": "window",
+          "type": "word",
+          "start": 16.439,
+          "end": 16.892
+        },
+        {
+          "text": "framed",
+          "type": "word",
+          "start": 17.066,
+          "end": 17.519
+        },
+        {
+          "text": "by",
+          "type": "word",
+          "start": 17.554,
+          "end": 17.693
+        },
+        {
+          "text": "two",
+          "type": "word",
+          "start": 17.809,
+          "end": 18.123
+        },
+        {
+          "text": "metal",
+          "type": "word",
+          "start": 18.297,
+          "end": 18.657
+        },
+        {
+          "text": "shutters.",
+          "type": "word",
+          "start": 18.738,
+          "end": 19.342
+        },
+        {
+          "text": "Behind",
+          "type": "word",
+          "start": 19.667,
+          "end": 20.085
+        },
+        {
+          "text": "them",
+          "type": "word",
+          "start": 20.143,
+          "end": 20.306
+        },
+        {
+          "text": "was",
+          "type": "word",
+          "start": 20.398,
+          "end": 20.7
+        },
+        {
+          "text": "a",
+          "type": "word",
+          "start": 20.828,
+          "end": 20.956
+        },
+        {
+          "text": "smaller",
+          "type": "word",
+          "start": 21.13,
+          "end": 21.664
+        },
+        {
+          "text": "chamber",
+          "type": "word",
+          "start": 21.722,
+          "end": 22.117
+        },
+        {
+          "text": "lined",
+          "type": "word",
+          "start": 22.233,
+          "end": 22.535
+        },
+        {
+          "text": "with",
+          "type": "word",
+          "start": 22.57,
+          "end": 22.709
+        },
+        {
+          "text": "glass.",
+          "type": "word",
+          "start": 22.79,
+          "end": 23.417
+        },
+        {
+          "text": "\u201cThe",
+          "type": "word",
+          "start": 23.858,
+          "end": 24.102
+        },
+        {
+          "text": "tower",
+          "type": "word",
+          "start": 24.16,
+          "end": 24.52
+        },
+        {
+          "text": "is",
+          "type": "word",
+          "start": 24.578,
+          "end": 24.671
+        },
+        {
+          "text": "made",
+          "type": "word",
+          "start": 24.752,
+          "end": 24.984
+        },
+        {
+          "text": "to",
+          "type": "word",
+          "start": 25.019,
+          "end": 25.089
+        },
+        {
+          "text": "hold",
+          "type": "word",
+          "start": 25.182,
+          "end": 25.53
+        },
+        {
+          "text": "and",
+          "type": "word",
+          "start": 25.6,
+          "end": 25.704
+        },
+        {
+          "text": "guide",
+          "type": "word",
+          "start": 25.774,
+          "end": 26.087
+        },
+        {
+          "text": "light.",
+          "type": "word",
+          "start": 26.145,
+          "end": 26.482
+        },
+        {
+          "text": "The",
+          "type": "word",
+          "start": 26.505,
+          "end": 26.621
+        },
+        {
+          "text": "innermost",
+          "type": "word",
+          "start": 26.703,
+          "end": 27.179
+        },
+        {
+          "text": "parts",
+          "type": "word",
+          "start": 27.26,
+          "end": 27.666
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 27.724,
+          "end": 27.806
+        },
+        {
+          "text": "it",
+          "type": "word",
+          "start": 27.875,
+          "end": 27.968
+        },
+        {
+          "text": "were",
+          "type": "word",
+          "start": 28.026,
+          "end": 28.2
+        },
+        {
+          "text": "built",
+          "type": "word",
+          "start": 28.27,
+          "end": 28.595
+        },
+        {
+          "text": "long",
+          "type": "word",
+          "start": 28.769,
+          "end": 29.094
+        },
+        {
+          "text": "before",
+          "type": "word",
+          "start": 29.164,
+          "end": 29.605
+        },
+        {
+          "text": "I",
+          "type": "word",
+          "start": 29.663,
+          "end": 29.698
+        },
+        {
+          "text": "became",
+          "type": "word",
+          "start": 29.791,
+          "end": 30.221
+        },
+        {
+          "text": "keeper.\u201d",
+          "type": "word",
+          "start": 30.29,
+          "end": 30.929
+        },
+        {
+          "text": "She",
+          "type": "word",
+          "start": 31.37,
+          "end": 31.521
+        },
+        {
+          "text": "placed",
+          "type": "word",
+          "start": 31.591,
+          "end": 31.892
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 31.927,
+          "end": 31.997
+        },
+        {
+          "text": "diagram",
+          "type": "word",
+          "start": 32.055,
+          "end": 32.728
+        },
+        {
+          "text": "beside",
+          "type": "word",
+          "start": 32.798,
+          "end": 33.239
+        },
+        {
+          "text": "your",
+          "type": "word",
+          "start": 33.274,
+          "end": 33.401
+        },
+        {
+          "text": "papers.",
+          "type": "word",
+          "start": 33.471,
+          "end": 34.168
+        },
+        {
+          "text": "\u201cAfter",
+          "type": "word",
+          "start": 34.551,
+          "end": 34.98
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 35.027,
+          "end": 35.096
+        },
+        {
+          "text": "morning",
+          "type": "word",
+          "start": 35.154,
+          "end": 35.468
+        },
+        {
+          "text": "failed,",
+          "type": "word",
+          "start": 35.584,
+          "end": 36.141
+        },
+        {
+          "text": "everyone",
+          "type": "word",
+          "start": 36.234,
+          "end": 36.71
+        },
+        {
+          "text": "seemed",
+          "type": "word",
+          "start": 36.768,
+          "end": 37.093
+        },
+        {
+          "text": "to",
+          "type": "word",
+          "start": 37.128,
+          "end": 37.175
+        },
+        {
+          "text": "have",
+          "type": "word",
+          "start": 37.244,
+          "end": 37.523
+        },
+        {
+          "text": "a",
+          "type": "word",
+          "start": 37.604,
+          "end": 37.72
+        },
+        {
+          "text": "different",
+          "type": "word",
+          "start": 37.894,
+          "end": 38.335
+        },
+        {
+          "text": "explanation.",
+          "type": "word",
+          "start": 38.417,
+          "end": 39.45
+        },
+        {
+          "text": "Some",
+          "type": "word",
+          "start": 39.624,
+          "end": 39.903
+        },
+        {
+          "text": "believed",
+          "type": "word",
+          "start": 39.938,
+          "end": 40.321
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 40.344,
+          "end": 40.425
+        },
+        {
+          "text": "tower",
+          "type": "word",
+          "start": 40.483,
+          "end": 40.808
+        },
+        {
+          "text": "had",
+          "type": "word",
+          "start": 40.878,
+          "end": 40.994
+        },
+        {
+          "text": "broken.",
+          "type": "word",
+          "start": 41.041,
+          "end": 41.726
+        },
+        {
+          "text": "Others",
+          "type": "word",
+          "start": 42.051,
+          "end": 42.422
+        },
+        {
+          "text": "said",
+          "type": "word",
+          "start": 42.469,
+          "end": 42.724
+        },
+        {
+          "text": "something",
+          "type": "word",
+          "start": 42.794,
+          "end": 43.2
+        },
+        {
+          "text": "in",
+          "type": "word",
+          "start": 43.247,
+          "end": 43.316
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 43.374,
+          "end": 43.444
+        },
+        {
+          "text": "sky",
+          "type": "word",
+          "start": 43.49,
+          "end": 43.85
+        },
+        {
+          "text": "had",
+          "type": "word",
+          "start": 43.92,
+          "end": 44.059
+        },
+        {
+          "text": "simply",
+          "type": "word",
+          "start": 44.129,
+          "end": 44.535
+        },
+        {
+          "text": "ceased",
+          "type": "word",
+          "start": 44.616,
+          "end": 44.965
+        },
+        {
+          "text": "to",
+          "type": "word",
+          "start": 45,
+          "end": 45.081
+        },
+        {
+          "text": "exist.\u201d",
+          "type": "word",
+          "start": 45.197,
+          "end": 45.998
+        },
+        {
+          "text": "Her",
+          "type": "word",
+          "start": 46.277,
+          "end": 46.416
+        },
+        {
+          "text": "finger",
+          "type": "word",
+          "start": 46.486,
+          "end": 46.799
+        },
+        {
+          "text": "rested",
+          "type": "word",
+          "start": 46.88,
+          "end": 47.264
+        },
+        {
+          "text": "upon",
+          "type": "word",
+          "start": 47.322,
+          "end": 47.612
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 47.658,
+          "end": 47.728
+        },
+        {
+          "text": "drawing.",
+          "type": "word",
+          "start": 47.786,
+          "end": 48.379
+        },
+        {
+          "text": "\u201cNeither",
+          "type": "word",
+          "start": 48.762,
+          "end": 49.238
+        },
+        {
+          "text": "explanation",
+          "type": "word",
+          "start": 49.331,
+          "end": 50.19
+        },
+        {
+          "text": "is",
+          "type": "word",
+          "start": 50.283,
+          "end": 50.445
+        },
+        {
+          "text": "quite",
+          "type": "word",
+          "start": 50.526,
+          "end": 50.84
+        },
+        {
+          "text": "complete.\u201d",
+          "type": "word",
+          "start": 50.898,
+          "end": 51.745
+        },
+        {
+          "text": "You",
+          "type": "word",
+          "start": 52.558,
+          "end": 52.709
+        },
+        {
+          "text": "looked",
+          "type": "word",
+          "start": 52.79,
+          "end": 53.023
+        },
+        {
+          "text": "through",
+          "type": "word",
+          "start": 53.057,
+          "end": 53.359
+        },
+        {
+          "text": "what",
+          "type": "word",
+          "start": 53.406,
+          "end": 53.545
+        },
+        {
+          "text": "you",
+          "type": "word",
+          "start": 53.603,
+          "end": 53.696
+        },
+        {
+          "text": "had",
+          "type": "word",
+          "start": 53.766,
+          "end": 53.905
+        },
+        {
+          "text": "brought",
+          "type": "word",
+          "start": 53.963,
+          "end": 54.276
+        },
+        {
+          "text": "from",
+          "type": "word",
+          "start": 54.335,
+          "end": 54.485
+        },
+        {
+          "text": "the",
+          "type": "word",
+          "start": 54.543,
+          "end": 54.625
+        },
+        {
+          "text": "archive,",
+          "type": "word",
+          "start": 54.706,
+          "end": 55.53
+        },
+        {
+          "text": "hoping",
+          "type": "word",
+          "start": 55.6,
+          "end": 55.972
+        },
+        {
+          "text": "one",
+          "type": "word",
+          "start": 56.064,
+          "end": 56.239
+        },
+        {
+          "text": "of",
+          "type": "word",
+          "start": 56.273,
+          "end": 56.343
+        },
+        {
+          "text": "your",
+          "type": "word",
+          "start": 56.413,
+          "end": 56.552
+        },
+        {
+          "text": "discoveries",
+          "type": "word",
+          "start": 56.61,
+          "end": 57.365
+        },
+        {
+          "text": "might",
+          "type": "word",
+          "start": 57.458,
+          "end": 57.725
+        },
+        {
+          "text": "help",
+          "type": "word",
+          "start": 57.794,
+          "end": 58.015
+        },
+        {
+          "text": "you",
+          "type": "word",
+          "start": 58.085,
+          "end": 58.177
+        },
+        {
+          "text": "understand",
+          "type": "word",
+          "start": 58.294,
+          "end": 58.92
+        },
+        {
+          "text": "what",
+          "type": "word",
+          "start": 58.979,
+          "end": 59.141
+        },
+        {
+          "text": "she",
+          "type": "word",
+          "start": 59.187,
+          "end": 59.315
+        },
+        {
+          "text": "was",
+          "type": "word",
+          "start": 59.385,
+          "end": 59.524
+        },
+        {
+          "text": "telling",
+          "type": "word",
+          "start": 59.605,
+          "end": 59.989
+        },
+        {
+          "text": "you.",
+          "type": "word",
+          "start": 60.058,
+          "end": 60.511
+        }
+      ],
+      "model": "eleven_multilingual_v2",
+      "nodeId": "ei6bfBl45K4dwRvNHyzL",
+      "sessionIds": [
+        "EBkaRVpvDF8XWBDFxhOD"
+      ],
+      "providerDuration": 60.51120181405896
+    },
+    {
+      "passage": "C09-P04",
+      "textSha256": "206ffea59c419ca4e3e0624b4e1854d3951200893f472362de1134a0f58750ef",
+      "generationId": "knerSQjpL9HpQsJSTPfx",
+      "credits": 503.44964999999996,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/f1fc51a26a98a87a71a94c191ebd1fc69bc4e224c89ec036746a02c0ea2ca015-C09-P04.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/f1fc51a26a98a87a71a94c191ebd1fc69bc4e224c89ec036746a02c0ea2ca015-C09-P04.mp3",
+        "sha256": "f1fc51a26a98a87a71a94c191ebd1fc69bc4e224c89ec036746a02c0ea2ca015",
+        "bytes": 1069590,
+        "seconds": 65.750204,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8993f4d7076606d2b17e8ad752c1158987f21af085db9c78b9894a41a7918cae-C09-P04.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8993f4d7076606d2b17e8ad752c1158987f21af085db9c78b9894a41a7918cae-C09-P04.mp3",
+        "sha256": "8993f4d7076606d2b17e8ad752c1158987f21af085db9c78b9894a41a7918cae",
+        "bytes": 789359,
+        "seconds": 65.750204,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.53,
+        "truePeakDBTP": -1.43
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "gZG158z68to1DXPXNBri",
+      "sessionIds": [
+        "452P7UkL83PR90bPwxbN"
+      ],
+      "providerDuration": 65.7124716553288
+    },
+    {
+      "passage": "C09-P05",
+      "textSha256": "1658201096f90aa545ee09336263899ec5e1ef44565c9312aa782d2afc168430",
+      "generationId": "TKe0A6nQY7snS50Jzmj3",
+      "credits": 502.94969999999995,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/c878ede60d09c5530f1ee73b92f98119f7fd11f09fb31c1f87271af9c37df514-C09-P05.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/c878ede60d09c5530f1ee73b92f98119f7fd11f09fb31c1f87271af9c37df514-C09-P05.mp3",
+        "sha256": "c878ede60d09c5530f1ee73b92f98119f7fd11f09fb31c1f87271af9c37df514",
+        "bytes": 1057887,
+        "seconds": 65.018776,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/9f9baf7c4bb4584a28ba01338179c2724b8504eb534f9cdfc820d73b615018d1-C09-P05.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/9f9baf7c4bb4584a28ba01338179c2724b8504eb534f9cdfc820d73b615018d1-C09-P05.mp3",
+        "sha256": "9f9baf7c4bb4584a28ba01338179c2724b8504eb534f9cdfc820d73b615018d1",
+        "bytes": 780582,
+        "seconds": 65.018776,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.55,
+        "truePeakDBTP": -1.66
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "DPH5OHAGF8GivxHF2vHq",
+      "sessionIds": [
+        "T2D7AeQulYM92SsvgK8X"
+      ],
+      "providerDuration": 64.96943310657596
+    },
+    {
+      "passage": "C09-P06",
+      "textSha256": "3359d90ab91acbc860af7831069dcb38f129459c362959ed6e6202d0bc780d6e",
+      "generationId": "F4L55iSSSTnE1c0UYyl2",
+      "credits": 566.44335,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/a5786a245c1d33b5c55c25f395dafe7eebf0aa7bc2306e6a7ca25d0b8d1f57c2-C09-P06.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/a5786a245c1d33b5c55c25f395dafe7eebf0aa7bc2306e6a7ca25d0b8d1f57c2-C09-P06.mp3",
+        "sha256": "a5786a245c1d33b5c55c25f395dafe7eebf0aa7bc2306e6a7ca25d0b8d1f57c2",
+        "bytes": 1253910,
+        "seconds": 77.270204,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8f8d28ac671af643ae8fa98a9357d534d75a9eb3f5c22342e6d0bc76f25f91c3-C09-P06.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/8f8d28ac671af643ae8fa98a9357d534d75a9eb3f5c22342e6d0bc76f25f91c3-C09-P06.mp3",
+        "sha256": "8f8d28ac671af643ae8fa98a9357d534d75a9eb3f5c22342e6d0bc76f25f91c3",
+        "bytes": 927599,
+        "seconds": 77.270204,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.47,
+        "truePeakDBTP": -1.35
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "DSdXug24qoV0xjuYGhM7",
+      "sessionIds": [
+        "1el5Lf1uxp61cQr8nrpT"
+      ],
+      "providerDuration": 77.22956916099773
+    },
+    {
+      "passage": "C09-P07",
+      "textSha256": "e34cc08df0d6f0d03cffd1b7ad3cfd2705e438d7d50613153beb9eb45aabc75c",
+      "generationId": "cA2WTazLvP3RRvmpDA21",
+      "credits": 653.9346,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/edca98ec179ea0b4d7374b1f3b31bd294177856586e48c08500d037db2fc352b-C09-P07.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/edca98ec179ea0b4d7374b1f3b31bd294177856586e48c08500d037db2fc352b-C09-P07.mp3",
+        "sha256": "edca98ec179ea0b4d7374b1f3b31bd294177856586e48c08500d037db2fc352b",
+        "bytes": 1322037,
+        "seconds": 81.528163,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/42e5da5dddf73b68450b04526ffe9272f8d9452131a88239aff74982d090af08-C09-P07.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/42e5da5dddf73b68450b04526ffe9272f8d9452131a88239aff74982d090af08-C09-P07.mp3",
+        "sha256": "42e5da5dddf73b68450b04526ffe9272f8d9452131a88239aff74982d090af08",
+        "bytes": 978695,
+        "seconds": 81.528163,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.53,
+        "truePeakDBTP": -1.8
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "63AfRo8VacfEfeTps6nu",
+      "sessionIds": [
+        "44W1jN8fJ14vEk8qpUVM"
+      ],
+      "providerDuration": 81.50204081632653
+    },
+    {
+      "passage": "C09-P08",
+      "textSha256": "3bd75f97d9d5d480a17925f966f2a53f8557b39adfb864b7f15e94ecbe3aec94",
+      "generationId": "59dRjxbQjxWegsyGt9cB",
+      "credits": 508.9491,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/28b11c1496a49a03289d6654149ddd8aa8e4fbdb2128de31b9c40bd020a3ba4f-C09-P08.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/28b11c1496a49a03289d6654149ddd8aa8e4fbdb2128de31b9c40bd020a3ba4f-C09-P08.mp3",
+        "sha256": "28b11c1496a49a03289d6654149ddd8aa8e4fbdb2128de31b9c40bd020a3ba4f",
+        "bytes": 1053289,
+        "seconds": 64.731429,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/36ba6fda82b1f5ccdfba2596c0ed5344bdc32466905db8956dc3a0784730a4ae-C09-P08.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/36ba6fda82b1f5ccdfba2596c0ed5344bdc32466905db8956dc3a0784730a4ae-C09-P08.mp3",
+        "sha256": "36ba6fda82b1f5ccdfba2596c0ed5344bdc32466905db8956dc3a0784730a4ae",
+        "bytes": 777134,
+        "seconds": 64.731429,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.64
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "hhXMT6v1WYRBbUg1CHYw",
+      "sessionIds": [
+        "3XHZKavhXevMfWFMQ3HX"
+      ],
+      "providerDuration": 64.69079365079365
+    },
+    {
+      "passage": "C09-P09",
+      "textSha256": "b2dbae7b29c9405adf1d13c79a0daed17c51cf3548e029faf2b04b5fe0f7c4ec",
+      "generationId": "HJnfM9BD0rEiyOXiKJwZ",
+      "credits": 499.95,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/59b85a22a996c10466d87b32a3f42a4860ec0fd16fd9f3c6d9775e584d19f749-C09-P09.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/59b85a22a996c10466d87b32a3f42a4860ec0fd16fd9f3c6d9775e584d19f749-C09-P09.mp3",
+        "sha256": "59b85a22a996c10466d87b32a3f42a4860ec0fd16fd9f3c6d9775e584d19f749",
+        "bytes": 927484,
+        "seconds": 56.868571,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/5b43ccc2128135453c31b0473c5e05a5789a95c3c66151f725029dd8fd7a1ebf-C09-P09.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/5b43ccc2128135453c31b0473c5e05a5789a95c3c66151f725029dd8fd7a1ebf-C09-P09.mp3",
+        "sha256": "5b43ccc2128135453c31b0473c5e05a5789a95c3c66151f725029dd8fd7a1ebf",
+        "bytes": 682780,
+        "seconds": 56.868571,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.4,
+        "truePeakDBTP": -1.9
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "qEzeZzf3Utq2HUsd6uEe",
+      "sessionIds": [
+        "3RiSD3iPaO4bR2jhIDLL"
+      ],
+      "providerDuration": 56.842448979591836
+    },
+    {
+      "passage": "C09-P10",
+      "textSha256": "c605560afa612718dced11b28a4c64e0c39abde9a63d0ad25308198dfcbc7b31",
+      "generationId": "tNnrqi3QIxttjKRSw44g",
+      "credits": 491.95079999999996,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/8dc49e171d0a0ca0f34814b862b86dd26b7733f324734eafa9cdcf6a56ed058c-C09-P10.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/8dc49e171d0a0ca0f34814b862b86dd26b7733f324734eafa9cdcf6a56ed058c-C09-P10.mp3",
+        "sha256": "8dc49e171d0a0ca0f34814b862b86dd26b7733f324734eafa9cdcf6a56ed058c",
+        "bytes": 1104698,
+        "seconds": 67.94449,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6c438a788bc1073e5da6dc8064fdcec00b2ce24304a9b42a6e86b92418c776b7-C09-P10.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6c438a788bc1073e5da6dc8064fdcec00b2ce24304a9b42a6e86b92418c776b7-C09-P10.mp3",
+        "sha256": "6c438a788bc1073e5da6dc8064fdcec00b2ce24304a9b42a6e86b92418c776b7",
+        "bytes": 815691,
+        "seconds": 67.94449,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.48,
+        "truePeakDBTP": -1.93
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "KjYWFUDbPMekpjfmmGMY",
+      "sessionIds": [
+        "vg3XQHSXnRa0paT6aHu3"
+      ],
+      "providerDuration": 67.89514739229026
+    },
+    {
+      "passage": "C09-P11",
+      "textSha256": "70f189b02ae9cf46fddfeecd2dbcd407f3dd120ab1dbddf63fce596785738cd0",
+      "generationId": "deLUgJcgH9phiILzPm5q",
+      "credits": 528.44715,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/466dbbd808a1ab853a1c667987f549746f16845e0a7a50fda8a8c6124767dffe-C09-P11.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/466dbbd808a1ab853a1c667987f549746f16845e0a7a50fda8a8c6124767dffe-C09-P11.mp3",
+        "sha256": "466dbbd808a1ab853a1c667987f549746f16845e0a7a50fda8a8c6124767dffe",
+        "bytes": 1193724,
+        "seconds": 73.508571,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/82d0d0820efd1936fe1cc954fb0be556d56256e7a4107704b89127faea140e55-C09-P11.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/82d0d0820efd1936fe1cc954fb0be556d56256e7a4107704b89127faea140e55-C09-P11.mp3",
+        "sha256": "82d0d0820efd1936fe1cc954fb0be556d56256e7a4107704b89127faea140e55",
+        "bytes": 882460,
+        "seconds": 73.508571,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.5,
+        "truePeakDBTP": -1.63
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "qzkntoiCdw1XtLXMQ7Gt",
+      "sessionIds": [
+        "rsxY9OtCW490RG3ItA5l"
+      ],
+      "providerDuration": 73.46793650793651
+    },
+    {
+      "passage": "C09-P12",
+      "textSha256": "8a89cc67770735369b283bb27c16a2efe3250b254ac2b92b5ac275db70ccf2ac",
+      "generationId": "1mTGSddPXjEpEGGjkDyk",
+      "credits": 579.44205,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/46cc4e9a95307ab4efc3234d63c7595ab4b21a047ee469ddc225932818b98d70-C09-P12.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/46cc4e9a95307ab4efc3234d63c7595ab4b21a047ee469ddc225932818b98d70-C09-P12.mp3",
+        "sha256": "46cc4e9a95307ab4efc3234d63c7595ab4b21a047ee469ddc225932818b98d70",
+        "bytes": 1179513,
+        "seconds": 72.620408,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a1f193ee8c623cb25b8b666edd7f5e70d0b928043030860d782e87ccbb7b81c4-C09-P12.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a1f193ee8c623cb25b8b666edd7f5e70d0b928043030860d782e87ccbb7b81c4-C09-P12.mp3",
+        "sha256": "a1f193ee8c623cb25b8b666edd7f5e70d0b928043030860d782e87ccbb7b81c4",
+        "bytes": 871802,
+        "seconds": 72.620408,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.49,
+        "truePeakDBTP": -1.54
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "UpiBFkt6u1e4J8d1W5qS",
+      "sessionIds": [
+        "IRFZHXrNyBDS1iS0RWZr"
+      ],
+      "providerDuration": 72.58557823129252
+    },
+    {
+      "passage": "C09-P13",
+      "textSha256": "48aaf13027a4c5392c1947557c3a6100c910e63a6ed09d16b288efcc973904ad",
+      "generationId": "Egg9ANA2DKxZx7Pafvh5",
+      "credits": 576.44235,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/3f74cbd149019a7db461cee113f4a41441529d1ec0c304bd195ec15fffabea87-C09-P13.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/3f74cbd149019a7db461cee113f4a41441529d1ec0c304bd195ec15fffabea87-C09-P13.mp3",
+        "sha256": "3f74cbd149019a7db461cee113f4a41441529d1ec0c304bd195ec15fffabea87",
+        "bytes": 1230086,
+        "seconds": 75.781224,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/75098b6afc6f42beeafa6e409042c8c6e3a1a34cd587428b723631e53a031091-C09-P13.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/75098b6afc6f42beeafa6e409042c8c6e3a1a34cd587428b723631e53a031091-C09-P13.mp3",
+        "sha256": "75098b6afc6f42beeafa6e409042c8c6e3a1a34cd587428b723631e53a031091",
+        "bytes": 909732,
+        "seconds": 75.781224,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.55,
+        "truePeakDBTP": -1.64
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "vCl36j3UhQbZoTdPqu1c",
+      "sessionIds": [
+        "44LgwUaDW1wN9JLs2lx4"
+      ],
+      "providerDuration": 75.74349206349207
+    },
+    {
+      "passage": "C09-P14",
+      "textSha256": "82e917ef42c69460af0dd71edb95d053e21b4761b861f132c43ee19d3705994f",
+      "generationId": "ppgxO3doFNKrdTiuUWzC",
+      "credits": 551.44485,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/69e758979ce6d544fbaf1298f143abc03c7e176abf4d7e4445c1b17805d88e0c-C09-P14.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/69e758979ce6d544fbaf1298f143abc03c7e176abf4d7e4445c1b17805d88e0c-C09-P14.mp3",
+        "sha256": "69e758979ce6d544fbaf1298f143abc03c7e176abf4d7e4445c1b17805d88e0c",
+        "bytes": 1088816,
+        "seconds": 66.951837,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a562a330ce4e8b8a22469d2f5332c4f43c16fe8ee4d44cf10046ae5d3af3f8a4-C09-P14.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/a562a330ce4e8b8a22469d2f5332c4f43c16fe8ee4d44cf10046ae5d3af3f8a4-C09-P14.mp3",
+        "sha256": "a562a330ce4e8b8a22469d2f5332c4f43c16fe8ee4d44cf10046ae5d3af3f8a4",
+        "bytes": 803779,
+        "seconds": 66.951837,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.33
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "twhX2RlDExgjNvMb5IuS",
+      "sessionIds": [
+        "dvcRPhcCCJOAcfG8fRuu"
+      ],
+      "providerDuration": 66.91990929705216
+    },
+    {
+      "passage": "C09-P15",
+      "textSha256": "ff6d567e1d59b8f25e2d38b9914db299dca64e9207b873bf3698c28beae7bde5",
+      "generationId": "ZUXsrtxHnmol7NiJxsO5",
+      "credits": 573.9426,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/db857c15e78804170969711e354196fafeb9d231156cb2473a081c226a2ab849-C09-P15.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/db857c15e78804170969711e354196fafeb9d231156cb2473a081c226a2ab849-C09-P15.mp3",
+        "sha256": "db857c15e78804170969711e354196fafeb9d231156cb2473a081c226a2ab849",
+        "bytes": 1235938,
+        "seconds": 76.146939,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2cd9ebf72b62f125c8284553162d5a99a9d5e2b262e0c386dc829d35f17c723f-C09-P15.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2cd9ebf72b62f125c8284553162d5a99a9d5e2b262e0c386dc829d35f17c723f-C09-P15.mp3",
+        "sha256": "2cd9ebf72b62f125c8284553162d5a99a9d5e2b262e0c386dc829d35f17c723f",
+        "bytes": 914120,
+        "seconds": 76.146939,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.34,
+        "truePeakDBTP": -1.54
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "plKBIQiaCgzD1loILZWW",
+      "sessionIds": [
+        "oCRXqpUnJROvdlAQEAH5"
+      ],
+      "providerDuration": 76.11501133786848
+    },
+    {
+      "passage": "C09-P16",
+      "textSha256": "e54fdf92fbee89dc0c2258f729b948cedc690c74ae5eed567ec7977628d89b85",
+      "generationId": "Tef6pAZM8iU8RhsLXfIK",
+      "credits": 480.95189999999997,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/d1f0ab99f365bbf84069ad1a77ee07da01ffbb92ae7b8c4ea9169477181983bd-C09-P16.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/d1f0ab99f365bbf84069ad1a77ee07da01ffbb92ae7b8c4ea9169477181983bd-C09-P16.mp3",
+        "sha256": "d1f0ab99f365bbf84069ad1a77ee07da01ffbb92ae7b8c4ea9169477181983bd",
+        "bytes": 983490,
+        "seconds": 60.36898,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/d0c4c18ecf77eec0766c60f3b3fdcce5ab4131bc9116e26090dc091517d43ddb-C09-P16.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/d0c4c18ecf77eec0766c60f3b3fdcce5ab4131bc9116e26090dc091517d43ddb-C09-P16.mp3",
+        "sha256": "d0c4c18ecf77eec0766c60f3b3fdcce5ab4131bc9116e26090dc091517d43ddb",
+        "bytes": 724785,
+        "seconds": 60.36898,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.46,
+        "truePeakDBTP": -1.75
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "JflviOAhi18mwSCNkH7j",
+      "sessionIds": [
+        "AV6ZXio8yysag3I2mkRs"
+      ],
+      "providerDuration": 60.32544217687075
+    },
+    {
+      "passage": "C09-P17",
+      "textSha256": "f624b03e3ba81610b64d744bc1fbacac6367ecfe7fdc204d08ae5e32dcc11c82",
+      "generationId": "UpRY3EtYj1Kp8GGS7IvS",
+      "credits": 556.44435,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/2120f3b7a73274939f580c0c2208e27feaebf3fbc5a25759f732afee4e7b6f46-C09-P17.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/2120f3b7a73274939f580c0c2208e27feaebf3fbc5a25759f732afee4e7b6f46-C09-P17.mp3",
+        "sha256": "2120f3b7a73274939f580c0c2208e27feaebf3fbc5a25759f732afee4e7b6f46",
+        "bytes": 1164049,
+        "seconds": 71.653878,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/79a76ae6c4fe21cb4a5283e45b5a111e0b414def408df33938b91a69665d0214-C09-P17.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/79a76ae6c4fe21cb4a5283e45b5a111e0b414def408df33938b91a69665d0214-C09-P17.mp3",
+        "sha256": "79a76ae6c4fe21cb4a5283e45b5a111e0b414def408df33938b91a69665d0214",
+        "bytes": 860204,
+        "seconds": 71.653878,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.53,
+        "truePeakDBTP": -1.39
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "zS2asXBGzcBXANzCtORd",
+      "sessionIds": [
+        "UzTlpGdcJC8PwnekxcGz"
+      ],
+      "providerDuration": 71.61034013605442
+    },
+    {
+      "passage": "C09-P18",
+      "textSha256": "4a453904f2dd4bce6721ba16ddf2eacdf9007bedcea1bdbcab2072f579873aad",
+      "generationId": "siFgQBxJ0TawFX2JYc9a",
+      "credits": 505.4494499999999,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/3b013e4e23fe2561f7de1eab3fffe7c86e7e9409e0be1cf8cd6bf179f6260ae4-C09-P18.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/3b013e4e23fe2561f7de1eab3fffe7c86e7e9409e0be1cf8cd6bf179f6260ae4-C09-P18.mp3",
+        "sha256": "3b013e4e23fe2561f7de1eab3fffe7c86e7e9409e0be1cf8cd6bf179f6260ae4",
+        "bytes": 909093,
+        "seconds": 55.719184,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6430de24310d36b7f1f55a5def0fa151e145c9d78f8d08116fd65b10d6a5eafb-C09-P18.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/6430de24310d36b7f1f55a5def0fa151e145c9d78f8d08116fd65b10d6a5eafb-C09-P18.mp3",
+        "sha256": "6430de24310d36b7f1f55a5def0fa151e145c9d78f8d08116fd65b10d6a5eafb",
+        "bytes": 668987,
+        "seconds": 55.719184,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.5,
+        "truePeakDBTP": -1.59
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "BONamDRQt3rgDtAPe3fm",
+      "sessionIds": [
+        "TzaZk8IYGPgHblwA9iBQ"
+      ],
+      "providerDuration": 55.68145124716553
+    },
+    {
+      "passage": "C09-P19",
+      "textSha256": "1a6007848248180ca25ef19fc01aa62ad8cdac4034829cce136fa6898b41b9bf",
+      "generationId": "jZiqxtEAfCNpwzkfbFff",
+      "credits": 461.9538,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/bb5ee1e2e0c860f6ab03f1bcd8c6948f89583277783850f8790bd9db9e172825-C09-P19.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/bb5ee1e2e0c860f6ab03f1bcd8c6948f89583277783850f8790bd9db9e172825-C09-P19.mp3",
+        "sha256": "bb5ee1e2e0c860f6ab03f1bcd8c6948f89583277783850f8790bd9db9e172825",
+        "bytes": 987252,
+        "seconds": 60.604082,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/462a3d46ec3c6011b0310f1298ca25e7fe545f40f2fa649700fd4f53bf4baf79-C09-P19.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/462a3d46ec3c6011b0310f1298ca25e7fe545f40f2fa649700fd4f53bf4baf79-C09-P19.mp3",
+        "sha256": "462a3d46ec3c6011b0310f1298ca25e7fe545f40f2fa649700fd4f53bf4baf79",
+        "bytes": 727606,
+        "seconds": 60.604082,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.8
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "Zt4a9iqeanYhF5GibikD",
+      "sessionIds": [
+        "usw2BMn86TGBpNzvwZIw"
+      ],
+      "providerDuration": 60.55764172335601
+    },
+    {
+      "passage": "C09-P20",
+      "textSha256": "f6edbcc14ecba0c532bbb51173a7141e3f57a4579ee55f108917a115ccdf1fc8",
+      "generationId": "GrHG922d3eVc2QqKZgoe",
+      "credits": 494.45054999999996,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/f88a181146ba009182bbaa5fcdbc6b643c1b9b4eeb72cf057f83eb7e3cfb3ee1-C09-P20.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/f88a181146ba009182bbaa5fcdbc6b643c1b9b4eeb72cf057f83eb7e3cfb3ee1-C09-P20.mp3",
+        "sha256": "f88a181146ba009182bbaa5fcdbc6b643c1b9b4eeb72cf057f83eb7e3cfb3ee1",
+        "bytes": 981818,
+        "seconds": 60.26449,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/0104f302fcd759c3c20190d7658532ebf172505ed5b9e686bd43bc9f24326699-C09-P20.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/0104f302fcd759c3c20190d7658532ebf172505ed5b9e686bd43bc9f24326699-C09-P20.mp3",
+        "sha256": "0104f302fcd759c3c20190d7658532ebf172505ed5b9e686bd43bc9f24326699",
+        "bytes": 723531,
+        "seconds": 60.26449,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.47,
+        "truePeakDBTP": -1.87
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "q0Tx1ENcMGcKjOdQqzwL",
+      "sessionIds": [
+        "VN7Mq3vPKGjdYNboGx61"
+      ],
+      "providerDuration": 60.232562358276645
+    },
+    {
+      "passage": "C09-P21",
+      "textSha256": "5e742adaa10f03e710faffc6e2bc734ddef22f2f60f57cea8aab41dbe5fb8ebd",
+      "generationId": "ZALiRMlTnpi7XpJYFTz8",
+      "credits": 564.4435500000001,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/fa12f46108886da26527df0b79cf49c72194fa3493aa6d8eaf4bd4dd129af2a3-C09-P21.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/fa12f46108886da26527df0b79cf49c72194fa3493aa6d8eaf4bd4dd129af2a3-C09-P21.mp3",
+        "sha256": "fa12f46108886da26527df0b79cf49c72194fa3493aa6d8eaf4bd4dd129af2a3",
+        "bytes": 1203337,
+        "seconds": 74.109388,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2632a132dfcb6150158582021e8bbd5cef8f898777e5ec2ccaa47b7f01e48974-C09-P21.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/2632a132dfcb6150158582021e8bbd5cef8f898777e5ec2ccaa47b7f01e48974-C09-P21.mp3",
+        "sha256": "2632a132dfcb6150158582021e8bbd5cef8f898777e5ec2ccaa47b7f01e48974",
+        "bytes": 889670,
+        "seconds": 74.109388,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.51,
+        "truePeakDBTP": -1.28
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "lq88P1BmsJAKnG7wjcKe",
+      "sessionIds": [
+        "tTysPufZn6O52X1e1v3p"
+      ],
+      "providerDuration": 74.07165532879819
+    },
+    {
+      "passage": "C09-P22",
+      "textSha256": "0d259ac6bbddb40b2c17ccfa573d0bd170854aeb31b7433cf202afb54021a339",
+      "generationId": "BtgSTNCWGpbEQIvgyA2l",
+      "credits": 710.42895,
+      "master": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/6baeba8b9a273aec2d5fccaad6d7c60a1672c3999c3adbe6bdaaaa7324e97fff-C09-P22.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/6baeba8b9a273aec2d5fccaad6d7c60a1672c3999c3adbe6bdaaaa7324e97fff-C09-P22.mp3",
+        "sha256": "6baeba8b9a273aec2d5fccaad6d7c60a1672c3999c3adbe6bdaaaa7324e97fff",
+        "bytes": 1416496,
+        "seconds": 87.431837,
+        "format": "audio/mpeg"
+      },
+      "playback": {
+        "key": "adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/fa6940104c31bc010162ca2d944e8c14e6045e3852517103aa9140d24f5b3e76-C09-P22.mp3",
+        "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-09/playback/fa6940104c31bc010162ca2d944e8c14e6045e3852517103aa9140d24f5b3e76-C09-P22.mp3",
+        "sha256": "fa6940104c31bc010162ca2d944e8c14e6045e3852517103aa9140d24f5b3e76",
+        "bytes": 1049539,
+        "seconds": 87.431837,
+        "format": "audio/mpeg",
+        "integratedLUFS": -18.47,
+        "truePeakDBTP": -1.69
+      },
+      "alignment": null,
+      "model": "eleven_multilingual_v2",
+      "nodeId": "KffM3gWO2hzPhAdyUYrI",
+      "sessionIds": [
+        "fajBFbYbKLXGpAnirg62"
+      ],
+      "providerDuration": 87.39990929705215
+    }
+  ],
+  "balanceBeforeDisplayed": 62770,
+  "balanceAfterDisplayed": 51023,
+  "displayedCreditDeduction": 11747,
+  "receiptDifference": 4.8247,
+  "flowId": "5T5wMz9SV3IneEebjvjF",
+  "creditCeiling": 12500
+}

@@ -1,14 +1,14 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.2 — 2026-12-20 • **Canon through:** Chapter Two, C02-P15  
-**Status:** Chapters One and Two approved; Chapter Two integrated and deterministically validated, owner playtest pending. Chapters Three–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
+**Revision:** 1.3 — 2026-12-20 • **Canon through:** Chapter Three, C03-P16  
+**Status:** Chapters One–Three approved; Chapter Three integrated and deterministically validated, owner playtest pending. Chapters Four–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
 This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in the approved chapters; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
 
-The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C02 is authored by this document.
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C03 is authored by this document.
 
 ## 2. Story premise and creative direction
 
@@ -180,8 +180,8 @@ All 15 C01 passages currently use the same cover asset `wintermere-cover`; optim
 |---|---|---|
 | 1.0 | 2026-12-18 | Initial living canon from 15 approved passages; mapped all choices/flags, possessions, unanswered threads, provisional roadmap/preferences, approved artwork/audio; renamed displayed project title only. |
 | 1.1 | 2026-12-18 | Owner amendment: replace fixed listening-duration target with flexible estimated duration; prioritize narrative quality, immersion, character development and meaningful decisions. Keep ten chapters and ~144 passages as planning guidelines, not quotas. |
-
 | 1.2 | 2026-12-20 | Owner-approved Chapter Two canon; new route facts, eight flags and R2 manifests; deterministic route QA, owner playtest pending. |
+| 1.3 | 2026-12-20 | Owner-approved Chapter Three canon, six new flags, R2 manifests, route validation and timing; owner playtest pending. |
 
 ## 12. Approved Chapter Two — The Midnight Railway (canon extension)
 
@@ -205,3 +205,24 @@ All routes carry prior C01 flags and items. Exactly one flag per row group: firs
 **Passage graph:** C02-P01 → P02 → [P03/P04/P05] → P06 → [P07/P08/P09 gated by C01 packed tool] → P10 → [P11/P12] → P13 → P14 → P15. P15 reserves C03-P01, not a permanent ending. 15 new passages; 10 per route, 2 discretionary decisions, 8 new flags (3 true at checkpoint), 17 cumulative flags. 162 combined journeys across 27 C01 states and 18 distinct C02 passage sequences. Deterministic test validation passed all routes with no dead ends or cycles. C02 recorded listening length 10:33–10:57 (mean 10:45); cumulative C01+C02 17:48–18:25 (mean 18:06); 15:48 unique C02 narration recorded. No runtime target.
 
 **Production references:** [Importable Chapter Two data](chapter-02.json); [narration manifest](../audio-archive/wintermere/chapter-02/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-02/artwork-manifest.json). Artwork `wintermere-chapter-02`: amber-lit walnut/enamel railway compartment, green velvet and fluffy brown-gray woodland Teddy; snowbound mountains and pines outside. No fixed witch likeness. Master PNG and checksum-versioned WebP in the existing R2 chapter-02 path. Narration uses the verified existing Abomination voice clone, eleven_multilingual_v2, one take per passage, normalized mono MP3; 15 masters and 15 playback files verified byte-for-byte against R2. Paid generation 7,086 credits according to integer generation receipts; exact price estimates separately logged. No C01 media altered. Keep schema 1, package version 1, independent saves and unlisted access mechanism.
+
+## 13. Approved Chapter Three — The Market of Forgotten Things (canon extension)
+
+This section supersedes earlier unestablished roadmap notes. Begin Chapter Four in the newly coupled Moonlight Kitchen carriage, as the unnamed cook greets the witch. All routes reach the kitchen with Rowan and Teddy aboard; the railway leaves the market after the silver bell. The cook expected a witch; why and how are unknown. The market trades forgotten items and memories. One optional reversible memory deposit is witnessed, not a universal rule about memory magic. The Winter Star's identity, disappearance, location, cause, and the meaning of the dark star remain open.
+
+**Shared canon:** Snowbound lantern market, porcelain fox that sneezes, magical curiosities and friendly atmosphere; the timetable instructs return at the silver bell. Rowan and the witch share chestnuts and conversation. The two errand paths offer different leverage for the next chapter; do not erase either flag or imply both objects were acquired. The invitation, thirteenth card, selected creative tool, timetable and other unconsumed possessions remain.
+
+**Inherited C02 passenger payoff (only the appropriate one after C03):** memory trade: Pip regains a visible yellow feather/partial wing, not all of his body. Northern time: watchmaker and witch observe clocks including a northern clock that waits rather than merely running backward; her explanation is a hypothesis. Homeward melody: music box reveals the second measure of the melody; singer unknown. No new flag; use earlier passenger flag plus completed C03.
+
+| Flag | Canon and inventory consequence |
+|---|---|
+| returned_forgotten_bird | Wooden bird returned to lost-property clerk; granddaughter made it, winding produces notes. Copper Moonlight Kitchen token acquired. carrying_forgotten_bird remains historical, but the bird itself is no longer carried. |
+| decoded_erased_station_record | Mapmaker's old scroll names Station of First Light. Copy of erased entry retained, annotated with station and kitchen symbol. Cook once supplied that station. |
+| loaned_gate_color | Exact color of autumn cottage-gate memory temporarily deposited; receipt retained in coat, retrieval pending. Witness memory shows tower, covered lantern and instruction to keep light beneath glass. Only that exact color is unavailable, not all memories. |
+| learned_named_light | Merchant's ledger identifies lantern-shaped box and instruction not to open until light has a name. No memory surrendered or receipt acquired. |
+| shared_dark_star_with_rowan | Rowan sees changed card, admits uncertainty, agrees to share discoveries; trust increases but no romance commitment. |
+| received_rowan_route_diagram | Changed card kept private; Rowan supplies annotated route diagram, not authoritative. No disclosure of dark star to Rowan. |
+
+**Graph:** C03-P01 → P02 → [P03/P04/P05 gated by C02 passenger] → P06 → [P07/P08 gated by C02 errand] → P09 → [P10/P11] → P12 → P13 → [P14/P15] → P16; futureDestination C04-P01 reserved. 16 passages, 11 per C03 journey; two new discretionary decisions, two inherited automatic gates, six new flags with exactly three true at checkpoint; 23 accumulated flags with nine true. All 648 full journeys, 24 distinct C03 sequences and 162 incoming C02 states validated; 4,373 reachable graph states, within 20,000 cap, no cycles or dead ends. C03 recorded route min/mean/max 11:08 / 11:19 / 11:28; cumulative C01–C03 29:05 / 29:25 / 29:51; unique C03 recordings 16:33, excluding pauses. Preserve old saves, version 1 and schema 1. No engine change.
+
+**Production:** [Importable Chapter Three data](chapter-03.json); [route QA](chapter-03-qa.json); [narration manifest](../audio-archive/wintermere/chapter-03/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-03/artwork-manifest.json). Artwork wintermere-chapter-03: warm gold lanterns, snowy alpine market, detailed ornaments, keys, maps and scarves, Teddy's woodland-tabby appearance preserved; no fixed likeness of witch. Original PNG and optimized WebP in permanent R2. Existing Abomination clone, multilingual v2, single take per passage; 16 originals and 16 playback MP3s. Account deduction 7,607 credits (111,949 → 104,342); fractional estimate 7,609.239 credits. All 34 media objects byte-verified against R2. Historical C01/C02 media unchanged. Owner listening/playtest pending. No fixed duration target.

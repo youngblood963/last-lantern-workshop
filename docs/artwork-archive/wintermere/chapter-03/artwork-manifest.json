@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "chapter": "C03",
+  "assetId": "wintermere-chapter-03",
+  "playback": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-03/ef3c11e7ba591395983af144c54d094b42bc2124ea00942a8c67581e00e263ae-C03-market.webp",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-03/ef3c11e7ba591395983af144c54d094b42bc2124ea00942a8c67581e00e263ae-C03-market.webp",
+    "sha256": "ef3c11e7ba591395983af144c54d094b42bc2124ea00942a8c67581e00e263ae",
+    "bytes": 493192
+  },
+  "master": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-03/C03-market-master.png",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-03/C03-market-master.png",
+    "sha256": "bdd7a9413670f5f8956a4ecedd0650eabdb1978904f4ba858992b68a85f5b67d",
+    "bytes": 3336030
+  }
+}

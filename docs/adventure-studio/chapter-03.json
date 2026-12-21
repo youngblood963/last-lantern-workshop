@@ -1,0 +1,565 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C03",
+    "title": "The Market of Forgotten Things",
+    "entry": "C03-P01",
+    "completion": [
+      "C03-P16"
+    ],
+    "flags": [
+      "returned_forgotten_bird",
+      "decoded_erased_station_record",
+      "loaned_gate_color",
+      "learned_named_light",
+      "shared_dark_star_with_rowan",
+      "received_rowan_route_diagram"
+    ]
+  },
+  "flags": [
+    "returned_forgotten_bird",
+    "decoded_erased_station_record",
+    "loaned_gate_color",
+    "learned_named_light",
+    "shared_dark_star_with_rowan",
+    "received_rowan_route_diagram"
+  ],
+  "assets": {
+    "wintermere-chapter-03": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-03/ef3c11e7ba591395983af144c54d094b42bc2124ea00942a8c67581e00e263ae-C03-market.webp"
+    },
+    "narration-c03-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/821e23c02fd6f068d5be9487e7d6244645a302cd3d6a2e4505588aa030b042ea-C03-P01.mp3"
+    },
+    "narration-c03-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/ad55eced2b3a73c07b1b7a5324a506bc446ac73be56048fc0e5d631e7ff0b32b-C03-P02.mp3"
+    },
+    "narration-c03-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/74f2c84fd08a9e294a82c7dffeff0244cc2318770726d19f300202643a438e79-C03-P03.mp3"
+    },
+    "narration-c03-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/401015601254513e6b3d4dd13a1e4315aeb2edd2bc226b9480d34abdefb78217-C03-P04.mp3"
+    },
+    "narration-c03-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/d8518e511dacf6be6e3a1f528755cf361649192b570b85935bbf72ae7be15ab5-C03-P05.mp3"
+    },
+    "narration-c03-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/13145e3759b89a477a847fb289dbb4276052ec69316d5e9f918babd61f89a86c-C03-P06.mp3"
+    },
+    "narration-c03-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/7ac5ff4b468120392628409aff3b10e6eab0134c29625f9d3df126f70cac7576-C03-P07.mp3"
+    },
+    "narration-c03-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/e7b41bb9fb490d7b36ee157662fb3e16bb8c947b05fad17c07dc95e294be369d-C03-P08.mp3"
+    },
+    "narration-c03-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/ba8eb3159a0abc1cd0c35aba5ad29f76450ba24357fe574f83671d7fbc77601c-C03-P09.mp3"
+    },
+    "narration-c03-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/1cdb5db0d01cfbbe40372f2fc0f4f3505053df09098b5a9e1295dfd6a3fec971-C03-P10.mp3"
+    },
+    "narration-c03-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/7c2aacc53e55fb4710b949ec7bd0c2e69753e79c04d88ba6830c317f9f9d3dd1-C03-P11.mp3"
+    },
+    "narration-c03-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/9038493505ef9c43f8e4ad7388f47225a174203a9027eebbca1af71cbfa81be2-C03-P12.mp3"
+    },
+    "narration-c03-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/0ea88ee2137362e50f8df36c1fac0e66a8157e9f79ebb435b2b28c0dd8ba7870-C03-P13.mp3"
+    },
+    "narration-c03-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/9cefb6326ef436e3582185857446a5401c25932cf739b79f6c260d7881f52c28-C03-P14.mp3"
+    },
+    "narration-c03-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/b3748ed389f2a1d561ff71430ba361c0bae63d8bb51bcb8ed27b329aecefbabb-C03-P15.mp3"
+    },
+    "narration-c03-p16": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-03/playback/da551dfc2c99a52ca301995767faeb3802bfc4fafa21d7dde862f4a9873fab76-C03-P16.mp3"
+    }
+  },
+  "passages": [
+    {
+      "id": "C03-P01",
+      "title": "Where Lost Things Wait",
+      "text": "A small snowflake landed on the nose of a porcelain fox.\n\nThe fox sneezed.\n\nYou stopped beside the stall and watched it shake itself before settling among a collection of mismatched teacups. Its painted tail curled neatly around its feet.\n\n\"Forgotten ornament,\" explained the merchant. \"Very good condition. Occasionally sneezes.\"\n\nTeddy regarded the fox with considerable suspicion.\n\nFarther along the street, an elderly gentleman was choosing a key from hundreds suspended on red ribbons. Above a stall of woolen scarves, a sign advertised forgotten words, properly spelled. Somewhere, someone was roasting chestnuts over a little iron stove.\n\nThe market smelled of warm spices and snow. Lanterns drifted slowly overhead, each illuminating a different portion of the cobbled street.\n\nYou had always loved markets, particularly the quiet hours when the crowds began to thin and the merchants had time to tell their stories.\n\nBut never before had you visited one where the merchandise appeared to have stories of its own.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p01",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P02",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 3050
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P02",
+      "title": "A Familiar Figure",
+      "text": "You unfolded the timetable the conductor had given you.\n\nThe paper was remarkably small considering the number of instructions printed upon it. At the bottom, in elegant lettering, was a reminder that passengers should return when the market's little silver bell sounded.\n\n\"How much time do we have?\" you asked.\n\nRowan looked at the lanterns strung across the street.\n\n\"Enough, if we don't accidentally purchase an afternoon.\"\n\nYou decided not to ask.\n\nA woman passed carrying a bundle of freshly laundered clouds. Two children argued cheerfully over a marble that contained a tiny thunderstorm. Teddy followed a fluttering ribbon until it became clear that the ribbon was quite capable of following him in return.\n\nYou gently disentangled the two.\n\nBeyond a stall of old mirrors, you recognized someone from the railway. They appeared to be in the midst of a rather interesting transaction.\n\nYou turned toward them.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p02",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P03",
+          "when": [
+            {
+              "flag": "learned_memory_trade",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C03-P04",
+          "when": [
+            {
+              "flag": "learned_northern_time",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C03-P05",
+          "when": [
+            {
+              "flag": "learned_homeward_melody",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 3170
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P03",
+      "title": "A Feather of Her Own",
+      "text": "The woman with the silver birdcage stood before a merchant who was displaying little glass bottles filled with colored feathers.\n\n\"Here's a lovely yellow,\" the merchant was saying. \"Almost as bright as sunlight.\"\n\nThe woman glanced toward you.\n\n\"Pip used to be that color.\"\n\nYou remembered her warning about the difference between buying a memory and having one's own returned.\n\n\"Would Pip recognize it?\" you asked.\n\nThe merchant looked at the cage, then at the bottles.\n\n\"Perhaps not. Let me see.\"\n\nFrom beneath the counter he retrieved a box of unclaimed feathers. The woman held it beside the cage. Somewhere inside, Pip sang.\n\nA tiny yellow feather lifted out of the box and drifted between the silver bars. Where it settled, the faint outline of a wing appeared.\n\nThe woman laughed with such delight that you found yourself smiling.\n\n\"One feather at a time,\" the merchant said.\n\nTeddy sat very still.\n\nFor the briefest moment, you saw something yellow flutter above the perch.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p03",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P06",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 3290
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P04",
+      "title": "The Clock That Waits",
+      "text": "The watchmaker had set his copper watch beside a larger clock on the counter of a market stall.\n\n\"Watch the hands,\" he said when he noticed you.\n\nThe large clock ticked forward. The little copper watch moved backward, just as he had described aboard the railway.\n\nThe stallholder brought out a third timepiece, an elegant clock decorated with a crescent moon.\n\n\"This came from the northern kingdom,\" she said. \"It used to ring at dawn.\"\n\nAs you waited, the second hand traveled toward the top of its face, paused, then returned to the same position.\n\nThe stallholder sighed.\n\n\"Every morning, it waits. Every evening, I wind it again.\"\n\nYou thought of the invitation you had read at your cottage and the winter that would not end.\n\n\"Perhaps they're not broken,\" you said. \"Perhaps they're still doing exactly what they were made to do.\"\n\nThe watchmaker studied the three clocks.\n\n\"Waiting for something that hasn't arrived.\"\n\nHe nodded slowly.\n\n\"Now that's a thought worth taking north.\"",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p04",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P06",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 3410
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P05",
+      "title": "The Missing Measure",
+      "text": "The violinist stood before a stall of sheet music, turning pages that rustled like dry leaves.\n\n\"Have you found the ending?\" you asked.\n\n\"Not yet. But listen to this.\"\n\nShe played the familiar opening of her unfinished melody.\n\nAt the sound, an old music box on the counter opened by itself. A tiny painted house slowly turned within it, and a few notes answered the violin.\n\nThe little tune was different from hers, but the notes seemed to belong together.\n\n\"That might be the next part,\" you whispered.\n\nThe stallholder shook his head.\n\n\"That music box only plays what it has heard before.\"\n\nThe violinist lowered her bow.\n\n\"Then the woman who taught me the song must have played it somewhere this box could hear.\"\n\nShe thanked the stallholder and carefully memorized the new measure. You hummed it softly until you could remember it too.\n\nSomebody, somewhere, had once sung a song for finding their way home.\n\nAnd a little more of it had found its way to you.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p05",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P06",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 3530
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P06",
+      "title": "An Errand Beneath the Lanterns",
+      "text": "Rowan was waiting beside a brazier, warming his hands.\n\n\"I see you've been making friends.\"\n\n\"Investigating,\" you corrected.\n\n\"Of course.\"\n\nTeddy had discovered the warm stones beside the brazier and appeared to be reconsidering the wisdom of traveling any farther.\n\nYou crouched beside him.\n\n\"We promised the conductor we would do something before leaving the market.\"\n\nHe offered no indication that he remembered making such a promise.\n\nA row of wooden signs pointed toward the different sections of the town. Lost property lay beyond the fountain. Maps and wayfinding occupied a narrow street beneath a crooked clock tower.\n\nYou adjusted your traveling bag and looked toward the appropriate street.\n\n\"Come along. We can find somewhere warm again afterward.\"\n\nTeddy reluctantly abandoned the brazier, although the expression on his face suggested that he intended to remember this inconvenience for some considerable time.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p06",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P07",
+          "when": [
+            {
+              "flag": "carrying_forgotten_bird",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C03-P08",
+          "when": [
+            {
+              "flag": "carrying_erased_station_record",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 3650
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P07",
+      "title": "The Little Wooden Lark",
+      "text": "The lost-property stall was crowded with umbrellas, gloves and objects that defied description.\n\nBehind the counter sat a woman with silver hair and a pair of spectacles balanced on the end of her nose.\n\nYou unwrapped your wooden bird.\n\nAt once, she put down her knitting.\n\n\"Oh, you found it.\"\n\nShe turned the little key. The bird opened its wooden beak and sang three delicate notes.\n\n\"My granddaughter made that for me,\" she said. \"So I wouldn't forget to open my shop on difficult mornings.\"\n\nShe wound the key once more, listening to the song.\n\n\"I'd left it on the train. I thought I'd never hear it again.\"\n\nShe reached into a drawer and handed you a round copper token engraved with a crescent moon above a spoon.\n\n\"Take that to the Moonlight Kitchen. Tell them I sent you. They owe me a favor, and you're welcome to it.\"\n\nYou accepted the token.\n\nThe woman set the bird beside her knitting, where its small painted flowers caught the lantern light.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p07",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P09",
+          "when": [],
+          "set": [
+            {
+              "flag": "returned_forgotten_bird",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 3770
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P08",
+      "title": "The Map of Missing Roads",
+      "text": "The mapmaker's shop smelled of ink, cedarwood and hot wax.\n\nYou laid the conductor's copied entry on her crowded desk.\n\nShe adjusted her spectacles.\n\n\"I wondered when somebody would notice.\"\n\nShe searched through several drawers until she found a long scroll decorated with stars. Beneath the little drawing of an archway was a name.\n\n\"The Station of First Light.\"\n\nYou leaned forward.\n\n\"Why was it removed?\"\n\n\"I can't tell you that. But I remember making the map, and I certainly didn't cross it out.\"\n\nShe copied the name onto your slip of paper and added a tiny crescent above a spoon.\n\n\"The Moonlight Kitchen serves the railway. Its cook used to supply that station. If anyone has a record of what happened there, ask her.\"\n\nShe folded the slip and returned it to you.\n\nOutside, the snow was falling in soft, steady flakes.\n\nYou tucked the paper safely inside your coat, wondering how a station dedicated to morning could have disappeared from a railway traveling toward endless winter.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p08",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P09",
+          "when": [],
+          "set": [
+            {
+              "flag": "decoded_erased_station_record",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 3890
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P09",
+      "title": "The Merchant of Remembered Days",
+      "text": "On your way back toward the main square, you discovered a little shop filled with glass jars.\n\nIn one, snow seemed to fall upon a miniature garden. In another, the warm glow of a summer afternoon illuminated a tiny paper boat.\n\nA merchant wearing an extravagant purple shawl looked up.\n\n\"Memories. Mostly on consignment. Some belonging to travelers who hoped to share them; others waiting to be collected.\"\n\nYou drew near a jar whose contents resembled an evening sky. A solitary green light moved within it.\n\n\"That belonged to a traveler from the north,\" she said. \"Before the winter stopped changing.\"\n\nShe placed a little ledger beside it.\n\n\"You may view the memory if you leave one of your own as collateral. Something small. I'll hold it safely until you return. Or you could help me sort these records, and I'll show you one of the entries concerning that same traveler.\"\n\nYou considered the offerings.\n\nThe memory itself might reveal something important. But there was also information to be found without entrusting a piece of yourself to a stranger.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p09",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Temporarily leave a small memory and examine the traveler's recollection.",
+          "to": "C03-P10",
+          "when": [],
+          "set": []
+        },
+        {
+          "label": "Keep your memories and help examine the merchant's records.",
+          "to": "C03-P11",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 4010
+      }
+    },
+    {
+      "id": "C03-P10",
+      "title": "The Color of an Autumn Door",
+      "text": "You chose a small memory.\n\nAn afternoon spent repainting an old garden gate at your cottage. You remembered the scent of autumn leaves, the brush in your hand and how the color had looked in the light.\n\nThe merchant held out an empty jar.\n\nYou concentrated until a little curl of green smoke drifted from your fingertips into the glass.\n\nYou could still remember the afternoon, but the precise color of the gate had slipped away.\n\nThe merchant sealed the jar, labeled it with a number and handed you a matching receipt.\n\nThen she opened the traveler's recollection.\n\nYou saw a snowy courtyard beneath a greenish sky. A distant tower stood among the mountains, and a figure carried a covered lantern down its steps.\n\nA voice said, \"Keep the light beneath the glass. Don't let it rise.\"\n\nThe memory faded.\n\nYou folded your receipt carefully and tucked it inside your coat.\n\nWhatever the lantern contained, someone had been very eager to keep it from leaving.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p10",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P12",
+          "when": [],
+          "set": [
+            {
+              "flag": "loaned_gate_color",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 4130
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P11",
+      "title": "The Traveler's Ledger",
+      "text": "You pulled a chair beside the merchant's counter.\n\nTogether, you sorted slips of paper into little piles, arranging them by date and matching each to the number marked upon its jar.\n\nTeddy found a piece of discarded string and devoted himself to an entirely separate investigation.\n\nAt last, the merchant unfolded a creased entry.\n\n\"Here we are.\"\n\nThe traveler had come from the north carrying a lantern-shaped box, she explained, and had deposited a recollection of the last changing season.\n\nA note in the margin caught your attention.\n\n*Witness requests that no one open the vessel until the light has been given a name.*\n\n\"Do you know what vessel they meant?\"\n\n\"No,\" the merchant replied. \"I only write down what people tell me.\"\n\nYou thanked her and committed the peculiar instruction to memory.\n\nIt wasn't an answer. But it sounded rather like the sort of advice your grandmother used to give, and you had learned not to dismiss those things too quickly.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p11",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P12",
+          "when": [],
+          "set": [
+            {
+              "flag": "learned_named_light",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 4250
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P12",
+      "title": "The Last Chestnut",
+      "text": "Outside the shop, Rowan handed you a little paper parcel.\n\n\"Roasted chestnuts.\"\n\nYou accepted it gratefully and found a bench beneath a lantern that flickered in the breeze.\n\nThe warm chestnuts were soft and sweet. Teddy investigated one before deciding that it belonged to you after all.\n\nFor a little while, neither you nor Rowan spoke.\n\nYou watched the market's inhabitants making their way home with parcels tucked beneath their arms. A woman struggled with a collection of balloons that appeared to want to carry her in the wrong direction. The shopkeeper beside her offered a helping hand.\n\nOrdinary little acts of kindness, even here, in a place where the most ordinary things might possess a little magic.\n\nYou had wondered what lay beyond the mountains for so many years.\n\nAnd now that you were here, you found it comforting that some things were familiar, no matter how strange the world around them became.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p12",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P13",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 4370
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P13",
+      "title": "A Question for Rowan",
+      "text": "The lantern above the bench began to dim.\n\nInside your coat, the thirteenth card was warm again.\n\nYou slipped it free and studied the solitary dark star beyond the little painted locomotive. The image had not changed, but the warmth was unmistakable.\n\nBeside you, Rowan watched the snow gather on the opposite rooftop.\n\nHe had been helpful and patient, yet there was clearly a great deal he had not told you.\n\nYou considered showing him the change in the card.\n\nOn the other hand, you had only known him for a short while. There was no reason to reveal every detail of your discovery before you were ready.\n\nTeddy curled against your knee, radiating warmth through your coat.\n\nYou tucked a loose corner of the card beneath your thumb and decided what you wanted to ask.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p13",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Show Rowan the dark star on the thirteenth card.",
+          "to": "C03-P14",
+          "when": [],
+          "set": []
+        },
+        {
+          "label": "Keep the card private and ask Rowan about the next part of the journey.",
+          "to": "C03-P15",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 4490
+      }
+    },
+    {
+      "id": "C03-P14",
+      "title": "A Confidence Shared",
+      "text": "\"Rowan.\"\n\nYou turned the card so he could see it.\n\nFor the first time since you had met him, he looked genuinely startled.\n\n\"Is that new?\"\n\n\"Yes.\"\n\nHe took a moment before answering.\n\n\"I've seen paintings change. Even a few cards. But I don't know why yours has chosen that particular image.\"\n\nHe looked at you.\n\n\"I could offer you a very impressive explanation. I'd much prefer not to lie to you.\"\n\nYou appreciated the answer more than you might have expected.\n\n\"Then if you discover anything, you'll tell me?\"\n\n\"I will.\"\n\nYou returned the card to your coat.\n\nRowan reached for the last chestnut, paused, and offered it to you instead.\n\nYou split it in half.\n\nFor a little while, you sat beneath the slowly fading lantern, enjoying the quiet company of someone who had, at least for tonight, chosen uncertainty over a convenient answer.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p14",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P16",
+          "when": [],
+          "set": [
+            {
+              "flag": "shared_dark_star_with_rowan",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 4610
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P15",
+      "title": "The Road That Waits",
+      "text": "You slipped the card back inside your coat.\n\n\"How far is it to the northern kingdom?\"\n\nRowan studied the rooftops for a moment.\n\n\"Farther than it ought to be. The mountains sometimes move, and the railway doesn't always arrive where it expects.\"\n\n\"You make traveling sound remarkably inconvenient.\"\n\n\"Only if you're very particular about arriving.\"\n\nYou laughed.\n\nHe drew a small folded railway route diagram from his satchel and gave it to you.\n\nThe sheet was covered with penciled notes and little circles around places where the railway changed direction.\n\n\"There. It's hardly up to date, but it might help you get your bearings. I've kept another copy.\"\n\nYou unfolded it briefly, then tucked it into your bag.\n\nSome mysteries could wait until you understood a little more of the world you had entered.\n\nAnd for the moment, it was pleasant to have something that resembled a map.",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p15",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C03-P16",
+          "when": [],
+          "set": [
+            {
+              "flag": "received_rowan_route_diagram",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 4730
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C03-P16",
+      "title": "A Kitchen on Wheels",
+      "text": "A silver bell rang somewhere above the market square.\n\nOnce, then twice.\n\nYou recognized the conductor's signal and gathered your bag. Rowan offered his arm as you crossed a particularly slippery patch of cobbles, and you accepted it gratefully.\n\nTeddy kept pace beside you, his fluffy tail held high.\n\nBack at the platform, the Midnight Railway waited beneath a veil of silver sparks. Beyond the carriage you remembered, a newly coupled carriage glowed warmly through its little windows.\n\nPainted upon its side was a crescent moon resting above a wooden spoon.\n\n*The Moonlight Kitchen.*\n\nA woman in a flour-dusted apron stood at the doorway, waving the arriving passengers aboard.\n\n\"Come in out of the cold! Dinner's nearly ready.\"\n\nYou looked toward Rowan.\n\n\"Does this train have a kitchen that travels with it?\"\n\n\"Occasionally,\" he replied. \"When it remembers.\"\n\nYou stepped into the carriage. The scent of freshly baked bread filled the air, mingled with rosemary and something wonderfully unfamiliar.\n\nTeddy hurried toward the warmth.\n\nThe cook smiled.\n\n\"Well, there you are. I've been expecting a witch.\"",
+      "chapter": "C03",
+      "art": "wintermere-chapter-03",
+      "audio": "",
+      "narration": "narration-c03-p16",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 4850
+      },
+      "futureDestination": "C04-P01"
+    }
+  ],
+  "connectFrom": [
+    "C02-P15"
+  ],
+  "complete": false
+}

@@ -18,9 +18,9 @@ function createRaw({onEnd=()=>{},onError=()=>{},onStatus=()=>{},persistent=false
  }catch{fail(t,'Browser narration is unavailable. Assign a recorded narration asset.');}}
  function play(d,p,s,opts={}){stop();playing=true;const t=token,src=d.assets[E.narration(p,s)]?.src;
   if(src){tts=false;onStatus('Recorded narration');if(persistent)unlock();const a=audio=persistent?reused:new Audio(src);if(persistent)a.src=src;audio.preload='auto';if(!persistent)try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(src.startsWith('data:')||new URL(src,location.href).origin===location.origin)){ctx=new C();const source=ctx.createMediaElementSource(audio);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;ctx.resume().catch(()=>{});}}catch{gain=null;}if(gain)gain.gain.value=volume;else audio.volume=volume;audio.onended=()=>end(t);
-   const fallback=()=>{if(t!==token||audio!==a)return;if(opts.skipFallback){stop();onError('Announcement unavailable');return;}const wasPaused=paused;stop();playing=true;paused=wasPaused;startSpeech(d,p,s,token);};
+   const fallback=()=>{if(t!==token||audio!==a)return;if(opts.skipFallback){stop();onError('Announcement unavailable');return;}if(persistent){stop();onError('Recording unavailable. Press Play to retry.');return;}const wasPaused=paused;stop();playing=true;paused=wasPaused;startSpeech(d,p,s,token);};
    audio.onerror=fallback;audio.play().catch(fallback);return;}
-  if(opts.skipFallback){stop();onError('Announcement unavailable');return;}startSpeech(d,p,s,t);
+  if(opts.skipFallback){stop();onError('Announcement unavailable');return;}if(persistent){stop();onError('Recording unavailable. Press Play to retry.');return;}startSpeech(d,p,s,t);
  }
  function startSpeech(d,p,s,t){
   tts=true;onStatus('Browser voice · prototype');if(!synth||!root.SpeechSynthesisUtterance){fail(t,'No browser voice available. Assign a recorded narration asset.');return;}

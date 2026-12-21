@@ -1,0 +1,25 @@
+name: Chapter Nine isolated preflight
+on:
+  push:
+    branches: [vesper-c09-preflight]
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --test lunas-game/devtest/tests/adventure-engine.test.mjs
+      - run: cp lunas-game/adventure-lab/{packages.js,bedtime.js,app.js,narration.js,style.css} stage/app/
+      - run: node stage/browser.cjs
+        env:
+          MEDIA: "0"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chapter-nine-browser-preflight
+          path: stage/browser-preflight.json

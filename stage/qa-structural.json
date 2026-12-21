@@ -1,0 +1,22 @@
+{
+  "incoming": 41472,
+  "eligible": 20736,
+  "decision": 62208,
+  "continuing": 82944,
+  "romance": 41472,
+  "home": 10368,
+  "garden": 20736,
+  "total": 155520,
+  "continuingSequences": 8,
+  "romanticSequences": 8,
+  "passages": 151,
+  "flags": 38,
+  "fullHistoricalStates": 1910789,
+  "optimizedStates": 1405,
+  "issues": [],
+  "allAutoCandidatesMatch": true,
+  "guidedPreferenceInternalOnly": true,
+  "priorPassagesUnchanged": 128,
+  "priorBoundaryTextUnchanged": true,
+  "priorAssetsUnchanged": 139
+}

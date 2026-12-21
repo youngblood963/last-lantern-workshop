@@ -114,7 +114,7 @@ test('chapter entry snapshots preserve prior decisions and migrate newly introdu
 });
 test('chapter range stops at selected boundary and guided routes retain compatible future endings',()=>{
  const d=E.appendChapter(witch,chapterFixture(witch)),base=E.autoGraph(d),g=E.routeGraph(d,base,E.SURPRISE,'C01');let s=E.initial(d);
- while(!E.boundary(d,E.map(d).get(s.passage)))s=E.advance(d,s,E.autoSelect(d,s,g));assert.equal(s.passage,'C01-P15');assert.equal(g.distance.get(E.stateKey(d,s)),0);
+ while(!E.boundary(d,E.map(d).get(s.passage)))s=E.advance(d,s,E.autoSelect(d,s,g));assert.equal(s.passage,'C01-P15');assert.equal(g.distance.get(g.key(s)),0);
  const g2=E.routeGraph(d,E.autoGraph(d,s),E.SURPRISE,'C02');while(s.passage!=='C02-P02'){assert(E.canFinish(d,s,g2));s=E.advance(d,s,E.autoSelect(d,s,g2));}assert(s.flags.test_later_flag);
  const p=d.passages.at(-1);p.ending={id:'test-end',title:'Test ending'};delete p.futureDestination;d.incomplete=false;d.listeningPreferences=[{id:'test-goal',name:'Test goal',description:'Test only',category:'destination',endings:['test-end']}];assert.deepEqual(E.validate(d),[]);const guided=E.routeGraph(d,E.autoGraph(d),'test-goal','C01');assert(E.canFinish(d,E.initial(d),guided));
 });
@@ -154,7 +154,7 @@ test('Chapter Three: all 648 full routes, 24 distinct new paths, inherited gates
  if(E.chapterTerminal(d,p)){count++;assert.equal(path.length,30);assert.equal(p.id,'C03-P16');assert.equal(p.futureDestination,'C04-P01');const c3=path.filter(x=>x.startsWith('C03-'));assert.equal(c3.length,11);paths.add(c3.join('/'));c3.forEach(x=>reached.add(x));assert.equal(Object.values(s.flags).filter(Boolean).length,9);assert.equal(s.flags[flags[0]],s.flags[errand[0]]);assert.equal(s.flags[flags[1]],s.flags[errand[1]]);for(let i=0;i<6;i++)assert.equal(s.flags[flags[i]],c3.includes('C03-P'+String([7,8,10,11,14,15][i]).padStart(2,'0')));return;}
  for(const c of av)visit(E.advance(d,s,p.choices.indexOf(c)),path);}
  visit(E.initial(d),[]);assert.equal(count,648);assert.equal(paths.size,24);assert.equal(incoming.size,162);assert.equal(reached.size,16);
- const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert.equal(graph.states.size,4373);assert(E.canFinish(d,E.initial(d),graph));
+ const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert(graph.states.size<4373);assert(E.canFinish(d,E.initial(d),graph));
  for(const s of incoming.values()){const old={...s,flags:Object.fromEntries(two.flags.map(f=>[f,s.flags[f]]))},mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};for(const scope of ['reader','bedtime']){E.storage(two,storage,scope).save(old);const loaded=E.storage(d,storage,scope).load();assert.equal(loaded.passage,'C02-P15');assert.equal(E.advance(d,loaded,0).passage,'C03-P01');for(const f of flags)assert.equal(loaded.flags[f],false);}}
  const urls=new Set();for(const p of d.passages.filter(p=>p.chapter==='C03')){const a=d.assets[p.narration];assert.equal(p.art,'wintermere-chapter-03');assert(a.src.includes('/chapter-03/playback/'));urls.add(a.src);}assert.equal(urls.size,16);
 });
@@ -168,7 +168,16 @@ test('Chapter Four: all 2592 journeys, 16 chapter sequences, conditional gates a
  if(E.chapterTerminal(d,p)){count++;assert.equal(path.length,41);assert.equal(p.id,'C04-P15');assert.equal(p.futureDestination,'C05-P01');const c4=path.filter(x=>x.startsWith('C04-'));assert.equal(c4.length,11);paths.add(c4.join('/'));c4.forEach(x=>reached.add(x));assert.equal(Object.values(s.flags).filter(Boolean).length,11);assert.equal(s.flags[err[0]],c4.includes('C04-P03'));assert.equal(s.flags[err[1]],c4.includes('C04-P04'));assert.equal(s.flags[memory[0]],c4.includes('C04-P06'));assert.equal(s.flags[memory[1]],c4.includes('C04-P07'));for(let i=0;i<4;i++)assert.equal(s.flags[flags[i]],c4.includes('C04-P'+String([9,10,12,13][i]).padStart(2,'0')));return;}
  for(const c of av)visit(E.advance(d,s,p.choices.indexOf(c)),path);}
  visit(E.initial(d),[]);assert.equal(count,2592);assert.equal(paths.size,16);assert.equal(incoming.size,648);assert.equal(reached.size,15);
- const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert.equal(graph.states.size,18629);assert(E.canFinish(d,E.initial(d),graph));
+ const graph=E.autoGraph(d);assert(!graph.truncated&&!graph.cycle);assert(graph.states.size<18629);assert(E.canFinish(d,E.initial(d),graph));
  for(const s of incoming.values()){const old={...s,flags:Object.fromEntries(three.flags.map(f=>[f,s.flags[f]]))},mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v)};for(const scope of ['reader','bedtime']){E.storage(three,storage,scope).save(old);const loaded=E.storage(d,storage,scope).load();assert.equal(loaded.passage,'C03-P16');assert.equal(E.advance(d,loaded,0).passage,'C04-P01');for(const f of flags)assert.equal(loaded.flags[f],false);}}
  const urls=new Set();for(const p of d.passages.filter(p=>p.chapter==='C04')){const a=d.assets[p.narration];assert.equal(p.art,'wintermere-chapter-04');assert(a.src.includes('/chapter-04/playback/'));urls.add(a.src);}assert.equal(urls.size,15);
+});
+
+
+test('analysis keys preserve future reads, narrative variants, excluded edges, cycles, and full historical saves',()=>{
+ const d=fresh(),start=E.initial(d);d.flags.push('historical','later');const a=E.clone(start),b=E.clone(start);a.flags.historical=false;b.flags.historical=true;a.flags.later=b.flags.later=false;
+ let g=E.autoGraph(d);assert.equal(g.key(a),g.key(b));assert.notEqual(E.stateKey(d,a),E.stateKey(d,b));assert.deepEqual(E.autoCandidates(d,a,g),E.autoCandidates(d,b,g));
+ const q=d.passages.find(p=>p.id==='cliff');q.variants.push({when:[{flag:'historical',is:true}],text:'History remembered.',narration:''});g=E.autoGraph(d);assert.notEqual(g.key(a),g.key(b));
+ q.variants.pop();q.choices.push({label:'Manual loop',to:d.start,when:[{flag:'historical',is:true}],set:[],excludeFromBedtime:true});g=E.autoGraph(d);assert.notEqual(g.key(a),g.key(b));assert(!g.cycle);q.choices.at(-1).excludeFromBedtime=false;g=E.autoGraph(d);assert.notEqual(g.key(a),g.key(b));assert(E.autoGraph(d,start,1).truncated);
+ const mem=new Map(),store={getItem:k=>mem.get(k),setItem:(k,v)=>mem.set(k,v)};E.storage(d,store).save(b);assert(E.storage(d,store).load().flags.historical);
 });

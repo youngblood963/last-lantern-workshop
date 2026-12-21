@@ -15,6 +15,28 @@ const narrative=(p,s)=>variation(p,s)?.text??p.text;
 const narration=(p,s)=>{const v=variation(p,s);return v?v.narration||'':p.narration||'';};
 const autoChoices=(p,s)=>available(p,s).filter(c=>!c.excludeFromBedtime&&(c.weight??1)>0);
 const stateKey=(d,s)=>JSON.stringify([s.passage,...d.flags.map(f=>s.flags[f])]);
+// Analysis-only equivalence: a flag matters at a passage if any statically reachable
+// choice or narrative variant reads it. Propagate backwards to a fixed point, including
+// cycles, excluded choices, and zero weights (manual validation also uses this).
+// Actual states, saves, and public stateKey always retain every historical flag.
+function analysisKey(d){
+ const live=new Map(),parents=new Map();
+ for(const p of d.passages){live.set(p.id,new Set());parents.set(p.id,new Set());}
+ for(const p of d.passages){
+  const reads=live.get(p.id);
+  for(const c of [...arr(p.choices),...arr(p.variants)])for(const v of arr(c.when))reads.add(v.flag);
+  for(const c of arr(p.choices))parents.get(c.to)?.add(p.id);
+ }
+ const queue=[...live.keys()],pending=new Set(queue);
+ for(let i=0;i<queue.length;i++){
+  const id=queue[i];pending.delete(id);
+  for(const prev of parents.get(id)){const dst=live.get(prev);let changed=false;for(const f of live.get(id))if(!dst.has(f)){dst.add(f);changed=true;}
+   if(changed&&!pending.has(prev)){pending.add(prev);queue.push(prev);}
+  }
+ }
+ const ordered=new Map([...live].map(([id,flags])=>[id,d.flags.filter(f=>flags.has(f))]));
+ return s=>JSON.stringify([s.passage,...(ordered.get(s.passage)||d.flags).map(f=>s.flags[f])]);
+}
 const BED_LIMIT=500, SURPRISE='surprise-me';
 const chapters=d=>arr(d.chapters);
 const chapterOf=(d,p)=>chapters(d).find(c=>c?.id===p?.chapter);
@@ -43,13 +65,13 @@ function targetGraph(d,graph,id=SURPRISE){
  const work=[...distance.keys()];for(let i=0;i<work.length;i++)for(const prev of graph.reverse.get(work[i])||[])if(!distance.has(prev)){distance.set(prev,distance.get(work[i])+1);work.push(prev);}
  return {...graph,distance,endingIds};
 }
-function canFinish(d,s,graph,budget=BED_LIMIT-s.history){return graph.distance.has(stateKey(d,s))&&graph.distance.get(stateKey(d,s))<=budget;}
-function autoCandidates(d,s,graph,budget=BED_LIMIT-s.history){return (graph.edges.get(stateKey(d,s))||[]).filter(c=>graph.distance.has(c.key)&&graph.distance.get(c.key)<budget);}
+function canFinish(d,s,graph,budget=BED_LIMIT-s.history){return graph.distance.has(graph.key(s))&&graph.distance.get(graph.key(s))<=budget;}
+function autoCandidates(d,s,graph,budget=BED_LIMIT-s.history){return (graph.edges.get(graph.key(s))||[]).filter(c=>graph.distance.has(c.key)&&graph.distance.get(c.key)<budget);}
 
 // Build a finite state graph with flag-sensitive edges; reverse BFS measures distance to an ending.
 function autoGraph(d,start=initial(d),limit=20000){
  const pm=map(d),states=new Map(),edges=new Map(),reverse=new Map(),distance=new Map(),endingIds=new Set();
- const key=s=>stateKey(d,s),first=key(start),queue=[start];states.set(first,start);let truncated=false;
+ const key=analysisKey(d),first=key(start),queue=[start];states.set(first,start);let truncated=false;
  for(let i=0;i<queue.length;i++){
   const s=queue[i],k=key(s),p=pm.get(s.passage),out=[];edges.set(k,out);
   if(terminalPassage(d,p)){distance.set(k,0);if(p.ending)endingIds.add(p.ending.id);continue;}
@@ -62,7 +84,7 @@ function autoGraph(d,start=initial(d),limit=20000){
  // Kahn elimination: unremoved nodes indicate a cycle or a descendant of a cycle.
  const indegree=new Map([...states.keys()].map(k=>[k,0]));for(const out of edges.values())for(const e of out)indegree.set(e.key,indegree.get(e.key)+1);
  const zero=[...indegree].filter(([,n])=>n===0).map(([k])=>k);for(let i=0;i<zero.length;i++)for(const e of edges.get(zero[i])||[]){const n=indegree.get(e.key)-1;indegree.set(e.key,n);if(n===0)zero.push(e.key);}
- return {states,edges,reverse,distance,endingIds,truncated,cycle:zero.length<states.size};
+ return {key,states,edges,reverse,distance,endingIds,truncated,cycle:zero.length<states.size};
 }
 function autoSelect(d,s,graph,rng=Math.random,budget=BED_LIMIT-s.history){
  const candidates=autoCandidates(d,s,graph,budget);
@@ -163,7 +185,7 @@ function validate(d,limit=20000,bedtime=false){
 
  if(issues.some(i=>i.level==='error'))return issues;
  const pm=map(d),seen=new Set(),queue=[initial(d)],reached=new Set(),endingReached=new Set(),traps=new Set(),reverse=new Map(),terminal=new Set(),statePassage=new Map();
- const key=s=>JSON.stringify([s.passage,...d.flags.map(f=>s.flags[f])]);
+ const key=analysisKey(d);
  let truncated=false;
  const queued=new Set([key(queue[0])]);
  for(let n=0;n<queue.length;n++){
@@ -189,7 +211,7 @@ function validate(d,limit=20000,bedtime=false){
  const auto=autoGraph(d,initial(d),limit);
  if(auto.truncated)warn('bedtime-limit','Automated route analysis is incomplete.');
  if(auto.cycle)warn('bedtime-loop','Automated choices can form cycles; listening uses an ending-aware route and a '+BED_LIMIT+'-choice maximum.');
- if(!auto.distance.has(stateKey(d,initial(d)))||auto.distance.get(stateKey(d,initial(d)))>BED_LIMIT)warn('bedtime-trap','No verified ending within the listening choice limit.');
+ if(!auto.distance.has(auto.key(initial(d)))||auto.distance.get(auto.key(initial(d)))>BED_LIMIT)warn('bedtime-trap','No verified ending within the listening choice limit.');
  const blocked=new Set([...auto.states].filter(([k])=>!auto.distance.has(k)).map(([,s])=>s.passage));
  for(const pid of blocked)warn('bedtime-trap','An automated flag state cannot reach a permitted ending; unsafe routes will be skipped.',pid);
  for(const p of d.passages.filter(p=>p.ending&&!auto.endingIds.has(p.ending.id)))warn('bedtime-ending','Ending is not reachable through automated choices.',p.id);
@@ -242,4 +264,5 @@ function storage(d,store,scope='reader'){
 const api={clone,map,initial,matches,available,narrative,narration,advance,autoChoices,autoGraph,autoSelect,autoCandidates,targetGraph,routeGraph,canFinish,chapters,chapterOf,boundary,chapterTerminal,chapterIndex,chapterLabel,appendChapter,compatible,preferences,preference,destinationPreferences,SURPRISE,stateKey,BED_LIMIT,validate,readPackage,storage,idOK,safeSrc};
 if(typeof module!=='undefined')module.exports=api;else root.AdventureEngine=api;
 })(globalThis);
+
 

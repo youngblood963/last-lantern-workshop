@@ -61,7 +61,7 @@ function mount(host,d,options={}){
   }else if(state.chapterFinished&&!state.finished&&passage().choices.length){state.chapterFinished=false;range={mode:'entire',start:'',end:''};state.range=range;graph=E.routeGraph(d,E.autoGraph(d,state),journey);}
   else if(state.chapterFinished||state.finished){reset(false);}
  }else if(state.finished){reset(false);}
-if(!baseGraph.states.has(E.stateKey(d,state))||!E.canFinish(d,state,graph)){status.textContent='No compatible route to the selected destination. Choose another journey or restart from the beginning; your preference has not been changed.';return;}state.preference=journey;if(chapterMode)state.range=range;store.save(state);if(Number(duration.value)&&!deadline)deadline=Date.now()+Number(duration.value)*60000;running=true;fade=1;draw();applyVolume();refreshMusic();if(!voice.resume())read();}
+if(!baseGraph.states.has(baseGraph.key(state))||!E.canFinish(d,state,graph)){status.textContent='No compatible route to the selected destination. Choose another journey or restart from the beginning; your preference has not been changed.';return;}state.preference=journey;if(chapterMode)state.range=range;store.save(state);if(Number(duration.value)&&!deadline)deadline=Date.now()+Number(duration.value)*60000;running=true;fade=1;draw();applyVolume();refreshMusic();if(!voice.resume())read();}
  function pause(){running=false;voice.pause();music?.pause();store.save(state);draw();}
  function next(){if(!running||disposed)return;const p=passage();
  if(chapterMode&&E.boundary(d,p)){store.completeChapter(p.chapter);if(!p.ending&&(E.chapterTerminal(d,p)||range.end===p.chapter)){state.chapterFinished=true;store.save(state);running=false;deadline=0;stopMusic();draw();return;}}

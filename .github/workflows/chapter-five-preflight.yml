@@ -1,0 +1,17 @@
+name: Chapter Five engine preflight (no deployment)
+on:
+  push:
+    branches: [chapter-five-engine-preflight]
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test lunas-game/devtest/tests/adventure-engine.test.mjs
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python lunas-game/devtest/chapter-five-preflight.py

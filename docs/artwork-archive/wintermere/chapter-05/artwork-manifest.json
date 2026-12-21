@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "chapter": "C05",
+  "assetId": "wintermere-chapter-05",
+  "playback": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-05/d085318c246d8f25f0da2413ff6d08ca0dad20114f30e071f3ba526377f6fd5e-C05-workshop.webp",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-05/d085318c246d8f25f0da2413ff6d08ca0dad20114f30e071f3ba526377f6fd5e-C05-workshop.webp",
+    "sha256": "d085318c246d8f25f0da2413ff6d08ca0dad20114f30e071f3ba526377f6fd5e",
+    "bytes": 565414
+  },
+  "master": {
+    "key": "adventure-studio/the-witch-of-wintermere/artwork/chapter-05/582e74c392d3a34d2d401e37f376cabca5abba3c2f99a576ba4056dc7d74fadd-C05-workshop-master.png",
+    "url": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-05/582e74c392d3a34d2d401e37f376cabca5abba3c2f99a576ba4056dc7d74fadd-C05-workshop-master.png",
+    "sha256": "582e74c392d3a34d2d401e37f376cabca5abba3c2f99a576ba4056dc7d74fadd",
+    "bytes": 3494515
+  }
+}

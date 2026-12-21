@@ -1,14 +1,14 @@
 # The Thirteenth Card — Living Story Bible
 
 **Last Lantern Workshop™ • Narrative design: Luna • Implementation: Vesper**  
-**Revision:** 1.4 — 2026-12-20 • **Canon through:** Chapter Four, C04-P15  
-**Status:** Chapters One–Four approved; Chapter Four integrated and deterministically validated, owner playtest pending. Chapters Five–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
+**Revision:** 1.5 — 2026-12-21 • **Canon through:** Chapter Five, C05-P14  
+**Status:** Chapters One–Five approved; Chapter Five integrated and deterministically validated, owner playtest pending. Chapters Six–Ten remain provisional. Former project display title: *The Witch of Wintermere*.
 
 ## 1. How to use this document
 
 This is the narrative continuity reference for future writing sessions. Read it and the implemented manuscript before drafting a new chapter. **CANON** means established in the approved chapters; **ROUTE-SPECIFIC** means true only for a player with the stated progression flag; **PROVISIONAL** means an earlier planning idea, not an event that has occurred or a commitment to a future plot. The original manuscript and actual passage data take precedence over summaries; resolve discrepancies with the creative director, not by silently rewriting prose.
 
-The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C04 is authored by this document.
+The public GitHub repository holds this studio reference; keep personal reference photographs, private dedication details, credentials and confidential production notes out of it. Do not publish the Bible as part of the player interface. No chapter beyond C05 is authored by this document.
 
 ## 2. Story premise and creative direction
 
@@ -183,6 +183,7 @@ All 15 C01 passages currently use the same cover asset `wintermere-cover`; optim
 | 1.2 | 2026-12-20 | Owner-approved Chapter Two canon; new route facts, eight flags and R2 manifests; deterministic route QA, owner playtest pending. |
 | 1.3 | 2026-12-20 | Owner-approved Chapter Three canon, six new flags, R2 manifests, route validation and timing; owner playtest pending. |
 | 1.4 | 2026-12-20 | Owner-approved Chapter Four canon, four new flags, R2 manifests, route validation and timing; owner playtest pending. |
+| 1.5 | 2026-12-21 | Owner-approved Chapter Five canon, two new flags, analysis-only engine optimization, archived assets and QA; owner playtest pending. |
 
 ## 12. Approved Chapter Two — The Midnight Railway (canon extension)
 
@@ -248,3 +249,26 @@ This section supersedes earlier provisional roadmap notes. Begin Chapter Five **
 **Graph:** C04-P01 → P02 → [P03/P04 gated by C03 errand] → P05 → [P06/P07 gated by C03 memory] → P08 → [P09/P10] → P11 → [P12/P13] → P14 → P15. C03-P16 now continues automatically; C04-P15 reserves C05-P01. 15 new passages, 11 per journey, 61 accumulated passages; two inherited automatic gates and two discretionary decisions, four new Boolean flags with exactly two true at checkpoint, 27 cumulative flags with eleven true. All 2,592 full journeys, 16 distinct C04 sequences, and 648 incoming C03 save states validated. 18,629 reachable states within existing 20,000 ceiling, **no engine change**; Chapter Five likely needs separate approval for a reachability improvement. C04 route min/mean/max 10:49 / 10:56 / 11:03; cumulative C01–C04 39:55 / 40:21 / 40:52, excluding pauses and choices. Unique C04 recordings 15:00. Preserve version 1, schema 1, separate mode saves, and unlisted access.
 
 **Production:** [Importable Chapter Four data](chapter-04.json); [route QA](chapter-04-qa.json); [narration manifest](../audio-archive/wintermere/chapter-04/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-04/artwork-manifest.json). Moonlight Kitchen artwork includes Teddy by the warm stove and small painting of blue door; no fixed likeness of witch. Master PNG and optimized WebP, 15 original MP3s and 15 normalized playback MP3s, plus two manifests, verified byte-for-byte in permanent R2. Existing Abomination clone, multilingual v2, single take per passage. Actual account deduction 6,773 credits (104,342 → 97,569), estimate 6,776.3223. Technical audio QA completed; full listening and owner playtest pending. No fixed runtime target or Chapter Five production.
+
+## 15. Approved Chapter Five — The Painted Door (canon extension)
+
+Supersedes earlier provisional notes. Begin Chapter Six in the Forest of Sleeping Stars: the witch, Rowan, Teddy and the traveling bag have entered the snowy woodland through the workshop painting. The frame is visible behind them; continued access through the workshop to the kitchen is not guaranteed. Mara remained in the kitchen and left the lantern at the threshold. No permanent ending.
+
+**Shared canon:** The manifested blue door opens onto a rain-warmed courtyard, garden and workshop of unfinished paintings. The workshop note advises painting a door to a place one can find; painter identity, workshop nature and passage mechanism remain unresolved. No permanent new power established. Teddy remains an ordinary curious woodland kitten. The woodland painting's frame expands and allows passage into a snowy forest with tiny resting lights and a distant moving lantern. Preserve unconsumed earlier possessions, including the C01 creative tool, the C03 memory receipt or named-light knowledge, and C04 seed or annotated station record. Do not reveal the dark star to Rowan on the private-card route.
+
+| Flag or inherited context | Canon and inventory consequence |
+|---|---|
+| copied_painted_latch_pattern | Latch completed by tracing copied marks in air; door opens. Pattern retained. |
+| learned_painted_door_invitation | Door opens after asking if someone is waiting; faint unidentified voice says someone remembers the way. |
+| baked_shared_moonloaf | Retains recipe; no loaf remains. Remembered warmth apparently kindles candle; no biscuit use. |
+| packed_moon_crescents | One crescent shared and consumed; four remain in tin. Moth recovers as warmth spreads; fireplace lights, cause unknown. |
+| painted_home_hearth | Small cloth-wrapped hearth painting acquired; possible homeward anchor, unproven. |
+| mapped_three_star_clearing | Paper route sketch with stream, bridge and three-star clearing, distinct from Rowan's diagram. |
+
+Never grant both new drawings, both latch techniques or both food pathways. The Winter Star, grandmother and previous painter remain mysteries. Chapter Six should honor the forest sketch/hearth picture and later seed/marked record/memory threads.
+
+**Graph:** C05-P01 → [P02/P03 gated by C04 door choice] → P04 → P05 → P06 → [P07/P08 gated by C04 cooking] → P09 → P10 → [P11/P12] → P13 → P14. C04-P15 continues automatically; C05-P14 reserves C06-P01. Fourteen new passages, eleven per route, 75 accumulated passages; two new flags with one true, 29 cumulative flags with twelve true. All 5,184 full journeys, eight C05 sequences and 2,592 incoming C04 save states validated. Full unmerged historical count 54,917.
+
+**Approved engine scalability:** Analysis only uses per-passage equivalence of flags that cannot influence any statically reachable choice condition or narrative variant, including excluded or zero-weight choices and cycles. Backward fixed-point relevance is recomputed for each graph, so future appended chapters can read old flags. No actual gameplay or saved flags are removed; full state keys remain available for exhaustive QA. 182 optimized analysis states; original 20,000 cap and 500-choice listening limit retained. Identical route candidates and shortest distances verified across historical states against full graph. Isolated no-publish Chromium preflight: P95 validation+graph 8.4 ms desktop at 1440px / 26.7 ms mobile at 390px with 4x CPU throttle. No schema or package version bump. Prior saves and separate mode keys preserved.
+
+**Production:** [Chapter Five import](chapter-05.json); [route QA](chapter-05-qa.json); [narration manifest](../audio-archive/wintermere/chapter-05/narration-manifest.json); [artwork manifest](../artwork-archive/wintermere/chapter-05/artwork-manifest.json). Shared painterly workshop illustration includes rain-washed garden, snowy woodland canvas and Teddy near brushes; no fixed protagonist likeness. Master PNG, optimized WebP, 14 original MP3s, 14 optimized mono MP3s and two manifests byte-verified in permanent R2; checksum-prefixed filenames include both masters and playback. Existing Abomination clone, multilingual v2, single take per passage. Actual account deduction 6,024 (97,569 → 91,545), estimate 6,025.89735. Six available speech word alignments matched text; all files decoded and measured; full listening review pending. C05 min/mean/max recorded route 10:19 / 10:28 / 10:37; cumulative C01–C05 50:14 / 50:49 / 51:29 excluding pauses/choices. Unique C05 recordings 13:18. No fixed duration target; no C06 production.

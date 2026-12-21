@@ -1,0 +1,25 @@
+{
+  "routes": 5184,
+  "uniqueC05Sequences": 8,
+  "incoming": 2592,
+  "newPassages": 14,
+  "historicalStates": 54917,
+  "optimizedStates": 182,
+  "analysisLimit": 20000,
+  "issues": [],
+  "chromiumPreflight": {
+    "desktop1440p95Ms": 8.4,
+    "mobile390With4xCpuThrottleP95Ms": 26.7
+  },
+  "chapterFiveSeconds": {
+    "min": 618.919184,
+    "mean": 628.0751025000459,
+    "max": 637.231021
+  },
+  "cumulativeSeconds": {
+    "min": 3014.058961999999,
+    "mean": 3048.7885946666656,
+    "max": 3088.769165999999
+  },
+  "uniqueRecordedSeconds": 797.9363270000001
+}

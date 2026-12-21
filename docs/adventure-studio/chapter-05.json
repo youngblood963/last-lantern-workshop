@@ -1,0 +1,467 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C05",
+    "title": "The Painted Door",
+    "entry": "C05-P01",
+    "completion": [
+      "C05-P14"
+    ],
+    "flags": [
+      "painted_home_hearth",
+      "mapped_three_star_clearing"
+    ]
+  },
+  "flags": [
+    "painted_home_hearth",
+    "mapped_three_star_clearing"
+  ],
+  "assets": {
+    "wintermere-chapter-05": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-05/d085318c246d8f25f0da2413ff6d08ca0dad20114f30e071f3ba526377f6fd5e-C05-workshop.webp"
+    },
+    "narration-c05-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/4026fa60cc7dca82a6aaa56e9f1d1036ba26208d3aa897282a83542e678f68cf-C05-P01.mp3"
+    },
+    "narration-c05-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/5359b19aa5d3196d30ac2986b9a0b5d5eb6a17b662caf04c4e832b0898f22cd6-C05-P02.mp3"
+    },
+    "narration-c05-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/c92576c7aa7878ff7690c9f7f1edcc1a1bd4c02ef14a021198579c21d1ca6d4c-C05-P03.mp3"
+    },
+    "narration-c05-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/d6f26dc826a7165e06634df00de20e5056edbeb38e1f009a5d4dd37b59123cae-C05-P04.mp3"
+    },
+    "narration-c05-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/15e59420785807985fada423e7bbf17ba5b98c7b467bef8415fcb50d0671b3a7-C05-P05.mp3"
+    },
+    "narration-c05-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/a9aaf44bfdedbba52733a2990d93d86cf9b34bb1096baee28141c9e1ca7a0992-C05-P06.mp3"
+    },
+    "narration-c05-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/a144ca3b8e28c25c2cc4b6e6e5df53f3b14812c610156ceaae0110346880795e-C05-P07.mp3"
+    },
+    "narration-c05-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/a72a91e0e43d0f6a743b64ba87bb880cd36e91a39513b977812652105f076f69-C05-P08.mp3"
+    },
+    "narration-c05-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/5ee1c684fa102e6c5bf1937e2b6fc2e73872a54cff748aecdd150cde92bf6f3e-C05-P09.mp3"
+    },
+    "narration-c05-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/a016619ae077469b0fe3f1deb074f83c02f9985c98f787afd64060b1933f6720-C05-P10.mp3"
+    },
+    "narration-c05-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/8b3ce80871ef2cb487f5481c57cf3e05f8508ecb4a113d32ed4cc103e2945912-C05-P11.mp3"
+    },
+    "narration-c05-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/f5839c7711ab84a30901481a99a3fe5236ea8c158865d9f72baf3ce59c6a2944-C05-P12.mp3"
+    },
+    "narration-c05-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/5460457153893f69b0203c9ac43b0836cf5c2b86ea094cf9f87cabff1d63d8e0-C05-P13.mp3"
+    },
+    "narration-c05-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-05/playback/a7c06c0fe315da0779af20b6bc6dc757f8368b6831b56f32143d4dde92d7bc4e-C05-P14.mp3"
+    }
+  },
+  "passages": [
+    {
+      "id": "C05-P01",
+      "title": "A Door That Wasn't There",
+      "text": "You had painted more doors than you could remember.\n\nDoors in imaginary cottages, doors in ancient towers, doors leading into gardens that seemed to exist only in your dreams.\n\nBut never before had one stood in front of you, casting a faint shadow across a real wooden floor.\n\nThe little handle glimmered in gold and blue. From the opposite side came another gentle tap.\n\nMara set a lamp on the table nearby.\n\n\"I suppose I ought to mind having a mysterious doorway appear in my kitchen.\"\n\n\"Do you?\"\n\n\"Not particularly. So long as it doesn't interfere with the oven.\"\n\nRowan laughed.\n\nYou picked up your traveling bag and approached the threshold. Teddy rose immediately from his place beside the stove.\n\nA warm draft brushed against your cheek, carrying the scent of rain from somewhere that plainly wasn't the snowy railway.\n\nYou considered what you had discovered about the painting and decided how best to approach it.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p01",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P02",
+          "when": [
+            {
+              "flag": "copied_painted_latch_pattern",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C05-P03",
+          "when": [
+            {
+              "flag": "learned_painted_door_invitation",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 7020
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P02",
+      "title": "The Last Brushstroke",
+      "text": "You unfolded the little scrap of paper on which you had copied the charcoal marks.\n\nA horizontal line, a curve and several delicate strokes, almost like the outline of the key.\n\nHolding it beside the painted latch, you noticed that the missing portion of the handle matched the curve exactly.\n\nYou lifted your finger and traced the line in the air.\n\nA golden stroke appeared upon the door.\n\nYou followed the remaining marks until the bright little handle was complete. Then, quite gently, you rested your fingertips upon it.\n\nFor the first time, the brushstrokes felt like polished metal.\n\nThe latch clicked.\n\n\"That,\" Rowan said, \"is something I would rather like to learn.\"\n\nYou smiled, returning the scrap of paper to your bag.\n\n\"So would I.\"\n\nYou had followed the shape the painter had left behind, but who had left it, or why it responded to your hand, remained a mystery.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p02",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P04",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 7140
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P03",
+      "title": "An Invitation Answered",
+      "text": "You remembered the advice Mara had passed along.\n\nRather than touching the little handle, you knocked on the painted wood.\n\n\"Hello?\"\n\nThe tapping stopped.\n\nYou hesitated, then spoke again.\n\n\"Is someone waiting on the other side?\"\n\nFor a moment there was only the gentle rattle of copper pans as the train rocked along the rails.\n\nThen a voice, so faint that it might have been the sound of rain beyond the door, answered you.\n\n\"Someone who remembers the way.\"\n\nThe latch turned beneath its own weight.\n\nYou glanced at Mara.\n\nShe nodded thoughtfully.\n\n\"Well. That's almost exactly what she told me to do.\"\n\nYou felt a little shiver of curiosity.\n\nPerhaps not every door was meant to be opened by a key.\n\nPerhaps some of them were simply waiting for somebody to ask.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p03",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P04",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 7260
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P04",
+      "title": "A World Behind the Wall",
+      "text": "You opened the blue door.\n\nA small courtyard lay on the other side, surrounded by ivy-covered walls. Rain fell in fine silver threads upon the cobblestones.\n\nA wooden chair stood beneath a striped awning. Beside it, a line of freshly washed paintbrushes dried in an old clay pot.\n\nThere was no trace of snow.\n\nYou turned toward Mara.\n\n\"Will the train still be here when we come back?\"\n\n\"Provided the door remembers where my kitchen is.\"\n\nShe set a lighted lantern beside the threshold.\n\n\"I'll keep that burning. Perhaps it'll help.\"\n\nRowan stepped up beside you.\n\n\"I'd be quite interested to see where this goes.\"\n\nYou accepted his company and followed Teddy through the arch.\n\nFor the briefest moment, your boots seemed to touch a surface as smooth as canvas.\n\nThen you felt the solid cobblestones beneath your feet.\n\nBehind you, the open blue door stood alone in the courtyard wall. Through it, you could still see Mara's stove and the glowing lantern.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p04",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P05",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 7380
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P05",
+      "title": "The Garden of Unfinished Things",
+      "text": "You walked into the rain.\n\nIt wasn't cold. It had the gentle warmth of an early summer shower, although the sky was a strange blend of evening blue and morning gold.\n\nBeyond the courtyard, a little stone path wound between lavender bushes and beds of white flowers.\n\nYou noticed that several leaves had no veins until you leaned closer. A moment later, fine green lines appeared across their surfaces.\n\nA bird on the garden wall opened its beak, and three delicate musical notes drifted into the air. Then it seemed to remember the rest of its song.\n\n\"An unfinished painting,\" you whispered.\n\nRowan studied the branches overhead.\n\n\"Or a place that hasn't quite decided what it is.\"\n\nYou followed the path toward a warmly lit building at the far end of the garden.\n\nAbove its doorway hung a little sign depicting a paintbrush and a crescent moon.\n\nThere was a chill in the shadow of the building, and you paused beneath its eaves.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p05",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P06",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 7500
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P06",
+      "title": "A Little Warmth",
+      "text": "One of the doors to the building stood slightly ajar.\n\nBeyond it, you could see a workroom filled with canvases. The little iron fireplace inside was cold, and a draft stirred several scraps of paper upon a table.\n\nA tiny moth lay upon the windowsill, scarcely moving its wings.\n\nYou set down your traveling bag and looked around for a way to warm the room.\n\nIt reminded you of the Moonlight Kitchen, and the extraordinary recipe you had prepared with Mara.\n\nPerhaps a little of that warmth might be useful here.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p06",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P07",
+          "when": [
+            {
+              "flag": "baked_shared_moonloaf",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C05-P08",
+          "when": [
+            {
+              "flag": "packed_moon_crescents",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 7620
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P07",
+      "title": "Warmth Remembered",
+      "text": "You remembered the warmth of the loaf you had shared aboard the railway.\n\nMara had given you the recipe, and although the bread itself had long since been eaten, the memory of that warmth was remarkably vivid.\n\nYou held your hands beside the cold fireplace.\n\nThere was a single candle on the mantel, its pale wick untouched. You lifted it and thought of the bread passing from one pair of hands to another.\n\nA tiny golden spark appeared at the tip of the wick.\n\nYou watched it settle into a steady flame.\n\nRowan placed the candle inside a little glass lantern, then carried it to the table beneath the windowsill.\n\nAs the light warmed the corner, the moth began to move its wings.\n\nYou smiled.\n\nPerhaps warmth had more than one way of traveling between people.\n\nFor the moment, that small flame and the warmth of the room were enough.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p07",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P09",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 7740
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P08",
+      "title": "One Small Crescent",
+      "text": "You retrieved Mara's little tin from your traveling bag and took out a crescent biscuit.\n\nIts center still held the faint glow of moonlight.\n\nYou placed it upon a saucer beside the moth.\n\nWarmth spread slowly across the windowsill. The little creature stretched its wings, then fluttered into the air.\n\nTeddy watched it with great interest.\n\n\"No,\" you murmured.\n\nThe moth settled safely above the fireplace.\n\nYou broke the crescent into two pieces, giving one to Rowan and keeping the other yourself. The warmth traveled into your fingertips almost at once.\n\nRowan looked at the remaining biscuits in the tin.\n\n\"An excellent invention.\"\n\nYou closed the lid and returned it to your bag.\n\nFour crescents remained.\n\nThe moth circled the room, and the fireplace suddenly gave a cheerful crackle. A small flame now danced among the logs.\n\nWhether the moth had anything to do with that, you couldn't quite decide.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p08",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P09",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 7860
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P09",
+      "title": "The Painter's Workshop",
+      "text": "You wandered among the canvases.\n\nThere were paintings of mountain villages, old bridges, moonlit orchards and castles that seemed to float above the clouds.\n\nSeveral remained unfinished.\n\nOne depicted a table laden with new bread. Another showed a small white bird hovering beside a candle. In the corner stood a canvas of a snow-covered woodland, its trees dotted with delicate points of silver light.\n\nBeside the window, a handwritten note lay beneath a jar of paintbrushes.\n\n*Paint the door to a place you can find, not merely a place you wish existed.*\n\nYou read the words twice.\n\nThe script was not one you could confidently recognize, but the sentiment felt curiously familiar.\n\n\"Is this how doors are made?\" you wondered aloud.\n\nRowan looked toward the unfinished woodland.\n\n\"Perhaps this is where they're remembered.\"\n\nYou picked up a brush. Its wooden handle fit comfortably beneath your fingers.\n\nFor a moment, the workshop felt as familiar as your own kitchen table.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p09",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P10",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 7980
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P10",
+      "title": "The Painting You Choose",
+      "text": "On the painter's desk lay a small frame holding a blank piece of paper, beside a tray of pigments.\n\nYou glanced across at the snowy woodland painting. A pale patch remained where the path ought to have continued between the trees.\n\nYou considered the note beside the brushes.\n\nYou could paint something you knew intimately, a little image of home to carry with you wherever the railway led. Or you could try completing the path in the woodland painting and discover where it might lead.\n\nSomewhere among the canvases, something rustled.\n\nTeddy emerged beneath the desk, batting playfully at a loose ribbon.\n\nYou laughed and rescued the ribbon from him.\n\n\"Very well. Let's find out what a little imagination can do.\"\n\nYou chose your colors and reached for the brush.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p10",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Paint a small image of home to carry on your journey.",
+          "to": "C05-P11",
+          "when": [],
+          "set": []
+        },
+        {
+          "label": "Complete the mysterious path in the snowy woodland.",
+          "to": "C05-P12",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 8100
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C05-P11",
+      "title": "A Piece of Home",
+      "text": "You chose the blank paper.\n\nWith a few strokes, you painted the warm glow of your cottage hearth. You added the familiar curve of the copper pot, the little table where you made your cards and a frosted window beyond which evergreen branches leaned beneath the snow.\n\nFinally, you painted a small empty space on the hearth rug, exactly where Teddy usually liked to sleep.\n\nAs the last brushstroke dried, a gentle scent of spiced cider drifted through the workshop.\n\nRowan leaned closer.\n\n\"That looks like a place worth coming back to.\"\n\n\"It is.\"\n\nYou folded the little painting into a piece of clean cloth from the desk.\n\nYou could not know whether it would help you find your way home, but it was comforting to have made something that remembered the place as clearly as you did.\n\nAcross the room, a faint glow began to trace the frame of the snowy woodland canvas.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p11",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P13",
+          "when": [],
+          "set": [
+            {
+              "flag": "painted_home_hearth",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 8220
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P12",
+      "title": "A Path Through Winter",
+      "text": "You approached the snowy woodland painting.\n\nA narrow path disappeared between the trees, ending abruptly at a patch of bare paper.\n\nYou mixed a little gray with blue, then extended the path farther into the forest. You added a winding stream and a small bridge, following the shape the landscape seemed to suggest.\n\nAt the far end, three tiny stars appeared above a clearing without your having painted them.\n\nYou paused.\n\nOn a spare piece of paper, you copied the location of the bridge and the three stars, marking the path that connected them.\n\n\"It feels like a map,\" you told Rowan.\n\n\"Then we'd best remember where it leads.\"\n\nYou folded the little drawing carefully.\n\nWhen you returned the brush to its jar, the snow in the painting began to fall.\n\nA soft glow traced the wooden frame.\n\nYou took a step back, wondering whether you had painted the path into existence or merely uncovered something hidden beneath the unfinished picture.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p12",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P13",
+          "when": [],
+          "set": [
+            {
+              "flag": "mapped_three_star_clearing",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 8340
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P13",
+      "title": "The Forest That Was Waiting",
+      "text": "The woodland painting grew taller.\n\nIts wooden frame widened until it rose from the floor to the ceiling. A breath of cool mountain air drifted through the workshop, carrying the scent of pine needles.\n\nYou looked back toward the garden.\n\nThrough the open blue door at the far end of the path, you could still see the tiny golden light Mara had left beside the kitchen threshold.\n\n\"I suppose we could go back,\" you said.\n\nRowan regarded the woodland.\n\n\"Or we could see what's waiting here. The path looks as though it wants to be found.\"\n\nYou retrieved your traveling bag.\n\n\"I'd rather like to see it.\"\n\nTeddy had drawn near the forest painting. He stretched out one tentative paw, testing the snow upon the nearest painted branch.\n\nThe snow slid away, falling in a little white shower upon the wooden floor.\n\nYou laughed.\n\n\"Well. That answers one question.\"",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p13",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C05-P14",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 8460
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C05-P14",
+      "title": "The Forest of Sleeping Stars",
+      "text": "You stepped through the wooden frame.\n\nSnow crunched beneath your boots. Overhead, tall evergreen trees stretched toward a violet sky.\n\nTiny lights rested within the branches, each no brighter than the flame of a small candle. Some swayed gently as the wind passed among them. Others remained perfectly still, tucked into nests of pine needles.\n\nYou looked upward.\n\nThey reminded you of stars that had come down to rest for the winter.\n\nFarther among the trees, a warm lantern moved slowly along a narrow trail.\n\nBehind you, the rectangular opening glowed faintly against the snow, showing the painter's workshop on the other side.\n\nYou committed its position to memory.\n\nRowan offered a quiet smile.\n\nTeddy was already investigating a cluster of snowflakes gathered upon a low branch.\n\nYou drew your coat around yourself and breathed in the quiet air.\n\nFor the first time that night, it seemed as though you could hear the forest breathing with you.",
+      "chapter": "C05",
+      "art": "wintermere-chapter-05",
+      "audio": "",
+      "narration": "narration-c05-p14",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 8580
+      },
+      "autoAdvance": false,
+      "futureDestination": "C06-P01"
+    }
+  ],
+  "connectFrom": [
+    "C04-P15"
+  ],
+  "complete": false
+}

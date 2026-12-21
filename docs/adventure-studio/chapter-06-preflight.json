@@ -1,0 +1,408 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C06",
+    "title": "The Forest of Sleeping Stars",
+    "entry": "C06-P01",
+    "completion": [
+      "C06-P14"
+    ],
+    "flags": [
+      "heard_first_light_witness",
+      "copied_first_light_ledger"
+    ]
+  },
+  "flags": [
+    "heard_first_light_witness",
+    "copied_first_light_ledger"
+  ],
+  "assets": {},
+  "passages": [
+    {
+      "id": "C06-P01",
+      "title": "The Forest of Sleeping Stars",
+      "text": "The first thing you noticed was the silence.\n\nNot the ordinary quiet of a forest on a winter evening, with its creaking branches and the occasional rustle of an animal beneath the snow. This was something deeper, as though the entire woodland had been asked to speak softly.\n\nYou turned. Behind you stood the frame through which you had entered, its painted edges resting among the roots of an ancient pine. Beyond the opening, the workshop was still faintly visible, but the colors were becoming indistinct.\n\nRowan tested the snow with the tip of his boot.\n\n“Well,” he said, “that was considerably less comfortable than a railway carriage.”\n\nTeddy, who had been considerably less concerned with the entire affair, abandoned his pile of snowflakes and immediately discovered a snow-covered fern.\n\nSmall lights rested beneath the branches. Some glowed blue, others pale gold, and one trembled like a candle in a distant window.\n\nFar between the trees, the lantern was moving.\n\nYou pulled your coat closer and considered which way to go.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P02",
+          "when": [
+            {
+              "flag": "painted_home_hearth",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C06-P03",
+          "when": [
+            {
+              "flag": "mapped_three_star_clearing",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 8700
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P02",
+      "title": "A Light from Home",
+      "text": "You unwrapped the small painting you had made in the workshop.\n\nEven in the cold, the little hearth seemed inviting. There was the copper pot, the familiar table and the suggestion of firelight upon the floor. You remembered the faint scent of spiced cider that had accompanied the final brushstroke.\n\nAs you turned toward the trees, you noticed a peculiar detail. A point of amber light glimmered in the painted window.\n\nYou lowered the picture. An amber light shone between two pines.\n\nYou raised it again.\n\nThe resemblance was too exact to ignore, although whether the painting was showing you a direction or merely reflecting what stood before you, you couldn't say.\n\n“Teddy,” you called.\n\nHe reluctantly abandoned an especially interesting twig.\n\nWith Rowan beside you, you followed the light toward a shallow stream. Somewhere ahead, meltwater murmured beneath a delicate skin of ice.\n\nYou wrapped the little hearth carefully in its cloth once more. Whatever it might be, you were glad to have brought a small piece of home.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P04",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 8820
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P03",
+      "title": "The Cartographer's Stream",
+      "text": "You retrieved the route sketch from your bag and unfolded it against the sleeve of your coat.\n\nThere was the stream, indicated by a thin, wandering line of blue. A small bridge sat farther along, and beyond it lay the clearing where the three little stars had appeared without your having painted them.\n\nThe stream curved through the snow exactly as you remembered drawing it.\n\n“I suppose it really is a map,” you said.\n\n“An unusually convenient one,” Rowan replied.\n\nTeddy trotted ahead, leaving tiny prints in a patch of fresh snow. You followed the stream until the trees began to thin, checking the sketch whenever the path bent.\n\nThe small bridge lay farther downstream. Your map pointed first toward a clearing where three lights hung low among the branches.\n\nYou folded the paper and tucked it safely away.\n\nFor the first time since entering the forest, you had something resembling a reliable direction.\n\nIt was still rather remarkable to think that you had drawn the path before ever setting foot upon it.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P04",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 8940
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P04",
+      "title": "The Three-Star Clearing",
+      "text": "The clearing was round and sheltered, surrounded by pines whose snow-laden branches reached almost to the ground.\n\nThree little lights hung above a stone well. They did not swing, though a faint breeze moved the branches around them. Beneath each light rested a carved stone, worn smooth by years of weather.\n\nBeside the well stood a greenhouse no larger than a garden shed. Its glass panes were frosted, its iron door unlatched. Inside, an abandoned wooden counter supported a row of clay pots and several tarnished brass labels.\n\nFIRST LIGHT, read the lettering on the counter.\n\nYou knelt beside a pot containing nothing but dark earth. The soil was remarkably warm.\n\nRowan examined the old counter.\n\n“An unusual place for a station.”\n\n“Perhaps this was part of it,” you said.\n\nTeddy hopped onto a wooden bench and sniffed the nearest pot with great seriousness.\n\nSomething about this forgotten place reminded you of the Moonlight Kitchen, though you couldn't immediately explain why.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P05",
+          "when": [
+            {
+              "flag": "returned_forgotten_bird",
+              "is": true
+            }
+          ],
+          "set": []
+        },
+        {
+          "label": "Continue",
+          "to": "C06-P06",
+          "when": [
+            {
+              "flag": "decoded_erased_station_record",
+              "is": true
+            }
+          ],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 9060
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P05",
+      "title": "A Flower Waiting for Dawn",
+      "text": "You remembered the primrose seed Mara had given you in exchange for the copper token.\n\nUnwrapping the cloth, you held the seed between your fingers. Its pale radiance had grown a little brighter. When you brought it near the warm soil, a fine green line appeared along the surface of its husk, then faded.\n\nYou left the seed in your palm rather than planting it. You knew too little about this place to leave something precious behind.\n\nA brass label lay face down beside the empty pot. You turned it over.\n\nEvening primrose. Hold until dawn.\n\nSomeone had scratched a second line into the metal: Deliver to the keeper of First Light.\n\n“Perhaps Mara knew more than she said,” Rowan murmured.\n\n“Perhaps she simply gave me a seed.”\n\nA warm glow passed briefly over the greenhouse glass. Outside, the distant lantern had stopped moving.\n\nYou wrapped the seed again and returned it to your bag. Whatever dawn it was waiting for, you preferred to keep it safe until that dawn arrived.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P07",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 9180
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P06",
+      "title": "The Station That Waits",
+      "text": "You took out the old station record, its margins crowded with the notes added at the market and in Mara's kitchen.\n\nThe small bakery-door symbol appeared again on one of the brass labels. Beneath it, nearly worn away, were the words: Deliveries to the keeper of First Light.\n\nBeside the counter, you discovered a faded notice tucked between two panes of glass. Its schedule gave arrivals by moonrise, midnight and dawn. Someone had crossed out the last word.\n\nUnderneath, in a different hand, was written: Await collection.\n\nYou compared the little notice with your annotated record. The final delivery Mara remembered might have been destined for this place.\n\nThere was nothing to suggest who collected it.\n\nRowan lifted his eyes to the greenhouse door, where a soft yellow light had appeared on the snow.\n\n“Perhaps we are about to find someone who knows.”\n\nYou added the words from the notice to your record, folded it along its old creases, and stood.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P07",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 9300
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P07",
+      "title": "The Lantern Keeper",
+      "text": "A woman in a long gray wool coat stood outside the greenhouse, holding a lantern of green glass.\n\nShe was neither young nor especially old at first glance, though her hair was silver at the temples and there was a lovely stillness about her face.\n\n“Travelers,” she said, sounding quietly pleased. “I wondered whether the woodland door would open again.”\n\nYou introduced yourself only as a witch from Wintermere.\n\n“Then you may call me Iona. I look after the lights while they sleep.”\n\nTeddy walked directly to her boots. She crouched to offer him a hand, and he accepted the introduction with uncharacteristic generosity.\n\nYou asked whether the little lights belonged to the Winter Star.\n\n“Not exactly,” Iona said. “We used to think of them as lights waiting to be carried into morning. Now we mostly try to keep them from going out.”\n\nShe looked toward the sky, although the branches made it difficult to see.\n\n“Come inside. There is an old stove in my cottage, and you look cold.”",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P08",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 9420
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P08",
+      "title": "The Night Morning Failed",
+      "text": "Iona's cottage stood just beyond the clearing. It was small, with a steep roof, dried herbs above the door and a stove that smelled of cedar.\n\nA thick book rested beside an empty breakfast plate. Its cover bore the words First Light, written in fading gold.\n\nWhile Iona poured hot water into three mismatched cups, you told her why you had traveled north. You spoke of the invitation and the missing Winter Star without explaining every strange thing that had happened since you left home.\n\nShe listened without interrupting.\n\n“At first,” she said, “we believed the morning would simply arrive late. Then the next morning failed as well.”\n\nShe opened the book. Names, little drawings and lists of deliveries filled the pages.\n\n“The last night before that happened is recorded here. But a book does not tell you everything a person remembers.”\n\nShe rested one hand beside the cover.\n\nOutside the window, a light drifted slowly past the glass. Teddy watched its progress from the floor.\n\nYou considered what you most wanted to learn about the night that had changed the northern kingdom.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Ask the lantern keeper what she witnessed when morning failed.",
+          "to": "C06-P09",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "label": "Examine the ledger of the last delivery to First Light.",
+          "to": "C06-P10",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 9540
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C06-P09",
+      "title": "A Witness to the Dark",
+      "text": "You asked Iona to tell you what she remembered.\n\nFor a while she studied the steam rising from her cup.\n\n“I was on the far hill, watching for the first light,” she said. “The palace windows were lit. The sky was clear. And then the brightest thing in the sky began to grow smaller.”\n\n“Did it fall?”\n\n“No. That is what troubled me.”\n\nShe cupped her hands around the tea.\n\n“It looked almost as though someone were drawing the light inward. Like closing a curtain from the other side of a window. I watched until there was nothing to see.”\n\nYou asked whether she had seen anyone responsible.\n\nShe shook her head.\n\n“I saw the light change. I cannot tell you who changed it, or whether anyone did.”\n\nRowan said nothing. You found yourself thinking how easy it was to hear that a star had vanished and imagine it lying somewhere waiting to be found.\n\nPerhaps finding it would require a different sort of search.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P11",
+          "when": [],
+          "set": [
+            {
+              "flag": "heard_first_light_witness",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 50,
+        "y": 9660
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P10",
+      "title": "The Last Delivery",
+      "text": "You turned the pages of the ledger until Iona pointed out the final delivery before the morning failed.\n\nAn ordinary assortment of goods was listed there: lamp oil, bread, bundles of winter herbs and a parcel wrapped in blue cloth. The destination was the frost court.\n\nOne entry had been written apart from the others.\n\nA sealed lantern, to be delivered unopened. Receipt acknowledged.\n\nInstead of a name, someone had drawn a seven-pointed star beside the receipt.\n\n“Do you recognize that?” you asked.\n\n“I recognize the entry,” Iona replied. “I did not see the person who signed it. There were preparations for the court's winter celebration, and deliveries were arriving all evening.”\n\nShe gave you a small piece of paper. You copied the entry and its unusual mark.\n\nA sealed lantern delivered before morning failed. It might mean little on its own, but it was the first written record you had seen that placed such an object at the court on that particular night.\n\nYou tucked the copy safely away.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P11",
+          "when": [],
+          "set": [
+            {
+              "flag": "copied_first_light_ledger",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 550,
+        "y": 9780
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P11",
+      "title": "An Invitation in Silver",
+      "text": "Iona took a silver-white envelope from a drawer and set it upon the table.\n\n“The court still holds its winter masquerade,” she said. “They have done so every year since before I can remember. At present, it is the only occasion when travelers are admitted without a formal summons.”\n\n“Even travelers accompanied by cats?” you asked.\n\nIona glanced toward Teddy, who had made himself comfortable beside the stove.\n\n“I should think he would be the most welcome of the three of you.”\n\nShe opened the envelope to show you a card embossed with silver branches and a small mask.\n\n“This will admit your party. Follow the stream beyond the bridge until you reach the road. You can decide what to do when you arrive.”\n\nYou thanked her and put the invitation in your coat, beside the thirteenth card.\n\nFor the first time, you had a direction that led toward the frost court itself. Whether its celebration would offer answers, distractions or both remained to be seen.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P12",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 9900
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P12",
+      "title": "The Bridge of Sleeping Lights",
+      "text": "You left the cottage as Iona lit the green-glass lantern again.\n\nShe walked with you to the stream, where little lights lay along the banks like stars reflected in still water. Above the narrow bridge hung a garland of dried berries and bells.\n\n“Walk slowly here,” she told you. “The lights are easily startled.”\n\nTeddy, naturally, had no intention of walking slowly.\n\nHe stepped toward a golden glimmer, stretched out one paw, and withdrew it when the light rose gently beyond his reach.\n\nYou laughed softly.\n\nThe glimmer settled beside another on the rail. As you crossed, you saw that several lights were gathered in pairs, their colors mingling where they nearly touched.\n\nRowan paused beside you.\n\n“Even in a place like this,” he said, looking down at the quiet water, “there are things worth keeping safe.”\n\nYou found yourself agreeing.\n\nOn the far side, Iona promised to tend the lights until morning came, however long that might take. Then she turned back toward the clearing.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P13",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10020
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P13",
+      "title": "A Light Kept Burning",
+      "text": "The path became wider beyond the bridge. Snow fell through gaps in the branches, and the forest began to lose some of its strange stillness.\n\nYou and Rowan walked side by side.\n\n“What happens if the Winter Star cannot simply be put back?” you asked.\n\nHe was quiet for several steps.\n\n“Then I suppose someone will have to discover what the kingdom needs instead.”\n\nIt wasn't the confident answer you might have expected. You were almost grateful for that.\n\nYou thought of Iona's greenhouse and the lights sleeping under the pines. Whatever had happened to the north, its people had continued to make tea, tend fires and care for small, fragile things.\n\nTeddy had returned to the traveling bag, where he nestled among your belongings, thoroughly satisfied with his expedition.\n\nYou touched the pocket containing the new invitation and the thirteenth card.\n\nOne strange evening in Wintermere had led you farther from home than you had ever imagined possible.\n\nYou wondered what the woman who had lived quietly beside the railway would make of it all.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [
+        {
+          "label": "Continue",
+          "to": "C06-P14",
+          "when": [],
+          "set": []
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10140
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C06-P14",
+      "title": "Beyond the Winter Wood",
+      "text": "At last you reached the end of the trees.\n\nA broad road stretched across a snow-covered valley. Along it stood iron lantern posts decorated with ribbons of silver and blue. In the distance, a cluster of towers rose above a wall of pale stone, their windows shining through the falling snow.\n\nThe sound of music carried faintly upon the cold air.\n\nRowan adjusted the strap of his satchel.\n\n“The frost court,” he said.\n\nYou stopped for a moment to take it in. The distant lights were beautiful, but there was something unsettling about a place so brilliantly illuminated beneath a sky that never seemed to brighten.\n\nA carriage passed along the road, its passengers wearing little white masks. One of them laughed, and the sound disappeared into the snow.\n\nYou straightened your coat, checked that the invitation was secure, and glanced down at Teddy.\n\nHis ears had appeared above the edge of your bag.\n\n“Come along, then,” you said.\n\nTogether you stepped onto the road, toward the music and the waiting gates.",
+      "chapter": "C06",
+      "art": "",
+      "audio": "",
+      "narration": "",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 10260
+      },
+      "autoAdvance": false,
+      "futureDestination": "C07-P01"
+    }
+  ],
+  "connectFrom": [
+    "C05-P14"
+  ],
+  "complete": false
+}

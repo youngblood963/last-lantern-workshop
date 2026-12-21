@@ -1,0 +1,47 @@
+name: Chapter Six isolated preflight
+on:
+  push:
+    branches: [workshop/chapter-six-preflight]
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Setup isolated candidate
+        run: |
+          mkdir -p stage/app repo/lunas-game
+          cp -R lunas-game/adventure-lab repo/lunas-game/
+          cp -R lunas-game/adventure-lab/. stage/app/
+          cp docs/adventure-studio/chapter-06-preflight.json stage/chapter-06-preflight.json
+          node - <<'JS'
+          const fs=require('fs'),E=require('./lunas-game/adventure-lab/engine.js');
+          global.AdventurePackages=[];require('./lunas-game/adventure-lab/wintermere.js');
+          const d=E.appendChapter(AdventurePackages[0],JSON.parse(fs.readFileSync('stage/chapter-06-preflight.json')));
+          fs.writeFileSync('stage/wintermere.js','globalThis.AdventurePackages.push('+JSON.stringify(d)+');');
+          fs.copyFileSync('stage/wintermere.js','stage/app/wintermere.js');
+          JS
+          cp docs/adventure-studio/chapter-06-preflight-qa.cjs stage/qa.cjs
+          cp docs/adventure-studio/chapter-06-chromium.cjs stage/chromium.cjs
+          node stage/qa.cjs
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Desktop and CPU throttled mobile
+        run: |
+          python3 -m http.server 8876 --directory stage/app > /tmp/c06-http.log 2>&1 &
+          node stage/chromium.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chapter-six-preflight
+          path: |
+            stage/qa-preflight.json
+            stage/chromium-preflight.json

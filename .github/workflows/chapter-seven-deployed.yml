@@ -1,0 +1,24 @@
+name: Chapter Seven deployed hidden adventure verification
+on:
+  push:
+    branches: [vesper-c07-live]
+    paths: ['stage/live.cjs']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for exact deployed source revision
+        run: |
+          for attempt in $(seq 1 100); do
+            if [[ "$(curl --fail --silent --max-time 10 https://lastlanternworkshop.com/release-revision.txt?chapter-seven=$attempt)" == "02b0e58fc95af7b7a799c1841acd46fb3a040fe0" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - run: node stage/live.cjs

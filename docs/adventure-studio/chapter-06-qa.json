@@ -42,5 +42,18 @@
     "bedtimeRouteComplete": true,
     "mediaMocked": true,
     "runId": 50836250282
+  },
+  "priorPlaybackAudit": {
+    "verified": 75,
+    "expected": 75,
+    "method": "Full CDN download SHA-256 and byte count against Chapters One\u2013Five manifests"
+  },
+  "r2Archive": {
+    "objectsVerified": 32,
+    "audio": 28,
+    "artwork": 2,
+    "manifests": 2,
+    "runId": 50837101794,
+    "playbackByteRangesVerified": 14
   }
 }

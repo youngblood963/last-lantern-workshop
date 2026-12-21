@@ -85,7 +85,8 @@ test('preference saved only in bedtime, survives advancement and reload; older p
  assert.equal(E.destinationPreferences(legacy).length,0);assert(!E.validate(legacy).some(i=>i.level==='error'));assert(E.canFinish(legacy,E.initial(legacy),E.targetGraph(legacy,E.autoGraph(legacy),E.SURPRISE)));
 });
 
-const seven=AdventurePackages[2];
+const eight=AdventurePackages[2];
+const seven=E.clone(eight);seven.chapters=seven.chapters.slice(0,7);seven.flags=seven.chapters.flatMap(c=>c.flags);seven.passages=seven.passages.filter(p=>p.chapter!=='C08');const c07End=seven.passages.find(p=>p.id==='C07-P14');c07End.choices=[];c07End.autoAdvance=false;c07End.futureDestination='C08-P01';for(const k of Object.keys(seven.assets))if(k.startsWith('wintermere-chapter-08')||k.startsWith('narration-c08-'))delete seven.assets[k];
 const six=E.clone(seven);six.chapters=six.chapters.slice(0,6);six.flags=six.chapters.flatMap(c=>c.flags);six.passages=six.passages.filter(p=>p.chapter!=='C07');const c06End=six.passages.at(-1);c06End.choices=[];c06End.autoAdvance=false;c06End.futureDestination='C07-P01';for(const k of Object.keys(six.assets))if(k.startsWith('wintermere-chapter-07')||k.startsWith('narration-c07-'))delete six.assets[k];
 const five=E.clone(six);five.chapters=five.chapters.slice(0,5);five.flags=five.chapters.flatMap(c=>c.flags);five.passages=five.passages.filter(p=>p.chapter!=='C06');const c05End=five.passages.at(-1);c05End.choices=[];c05End.autoAdvance=false;c05End.futureDestination='C06-P01';for(const k of Object.keys(five.assets))if(k==='wintermere-chapter-06'||k.startsWith('narration-c06-'))delete five.assets[k];
 const production=E.clone(five);production.chapters=production.chapters.slice(0,4);production.flags=production.chapters.flatMap(c=>c.flags);production.passages=production.passages.filter(p=>p.chapter!=='C05');const c04End=production.passages.at(-1);c04End.choices=[];delete c04End.autoAdvance;c04End.futureDestination='C05-P01';for(const k of Object.keys(production.assets))if(k==='wintermere-chapter-05'||k.startsWith('narration-c05-'))delete production.assets[k];
@@ -226,4 +227,10 @@ test('Chapter Seven: first permanent ending and continuation coexist; 31,104 his
  if(!av.length){assert.equal(Object.values(s.flags).filter(Boolean).length,14);if(p.ending){assert.equal(p.id,'C07-P21');assert(!E.chapterTerminal(d,p));assert(s.flags.painted_home_hearth);home++;}else{assert.equal(p.id,'C07-P14');assert(E.chapterTerminal(d,p));assert.equal(p.futureDestination,'C08-P01');cont++;}return;}
  for(const c of av)walk(E.advance(d,s,p.choices.indexOf(c)));}
  walk(E.initial(d));assert.deepEqual([incoming,cont,home],[10368,20736,10368]);
+});
+
+test('Chapter Eight: 72,576 complete histories including prior homecoming',()=>{
+ const d=eight,pm=E.map(d),g=E.autoGraph(d);let cont=0,garden=0,home=0;assert.deepEqual(E.validate(d,20000,true),[]);assert.equal(g.states.size,703);assert.equal(d.passages.length,129);assert.equal(d.flags.length,35);
+ function walk(s){const p=pm.get(s.passage),av=E.available(p,s);assert.deepEqual(E.autoCandidates(d,s,g).map(x=>x.index),av.map(c=>p.choices.indexOf(c)));if(p.id==='C08-P12')assert.equal(av.length,s.flags.returned_forgotten_bird?2:1);if(!av.length){if(p.id==='C07-P21'){home++;assert.equal(Object.values(s.flags).filter(Boolean).length,14)}else{assert.equal(Object.values(s.flags).filter(Boolean).length,15);if(p.id==='C08-P19'){garden++;assert(p.ending&&s.flags.returned_forgotten_bird)}else{cont++;assert.equal(p.id,'C08-P14');assert(E.chapterTerminal(d,p))}}return}for(const c of av)walk(E.advance(d,s,p.choices.indexOf(c)))}
+ walk(E.initial(d));assert.deepEqual([cont,garden,home],[41472,20736,10368]);
 });

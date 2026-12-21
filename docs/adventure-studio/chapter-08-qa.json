@@ -1,0 +1,238 @@
+{
+  "incoming": 20736,
+  "decision": 41472,
+  "eligible": 20736,
+  "continuing": 41472,
+  "garden": 20736,
+  "chapter08Total": 62208,
+  "priorHomecoming": 10368,
+  "total": 72576,
+  "continuingSequences": 4,
+  "gardenSequences": 4,
+  "passages": 129,
+  "flags": 35,
+  "fullHistoricalStates": 894725,
+  "optimizedStates": 703,
+  "issues": [],
+  "allAutoCandidatesMatch": true,
+  "guidedPreferenceInternalOnly": true,
+  "priorPassagesUnchanged": 109,
+  "priorBoundaryTextUnchanged": true,
+  "priorAssetsUnchanged": 118,
+  "nodeTests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "prepaidMockBrowser": {
+    "run": 50885865609,
+    "desktop": {
+      "executions": 98,
+      "p95Ms": 48.9
+    },
+    "mobile4x": {
+      "executions": 98,
+      "p95Ms": 178.4
+    },
+    "progressionNarrationMocked": true
+  },
+  "artArchive": {
+    "run": 50886199012,
+    "status": "success",
+    "objects": 4
+  },
+  "providerHistory": {
+    "flowId": "yOJpCMYaID5Cb4iFX3hY",
+    "nodes": 19,
+    "completed": 19,
+    "generationsPerNode": 1,
+    "missing": 0,
+    "duplicate": 0,
+    "exactPromptAndReceiptMatch": true,
+    "records": [
+      {
+        "passage": "C08-P01",
+        "generationId": "UldP1PwroihZFIiNBkEc",
+        "matched": true
+      },
+      {
+        "passage": "C08-P02",
+        "generationId": "4Jl0wiOxVfRFex3cIDVU",
+        "matched": true
+      },
+      {
+        "passage": "C08-P03",
+        "generationId": "ByH6wNEk0sWNCcmiAJB9",
+        "matched": true
+      },
+      {
+        "passage": "C08-P04",
+        "generationId": "HHLKo3YA9DBD9NZxjKpi",
+        "matched": true
+      },
+      {
+        "passage": "C08-P05",
+        "generationId": "JGruenV2aEjGefqRJiel",
+        "matched": true
+      },
+      {
+        "passage": "C08-P06",
+        "generationId": "e36VSw9OWqzMVzrWlhiM",
+        "matched": true
+      },
+      {
+        "passage": "C08-P07",
+        "generationId": "tL6z1SIrBhCU4T3SLnlI",
+        "matched": true
+      },
+      {
+        "passage": "C08-P08",
+        "generationId": "X7OB0VL4sozzqQCyCPbA",
+        "matched": true
+      },
+      {
+        "passage": "C08-P09",
+        "generationId": "6u1SrR4b1qsNSMhWh9yn",
+        "matched": true
+      },
+      {
+        "passage": "C08-P10",
+        "generationId": "mcEmkVmjpwy9xYHVMkAB",
+        "matched": true
+      },
+      {
+        "passage": "C08-P11",
+        "generationId": "CXHTZovAhcBZugguORwk",
+        "matched": true
+      },
+      {
+        "passage": "C08-P12",
+        "generationId": "iNVvt0NEaxHdTfBvURTM",
+        "matched": true
+      },
+      {
+        "passage": "C08-P13",
+        "generationId": "WpuDLRXiijQuZBQX8nQZ",
+        "matched": true
+      },
+      {
+        "passage": "C08-P14",
+        "generationId": "UPpPCsuakIIFdA4hpNOv",
+        "matched": true
+      },
+      {
+        "passage": "C08-P15",
+        "generationId": "beX0tBnpbtRpj015oIfL",
+        "matched": true
+      },
+      {
+        "passage": "C08-P16",
+        "generationId": "gcnybB9eZI6Kjwrxn9sy",
+        "matched": true
+      },
+      {
+        "passage": "C08-P17",
+        "generationId": "8joyDfS1nRxnLM98jGfv",
+        "matched": true
+      },
+      {
+        "passage": "C08-P18",
+        "generationId": "S7CXPGPrbJIUdqhIEJLL",
+        "matched": true
+      },
+      {
+        "passage": "C08-P19",
+        "generationId": "TYyNVzE48bDlKGSeWlpw",
+        "matched": true
+      }
+    ]
+  },
+  "recovery": {
+    "additionalCredits": 0,
+    "receiptCredits": 10436.45625,
+    "startingBalanceDisplayed": 73202,
+    "endingBalanceDisplayed": 62770,
+    "displayedDeduction": 10432,
+    "receiptVariance": 4.45625,
+    "ceiling": 11000,
+    "newAssetsRegenerated": 0,
+    "fullListeningPending": true,
+    "providerAlignmentAvailable": false
+  },
+  "permanentArchive": {
+    "run": 50888155836,
+    "verifiedObjects": 44,
+    "audio": 38,
+    "artwork": 4,
+    "manifests": 2,
+    "playbackRange206": 19,
+    "status": "success"
+  },
+  "mediaEnabledBrowser": {
+    "run": 50888510229,
+    "desktop": {
+      "executions": 98,
+      "p95Ms": 49.2,
+      "newAudioMetadataChecked": 19
+    },
+    "mobile4x": {
+      "executions": 98,
+      "p95Ms": 167.5,
+      "newAudioMetadataChecked": 19
+    },
+    "actualPlaybackSamples": [
+      "C08-P01",
+      "C08-P14",
+      "C08-P19",
+      "C07-P21"
+    ],
+    "progressionNarrationMocked": true,
+    "status": "success"
+  },
+  "listeningSeconds": {
+    "C08-P14": {
+      "count": 41472,
+      "chapter": {
+        "min": 833.201633,
+        "max": 845.244082,
+        "mean": 839.2228574997695
+      },
+      "cumulative": {
+        "min": 5425.239368999999,
+        "max": 5527.952838999998,
+        "mean": 5473.970634666673
+      }
+    },
+    "C08-P19": {
+      "count": 20736,
+      "chapter": {
+        "min": 1095.392654,
+        "max": 1107.435103,
+        "mean": 1101.4138784999486
+      },
+      "cumulative": {
+        "min": 5687.4303899999995,
+        "max": 5783.587124999999,
+        "mean": 5732.883288166667
+      }
+    },
+    "C07-P21": {
+      "count": 10368,
+      "chapter": {
+        "min": 0,
+        "max": 0,
+        "mean": 0
+      },
+      "cumulative": {
+        "min": 4885.105491999999,
+        "max": 4973.765083999999,
+        "mean": 4926.809818666667
+      }
+    },
+    "uniqueChapter": 1367.6669399999998,
+    "uniqueCumulative": 8102.267125999999
+  },
+  "productionVerification": {
+    "status": "pending",
+    "note": "Release will be verified on the existing hidden entry after deployment; final live QA is reported separately."
+  }
+}

@@ -1,0 +1,618 @@
+{
+  "schema": 1,
+  "type": "chapter",
+  "adventureId": "witch-of-wintermere",
+  "chapter": {
+    "id": "C08",
+    "title": "The Kingdom of Eternal Eve",
+    "entry": "C08-P01",
+    "completion": [
+      "C08-P14",
+      "C08-P19"
+    ]
+  },
+  "flags": [
+    "witnessed_inward_shutter",
+    "learned_tower_release_mechanism"
+  ],
+  "assets": {
+    "wintermere-chapter-08": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/8c59dd193f3ac4776f991ef69f0f0bc6f4aa70c799155c2dbc5d58afae9a6aab-C08-archive.webp"
+    },
+    "wintermere-chapter-08-garden": {
+      "type": "image",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/artwork/chapter-08/0cbd049cb14c4e85ac6f88e1897a0db3d30603d7da71e07879041087cf6d4f56-C08-garden.webp"
+    },
+    "narration-c08-p01": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/881bbd575b4c0838c2eff297af2cfa2e72e22c042bddc41cad4a33acba2d9b3b-C08-P01.mp3"
+    },
+    "narration-c08-p02": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d5dbfb81cc4809309004917963a661fc6f0d50ffc93eaf683deb0104536b5d53-C08-P02.mp3"
+    },
+    "narration-c08-p03": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/18bf7d83f7fea5ae7e3c61efbfcc9c0f2fcff4925c8612ae5c8a1e8edb645780-C08-P03.mp3"
+    },
+    "narration-c08-p04": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/e21530c5fddd45734cb93117b627b0956fc4817675532ac79b1f271d22ef18d9-C08-P04.mp3"
+    },
+    "narration-c08-p05": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/5a58372fa5cf2ce2ef706f680731aa0fe8f3373b5dc50bd44d8fe32a1ded5a4b-C08-P05.mp3"
+    },
+    "narration-c08-p06": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/833babd6e82ba5bc732f1e4daf2632d5e2028dc76d24a3161b0ade66fedd33f6-C08-P06.mp3"
+    },
+    "narration-c08-p07": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0bdd5749e4d7422ae91a6f22c8c7be61f17deacaf8cd36a2c75b155b9f747493-C08-P07.mp3"
+    },
+    "narration-c08-p08": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0044acd245a5b2285a79c8307fd50234d2361551b2b111a984cdfd1763d8b81e-C08-P08.mp3"
+    },
+    "narration-c08-p09": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d7d450a1da1b5522f1c5c0cc558fe90649f395feea9885bb6431b2ed80458f8a-C08-P09.mp3"
+    },
+    "narration-c08-p10": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/bae428cd391c9890639fb64a2d17be0157c594929f91812ebedcf1c22f49fbae-C08-P10.mp3"
+    },
+    "narration-c08-p11": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/6d5c578ea59579a9f2d57674b3b001e88c416be7ff2361f5b7e3266adadf5063-C08-P11.mp3"
+    },
+    "narration-c08-p12": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/89d96fa9dedb9b1b84756acee78f6615725e66674cd22b8f476736bb5c7bdb45-C08-P12.mp3"
+    },
+    "narration-c08-p13": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/55202143e439d08746fb3a840daf866fc2dd97990ac8916c9c648127c6e11c27-C08-P13.mp3"
+    },
+    "narration-c08-p14": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/81af0d8f3ca03ba3adddfaffff35d1c7b3952d8dac88cb1566e4460962d02267-C08-P14.mp3"
+    },
+    "narration-c08-p15": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/0f57fce6be7e82aab6cd3f0b8727eccb8665d222a3d68c70f5c6c15970bb85d1-C08-P15.mp3"
+    },
+    "narration-c08-p16": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/413f9a12d77a17c2ff37ae9283642750f6b8264bf886e3ebe858cc36d9d54255-C08-P16.mp3"
+    },
+    "narration-c08-p17": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/a7676d404aee80fea6e1ef78c0aff3ba81fe021f209f949dcfb4eebbc90c4195-C08-P17.mp3"
+    },
+    "narration-c08-p18": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/d0fe3e052feaf843118166b2ca00fc4563a0701042e11528b72e3fe18ebe1598-C08-P18.mp3"
+    },
+    "narration-c08-p19": {
+      "type": "audio",
+      "src": "https://assets.lastlanternworkshop.com/adventure-studio/the-witch-of-wintermere/audio/narration/chapter-08/playback/9f0c5ab8e779491746183e0007dfc349e442f1f66963df26ff42918235caabf5-C08-P19.mp3"
+    }
+  },
+  "connectFrom": [
+    "C07-P14"
+  ],
+  "passages": [
+    {
+      "id": "C08-P01",
+      "title": "The Older Quarter",
+      "text": "Beyond the inner gate, the streets changed.\n\nThe broad avenues of the court gave way to narrow cobbled lanes, little stone houses and shops with wooden signs hanging above their doors. Snow had collected in the corners of the window frames, and the lamps you had helped restore cast their golden light over the nearest rooftops.\n\nFarther into the town, the lanterns were still dark.\n\nYou passed a baker drawing a tray of bread from an outdoor oven. A woman was delivering firewood to a house across the street, and somebody had built a small snowman wearing an old scarf beside a fountain.\n\nIt was a kingdom, not merely a palace.\n\nPeople lived here. They went to work, borrowed things from their neighbors, minded their children and waited for a morning that never seemed to come.\n\nTeddy poked his head from the traveling bag as the wind carried the smell of freshly baked bread.\n\nYou gave him a rather sympathetic look.\n\nRowan pointed toward a building of pale stone with tall windows and a sign depicting an open book.\n\n“The upper archive,” he said.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p01",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P02",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 13590
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P02",
+      "title": "A Letter for the Archivist",
+      "text": "The archive was considerably warmer than the street.\n\nInside, rows of shelves rose to a high ceiling, their ends marked with little painted signs. A brass staircase wound around a pillar, and several large globes hung above a collection of ancient maps.\n\nAt the front desk, an elderly woman wearing a knitted shawl was repairing the binding of a book.\n\nShe looked over her spectacles as you approached.\n\nYou handed her the letter Neris had given you.\n\nShe read it twice, then looked up with a curious smile.\n\n“Well. The lamps outside the court have a great deal to say about your visit, apparently.”\n\n“Have you heard about them already?”\n\n“The lamplighters are rather pleased. They have been making a great deal of noise in the courtyard.”\n\nShe introduced herself as Edda, keeper of the upper archive.\n\n“You have done us a kindness,” she said. “And if you have come seeking an explanation for this rather excessive winter, I shall show you what I can.”\n\nTeddy lifted his head.\n\nEdda regarded him thoughtfully.\n\n“The records are not to be sat upon.”\n\nHe blinked.\n\nShe appeared to accept this as an agreement.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p02",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P03",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 13740
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P03",
+      "title": "The Hall of Unrisen Mornings",
+      "text": "Edda took you through an archway and into a round gallery.\n\nAlong the walls hung paintings of the kingdom beneath different skies. Some showed a sunrise of pale rose, others a bright morning above white mountains. In one, a thousand autumn leaves shone like copper in the light.\n\nYou stopped before a painting of a little green valley.\n\nIt was so strange to see daylight that, for a moment, you felt as though you could warm your hands in the colors.\n\n“The old keepers used to record the first light of each season,” Edda explained. “We kept samples of its warmth in special glass, little reserves for the villages and the gardens. But we never had enough to replace the morning itself.”\n\nShe moved toward a cabinet at the far side of the gallery.\n\nHere were small notebooks, instrument drawings and pieces of music, all carefully labeled.\n\nRowan paused beside one of the shelves.\n\nYou considered the things you had discovered at the masquerade. The explanation Edda was offering seemed to connect several pieces of a story that had been separated for an awfully long time.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p03",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P04",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "danced_with_rowan",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C08-P05",
+          "label": "Continue",
+          "when": [
+            {
+              "flag": "learned_court_lamp_reserve",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 13890
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P04",
+      "title": "The Waltz of First Light",
+      "text": "You asked Edda about the tune Rowan had recognized during the dance.\n\nShe opened a narrow book of sheet music and showed you a melody written beneath a drawing of two tall shutters.\n\n“The Waltz of First Light,” she said. “The court musicians played it when the tower keepers opened the way for the morning. It was also a signal to the people tending the smaller lanterns to prepare their lamps.”\n\nRowan laid one finger beside the music.\n\n“I remember it rather better than I thought.”\n\nYou wondered where he had been all those years ago, when people still greeted the morning with a song.\n\nEdda turned a page. Beside the melody, someone had written a list of stations that were once connected to the tower.\n\nThere, among villages and bridges, was First Light.\n\n“The forest keeper tended one of the stations,” she told you. “The old gardens supplied plants for the lamps, and the lamps helped the gardens survive the cold.”\n\nYou smiled at the thought of Iona beneath her snowy trees.\n\nPerhaps the little lights she protected had been part of something much larger once.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p04",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14040
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P05",
+      "title": "The Forgotten Garden",
+      "text": "You asked Edda about the old system of roads that once carried warmth from the court.\n\nShe brought you a large diagram, its edges almost worn away from handling, and spread it upon a table.\n\nThe golden road you had repaired appeared in one corner. Beyond it lay several other connections, winding toward distant villages.\n\nNear the bottom of the drawing was a small greenhouse.\n\nFIRST LIGHT, read the label.\n\n“The forest station received supplies from the tower and the court,” Edda explained. “It was also a garden. Its keeper cultivated plants that sheltered delicate lights, and sent the hardier plants out to other settlements. The lamps and gardens helped sustain one another.”\n\nYou looked more closely.\n\nThere were drawings of tiny flowers with points of gold gathered among their leaves.\n\n“The old distribution routes failed at different times,” she added. “What you repaired at the court may help us restore more of them, provided we can find enough warmth to share.”\n\nYou felt rather pleased that the lamplighter had drawn your attention to the old roads.\n\nTheir story was not finished after all.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p05",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P06",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14190
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P06",
+      "title": "The Sealed Lantern",
+      "text": "Edda opened an inner cabinet and lifted out a long box lined with faded blue cloth.\n\nInside stood a lantern of darkened silver and opalescent glass. A seal lay across its little door. The glass was almost entirely opaque, save for a narrow clear panel near its base.\n\n“It was placed in our custody on the last evening before morning failed,” Edda said.\n\nShe showed you a corresponding inventory entry.\n\nA sealed vessel. Preserve unopened. Retain as witness.\n\n“What does it mean to retain a lantern as a witness?” you asked.\n\n“It was made to keep an impression of light. Not the source of that light, you understand. More like a painting that remembers what it once saw.”\n\nYou looked at the little window.\n\n“Can we see what it remembers?”\n\n“Perhaps. Without disturbing the seal. Its kind was designed to be examined through the glass.”\n\nShe placed it upon the table beside several folders of tower records.\n\n“We have never been entirely certain whether the impression tells us what happened, or simply how it appeared to the person who made it.”\n\nYou drew nearer.\n\nHere was something worth examining with care.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p06",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P07",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14340
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P07",
+      "title": "Two Ways to Remember",
+      "text": "Edda adjusted a small brass stand beneath the sealed lantern.\n\nThe stand held a polished plate at an angle, rather like a mirror turned toward the wall. When she moved it, a pale glow appeared behind the narrow window.\n\nBeside the instrument lay the written records. Some listed the duties of tower keepers; others contained diagrams of shutters, wheels and little gates through which light had once traveled.\n\n“Neither will tell us everything,” she said. “The lantern may show us a moment. The records may tell us how the tower was meant to work.”\n\nRowan settled beside the desk, making space for Teddy to sit on an unoccupied cushion.\n\nYou considered what you most wished to know.\n\nThere had been something strange about the night the Winter Star vanished. If the lantern preserved even a small impression of it, there might be a detail nobody had noticed before.\n\nBut the old gates and shutters might hold a different sort of answer, one that could help you when you reached the tower itself.\n\nYou asked Edda if you might examine one of the two more closely.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p07",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P08",
+          "label": "Examine the reflection held by the sealed lantern.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C08-P09",
+          "label": "Study the records of the tower's inner gate.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14490
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C08-P08",
+      "title": "A Reflection of the Last Morning",
+      "text": "You bent toward the little window as Edda turned the polished plate.\n\nWithin the glass, something stirred.\n\nFor a moment you thought you were looking at an ordinary reflection of the room. Then the shapes became clearer.\n\nA high tower stood against a violet sky. Near its upper opening shone a point of light, brilliant enough that the tiny image around it appeared to tremble.\n\nSlowly, a shutter began to move.\n\nYou watched the dark shape pass across the light. It seemed to be closing from the inner side of the opening, although the angle was too narrow to show who, if anyone, was moving it.\n\nThe reflection flickered. The distant point grew smaller and then disappeared.\n\nEdda lowered the plate.\n\n“An impression, not an explanation,” she reminded you.\n\nYou nodded.\n\nThere was no face in the window, no name beside the moving shutter. You could not even be certain whether the two events were part of the same act.\n\nBut you made a careful little drawing of what you had seen on a spare sheet Edda provided. It was a detail you wanted to remember when you reached the tower.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p08",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P10",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "witnessed_inward_shutter",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14640
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P09",
+      "title": "The Record of the Inner Gate",
+      "text": "You opened the packet of tower drawings.\n\nThe first depicted a mechanism of brass wheels and glass passages so intricate that you could hardly tell where one part ended and another began.\n\nEdda helped you turn to a simpler diagram.\n\nHere was the main shutter, connected to a little release lever and a counterweight. The mechanism was designed to permit light to pass through the tower, not to create light itself.\n\nA line of writing beneath the drawing caught your attention.\n\nRelease only from within the keeper's chamber.\n\nYou asked Edda what became of the light if the shutter was closed.\n\n“That depends on what the other gates are doing,” she said. “It might be diverted somewhere else. It might simply be unable to follow its usual path.”\n\nYou studied the diagram again.\n\nSomeone had marked a narrow inspection stair and a small access panel near the inner mechanism.\n\nWith Edda's permission, you copied those details onto a scrap of paper.\n\nWhatever awaited at the tower, it seemed sensible to know how its doors were meant to behave before you attempted to open any of them.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p09",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P10",
+          "label": "Continue",
+          "when": [],
+          "set": [
+            {
+              "flag": "learned_tower_release_mechanism",
+              "value": true
+            }
+          ],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14790
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P10",
+      "title": "A Morning Withheld",
+      "text": "Edda returned to the shelf and brought out a slender volume, much newer than the other records.\n\n“This is the account of the first morning that failed,” she said.\n\nShe read the last entry aloud.\n\nThe keepers prepared the tower at the appointed hour. The outer sky remained dark. The morning did not pass through the eastern gate. No further signal received.\n\nBeneath the entry, in a different hand, were a few additional words.\n\nThe inner chamber was found closed.\n\nYou looked toward the window of the archive.\n\n“Then perhaps the kingdom hasn't lost its morning in quite the way everyone believes.”\n\n“Perhaps,” Edda agreed. “We still don't know whether the closed chamber was a cause or a consequence of what happened. Nor do we know whether the Winter Star was destroyed, diverted or concealed.”\n\nShe carefully copied the entry and handed the paper to you.\n\n“But it is a better question to take to the tower than the one we began with.”\n\nYou tucked it away.\n\nYou had crossed the mountains to find something that had vanished. Now you were beginning to wonder whether some part of it might be waiting behind a door.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p10",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P11",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 14940
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P11",
+      "title": "A Light for First Light",
+      "text": "Before returning the lantern to its cabinet, Edda unlocked a neighboring cupboard.\n\nInside stood a row of much smaller glass lamps. The nearest held a gentle pink glow, like the color of clouds just before sunrise.\n\n“These are different,” she said. “No recorded images. Just a little of the warmth collected during mornings long ago.”\n\nFrom the shelf she lifted a lamp enclosed in a stout wooden carrying case.\n\n“The garden at First Light used to receive one of these whenever the season was especially cold. Its keeper sent a request some time ago. We have so few left that I have had to choose carefully where they go.”\n\nShe set it beside your papers.\n\n“Now that the court has begun repairing its distribution roads, I think we can spare this one.”\n\nYou thought of Iona, keeping the sleeping lights beneath the pines, and of the pots of dark earth in her little greenhouse.\n\nIt was not the Winter Star. It would never light the whole kingdom.\n\nBut for a small garden, a little piece of morning might make all the difference.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p11",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P12",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 15090
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P12",
+      "title": "What You Choose to Keep",
+      "text": "Edda told you that she intended to send the small dawn lamp to Iona with the next trusted courier.\n\nThen she drew a map showing the route from the archive to the tower.\n\nThe old keepers' chamber was reached through a narrow passage beyond a courtyard of clocks. From there, she hoped, you might discover more about the closed gate.\n\nRowan studied the map with interest.\n\n“I suppose we have another road to follow.”\n\nYou looked at the lamp, then at the drawing of the tower.\n\nYou remembered the things you had already found in the north: a market where forgotten memories waited to be reclaimed, a kitchen where moonlight could keep travelers warm, a forest in which the smallest lights were carefully tended.\n\nYou had learned that a little warmth could travel from one person to another. You had painted a road that helped the people of an unfamiliar town. And there was still so much you might discover.\n\nEdda smiled gently.\n\n“Not every keeper is called to the same work.”\n\nYou considered her words.\n\nYou had come a long way from Wintermere. What you did with the things you had discovered was still your own to decide.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p12",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P13",
+          "label": "Continue with Rowan to investigate the tower of morning.",
+          "when": [],
+          "set": [],
+          "weight": 1
+        },
+        {
+          "to": "C08-P15",
+          "label": "Take the little dawn lamp to Iona and offer your help in the garden.",
+          "when": [
+            {
+              "flag": "returned_forgotten_bird",
+              "is": true
+            }
+          ],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 15240
+      },
+      "autoAdvance": false
+    },
+    {
+      "id": "C08-P13",
+      "title": "Toward the Tower",
+      "text": "You told Edda that you wished to continue to the tower.\n\nShe nodded and secured the little dawn lamp inside its wooden case.\n\n“I shall send this to Iona. You need not worry about it.”\n\nShe called a young courier who knew the forest road, checked the address with him and asked him to deliver the lamp directly to the keeper at First Light.\n\nYou were glad to know that it would be making its way to the garden.\n\nEdda then gave you a copy of the map and marked the entrance to the old keepers' passage. The information you had copied in the archive would travel with you.\n\n“Try to learn what happened,” she said. “But please don't assume every door was closed for a bad reason. Some of the old mechanisms were designed to protect things as well as admit them.”\n\nYou promised to remember.\n\nRowan gathered his satchel, and you retrieved your traveling bag.\n\nTeddy had curled upon the cushion, thoroughly comfortable among the quiet old books.\n\nYou had to persuade him that it was time to leave.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p13",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P14",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 15390
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P14",
+      "title": "The Tower of Morning",
+      "text": "You followed the map through a courtyard filled with clocks.\n\nSome were large enough to be set into the walls. Others sat in glass cases upon little pillars. Their hands pointed to different hours, and several moved with such deliberation that you wondered whether they were waiting for something.\n\nAt the far end stood a tall stone tower.\n\nIts windows were narrow and dark, save for a thin line of radiance near the highest opening. A flight of steps led toward a bronze door beneath an arch carved with a seven-pointed star.\n\nYou stopped at the foot of the steps.\n\nThe tower had a stillness quite unlike the quiet of Iona's forest.\n\nThere was something inside it that appeared to be waiting.\n\nRowan rested one hand upon the railing.\n\n“Well,” he said softly. “Shall we see what the morning has been doing with itself?”\n\nYou looked at the door, at the pale sky above the tower and at the little line of light.\n\nThen you drew a breath and began to climb.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p14",
+      "ending": null,
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 300,
+        "y": 15540
+      },
+      "autoAdvance": false,
+      "futureDestination": "C09-P01"
+    },
+    {
+      "id": "C08-P15",
+      "title": "The Road Back to the Wood",
+      "text": "You looked at the small dawn lamp.\n\n“I'd like to take it to Iona myself,” you said.\n\nYou told Edda about the evening primrose seed Mara had given you, and the greenhouse where the old brass label had named the keeper of First Light.\n\n“Then I think you've found its intended destination,” she replied.\n\nYou asked whether Rowan would mind continuing to the tower without you.\n\nHe considered the map for a moment, then smiled.\n\n“I can take what you've learned, and Neris and I can compare our discoveries. You've given us rather a good place to begin.”\n\nYou shared your findings from the archive, ensuring that Edda retained her own record. Rowan promised to send word when they knew more.\n\nBefore you left, Edda showed you the familiar road back toward the forest. She secured the lamp's carrying case and gave it to you.\n\nThis time your journey did not take you toward a mysterious invitation or an unfamiliar castle.\n\nYou were going to see someone you knew, carrying something that might help.\n\nThere was a quiet pleasure in that.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08",
+      "audio": "",
+      "narration": "narration-c08-p15",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P16",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 15690
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P16",
+      "title": "A Seed for the Keeper",
+      "text": "When you reached the three-star clearing, Iona was sweeping snow from the greenhouse steps.\n\nShe looked up in surprise.\n\n“Back already?”\n\nTeddy hurried toward her boots, evidently remembering their previous acquaintance.\n\nYou set the wooden case carefully upon the counter and opened it. The small dawn lamp cast its gentle rose-colored glow across the clay pots.\n\nIona became very still.\n\n“I haven't seen one of those for a long while.”\n\nYou told her what Edda had shown you in the archive. Then you retrieved the cloth containing the evening primrose seed, explained that Mara had given it to you, and unfolded it.\n\nThe little seed glowed beside the lamp.\n\n“Ah,” Iona said. “Mara has been looking after that for us.”\n\nShe picked up the old brass label.\n\n“Hold until dawn. That's what the gardeners used to say. A seed like this needs its first light before it can take root. We used the stored morning lamps for the late winter planting.”\n\nShe looked around the little greenhouse, where empty pots had stood in neat rows for longer than she could remember.\n\n“Would you like to help me see whether it still knows how?”",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08-garden",
+      "audio": "",
+      "narration": "narration-c08-p16",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P17",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 15840
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P17",
+      "title": "The First Flower",
+      "text": "You filled one of the pots with the warm dark earth from the greenhouse.\n\nIona showed you how to make a shallow hollow, and you placed the seed inside it.\n\nThe little dawn lamp shone beside the pot.\n\nFor several moments nothing happened. Then a tiny green shoot pushed through the soil, unfurled two leaves and began to grow toward the light.\n\nYou held your breath.\n\nA small pale flower opened, its petals the color of a winter sunrise.\n\nFrom the eaves of the greenhouse, one of the sleeping lights drifted down. It settled beneath the flower's leaves, where it seemed to grow calmer and a little brighter.\n\nIona smiled.\n\n“They used to do that,” she whispered. “The plants sheltered the smallest ones from the wind and cold. We would save the seeds and plant them when there was enough light again.”\n\nThe lamp was a little dimmer now. No fresh morning had appeared beyond the glass.\n\nBut the tiny light stayed nestled among the leaves.\n\nFor the first time since you had seen the greenhouse, one of its pots was no longer empty.\n\nYou and Iona stood beside it for a while, neither feeling any particular need to speak.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08-garden",
+      "audio": "",
+      "narration": "narration-c08-p17",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P18",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 15990
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P18",
+      "title": "A Place to Grow",
+      "text": "Iona made tea in her cottage.\n\nAs you sat together, she told you about the garden she had once tended. There had been evening primroses, winter herbs and little white flowers that gathered lights beneath their petals. The keeper had sent plants and seeds to other villages when the seasons were kind.\n\nYou found yourself imagining the greenhouse filled again.\n\n“I think I'd like to help you,” you said.\n\nIona looked at you.\n\n“Here?”\n\n“For a while. If you'd have me. I can paint the labels, help with the plants and perhaps find a few more ways of keeping things warm.”\n\nShe smiled.\n\n“There is an empty room behind the cottage. It used to belong to the garden's other keeper. You'd be more than welcome.”\n\nYou thought of Wintermere. Your cottage and the people there still mattered to you. You would arrange for word to reach the village through the railway, and in time you hoped to visit home again.\n\nBut you had discovered a place where you could be useful and happy. There was work here that belonged neither to a court nor an invitation, and you were choosing it for yourself.\n\nOutside, a little light glowed beneath the leaves of the first flower.\n\nYou were looking forward to seeing the others.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08-garden",
+      "audio": "",
+      "narration": "narration-c08-p18",
+      "ending": null,
+      "choices": [
+        {
+          "to": "C08-P19",
+          "label": "Continue",
+          "when": [],
+          "set": [],
+          "weight": 1
+        }
+      ],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 16140
+      },
+      "autoAdvance": true
+    },
+    {
+      "id": "C08-P19",
+      "title": "The Garden of Little Stars",
+      "text": "In the evenings that followed, you and Iona worked in the little greenhouse.\n\nYou cleaned its glass, repaired the shelves and painted labels for the pots. Iona showed you the seeds she had kept through the long winter, choosing only those she believed would thrive in the small warmth you could provide.\n\nThe first primrose remained beside the window. A few other plants began to grow, their delicate leaves spreading over the soil.\n\nYou painted a sign to hang above the greenhouse door.\n\nThe Garden of Little Stars.\n\nIt was not a grand garden, and its work would take time. Not every seed would grow, and there would be more cold evenings before anyone discovered what had happened to the morning.\n\nBut the little lights had begun to gather there. The garden offered them a shelter, and now and then travelers stopped to warm their hands and admire the flowers.\n\nYou sent a letter along the railway to Wintermere, and another to Rowan and the archivists, telling them what you had found.\n\nThen, when the day's work was done, you made yourself a cup of tea and sat beside the greenhouse window.\n\nTeddy had discovered a particularly comfortable cushion beneath the bench, where the glow of the little lamps reached his fur.\n\nYou watched him settle his paws beneath his chest.\n\nSomewhere beyond the trees, people were still searching for the Winter Star.\n\nHere, beneath your window, a small flower was blooming.\n\nAnd you had found a reason of your own to keep the light alive.",
+      "chapter": "C08",
+      "art": "wintermere-chapter-08-garden",
+      "audio": "",
+      "narration": "narration-c08-p19",
+      "ending": {
+        "id": "ending-garden-of-little-stars",
+        "title": "The Garden of Little Stars"
+      },
+      "choices": [],
+      "variants": [],
+      "position": {
+        "x": 700,
+        "y": 16290
+      },
+      "autoAdvance": false
+    }
+  ]
+}

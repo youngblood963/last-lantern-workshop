@@ -1,0 +1,24 @@
+name: Chapter Ten deployed hidden adventure verification
+on:
+  push:
+    branches: [vesper-c10-live]
+    paths: ['stage/media.cjs']
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for exact deployed source revision
+        run: |
+          for attempt in $(seq 1 100); do
+            if [[ "$(curl --fail --silent --max-time 10 https://lastlanternworkshop.com/release-revision.txt?chapter-ten=$attempt)" == "56753b17845542a4cc92bcf7d01d8a9f8a24fd6e" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - run: LIVE=1 node stage/media.cjs

@@ -1,6 +1,137 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101e21"><title>The Thirteenth Card</title>
-<link rel="stylesheet" href="/lunas-game/adventure-lab/style.css"><link rel="stylesheet" href="gift.css"></head>
-<body class="gift-body"><main id="gift" aria-label="The Thirteenth Card"></main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101e21"><title>A Christmas Gift</title><script>
+/* Decide synchronously before any game content paints. Separate from all game saves. */
+(()=>{try{if(localStorage.getItem('llw-christmas:thirteenth-card:2026:opened:v1')==='yes'){document.title='The Thirteenth Card';return}}catch{}document.documentElement.dataset.llwWrap='closed';})();
+</script>
+<link rel="stylesheet" href="/lunas-game/adventure-lab/style.css"><link rel="stylesheet" href="gift.css"><style>
+/* Gift-only original CSS artwork. No external assets, fonts or requests. */
+#llw-wrap{display:none}
+html[data-llw-wrap] {overflow:hidden;overscroll-behavior:none}
+html[data-llw-wrap] body{overflow:hidden}
+html[data-llw-wrap="closed"] #gift{visibility:hidden}
+html[data-llw-wrap] #llw-wrap{display:block;position:fixed;inset:0;z-index:10000;overflow:hidden;isolation:isolate;touch-action:manipulation;cursor:pointer;--ribbon:clamp(46px,9vmin,106px);--cross:42%;--paper:radial-gradient(circle at 15% 10%,#8bc09d24 0,transparent 43%),radial-gradient(circle at 82% 76%,#0006 0,transparent 48%),repeating-linear-gradient(115deg,#fcf4ce08 0 1px,transparent 1px 5px),repeating-linear-gradient(45deg,transparent 0 25px,#c9b27014 25px 26px,transparent 26px 50px),repeating-linear-gradient(-45deg,transparent 0 25px,#c9b27014 25px 26px,transparent 26px 50px),radial-gradient(circle,#d8bf7e9c 0 1.4px,transparent 1.9px),radial-gradient(circle,#d8bf7e48 0 .8px,transparent 1.2px),linear-gradient(145deg,#245b49,#173d36 58%,#0d2c2c);--paper-size:auto,auto,auto,71px 71px,71px 71px,35.5px 35.5px,17.75px 17.75px,auto;--gold:linear-gradient(90deg,#9b672f 0%,#efcb7d 5%,#c08b44 12%,#f9e2a1 32%,#d4a052 54%,#8e5c27 92%,#e9bd69 98%,#795019 100%);}
+#llw-wrap[hidden]{display:none!important}
+#llw-wrap .gw-piece{position:absolute;inset:0;transform-origin:center;transition:transform 460ms cubic-bezier(.25,.65,.3,1),opacity 460ms ease;pointer-events:none}
+#llw-wrap .gw-sheet{position:absolute;inset:0;background-image:var(--paper);background-size:var(--paper-size);box-shadow:inset 0 0 100px #0005}
+#llw-wrap .gw-sheet::before,#llw-wrap .gw-sheet::after{content:"";position:absolute;display:block}
+#llw-wrap .gw-sheet::before{left:calc(50% - var(--ribbon)/2);width:var(--ribbon);top:0;bottom:0;background:var(--gold);box-shadow:0 4px 11px #05150f8c,inset 1px 0 #fef1c5aa,inset -1px 0 #6a401caa}
+#llw-wrap .gw-sheet::after{top:calc(var(--cross) - var(--ribbon)/2);height:var(--ribbon);left:0;right:0;background:linear-gradient(180deg,#9b672f 0%,#efcb7d 5%,#c08b44 12%,#f9e2a1 32%,#d4a052 54%,#8e5c27 92%,#e9bd69 98%,#795019 100%);box-shadow:0 6px 9px #071a1388,inset 0 1px #fff1c7aa,inset 0 -1px #6a401caa}
+#llw-wrap .gw-piece:nth-child(1) .gw-sheet{clip-path:polygon(0 0,51.2% 0,48.2% 8%,53.2% 15%,49.2% 22%,54.2% 30%,48.2% 37%,51.2% 44%,48.5% 49%,43% 51.4%,36% 46.4%,28% 52.4%,21% 47.4%,13% 51.4%,5% 48.4%,0 50.4%)}
+#llw-wrap .gw-piece:nth-child(2) .gw-sheet{clip-path:polygon(50.8% 0,100% 0,100% 49.4%,94% 54.4%,87% 48.4%,78% 53.4%,71% 49.4%,65% 55.4%,58% 48.4%,47.9% 49%,50.8% 44%,47.8% 37%,53.8% 30%,48.8% 22%,52.8% 15%,47.8% 8%)}
+#llw-wrap .gw-piece:nth-child(3) .gw-sheet{clip-path:polygon(0 49.6%,5% 47.6%,13% 50.6%,21% 46.6%,28% 51.6%,36% 45.6%,43% 50.6%,48.5% 48.5%,53.2% 59%,48.2% 67%,52.2% 75%,47.2% 83%,51.2% 91%,49.2% 100%,0 100%)}
+#llw-wrap .gw-piece:nth-child(4) .gw-sheet{clip-path:polygon(47.9% 48.5%,58% 47.6%,65% 54.6%,71% 48.6%,78% 52.6%,87% 47.6%,94% 53.6%,100% 48.6%,100% 100%,48.8% 100%,50.8% 91%,46.8% 83%,51.8% 75%,47.8% 67%,52.8% 59%)}
+html[data-llw-wrap="closed"] #llw-wrap{background:#173d36}
+html[data-llw-wrap="tearing"] #llw-wrap .gw-piece{filter:drop-shadow(0 0 2px #f6e2ad) drop-shadow(0 9px 9px #0009)}
+#llw-wrap .gw-piece.gw-torn{opacity:0}
+#llw-wrap .gw-piece:nth-child(1).gw-torn{transform:translate(-28%,-28%) rotate(-8deg)}
+#llw-wrap .gw-piece:nth-child(2).gw-torn{transform:translate(29%,-26%) rotate(7deg)}
+#llw-wrap .gw-piece:nth-child(3).gw-torn{transform:translate(-29%,30%) rotate(6deg)}
+#llw-wrap .gw-piece:nth-child(4).gw-torn{transform:translate(28%,30%) rotate(-7deg)}
+#llw-wrap .gw-adornment{position:absolute;inset:0;pointer-events:none;transition:opacity 320ms ease,transform 450ms ease;z-index:5}
+#llw-wrap .gw-adornment.gw-torn{opacity:0;transform:translateY(-22%) rotate(-6deg)}
+#llw-wrap .gw-bow{position:absolute;left:50%;top:var(--cross);width:clamp(170px,36vmin,340px);aspect-ratio:1.86;transform:translate(-50%,-50%);filter:drop-shadow(0 13px 8px #071b1477)}
+#llw-wrap .gw-loop{position:absolute;top:0;width:49%;height:74%;border-radius:65% 50% 18% 60%;background:radial-gradient(ellipse at 54% 53%,#6a401a 0 15%,#a36a2d 25%,#dcaa60 40%,#fff0b5 55%,#b37c32 70%,#6f461e 83%,#e5b968 96%);box-shadow:inset 0 2px 3px #ffedb9b8,inset 0 -3px 5px #3f240d85}
+#llw-wrap .gw-loop.left{left:0;transform:rotate(18deg)}
+#llw-wrap .gw-loop.right{right:0;transform:scaleX(-1) rotate(18deg)}
+#llw-wrap .gw-tail{position:absolute;top:39%;width:25%;height:120%;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 87%,0 100%);transform-origin:center 0%;filter:brightness(.92)}
+#llw-wrap .gw-tail.left{left:43%;transform:rotate(31deg)}
+#llw-wrap .gw-tail.right{right:43%;transform:rotate(-28deg)}
+#llw-wrap .gw-knot{position:absolute;left:40%;top:27%;width:20%;height:39%;border-radius:26% 30% 34% 26%;background:linear-gradient(100deg,#a26a32,#f7d68c 25%,#c58e43 50%,#f2cf82 65%,#886020);box-shadow:0 4px 8px #25180d9e,inset 0 2px 4px #fff0bb82;transform:rotate(-8deg)}
+#llw-wrap .gw-tag{position:absolute;top:calc(var(--cross) + clamp(42px,8vmin,85px));left:calc(50% + clamp(13px,4vmin,45px));width:clamp(132px,32vmin,217px);padding:18px 14px 14px 30px;min-height:105px;transform:rotate(9deg);transform-origin:5% 10%;border-radius:4px;background:repeating-linear-gradient(95deg,#a97d4210 0 1px,transparent 1px 4px),linear-gradient(140deg,#fff3d2,#e5cca0 80%);color:#51321f;box-shadow:0 8px 16px #05120dbb,inset 0 0 0 1px #a98752;clip-path:polygon(11% 0,100% 0,100% 100%,11% 100%,0 82%,0 18%);font:italic 400 clamp(19px,4vmin,29px)/1.15 Georgia,'Times New Roman',serif;text-align:center;}
+#llw-wrap .gw-tag::before{content:"";width:8px;height:8px;position:absolute;left:8px;top:calc(50% - 5px);border:1px solid #9e7543;background:#203f33;border-radius:50%;box-shadow:0 1px 2px #624428 inset}
+#llw-wrap .gw-tag::after{content:"";position:absolute;inset:6px 6px 6px 17px;border:1px solid #b3935e84;border-radius:2px;pointer-events:none}
+#llw-wrap .gw-tag span{display:block;font:italic 600 clamp(15px,3.1vmin,23px)/1.1 Georgia,serif;margin-top:8px}
+#llw-wrap .gw-string{position:absolute;left:50%;top:calc(var(--cross) + 14px);width:clamp(40px,9vmin,95px);height:clamp(61px,13vmin,128px);border:2px solid #e0bf73;border-left:0;border-top:0;border-radius:0 0 70% 0;transform:rotate(-20deg);filter:drop-shadow(0 1px 1px #452e14)}
+#llw-wrap .gw-actions{position:absolute;z-index:9;bottom:max(17px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),390px);text-align:center;padding:14px 18px 10px;border:1px solid #dbbd7d63;border-radius:16px;background:#0e2928e8;box-shadow:0 8px 32px #0004;backdrop-filter:blur(9px);cursor:default}
+#llw-wrap .gw-actions button{background:none;color:#fff0cd;border:0;padding:11px 16px;min-height:44px;cursor:pointer;display:block;width:100%;font:500 14px/1.3 system-ui,sans-serif;touch-action:manipulation}
+#llw-wrap .gw-actions #gw-peel{font:400 22px/1.2 Georgia,serif;letter-spacing:.25px;border:1px solid #e4c17b9c;border-radius:9px;background:linear-gradient(145deg,#386252,#203d36);box-shadow:0 2px 5px #0003}
+#llw-wrap .gw-actions #gw-skip{color:#e4d2ac;text-decoration:underline;text-underline-offset:4px;min-height:44px}
+#llw-wrap .gw-actions button:focus-visible{outline:3px solid #fff2bc;outline-offset:4px}
+#llw-wrap .gw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-height:500px) and (orientation:landscape){#llw-wrap{--cross:36%}#llw-wrap .gw-actions{width:280px;bottom:8px;padding:6px 10px 0}#llw-wrap .gw-actions #gw-peel{font-size:18px;padding:8px}#llw-wrap .gw-tag{top:calc(var(--cross) + 16px);left:calc(50% + 94px);min-height:84px;padding:13px 10px 12px 23px}#llw-wrap .gw-string{width:110px;height:42px}}
+@media(max-width:380px){#llw-wrap .gw-tag{left:calc(50% + 7px)}}
+@media(prefers-reduced-motion:reduce){#llw-wrap *,#llw-wrap *::before,#llw-wrap *::after{transition:none!important;animation:none!important}}
+</style></head>
+<body class="gift-body"><div id="llw-wrap" role="dialog" aria-modal="true" aria-label="Christmas gift. To Jen, Love Karl." hidden>
+  <div class="gw-piece" aria-hidden="true"><div class="gw-sheet"></div></div>
+  <div class="gw-piece" aria-hidden="true"><div class="gw-sheet"></div></div>
+  <div class="gw-piece" aria-hidden="true"><div class="gw-sheet"></div></div>
+  <div class="gw-piece" aria-hidden="true"><div class="gw-sheet"></div></div>
+  <div class="gw-adornment" aria-hidden="true">
+    <div class="gw-bow"><div class="gw-tail left"></div><div class="gw-tail right"></div><div class="gw-loop left"></div><div class="gw-loop right"></div><div class="gw-knot"></div></div>
+    <div class="gw-string"></div><div class="gw-tag">To Jen,<span>Love Karl.</span></div>
+  </div>
+  <div class="gw-actions">
+    <button id="gw-peel" type="button">Tap to unwrap</button>
+    <button id="gw-skip" type="button">Open without animation</button>
+    <div id="gw-status" class="gw-sr" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<main id="gift" aria-label="The Thirteenth Card"></main>
+<script>
+/* A presentation-only wrapper. Never writes the engine's storage namespace. */
+(()=>{
+  'use strict';
+  const key='llw-christmas:thirteenth-card:2026:opened:v1';
+  const root=document.documentElement, host=document.getElementById('gift'), wrap=document.getElementById('llw-wrap');
+  if(!wrap||!host){delete root.dataset.llwWrap;document.title='The Thirteenth Card';return}
+  if(!root.dataset.llwWrap){wrap.remove();return}
+  const peel=wrap.querySelector('#gw-peel'),skip=wrap.querySelector('#gw-skip'),status=wrap.querySelector('#gw-status');
+  const pieces=[...wrap.querySelectorAll('.gw-piece')],adornment=wrap.querySelector('.gw-adornment');
+  let step=0,busy=false,done=false,audio=null,timer=0;
+  const reduced=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch{return false}};
+  // Quiet, original synthesized paper rustle. No audio files or autoplay.
+  function tear(){
+    try{
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      audio??=new AC();
+      const play=()=>{
+        if(!audio||audio.state!=='running')return;
+        const n=Math.floor(audio.sampleRate*.18),buf=audio.createBuffer(1,n,audio.sampleRate),samples=buf.getChannelData(0);
+        for(let i=0;i<n;i++){const t=i/n;samples[i]=(Math.random()*2-1)*Math.pow(1-t,1.8)*(.65+.35*Math.sin(i*.09));}
+        const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+        source.buffer=buf;filter.type='bandpass';filter.frequency.value=2100;filter.Q.value=.65;
+        gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.045,audio.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.18);
+        source.connect(filter);filter.connect(gain);gain.connect(audio.destination);source.start();
+      };
+      if(audio.state==='suspended')audio.resume().then(play).catch(()=>{});else play();
+    }catch{/* Silence is fully supported. */}
+  }
+  function release(persist,focus=true){
+    if(done)return;done=true;clearTimeout(timer);
+    // Persist only after final reveal or an explicit open-without-animation.
+    if(persist)try{localStorage.setItem(key,'yes')}catch{}
+    delete root.dataset.llwWrap;host.inert=false;host.removeAttribute('aria-hidden');wrap.remove();document.title='The Thirteenth Card';
+    if(audio)try{setTimeout(()=>{try{audio?.close().catch(()=>{})}catch{}audio=null},240)}catch{}
+    if(focus) host.querySelector('button')?.focus({preventScroll:true});
+  }
+  function next(){
+    if(done||busy)return;
+    if(reduced()){release(true);return}
+    busy=true;root.dataset.llwWrap='tearing';
+    if(step===0)adornment.classList.add('gw-torn');
+    pieces[step].classList.add('gw-torn');step++;tear();
+    status.textContent=step===pieces.length?'Opening your gift.':step+' of '+pieces.length+' sections unwrapped.';
+    peel.textContent=step===pieces.length?'Opening…':'Keep unwrapping';
+    timer=setTimeout(()=>{if(done)return;if(step===pieces.length)release(true);else busy=false},490);
+  }
+  try{
+    // A modal visual overlay must also block keyboard and screen reader access to the game until reveal.
+    host.inert=true;host.setAttribute('aria-hidden','true');wrap.hidden=false;
+    peel.addEventListener('click',next);
+    skip.addEventListener('click',()=>release(true));
+    wrap.addEventListener('click',event=>{if(!event.target.closest('button,.gw-actions'))next()});
+    wrap.addEventListener('keydown',event=>{
+      if(event.key==='Escape'){event.preventDefault();release(true);return}
+      if(event.key==='Tab'){event.preventDefault();(document.activeElement===peel?skip:peel).focus()}
+    });
+    if(reduced())peel.textContent='Open gift';
+    peel.focus({preventScroll:true});
+    // Sync only an already completed reveal in another tab; no premature mark.
+    window.addEventListener('storage',event=>{if(event.key===key&&event.newValue==='yes')release(false)});
+  }catch{release(false,false)}
+})();
+</script>
 <script src="/lunas-game/adventure-lab/engine.js?v=polish1"></script><script>globalThis.AdventurePackages=[];</script><script src="book.js"></script><script src="journeys.js?v=1"></script>
 <script src="/lunas-game/adventure-lab/narration.js?v=gift1"></script><script src="/lunas-game/adventure-lab/bedtime.js?v=journey1"></script><script src="/lunas-game/adventure-lab/reader.js?v=gift1"></script><script src="atmospheres.js"></script><script src="gift.js?v=journey1"></script></body></html>

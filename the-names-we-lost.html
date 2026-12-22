@@ -98,6 +98,10 @@ body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; b
     save();
   }
   display();
+  // Clicking the already-selected navigation item is not a departure.
+  document.querySelector('.workshop-nav-v3 a[aria-current="page"]')?.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) event.preventDefault();
+  });
   // Restored documents do not execute the script again. Only a genuine
   // history return (persisted pageshow) changes a restored document.
   addEventListener('pageshow', event => {

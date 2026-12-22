@@ -85,7 +85,7 @@ body.midnight-workshop .workshop-creations:has(a[aria-current="page"]) > summary
 
 /* Public navigation: one set of links, with native More disclosure at every size. */
 body header:has(.workshop-nav-v3) .nav-wrap > .workshop-nav-v3 {
-  position: relative; display: flex; flex: 1 1 auto; min-width: 0;
+  position: relative; inset: auto; transform: none; display: flex; flex: 1 1 auto; min-width: 0;
   flex-wrap: wrap; justify-content: center; align-items: center;
   column-gap: clamp(.55rem, 1.25vw, 1.1rem); row-gap: .1rem;
 }

@@ -1,3 +1,4 @@
+import {stageOneStarted} from './stage-one.mjs';
 import {fountainProduction} from './data/major-projects.mjs';
 import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
@@ -603,14 +604,15 @@ export function nextDay(state){
  return true;
 }
 export function depositScavengedSupplies(state,id,count){
- const p=phase(state),storage=p.dockStorage??={};
- storage[id]=(storage[id]||0)+count;
+ const p=phase(state);
+ if(stageOneStarted(state))receive(state,id,count);
+ else {const storage=p.dockStorage??={};storage[id]=(storage[id]||0)+count;}
  p.dayLog.produced[id]=(p.dayLog.produced[id]||0)+count;
 }
 export function scouted(state,random=Math.random){
  const item=rollSalvage(random);
  depositScavengedSupplies(state,item.id,1);
- return 'returned from scavenging with '+item.name+' ×1. Deposited in the Community Chest at the Loading Docks.';
+ return 'returned from scavenging with '+item.name+' ×1'+(stageOneStarted(state)?'. Added to personal inventory.':'. Deposited in the Community Chest at the Loading Docks.');
 }
 
 export function scoutExpedition(state,random=Math.random){
@@ -621,5 +623,5 @@ export function scoutExpedition(state,random=Math.random){
   depositScavengedSupplies(state,item.id,1);
   found.set(item.name,(found.get(item.name)||0)+1);
  }
- return 'returned from scavenging with '+[...found].map(([name,count])=>name+' ×'+count).join(', ')+'. Deposited in the Community Chest at the Loading Docks.';
+ return 'returned from scavenging with '+[...found].map(([name,count])=>name+' ×'+count).join(', ')+(stageOneStarted(state)?'. Added to personal inventory.':'. Deposited in the Community Chest at the Loading Docks.');
 }

@@ -64,7 +64,7 @@ test('opening takes the player through the one hidden portal and saves location 
  assert.equal(s.location,'storage');assert.equal(s.era,'future');
  assert.deepEqual(s.inventory,['test item',{id:'food',quantity:1}]);assert.deepEqual(s.restoration,{food:'heated'});
  const storage={getItem(id){assert.equal(id,key);return serialize(s);}};
- assert.deepEqual(load(storage),s);
+ assert.deepEqual(load(storage),{...s,history:['balcony','service2','corridor2']});
  assert.equal(artwork(mall.storage,'future',false),opening.find(scene=>scene.stage==='crossing').art);
 });
 
@@ -73,6 +73,7 @@ test('saved routes through the old employee corridor entrance remain traversable
   for(const [origin,destination] of [['food','service'],['service','food']]){
    const saved={...fresh(),era,intro:opening.length,location:destination,history:[origin]};
    const state=load({getItem:()=>serialize(saved)});
+   if(era==='future'){assert.equal(state.location,'balcony');assert.deepEqual(state.history,[]);continue;}
    assert.equal(state.location,destination);
    assert.deepEqual(state.history,[origin,'atrium']);
    assert.deepEqual(load({getItem:()=>serialize(state)}),state);
@@ -209,7 +210,7 @@ test('retired travel scenes migrate to the active site without changing the stor
  const old={...fresh(),intro:opening.length,location:'restrooms2',inside:true,history:['atrium','westescalator','balcony']};
  old.phase.rooms.restrooms2={done:{plumbing:true},installed:{},bulbsInstalled:3};
  const migrated=load({getItem:()=>serialize(old)});
- assert.equal(migrated.location,'service');
+ assert.equal(migrated.location,'balcony');
  assert.equal(migrated.phase.rooms.restrooms2,undefined);
  assert.equal(migrated.phase.rooms.service.bulbsInstalled,3);
  assert.equal(migrated.phase.rooms.service.done.plumbing,true);
@@ -227,10 +228,11 @@ test('retired fountain locations and return history migrate to the atrium withou
   const save={...fresh(),era,intro:opening.length,location:'fountain',history:['entrance','atrium'],points:100};
   save.phase.majorProjects={'grand-fountain':{completed:true,completedDay:1}};
   const migrated=load({getItem:()=>serialize(save)});
-  assert.equal(migrated.location,'atrium');
-  assert.deepEqual(migrated.history,['entrance']);
+  assert.equal(migrated.location,era==='future'?'balcony':'atrium');
+  assert.deepEqual(migrated.history,era==='future'?[]:['entrance']);
   assert.deepEqual(migrated.phase.majorProjects,save.phase.majorProjects);
   assert.equal(migrated.points,100);
+  if(era==='future'){assert.equal(move(migrated,'atrium'),false);continue;}
   assert.ok(back(migrated));
   assert.equal(migrated.location,'entrance');
   assert.ok(move(migrated,'atrium'));

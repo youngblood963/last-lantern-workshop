@@ -7,10 +7,8 @@ export const stageOneStarted=state=>state.intro>=opening.length;
 export const stageOnePresent=state=>stageOneStarted(state)&&state.era==='future';
 export const stageOneAccess=(state,id)=>!stageOnePresent(state)||area.has(id);
 export const stageOneRestore=(state,id)=>!stageOneStarted(state)||stageOneStores.includes(id);
-const required=new Set(['debris','garbage','graffiti','sanitize','bulb','electrical','lock','walls']);
 export const stageOneTask=(state,id,spec)=>!stageOneStarted(state)||Boolean(spec&&(
- ['scout','scout-fuel','guard'].includes(spec.key)||spec.book||
- (stageOneStores.includes(id)&&required.has(spec.key))
+ ['scout','scout-fuel','guard'].includes(spec.key)||spec.book
 ));
 export const stageOneJob=(state,job)=>!stageOneStarted(state)||(!job.project&&stageOneTask(state,job.location??job.room,job.spec));
 export function stageOneBarrier(id){

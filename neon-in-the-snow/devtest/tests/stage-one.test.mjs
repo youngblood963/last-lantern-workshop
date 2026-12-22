@@ -49,28 +49,28 @@ test('old present-day inaccessible saves relocate safely without dropping progre
  s.era='past';assert.equal(reload(s).location,'210');
  s.era='future';s.location='rink';s.history=['west2-1'];s.inside=true;const safe=reload(s);assert.equal(back(safe),true);assert.equal(safe.location,'west2-0');
 });
-test('only five shops expose restoration and only existing core cleaning and repair jobs are allowed',()=>{
+test('only five shops expose restoration and manual and survivor storefront repair jobs are disabled',()=>{
  const s=afterIntro();s.era='future';s.location='201';s.inside=true;assert.ok(beginDay(s));
  for(const id of Object.keys(mall))assert.equal(restorationAvailable(s,id),stageOneStores.includes(id),id);
- for(const id of stageOneStores){for(const k of ['debris','garbage','graffiti','sanitize','bulb','electrical','lock','walls'])assert.ok(stageOneTask(s,id,task(s,id,k)),id+'/'+k);}
+ for(const id of stageOneStores){for(const k of ['debris','garbage','graffiti','sanitize','bulb','electrical','lock','walls'])assert.equal(stageOneTask(s,id,task(s,id,k)),false,id+'/'+k);}
  for(const id of ['rink','arcade','balcony','206','food'])assert.match(startWork(s,id,'debris'),/later restoration stage/);
  for(const k of ['paint','bed','bunk','install:heater'])assert.match(problem(s,'201',task(s,'201',k,'paint-white')),/later restoration stage/);
  assert.equal(stageOneJob(s,{location:'rink',spec:task(s,'rink','debris')}),false);
  assert.equal(stageOneJob(s,{location:'201',project:'major-project',spec:task(s,'201','debris')}),false);
- assert.equal(stageOneJob(s,{location:'201',spec:task(s,'201','debris')}),true);
+ assert.equal(stageOneJob(s,{location:'201',spec:task(s,'201','debris')}),false);
 });
-test('actual restoration panel presents ordinary tasks, hides other rooms and major projects',()=>{
+test('restoration panel delegates to the timed project, hides other rooms and major projects',()=>{
  const s=afterIntro();s.era='future';s.location='201';s.inside=true;beginDay(s);
  let entries;const push=(parent,label)=>{parent.push(label);return {};};
- const ui=panels({getState:()=>s,text:push,button:(label,action,parent)=>push(parent,label),openPanel:title=>entries=[title]});
- ui.room('201');assert.match(entries[0],/Restore Location/);assert.ok(entries.includes('Clear debris'));assert.ok(entries.every(x=>!/furnish|optional improvements|room equipment/i.test(x)));
+ const ui=panels({getState:()=>s,text:push,button:(label,action,parent)=>push(parent,label),openPanel:title=>entries=[title],timedRoom:id=>entries.push('Timed restoration '+id)});
+ ui.room('201');assert.match(entries[0],/Restore Location/);assert.ok(entries.includes('Timed restoration 201'));assert.ok(entries.every(x=>!/furnish|optional improvements|room equipment/i.test(x)));
  ui.room('rink');assert.match(entries.join(' '),/reserved for a later stage/i);
  ui.majorProjects();assert.match(entries.join(' '),/reserved for a later stage/i);
 });
 
-test('a real storefront task can complete, but finishing all five cannot unlock later stages yet',()=>{
+test('manual tasks cannot bypass the timer, and finishing all five cannot unlock later stages yet',()=>{
  const s=afterIntro();s.era='future';s.location='201';s.inside=true;beginDay(s);receive(s,'work-gloves',1);
- const result=startWork(s,'201','debris');assert.ok(phase(s).rooms['201']?.done.debris,result);
+ const result=startWork(s,'201','debris');assert.match(result,/later restoration stage/);assert.ok(!phase(s).rooms['201']?.done.debris);
  for(const id of stageOneStores)phase(s).rooms[id]={done:Object.fromEntries(['debris','garbage','graffiti','sanitize','bulb','electrical','lock','walls'].map(key=>[key,true])),installed:{}};
  assert.ok(stageOneStores.every(id=>!restorationAvailable(s,id)));
  s.location='west2-0';assert.equal(move(s,'west2-1'),false);

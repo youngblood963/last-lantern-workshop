@@ -24,6 +24,6 @@ test('mixed fixture repair batches honor saved progress and an old completed rep
  const loaded=load({getItem:()=>serialize(state)});
  assert.equal(task(loaded,'108','bulb').remaining,0);
  const rp=loaded.points;
- assert.equal(startWork(loaded,'108','bulb'),'Completed');
+ assert.match(startWork(loaded,'108','bulb'),/later restoration stage/);
  assert.equal(loaded.points,rp);
 });

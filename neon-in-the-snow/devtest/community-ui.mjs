@@ -31,7 +31,7 @@ export function survivorPortraitSource(name){
 }
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
-export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu}){
+export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu,timedRoom}){
  const state=getState;
  const roomName=id=>destinationName(id)||'Unassigned';
  const signed=value=>value<0?'−'+Math.abs(value):'+'+value;
@@ -221,11 +221,8 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   if(stageOnePresent(state())){
    const s=state(),body=openPanel(roomName(id)+' · Restore Location');
    if(!stageOneRestore(s,id)){text(body,'Restoration is reserved for a later stage.');return;}
-   const local=phase(s).rooms[id];
-   const keys=!cleaned(s,id)?cleaningKeys(id):repairKeys(id);
-   const entries=keys.filter(key=>!local?.done[key]).map(key=>[task(s,id,key).label,()=>taskDetail(id,key,()=>room(id,page))]);
-   if(!entries.length)text(body,'Location restored. Further improvements are reserved for a later stage.');
-   else{prioritize(body,id,()=>room(id,page));pageButtons(body,entries,page,n=>room(id,n),1);}
+   if(timedRoom)return timedRoom(id);
+   text(body,'Open the timed Restore Location project at this storefront.');
    return;
   }
   if(retailPrototype(id))return retailRoom(id);
@@ -612,7 +609,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const tips=text(body,'','ul');
   for(const tip of [
    'Assign survivors to scavenging missions and sell recovered valuables for income.',
-   'Collect recovered supplies from the Community Chest in the Loading Docks.',
+   'Recovered supplies are delivered to personal inventory.',
    'Ensure sufficient resources before accepting additional survivors.',
    'Prioritize projects that provide sustainable community resources.'
   ])text(tips,tip,'li');

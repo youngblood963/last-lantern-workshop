@@ -253,6 +253,8 @@ function award(state,key,value){
  p.dayLog.rp+=value;
  return value;
 }
+// The timed project has already consumed its reserved materials.
+export function finishTimedTask(state,id,spec){return finish(state,id,spec,null);}
 function finish(state,id,spec,worker){
  const p=phase(state),room=roomState(state,id);
  const {key,item,project}=spec;
@@ -278,7 +280,7 @@ function finish(state,id,spec,worker){
   produce(state,'produce',rules.harvestYield*(worker?.profession==='Farmer'?rules.farmMultiplier:1));
  }else if(key==='cook')produce(state,'food',worker?.profession==='Cook'?rules.cookYield:rules.foodYield);
  else if(key==='scout')return scoutExpedition(state);
- else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return 'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks.';}
+ else if(key==='scout-fuel'){depositScavengedSupplies(state,'fuel',2);return stageOneStarted(state)?'Recovered 2 Fuel from the wasteland into personal inventory.':'Recovered 2 Fuel from the wasteland. Deposited in the Community Chest at the Loading Docks.';}
  else if(key==='bulb'){
   room.bulbsInstalled=(room.bulbsInstalled||0)+(spec.count||1);
   if(room.bulbsInstalled<bulbTarget(id)){

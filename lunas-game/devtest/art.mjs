@@ -40,7 +40,10 @@ export function paint(canvas,s){
    rect(397,206,166,9,'#40574d');rect(397,266,166,8,'#40574d');
    if(has(s,'gate','LOCKED')){rect(468,208,24,23,'#b88b46','#604a2f');c.strokeStyle='#d9b36e';c.lineWidth=5;c.beginPath();c.arc(480,208,8,Math.PI,0);c.stroke();oval(480,219,2.6,4,'#58472c');}
  }else{
-   for(let i=0;i<5;i++){line([[402+i*7,155+i*3],[402+i*7,297-i*4]],'#324d49',5);line([[558-i*7,155+i*3],[558-i*7,297-i*4]],'#324d49',5);}
+   // Raised portcullis: the passage itself is clear; iron teeth remain above.
+   for(let x=407;x<=553;x+=18){let y=Math.max(118,188-Math.sqrt(Math.max(0,78*78-(x-480)**2)));line([[x,y],[x,153]],'#324d49',5);}
+   rect(397,151,166,8,'#40574d');
+   line([[400,160],[400,296]],'#718778',3);line([[560,160],[560,296]],'#718778',3);
  }
  if(has(s,'gate','FRAGILE'))line([[385,175],[394,191],[381,207],[393,219]],'#e9f0cb',3);
  // Counterweight and pulley: separate from lock, connected to gate.

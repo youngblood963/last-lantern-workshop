@@ -1,4 +1,4 @@
-import {has} from './engine.mjs';
+import {has,gateOpen} from './engine.mjs';
 export function paint(canvas,s){
  const c=canvas.getContext('2d'); const W=960,H=600;
  const poly=(p,fill,stroke,width=1)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke();}};
@@ -35,14 +35,20 @@ export function paint(canvas,s){
  arch(396,112,168,186,gradient(0,112,0,300,['#99b5a0','#d9dab1','#bfc4a1']));
  poly([[410,298],[550,298],[500,230],[460,230]],'#c9c5a1');
  for(let x=365;x<601;x+=27){let a=Math.PI+(x-365)/236*Math.PI;let xx=480+114*Math.cos(a),yy=190+114*Math.sin(a);line([[xx,yy],[480+98*Math.cos(a),190+98*Math.sin(a)]],'#7a8d7d',3);}
- if(has(s,'gate','LOCKED')){
+ if(!gateOpen(s)){
    for(let x=407;x<=553;x+=18)line([[x,Math.max(121,194-Math.sqrt(Math.max(0,82*82-(x-480)**2)))],[x,298]],'#324d49',6);
    rect(397,206,166,9,'#40574d');rect(397,266,166,8,'#40574d');
-   rect(468,208,24,23,'#b88b46','#604a2f');c.strokeStyle='#d9b36e';c.lineWidth=5;c.beginPath();c.arc(480,208,8,Math.PI,0);c.stroke();oval(480,219,2.6,4,'#58472c');
+   if(has(s,'gate','LOCKED')){rect(468,208,24,23,'#b88b46','#604a2f');c.strokeStyle='#d9b36e';c.lineWidth=5;c.beginPath();c.arc(480,208,8,Math.PI,0);c.stroke();oval(480,219,2.6,4,'#58472c');}
  }else{
    for(let i=0;i<5;i++){line([[402+i*7,155+i*3],[402+i*7,297-i*4]],'#324d49',5);line([[558-i*7,155+i*3],[558-i*7,297-i*4]],'#324d49',5);}
  }
  if(has(s,'gate','FRAGILE'))line([[385,175],[394,191],[381,207],[393,219]],'#e9f0cb',3);
+ // Counterweight and pulley: separate from lock, connected to gate.
+ const low=has(s,'counterweight','HEAVY');const cy=low?211:129;
+ line([[557,100],[632,100],[632,cy]],'#5e5945',4);
+ oval(632,100,12,12,'#b7a77b','#605947');
+ rect(607,cy,50,43,gradient(607,cy,657,cy+43,['#b9ad8d','#6b776c']),'#4e6256');
+ rect(614,cy+7,36,5,'#dbcfab');if(low){line([[608,cy+43],[655,cy+43]],'#454b39',5);}
  // Ivy and flowers around the walls.
  for(let i=0;i<8;i++){let x=i<4?30+i*47:930-(i-4)*47; let y=100+rand()*72;line([[x,y],[x+9,260],[x-8,320]],'#506d4f',4);for(let j=0;j<18;j++){const yy=y+j*10,xx=x+Math.sin(j*1.3)*15;oval(xx,yy,8+rand()*5,5+rand()*4,['#527b50','#6e935c','#416d50','#8d9d69'][Math.floor(rand()*4)]);}}
  for(let i=0;i<48;i++){let x=(i<24?35:800)+rand()*125,y=325+rand()*185;line([[x,y],[x-3,y-9]],'#587d50',1.5);if(i%3===0)oval(x-3,y-9,3,3,['#e3d07a','#e1ac92','#e8e1bd'][i%3]);}

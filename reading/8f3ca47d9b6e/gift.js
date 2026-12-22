@@ -10,7 +10,7 @@
   const panel=q('section',undefined,'cover-panel');panel.append(q('div','❦', 'cover-ornament'),q('h1',book.title),q('p',undefined,'cover-subtitle'));panel.lastChild.textContent='An illustrated winter adventure';
   const dedication=globalThis.GiftDedication;if(dedication){const d=q('p',dedication,'dedication');panel.append(d);}
   const bs=E.storage(book,storage,'bedtime').load(),as=E.storage(book,storage,'reader').load();
-  panel.append(button(bs&&!bs.finished?'Continue Bedtime Story':'Begin Bedtime Story',()=>open('bedtime',true),'gift-primary'),button(as&&!as.finished?'Continue Adventure Story':'Adventure Mode',()=>open('reader',true),'gift-secondary'));
+  panel.append(button(bs&&!bs.finished?'Continue Bedtime Story':'Begin Bedtime Story',()=>open('bedtime',!!bs&&!bs.finished),'gift-primary'),button(as&&!as.finished?'Continue Adventure Story':'Adventure Mode',()=>open('reader',true),'gift-secondary'));
   panel.append(q('p','Listen to a new journey, or choose your own path.','cover-note'),q('div','❦','cover-ornament'));
   frame.append(art,panel);host.append(frame);
  }

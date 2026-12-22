@@ -1,20 +1,20 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Game,OBJECTS,ORIGINAL,WORDS,wordsAt,book,has,canEscape,initial} from '../engine.mjs';
-const extract=(g,id,word)=>g.act({type:'extract',id,word});
-const apply=(g,id,word)=>g.act({type:'apply',id,word});
-const conservation=g=>{
- assert.deepEqual(Object.keys(g.state.owners).sort(),[...WORDS].sort());
- assert.equal(new Set([...Object.keys(OBJECTS).flatMap(id=>wordsAt(g.state,id)),...book(g.state)]).size,6);
- assert.equal(Object.keys(OBJECTS).flatMap(id=>wordsAt(g.state,id)).length+book(g.state).length,6);
-};
-test('initial state and six identities',()=>{let g=new Game();assert.deepEqual(g.state,initial());assert.equal(book(g.state).length,0);conservation(g);});
-test('extraction and source changes',()=>{let g=new Game();for(const [word,id] of Object.entries(ORIGINAL)){assert(extract(g,id,word).ok);assert(!has(g.state,id,word));assert(book(g.state).includes(word));conservation(g);}});
-test('all supported recipients and restoration',()=>{for(const [word,source] of Object.entries(ORIGINAL))for(const [id,o] of Object.entries(OBJECTS)){let g=new Game();assert(extract(g,source,word).ok);let r=apply(g,id,word);assert.equal(r.ok,o.words.includes(word));if(r.ok){assert(has(g.state,id,word));assert(!book(g.state).includes(word));assert(!apply(g,id,word).ok);assert(extract(g,id,word).ok);}assert(apply(g,source,word).ok);assert.deepEqual(g.state,initial());conservation(g);}});
-test('invalid operations never mutate or consume tokens',()=>{let g=new Game();assert(extract(g,'vase','FRAGILE').ok);let state=JSON.stringify(g.state),history=g.history.length;for(const a of [{type:'apply',id:'guard',word:'FRAGILE'},{type:'apply',id:'vase',word:'FAKE'},{type:'extract',id:'vase',word:'FRAGILE'},{type:'apply',id:'fake',word:'FRAGILE'},{type:'exit'}]){assert(!g.act(a).ok);assert.equal(JSON.stringify(g.state),state);assert.equal(g.history.length,history);conservation(g);}});
-test('gate alone does not complete courtyard',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(!canEscape(g.state));assert(!g.act({type:'exit'}).ok);});
-test('solution route A and undo completion',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(extract(g,'statue','HEAVY').ok);assert(g.act({type:'move'}).ok);assert(g.act({type:'exit'}).ok);assert(g.state.escaped);conservation(g);assert(g.undo().ok);assert(!g.state.escaped);assert(g.undo().ok);assert(!g.state.moved);assert(!canEscape(g.state));});
-test('solution route B and reversible obstacle state',()=>{let g=new Game();assert(extract(g,'gate','LOCKED').ok);assert(extract(g,'crystal','FLOATING').ok);assert(apply(g,'statue','FLOATING').ok);assert(canEscape(g.state));assert(extract(g,'statue','FLOATING').ok);assert(!canEscape(g.state));assert(g.undo().ok);assert(g.act({type:'exit'}).ok);conservation(g);});
-test('undo restores extracted and applied words in order; reset clears history',()=>{let g=new Game();extract(g,'guard','SLEEPING');apply(g,'guard','SLEEPING');assert(g.undo().ok);assert.deepEqual(book(g.state),['SLEEPING']);assert(g.undo().ok);assert.deepEqual(g.state,initial());assert(!g.undo().ok);extract(g,'brazier','BURNING');g.hint();g.reset();assert.deepEqual(g.state,initial());assert(!g.history.length);assert.equal(g.hintLevel,0);conservation(g);});
-test('multiple words coexist and remain individually transferable',()=>{let g=new Game();extract(g,'statue','HEAVY');apply(g,'vase','HEAVY');extract(g,'crystal','FLOATING');apply(g,'vase','FLOATING');assert.deepEqual(wordsAt(g.state,'vase'),['HEAVY','FRAGILE','FLOATING']);conservation(g);extract(g,'vase','FRAGILE');assert.deepEqual(wordsAt(g.state,'vase'),['HEAVY','FLOATING']);conservation(g);});
-test('progressive hints are only requested and reset',()=>{let g=new Game();assert.notEqual(g.hint(),g.hint());let final=g.hint();assert.equal(g.hint(),final);g.reset();assert.notEqual(g.hint(),final);});
+import {ROOMS,Game,initialRoom,local,ready,book,has,valid,complete,reduce,SAVE,commands,canRead} from '../engine.mjs';
+let checks=0;const check=(expr,msg)=>{assert.ok(expr,msg);checks++};
+const store=new Map();const storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)};
+const g=new Game(storage);
+const go=(type,id,word)=>{const r=g.act({type,id,word});check(r.ok,r.message);check(valid(g.state),'state invariant');};
+const reject=(type,id,word)=>{let prev=JSON.stringify(g.state);const r=g.act({type,id,word});check(!r.ok,'expected rejection');check(JSON.stringify(g.state)===prev,'reject unchanged');};
+go('extract','gate','LOCKED');go('extract','statue','HEAVY');reject('extract','guard','SLEEPING');go('move');reject('forward');go('apply','counterweight','HEAVY');go('forward');check(book(g.state.rooms[0]).includes('LOCKED'),'local page retained');check(book(g.state.rooms[1]).length===0,'local page fresh');
+go('extract','chime','RINGING');go('apply','bell','RINGING');reject('forward');go('extract','bell','MUFFLED');go('forward');
+reject('cross');go('extract','buoy','FLOATING');go('apply','boat','FLOATING');reject('cross');go('extract','vessel','WATERTIGHT');go('apply','boat','WATERTIGHT');go('cross');check(g.state.rooms[2].side==='far','far bank');reject('extract','buoy','FLOATING');check(new Game(storage).state.rooms[2].side==='far','reload far bank');go('extract','boat','FLOATING');reject('cross');go('apply','boat','FLOATING');go('cross');check(new Game(storage).state.rooms[2].side==='near','reload near bank');go('cross');go('forward');
+reject('read');go('extract','plaque','LEGIBLE');go('apply','manuscript','LEGIBLE');reject('read');go('extract','crystal','LUMINOUS');go('apply','lamp','LUMINOUS');go('read');check(complete(g.state),'complete');check(new Game(storage).state.rooms[3].read,'completion reload');check(g.undo().ok,'undo read');check(!complete(g.state),'undo completion');go('read');go('back');go('cross');check(complete(g.state),'completion survives reciprocal crossing');go('back');go('back');go('reset');check(!complete(g.state),'reset earlier invalidates completion');check(g.state.rooms[3].read,'later saved');reject('forward');check(g.undo().ok,'undo reset');check(complete(g.state),'undo restored');check(store.has(SAVE),'save key');
+function actions(i,s){let result=[];for(const id of Object.keys(ROOMS[i].objects))for(const word of Object.keys(s.owners)){if(s.owners[word]===id)result.push({type:'extract',id,word});if(s.owners[word]===null)result.push({type:'apply',id,word});}if(i===0)result.push({type:'move'});if(i===2)result.push({type:'cross'},{type:'recall'});if(i===3)result.push({type:'read'});return result;}
+for(let i=0;i<4;i++){
+ const key=s=>JSON.stringify(s);let states=[initialRoom(i)],idx=new Map([[key(states[0]),0]]),rev=[[]],success=[],edges=0,rejections=0;for(let j=0;j<states.length;j++){
+ let s=states[j];if(i===3?s.read&&canRead(s):ready(i,s))success.push(j);
+ for(let a of actions(i,s)){let r=local(i,s,a);if(!r.ok){rejections++;continue;}check(Object.keys(r.state.owners).length===Object.keys(ROOMS[i].initial).length&&book(r.state).length<=2,'conservation');let k=key(r.state),n=idx.get(k);if(n===undefined){n=states.length;idx.set(k,n);states.push(r.state);rev.push([]);}rev[n].push(j);edges++;}if(states.length>100000)throw Error('bound exceeded');}
+ let reach=new Set(success),q=[...success];for(let j=0;j<q.length;j++)for(let p of rev[q[j]])if(!reach.has(p)){reach.add(p);q.push(p);}
+ console.log(ROOMS[i].id,JSON.stringify({states:states.length,acceptedEdges:edges,rejections,successStates:success.length,canReachSuccess:reach.size,requiresExplicitReset:states.length-reach.size,maxStates:100000}));check(reach.size===states.length,'every state can reach local success without reset');
+}
+console.log('Assertions:',checks,'PASS');

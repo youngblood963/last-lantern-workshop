@@ -1,78 +1,99 @@
-export const OBJECTS = Object.freeze({
-  gate: {name:'Iron Gate', words:['LOCKED','FRAGILE']},
-  guard: {name:'Sleeping Guard', words:['SLEEPING','HEAVY','FLOATING']},
-  statue: {name:'Stone Statue', words:['HEAVY','FLOATING','BURNING','FRAGILE']},
-  brazier: {name:'Brazier', words:['BURNING','HEAVY','FLOATING','FRAGILE']},
-  vase: {name:'Ceramic Vase', words:['FRAGILE','HEAVY','FLOATING','BURNING']},
-  crystal: {name:'Enchanted Crystal', words:['FLOATING','LOCKED','HEAVY','FRAGILE','BURNING']}
-});
-export const ORIGINAL = Object.freeze({LOCKED:'gate',SLEEPING:'guard',HEAVY:'statue',BURNING:'brazier',FRAGILE:'vase',FLOATING:'crystal'});
-export const WORDS = Object.keys(ORIGINAL);
-export const descriptions = {
- LOCKED:'Fastened by an invisible seal.', SLEEPING:'At rest, unaware of the world.',
- HEAVY:'Weighted as though anchored to the earth.', BURNING:'Alive with magical flame.',
- FRAGILE:'Delicate; a lattice of fine cracks glimmers.', FLOATING:'Suspended in the air by magic.'
+const clone=x=>JSON.parse(JSON.stringify(x));
+const word=(label,effect)=>({label,effect});
+export const SEMANTICS={
+ LOCKED:word('LOCKED','An invisible seal holds a closable mechanism shut.'),
+ SLEEPING:word('SLEEPING','At rest, unaware of the world.'),
+ HEAVY:word('HEAVY','Weighted as though anchored to earth; a counterweight sinks. FLOATING permits movement despite weight.'),
+ BURNING:word('BURNING','Alive with magical flame.'),FRAGILE:word('FRAGILE','Delicate; fine cracks shimmer, but experiments never break it.'),
+ FLOATING:word('FLOATING','Suspended by magic; can support motion even when HEAVY.'),
+ RINGING:word('RINGING','Causes a resonant object to sound unless MUFFLED.'),MUFFLED:word('MUFFLED','Suppresses sound without removing RINGING.'),
+ WATERTIGHT:word('WATERTIGHT','Keeps water from passing through a vessel.'),
+ LUMINOUS:word('LUMINOUS','Emits magical light.'),LEGIBLE:word('LEGIBLE','Makes existing ordinary writing understandable.')
 };
-export function initial(){return {owners:{...ORIGINAL}, moved:false, escaped:false};}
+const obj=(name,accept,anchor,why)=>({name,accept,anchor,why});
+export const ROOMS=[
+ {id:'WBW-01',name:'The Forgotten Courtyard',goal:'Find a way beyond the courtyard.',objects:{
+ gate:obj('Iron Gate',['LOCKED','FRAGILE'],[50,24,22,36],'A closable iron mechanism can be sealed or delicate.'),guard:obj('Guard',['SLEEPING','HEAVY','FLOATING'],[80,41,17,27],'A living body can rest, become weighted or float.'),
+ statue:obj('Stone Statue',['HEAVY','FLOATING','BURNING','FRAGILE'],[49,58,19,30],'A solid sculpture can carry weight, flame, fragility or levitation.'),brazier:obj('Brazier',['BURNING','HEAVY','FLOATING','FRAGILE'],[17,51,17,27],'A bronze bowl can carry weight, flame, fragility or levitation.'),
+ vase:obj('Ceramic Vase',['FRAGILE','HEAVY','FLOATING','BURNING'],[23,83,18,24],'Pottery can carry weight, flame, fragility or levitation.'),crystal:obj('Crystal',['FLOATING','LOCKED','HEAVY','FRAGILE','BURNING'],[82,78,18,27],'This enchanted stone can hold a seal, weight, flame, fragility or levitation.'),
+ counterweight:obj('Gate counterweight',['HEAVY'],[66,29,13,29],'The hanging weight is designed to move the gate when weighted.')},initial:{LOCKED:'gate',SLEEPING:'guard',HEAVY:'statue',BURNING:'brazier',FRAGILE:'vase',FLOATING:'crystal'}},
+ {id:'WBW-02',name:'The Hall of Echoes',goal:'Let the listening door hear one clear voice.',objects:{
+ chime:obj('Suspended chime',['RINGING','MUFFLED'],[23,37,22,48],'Resonant metal can sound or be silenced.'),
+ bell:obj('Ceremonial bell',['RINGING','MUFFLED'],[51,59,27,47],'A resonant bell can sound or be covered.'),
+ door:obj('Listening door',[],[80,37,26,54],'The door listens but is not itself a resonant instrument.'),
+ bench:obj('Stone bench',[],[21,83,25,20],'A solid stone seat is not a resonant instrument.')},initial:{RINGING:'chime',MUFFLED:'bell'}},
+ {id:'WBW-03',name:'The River of Unwritten Things',goal:'Prepare the boat to carry you safely across.',objects:{
+ boat:obj('Wooden boat',['FLOATING','WATERTIGHT'],[25,70,24,30],'A boat needs buoyancy and a hull that holds out water.'),
+ buoy:obj('Floating buoy',['FLOATING'],[43,47,16,23],'The solid buoy can be suspended but is not a vessel.'),
+ vessel:obj('Earthen vessel',['WATERTIGHT'],[13,83,18,25],'This vessel can hold water without leaking.'),rope:obj('Tether rope',[],[22,37,17,20],'An ordinary rope can retrieve an unoccupied boat.'),
+ bank:obj('Archive path',[],[90,64,18,29],'The path starts on the far bank.')},initial:{FLOATING:'buoy',WATERTIGHT:'vessel'}},
+ {id:'WBW-04',name:'The Archive of Quiet Things',goal:'Bring light and meaning to the manuscript.',objects:{
+ crystal:obj('Luminous crystal',['LUMINOUS'],[18,45,18,31],'The magical crystal can emit light.'),
+ lamp:obj('Desk lamp',['LUMINOUS'],[48,48,18,31],'The lamp directs light onto the reading desk.'),
+ plaque:obj('Brass plaque',['LEGIBLE'],[82,36,21,28],'The plaque contains ordinary writing.'),
+ manuscript:obj('Obscure manuscript',['LEGIBLE'],[63,75,27,29],'The manuscript contains ordinary writing, not extractable magical tokens.')},initial:{LUMINOUS:'crystal',LEGIBLE:'plaque'}}
+];
+export const FINAL='They thought the world was finished because everything had a name. But a name is not a prison. A word is a door. And every door leads somewhere.';
+export const SAVE='llw.wbw.chapter1.v1';
+export function initialRoom(i){return {owners:{...ROOMS[i].initial},moved:false,side:'near',boatSide:'near',read:false};}
+export function initial(){return {version:1,room:0,rooms:ROOMS.map((_,i)=>initialRoom(i))};}
 export function has(s,id,w){return s.owners[w]===id;}
-export function wordsAt(s,id){return WORDS.filter(w=>s.owners[w]===id);}
+export function wordsAt(s,id){return Object.keys(s.owners).filter(w=>s.owners[w]===id);}
 export function book(s){return wordsAt(s,null);}
-export function blockage(s){return !s.moved && !has(s,'statue','FLOATING');}
-export function canEscape(s){return !has(s,'gate','LOCKED') && !blockage(s);}
-export function describe(s,id){
- const base={
- gate:has(s,'gate','LOCKED')?'The iron gate is sealed shut.':'The gate stands open to the road beyond.',
- guard:has(s,'guard','SLEEPING')?'The guard is peacefully asleep.':'The guard blinks awake, bewildered by the magic.',
- statue:s.moved?'The statue rests off the path.':has(s,'statue','FLOATING')?'The statue hovers above the passage.':'A stone figure stands squarely in the passage.',
- brazier:has(s,'brazier','BURNING')?'A warm flame dances in the bronze bowl.':'The bronze bowl is dark and cold.',
- vase:has(s,'vase','FRAGILE')?'The pottery looks exceptionally delicate.':'The pottery has a firm, smooth surface.',
- crystal:has(s,'crystal','FLOATING')?'The crystal hangs in the air.':'The crystal rests on its pedestal.'
- }[id];
- return base+' '+wordsAt(s,id).map(w=>descriptions[w]).join(' ');
+export const gateOpen=s=>!has(s,'gate','LOCKED')&&has(s,'counterweight','HEAVY');
+export const sound=(s,id)=>has(s,id,'RINGING')&&!has(s,id,'MUFFLED');
+export const doorOpen=s=>sound(s,'bell')&&!sound(s,'chime');
+export const seaworthy=s=>has(s,'boat','FLOATING')&&has(s,'boat','WATERTIGHT');
+export const canRead=s=>has(s,'lamp','LUMINOUS')&&has(s,'manuscript','LEGIBLE');
+export const ready=(i,s)=>i===0?gateOpen(s)&&s.moved:i===1?doorOpen(s):i===2?s.side==='far'&&s.boatSide==='far'&&seaworthy(s):canRead(s);
+export const complete=s=>ready(0,s.rooms[0])&&ready(1,s.rooms[1])&&seaworthy(s.rooms[2])&&canRead(s.rooms[3])&&s.rooms[3].read;
+export function accessible(i,s,id){if(!Object.hasOwn(ROOMS[i].objects,id))return false;if(i!==2)return true;if(id==='boat')return s.side===s.boatSide;if(id==='buoy'||id==='vessel')return s.side==='near';if(id==='bank')return s.side==='far';return true;}
+export function describe(i,s,id){
+ let d;
+ if(i===0)d={gate:gateOpen(s)?'The counterweight has lifted the unlocked gate.':has(s,'gate','LOCKED')?'The lowered iron gate is sealed shut.':'The seal is gone, but the unweighted mechanism leaves the gate lowered.',counterweight:has(s,'counterweight','HEAVY')?'The weighted block hangs low; it pulls on the gate rope.':'The light block hangs high, unable to lift the gate.',guard:has(s,'guard','SLEEPING')?'The guard is peacefully asleep.':'The guard blinks awake, bewildered.',statue:s.moved?'The statue rests off the path.':has(s,'statue','FLOATING')?'The statue hovers above the passage, still in the way.':'A stone figure obstructs the passage.',brazier:has(s,'brazier','BURNING')?'A warm flame dances in the bowl.':'The bronze bowl is dark and cold.',vase:has(s,'vase','FRAGILE')?'Delicate pottery, fine cracks shimmer.':'The pottery has a firm smooth surface.',crystal:has(s,'crystal','FLOATING')?'The crystal hangs in the air.':'The crystal rests on its pedestal.'}[id];
+ else if(i===1)d=id==='door'?(doorOpen(s)?'The listening door stands open.':'The listening door is closed. It listens for the clear bell, without the chime.'):id==='bench'?'A quiet seat beneath the arches.':sound(s,id)?'The instrument sounds clearly; waves ripple outward.':has(s,id,'RINGING')?'The instrument vibrates beneath a thick cover, but its sound is muffled.':has(s,id,'MUFFLED')?'A thick covering absorbs vibration; the instrument is quiet.':'The instrument is silent.';
+ else if(i===2)d={boat:(s.boatSide==='near'?'The boat is on the near bank. ':'The boat is on the far bank. ')+(has(s,'boat','FLOATING')?'It floats at the waterline. ':'It rests ashore. ')+(has(s,'boat','WATERTIGHT')?'The hull holds out water.':'The hull is not watertight.'),buoy:has(s,'buoy','FLOATING')?'The buoy hovers above the water.':'The buoy has settled in the shallows, safely within reach.',vessel:has(s,'vessel','WATERTIGHT')?'The sealed vessel holds water beneath its clear lid.':'A harmless trickle leaks from the vessel.',rope:'A rope runs between both banks, tethered to the boat. Pull it to recall the empty boat.',bank:'The winding path leads to the archive.'}[id];
+ else d={crystal:has(s,'crystal','LUMINOUS')?'Pale light shines from the crystal.':'The crystal is dark.',lamp:has(s,'lamp','LUMINOUS')?'Warm light illuminates the reading desk.':'The lamp is dim; the manuscript lies in shadow.',plaque:has(s,'plaque','LEGIBLE')?'Inscription: “All things hold meaning.”':'The inscription blurs into unreadable writing.',manuscript:has(s,'manuscript','LEGIBLE')?(has(s,'lamp','LUMINOUS')?'The writing is legible, and the lamp illuminates it.':'The writing is legible but too dim to read.'):'Its ordinary writing is obscure and unintelligible.'}[id];
+ return d+' '+wordsAt(s,id).map(w=>SEMANTICS[w].effect).join(' ');
 }
-export class Game {
- constructor(){this.state=initial();this.history=[];this.hintLevel=0;}
- act(action){
-   const s=this.state, {type,id,word}=action;
-   const fail=message=>({ok:false,message});
-   if(s.escaped)return fail('The courtyard is complete. Undo or reset to experiment again.');
-   const next={...s,owners:{...s.owners}};
-   let message='';
-   if(type==='extract'){
-     if(!Object.hasOwn(OBJECTS,id)||!WORDS.includes(word)||s.owners[word]!==id)return fail('That word is not on this object.');
-     next.owners[word]=null;message=word+' transferred to your book.';
-   }else if(type==='apply'){
-     if(!Object.hasOwn(OBJECTS,id)||!WORDS.includes(word)||s.owners[word]!==null)return fail('Choose a word held in your book first.');
-     if(!OBJECTS[id].words.includes(word))return fail(word+' cannot take hold on the '+OBJECTS[id].name.toLowerCase()+'. It stays safely in your book.');
-     next.owners[word]=id;message=word+' now belongs to the '+OBJECTS[id].name.toLowerCase()+'.';
-   }else if(type==='move'){
-     if(s.moved)return fail('The statue is already beside the path.');
-     if(has(s,'statue','HEAVY')&&!has(s,'statue','FLOATING'))return fail('The statue will not budge.');
-     next.moved=true;message='The statue rests beside the passage.';
-   }else if(type==='exit'){
-     if(has(s,'gate','LOCKED'))return fail('The gate will not open.');
-     if(blockage(s))return fail('The passage is still obstructed.');
-     next.escaped=true;message='You step beyond the courtyard. The way is yours!';
-   }else return fail('Nothing changed.');
-   this.history.push(s);this.state=next;return {ok:true,message};
+const fail=message=>({ok:false,message});const pass=(state,message)=>({ok:true,state,message});
+export function local(i,s,a){const n=clone(s),{type,id,word}=a;const o=ROOMS[i].objects[id];
+ if(type==='extract'||type==='apply'){
+  if(!accessible(i,s,id))return fail('That object is not within reach.');
+  if(!Object.hasOwn(s.owners,word))return fail('That word does not belong to this page.');
+  if(type==='extract'){if(s.owners[word]!==id)return fail('That word is not on this object.');if(book(s).length>=2)return fail('This page already holds two words. Apply one to make space.');n.owners[word]=null;return pass(n,word+' transferred to your book.');}
+  if(s.owners[word]!==null)return fail('Choose a word held in this page first.');
+  if(!o.accept.includes(word))return fail(word+' cannot take hold here. '+o.why+' It stays safely in your book.');
+  n.owners[word]=id;return pass(n,word+' now belongs to '+o.name+'.');
  }
- undo(){if(!this.history.length)return {ok:false,message:'There is nothing to undo.'};this.state=this.history.pop();return {ok:true,message:'The last action has been reversed.'};}
- reset(){this.state=initial();this.history=[];this.hintLevel=0;this.hintKey=null;return {ok:true,message:'The courtyard is restored.'};}
- hint(){
-   const s=this.state;
-   if(s.escaped)return 'You have already escaped.';
-   if(canEscape(s))return 'The passage is clear. Try walking through the gate.';
-   const list=has(s,'gate','LOCKED')?[
-    'Look carefully at the gate and the things around it.',
-    'A word can be removed without assigning it to something else immediately.',
-    'Inspect the gate and extract LOCKED into your book.'
-   ]:[
-    'The gate is not the only thing in your way. Observe the objects around the passage.',
-    'Consider how weight and movement affect an object.',
-    'Take HEAVY from the statue and try moving it aside, or give it FLOATING.'
-   ];
-   const key=has(s,'gate','LOCKED')?'gate':'path';
-   if(this.hintKey!==key){this.hintKey=key;this.hintLevel=0;}
-   return list[Math.min(this.hintLevel++,2)];
- }
+ if(i===0&&type==='move'){if(s.moved)return fail('The statue is already beside the path.');if(has(s,'statue','HEAVY')&&!has(s,'statue','FLOATING'))return fail('The statue will not budge while held down by weight.');n.moved=true;return pass(n,'The statue rests beside the passage.');}
+ if(i===2&&type==='cross'){if(s.boatSide!==s.side)return fail('Recall the boat using the tether rope first.');if(!has(s,'boat','FLOATING'))return fail('The boat needs FLOATING before it can launch.');if(!has(s,'boat','WATERTIGHT'))return fail('The boat floats but its hull is not WATERTIGHT; crossing would be unsafe.');n.side=n.boatSide=s.side==='near'?'far':'near';return pass(n,'The boat carries you safely to the '+n.side+' bank.');}
+ if(i===2&&type==='recall'){if(s.boatSide===s.side)return fail('The boat is already beside you.');n.boatSide=s.side;return pass(n,'The tether draws the empty boat to your bank.');}
+ if(i===3&&type==='read'){if(!has(s,'manuscript','LEGIBLE'))return fail('The manuscript must become legible.');if(!has(s,'lamp','LUMINOUS'))return fail('The desk is too dark to read the manuscript.');if(s.read)return fail('You have already read the manuscript.');n.read=true;return pass(n,'You read the manuscript. The Unwritten Road is complete.');}
+ return fail('That action is not available here.');
 }
+export function reduce(s,a){if(!a||typeof a!=='object')return fail('Choose a valid action.');let i=s.room,r=s.rooms[i],n=clone(s);
+ if(a.type==='reset'){n.rooms[i]=initialRoom(i);return pass(n,'This location is restored. Other pages remain as left.');}
+ if(a.type==='forward'){
+  if(i===3)return fail('The archive is the end of this chapter.');
+  if(!ready(i,r))return fail(i===0?(!gateOpen(r)?'The gate must be unlocked and lifted.':'The statue still obstructs the passage.'):i===1?'The door needs the clear ceremonial bell and a quiet chime.':'Cross safely to the far bank first.');
+  n.room=i+1;return pass(n,'You enter '+ROOMS[n.room].name+'.');
+ }
+ if(a.type==='back'){
+  if(i===0)return fail('This is the beginning of the road.');
+  if(i===2&&r.side!=='near')return fail('Cross back to the near bank first.');
+  n.room=i-1;return pass(n,'You return to '+ROOMS[n.room].name+'.');
+ }
+ let result=local(i,r,a);if(!result.ok)return result;n.rooms[i]=result.state;return pass(n,result.message);
+}
+export function valid(s){if(!s||s.version!==1||!Number.isInteger(s.room)||s.room<0||s.room>3||!Array.isArray(s.rooms)||s.rooms.length!==4)return false;
+ return s.rooms.every((r,i)=>r&&r.owners&&Object.keys(r.owners).length===Object.keys(ROOMS[i].initial).length&&Object.keys(ROOMS[i].initial).every(w=>Object.hasOwn(r.owners,w)&&(r.owners[w]===null||ROOMS[i].objects[r.owners[w]]?.accept.includes(w)))&&book(r).length<=2&&typeof r.moved==='boolean'&&typeof r.read==='boolean'&&['near','far'].includes(r.side)&&['near','far'].includes(r.boatSide));}
+export class Game{
+ constructor(storage=null){this.storage=storage;this.state=initial();this.history=[];this.loaded=false;this.storageError=false;try{let p=JSON.parse(storage?.getItem(SAVE)||'null');if(p&&valid(p.state)&&Array.isArray(p.history)&&p.history.every(valid)){this.state=p.state;this.history=p.history.slice(-120);this.loaded=true;}}catch{this.storageError=true;}}
+ save(){try{this.storage?.setItem(SAVE,JSON.stringify({state:this.state,history:this.history}));}catch{this.storageError=true;}}
+ act(a){let result=reduce(this.state,a);if(result.ok){this.history.push(this.state);this.history=this.history.slice(-120);this.state=result.state;this.save();}return result;}
+ undo(){if(!this.history.length)return fail('Nothing to undo.');this.state=this.history.pop();this.save();return {ok:true,message:'The last change has been reversed.'};}
+ resetChapter(){this.state=initial();this.history=[];this.save();return {ok:true,message:'The chapter is restored.'};}
+}
+export function commands(s){let i=s.room,r=s.rooms[i];let list=[];for(const [id,o] of Object.entries(ROOMS[i].objects)){if(!accessible(i,r,id))continue;list.push({cmd:'inspect '+id,label:'Inspect '+o.name});for(const w of wordsAt(r,id))list.push({cmd:'extract '+id+' '+w,label:'Extract '+w+' from '+o.name});for(const w of book(r))list.push({cmd:'apply '+id+' '+w,label:'Apply '+w+' to '+o.name});}
+ if(i===0)list.push({cmd:'move',label:'Move statue'});if(i===2){list.push({cmd:'cross',label:'Launch / cross'},{cmd:'recall',label:'Recall boat'});}if(i===3)list.push({cmd:'read',label:'Read manuscript'});if(i<3)list.push({cmd:'forward',label:'Travel onward'});if(i>0)list.push({cmd:'back',label:'Return'});list.push({cmd:'undo',label:'Undo'},{cmd:'reset',label:'Reset location'});return list;}

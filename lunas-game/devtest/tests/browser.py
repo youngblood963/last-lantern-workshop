@@ -20,6 +20,39 @@ try:
         executable=os.environ.get('CHROMIUM_EXECUTABLE')
         browser=pw.chromium.launch(args=['--no-sandbox'],**({'executable_path':executable} if executable else {}))
         for label,width,height,touch in [('desktop',1440,900,False),('mobile',390,844,True)]:
+            # Isolated public release startup check: direct navigation, first trusted click,
+            # no preceding gestures and no pre-existing storage.
+            qa=browser.new_page(viewport={'width':width,'height':height},has_touch=touch,is_mobile=touch)
+            assert qa.goto(origin+'/lunas-game/play/').ok
+            assert qa.evaluate("localStorage.getItem('llw.wbw.music.v1')") is None
+            assert not qa.locator('#continue').is_visible()
+            assert qa.locator('#music-toggle').inner_text()=='Music On'
+            assert qa.locator('#music-percent').inner_text()=='30%'
+            assert qa.locator('#theme').evaluate('(a)=>a.volume===0.3 && !a.muted && a.paused')
+            def qa_click(selector):
+                target=qa.locator(selector)
+                target.tap() if touch else target.click()
+            qa_click('#new-game')
+            qa.wait_for_function("(()=>{const a=document.getElementById('theme');return !a.paused && !a.muted && a.currentTime>0.15})()",timeout=25000)
+            print(f'{label}: FRESH public New Game starts actual music at 30%; currentTime={qa.locator("#theme").evaluate("(a)=>a.currentTime"):.2f}s',flush=True)
+            qa_click('#music-toggle')
+            qa.locator('#music-volume').fill('67')
+            assert qa.locator('#theme').evaluate('(a)=>a.muted && a.paused && Math.abs(a.volume-0.67)<0.001')
+            qa.reload()
+            assert qa.locator('#music-toggle').inner_text()=='Music Off'
+            assert qa.locator('#music-percent').inner_text()=='67%'
+            qa_click('#continue')
+            assert qa.locator('#theme').evaluate('(a)=>a.muted && a.paused && a.currentTime===0')
+            qa_click('#music-toggle')
+            qa.wait_for_function("document.getElementById('theme').currentTime>0.15",timeout=25000)
+            qa.reload()
+            assert qa.locator('#music-toggle').inner_text()=='Music On'
+            assert qa.locator('#music-percent').inner_text()=='67%'
+            assert qa.locator('#theme').evaluate('(a)=>!a.muted && a.paused && Math.abs(a.volume-0.67)<0.001')
+            qa_click('#continue')
+            qa.wait_for_function("(()=>{const a=document.getElementById('theme');return !a.paused && a.currentTime>0.15})()",timeout=25000)
+            print(f'{label}: PUBLIC OFF/67% and ON/67% survive reload; OFF stays silent, ON resumes after Continue',flush=True)
+            qa.close()
             page=browser.new_page(viewport={'width':width,'height':height},has_touch=touch,is_mobile=touch)
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))

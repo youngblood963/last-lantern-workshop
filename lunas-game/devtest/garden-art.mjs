@@ -38,7 +38,8 @@ export function paintGarden(canvas,i,s){
   oval(655,212,135,78,'#999f84','#5d7863');oval(655,211,116,60,has(s,'basin','POROUS')?'#6b7958':'#83a9aa');for(let j=0;j<35;j++)leaf(568+rand()*168,173+rand()*77,11,'#7d9665');
   const dry=dryPath(s);path([[451,330],[734,306],[960,410],[960,600],[394,600]],null,0,dry?'#b5b5a0':'#6f9eaa');for(let j=0;j<6;j++)oval(548+j*57,480-j*29,50,20,dry?'#c4c2a9':'#9cb9b6','#697e73');if(!dry)for(let j=0;j<35;j++){let x=460+rand()*500,y=370+rand()*220;path([[x,y],[x+30,y]],'#b1d9d280',2);}
   path([[960,284],[810,305],[758,345]],'#c3bda2',22);path([[960,284],[810,305],[758,345]],'#7f8a78',2);
-  pot(144,414,false);oval(144,416,29,8,has(s,'vessel','WATERTIGHT')?'#79aab0':'#5e776c');if(!has(s,'vessel','WATERTIGHT'))path([[169,429],[185,451],[176,479]],'#7aafb2',4);
+  // Watering vessel, rim, handle and spout; not a living plant.
+  oval(144,463,58,9,'#596b5d66');oval(108,417,18,27,'#8f9171','#5a6659');oval(108,417,10,17,'#9caa95');path([[117,388],[166,388],[179,410],[170,456],[119,456],[111,413]],'#647268',3,grad(110,390,180,454,['#9ba994','#c1b89a','#7d8876']));path([[169,413],[206,387],[211,394],[181,435]],'#677666',3,'#a4ad98');oval(143,388,27,9,'#748b80','#596f65');oval(143,388,21,5,has(s,'vessel','WATERTIGHT')?'#8ec3c7':'#536e6b');if(!has(s,'vessel','WATERTIGHT'))path([[169,429],[185,451],[176,479]],'#7aafb2',4);
   oval(269,510,65,31,has(s,'stone','POROUS')?'#8c9781':'#a8aba0');if(has(s,'stone','POROUS'))for(let j=0;j<22;j++)oval(219+rand()*100,500+rand()*24,3,3,'#5e766a');
  }else if(i===6){
   floor();for(let x of [40,475,895]){stone(x,55,25,300);arch(x-6,25,105,205,false);}arch(746,25,190,280,beam(s));

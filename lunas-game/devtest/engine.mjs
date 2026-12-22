@@ -26,7 +26,7 @@ export const ROOMS=[
  boat:obj('Wooden boat',['FLOATING','WATERTIGHT'],[25,70,24,30],'A boat needs buoyancy and a hull that holds out water.'),
  buoy:obj('Floating buoy',['FLOATING'],[43,47,16,23],'The solid buoy can be suspended but is not a vessel.'),
  vessel:obj('Earthen vessel',['WATERTIGHT'],[13,83,18,25],'This vessel can hold water without leaking.'),rope:obj('Tether rope',[],[22,37,17,20],'An ordinary rope can retrieve an unoccupied boat.'),
- bank:obj('Archive path',[],[85,37,25,34],'The path starts on the far bank.')},initial:{FLOATING:'buoy',WATERTIGHT:'vessel'}},
+ bank:obj('Archive path',[],[90,64,18,29],'The path starts on the far bank.')},initial:{FLOATING:'buoy',WATERTIGHT:'vessel'}},
  {id:'WBW-04',name:'The Archive of Quiet Things',goal:'Bring light and meaning to the manuscript.',objects:{
  crystal:obj('Luminous crystal',['LUMINOUS'],[18,45,18,31],'The magical crystal can emit light.'),
  lamp:obj('Desk lamp',['LUMINOUS'],[48,48,18,31],'The lamp directs light onto the reading desk.'),

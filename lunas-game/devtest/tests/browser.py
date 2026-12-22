@@ -93,10 +93,10 @@ try:
             assert abs(page.locator('#theme').evaluate('(a)=>a.duration')-178.272)<1
             assert page.locator('#theme').evaluate('(a)=>!a.paused')
             assert page.locator('#theme').evaluate('(a)=>a.volume')==0.3
-            choose('Music Off');assert page.locator('#theme').evaluate('(a)=>a.paused && a.muted')
+            choose('Music On');assert page.locator('#theme').evaluate('(a)=>a.paused && a.muted')
             page.locator('#music-volume').fill('67');assert text('#music-percent')=='67%'
             page.reload();choose('Continue');assert text('#music-toggle')=='Music Off' and text('#music-percent')=='67%'
-            choose('Music On');page.wait_for_function("!document.getElementById('theme').paused")
+            choose('Music Off');page.wait_for_function("!document.getElementById('theme').paused")
             choose('Continue to Chapter Two');room('The Glasshouse of Small Beginnings');snap('glasshouse')
             assert page.locator('#theme').evaluate('(a)=>!a.paused')
             inspect('bed');choose('Tend seedling');assert 'both' in text('#feedback')

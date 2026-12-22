@@ -551,3 +551,15 @@ article:has(#art-viewport[data-ready]) #offscreen-exits:not(:has(button:not([dat
 .resource-deficit{color:#ff9692}
 
 #art-viewport[data-navigation-indicators=false] .hotspot-marker{display:none}
+
+/* Stage-one barricades annotate existing exits, without replacing scene artwork. */
+.stage-one-barrier{border-color:#b79468!important;color:#ffe3b3!important}
+.scene-hotspot.stage-one-barrier .hotspot-marker{background:rgba(50,32,20,.92);border-color:#b79468;color:#ffe3b3}
+#restoration-status{color:#8de7d7;font-variant-numeric:tabular-nums}
+#timed-restoration-progress{width:100%;height:16px;accent-color:#78e1ce}
+.timed-restoration-stage{margin:1rem 0;padding:.6rem 0;border-top:1px solid #555}
+.timed-materials{width:100%;border-collapse:collapse;font-size:.85rem}
+.timed-materials th,.timed-materials td{text-align:left;padding:.3rem;border-bottom:1px solid #555}
+.timed-materials td button{margin:.15rem;padding:.3rem .5rem}
+@media(max-width:600px){.timed-materials{font-size:.72rem}.timed-materials th,.timed-materials td{padding:.2rem}.timed-materials td button{padding:.25rem}}
+@media(max-width:600px){.timed-materials,.timed-materials tbody{display:block}.timed-materials tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:.4rem 0;border-bottom:1px solid #555}.timed-materials tr:has(th){display:none}.timed-materials td{border:0}.timed-materials td:first-child{grid-column:1/-1;font-weight:600}.timed-materials td:not(:first-child)[data-label]::before{content:attr(data-label) ': ';opacity:.8}.timed-materials td:last-child{grid-column:1/-1}}

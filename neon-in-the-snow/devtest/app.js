@@ -1,3 +1,5 @@
+import {project,rows,missing,progress,stages,startRestoration,deliver,deliverAll,tickRestoration,accessible} from './timed-restoration.mjs';
+import {stageOnePresent,stageOneAccess,stageOneRestore,stageOneBarrier,normalizeStageOnePosition} from './stage-one.mjs';
 import {ensureAllocation} from './labor-allocation.mjs';
 import {fountainInspectionArtwork} from './fountain-inspection.mjs';
 import {activeLocation,adjacentLocations,concourseFacilities,destinationName,powerControlLocation,relatedRestoration,returnLocation} from './mall-routes.mjs';
@@ -71,7 +73,7 @@ const cloudUI=cloudPanel({
 addEventListener('online',()=>cloud.resume());
 
 const community=panels({
- getState:()=>state,text,button,openPanel,
+ getState:()=>state,text,button,openPanel,timedRoom:openTimedRestoration,
  newCampaign:control=>{void startNewCampaign('abandonment',control);},
  mainMenu:()=>location.assign('../'),
  commit(action,returnTo){
@@ -122,9 +124,11 @@ function save(){
 }
 function update(action){
  if(crossing)return;
+ tickRestoration(state);
  const locationBonus=phase(state).locationBonusRp;
  feedback='';
  const result=action();
+ tickRestoration(state);
  ensureAllocation(state);autoPlaceCommunityGoods(state);
  if(result===false&&!feedback)feedback='Action unavailable here. Check the current location and requirements.';
  if(!save())feedback='Local saving is unavailable in this browser.';
@@ -212,14 +216,14 @@ function placeSprite(layer,item,x,y,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
- if(state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
+ if(!stageOnePresent(state)&&state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
   placeSprite(layer,'generator',.71,.91,{label:'Central Generator',open:()=>community.locationFunction('docks')});
- }else if(state.era==='future'&&circuits[powerControlLocation(id)]&&phase(state).generators?.[powerControlLocation(id)]){
+ }else if(!stageOnePresent(state)&&state.era==='future'&&circuits[powerControlLocation(id)]&&phase(state).generators?.[powerControlLocation(id)]){
   placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(powerControlLocation(id))});
  }
  if(!enabled)return;
  if(id==='food')placeSprite(layer,'campfire',.697,.874);
- if(id==='docks'&&cleaned(state,id))placeSprite(layer,'storage-box',.68,.81,{label:'Community Chest',open:community.dockStorage});
+ 
  const list=room?placements(state,id):[];
  list.forEach(({item,x,y})=>{
   const sprite=item==='planter'&&room?.crop?'crop':item;
@@ -279,15 +283,15 @@ function showNotices(){
 function perform(minutes,action){const message=timed(state,minutes,action);feedback=feedback||message;}
 const tutorialTopics=[
  ['Mall navigation','Explore both mall floors and travel through the portal without spending time. Use scene hotspots or the navigation menu to move.'],
- ['Restoration requirements','Open Restoration to see the materials, reusable tools and crew needed for each task. Cleaning generally unlocks repairs. You can work alone on ordinary tasks, resume at a later shift, or bring helpers to finish sooner.'],
+ ['Restoration requirements','Deliver the materials for the first stage and bring reusable tools. Start Restore Location, then explore or shop while it progresses. Missing supplies pause the timer at the next stage.'],
  ['The portal and 1986 merchants','Reach the Hidden Room through the upper employee service area. Use the portal to shop in 1986 and return to the present to restore the mall.'],
  ['Buying materials and tools','Use quantities and packs to buy the materials on your shopping list. A reusable tool serves the whole community. One pair of Heavy-Duty Work Gloves is required for janitorial work.'],
- ['Community Chest and salvage','Check the Community Chest at the Loading Docks. You can sell salvage in bulk at the pawn shop in 1986.'],
+ ['Inventory and salvage','Recovered supplies and purchases go directly to personal inventory. You can sell salvage in bulk at the pawn shop in 1986.'],
  ['Community needs','Open Resources to check coverage. A Broom & Dustpan, Mop & Bucket and Scrub Brush each add 1 renewable Hygiene per day. Hygiene shortages reduce available Happiness. Happiness starts at 1 per resident per day and rises by 1 every six days to 5.'],
  ['Recruitment','Open Community to review survivor offers, their deadlines and who can work. Check your supply coverage before accepting.'],
  ['Independent workforce','Use the workforce panel to allocate available workers. Jobs still need eligible workers, materials and tools.'],
- ['Location priorities','Choose Prioritize Location in a restoration panel to put that location first for eligible crew work.'],
- ['Major projects and RP','Review major projects from Major Projects, including their recipes while shopping. Location completion bonus RP counts toward the campaign score.'],
+ ['Location priorities','Prepare materials at multiple storefronts, but only one restoration can be underway at a time.'],
+ ['Restoration and RP','Storefront completion awards Restoration Points. Major projects and further mall sections are reserved for a later stage.'],
  ['Daily progression and departures','Labor, expeditions and waiting advance the clock after Day 1 starts. Check coverage before closing. A need short for two consecutive days triggers an urgent warning. On the third, affected residents and their families can leave.']
 ];
 function tutorialHelp(step=null,intro=false){
@@ -325,7 +329,62 @@ function passTime(){
  }
  button('Cancel',()=>showPanel('Options'),body);
 }
-function openRestoration(id){return community.room(id);}
+function openRestoration(id){if(!stageOneRestore(state,id)||state.era!=='future')return;return community.room(id);}
+function clockLabel(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+function restorationStatus(id){
+ const p=progress(state,id);
+ return p.complete?'Location restored':p.active?(p.running?'Restoring · ':'Paused for supplies · ')+clockLabel(p.remaining)+' remaining':clockLabel(p.remaining)+' active restoration time';
+}
+function refreshRestorationClock(){
+ const id=state.timedRestoration?.active,global=el('restoration-status');
+ global.hidden=!id;
+ if(id)global.textContent=mall[id].name+' · '+restorationStatus(id);
+ const marker=el('timed-restoration-progress');
+ if(panel.open&&marker){
+  const shop=marker.dataset.shop,p=progress(state,shop);
+  marker.value=p.percent;
+  el('timed-restoration-label').textContent=restorationStatus(shop);
+ }
+}
+function openTimedRestoration(id){
+ if(!accessible(state,id))return;
+ tickRestoration(state);const p=project(state,id),b=state.timedRestoration;
+ const body=openPanel(mall[id].name+' · Restore Location');
+ const label=text(body,restorationStatus(id),'h3');label.id='timed-restoration-label';
+ const bar=document.createElement('progress');bar.id='timed-restoration-progress';bar.dataset.shop=id;bar.max=100;bar.value=progress(state,id).percent;bar.setAttribute('aria-label','Restoration progress');body.append(bar);
+ if(p.complete){text(body,'All five stages complete. Further mall expansion is reserved for a later stage.');return;}
+ text(body,'Deliver supplies from personal inventory. Reusable tools stay with you; materials are reserved here until their stage begins.');
+ if(b.active&&b.active!==id)text(body,'Currently restoring '+mall[b.active].name+'. You can prepare this storefront now.');
+ if(b.active===id&&!p.startedStage)text(body,'Waiting for '+missing(state,p).map(r=>items[r.item].name+' ×'+r.count).join(', ')+'.');
+ const act=fn=>{update(()=>{const result=fn();if(typeof result==='string')feedback=result;});if(!phase(state).results)openTimedRestoration(id);};
+ button('Deliver All Available Materials',()=>act(()=>{const n=deliverAll(state,id);return n?'Delivered '+n+' materials.':'No additional materials available.';}),body);
+ if(!b.active){const start=button('Start Restoration',()=>act(()=>startRestoration(state,id)),body);start.disabled=Boolean(state.setupActive||missing(state,p).length);if(state.setupActive)text(body,'Begin Day 1 to start restoration.');}
+ for(const [i,stage] of p.plan.entries()){
+  const section=document.createElement('section');section.className='timed-restoration-stage';body.append(section);
+  text(section,(i+1)+'. '+stage.label+' · '+(i<p.stage?'Complete':b.active===id&&i===p.stage?(p.startedStage?'In progress':'Waiting'):'60 seconds'),'h3');
+  if(stage.tools.length)text(section,'Reusable tools: '+stage.tools.map(k=>items[k].name+' ('+quantity(state,k)+' carried)').join(', '));
+  if(!Object.keys(stage.materials).length)text(section,'No consumable materials needed.');
+  else{
+   const table=document.createElement('table');table.className='timed-materials';section.append(table);
+   const head=document.createElement('tr');for(const h of ['Material','Required','Delivered','Needed','Carried','Deliver'])text(head,h,'th');table.append(head);
+   for(const row of rows(state,id,i)){
+    const tr=document.createElement('tr');table.append(tr);
+    for(const [col,cell] of ['Material','Required','Delivered','Needed','Carried'].map((col,i)=>[col,[items[row.item].name,row.total,row.delivered,row.needed,row.available][i]])){const cellNode=text(tr,String(cell),'td');cellNode.dataset.label=col;}
+    const td=document.createElement('td');tr.append(td);
+    const amount=Math.min(row.needed,row.available);
+    const one=button('+1',()=>act(()=>deliver(state,id,i,row.item,1)),td);one.disabled=!amount;
+    if(amount>1)button('All ('+amount+')',()=>act(()=>deliver(state,id,i,row.item,amount)),td);
+   }
+  }
+ }
+ refreshRestorationClock();
+}
+function restorationHeartbeat(){
+ const changed=tickRestoration(state);
+ if(changed){save();if(!crossing){const shop=panel.open&&el('timed-restoration-progress')?.dataset.shop;render();if(shop&&accessible(state,shop))openTimedRestoration(shop);}}
+ refreshRestorationClock();
+}
+
 function inspectFountain(){
  const body=openPanel('Grand Fountain');
  const picture=document.createElement('img');
@@ -336,6 +395,7 @@ function inspectFountain(){
 }
 
 function render(){
+ refreshRestorationClock();
  const room=mall[state.location], atOpening=state.intro<opening.length;
  const scene=atOpening?(state.intro===6&&state.openingBeat===1?{...opening[state.intro],title:'The Abandoned ATM',description:'As you leave the food court, you spot an abandoned ATM with its cash cassette still inside.',action:'Pry Open Abandoned ATM',extra:null,response:null}:opening[state.intro]):null;
  const futureInterior=state.era==='future'&&(!needsEntry(room.id)||state.inside);
@@ -372,12 +432,13 @@ function render(){
  delete el('description').dataset.storefrontPreview;
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
- if(!atOpening&&state.era==='future'&&circuit){
+ if(!atOpening&&state.era==='future'&&circuit&&!stageOnePresent(state)){
   const operating=circuitPowered(state,circuit);
   const {supplied,total}=powerCoverage(state);
   el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered')+' · Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT');
  }
  el('message').hidden=true;
+ if(stageOnePresent(state)){const barriers=adjacentLocations(room.id,state.era).filter(id=>!stageOneAccess(state,id));if(barriers.length)el('description').textContent+=' '+[...new Set(barriers.map(stageOneBarrier))].join(' ');}
  const transformed=completed?completedArtwork[room.id]:null;
  if(transformed)viewport.dataset.transformation=room.id;
  else delete viewport.dataset.transformation;
@@ -402,7 +463,8 @@ function render(){
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const restorationShortcut=el('restoration-shortcut');
- restorationShortcut.hidden=atOpening||state.era!=='future'||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
+ el('major-projects-shortcut').hidden=stageOnePresent(state);
+ restorationShortcut.hidden=atOpening||state.era!=='future'||(stageOnePresent(state)&&!accessible(state,state.location))||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
  const navigate=sceneNavigation({
   layer:el('scene-navigation'),fallback:el('offscreen-exits'),
@@ -465,12 +527,13 @@ function render(){
  }
 
  if(!state.setupActive&&room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
- if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
- if(!state.setupActive&&completed){
+
+ if(!state.setupActive&&completed&&!stageOnePresent(state)){
   button(completedProject.title,()=>community.locationFunction(room.id),actions);
  }
- if(state.era==='future'&&futureInterior){
-  if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
+ if(state.era==='future'&&futureInterior&&stageOneRestore(state,room.id)){
+  if(stageOnePresent(state)){if(restorationAvailable(state,room.id))button('Restore Location',()=>openRestoration(room.id),actions);}
+  else if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
   else if(restorationAvailable(state,room.id)){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
    button(label,()=>openRestoration(room.id),actions);
@@ -526,6 +589,12 @@ function render(){
  for(const id of adjacentLocations(room.id,state.era)){
   // Keep the concealed portal route hidden until the scripted discovery.
   if(id==='storage'&&!state.portal)continue;
+  if(!stageOneAccess(state,id)){
+   const barrier=navigate(id,'Blocked · '+destinationName(id),()=>update(()=>{feedback=stageOneBarrier(id);}),{label:'Blocked · '+destinationName(id),detail:'Temporarily inaccessible'});
+   barrier.classList.add('stage-one-barrier');
+   barrier.title=stageOneBarrier(id);
+   continue;
+  }
   if(mall[id].eras[state.era].restricted){
    if(navigationMode!=='classic')navigate(id,mall[id].name,()=>update(()=>{feedback='This entrance is currently inaccessible.';}));
    continue;
@@ -539,7 +608,7 @@ function render(){
    return true;
   },{destination:destinationName(id)});
   const stores=target.links.filter(link=>/^\d+$/.test(link)).map(link=>mall[link])
-   .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted);
+   .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted&&stageOneAccess(state,store.id));
   if(stores.length){
    const names=stores.map(store=>store.name).join(' • ');
    const description=el('description');
@@ -550,7 +619,7 @@ function render(){
  if(room.id==='storage'&&state.portal)navigate('portal','Enter Portal',()=>travelThroughPortal(false),
   {label:state.era==='future'?'Portal to 1986':'Portal to the Future'});
  actions.append(...interactions);
- if(state.era==='future'&&!state.setupActive&&circuits[powerControlLocation(room.id)])button('Regional Power',()=>generatorPanel(powerControlLocation(room.id)),actions);
+ if(!stageOnePresent(state)&&state.era==='future'&&!state.setupActive&&circuits[powerControlLocation(room.id)])button('Regional Power',()=>generatorPanel(powerControlLocation(room.id)),actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -783,9 +852,9 @@ function devtools(body,section){
    tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});backToCategory();return;
   }
   openTool('Jump to Location');
-  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';state.location=activeLocation(state.location,state.era);});
+  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';state.location=activeLocation(state.location,state.era);normalizeStageOnePosition(state);});
   tool('Unlock Portal',()=>{state.portal=true;});
-  tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;});
+  tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;normalizeStageOnePosition(state);});
   tool('Restart Opening',()=>{Object.assign(state,{intro:0,openingBeat:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
   back();
   text(body,'Restart Opening preserves campaign resources and does not repeat an already claimed ATM reward.');
@@ -953,6 +1022,7 @@ for(const [name,action] of Object.entries(sidebarActions)){
  const node=button(name,()=>{if(!crossing&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';
  if(name==='Restoration')node.id='restoration-shortcut';
+ if(name==='Major Projects')node.id='major-projects-shortcut';
 }
 el('close').addEventListener('click',()=>{if(!phase(state).results)panel.close();});
 panel.addEventListener('cancel',event=>{if(phase(state).results)event.preventDefault();});
@@ -960,6 +1030,10 @@ document.addEventListener('keydown',event=>{
  if(crossing||panel.open||event.altKey||event.ctrlKey||event.metaKey||event.repeat||['SELECT','INPUT','TEXTAREA'].includes(event.target.tagName))return;
  if(/^[1-9]$/.test(event.key))el('actions').children[Number(event.key)-1]?.click();
 });
+restorationHeartbeat();
 render();
+setInterval(restorationHeartbeat,1000);
+addEventListener('pageshow',restorationHeartbeat);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restorationHeartbeat();});
 cloud.resume();
 if(recoveryHash!==null)cloudUI.entry(recoveryHash);

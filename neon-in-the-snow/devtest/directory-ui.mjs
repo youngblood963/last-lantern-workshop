@@ -1,3 +1,4 @@
+import {stageOnePresent,stageOneStores,stageOneAccess,stageOneBarrier} from './stage-one.mjs';
 import {directoryLabelBox,syncDirectoryArtwork} from './map-directory-art.mjs';
 import {activeLocation,adjacentLocations,destinationName} from './mall-routes.mjs';
 import {mapViewer} from './map-viewer.mjs?v=1';
@@ -71,16 +72,17 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   marker(id,region,destinationName(id));
  }
  text(body,'You are here · '+destinationName(state.location));
- const restoreLocations=Object.keys(mall).filter(id=>activeLocation(id,state.era)===id&&(locationProjects[id]||usableStore(id)));
+ const restoreLocations=(stageOnePresent(state)?stageOneStores:Object.keys(mall)).filter(id=>activeLocation(id,state.era)===id&&(locationProjects[id]||usableStore(id)));
  const full=restoreLocations.filter(id=>locationProjects[id]?locationCompleted(state,id):retailPrototype(id)?retailRestored(state,id):cleaned(state,id)&&repairComplete(state,id));
  text(body,'Mall restoration · '+full.length+'/'+restoreLocations.length+' locations fully completed');
  if(enlarged)return mapViewer(viewport,stage,controls);
  const here=mall[state.location],destination=mall[chosen];
  if(destination){
-  const active=adjacentLocations(here.id,state.era).includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
+  const active=stageOneAccess(state,chosen)&&adjacentLocations(here.id,state.era).includes(chosen)&&(!here.store||state.inside)&&!destination.eras[state.era].restricted;
   const label=destinationName(destination.id)+(/^\d+$/.test(chosen)?' · Store '+chosen:'');
   text(body,label,'h3');
   if(active)button('Travel · Free',()=>visit(chosen),body);
+  else if(!stageOneAccess(state,chosen))text(body,stageOneBarrier(chosen));
   else if(chosen!==state.location)text(body,here.store&&!state.inside?'Enter the store or use Back to reach the concourse.':'Travel through adjacent locations to reach this destination.');
  }
  const common=text(body,'','details');
@@ -100,7 +102,7 @@ export function directory({state,body,text,button,visit,refresh},floor=mall[stat
   const row=text(list,'','div');row.className='directory-row';
   button(r.name+(/^\d+$/.test(r.id)?' · Store '+r.id:''),()=>refresh(floor,r.id),row);
   if(r.category)text(row,r.category);
-  text(row,(floor===1?'First':'Second')+' Floor · '+section+' · '+status);
+  text(row,(floor===1?'First':'Second')+' Floor · '+section+' · '+(!stageOneAccess(state,r.id)?'Temporarily blocked':status));
  }
 }
 export function inventoryCategory(entry,item){

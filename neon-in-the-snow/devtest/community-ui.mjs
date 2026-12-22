@@ -1,3 +1,4 @@
+import {stageOneStarted,stageOnePresent,stageOneRestore,stageOneTask,stageOneJob} from './stage-one.mjs';
 import {fountainBenefit} from './data/major-projects.mjs';
 import {laborCategories,laborSummary,setAllocation} from './labor-allocation.mjs';
 import {furnishingLabor} from './furnishing-labor.mjs';
@@ -30,7 +31,7 @@ export function survivorPortraitSource(name){
 }
 
 export const needNames={food:'Food',water:'Water',shelter:'Bedding',warmth:'Warmth',security:'Security',happiness:'Happiness',hygiene:'Hygiene'};
-export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu}){
+export function panels({getState,text,button,openPanel,commit,newCampaign,mainMenu,timedRoom}){
  const state=getState;
  const roomName=id=>destinationName(id)||'Unassigned';
  const signed=value=>value<0?'−'+Math.abs(value):'+'+value;
@@ -58,6 +59,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
  function taskDetail(id,key,back){
   const s=state(),body=openPanel('Location task');
   const original=task(s,id,key);
+  if(!stageOneTask(s,id,original)){text(body,'Reserved for a later restoration stage.');button('Back',back,body);return;}
   if(!original){button('Back',back,body);return;}
   text(body,original.label,'h3');
   const running=phase(s).labor?.jobs?.[jobIdentity(id,original)];
@@ -216,6 +218,13 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   }
  }
  function room(id,page=0){
+  if(stageOnePresent(state())){
+   const s=state(),body=openPanel(roomName(id)+' · Restore Location');
+   if(!stageOneRestore(s,id)){text(body,'Restoration is reserved for a later stage.');return;}
+   if(timedRoom)return timedRoom(id);
+   text(body,'Open the timed Restore Location project at this storefront.');
+   return;
+  }
   if(retailPrototype(id))return retailRoom(id);
   const s=state();
   if(locationCompleted(s,id))return locationFunction(id);
@@ -475,7 +484,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const hours=n=>(n/60).toLocaleString(undefined,{maximumFractionDigits:2})+' h';
   const overview=text(body,'');
   const bar=document.createElement('progress');bar.max=100;bar.setAttribute('aria-label','Daily labor allocation');body.append(bar);
-  const controls=laborCategories.map(([key,label])=>{
+  const controls=laborCategories.filter(([key])=>!stageOneStarted(s)||!['major','cosmetic','furnishing','plumbing'].includes(key)).map(([key,label])=>{
    const wrapper=text(body,'','label'),caption=text(wrapper,label,'span');
    const input=document.createElement('input');
    input.type='range';input.min='0';input.max='100';input.step='1';input.value=String(labor.allocation[key]||0);
@@ -501,12 +510,12 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   refresh();
   if(labor.priority)text(body,'Priority · '+roomName(labor.priority));
   text(body,'Workforce Progress','h3');
-  for(const job of jobs){
+  for(const job of jobs.filter(job=>stageOneJob(s,job))){
    text(body,roomName(job.location)+' · '+job.title,'h4');
    crewControls(body,job,()=>community('Work assignments'));
   }
   if(!jobs.length)text(body,'No construction in progress.');
-  for(const category of categories){
+  for(const category of categories.filter(category=>!stageOneStarted(s)||!['major','cosmetic','furnishing','plumbing'].includes(category.key))){
    if(!labor.allocation[category.key])continue;
    text(body,category.label+' · '+hours(category.budget)+' available'+(category.active?' · '+category.active+' in progress':''));
    for(const row of category.blocked)text(body,roomName(row.location)+' · '+row.title+' · '+row.issue);
@@ -542,6 +551,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
  }
  function majorProjectsPanel(back){
   const s=state(),body=openPanel('Major Restoration Projects');
+  if(stageOnePresent(s)){text(body,'Major restoration projects are reserved for a later stage.');return;}
   if(back)button('Back to Shopping',back,body);
   text(body,'Significant mall restorations grant permanent rewards and remain recorded as completed achievements.','p');
   const finished=Object.keys(locationProjects).filter(id=>locationCompleted(s,id)).length;
@@ -599,7 +609,7 @@ export function panels({getState,text,button,openPanel,commit,newCampaign,mainMe
   const tips=text(body,'','ul');
   for(const tip of [
    'Assign survivors to scavenging missions and sell recovered valuables for income.',
-   'Collect recovered supplies from the Community Chest in the Loading Docks.',
+   'Recovered supplies are delivered to personal inventory.',
    'Ensure sufficient resources before accepting additional survivors.',
    'Prioritize projects that provide sustainable community resources.'
   ])text(tips,tip,'li');

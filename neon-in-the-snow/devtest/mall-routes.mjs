@@ -1,3 +1,4 @@
+import {stageOneAccess} from './stage-one.mjs';
 import {mall} from './data/mall.mjs?v=pixel-prototype-1';
 
 export const concourseFacilities={
@@ -43,7 +44,7 @@ export function returnLocation(state){
  const adjacent=adjacentLocations(room.id,state.era);
  const bank=concourseFacilities[room.parent];
  if(bank?.includes(room.id)){
-  return state.history.findLast(id=>id===room.parent+'-0'||id===room.parent+'-1')??room.parent+'-0';
+  return state.history.findLast(id=>(id===room.parent+'-0'||id===room.parent+'-1')&&stageOneAccess(state,id))??room.parent+'-0';
  }
  return room.parent??adjacent[0];
 }

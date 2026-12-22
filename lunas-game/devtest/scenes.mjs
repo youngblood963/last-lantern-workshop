@@ -1,6 +1,8 @@
+import {paintGarden} from './garden-art.mjs';
 import {has,sound,doorOpen,seaworthy} from './engine.mjs';
 import {paint as courtyard} from './art.mjs';
 export function paintScene(canvas,i,s,boatX=null){
+ if(i>=4){paintGarden(canvas,i,s);return;}
  if(i===0){courtyard(canvas,s);return;}
  const c=canvas.getContext('2d'),W=960,H=600;
  const box=(x,y,w,h,fill,stroke)=>{c.fillStyle=fill;c.fillRect(x,y,w,h);if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.strokeRect(x,y,w,h);}};

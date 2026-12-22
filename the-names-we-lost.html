@@ -9,7 +9,7 @@
 <meta property="og:title" content="The Names We Lost — Coming Soon">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lastlanternworkshop.com/the-names-we-lost.html">
-<meta property="og:image" content="https://lastlanternworkshop.com/assets/workshop/the-names-we-lost-01.webp">
+<meta property="og:image" content="https://lastlanternworkshop.com/assets/workshop/the-names-we-lost-01.webp?v=2">
 <link rel="icon" type="image/webp" href="/assets/workshop/lantern-gear-nav.webp">
 <link rel="stylesheet" href="/styles.css?v=lantern-left-20261124">
 <link rel="stylesheet" href="/assets/workshop/homepage.css?v=lantern-left-20261124">
@@ -51,18 +51,20 @@ body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; b
 <main>
 <h1 class="teaser-sr">The Names We Lost — Coming Soon</h1>
 <figure id="teaser-art" class="teaser-art" aria-label="The Names We Lost — Coming Soon">
-<!-- Registry is built synchronously below. Both images are fetched in the same fixed frame. -->
-<noscript><img data-teaser-visible="true" src="/assets/workshop/the-names-we-lost-01.webp" alt="The Names We Lost — Coming Soon" width="1672" height="941" style="max-width:100%;height:auto"></noscript>
+<!-- Registry is built synchronously below. All four images are fetched in the same fixed frame. -->
+<noscript><img data-teaser-visible="true" src="/assets/workshop/the-names-we-lost-01.webp?v=2" alt="The Names We Lost — Coming Soon" width="1672" height="941" style="max-width:100%;height:auto"></noscript>
 </figure>
 <script>
 (() => {
   'use strict';
   // Stable IDs allow later additions to the registry. No player-facing variant metadata.
   const variants = [
-    { id: '01', src: '/assets/workshop/the-names-we-lost-01.webp' },
-    { id: '02', src: '/assets/workshop/the-names-we-lost-02.webp' }
+    { id: '01', src: '/assets/workshop/the-names-we-lost-01.webp?v=2' },
+    { id: '02', src: '/assets/workshop/the-names-we-lost-02.webp?v=2' },
+    { id: '03', src: '/assets/workshop/the-names-we-lost-03.webp?v=2' },
+    { id: '04', src: '/assets/workshop/the-names-we-lost-04.webp?v=2' }
   ];
-  const storageKey = 'llw.names-teaser.visit.v1';
+  const storageKey = 'llw.names-teaser.visit.v2';
   let current = 0;
   const read = () => { try { return sessionStorage.getItem(storageKey); } catch (_) { return null; } };
   const save = () => { try { sessionStorage.setItem(storageKey, variants[current].id); } catch (_) {} };
@@ -85,7 +87,7 @@ body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; b
     img.dataset.teaserVisible = String(index === current);
     img.setAttribute('aria-hidden', String(index !== current));
     frame.append(img);
-    // Eagerly decode the other image so a bfcache return does not show a loading frame.
+    // Eagerly decode the alternate images so a bfcache return does not show a loading frame.
     if (typeof img.decode === 'function') img.decode().catch(() => {});
     return img;
   });

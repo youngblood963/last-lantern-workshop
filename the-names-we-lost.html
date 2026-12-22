@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Names We Lost | Coming Soon — Last Lantern Workshop™</title>
+<meta name="description" content="The Names We Lost. Coming soon from Last Lantern Workshop™.">
+<link rel="canonical" href="https://lastlanternworkshop.com/the-names-we-lost.html">
+<meta property="og:title" content="The Names We Lost — Coming Soon">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://lastlanternworkshop.com/the-names-we-lost.html">
+<meta property="og:image" content="https://lastlanternworkshop.com/assets/workshop/the-names-we-lost-01.webp">
+<link rel="icon" type="image/webp" href="/assets/workshop/lantern-gear-nav.webp">
+<link rel="stylesheet" href="/styles.css?v=lantern-left-20261124">
+<link rel="stylesheet" href="/assets/workshop/homepage.css?v=lantern-left-20261124">
+<link rel="stylesheet" href="/workshop-nav.css?v=3">
+<script defer src="/workshop-nav.js?v=1"></script>
+<style>
+html:has(body.names-teaser) { min-height:100%; overflow-y:auto; background:#131313; }
+body.names-teaser { min-height:100svh; height:auto; overflow:visible; display:flex; flex-direction:column; background:#131313; color:#eee2cf; }
+body.names-teaser > header { flex:0 0 auto; position:relative; z-index:2; }
+body.names-teaser > main { flex:1 0 auto; display:grid; align-content:center; justify-items:center; padding:clamp(10px,2.5vw,36px) clamp(10px,3vw,48px); min-width:0; }
+.teaser-art { position:relative; width:min(100%,1400px); width:min(100%, 1400px, max(520px, calc((100svh - 154px) * 1672 / 941))); max-width:100%; aspect-ratio:1672/941; margin:0; background:#131313; }
+.teaser-art img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:contain; opacity:0; transition:none!important; animation:none!important; pointer-events:none; }
+.teaser-art img[data-teaser-visible="true"] { opacity:1; }
+.names-teaser .teaser-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; border:0; padding:12px; text-align:center; }
+@media (max-width:650px) { .teaser-art { width:100%; } body.names-teaser > main { padding:12px 6px; } }
+</style>
+</head>
+<body class="midnight-workshop names-teaser">
+<header><div class="nav-wrap">
+<a class="brand" href="/" aria-label="Last Lantern Workshop home"><img src="/assets/workshop/lantern-gear-nav.webp" alt="" width="80" height="78"><span class="brand-lockup"><span class="brand-monogram">LLW<sup>™</sup></span></span></a>
+<nav class="workshop-nav workshop-nav-v3" aria-label="Workshop navigation">
+      <a href="/route127/">Route 127</a>
+      <a href="/neon-in-the-snow/">Neon in the Snow</a>
+      <a href="/my-beautiful-nightmares/">My Beautiful Nightmares</a>
+      <a href="/the-names-we-lost.html" aria-current="page">The Names We Lost</a>
+      <details class="workshop-creations">
+        <summary>More</summary>
+        <div class="workshop-creations-links">
+          <a href="/combat-chess/">Route 127 Chess</a>
+          <a href="/metalkeep/">MetalKeep</a>
+          <a href="/veiled-moon/showcase.html">Veiled Moon</a>
+        </div>
+      </details>
+      <a href="/about.html">About</a>
+      <a href="/support.html">Support</a>
+    </nav>
+</div></header>
+<main>
+<h1 class="teaser-sr">The Names We Lost — Coming Soon</h1>
+<figure id="teaser-art" class="teaser-art" aria-label="The Names We Lost — Coming Soon">
+<!-- Registry is built synchronously below. Both images are fetched in the same fixed frame. -->
+<noscript><img data-teaser-visible="true" src="/assets/workshop/the-names-we-lost-01.webp" alt="The Names We Lost — Coming Soon" width="1672" height="941" style="max-width:100%;height:auto"></noscript>
+</figure>
+<script>
+(() => {
+  'use strict';
+  // Stable IDs allow later additions to the registry. No player-facing variant metadata.
+  const variants = [
+    { id: '01', src: '/assets/workshop/the-names-we-lost-01.webp' },
+    { id: '02', src: '/assets/workshop/the-names-we-lost-02.webp' }
+  ];
+  const storageKey = 'llw.names-teaser.visit.v1';
+  let current = 0;
+  const read = () => { try { return sessionStorage.getItem(storageKey); } catch (_) { return null; } };
+  const save = () => { try { sessionStorage.setItem(storageKey, variants[current].id); } catch (_) {} };
+  // Navigation Timing distinguishes reload from a new entry or history traversal.
+  // The session stores only the last variant for this tab. A new tab begins its own session.
+  const entry = typeof performance.getEntriesByType === 'function' ? performance.getEntriesByType('navigation')[0] : null;
+  const reload = entry?.type === 'reload' || (!entry && performance.navigation?.type === 1);
+  const samePage = document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === location.pathname && entry?.type === 'navigate';
+  const previous = variants.findIndex(item => item.id === read());
+  current = previous < 0 ? 0 : (reload || samePage) ? previous : (previous + 1) % variants.length;
+  const frame = document.getElementById('teaser-art');
+  const images = variants.map((item, index) => {
+    const img = document.createElement('img');
+    img.src = item.src;
+    img.alt = index === current ? 'The Names We Lost — Coming Soon' : '';
+    img.width = 1672;
+    img.height = 941;
+    img.loading = 'eager';
+    img.fetchPriority = index === current ? 'high' : 'low';
+    img.dataset.teaserVisible = String(index === current);
+    img.setAttribute('aria-hidden', String(index !== current));
+    frame.append(img);
+    // Eagerly decode the other image so a bfcache return does not show a loading frame.
+    if (typeof img.decode === 'function') img.decode().catch(() => {});
+    return img;
+  });
+  function display() {
+    images.forEach((img, index) => {
+      img.dataset.teaserVisible = String(index === current);
+      img.alt = index === current ? 'The Names We Lost — Coming Soon' : '';
+      img.setAttribute('aria-hidden', String(index !== current));
+    });
+    save();
+  }
+  display();
+  // Clicking the already-selected navigation item is not a departure.
+  document.querySelector('.workshop-nav-v3 a[aria-current="page"]')?.addEventListener('click', event => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) event.preventDefault();
+  });
+  // Restored documents do not execute the script again. Only a genuine
+  // history return (persisted pageshow) changes a restored document.
+  addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    const last = variants.findIndex(item => item.id === read());
+    current = ((last < 0 ? current : last) + 1) % variants.length;
+    display();
+  });
+})();
+</script>
+</main>
+<footer>© 2026 Last Lantern Workshop™</footer>
+</body>
+</html>

@@ -128,6 +128,34 @@ try:
             inspect('blossom');choose('Observe / Tend orchard');inspect('seed');choose('Reflect on seed')
             assert 'Chapter Two Complete' in text('#ending-title');snap('chapter-two-ending')
             page.reload();choose('Continue');assert 'Chapter Two Complete' in text('#ending-title')
+            choose('Continue to Chapter Three');room('The Square of Missing Signs');snap('square')
+            inspect('selector');choose('Operate keyed lock');assert 'closed' in text('#feedback')
+            inspect('key');extract('KEY');inspect('directory');apply('KEY');assert 'Envelope — Post Office' in text('#object-description')
+            inspect('selector');choose('Select Envelope');choose('Operate keyed lock');assert 'without KEY' in text('#feedback')
+            inspect('directory');extract('KEY');inspect('key');apply('KEY');choose('Operate keyed lock')
+            choose('Enter the Post Office →');room('The Post Office of Lost Letters');snap('post-office')
+            inspect('dispatch');choose('Send letter');assert 'returned' in text('#feedback')
+            inspect('clockkeeper');extract('FROM');inspect('mapmaker');apply('FROM');assert 'cannot designate' in text('#feedback')
+            extract('TO');choose('FROM');apply('FROM');inspect('clockkeeper');choose('TO');apply('TO')
+            inspect('dispatch');choose('Send letter');inspect('yard');choose('Operate postal-yard latch');choose('Enter the clock bridge →')
+            room('The Bridge of Borrowed Time');snap('clock-bridge')
+            inspect('sync');choose('Synchronize dials');assert 'fixed master' in text('#feedback')
+            inspect('master');extract('FOLLOWING');inspect('service');extract('REFERENCE')
+            inspect('master');apply('REFERENCE');inspect('service');choose('FOLLOWING');apply('FOLLOWING')
+            inspect('sync');choose('Synchronize dials');assert '6:00' in text('#side')
+            inspect('bridge');choose('Lower bridge');choose('Cross bridge');assert 'Far side' in text('#side')
+            page.reload();choose('Continue');assert 'Far side' in text('#side');choose('Enter the Hall of Names →')
+            room('The Hall of Names');snap('hall-of-names')
+            inspect('frame');choose('Verify registration');assert 'legible' in text('#feedback')
+            inspect('plaque');extract('LEGIBLE');inspect('register');apply('LEGIBLE')
+            inspect('residentlabel');extract('RESIDENT');inspect('edda');apply('RESIDENT')
+            inspect('homelabel');extract('HOME');inspect('bellhouse');apply('HOME')
+            inspect('frame');choose('Verify registration');inspect('restored');choose('Read restored entry')
+            assert 'Chapter Three Complete' in text('#ending-title');snap('chapter-three-ending')
+            page.reload();choose('Continue');assert 'Chapter Three Complete' in text('#ending-title')
+            choose('Return to the world');choose('← Return');room('The Bridge of Borrowed Time')
+            inspect('winch');choose('Return via winch');choose('← Return');room('The Post Office of Lost Letters')
+            choose('← Return');room('The Square of Missing Signs');choose('← Return');room('The Orchard of Lantern Moths')
             choose('Return to the world');choose('← Return');room('The Garden of Mirrors')
             choose('← Return');room('The Garden of Rain');assert 'Far side' in text('#side')
             inspect('ledge');choose('Return via maintenance ledge');choose('← Return');room('The Glasshouse of Small Beginnings')
@@ -166,12 +194,25 @@ try:
                 assert 'error' not in page.locator('#feedback').get_attribute('class'),(command,text('#feedback'))
             assert 'Chapter Two complete' in text('#world-state')
             assert 'Chapter Two Complete' in text('#ending-title')
+            for command in [
+                'forward','extract key KEY','apply directory KEY','select-envelope','extract directory KEY','apply key KEY','key-lock','forward',
+                'extract mapmaker TO','extract clockkeeper FROM','apply clockkeeper TO','apply mapmaker FROM','send-letter','yard-latch','forward',
+                'extract master FOLLOWING','extract service REFERENCE','apply master REFERENCE','apply service FOLLOWING','synchronize','bridge-toggle','cross-bridge','forward',
+                'extract plaque LEGIBLE','apply register LEGIBLE','extract residentlabel RESIDENT','apply edda RESIDENT','extract homelabel HOME','apply bellhouse HOME','register-pair','read-entry'
+            ]:
+                page.locator('#command-input').focus()
+                page.keyboard.press('Control+A')
+                page.keyboard.type(command)
+                page.keyboard.press('Enter')
+                assert 'error' not in page.locator('#feedback').get_attribute('class'),(command,text('#feedback'))
+            assert 'Chapter Three complete' in text('#world-state')
+            assert 'Chapter Three Complete' in text('#ending-title')
             assert page.locator('#victory').is_visible()
             assert page.locator('#theme').count()==1
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
             snap('text-ending')
             assert not errors,errors
-            print(f'{label}: WBW eight rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
+            print(f'{label}: WBW twelve rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
 
             # Separate interactive adventure engine prototype: test public reader on both viewports.
             assert page.goto(origin+'/support.html').ok

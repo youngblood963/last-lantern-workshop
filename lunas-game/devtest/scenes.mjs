@@ -61,7 +61,7 @@ export function paintScene(canvas,i,s,boatX=null){
   oval(122,520,42,9,'#526b5170');poly([[86,450],[101,432],[141,432],[159,450],[151,516],[94,516]],grad(86,450,159,516,['#a47a5c','#d1b080','#92634c']),'#775e48');oval(122,434,28,10,'#b1d7d1','#5d8e8d');oval(122,434,22,6,'#6ca6ad');
   if(!has(s,'vessel','WATERTIGHT')){line([[149,481],[159,491],[154,507],[165,520]],'#8fcbd1',4);oval(163,523,25,6,'#8fcbd180');}
   // Boat remains on its actual bank; hull and waterline vary with properties.
-  let x=boatX??(s.boatSide==='near'?244:724),y=has(s,'boat','FLOATING')?445:483;
+  let x=boatX??(s.boatSide==='near'?350:646),y=has(s,'boat','FLOATING')?445:483;
   oval(x,y+40,114,13,'#406b6570');poly([[x-113,y-12],[x-65,y-36],[x+53,y-36],[x+114,y-12],[x+84,y+29],[x-76,y+29]],grad(x-113,y,x+114,y,['#755843','#b58b5d','#725840']),'#4d5142',3);poly([[x-95,y-12],[x-57,y-25],[x+50,y-25],[x+93,y-12],[x+67,y+5],[x-62,y+5]],'#725d48','#ceb38a');for(let k=-60;k<65;k+=42)line([[x+k,y-27],[x+k,y+6]],'#d1b38b',7);
   line([[x-75,y+12],[x+85,y+12]],has(s,'boat','WATERTIGHT')?'#caf0db':'#b5c4a3',4);if(!has(s,'boat','WATERTIGHT'))line([[x+17,y+8],[x+11,y+16],[x+24,y+25]],'#597a83',3);
   if(has(s,'boat','FLOATING'))for(let k=0;k<3;k++)line([[x-85+k*12,y+42+k*8],[x+85-k*12,y+42+k*8]],'#d1e6d2a0',2);

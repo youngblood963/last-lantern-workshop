@@ -87,6 +87,52 @@ try:
             inspect('crystal');extract('LUMINOUS');inspect('lamp');apply('LUMINOUS')
             inspect('manuscript');choose('Read manuscript')
             assert page.locator('#victory').is_visible();snap('ending')
+            # Music is a single optional player started by the initial genuine click.
+            assert page.locator('#theme').count()==1
+            page.wait_for_function("document.getElementById('theme').readyState >= 2",timeout=25000)
+            assert abs(page.locator('#theme').evaluate('(a)=>a.duration')-178.272)<1
+            assert page.locator('#theme').evaluate('(a)=>!a.paused')
+            assert page.locator('#theme').evaluate('(a)=>a.volume')==0.3
+            choose('Music On');assert page.locator('#theme').evaluate('(a)=>a.paused && a.muted')
+            page.locator('#music-volume').fill('67');assert text('#music-percent')=='67%'
+            page.reload();choose('Continue');assert text('#music-toggle')=='Music Off' and text('#music-percent')=='67%'
+            choose('Music Off');page.wait_for_function("!document.getElementById('theme').paused")
+            choose('Continue to Chapter Two');room('The Glasshouse of Small Beginnings');snap('glasshouse')
+            assert page.locator('#theme').evaluate('(a)=>!a.paused')
+            inspect('bed');choose('Tend seedling');assert 'both' in text('#feedback')
+            inspect('sunstone');extract('WARM');inspect('bed');apply('WARM');choose('Tend seedling');assert 'both' in text('#feedback')
+            inspect('moss');extract('MOIST');inspect('bed');apply('MOIST');choose('Tend seedling')
+            assert 'sturdy living vine' in text('#object-description')
+            choose('↶ Undo');inspect('bed');assert 'seedling' in text('#object-description')
+            inspect('bed');choose('Tend seedling');choose('Climb the trellis →');room('The Garden of Rain');snap('rain')
+            inspect('path');choose('Cross stepping stones');assert 'unsafe' in text('#feedback')
+            inspect('vessel');extract('WATERTIGHT');inspect('trough');apply('WATERTIGHT')
+            inspect('stone');extract('POROUS');inspect('trough');apply('POROUS');assert 'conflict' in text('#feedback')
+            inspect('basin');apply('POROUS');inspect('sluice');choose('Turn sluice lever')
+            assert 'Dry path' in text('#side')
+            inspect('path');choose('Cross stepping stones');assert 'Far side' in text('#side')
+            page.reload();choose('Continue');assert 'Far side' in text('#side')
+            inspect('ledge');choose('Return via maintenance ledge');inspect('sluice');choose('Turn sluice lever');assert 'Flooded path' in text('#side')
+            choose('Turn sluice lever');inspect('path');choose('Cross stepping stones');choose('Enter mirror court →')
+            room('The Garden of Mirrors');snap('mirrors')
+            inspect('crystal');extract('LUMINOUS');inspect('lamp');apply('LUMINOUS')
+            inspect('sample');extract('TRANSPARENT');inspect('shutter');apply('TRANSPARENT')
+            inspect('plate');extract('REFLECTIVE');inspect('mirror');apply('REFLECTIVE')
+            choose('Enter orchard →');assert 'beam' in text('#feedback')
+            inspect('mirror');choose('Rotate mirror');assert 'Beam reaches receiver' in text('#side')
+            choose('Enter orchard →');room('The Orchard of Lantern Moths');snap('orchard')
+            inspect('blossom');choose('Observe / Tend orchard');assert 'need' in text('#feedback')
+            inspect('herbs');extract('FRAGRANT');inspect('blossom');apply('FRAGRANT')
+            inspect('pot');extract('BLOOMING');inspect('blossom');apply('BLOOMING')
+            inspect('crystal');extract('LUMINOUS');inspect('lantern');apply('LUMINOUS')
+            inspect('blossom');choose('Observe / Tend orchard');inspect('seed');choose('Reflect on seed')
+            assert 'Chapter Two Complete' in text('#ending-title');snap('chapter-two-ending')
+            page.reload();choose('Continue');assert 'Chapter Two Complete' in text('#ending-title')
+            choose('Return to the world');choose('← Return');room('The Garden of Mirrors')
+            choose('← Return');room('The Garden of Rain');assert 'Far side' in text('#side')
+            inspect('ledge');choose('Return via maintenance ledge');choose('← Return');room('The Glasshouse of Small Beginnings')
+            choose('← Return');room('The Archive of Quiet Things')
+
             page.reload();choose('Continue');assert page.locator('#victory').is_visible()
             choose('Return to the world');choose('← Return');inspect('boat');choose('Launch / Cross')
             assert 'Near bank' in text('#side');page.reload();choose('Continue')
@@ -107,10 +153,25 @@ try:
                 page.keyboard.press('Enter')
             assert page.locator('#victory').is_visible()
             assert 'Chapter One complete' in text('#world-state')
+            for command in [
+                'forward','extract moss MOIST','apply bed MOIST','extract sunstone WARM','apply bed WARM','tend','forward',
+                'extract stone POROUS','apply basin POROUS','extract vessel WATERTIGHT','apply trough WATERTIGHT','sluice','cross-path','forward',
+                'extract plate REFLECTIVE','apply mirror REFLECTIVE','rotate','extract sample TRANSPARENT','apply shutter TRANSPARENT','extract crystal LUMINOUS','apply lamp LUMINOUS','forward',
+                'extract pot BLOOMING','apply blossom BLOOMING','extract herbs FRAGRANT','apply blossom FRAGRANT','extract crystal LUMINOUS','apply lantern LUMINOUS','observe','inspect-seed'
+            ]:
+                page.locator('#command-input').focus()
+                page.keyboard.press('Control+A')
+                page.keyboard.type(command)
+                page.keyboard.press('Enter')
+                assert 'error' not in page.locator('#feedback').get_attribute('class'),(command,text('#feedback'))
+            assert 'Chapter Two complete' in text('#world-state')
+            assert 'Chapter Two Complete' in text('#ending-title')
+            assert page.locator('#victory').is_visible()
+            assert page.locator('#theme').count()==1
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
             snap('text-ending')
             assert not errors,errors
-            print(f'{label}: WBW four rooms, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
+            print(f'{label}: WBW eight rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
 
             # Separate interactive adventure engine prototype: test public reader on both viewports.
             assert page.goto(origin+'/support.html').ok

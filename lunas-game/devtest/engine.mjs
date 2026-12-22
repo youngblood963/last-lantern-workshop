@@ -1,10 +1,12 @@
+import {LIBRARY,LIBRARY_WORDS,libraryInitial,libraryValid,libraryReady,libraryAccessible,libraryConflict,libraryDescribe,libraryLocal,libraryCommands,LIBRARY_REFLECTION} from './library.mjs';
+export {LIBRARY_REFLECTION};
 import {CITY,CITY_WORDS,cityInitial,cityValid,cityReady,cityAccessible,cityConflict,cityDescribe,cityLocal,cityCommands,CITY_REFLECTION} from './city.mjs';
 export {CITY_REFLECTION};
 import {GARDENS,GARDEN_WORDS,warmBed,dryPath,beam,orchardReady,gardenDescribe,REFLECTION} from './gardens.mjs';
 export {warmBed,dryPath,beam,orchardReady,REFLECTION};
 const clone=x=>JSON.parse(JSON.stringify(x));
 const word=(label,effect)=>({label,effect});
-export const SEMANTICS={...GARDEN_WORDS,...CITY_WORDS,
+export const SEMANTICS={...GARDEN_WORDS,...CITY_WORDS,...LIBRARY_WORDS,
  LOCKED:word('LOCKED','An invisible seal holds a closable mechanism shut.'),
  SLEEPING:word('SLEEPING','At rest, unaware of the world.'),
  HEAVY:word('HEAVY','Weighted as though anchored to earth; a counterweight sinks. FLOATING permits movement despite weight.'),
@@ -36,12 +38,12 @@ export const ROOMS=[
  lamp:obj('Desk lamp',['LUMINOUS'],[48,48,18,31],'The lamp directs light onto the reading desk.'),
  plaque:obj('Brass plaque',['LEGIBLE'],[82,36,21,28],'The plaque contains ordinary writing.'),
  manuscript:obj('Obscure manuscript',['LEGIBLE'],[63,75,27,29],'The manuscript contains ordinary writing, not extractable magical tokens.')},initial:{LUMINOUS:'crystal',LEGIBLE:'plaque'}},
- ...GARDENS,...CITY
+ ...GARDENS,...CITY,...LIBRARY
 ];
 export const FINAL='They thought the world was finished because everything had a name. But a name is not a prison. A word is a door. And every door leads somewhere.';
 export const SAVE='llw.wbw.chapter1.v1';
-export function initialRoom(i){return {owners:{...ROOMS[i].initial},moved:false,side:'near',boatSide:'near',read:false,...(i===4?{grown:false}:i===5?{sluice:'path'}:i===6?{aligned:false}:i===7?{pollinated:false}:cityInitial(i))};}
-export function initial(){return {version:3,room:0,rooms:ROOMS.map((_,i)=>initialRoom(i))};}
+export function initialRoom(i){return {owners:{...ROOMS[i].initial},moved:false,side:'near',boatSide:'near',read:false,...(i===4?{grown:false}:i===5?{sluice:'path'}:i===6?{aligned:false}:i===7?{pollinated:false}:i<12?cityInitial(i):libraryInitial(i))};}
+export function initial(){return {version:4,room:0,rooms:ROOMS.map((_,i)=>initialRoom(i))};}
 export function has(s,id,w){return s.owners[w]===id;}
 export function wordsAt(s,id){return Object.keys(s.owners).filter(w=>s.owners[w]===id);}
 export function book(s){return wordsAt(s,null);}
@@ -50,18 +52,19 @@ export const sound=(s,id)=>has(s,id,'RINGING')&&!has(s,id,'MUFFLED');
 export const doorOpen=s=>sound(s,'bell')&&!sound(s,'chime');
 export const seaworthy=s=>has(s,'boat','FLOATING')&&has(s,'boat','WATERTIGHT');
 export const canRead=s=>has(s,'lamp','LUMINOUS')&&has(s,'manuscript','LEGIBLE');
-export const ready=(i,s)=>i===0?gateOpen(s)&&s.moved:i===1?doorOpen(s):i===2?s.side==='far'&&s.boatSide==='far'&&seaworthy(s):i===3?canRead(s)&&s.read:i===4?s.grown:i===5?s.side==='far':i===6?beam(s):i===7?s.read:cityReady(i,s);
+export const ready=(i,s)=>i===0?gateOpen(s)&&s.moved:i===1?doorOpen(s):i===2?s.side==='far'&&s.boatSide==='far'&&seaworthy(s):i===3?canRead(s)&&s.read:i===4?s.grown:i===5?s.side==='far':i===6?beam(s):i===7?s.read:i<12?cityReady(i,s):libraryReady(i,s);
 export const complete=s=>ready(0,s.rooms[0])&&ready(1,s.rooms[1])&&seaworthy(s.rooms[2])&&canRead(s.rooms[3])&&s.rooms[3].read;
 export const chapterTwoComplete=s=>s.rooms[7].read&&s.rooms[7].pollinated;
 export const chapterThreeComplete=s=>s.rooms[11].registered&&s.rooms[11].read;
-export function accessible(i,s,id){if(!Object.hasOwn(ROOMS[i].objects,id))return false;if(i>=8)return cityAccessible(i,s,id);if(i===5){if(id==='ledge')return s.side==='far';return s.side==='near'||id==='path';}if(i===7&&id==='seed')return s.pollinated;if(i!==2)return true;if(id==='boat')return s.side===s.boatSide;if(id==='buoy'||id==='vessel')return s.side==='near';if(id==='bank')return s.side==='far';return true;}
+export const chapterFourComplete=s=>s.rooms[15].accepted&&s.rooms[15].read;
+export function accessible(i,s,id){if(!Object.hasOwn(ROOMS[i].objects,id))return false;if(i>=12)return libraryAccessible(i,s,id);if(i>=8)return cityAccessible(i,s,id);if(i===5){if(id==='ledge')return s.side==='far';return s.side==='near'||id==='path';}if(i===7&&id==='seed')return s.pollinated;if(i!==2)return true;if(id==='boat')return s.side===s.boatSide;if(id==='buoy'||id==='vessel')return s.side==='near';if(id==='bank')return s.side==='far';return true;}
 export function describe(i,s,id){
  let d;
  if(i===0)d={gate:gateOpen(s)?'The counterweight has lifted the unlocked gate.':has(s,'gate','LOCKED')?'The lowered iron gate is sealed shut.':'The seal is gone, but the unweighted mechanism leaves the gate lowered.',counterweight:has(s,'counterweight','HEAVY')?'The weighted block hangs low; it pulls on the gate rope.':'The light block hangs high, unable to lift the gate.',guard:has(s,'guard','SLEEPING')?'The guard is peacefully asleep.':'The guard blinks awake, bewildered.',statue:s.moved?'The statue rests off the path.':has(s,'statue','FLOATING')?'The statue hovers above the passage, still in the way.':'A stone figure obstructs the passage.',brazier:has(s,'brazier','BURNING')?'A warm flame dances in the bowl.':'The bronze bowl is dark and cold.',vase:has(s,'vase','FRAGILE')?'Delicate pottery, fine cracks shimmer.':'The pottery has a firm smooth surface.',crystal:has(s,'crystal','FLOATING')?'The crystal hangs in the air.':'The crystal rests on its pedestal.'}[id];
  else if(i===1)d=id==='door'?(doorOpen(s)?'The listening door stands open.':'The listening door is closed. It listens for the clear bell, without the chime.'):id==='bench'?'A quiet seat beneath the arches.':sound(s,id)?'The instrument sounds clearly; waves ripple outward.':has(s,id,'RINGING')?'The instrument vibrates beneath a thick cover, but its sound is muffled.':has(s,id,'MUFFLED')?'A thick covering absorbs vibration; the instrument is quiet.':'The instrument is silent.';
  else if(i===2)d={boat:(s.boatSide==='near'?'The boat is on the near bank. ':'The boat is on the far bank. ')+(has(s,'boat','FLOATING')?'It floats at the waterline. ':'It rests ashore. ')+(has(s,'boat','WATERTIGHT')?'The hull holds out water.':'The hull is not watertight.'),buoy:has(s,'buoy','FLOATING')?'The buoy hovers above the water.':'The buoy has settled in the shallows, safely within reach.',vessel:has(s,'vessel','WATERTIGHT')?'The sealed vessel holds water beneath its clear lid.':'A harmless trickle leaks from the vessel.',rope:'A rope runs between both banks, tethered to the boat. Pull it to recall the empty boat.',bank:'The winding path leads to the archive.'}[id];
  else if(i===3)d={crystal:has(s,'crystal','LUMINOUS')?'Pale light shines from the crystal.':'The crystal is dark.',lamp:has(s,'lamp','LUMINOUS')?'Warm light illuminates the reading desk.':'The lamp is dim; the manuscript lies in shadow.',plaque:has(s,'plaque','LEGIBLE')?'Inscription: “All things hold meaning.”':'The inscription blurs into unreadable writing.',manuscript:has(s,'manuscript','LEGIBLE')?(has(s,'lamp','LUMINOUS')?'The writing is legible, and the lamp illuminates it.':'The writing is legible but too dim to read.'):'Its ordinary writing is obscure and unintelligible.'}[id];
- else d=i<8?gardenDescribe(i,s,id):cityDescribe(i,s,id);
+ else d=i<8?gardenDescribe(i,s,id):i<12?cityDescribe(i,s,id):libraryDescribe(i,s,id);
  return d+' '+wordsAt(s,id).map(w=>SEMANTICS[w].effect).join(' ');
 }
 const fail=message=>({ok:false,message});const pass=(state,message)=>({ok:true,state,message});
@@ -73,7 +76,7 @@ export function local(i,s,a){const n=clone(s),{type,id,word}=a;const o=ROOMS[i].
   if(s.owners[word]!==null)return fail('Choose a word held in this page first.');
   if(!o.accept.includes(word))return fail(word+' cannot take hold here. '+o.why+' It stays safely in your book.');
   if(i===5&&['trough','basin'].includes(id)&&((word==='POROUS'&&has(s,id,'WATERTIGHT'))||(word==='WATERTIGHT'&&has(s,id,'POROUS'))))return fail('WATERTIGHT and POROUS conflict on the same surface. The word stays safely in your book.');
-  const conflict=cityConflict(i,s,id,word);if(conflict)return fail(conflict);
+  const conflict=i>=12?libraryConflict(i,s,id,word):cityConflict(i,s,id,word);if(conflict)return fail(conflict);
   n.owners[word]=id;return pass(n,word+' now belongs to '+o.name+'.');
  }
  if(i===0&&type==='move'){if(s.moved)return fail('The statue is already beside the path.');if(has(s,'statue','HEAVY')&&!has(s,'statue','FLOATING'))return fail('The statue will not budge while held down by weight.');n.moved=true;return pass(n,'The statue rests beside the passage.');}
@@ -86,14 +89,15 @@ export function local(i,s,a){const n=clone(s),{type,id,word}=a;const o=ROOMS[i].
  if(i===6&&type==='rotate'){n.aligned=!s.aligned;return pass(n,n.aligned?'The mirror points toward the receiver.':'The mirror points toward the empty wall.');}
  if(i===7&&type==='observe'){if(s.pollinated)return fail('The moths have already pollinated the orchard.');if(!orchardReady(s))return fail('The moths need an illuminated, open, fragrant blossom.');n.pollinated=true;return pass(n,'The moths gather and pollinate the blossom. A seed forms.');}
  if(i===7&&type==='inspect-seed'){if(!s.pollinated)return fail('No seed has formed yet.');if(s.read)return fail('You have already reflected on the seed.');n.read=true;return pass(n,'Meaning grows between things. The Gardens of Meaning is complete.');}
- if(i>=8&&typeof type==='string'){const result=cityLocal(i,s,n,a,pass,fail);if(result)return result;}
+ if(i>=12&&typeof type==='string'){const result=libraryLocal(i,s,n,a,pass,fail);if(result)return result;}
+ if(i>=8&&i<12&&typeof type==='string'){const result=cityLocal(i,s,n,a,pass,fail);if(result)return result;}
  return fail('That action is not available here.');
 }
 export function reduce(s,a){if(!a||typeof a!=='object')return fail('Choose a valid action.');let i=s.room,r=s.rooms[i],n=clone(s);
  if(a.type==='reset'){n.rooms[i]=initialRoom(i);return pass(n,'This location is restored. Other pages remain as left.');}
  if(a.type==='forward'){
-  if(i===11)return fail('The next chapter is not yet available.');
-  if(!ready(i,r))return fail(i===0?(!gateOpen(r)?'The gate must be unlocked and lifted.':'The statue still obstructs the passage.'):i===1?'The door needs the clear ceremonial bell and a quiet chime.':i===2?'Cross safely to the far bank first.':i===3?'Read the manuscript in the archive first.':i===4?'Tend the seedling to grow a climbable vine.':i===5?'Cross the dry stepping stones first.':i===6?'The beam must reach the receiver.':i===7?'Reflect on the orchard seed first.':i===8?'Release the physical Post Office passage latch first.':i===9?'Deliver the letter and release the yard latch first.':'Cross the lowered bridge first.');
+  if(i===15)return fail('The next chapter is not yet available.');
+  if(!ready(i,r))return fail(i===0?(!gateOpen(r)?'The gate must be unlocked and lifted.':'The statue still obstructs the passage.'):i===1?'The door needs the clear ceremonial bell and a quiet chime.':i===2?'Cross safely to the far bank first.':i===3?'Read the manuscript in the archive first.':i===4?'Tend the seedling to grow a climbable vine.':i===5?'Cross the dry stepping stones first.':i===6?'The beam must reach the receiver.':i===7?'Reflect on the orchard seed first.':i===8?'Release the physical Post Office passage latch first.':i===9?'Deliver the letter and release the yard latch first.':i===10?'Cross the lowered bridge first.':i===11?'Read the restored entry first.':i===12?'Verify the catalog first.':i===13?'Compare the witness statements first.':'Verify the evidence ledger first.');
   n.room=i+1;return pass(n,'You enter '+ROOMS[n.room].name+'.');
  }
  if(a.type==='back'){
@@ -103,9 +107,9 @@ export function reduce(s,a){if(!a||typeof a!=='object')return fail('Choose a val
  }
  let result=local(i,r,a);if(!result.ok)return result;n.rooms[i]=result.state;return pass(n,result.message);
 }
-function roomValid(r,i){return r&&r.owners&&Object.keys(r.owners).length===Object.keys(ROOMS[i].initial).length&&Object.keys(ROOMS[i].initial).every(w=>Object.hasOwn(r.owners,w)&&(r.owners[w]===null||ROOMS[i].objects[r.owners[w]]?.accept.includes(w)))&&book(r).length<=2&&typeof r.moved==='boolean'&&typeof r.read==='boolean'&&['near','far'].includes(r.side)&&['near','far'].includes(r.boatSide)&&(i!==4||typeof r.grown==='boolean')&&(i!==5||(['path','basin'].includes(r.sluice)&&!(r.owners.WATERTIGHT===r.owners.POROUS&&r.owners.WATERTIGHT!==null)))&&(i!==6||typeof r.aligned==='boolean')&&(i!==7||(typeof r.pollinated==='boolean'&&(!r.read||r.pollinated)))&&cityValid(i,r);}
-export const valid=s=>!!s&&s.version===3&&Number.isInteger(s.room)&&s.room>=0&&s.room<12&&Array.isArray(s.rooms)&&s.rooms.length===12&&s.rooms.every(roomValid);
-export function migrate(s){if(valid(s))return s;const count=s?.version===1?4:s?.version===2?8:0;if(count&&Number.isInteger(s.room)&&s.room>=0&&s.room<count&&Array.isArray(s.rooms)&&s.rooms.length===count&&s.rooms.every(roomValid))return {...s,version:3,rooms:[...s.rooms,...Array.from({length:12-count},(_,i)=>initialRoom(i+count))]};return null;}
+function roomValid(r,i){return r&&r.owners&&Object.keys(r.owners).length===Object.keys(ROOMS[i].initial).length&&Object.keys(ROOMS[i].initial).every(w=>Object.hasOwn(r.owners,w)&&(r.owners[w]===null||ROOMS[i].objects[r.owners[w]]?.accept.includes(w)))&&book(r).length<=2&&typeof r.moved==='boolean'&&typeof r.read==='boolean'&&['near','far'].includes(r.side)&&['near','far'].includes(r.boatSide)&&(i!==4||typeof r.grown==='boolean')&&(i!==5||(['path','basin'].includes(r.sluice)&&!(r.owners.WATERTIGHT===r.owners.POROUS&&r.owners.WATERTIGHT!==null)))&&(i!==6||typeof r.aligned==='boolean')&&(i!==7||(typeof r.pollinated==='boolean'&&(!r.read||r.pollinated)))&&(i<12?cityValid(i,r):libraryValid(i,r));}
+export const valid=s=>!!s&&s.version===4&&Number.isInteger(s.room)&&s.room>=0&&s.room<16&&Array.isArray(s.rooms)&&s.rooms.length===16&&s.rooms.every(roomValid);
+export function migrate(s){if(valid(s))return s;const count=s?.version===1?4:s?.version===2?8:s?.version===3?12:0;if(count&&Number.isInteger(s.room)&&s.room>=0&&s.room<count&&Array.isArray(s.rooms)&&s.rooms.length===count&&s.rooms.every(roomValid))return {...s,version:4,rooms:[...s.rooms,...Array.from({length:16-count},(_,i)=>initialRoom(i+count))]};return null;}
 export class Game{
  constructor(storage=null){this.storage=storage;this.state=initial();this.history=[];this.loaded=false;this.storageError=false;try{let p=JSON.parse(storage?.getItem(SAVE)||'null');if(p&&migrate(p.state)&&Array.isArray(p.history)&&p.history.every(x=>migrate(x))){this.state=migrate(p.state);this.history=p.history.slice(-120).map(migrate);this.loaded=true;}}catch{this.storageError=true;}}
  save(){try{this.storage?.setItem(SAVE,JSON.stringify({state:this.state,history:this.history}));}catch{this.storageError=true;}}
@@ -115,4 +119,4 @@ export class Game{
  restart(){this.state=initial();this.history=[];this.save();return {ok:true,message:'A new campaign begins.'};}
 }
 export function commands(s){let i=s.room,r=s.rooms[i];let list=[];for(const [id,o] of Object.entries(ROOMS[i].objects)){if(!accessible(i,r,id))continue;list.push({cmd:'inspect '+id,label:'Inspect '+o.name});for(const w of wordsAt(r,id))list.push({cmd:'extract '+id+' '+w,label:'Extract '+w+' from '+o.name});for(const w of book(r))list.push({cmd:'apply '+id+' '+w,label:'Apply '+w+' to '+o.name});}
- if(i===0)list.push({cmd:'move',label:'Move statue'});if(i===2){list.push({cmd:'cross',label:'Launch / cross'},{cmd:'recall',label:'Recall boat'});}if(i===3)list.push({cmd:'read',label:'Read manuscript'});if(i===4)list.push({cmd:'tend',label:'Tend seedling'});if(i===5){if(r.side==='near')list.push({cmd:'sluice',label:'Turn sluice lever'});list.push({cmd:'cross-path',label:r.side==='near'?'Cross stepping stones':'Return via maintenance ledge'});}if(i===6)list.push({cmd:'rotate',label:'Rotate mirror'});if(i===7){list.push({cmd:'observe',label:'Observe / Tend orchard'});if(r.pollinated)list.push({cmd:'inspect-seed',label:'Reflect on seed'});}if(i>=8)list.push(...cityCommands(i,r));if(i<11)list.push({cmd:'forward',label:'Travel onward'});if(i>0)list.push({cmd:'back',label:'Return'});list.push({cmd:'undo',label:'Undo'},{cmd:'reset',label:'Reset location'});return list;}
+ if(i===0)list.push({cmd:'move',label:'Move statue'});if(i===2){list.push({cmd:'cross',label:'Launch / cross'},{cmd:'recall',label:'Recall boat'});}if(i===3)list.push({cmd:'read',label:'Read manuscript'});if(i===4)list.push({cmd:'tend',label:'Tend seedling'});if(i===5){if(r.side==='near')list.push({cmd:'sluice',label:'Turn sluice lever'});list.push({cmd:'cross-path',label:r.side==='near'?'Cross stepping stones':'Return via maintenance ledge'});}if(i===6)list.push({cmd:'rotate',label:'Rotate mirror'});if(i===7){list.push({cmd:'observe',label:'Observe / Tend orchard'});if(r.pollinated)list.push({cmd:'inspect-seed',label:'Reflect on seed'});}if(i>=12)list.push(...libraryCommands(i,r));else if(i>=8)list.push(...cityCommands(i,r));if(i<15)list.push({cmd:'forward',label:'Travel onward'});if(i>0)list.push({cmd:'back',label:'Return'});list.push({cmd:'undo',label:'Undo'},{cmd:'reset',label:'Reset location'});return list;}

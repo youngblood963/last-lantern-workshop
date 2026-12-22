@@ -1,8 +1,10 @@
+import {paintLibrary} from './library-art.mjs';
 import {paintCity} from './city-art.mjs';
 import {paintGarden} from './garden-art.mjs';
 import {has,sound,doorOpen,seaworthy} from './engine.mjs';
 import {paint as courtyard} from './art.mjs';
 export function paintScene(canvas,i,s,boatX=null){
+ if(i>=12){paintLibrary(canvas,i,s);return;}
  if(i>=8){paintCity(canvas,i,s);return;}
  if(i>=4){paintGarden(canvas,i,s);return;}
  if(i===0){courtyard(canvas,s);return;}

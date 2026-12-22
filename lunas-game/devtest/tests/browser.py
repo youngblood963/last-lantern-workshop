@@ -153,6 +153,36 @@ try:
             inspect('frame');choose('Verify registration');inspect('restored');choose('Read restored entry')
             assert 'Chapter Three Complete' in text('#ending-title');snap('chapter-three-ending')
             page.reload();choose('Continue');assert 'Chapter Three Complete' in text('#ending-title')
+            choose('Continue to Chapter Four');room('The Gallery of the Single Exception');snap('exception-gallery')
+            inspect('register');choose('Verify catalog');assert 'contradicts' in text('#feedback')
+            inspect('exhibits');assert 'window 3 dark' in text('#object-description')
+            inspect('lightclaim');extract('ALL');inspect('latchclaim');apply('ALL');assert 'Only one annotation' in text('#feedback')
+            extract('SOME');inspect('lightclaim');apply('SOME');inspect('latchclaim');choose('ALL');apply('ALL')
+            inspect('register');choose('Verify catalog');choose('Enter the witness room →');room('The Room of Two Honest Witnesses');snap('witness-room')
+            inspect('seal');choose('Compare witnesses');assert 'time-indexed' in text('#feedback')
+            inspect('viewer');choose('View earlier observation');assert 'stood open' in text('#object-description')
+            page.reload();choose('Continue');inspect('viewer');assert 'stood open' in text('#object-description')
+            choose('View present observation');assert 'door is closed' in text('#object-description')
+            inspect('closedclaim');extract('THEN');inspect('openclaim');extract('NOW')
+            inspect('closedclaim');apply('NOW');inspect('openclaim');choose('THEN');apply('THEN')
+            inspect('seal');choose('Compare witnesses');choose('Enter the cabinet →');room('The Cabinet of the Unanswered Question');snap('cabinet')
+            inspect('claimc');extract('TRUE');inspect('claima');extract('FALSE');choose('TRUE');apply('TRUE')
+            inspect('claimb');extract('UNKNOWN');inspect('claimc');apply('UNKNOWN')
+            inspect('claimb');choose('FALSE');apply('FALSE')
+            inspect('ledger');choose('Verify evidence');assert 'available evidence' in text('#feedback')
+            inspect('caseb');choose('Raise inspection shutter');assert 'empty' in text('#object-description')
+            choose('Lower inspection shutter');assert 'record establishes' in text('#object-description')
+            page.reload();choose('Continue');inspect('caseb');assert 'record establishes' in text('#object-description')
+            inspect('ledger');choose('Verify evidence');choose('Enter the scriptorium →');room('The Scriptorium of the Impossible Sentence');snap('scriptorium')
+            inspect('press');choose('Print edition');assert 'no consistent truth value' in text('#feedback')
+            inspect('paradox');extract('ASSERTED');inspect('count');extract('QUOTED');choose('ASSERTED');apply('ASSERTED')
+            inspect('paradox');choose('QUOTED');apply('QUOTED')
+            inspect('press');choose('Print edition');inspect('edition');choose('Read bound edition')
+            assert 'Chapter Four Complete' in text('#ending-title');snap('chapter-four-ending')
+            page.reload();choose('Continue');assert 'Chapter Four Complete' in text('#ending-title')
+            choose('Return to the world');choose('← Return');room('The Cabinet of the Unanswered Question')
+            choose('← Return');room('The Room of Two Honest Witnesses');choose('← Return');room('The Gallery of the Single Exception')
+            choose('← Return');room('The Hall of Names')
             choose('Return to the world');choose('← Return');room('The Bridge of Borrowed Time')
             inspect('winch');choose('Return via winch');choose('← Return');room('The Post Office of Lost Letters')
             choose('← Return');room('The Square of Missing Signs');choose('← Return');room('The Orchard of Lantern Moths')
@@ -207,12 +237,25 @@ try:
                 assert 'error' not in page.locator('#feedback').get_attribute('class'),(command,text('#feedback'))
             assert 'Chapter Three complete' in text('#world-state')
             assert 'Chapter Three Complete' in text('#ending-title')
+            for command in [
+                'forward','extract latchclaim SOME','extract lightclaim ALL','apply latchclaim ALL','apply lightclaim SOME','verify-catalog','forward',
+                'view-then','extract openclaim NOW','extract closedclaim THEN','apply openclaim THEN','apply closedclaim NOW','compare-witnesses','forward',
+                'inspect-shutter','extract claima FALSE','extract claimb UNKNOWN','apply claimb FALSE','extract claimc TRUE','apply claimc UNKNOWN','apply claima TRUE','verify-evidence','forward',
+                'extract count QUOTED','extract paradox ASSERTED','apply paradox QUOTED','apply count ASSERTED','print-edition','read-edition'
+            ]:
+                page.locator('#command-input').focus()
+                page.keyboard.press('Control+A')
+                page.keyboard.type(command)
+                page.keyboard.press('Enter')
+                assert 'error' not in page.locator('#feedback').get_attribute('class'),(command,text('#feedback'))
+            assert 'Chapter Four complete' in text('#world-state')
+            assert 'Chapter Four Complete' in text('#ending-title')
             assert page.locator('#victory').is_visible()
             assert page.locator('#theme').count()==1
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
             snap('text-ending')
             assert not errors,errors
-            print(f'{label}: WBW twelve rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
+            print(f'{label}: WBW sixteen rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
 
             # Separate interactive adventure engine prototype: test public reader on both viewports.
             assert page.goto(origin+'/support.html').ok

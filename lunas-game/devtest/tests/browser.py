@@ -38,35 +38,79 @@ try:
             click('footer a[href="/lunas-game/devtest/"]')
             page.wait_for_url('**/lunas-game/devtest/')
             assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
-            assert page.locator('.object').count()==6
+            def choose(name):
+                target=page.get_by_role('button',name=name,exact=True)
+                target.tap() if touch else target.click()
+            page.on('dialog',lambda dialog:dialog.accept())
+            choose('New Game')
+            assert page.locator('.object').count()==7
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
             assert page.locator('#hint-box').is_hidden()
-            assert text('#word-count')=='0 words held'
+            def extract(word):choose('Extract '+word)
+            def apply(word):choose('Apply '+word)
+            def room(name):assert text('#location')==name
+            def snap(name):
+                if os.environ.get('LUNA_SCREENSHOTS'):
+                    Path(os.environ['LUNA_SCREENSHOTS']).mkdir(parents=True,exist_ok=True)
+                    page.screenshot(path=f"{os.environ['LUNA_SCREENSHOTS']}/{label}-{name}.png",full_page=True)
+            room('The Forgotten Courtyard')
+            snap('courtyard')
             inspect('gate');extract('LOCKED')
-            assert 'stands open' in text('#object-description')
-            assert text('#word-count')=='1 word held'
-            click('#exit')
-            assert page.locator('#victory').is_hidden()
-            inspect('guard');click('#apply')
-            assert 'stays safely' in text('#feedback') and text('#word-count')=='1 word held'
-            click('#undo')
-            assert text('#word-count')=='0 words held'
-            inspect('guard');extract('SLEEPING');assert 'awake' in text('#object-description')
-            click('#apply');assert 'asleep' in text('#object-description')
-            runreset()
-            # Both routes, deliberately not logged to avoid spoilers.
-            inspect('gate');extract('LOCKED');inspect('statue');extract('HEAVY');click('#move');inspect('gate');click('#exit')
-            assert page.locator('#victory').is_visible();click('#undo');assert page.locator('#victory').is_hidden()
-            runreset()
-            inspect('gate');extract('LOCKED');inspect('crystal');extract('FLOATING');inspect('statue');click('#apply')
-            assert 'hovers' in text('#object-description')
-            inspect('gate');click('#exit');assert page.locator('#victory').is_visible()
-            runreset();assert page.locator('#victory').is_hidden();assert text('#word-count')=='0 words held'
-            click('#hint');first=text('#hint-text');click('#hint');assert text('#hint-text')!=first
-            runreset();assert page.locator('#hint-box').is_hidden()
-            if os.environ.get('LUNA_SCREENSHOTS'):
-                page.screenshot(path=f"{os.environ['LUNA_SCREENSHOTS']}/{label}.png",full_page=True)
+            assert 'lowered' in text('#object-description')
+            inspect('guard');apply('LOCKED')
+            assert 'stays safely' in text('#feedback')
+            inspect('statue');extract('HEAVY')
+            inspect('guard');extract('SLEEPING')
+            assert 'two words' in text('#feedback')
+            inspect('statue');choose('Try moving the statue')
+            choose('Leave courtyard →')
+            assert 'lifted' in text('#feedback')
+            inspect('counterweight');apply('HEAVY')
+            choose('Leave courtyard →')
+            room('The Hall of Echoes');snap('hall')
+            inspect('chime');extract('RINGING');inspect('bell');apply('RINGING')
+            choose('Pass listening door →')
+            assert 'clear ceremonial bell' in text('#feedback')
+            inspect('bell');extract('MUFFLED');choose('Pass listening door →')
+            room('The River of Unwritten Things');snap('river')
+            inspect('boat');choose('Launch / Cross');assert 'FLOATING' in text('#feedback')
+            inspect('buoy');extract('FLOATING');inspect('boat');apply('FLOATING')
+            choose('Launch / Cross');assert 'WATERTIGHT' in text('#feedback')
+            inspect('vessel');extract('WATERTIGHT');inspect('boat');apply('WATERTIGHT')
+            choose('Launch / Cross')
+            assert 'Far bank' in text('#side')
+            page.reload();choose('Continue');assert 'Far bank' in text('#side')
+            choose('Follow archive path →')
+            room('The Archive of Quiet Things');snap('archive')
+            inspect('plaque');extract('LEGIBLE');inspect('manuscript');apply('LEGIBLE')
+            choose('Read manuscript');assert 'dark' in text('#feedback')
+            inspect('crystal');extract('LUMINOUS');inspect('lamp');apply('LUMINOUS')
+            inspect('manuscript');choose('Read manuscript')
+            assert page.locator('#victory').is_visible();snap('ending')
+            page.reload();choose('Continue');assert page.locator('#victory').is_visible()
+            choose('Return to the world');choose('← Return');inspect('boat');choose('Launch / Cross')
+            assert 'Near bank' in text('#side');page.reload();choose('Continue')
+            assert 'Near bank' in text('#side')
+            choose('Menu');choose('New Game')
+            # Second complete route via the ordinary keyboard text interface.
+            page.locator('#text-toggle').focus();page.keyboard.press('Enter')
+            assert page.locator('#text-view').is_visible()
+            for command in [
+                'extract statue HEAVY','move','apply counterweight HEAVY','extract gate LOCKED','forward',
+                'extract bell MUFFLED','extract chime RINGING','apply bell RINGING','forward',
+                'extract buoy FLOATING','extract vessel WATERTIGHT','apply boat FLOATING','apply boat WATERTIGHT','cross','forward',
+                'extract crystal LUMINOUS','apply lamp LUMINOUS','read','extract plaque LEGIBLE','apply manuscript LEGIBLE','read'
+            ]:
+                page.locator('#command-input').focus()
+                page.keyboard.press('Control+A')
+                page.keyboard.type(command)
+                page.keyboard.press('Enter')
+            assert page.locator('#victory').is_visible()
+            assert 'Chapter One complete' in text('#world-state')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+            snap('text-ending')
             assert not errors,errors
+            print(f'{label}: WBW four rooms, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
 
             # Separate interactive adventure engine prototype: test public reader on both viewports.
             assert page.goto(origin+'/support.html').ok

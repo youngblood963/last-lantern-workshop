@@ -1,3 +1,4 @@
+import {stageOnePresent,stageOneAccess,stageOneRestore,stageOneBarrier,normalizeStageOnePosition} from './stage-one.mjs';
 import {ensureAllocation} from './labor-allocation.mjs';
 import {fountainInspectionArtwork} from './fountain-inspection.mjs';
 import {activeLocation,adjacentLocations,concourseFacilities,destinationName,powerControlLocation,relatedRestoration,returnLocation} from './mall-routes.mjs';
@@ -212,9 +213,9 @@ function placeSprite(layer,item,x,y,action){
 function showRoomProps(id,enabled){
  const layer=el('room-props');layer.replaceChildren();
  const room=phase(state).rooms[id];
- if(state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
+ if(!stageOnePresent(state)&&state.era==='future'&&id==='docks'&&phase(state).majorProjects?.['central-generator']?.completed){
   placeSprite(layer,'generator',.71,.91,{label:'Central Generator',open:()=>community.locationFunction('docks')});
- }else if(state.era==='future'&&circuits[powerControlLocation(id)]&&phase(state).generators?.[powerControlLocation(id)]){
+ }else if(!stageOnePresent(state)&&state.era==='future'&&circuits[powerControlLocation(id)]&&phase(state).generators?.[powerControlLocation(id)]){
   placeSprite(layer,'generator',.71,.91,{label:'Regional generator',open:()=>generatorPanel(powerControlLocation(id))});
  }
  if(!enabled)return;
@@ -325,7 +326,7 @@ function passTime(){
  }
  button('Cancel',()=>showPanel('Options'),body);
 }
-function openRestoration(id){return community.room(id);}
+function openRestoration(id){if(!stageOneRestore(state,id)||state.era!=='future')return;return community.room(id);}
 function inspectFountain(){
  const body=openPanel('Grand Fountain');
  const picture=document.createElement('img');
@@ -372,12 +373,13 @@ function render(){
  delete el('description').dataset.storefrontPreview;
  el('description').textContent=atOpening?scene.description:state.inside?room.eras[state.era].interior:room.eras[state.era].description;
  const circuit=circuitFor(room.id);
- if(!atOpening&&state.era==='future'&&circuit){
+ if(!atOpening&&state.era==='future'&&circuit&&!stageOnePresent(state)){
   const operating=circuitPowered(state,circuit);
   const {supplied,total}=powerCoverage(state);
   el('description').textContent+=' · '+circuits[circuit].label+': '+(operating?'Region powered':'Region unpowered')+' · Power: '+supplied+'/'+total+' — '+(supplied===total?'MET':'SHORT');
  }
  el('message').hidden=true;
+ if(stageOnePresent(state)){const barriers=adjacentLocations(room.id,state.era).filter(id=>!stageOneAccess(state,id));if(barriers.length)el('description').textContent+=' '+[...new Set(barriers.map(stageOneBarrier))].join(' ');}
  const transformed=completed?completedArtwork[room.id]:null;
  if(transformed)viewport.dataset.transformation=room.id;
  else delete viewport.dataset.transformation;
@@ -402,6 +404,7 @@ function render(){
   resource.title='Daily survival requirements begin when Day 1 starts.';
  }
  const restorationShortcut=el('restoration-shortcut');
+ el('major-projects-shortcut').hidden=stageOnePresent(state);
  restorationShortcut.hidden=atOpening||state.era!=='future'||!([state.location,...relatedRestoration(state.location)].some(id=>restorationAvailable(state,id)))||(pixel&&!state.inside);
  const actions=el('actions');actions.replaceChildren();
  const navigate=sceneNavigation({
@@ -466,11 +469,12 @@ function render(){
 
  if(!state.setupActive&&room.id==='docks'&&state.era==='future'&&!state.salvaged.docks)spend('Salvage Fuel','salvage',()=>scavenge(state));
  if(room.id==='docks'&&state.era==='future'&&cleaned(state,'docks'))button('Community Chest',community.dockStorage,actions);
- if(!state.setupActive&&completed){
+ if(!state.setupActive&&completed&&!stageOnePresent(state)){
   button(completedProject.title,()=>community.locationFunction(room.id),actions);
  }
- if(state.era==='future'&&futureInterior){
-  if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
+ if(state.era==='future'&&futureInterior&&stageOneRestore(state,room.id)){
+  if(stageOnePresent(state)){if(restorationAvailable(state,room.id))button('Restore Location',()=>openRestoration(room.id),actions);}
+  else if(retailRestored(state,room.id))button('Furnishings',()=>community.furnishingMenu(room.id),actions);
   else if(restorationAvailable(state,room.id)){
    const label=pixel?(!cleaned(state,room.id)?'Clean':cleared?'Restore':'Repair'):'Restore Location';
    button(label,()=>openRestoration(room.id),actions);
@@ -526,6 +530,12 @@ function render(){
  for(const id of adjacentLocations(room.id,state.era)){
   // Keep the concealed portal route hidden until the scripted discovery.
   if(id==='storage'&&!state.portal)continue;
+  if(!stageOneAccess(state,id)){
+   const barrier=navigate(id,'Blocked · '+destinationName(id),()=>update(()=>{feedback=stageOneBarrier(id);}),{label:'Blocked · '+destinationName(id),detail:'Temporarily inaccessible'});
+   barrier.classList.add('stage-one-barrier');
+   barrier.title=stageOneBarrier(id);
+   continue;
+  }
   if(mall[id].eras[state.era].restricted){
    if(navigationMode!=='classic')navigate(id,mall[id].name,()=>update(()=>{feedback='This entrance is currently inaccessible.';}));
    continue;
@@ -539,7 +549,7 @@ function render(){
    return true;
   },{destination:destinationName(id)});
   const stores=target.links.filter(link=>/^\d+$/.test(link)).map(link=>mall[link])
-   .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted);
+   .filter(store=>store.store&&store.parent===id&&!store.eras[state.era].restricted&&stageOneAccess(state,store.id));
   if(stores.length){
    const names=stores.map(store=>store.name).join(' • ');
    const description=el('description');
@@ -550,7 +560,7 @@ function render(){
  if(room.id==='storage'&&state.portal)navigate('portal','Enter Portal',()=>travelThroughPortal(false),
   {label:state.era==='future'?'Portal to 1986':'Portal to the Future'});
  actions.append(...interactions);
- if(state.era==='future'&&!state.setupActive&&circuits[powerControlLocation(room.id)])button('Regional Power',()=>generatorPanel(powerControlLocation(room.id)),actions);
+ if(!stageOnePresent(state)&&state.era==='future'&&!state.setupActive&&circuits[powerControlLocation(room.id)])button('Regional Power',()=>generatorPanel(powerControlLocation(room.id)),actions);
  finishActions();
  if(actions.children.length>9){
   const choices=[...actions.children],pageSize=7;
@@ -783,9 +793,9 @@ function devtools(body,section){
    tool('Jump to Location',()=>{state.intro=opening.length;state.startingCashEligible=false;state.openingBeat=0;move(state,location.value,{jump:true});});backToCategory();return;
   }
   openTool('Jump to Location');
-  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';state.location=activeLocation(state.location,state.era);});
+  tool('Switch Timeline',()=>{state.era=state.era==='future'?'past':'future';state.location=activeLocation(state.location,state.era);normalizeStageOnePosition(state);});
   tool('Unlock Portal',()=>{state.portal=true;});
-  tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;});
+  tool('Complete Opening',()=>{state.intro=opening.length;state.openingBeat=0;state.startingCashEligible=false;state.portal=true;normalizeStageOnePosition(state);});
   tool('Restart Opening',()=>{Object.assign(state,{intro:0,openingBeat:0,location:'entrance',era:'future',portal:false,inside:false,history:[]});});
   back();
   text(body,'Restart Opening preserves campaign resources and does not repeat an already claimed ATM reward.');
@@ -953,6 +963,7 @@ for(const [name,action] of Object.entries(sidebarActions)){
  const node=button(name,()=>{if(!crossing&&!phase(state).results)action();},el('sidebar'));
  if(name==='Resources')node.id='resource-status';
  if(name==='Restoration')node.id='restoration-shortcut';
+ if(name==='Major Projects')node.id='major-projects-shortcut';
 }
 el('close').addEventListener('click',()=>{if(!phase(state).results)panel.close();});
 panel.addEventListener('cancel',event=>{if(phase(state).results)event.preventDefault();});

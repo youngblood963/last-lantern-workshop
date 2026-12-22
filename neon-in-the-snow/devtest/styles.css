@@ -551,3 +551,7 @@ article:has(#art-viewport[data-ready]) #offscreen-exits:not(:has(button:not([dat
 .resource-deficit{color:#ff9692}
 
 #art-viewport[data-navigation-indicators=false] .hotspot-marker{display:none}
+
+/* Stage-one barricades annotate existing exits, without replacing scene artwork. */
+.stage-one-barrier{border-color:#b79468!important;color:#ffe3b3!important}
+.scene-hotspot.stage-one-barrier .hotspot-marker{background:rgba(50,32,20,.92);border-color:#b79468;color:#ffe3b3}

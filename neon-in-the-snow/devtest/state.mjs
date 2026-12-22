@@ -1,3 +1,4 @@
+import {stageOneAccess,normalizeStageOnePosition} from './stage-one.mjs';
 import {activeLocation,adjacentLocations,returnLocation} from './mall-routes.mjs';
 import {claimSample} from './samples.mjs?v=pixel-prototype-1';
 import {campaign,migrateCampaign,logEvent} from "./campaign.mjs?v=pixel-prototype-1";
@@ -57,7 +58,7 @@ export function load(storage){
    state.history=state.history.map(activeLocation)
     .filter((id,index,route)=>id!==(route[index+1]??state.location));
   }
-  return state;
+  return normalizeStageOnePosition(state);
  }catch{return newCampaign();}
 }
 export function discoverAtm(state){
@@ -75,7 +76,7 @@ export function beginDay(state){
 }
 export function move(state,id,{jump=false,remember=true,fromExterior=false}={}){
  const from=mall[state.location],to=mall[id];
- if(!to||to.eras[state.era].restricted||(!jump&&(!adjacentLocations(from.id,state.era).includes(id)||(from.store&&!state.inside&&!(fromExterior&&['rink','arcade'].includes(from.id)&&['rink','arcade'].includes(id)))||(id==='storage'&&!state.portal))))return false;
+ if(!to||!stageOneAccess(state,id)||to.eras[state.era].restricted||(!jump&&(!adjacentLocations(from.id,state.era).includes(id)||(from.store&&!state.inside&&!(fromExterior&&['rink','arcade'].includes(from.id)&&['rink','arcade'].includes(id)))||(id==='storage'&&!state.portal))))return false;
  if(jump)state.history=[];
  else if(remember)state.history.push(state.location);
  Object.assign(state,{location:id,inside:false});

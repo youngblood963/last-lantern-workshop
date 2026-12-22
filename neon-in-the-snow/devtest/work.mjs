@@ -1,3 +1,4 @@
+import {stageOneStarted,stageOnePresent,stageOneRestore,stageOneTask,stageOneJob} from './stage-one.mjs';
 import {fountainBenefit} from './data/major-projects.mjs';
 import {laborCategories,eligibleWorkers,ensureAllocation,allocationDay,jobBudget} from './labor-allocation.mjs';
 import {cosmeticKeys,cosmeticStandards} from './cosmetic-labor.mjs';
@@ -91,6 +92,7 @@ export function task(state,id,key,color,count=1){
 export const usableStore=id=>restorable(id);
 export const repairComplete=(state,id)=>repairKeys(id).every(key=>phase(state).rooms[id]?.done[key]);
 export function restorationAvailable(state,id){
+ if(stageOnePresent(state))return stageOneRestore(state,id)&&(!cleaned(state,id)||!repairComplete(state,id));
  if(locationCompleted(state,id))return false;
  if(retailPrototype(id))return !retailRestored(state,id)||cosmeticKeys(id).length>0;
  const room=phase(state).rooms[id]||{done:{},facility:null};
@@ -162,6 +164,7 @@ function cosmeticProblem(state,id,spec,plan){
 
 export function problem(state,id,spec,name,{devtest=false,remote=false}={}){
  if(!spec)return 'Unknown task.';
+ if(!devtest&&!stageOneTask(state,id,spec))return 'Reserved for a later restoration stage.';
  if(Object.hasOwn(cosmeticStandards,spec.duration)&&!cosmeticKeys(id).includes(spec.duration))return 'This improvement is not available at this location.';
  if(id==='maintenance'&&!repairKeys(id).includes(spec.key)&&!cosmeticKeys(id).includes(spec.duration))return 'Use the Employee Service Corridor for cleaning and the Maintenance Center for infrastructure repairs.';
  if(id==='maintenance'&&!cleaned(state,'service'))return 'Clean the Employee Service Corridor first.';
@@ -398,7 +401,7 @@ function advanceLegacyClock(state,minutes,helpers=[],projectId,applyWork){
  const elapsed=Math.min(rules.end-p.minute,Math.floor(minutes));
  const target=p.minute+elapsed;
  if(elapsed>0)scheduleWorkforce(state,helpers);
- const active=Object.values(p.workers).filter(worker=>worker.job);
+ const active=Object.values(p.workers).filter(worker=>worker.job&&stageOneJob(state,worker.job));
  for(const worker of helpers)recordLabor(worker,elapsed);
  for(const worker of active)recordLabor(worker,Math.min(worker.job.left,elapsed));
  const completed=active.filter(worker=>worker.job.left<=elapsed).sort((a,b)=>a.job.left-b.job.left);
@@ -435,6 +438,7 @@ export function processHourlyScavenging(state,startMinute,endMinute,random=Math.
  return hours;
 }
 export function workProjectShift(state,id){
+ if(stageOneStarted(state))return 'Reserved for a later restoration stage.';
  const available=rules.end-phase(state).minute;
  if(available<=0)return 'Installation resumes during the next working day.';
  const shift=prepareProjectShift(state,id);
@@ -521,7 +525,7 @@ export function startWork(state,id,key,{name,color,count,position,devtest=false}
 }
 
 export function autoPlaceCommunityGoods(state){
- if(state.setupActive)return;
+ if(state.setupActive||stageOneStarted(state))return;
  for(const entry of [...state.inventory]){
   const item=items[entry?.id];
   if(!item)continue;
@@ -541,6 +545,7 @@ export function autoPlaceCommunityGoods(state){
 }
 
 export function autoPlacePurchasedFurnishings(state,id,count=1){
+ if(stageOneStarted(state))return [];
  if(!furnishings[id]||!Number.isSafeInteger(count)||count<1)return [];
  if(furnishingLabor[id]?.[0]>0&&(phase(state).labor||['coffee-table','planter'].includes(id)))return [];
  const p=phase(state),placed=[];
@@ -723,6 +728,7 @@ function independentPlan(state,id,spec){
 }
 
 function jobReady(state,job){
+ if(!stageOneJob(state,job))return false;
  if(job.project)return majorProjectProgress(state,job.project).every(row=>row.complete);
  return ownedTools(state,job.spec);
 }
@@ -754,6 +760,7 @@ export function personalFurnishing(state,id){
 }
 
 function candidates(state,labor,category){
+ if(stageOneStarted(state)&&['major','furnishing','cosmetic'].includes(category))return [];
  if(category==='major'){
   return projectDefinitions.filter(project=>project.minutes).sort((a,b)=>Number(b.location===labor.priority)-Number(a.location===labor.priority))
    .filter(project=>!phase(state).majorProjects?.[project.id]?.completed)
@@ -773,7 +780,7 @@ function candidates(state,labor,category){
    return !current||Boolean(selected&&selected!==current);
   }).map(key=>({id,spec:repairOrder(state,id,key)}));
  });
- return rows.filter(row=>row.spec).map(row=>({...row,...independentPlan(state,row.id,row.spec),key:jobIdentity(row.id,row.spec)}));
+ return rows.filter(row=>row.spec&&stageOneTask(state,row.id,row.spec)).map(row=>({...row,...independentPlan(state,row.id,row.spec),key:jobIdentity(row.id,row.spec)}));
 }
 
 function availableJob(state,labor,category,staff,budget,personalKey){
@@ -907,7 +914,7 @@ function advanceIndependentClock(state,minutes,helpers,projectId,applyWork,assis
  const start=p.minute,target=Math.min(rules.end,start+Math.floor(minutes)),labor=allocationDay(state);
  while(p.minute<target){
   const work=allocateCrews(state,labor,[...helpers,...(assistance?.crew||[])],assistance,personalKey);
-  const legacy=Object.values(p.workers).filter(w=>w.job);
+  const legacy=Object.values(p.workers).filter(w=>w.job&&stageOneJob(state,w.job));
   let step=target-p.minute;
   const rates={};
   for(const {job,crew} of work){
@@ -973,6 +980,7 @@ function workPersonalShift(state,job,crew,span){
 
 export function assistWork(state,id,minutes,{personally=false}={}){
  const p=phase(state),job=p.labor?.jobs?.[id];
+ if(job&&!stageOneJob(state,job))return 'Reserved for a later restoration stage.';
  if(!job||p.results||state.setupActive||state.era!=='future'||(state.location!==job.location&&!relatedRestoration(state.location).includes(job.location))||
   needsEntry(job.location)&&!state.inside)return 'Visit the project site during the working day.';
  if(!jobReady(state,job))return 'The project is awaiting prerequisites or tools.';

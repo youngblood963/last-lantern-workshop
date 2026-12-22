@@ -26,6 +26,8 @@ body.names-teaser > main { flex:1 0 auto; display:grid; align-content:center; ju
 .names-teaser .teaser-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; border:0; padding:12px; text-align:center; }
 @media (max-width:650px) { .teaser-art { width:100%; } body.names-teaser > main { padding:12px 6px; } }
+.teaser-dev-entrance { position:absolute; top:0; right:0; width:44px; height:44px; z-index:3; display:block; background:transparent; border:0; text-decoration:none; cursor:pointer; touch-action:manipulation; }
+.teaser-dev-entrance:focus-visible { outline:2px solid #e0c79b; outline-offset:-3px; }
 </style>
 </head>
 <body class="midnight-workshop names-teaser">
@@ -53,6 +55,7 @@ body.names-teaser > footer { flex:0 0 auto; color:#bfb2a1; background:#131313; b
 <figure id="teaser-art" class="teaser-art" aria-label="The Names We Lost — Coming Soon">
 <!-- Registry is built synchronously below. All four images are fetched in the same fixed frame. -->
 <noscript><img data-teaser-visible="true" src="/assets/workshop/the-names-we-lost-01.webp?v=2" alt="The Names We Lost — Coming Soon" width="1672" height="941" style="max-width:100%;height:auto"></noscript>
+<a class="teaser-dev-entrance" href="/tnwl-review-693afcc6ba.html" rel="nofollow" aria-label="Open development review"></a>
 </figure>
 <script>
 (() => {

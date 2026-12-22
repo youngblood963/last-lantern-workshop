@@ -30,11 +30,31 @@ try:
             def inspect(id):click(f'[data-id="{id}"]')
             def extract(word):click(f'[data-extract="{word}"]')
             def runreset():click('#reset')
+            # Public landing and fixed-release play entry, without exposing DEVTEST in navigation.
+            assert page.goto(origin+'/').ok
+            click('.workshop-creations summary')
+            click('nav a[href="/lunas-game/"]')
+            page.wait_for_url('**/lunas-game/')
+            assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
+            page.wait_for_function("document.querySelector('[data-wbw-cover]').getContext('2d').getImageData(480,300,1,1).data[3] > 0")
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Public landing horizontally overflows'
+            click('a.words-play')
+            page.wait_for_url('**/lunas-game/play/')
+            assert page.locator('#new-game').is_visible()
+            click('#new-game')
+            assert page.locator('.object').count()==7
+            click('#text-toggle')
+            assert page.locator('#text-view').is_visible()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+            page.evaluate('localStorage.clear()')
+            print(f'{label}: public landing, illustrated cover, play button and Text View passed')
             assert page.goto(origin+'/support.html').ok
             assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
             hotspot=page.locator('footer a[href="/lunas-game/devtest/"]')
             assert hotspot.inner_text()=='2' and hotspot.count()==1
-            assert page.locator('nav a[href*="lunas-game"]').count()==0
+            assert page.locator('nav a[href="/lunas-game/"]').count()==1
+            assert page.locator('nav a[href*="/lunas-game/devtest/"]').count()==0
+            assert page.locator('nav a[href*="/lunas-game/adventure-lab/"]').count()==0
             click('footer a[href="/lunas-game/devtest/"]')
             page.wait_for_url('**/lunas-game/devtest/')
             assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')

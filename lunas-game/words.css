@@ -1,0 +1,27 @@
+/* A warm, illustrated storybook against the Workshop's midnight navigation. */
+.words-page .words-main{color:#ede3cf;background:radial-gradient(ellipse at 75% 25%,#69433738 0,transparent 45%),radial-gradient(ellipse at 15% 0%,#263c3b4a,transparent 47%),#151718}
+.words-hero{max-width:1180px;margin:auto;padding:clamp(40px,7vw,92px) clamp(20px,5vw,64px);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(28px,5.5vw,76px);align-items:center}
+.words-hero .words-kicker{font:600 .78rem/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#ddb77f;margin:0 0 16px}
+.words-page .words-intro h1{font-family:Georgia,serif;font-size:clamp(2.65rem,5.3vw,5.15rem);line-height:1.01;letter-spacing:-.045em;margin:0 0 26px;color:#ffeed3;text-shadow:0 3px 24px #d69d5126}
+.words-intro h1 span{color:#e4bb80}
+.words-law{font:italic 1.25rem/1.5 Georgia,serif;color:#f0d4a9;border-left:2px solid #c89c63;padding-left:15px;margin:0 0 20px}
+.words-lead{max-width:490px;line-height:1.75;color:#cfc8ba;font-size:1.05rem;margin:0 0 28px}
+.words-page a.words-play{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:56px;padding:12px 25px;border:1px solid #f5d69b;border-radius:5px;background:linear-gradient(180deg,#f5d69b,#c7985c);color:#241a12;font:700 1.05rem/1.3 Georgia,serif;text-decoration:none;box-shadow:0 7px 25px #b980453d}
+.words-page a.words-play:hover{background:#ffe5b1;color:#241a12}
+.words-page a.words-play:focus-visible{outline:3px solid #fff0c8;outline-offset:4px}
+.words-meta{margin:16px 0 0;color:#d2bb98;font-size:.9rem}
+.words-art{margin:0;min-width:0;text-align:center}
+.words-book{padding:13px 16px 16px;border-radius:10px 10px 7px 7px;background:linear-gradient(90deg,#241a15,#96683d 1.2%,#503222 3%,#6f482d 49%,#271c18 50%,#8b5f39 51%,#5c3829 97%,#986e45 99%);box-shadow:0 24px 55px #0009,0 0 53px #cb934529;border:1px solid #b18457}
+.words-page-edge{overflow:hidden;background:#e0c394;border:5px solid #d2b68b;border-radius:3px;box-shadow:inset 0 0 20px #7c4a2f,0 4px 7px #0007}
+.words-page-edge canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#293e3e}
+.words-inscription{min-height:68px;display:flex;align-items:center;justify-content:center;gap:10px;font:italic clamp(.95rem,2vw,1.2rem)/1.2 Georgia,serif;color:#f2d6a8;text-shadow:0 2px 4px #000;text-align:center}
+.words-inscription img{max-width:43px;object-fit:contain;filter:drop-shadow(0 0 9px #f3c57988)}
+.words-art figcaption{font-size:.83rem;color:#c6b89f;margin-top:14px}
+.words-details{max-width:1180px;margin:auto;padding:36px clamp(20px,5vw,64px) 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:1px solid #ba966343}
+.words-details h2{font:400 1.4rem/1.25 Georgia,serif;color:#f0d3a3;margin:0 0 10px}
+.words-details p{line-height:1.65;color:#c9c1b4;font-size:.98rem;margin:0}
+.words-credits{text-align:center;background:#101213;padding:24px 18px;color:#c4b6a1;font-size:.87rem;line-height:1.65;border-top:1px solid #ba966343}
+.words-credits p{margin:3px 0}
+.words-credits strong{color:#f1d5a6}
+@media(max-width:800px){.words-hero{grid-template-columns:1fr;text-align:left;padding-top:42px;padding-bottom:36px}.words-art{max-width:600px;margin:auto}.words-details{grid-template-columns:1fr;gap:22px}.words-intro h1{overflow-wrap:normal}.words-play{max-width:100%}}
+@media(max-width:370px){.words-page .words-intro h1{font-size:2.35rem}.words-book{padding:8px}.words-play{width:100%}.words-meta{font-size:.83rem}}

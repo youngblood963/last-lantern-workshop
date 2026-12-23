@@ -206,6 +206,10 @@ def stage(root, receipt, output, omissions, jobs=1, *, metadata_only=False, remo
     print(f'Staged {size:,} bytes across {len(files):,} files.')
 
 def development_file(path):
+    # Keep the completed prototype in Git; the deployed DEVTEST namespace
+    # contains only the static redirect. The independent adventure lab is unaffected.
+    if path.parts[:2] == ('lunas-game', 'devtest'):
+        return path.parts != ('lunas-game', 'devtest', 'index.html')
     parts = {part.casefold() for part in path.parts}
     return (bool(parts & {'docs', 'tests', 'development_archive', '.github'})
             or path.parts[0] == 'tools'

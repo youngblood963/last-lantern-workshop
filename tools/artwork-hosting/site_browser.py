@@ -32,6 +32,26 @@ try:
                 path=site/unquote(parsed.path).lstrip('/')
                 assert path.is_file() or (path/'index.html').is_file(), f'Broken home link: {href}'
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Home page horizontally overflows'
+            # The archived prototype is not part of the deployed site. Only its
+            # old entry address survives, as a redirect to the public landing page.
+            retired=site/'lunas-game/devtest'
+            assert sorted(p.relative_to(retired).as_posix() for p in retired.rglob('*') if p.is_file())==['index.html']
+            assert page.goto(origin+'/support.html',wait_until='domcontentloaded').ok
+            assert page.locator('a[href*="/lunas-game/devtest/"]').count()==0
+            assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
+            assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==1
+            page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
+            page.wait_for_url('**/lunas-game/')
+            assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
+            page.wait_for_function("document.querySelector('[data-wbw-cover]').getContext('2d').getImageData(480,300,1,1).data[3] > 0")
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+            page.locator('a.words-play').click()
+            page.wait_for_url('**/lunas-game/play/')
+            page.locator('#new-game').click()
+            assert page.locator('#game').is_visible()
+            assert page.locator('.object').count()>0
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+            print(f'{width}px: WBW retired entry redirects, hidden link removed, public landing and playable entry passed')
             page.close()
         for game in args.games:
             page=browser.new_page(viewport={'width':1440,'height':900})

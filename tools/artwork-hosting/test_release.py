@@ -85,6 +85,16 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn('href="https://other.example/' + local_path + '"', html)
         self.assertRegex(html, r'src="/artwork-hosting\.js\?v=[0-9a-f]{16}"')
 
+    def test_retired_luna_devtest_publishes_only_redirect(self):
+        self.assertFalse(release.development_file(Path('lunas-game/devtest/index.html')))
+        for path in ('lunas-game/devtest/game.mjs', 'lunas-game/devtest/courtyard.css',
+                     'lunas-game/devtest/art/example.webp', 'lunas-game/devtest/tests/browser.py',
+                     'development_archive/lunas-game/devtest/index.html'):
+            self.assertTrue(release.development_file(Path(path)), path)
+        for path in ('lunas-game/index.html', 'lunas-game/play/index.html',
+                     'lunas-game/play/game.mjs', 'lunas-game/adventure-lab/index.html'):
+            self.assertFalse(release.development_file(Path(path)), path)
+
     def test_stage_rechecks_remote_and_excludes_only_approved_art(self):
         receipt, omissions, stage = (self.root / name for name in ('receipt.csv', 'omit.txt', 'stage'))
         with receipt.open('w') as handle:

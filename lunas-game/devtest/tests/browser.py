@@ -50,13 +50,14 @@ try:
             print(f'{label}: public landing, illustrated cover, play button and Text View passed')
             assert page.goto(origin+'/support.html').ok
             assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
-            hotspot=page.locator('footer a[href="/lunas-game/devtest/"]')
-            assert hotspot.inner_text()=='2' and hotspot.count()==1
+            assert page.locator('a[href="/lunas-game/devtest/"]').count()==0
             assert page.locator('nav a[href="/lunas-game/"]').count()==1
             assert page.locator('nav a[href*="/lunas-game/devtest/"]').count()==0
             assert page.locator('nav a[href*="/lunas-game/adventure-lab/"]').count()==0
-            click('footer a[href="/lunas-game/devtest/"]')
-            page.wait_for_url('**/lunas-game/devtest/')
+            page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
+            page.wait_for_url('**/lunas-game/')
+            click('a.words-play')
+            page.wait_for_url('**/lunas-game/play/')
             assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
             def choose(name):
                 target=page.get_by_role('button',name=name,exact=True)
@@ -387,7 +388,7 @@ try:
             assert not errors,errors
             print(f'{label}: adventure reader, conditional route, three endings, save/continue, second package, independent records, audio preferences and responsive width passed')
             page.close()
-            print(f'{label}: hidden entrance, responsive layout, token transfers, invalid actions, undo/reset, hint progression, and both completion routes passed')
+            print(f'{label}: retired prototype redirect, responsive layout, token transfers, invalid actions, undo/reset, hint progression, and both completion routes passed')
         browser.close()
 finally:
     if server:server.shutdown()

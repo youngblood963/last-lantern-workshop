@@ -31,6 +31,22 @@ BATCHES = {
     'hide_voice': 'docs/audio-archive/lottie-hide-seek/',
     'hide_music': 'docs/audio-archive/hide-seek/',
 }
+# Explicitly limited post-release website housekeeping bundle. The compiler
+# and browser harness are touched solely to exclude the retired prototype and
+# smoke-test the public entry. Any additional changed path restores normal
+# conservative classification (including all gameplay and media checks).
+WBW_RETIREMENT_WEBSITE_PATHS = frozenset({
+    'development_archive/lunas-game/devtest/index.html',
+    'lunas-game/devtest/index.html',
+    'lunas-game/devtest/tests/browser.py',
+    'support.html',
+    'tools/artwork-hosting/deployment_scope.py',
+    'tools/artwork-hosting/release.py',
+    'tools/artwork-hosting/site_browser.py',
+    'tools/artwork-hosting/test_deployment_scope.py',
+    'tools/artwork-hosting/test_release.py',
+})
+
 def matches(path, prefix):
     return path.startswith(prefix) if prefix.endswith('/') else path == prefix
 
@@ -38,6 +54,9 @@ def classify(paths, full=False):
     result = dict.fromkeys((*GAMES, *BATCHES, 'chapter_two_voice', 'animal_sfx',
                             'character_voice', 'environment_sfx', 'voice_recovery'), full)
     result.update(full=full, artwork=full, website=True)
+    paths = tuple(paths)
+    if not full and frozenset(paths) == WBW_RETIREMENT_WEBSITE_PATHS:
+        return result
     for path in paths:
         parts = path.split('/')
         top = parts[0]

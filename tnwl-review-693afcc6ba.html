@@ -88,6 +88,30 @@
 .notice-board-photo>img{position:absolute;inset:0;width:100%;height:100%}
 .notice-board-photo .notice-sheet{position:absolute;inset:auto;object-fit:fill}
 
+/* Day One private review. All layers are non-interactive except existing hotspot buttons. */
+.polish-clean-region,.polish-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.polish-clean-region{z-index:1}.polish-foreground{z-index:3}
+.polish-cast{object-fit:contain;object-position:center bottom}
+.polish-clock-position,.polish-calendar-position{position:absolute;z-index:3;pointer-events:none}
+.polish-clock{position:relative;aspect-ratio:1;width:100%;height:100%;border-radius:50%;padding:5.6%;background:linear-gradient(135deg,#9e8970 0%,var(--rim) 24%,#191612 80%,#6c5941 100%);box-shadow:1px 2px 3px #0006;box-sizing:border-box}
+.polish-clock .clock-dial{height:100%;width:100%;box-shadow:inset 0 0 0 1px #32291c80,inset 0 0 6px #0004}
+.polish-clock-large{width:min(310px,75vw);height:auto;margin:20px auto;padding:15px}
+.polish-night{filter:brightness(.78) sepia(.15)}
+.polish-calendar{width:100%;height:100%;position:relative;display:flex;flex-direction:column;padding:3% 3% 4%;box-sizing:border-box;background:linear-gradient(130deg,#d5c7ad,#a69171);box-shadow:1px 2px 3px #0007;border:1px solid #4d40335b;container-type:size}
+.calendar-hanger{height:4%;position:absolute;top:0;left:46%;width:8%;background:#6a5a48;border-radius:50%}
+.calendar-header{display:flex;flex-direction:column;align-items:center;justify-content:center;height:38%;font:bold 12cqw Georgia,serif;letter-spacing:.02em;color:#544536;background:linear-gradient(150deg,#b5ad90,#c7bc9d 50%,#9a9680);line-height:1.1;text-align:center}
+.calendar-header span{font-weight:400;font-size:10cqw}
+.polish-calendar .time-cal-paper{flex:1;height:auto;min-height:0;container-type:size}
+.polish-calendar-large{width:min(290px,75vw);height:auto;aspect-ratio:5/8.2;margin:16px auto;padding:8px}
+.polish-desk-calendar{transform:skew(-5deg);background:#cab79a;box-shadow:2px 4px 4px #0006;border-top:3px dotted #594b39;aspect-ratio:1.12}
+.polish-desk-calendar.polish-calendar-large{width:min(320px,75vw);height:auto;aspect-ratio:1.12;transform:none;border-top-width:8px}
+.polish-letter-paper{max-width:620px;margin:12px auto;padding:20px;color:#273847;background:#ded2b7;background-image:repeating-linear-gradient(0deg,#6d5b3910 0 1px,transparent 1px 6px);box-shadow:4px 6px 12px #0007;font:16px 'Courier New',monospace;border:1px solid #a6987a}
+.polish-letter-paper header{display:block;background:none;color:#293b5e;border-bottom:3px double #293b5e;font-weight:bold;padding:0 0 6px;font-family:Georgia,serif;font-size:clamp(18px,3vw,29px)}
+.polish-letter-paper h3{font-size:16px;letter-spacing:.1em}.polish-mail-address{border:1px solid #827e6e;padding:15px;margin:22px 0}.polish-form-lines{height:70px;background:repeating-linear-gradient(0deg,transparent 0 16px,#827e6e 16px 17px)}
+.polish-pc-apps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.polish-audio-table{width:100%;border-collapse:collapse}.polish-audio-table th,.polish-audio-table td{padding:3px;text-align:left;color:#242b23;border-bottom:1px solid #96978b}.polish-audio-table th{font-weight:bold;background:#d3d8c8}
+.polish-audio-table button{max-width:100%;font-size:inherit;overflow-wrap:anywhere}.polish-audio-player{display:grid;gap:5px;padding:6px;border:2px inset #b6baa7;margin-top:8px;background:#d9dace;color:#252a23}.polish-audio-player p{margin:0}.polish-audio-player label{display:flex;align-items:center;gap:6px}.polish-audio-player input[type=range]{min-width:0;width:100%;accent-color:#475b5c}.polish-audio-player output{font-size:.85em}
+
 </style></head><body>
 <header><div class="brand"><div class="eyebrow">Last Lantern Workshop™ · Private prototype</div><h1>The Names We Lost</h1><p>November 1998 · Darrow Falls, Pennsylvania</p></div><div class="head-actions"><button id="reviewToggle" aria-expanded="false">Review tools</button><button id="restart">New prototype session</button></div></header>
 <main class="shell"><section class="status" id="status"></section><p class="notice" id="notice" role="status" aria-live="polite"></p><div id="workspace"></div><section id="dev" class="devbox hidden"></section><footer class="footer">Private Phase Two baseline review · no final investigation, dialogue, audio or altered reality. Local session; no external requests.</footer></main><div id="overlay" class="modalback hidden"></div>
@@ -451,7 +475,7 @@ function homeLayers(scene){
    if(h.tv)s+='<canvas id="home-static" class="home-static '+period+'" width="96" height="72" aria-label="Television showing static" role="img"></canvas>';
    return s;
  }
- if(scene==='HOM-03')return homeSceneLayer('kitchen-clock-removed-'+period+'.webp')+homeSceneLayer('fridge-notes-shared.webp','fridge-notes-layer '+period);
+ if(scene==='HOM-03')return homeSceneLayer('fridge-notes-shared.webp','fridge-notes-layer '+period);
  return '';
 }
 // Same authored clock dial and time on room plate and close-up; house has no kitchen clock.
@@ -783,7 +807,6 @@ function resolveProp(id,c=campaignTime(),events=PROP_EVENTS){
 function archiveLampState(){state.tvs??={lamp:true};if(typeof state.tvs.lamp!=='boolean')state.tvs.lamp=true;return state.tvs}
 function destinationLayers(scene){
  let html='';
- if(scene==='POL-03')html+='<img class="destination-patch feather-patch" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/pol-records-wall.webp')+'" alt="" aria-hidden="true" style="'+rectStyle([73.96,9.26,10.2,33.58])+'">';
  if(scene==='TVS-03'&&!archiveLampState().lamp)html+='<img class="destination-patch feather-patch" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/tvs-lamp-off.webp')+'" alt="" aria-hidden="true" style="'+rectStyle([24.65,44.44,12.15,25.93])+'">';
  for(const id of Object.keys(MUTABLE_PROP_ANCHORS)){const a=resolveProp(id);if(a.scene===scene&&a.src&&a.rect)html+='<img class="destination-patch" style="'+rectStyle(a.rect)+'" src="'+destinationAsset(a.src)+'" alt="" aria-hidden="true">'}
  for(const id of Object.keys(CHARACTERS)){const a=characterState(id);if(a.scene===scene&&id!=='cooper')html+=ordinaryCharacterLayer(id,a)}
@@ -844,6 +867,208 @@ const NOTICE_EVENTS=Object.freeze([]);
 function noticeState(id,c=campaignTime(),events=NOTICE_EVENTS){const base=NOTICE_LAYERS[id];let a={...base,present:true};for(const e of applicable(events,c)){if(e.id!==id)continue;if(e.op==='notice.restore')a={...base,present:true};if(e.op==='notice.replace')a={...a,...e.patch};if(e.op==='notice.presence')a.present=!!e.present;}return a}
 function openDinerNoticeBoard(){let markup='<div class="notice-board-photo"><img src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/diner-board-blank.webp')+'" alt="Diner corkboard">';for(const id of Object.keys(NOTICE_LAYERS)){const a=noticeState(id);if(a.present)markup+='<img class="notice-sheet" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/'+a.src+'.webp')+'" alt="'+esc(id.replaceAll('-',' '))+'" style="'+rectStyle(a.rect)+'">'}modal('Bulletin board',markup+'</div>',[{text:'Close',fn:closeModal}])}
 
+// Day One polish candidate; no story events authored. Keep immutable source plates and save schema.
+// Derivative patches are only visible inside the inspected clean regions; source plate artwork otherwise unchanged.
+const POLISH_ROOT='assets/workshop/tnwl-review-693afcc6ba/town/polish/';
+const CLEAN_REGIONS=Object.freeze({
+ 'GAZ-01':[[52.0,42.9,3.8,6.9]],
+ 'GAZ-02':[[67.7,14.1,6.6,10.9],[68.3,25.1,6.4,15.9]],
+ 'GAZ-03':[[71.8,14.8,6.1,10.8],[79.1,18.6,5.2,13.9]],
+ 'LIB-01':[[40.1,41.6,3.6,6.1]],
+ 'LIB-02':[[32.4,21.6,4.8,8.8]],
+ 'LIB-03':[[71.3,14.8,6.8,10.3],[78.9,17,6,15.8]],
+ 'DIN-03':[[32.9,14.6,7.7,13.5]],
+ 'POL-02':[[54.4,13.9,6.6,11.0],[63.4,18.3,6.1,15.9]],
+ 'POL-03':[[75.0,12.2,7.6,12.6],[76.0,24.5,6.7,17.6],[61.9,57.1,7.0,10.1]],
+ 'HOM-02':[[43.4,14.8,7.2,12.1],[51.2,18.6,6.5,18.3]],
+ 'HOM-02-night':[[43.4,14.8,7.2,12.1],[51.2,18.6,6.5,18.8]]
+});
+const CLEAN_PLATES=Object.freeze({"HOM-02-night":"HOM-02-night-clean.webp","GAZ-03":"GAZ-03-clean.webp","GAZ-02":"GAZ-02-clean.webp","POL-02":"POL-02-clean.webp","LIB-03":"LIB-03-clean.webp","LIB-02":"LIB-02-clean.webp","DIN-03":"DIN-03-clean.webp","HOM-02":"HOM-02-clean.webp","POL-03":"POL-03-clean.webp","GAZ-01":"GAZ-01-clean.webp","LIB-01":"LIB-01-clean.webp","HOM-03":"HOM-03-clean.webp","HOM-03-night":"HOM-03-night-clean.webp"});
+function cleanKey(scene){return ['HOM-02','HOM-03'].includes(scene)&&homeNight()?scene+'-night':scene}
+const priorPolishSceneImage=homeSceneImage;
+homeSceneImage=function(scene){const src=CLEAN_PLATES[cleanKey(scene)];return src?POLISH_ROOT+src:priorPolishSceneImage(scene)};
+// Measured physical object bounds rather than prior dial-only rectangle.
+const CLOCK_BOUNDS=Object.freeze({
+ 'GAZ-02-P05':[68.25,14.9,5.4,9.6],
+ 'GAZ-03-P14':[72.25,15.6,5.1,9.0],
+ 'HOM-02-P09':[44.0,15.3,5.9,10.5],
+ 'LIB-02-P06':[32.95,22.2,3.65,6.49],
+ 'LIB-03-P05':[72.0,15.7,4.85,8.62],
+ 'POL-02-P04':[54.85,14.45,5.65,10.04],
+ 'DIN-03-P05':[33.45,15.65,6.35,11.29],
+ 'LIB-01-P04':[40.75,42.5,2.35,4.18]
+});
+const CAL_BOUNDS=Object.freeze({
+ 'GAZ-02-P07':[68.8,25.6,5.05,14.6],
+ 'GAZ-03-P15':[79.5,19.0,4.05,12.9],
+ 'HOM-02-P10':[52.0,19.0,5.1,16.7],
+ 'LIB-03-P06':[79.5,17.5,4.8,14.6],
+ 'POL-02-P05':[64.1,18.8,4.7,14.7],
+ 'POL-03-P09':[62.4,57.7,5.8,9.0]
+});
+// Same transparent clock and calendar DOM component for scene and inspection, independently resolved.
+HOT['GAZ-01']=HOT['GAZ-01'].filter(o=>o.id!=='GAZ-01-P04');
+for(const [id,r] of Object.entries({...CLOCK_BOUNDS,...CAL_BOUNDS}))setHot(id.slice(0,6),id,{x:r[0],y:r[1],w:r[2],h:r[3]});
+function polishClock(id,large=false){
+ const c=resolveClock(id),night=id==='HOM-02-P09'&&homeNight();
+ return '<div class="polish-clock '+(large?'polish-clock-large':'')+(night?' polish-night':'')+'" style="--rim:'+c.rim+';--dial:'+c.dial+'" data-clock="'+id+'" data-minutes="'+c.minutes+'">'+clockFace(c,large)+'</div>';
+}
+clockCloseup=function(id){return polishClock(id,true)};
+sceneClocks=function(scene){
+ return Object.entries(CLOCK_BOUNDS).filter(([id])=>CLOCKS[id]?.scene===scene).map(([id,r])=>'<div class="polish-clock-position" style="'+rectStyle(r)+'">'+polishClock(id)+'</div>').join('');
+};
+function polishCalendar(id,large=false){
+ const d=resolveCalendar(id),desk=id==='POL-03-P09',night=id==='HOM-02-P10'&&homeNight();
+ return '<div class="polish-calendar '+(large?'polish-calendar-large ':'')+(desk?'polish-desk-calendar ':'')+(night?'polish-night':'')+'" data-calendar="'+id+'" data-date="'+d.iso+'">'+(!desk?'<div class="calendar-hanger"></div><div class="calendar-header" aria-hidden="true">DARROW FALLS<br><span>'+d.year+'</span></div>':'')+calendarPaper(d,CALENDAR_OBJECTS[id].color)+'</div>';
+}
+sceneCalendars=function(scene){
+ return Object.entries(CAL_BOUNDS).filter(([id])=>CALENDAR_OBJECTS[id]?.scene===scene).map(([id,r])=>'<div class="polish-calendar-position" style="'+rectStyle(r)+'">'+polishCalendar(id)+'</div>').join('');
+};
+timeCalendarCloseup=function(id){return polishCalendar(id,true)};
+// Per-character measured anchors. Preserve existing art, roles and narrative event registry.
+const CAST_PLACEMENT=Object.freeze({
+ 'waitress':{rect:[52,29,15.8,30],hot:[54,30,10,20],filter:'brightness(.83) saturate(.83) sepia(.07)'},
+ 'diner-customer-one':{rect:[6.8,39,16.1,29],filter:'brightness(.86) saturate(.82)'},
+ 'diner-customer-two':{rect:[24.5,39,15,29],filter:'brightness(.85) saturate(.82)'},
+ 'mrs-brennock':{rect:[22.3,29,18.8,36],hot:[25.4,31,12.5,29],filter:'brightness(.88) saturate(.86)'},
+ 'librarian':{rect:[23.7,28,12.6,26],hot:[25,29,10,16],filter:'brightness(.80) saturate(.80) sepia(.10)'},
+ 'library-reader':{rect:[34.2,36.5,18.5,29.7],filter:'brightness(.80) saturate(.80) sepia(.07)'},
+ 'library-browser':{rect:[59.1,30.6,10.4,35],filter:'brightness(.76) saturate(.73) blur(.18px)'},
+ 'reception-officer':{rect:[44.8,28,15.6,28.4],hot:[47,29,10,17],filter:'brightness(.78) saturate(.83)'},
+ 'police-staff':{rect:[24.7,32.1,9.5,38],filter:'brightness(.76) saturate(.78) blur(.16px)'},
+ 'claire':{rect:[39.2,34.3,19.6,49.6],hot:[42,35,14,34],filter:'brightness(.83) saturate(.80) sepia(.07)'},
+ 'tv-employee-one':{rect:[40.4,42,19.9,37.0],hot:[43,43,13.5,29],filter:'brightness(.86) saturate(.82)'},
+ 'tv-employee-two':{rect:[72.9,39,19.8,35.4],filter:'brightness(.86) saturate(.82)'},
+ 'ranger':{rect:[59.5,29.7,18,36],hot:[63,30,12,28],filter:'brightness(.73) saturate(.82) sepia(.11)'},
+ 'ped-gazette':{rect:[18,38,16.5,40.6],filter:'brightness(.84) saturate(.74) blur(.2px)'},
+ 'ped-library':{rect:[57,42,16,42],filter:'brightness(.87) saturate(.76) blur(.2px)'},
+ 'ped-diner':{rect:[15,40,15.3,39],filter:'brightness(.84) saturate(.75) blur(.2px)'},
+ 'ped-residential':{rect:[80.5,45.5,14,35],filter:'brightness(.80) saturate(.74) blur(.23px)'}
+});
+const FOREGROUND=Object.freeze({
+ 'GAZ-02':['polygon(0% 67%,16.7% 68%,26% 66%,34% 70%,37.5% 57%,39.5% 57%,39.5% 80%,0% 80%)'],
+ 'DIN-02':['polygon(24.9% 50.4%,80% 50.4%,80% 76%,24.9% 76%)','polygon(4% 71%,9% 68%,17.2% 65.3%,33.6% 65.3%,34.1% 68.8%,28.9% 76.3%,8% 76.3%)'],
+ 'DIN-03':['polygon(0% 64%,10% 61.4%,35.5% 61.4%,36.1% 65%,30.1% 74.6%,0% 74.6%)'],
+ 'LIB-02':['polygon(17.4% 45.1%,39.1% 45.1%,39.1% 59.2%,17.4% 63%)','polygon(32% 58%,62.2% 58%,72% 76.8%,23.8% 76.8%)'],
+ 'POL-02':['polygon(34% 46.9%,75.8% 46.9%,75.8% 70.2%,35% 70.2%)','polygon(34% 24.4%,63% 24.4%,63% 27.3%,34% 27.3%)','polygon(45.5% 26.8%,46.2% 26.8%,46.2% 47.2%,45.5% 47.2%)'],
+ 'RES-03':['polygon(26.3% 74.8%,63.5% 74.8%,71.3% 85.5%,21.8% 85.5%)'],
+ 'PK-02':['polygon(43.5% 59.3%,100% 59.3%,100% 100%,40.5% 100%)']
+});
+// Existing full-canvas newsroom cutouts remain registered at their exact source coordinates.
+const previousCharacterState=characterState;
+characterState=function(id,c=campaignTime(),events=CHARACTER_EVENTS){
+ const a=previousCharacterState(id,c,events),p=CAST_PLACEMENT[id];if(!a||!p)return a;
+ // Explicit authored appearance events retain priority over ordinary placement.
+ const altered=applicable(events,c).filter(e=>e.id===id&&(e.untilDay===undefined||c.day<=e.untilDay));
+ let rect=p.rect,hot=p.hot||a.hot;
+ for(const e of altered){if(e.op==='character.restore'){rect=p.rect;hot=p.hot||CHARACTERS[id].hot}if(e.op==='character.appearance'){if(e.rect)rect=e.rect;if(e.hot)hot=e.hot}}
+ return {...a,rect,hot,clip:0,filter:p.filter};
+};
+ordinaryCharacterLayer=function(id,a){
+ if(!a.present||!a.src||!a.rect)return '';
+ return '<img class="ordinary-character polish-cast '+(a.full?'full-character ':'')+(a.ground?'grounded-character ':'')+'" data-character="'+id+'" src="'+destinationAsset(a.src)+'" alt="" aria-hidden="true" style="'+rectStyle(a.rect)+';filter:'+esc((a.filter||'brightness(.94)')+(a.ground?' drop-shadow(1px 2px 1px #302a245c)':''))+'">';
+};
+const priorDestinationLayers=destinationLayers;
+destinationLayers=function(scene){
+ let h=priorDestinationLayers(scene);
+ const masks=FOREGROUND[scene]||[];
+ if(!masks.length)return h;
+ const cast={};h=h.replace(/<img class="ordinary-character polish-cast [^>]*>/g,tag=>{const key=tag.match(/data-character="([^"]+)"/)?.[1];if(key)cast[key]=tag;return key?'':tag});
+ const mask=polygon=>'<img class="polish-foreground" alt="" aria-hidden="true" src="'+homeSceneImage(scene)+'" style="clip-path:'+polygon+';z-index:2">';
+ const take=key=>{const a=cast[key]||'';delete cast[key];return a};
+ // Counter staff belong behind the counter; seated customers belong in front of it.
+ if(scene==='DIN-02')return h+take('waitress')+mask(masks[0])+Object.values(cast).join('')+masks.slice(1).map(mask).join('');
+ if(scene==='LIB-02')return h+take('librarian')+mask(masks[0])+Object.values(cast).join('')+masks.slice(1).map(mask).join('');
+ return h+Object.values(cast).join('')+masks.map(mask).join('');
+};
+// Location decisions are independent of global edition mutation and never permit a future newspaper.
+// Existing Day One neighborhood copy is retained as an explicitly assigned past edition.
+const ISSUE_ASSIGNMENTS=Object.freeze({'GAZ-01-P03':{mode:'assigned',byDay:{1:1},fallback:'current'},'GAZ-03-O07':{mode:'archive'},'HOM-03-P08':{mode:'current'},'RES-03-P05':{mode:'assigned',byDay:{1:1},fallback:1}});
+function issueDaysAt(location,c=campaignTime(),registry=ISSUE_ASSIGNMENTS){
+ const p=registry[location];if(!p)return [];
+ if(p.mode==='archive')return Array.from({length:c.day},(_,i)=>i+1).reverse();
+ const n=p.mode==='current'?c.day:(p.byDay?.[c.day]??(p.fallback==='current'?c.day:p.fallback));
+ return Number.isInteger(n)&&n>=1&&n<=c.day?[n]:[];
+}
+const prePolishResolveNewspaper=resolveNewspaper;
+resolveNewspaper=function(location,date=campaignTime().date.iso,c=campaignTime(),rules=newspaperRules(c),lookup=editionVersion){
+ if(!issueDaysAt(location,c).some(n=>gazetteDateKey(n)===date))return null;
+ return prePolishResolveNewspaper(location,date,c,rules,lookup);
+};
+const prePolishOpenIssue=openGazetteIssue;
+openGazetteIssue=function(day,location='GAZ-03-O07'){
+ if(!issueDaysAt(location).includes(day))return modal('Newspaper','<p>This edition is not available at this location.</p>');
+ return prePolishOpenIssue(day,location);
+};
+// The existing immutable mailbox and neighborhood documents are reused; independent empty events allow later authoring.
+const MAILBOX_RECIPIENTS=['Martin Elverton','Janet Elverton','Martin & Janet Elverton','Claire Elverton'];
+const MAILBOX_ITEMS=Object.freeze(MAIL_ITEMS.map(([label,src],i)=>({id:'mail-'+i,label,src,recipient:MAILBOX_RECIPIENTS[i],address:'37, Darrow Falls, PA'})));
+const MAILBOX_EVENTS=Object.freeze([]);
+function mailboxState(id,c=campaignTime(),events=MAILBOX_EVENTS){
+ const base=MAILBOX_ITEMS.find(x=>x.id===id);if(!base)return null;let a={...base,present:true};
+ for(const e of applicable(events,c)){if(e.id!==id)continue;if(e.op==='mail.restore')a={...base,present:true};if(e.op==='mail.replace')a={...a,...e.patch};if(e.op==='mail.presence')a.present=!!e.present}
+ return a;
+}
+function openMailbox(id=null){
+ if(id===null){const rows=MAILBOX_ITEMS.map(x=>mailboxState(x.id)).filter(x=>x.present);modal('Mailbox at number 37',destPhoto('mailbox','Mailbox at number 37')+'<div class="list-stack">'+rows.map(x=>'<button data-envelope="'+x.id+'">'+esc(x.label)+'</button>').join('')+'</div>');document.querySelectorAll('[data-envelope]').forEach(b=>b.onclick=()=>openMailbox(b.dataset.envelope));return;}
+ const a=mailboxState(id);if(!a?.present)return openMailbox();
+ modal(a.label,destPhoto(a.src,a.label)+'<p class="mail-address">'+esc(a.recipient)+'<br>'+esc(a.address)+'</p>',[{text:'Back to mailbox',fn:()=>openMailbox()},{text:'Close',fn:closeModal}]);
+}
+// Existing home mail copy is retained, with machine-printed physical paper and separate accessible transcription.
+const HOME_MAIL_ART=Object.freeze(["caleb-electric.webp","caleb-water.webp","caleb-mailer.webp"]);
+homeLetter=function(i){
+ const m=HOME_MAIL[i];if(!m)return;
+ const img=HOME_MAIL_ART[i],paper='<div class="polish-letter-paper"><header>'+esc(m.sender.toUpperCase())+'</header><h3>'+esc(m.title.toUpperCase())+'</h3><div class="polish-mail-address">CALEB RUSKELL<br>214<br>DARROW FALLS, PA</div><p>'+esc(m.body)+'</p><div class="polish-form-lines" aria-hidden="true"></div></div>';
+ modal('Correspondence',(img?'<img class="physical-prop" src="'+POLISH_ROOT+img+'" alt="'+esc(m.title)+'"><details><summary>Read document</summary>'+paper+'</details>':paper)+'<button id="homeMailBack">Back to correspondence</button>');$('#homeMailBack').onclick=homeMail;
+};
+// No new dialogue, no generated recordings. The existing Day One call becomes available only after it has been heard.
+const AUDIO_FILES=Object.freeze([{id:'phone-call',filename:'PHONE-CALL.WAV',date:'1998-11-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/audio/phone-call.wav',unlock:'call-complete'}]);
+const AUDIO_EVENTS=Object.freeze([]);
+function audioFileState(id,c=campaignTime(),events=AUDIO_EVENTS,heard=gstate().phone.phase==='complete'){
+ const base=AUDIO_FILES.find(a=>a.id===id);if(!base)return null;
+ let a={...base,present:base.unlock!=='call-complete'||heard};
+ for(const e of applicable(events,c)){if(e.id!==id)continue;if(e.op==='audio.restore')a={...base,present:base.unlock!=='call-complete'||heard};if(e.op==='audio.replace')a={...a,...e.patch};if(e.op==='audio.presence')a.present=!!e.present}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(a.date)||a.date>c.date.iso)a.present=false;
+ return a;
+}
+let archiveAudio=null;
+function stopArchiveAudio(){if(archiveAudio){archiveAudio.pause();archiveAudio.removeAttribute('src');archiveAudio.load();archiveAudio=null;}}
+const audioPriorModal=modal,audioPriorClose=closeModal;
+modal=function(...args){stopArchiveAudio();return audioPriorModal(...args)};
+closeModal=function(){stopArchiveAudio();return audioPriorClose()};
+pcHome=function(){
+ const apps=['Email','Local Directory','Gazette Archive','Documents','Audio Archive'],icons=['✉','▤','▣','▧','♫'];
+ modal('Computer',pcScreen('<div class="pc-apps polish-pc-apps">'+apps.map((n,i)=>'<button data-pc="'+i+'"><span aria-hidden="true">'+icons[i]+'</span>'+n+'</button>').join('')+'</div>'));document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>+b.dataset.pc===4?openAudioArchive():pcApp(+b.dataset.pc));
+};
+function openAudioArchive(id=null){
+ const files=AUDIO_FILES.map(a=>audioFileState(a.id)).filter(a=>a.present),selected=files.find(a=>a.id===id);
+ const toolbar='<div class="pc-toolbar"><button id="pcDesktop">Desktop</button> Audio Archive</div>';
+ const list='<table class="polish-audio-table"><thead><tr><th>Filename</th><th>Recorded</th></tr></thead><tbody>'+files.map(a=>'<tr><td><button data-audio-file="'+a.id+'">'+esc(a.filename)+'</button></td><td>'+esc(a.date)+'</td></tr>').join('')+'</tbody></table>';
+ let controls=selected?'<div class="polish-audio-player"><p>'+esc(selected.filename)+' · '+esc(selected.date)+'</p><audio id="archiveAudio" preload="metadata" src="'+esc(selected.src)+'"></audio><div><button id="archivePlay">▶ Play</button> <button id="archivePause">Ⅱ Pause</button></div><label>Position <input id="archiveSeek" type="range" min="0" max="0" value="0" step=".1" disabled></label><output id="archiveTime">00:00 / --:--</output><label>Volume <input id="archiveVolume" type="range" min="0" max="1" value=".75" step=".01"></label><p id="archiveStatus" role="status"></p></div>':'';
+ modal('Computer',pcScreen(toolbar+'<div class="pc-content">'+(files.length?list:'<p>No recordings available.</p>')+controls+'</div>'));
+ $('#pcDesktop').onclick=pcHome;document.querySelectorAll('[data-audio-file]').forEach(b=>b.onclick=()=>openAudioArchive(b.dataset.audioFile));
+ if(!selected)return;
+ const a=$('#archiveAudio'),seek=$('#archiveSeek'),time=$('#archiveTime'),status=$('#archiveStatus'),vol=$('#archiveVolume');archiveAudio=a;a.volume=Number(vol.value);
+ const fmt=n=>Number.isFinite(n)?String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0'):'--:--';
+ const update=()=>{if(Number.isFinite(a.duration)){seek.max=a.duration;seek.disabled=false;seek.value=a.currentTime;}time.textContent=fmt(a.currentTime)+' / '+fmt(a.duration);};
+ a.onloadedmetadata=update;a.ontimeupdate=update;a.onended=()=>{status.textContent='Playback complete.';update()};a.onerror=()=>{status.textContent='Recording unavailable.'};
+ $('#archivePlay').onclick=()=>a.play().then(()=>status.textContent='Playing').catch(()=>{status.textContent='Unable to play recording.'});
+ $('#archivePause').onclick=()=>{a.pause();status.textContent='Paused.'};seek.oninput=()=>{if(Number.isFinite(a.duration))a.currentTime=Math.min(a.duration,Number(seek.value));update()};vol.oninput=()=>{a.volume=Number(vol.value)};
+}
+const priorPolishInspect=inspect;
+inspect=function(id){
+ const o=sceneObjects(current()).find(a=>a.id===id&&visible(a));if(!o)return;
+ if(id==='RES-02-P01')return openMailbox();
+ if(ISSUE_ASSIGNMENTS[id]){
+  const days=issueDaysAt(id);if(ISSUE_ASSIGNMENTS[id].mode!=='archive')return days.length?openGazetteIssue(days[0],id):modal('Newspaper','<p>No edition assigned.</p>');
+  modal('Daily newspapers','<div class="list-stack">'+days.map(n=>'<button data-issue="'+n+'">The Darrow Falls Gazette · '+esc(ISSUE_DATES[n-1])+'</button>').join('')+'</div>',[{text:'Close',fn:closeModal}]);
+  document.querySelectorAll('[data-issue]').forEach(b=>b.onclick=()=>openGazetteIssue(+b.dataset.issue,id));return;
+ }
+ if(id==='GAZ-03-O08')return pcHome();
+ return priorPolishInspect(id);
+};
+
+HOT['PK-01']=[...new Map(HOT['PK-01'].map(o=>[o.id,o])).values()];
 render();
 </script></body></html>
 

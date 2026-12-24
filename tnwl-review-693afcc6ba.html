@@ -28,6 +28,66 @@
 .clock-hand.hour{width:2.7%;height:27%;margin-left:-1.35%}.clock-hand.minute{width:1.8%;height:39%;margin-left:-.9%}
 .clock-pin{position:absolute;left:50%;top:50%;width:4.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#2d2419}
 
+
+.physical-prop{display:block;max-width:100%;max-height:76vh;object-fit:contain;margin:auto;border-radius:3px}
+.photo-clock{position:relative;width:min(100%,440px);aspect-ratio:1;margin:auto;overflow:hidden}.photo-clock img{width:100%;height:100%;object-fit:contain}.phand{position:absolute;left:50%;top:50%;width:1.5%;height:29%;background:#231c15;transform-origin:50% 0;translate:-50% 0;rotate:180deg;border-radius:2px}.phand.hour{height:20%;width:2.1%}.pivot{position:absolute;left:49%;top:49%;width:2%;height:2%;background:#27201a;border-radius:50%}
+.gaz-patch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.photo-scene .hotspot,.photo-scene .scene-arrow,.photo-scene .return-arrow{z-index:4}.clock-scene-dial{z-index:3}
+.notebook-art{position:relative;background:#d9c6a4 url('assets/workshop/tnwl-review-693afcc6ba/town/props/notebook.webp') center/100% 100% no-repeat;aspect-ratio:1.25;min-height:330px;color:#2b241a;padding:6% 10%;overflow:auto}.notebook-writing{margin-left:49%;background:#e7d6b9d9;padding:6%;min-height:90%;font-family:Georgia,serif;line-height:1.3}.notebook-writing h3{margin:0 0 10px}.notebook-writing p{font-size:14px;margin:7px 0}.notebook-writing label{display:block;font-size:13px;margin:.45em 0}.notebook-writing input,.notebook-writing textarea{font:inherit;width:100%;color:#231c15;background:#fff0;border:0;border-bottom:1px solid #978464;padding:4px;resize:vertical}.page-turn,.tape-controls,.tape-progress{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:10px 0}.page-turn span{font-size:13px}
+.pc-cabinet{background:#a99d83;padding:3%;border:6px ridge #bcb29a;border-radius:5%;max-width:780px;margin:auto;box-shadow:0 5px 18px #0008}.pc-screen{background:#b9bcad;color:#141a19;border:9px ridge #6c6b5e;border-radius:4%;min-height:300px;padding:12px;font:14px 'Courier New',monospace;overflow:auto}.pc-screen button{color:#161d1b;background:#d5d4c2;border:2px outset #e4e4d7;border-radius:0;font:inherit}.pc-title{background:#24435a;color:#fff;padding:8px}.pc-apps{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px}.pc-apps button{min-height:86px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}.pc-apps span{font-size:28px}.pc-toolbar{padding:8px 0}.pc-content{background:#f1efe3;padding:10px;max-height:350px;overflow:auto}.pc-content pre{white-space:pre-wrap;font:inherit}.pc-row{display:block;width:100%;text-align:left;padding:8px;margin:4px 0}.pc-row small{display:block}.pc-bottom{display:flex;justify-content:space-between;padding:8px;color:#39392e}.pc-bottom i{width:7px;height:7px;background:#548b28;border-radius:50%;margin:5px}
+.crt-tv{position:relative;width:min(100%,690px);margin:auto}.crt-tv>img{display:block;width:100%;height:auto}.crt-screen{position:absolute;left:18.7%;top:12.6%;width:62.6%;aspect-ratio:4/3;overflow:hidden;border-radius:8% / 12%;background:#070808}.crt-screen video{width:100%;height:100%;object-fit:contain;opacity:.95}.crt-screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,#0002 2px 3px),linear-gradient(125deg,#d1bfa516,transparent 30%,transparent 80%,#a7b9c50d);box-shadow:inset 0 0 8px 2px #0008;border-radius:inherit}.tape-progress input{width:55%}.tape-controls button{min-height:44px}
+.printed-map{position:relative;margin:auto;max-width:900px}.printed-map img{width:100%;display:block}.printed-pin{position:absolute;transform:translate(-50%,-50%);padding:3px 5px;font-size:11px;background:#e8dcc1;color:#332719;border:1px solid #7a6544;box-shadow:0 1px 3px #0006;border-radius:2px}.phone-indicator,.ring-notice{color:#eccb8b;font-weight:bold;margin:4px;padding:6px}.ring-notice{font-size:12px}.ringing{outline:2px solid #e9c47b!important;box-shadow:0 0 12px #e9c47b!important}.call-display{padding:20px;background:#181b18}.call-display #call-caption{min-height:3em;font-size:18px}.modal button:focus-visible,.modal input:focus-visible{outline:2px solid #e3c480;outline-offset:2px}
+@media(max-width:550px){.notebook-art{aspect-ratio:auto;min-height:400px;padding:5%}.notebook-writing{margin-left:32%;padding:5%}.pc-apps{margin:12px;gap:8px}.pc-screen{min-height:260px;padding:6px}.printed-pin{font-size:9px;padding:2px}.crt-tv{width:100%}}
+/* Photographic workstation cabinet, original period-style desktop on its glass. */
+.pc-cabinet{position:relative;padding:0;border:0;background:none;box-shadow:none;width:min(100%,760px);aspect-ratio:1312/1199}
+.pc-cabinet>img{display:block;width:100%;height:100%;object-fit:contain}
+.pc-cabinet .pc-screen{position:absolute;left:14.3%;top:12.6%;width:71.6%;height:58.4%;min-height:0;border:0;padding:8px;border-radius:3% 3% 5% 5%;background:#bdc1b0;overflow:auto;box-shadow:inset 0 0 12px #1e24277a;font-size:clamp(10px,1.8vw,15px)}
+.pc-cabinet .pc-apps{margin:12px 8px;gap:10px}.pc-cabinet .pc-apps button{min-height:58px}.pc-cabinet .pc-apps span{font-size:22px}.pc-cabinet .pc-content{max-height:none;overflow:visible}.pc-cabinet .pc-title{position:sticky;top:0;z-index:1}.pc-cabinet .pc-toolbar button{min-height:30px}
+@media(max-width:550px){.pc-cabinet .pc-screen{padding:4px;font-size:10px}.pc-cabinet .pc-apps{margin:5px 2px;gap:4px}.pc-cabinet .pc-apps button{min-height:44px;padding:3px}.pc-cabinet .pc-apps span{font-size:15px}.pc-cabinet .pc-content{padding:5px}.pc-cabinet .pc-title{padding:4px}}
+.small-clock{width:100%;height:100%;border-radius:50%;overflow:hidden}.small-clock .phand.hour{height:27%;width:2.7%}.small-clock .phand.minute{height:39%;width:1.8%}
+
+
+.home-layer{position:absolute;pointer-events:none;left:0;top:0;width:100%;height:100%;object-fit:fill;z-index:1}
+.cooper-layer.night{filter:brightness(.72) sepia(.14) saturate(1.10)}
+.home-static{position:absolute;z-index:2;left:32.15%;top:37.4%;width:7.75%;height:10.65%;border-radius:9% 10% 12% 13%;opacity:.83;pointer-events:none;image-rendering:pixelated;box-shadow:inset 0 0 5px #242424}
+.home-static.night{opacity:.94;box-shadow:0 0 7px #b9bcc44d}
+.home-clock-night.home-clock-face{filter:brightness(.70) sepia(.12) saturate(1.12)}
+.home-clock-inspect .hour{height:25%;width:2.1%}.home-clock-inspect .minute{height:35%;width:1.45%}
+.home-mail-list{display:grid;gap:8px;margin:14px auto;max-width:500px}.home-mail-list button{text-align:left;min-height:42px}
+.home-letter{max-width:480px;margin:12px auto;background:#ebe2ca;color:#302c24;padding:26px 24px;box-shadow:0 3px 12px #0006;font-family:Georgia,serif;border:1px solid #a19a84;min-height:230px}
+.home-letter h3{font-size:20px;margin:10px 0}.home-letter p{margin:14px 0}.letter-from{font:bold 14px Georgia;border-bottom:1px solid #9e9380;padding-bottom:9px}
+.cooper-line{font-family:Georgia,serif;font-size:22px;text-align:center;padding:12px 0}
+@media(prefers-reduced-motion:reduce){.home-static{opacity:.70}}
+
+.fridge-notes-layer.night{filter:brightness(.88) sepia(.15) saturate(1.14)}
+
+.time-cal-scene,.time-cal-insert{position:absolute;pointer-events:none;overflow:hidden}
+.time-cal-scene{z-index:3;opacity:.94}
+.time-cal-photo{position:relative;width:max-content;max-width:100%;margin:0 auto}
+.time-cal-photo>img{display:block;max-width:100%;max-height:72vh;width:auto;height:auto}
+.time-cal-paper{width:100%;height:100%;background:var(--cal-paper);color:#352c23;container-type:size;display:grid;grid-template-rows:20% 80%;font-family:Georgia,serif;box-sizing:border-box;padding:1% 3% 3%;overflow:hidden}
+.time-cal-title{text-align:center;font-weight:700;font-size:8.5cqw;line-height:1.1;white-space:nowrap;align-self:center}
+.time-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));font-size:6.7cqw;line-height:1;align-items:stretch}
+.time-cal-grid>*{display:flex;align-items:center;justify-content:center;border:1px solid #4f3b2829;font-weight:400;min-width:0;min-height:0}
+.time-cal-grid>b{font-size:5.8cqw;border:none;font-weight:700}
+.time-cal-today{outline:1px solid #84462f;outline-offset:-1px;border-radius:50%}
+.time-cal-scene .time-cal-grid>*{border-width:0}
+.time-cal-scene .time-cal-today{outline-width:.3px}
+.time-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.time-compare figure{margin:0}.time-compare img{width:100%;display:block}.time-compare figcaption{padding:6px;text-align:center}
+
+.ordinary-character,.destination-patch{position:absolute;pointer-events:none;z-index:2;object-fit:contain;object-position:center bottom}
+.destination-patch,.full-character{object-fit:fill}
+.grounded-character{filter:drop-shadow(1px 2px 1px #332c2750)}
+.feather-patch{mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(0deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.destination-photo{display:block;max-width:100%;max-height:74vh;object-fit:contain;margin:0 auto 12px}
+.dest-clock-photo{position:relative;max-width:min(420px,90vw);margin:auto;aspect-ratio:1/1;overflow:hidden}
+.dest-clock-photo>img{width:100%;height:100%;object-fit:fill;display:block}
+.dest-clock-face{position:absolute;width:75%;height:75%;left:12.5%;top:12.5%}
+.dest-clock-face .clock-dial{width:100%;height:100%}
+.notice-board-photo{position:relative;width:min(100%,750px);margin:auto;aspect-ratio:498/328}
+.notice-board-photo>img{position:absolute;inset:0;width:100%;height:100%}
+.notice-board-photo .notice-sheet{position:absolute;inset:auto;object-fit:fill}
+
 </style></head><body>
 <header><div class="brand"><div class="eyebrow">Last Lantern Workshop™ · Private prototype</div><h1>The Names We Lost</h1><p>November 1998 · Darrow Falls, Pennsylvania</p></div><div class="head-actions"><button id="reviewToggle" aria-expanded="false">Review tools</button><button id="restart">New prototype session</button></div></header>
 <main class="shell"><section class="status" id="status"></section><p class="notice" id="notice" role="status" aria-live="polite"></p><div id="workspace"></div><section id="dev" class="devbox hidden"></section><footer class="footer">Private Phase Two baseline review · no final investigation, dialogue, audio or altered reality. Local session; no external requests.</footer></main><div id="overlay" class="modalback hidden"></div>
@@ -35,7 +95,7 @@
 "use strict";
 const DATA={"destinations":{"GAZ":{"name":"Darrow Falls Gazette","short":"Gazette","pin":[2,4.25],"cost":0,"scenes":["GAZ-01","GAZ-02","GAZ-03"]},"POL":{"name":"Police Station","short":"Police","pin":[1,6.25],"cost":1,"scenes":["POL-01","POL-02","POL-03"]},"LIB":{"name":"Public Library","short":"Library","pin":[4,6.25],"cost":1,"scenes":["LIB-01","LIB-02","LIB-03"]},"DIN":{"name":"Diner","short":"Diner","pin":[5,4.25],"cost":1,"scenes":["DIN-01","DIN-02","DIN-03"]},"TVS":{"name":"Television Station","short":"TV station","pin":[7,6.25],"cost":1,"scenes":["TVS-01","TVS-02","TVS-03"]},"RES":{"name":"Residential Neighborhood","short":"Neighborhood","pin":[2,2.25],"cost":1,"scenes":["RES-01","RES-02","RES-03"]},"PK":{"name":"Woodland Park","short":"Woodland Park","pin":[8,8.25],"cost":1,"scenes":["PK-01","PK-02","PK-03"]},"HOM":{"name":"Caleb’s Home","short":"Home","pin":[6,2.25],"cost":0,"scenes":["HOM-01","HOM-02","HOM-03"]}},"scenes":{"GAZ-01":{"id":"GAZ-01","dest":"GAZ","name":"Exterior","camera":[5,-8,1.65],"target":[5,0],"heading":"N","bounds":[0,-10,10,0],"windows":[["N",1,6]],"objects":[],"kind":"exterior"},"GAZ-02":{"id":"GAZ-02","dest":"GAZ","name":"Newsroom","camera":[1,3.5,1.55],"target":[8,3.5],"heading":"E","bounds":[0,0,10,7],"windows":[["S",1,6],["E",2,4]],"objects":[{"name":"Filing shelf","x":3.5,"y":6.7,"w":3,"d":0.45,"h":1.8,"mutable":false,"evidence":null,"id":"GAZ-02-O01"},{"name":"Workstation","x":4,"y":3,"w":1.4,"d":0.75,"h":0.8,"mutable":false,"evidence":null,"id":"GAZ-02-O02"},{"name":"Workstation","x":6,"y":4.5,"w":1.4,"d":0.75,"h":0.8,"mutable":false,"evidence":null,"id":"GAZ-02-O03"},{"name":"Colleague anchor","x":6,"y":5.15,"w":0.5,"d":0.5,"h":1.65,"mutable":true,"evidence":null,"id":"GAZ-02-O04"}],"kind":"room"},"GAZ-03":{"id":"GAZ-03","dest":"GAZ","name":"Caleb’s office","camera":[1,9.5,1.55],"target":[8,9.5],"heading":"E","bounds":[0,7,10,12],"windows":[["N",2,4]],"objects":[{"name":"Main desk","x":6.1,"y":9.4,"w":2.3,"d":1.2,"h":0.8,"mutable":false,"evidence":null,"id":"GAZ-03-O01"},{"name":"CRT / VCR stand","x":8.4,"y":11.1,"w":1.65,"d":0.65,"h":0.75,"mutable":false,"evidence":null,"id":"GAZ-03-O02"},{"name":"Computer desk","x":4,"y":11,"w":1.4,"d":0.7,"h":0.8,"mutable":false,"evidence":null,"id":"GAZ-03-O03"},{"name":"CRT television","x":8.4,"y":11.1,"w":0.8,"d":0.55,"h":1.38,"mutable":true,"evidence":null,"id":"GAZ-03-O04"},{"name":"VCR","x":8.4,"y":11.1,"w":0.65,"d":0.4,"h":0.9,"mutable":true,"evidence":null,"id":"GAZ-03-O05"},{"name":"VHS tapes","x":7.8,"y":11.1,"w":0.25,"d":0.25,"h":0.85,"mutable":true,"evidence":"E01","id":"GAZ-03-O06"},{"name":"Daily newspapers","x":5.35,"y":9.5,"w":0.35,"d":0.3,"h":0.86,"mutable":true,"evidence":"E02","id":"GAZ-03-O07"},{"name":"Computer","x":4,"y":11,"w":0.6,"d":0.55,"h":1.35,"mutable":true,"evidence":null,"id":"GAZ-03-O08"},{"name":"Telephone","x":6.85,"y":9.5,"w":0.35,"d":0.25,"h":0.9,"mutable":true,"evidence":null,"id":"GAZ-03-O09"},{"name":"Reporter notebook","x":6,"y":9.1,"w":0.42,"d":0.32,"h":0.85,"mutable":true,"evidence":null,"id":"GAZ-03-O10"},{"name":"Wall town map","x":9.95,"y":10.95,"w":0.06,"d":0.95,"h":2.05,"mutable":true,"evidence":null,"id":"GAZ-03-O11"},{"name":"Hiking group photograph","x":9.95,"y":9.6,"w":0.06,"d":0.72,"h":2.05,"mutable":true,"evidence":"E13","id":"GAZ-03-O12"},{"name":"Desk lamp","x":5.1,"y":9.8,"w":0.3,"d":0.3,"h":1.25,"mutable":true,"evidence":null,"id":"GAZ-03-O14"},{"name":"Desk surface","x":6.1,"y":9.4,"w":0.5,"d":0.35,"h":0.81,"mutable":false,"evidence":null,"id":"GAZ-03-O15"},{"name":"Screwdriver","x":6.8,"y":9.05,"w":0.24,"d":0.07,"h":0.83,"mutable":true,"evidence":null,"id":"GAZ-03-O16"}],"kind":"room"},"POL-01":{"id":"POL-01","dest":"POL","name":"Exterior","camera":[4.5,-7,1.65],"target":[4.5,0],"heading":"N","bounds":[0,-9,9,0],"windows":[["N",1,5]],"objects":[],"kind":"exterior"},"POL-02":{"id":"POL-02","dest":"POL","name":"Waiting room","camera":[1,3,1.55],"target":[7.5,3],"heading":"E","bounds":[0,0,9,6],"windows":[["S",1,5]],"objects":[{"name":"Bench","x":2,"y":2.5,"w":1.8,"d":0.55,"h":0.85,"mutable":false,"evidence":null,"id":"POL-02-O01"},{"name":"Bulletin board","x":3,"y":5.94,"w":2,"d":0.06,"h":1.85,"mutable":true,"evidence":null,"id":"POL-02-O02"},{"name":"Reception counter","x":6,"y":4,"w":1.8,"d":0.8,"h":1,"mutable":false,"evidence":null,"id":"POL-02-O03"},{"name":"Records contact anchor","x":6,"y":4.6,"w":0.5,"d":0.5,"h":1.65,"mutable":true,"evidence":null,"id":"POL-02-O04"}],"kind":"room"},"POL-03":{"id":"POL-03","dest":"POL","name":"Records office","camera":[1,8.5,1.55],"target":[7.5,8.5],"heading":"E","bounds":[0,6,9,11],"windows":[["N",2,4]],"objects":[{"name":"Cabinet bank","x":6,"y":10.7,"w":3,"d":0.45,"h":1.6,"mutable":false,"evidence":null,"id":"POL-03-O01"},{"name":"Records desk","x":5.8,"y":8.5,"w":1.7,"d":0.8,"h":0.8,"mutable":false,"evidence":null,"id":"POL-03-O02"},{"name":"Case roster","x":5.8,"y":8.5,"w":0.35,"d":0.28,"h":0.85,"mutable":true,"evidence":"E03","id":"POL-03-O03"},{"name":"Separate case file","x":6.25,"y":8.5,"w":0.3,"d":0.24,"h":0.86,"mutable":true,"evidence":"E16","id":"POL-03-O04"},{"name":"Interview anchor","x":6.7,"y":8.8,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"POL-03-O05"}],"kind":"room"},"LIB-01":{"id":"LIB-01","dest":"LIB","name":"Exterior","camera":[5,-8,1.65],"target":[5,0],"heading":"N","bounds":[0,-10,10,0],"windows":[["N",1,6]],"objects":[],"kind":"exterior"},"LIB-02":{"id":"LIB-02","dest":"LIB","name":"Reading room","camera":[1,3.5,1.55],"target":[8,3.5],"heading":"E","bounds":[0,0,10,7],"windows":[["S",1,6]],"objects":[{"name":"Reading table","x":4.8,"y":3.2,"w":1.6,"d":0.8,"h":0.8,"mutable":false,"evidence":null,"id":"LIB-02-O01"},{"name":"Low shelves","x":2.5,"y":6.7,"w":3,"d":0.45,"h":1.2,"mutable":false,"evidence":null,"id":"LIB-02-O02"},{"name":"Service desk","x":6.2,"y":5.3,"w":1.4,"d":0.75,"h":0.95,"mutable":false,"evidence":null,"id":"LIB-02-O03"},{"name":"Archivist anchor","x":6.2,"y":5.9,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"LIB-02-O04"}],"kind":"room"},"LIB-03":{"id":"LIB-03","dest":"LIB","name":"Archives","camera":[1,9.5,1.55],"target":[8,9.5],"heading":"E","bounds":[0,7,10,12],"windows":[["N",1,3]],"objects":[{"name":"Archive shelves","x":5.5,"y":11.65,"w":3,"d":0.55,"h":1.9,"mutable":false,"evidence":null,"id":"LIB-03-O01"},{"name":"Microfilm reader","x":5.3,"y":9.3,"w":1,"d":0.75,"h":1.1,"mutable":false,"evidence":null,"id":"LIB-03-O02"},{"name":"Index drawers","x":7,"y":11,"w":1.1,"d":0.75,"h":1.2,"mutable":false,"evidence":null,"id":"LIB-03-O03"},{"name":"Archive index","x":5.3,"y":9.3,"w":0.4,"d":0.3,"h":1.12,"mutable":true,"evidence":"E04","id":"LIB-03-O04"},{"name":"Consultation anchor","x":6.3,"y":9.8,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"LIB-03-O05"}],"kind":"room"},"DIN-01":{"id":"DIN-01","dest":"DIN","name":"Exterior","camera":[5,-8,1.65],"target":[5,0],"heading":"N","bounds":[0,-9,10,0],"windows":[["N",1,6]],"objects":[],"kind":"exterior"},"DIN-02":{"id":"DIN-02","dest":"DIN","name":"Counter and dining area","camera":[1,3,1.55],"target":[8,3],"heading":"E","bounds":[0,0,10,6],"windows":[["S",1,6]],"objects":[{"name":"Counter","x":6,"y":2.5,"w":1.8,"d":2,"h":1,"mutable":false,"evidence":null,"id":"DIN-02-O01"},{"name":"Staff anchor","x":6.8,"y":2.5,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"DIN-02-O02"},{"name":"Table","x":3.5,"y":4.5,"w":1,"d":0.8,"h":0.8,"mutable":false,"evidence":null,"id":"DIN-02-O03"},{"name":"Menu board","x":9.95,"y":3,"w":0.06,"d":2,"h":2,"mutable":true,"evidence":null,"id":"DIN-02-O04"},{"name":"Bulletin listing","x":6,"y":2.5,"w":0.35,"d":0.25,"h":1.05,"mutable":true,"evidence":"E05","id":"DIN-02-O05"}],"kind":"room"},"DIN-03":{"id":"DIN-03","dest":"DIN","name":"Booth area","camera":[1,8.5,1.55],"target":[8,8.5],"heading":"E","bounds":[0,6,10,11],"windows":[["N",2,5]],"objects":[{"name":"Reference booth","x":4.2,"y":9.6,"w":2,"d":1.55,"h":1.15,"mutable":false,"evidence":null,"id":"DIN-03-O01"},{"name":"Booth","x":8.4,"y":9.7,"w":1.55,"d":1.55,"h":1.15,"mutable":false,"evidence":null,"id":"DIN-03-O02"},{"name":"Table setting","x":4.2,"y":9.6,"w":0.4,"d":0.3,"h":0.85,"mutable":true,"evidence":null,"id":"DIN-03-O03"}],"kind":"room"},"TVS-01":{"id":"TVS-01","dest":"TVS","name":"Exterior","camera":[5.5,-9,1.65],"target":[5.5,0],"heading":"N","bounds":[0,-11,11,0],"windows":[["N",1,5]],"objects":[],"kind":"exterior"},"TVS-02":{"id":"TVS-02","dest":"TVS","name":"Production area","camera":[1,4,1.55],"target":[9,4],"heading":"E","bounds":[0,0,11,8],"windows":[["S",1,5]],"objects":[{"name":"Console","x":6.5,"y":4,"w":1.7,"d":0.8,"h":1,"mutable":false,"evidence":null,"id":"TVS-02-O01"},{"name":"CRT monitors","x":7.5,"y":5.5,"w":1.4,"d":0.6,"h":1.4,"mutable":false,"evidence":null,"id":"TVS-02-O02"},{"name":"Employee anchor","x":7,"y":4,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"TVS-02-O03"}],"kind":"room"},"TVS-03":{"id":"TVS-03","dest":"TVS","name":"VHS archive","camera":[1,10.5,1.55],"target":[9,10.5],"heading":"E","bounds":[0,8,11,13],"windows":[],"objects":[{"name":"VHS shelving","x":5,"y":12.65,"w":6,"d":0.5,"h":2,"mutable":false,"evidence":null,"id":"TVS-03-O01"},{"name":"Index desk","x":6.5,"y":10.4,"w":1.5,"d":0.75,"h":0.8,"mutable":false,"evidence":null,"id":"TVS-03-O02"},{"name":"Playback equipment","x":8.2,"y":11.5,"w":0.9,"d":0.55,"h":1.2,"mutable":false,"evidence":null,"id":"TVS-03-O03"},{"name":"Broadcast log","x":6.5,"y":10.4,"w":0.4,"d":0.3,"h":0.84,"mutable":true,"evidence":"E07","id":"TVS-03-O04"},{"name":"Prior record placeholder","x":6.9,"y":10.4,"w":0.25,"d":0.25,"h":0.85,"mutable":true,"evidence":"E09","id":"TVS-03-O05"}],"kind":"room"},"RES-01":{"id":"RES-01","dest":"RES","name":"Street","camera":[4,-9,1.65],"target":[4,0],"heading":"N","bounds":[0,-12,8,0],"windows":[],"objects":[],"kind":"exterior"},"RES-02":{"id":"RES-02","dest":"RES","name":"Front porch","camera":[3,0.6,1.65],"target":[6.5,2],"heading":"ENE","bounds":[0,0,8,2],"windows":[["N",1,4]],"objects":[{"name":"Porch post","x":0.5,"y":0.2,"w":0.16,"d":0.16,"h":2.8,"mutable":false,"evidence":null,"id":"RES-02-O01"},{"name":"Porch post","x":4,"y":0.2,"w":0.16,"d":0.16,"h":2.8,"mutable":false,"evidence":null,"id":"RES-02-O02"},{"name":"Resident anchor","x":5.5,"y":1.5,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"RES-02-O03"}],"kind":"porch"},"RES-03":{"id":"RES-03","dest":"RES","name":"Living room","camera":[1,4.5,1.55],"target":[6.5,4.5],"heading":"E","bounds":[0,2,8,7],"windows":[["S",1,4],["N",2,4]],"objects":[{"name":"Couch","x":4,"y":4.8,"w":2,"d":0.85,"h":0.95,"mutable":false,"evidence":null,"id":"RES-03-O01"},{"name":"Side table","x":5.6,"y":6,"w":0.65,"d":0.65,"h":0.65,"mutable":false,"evidence":null,"id":"RES-03-O02"},{"name":"Family photograph","x":7.95,"y":5.5,"w":0.06,"d":0.52,"h":1.9,"mutable":true,"evidence":"E06","id":"RES-03-O03"},{"name":"Resident anchor","x":5.2,"y":4.5,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"RES-03-O04"}],"kind":"room"},"PK-01":{"id":"PK-01","dest":"PK","name":"Trailhead","camera":[2,1,1.65],"target":[10,9],"heading":"NE","bounds":[0,0,12,12],"windows":[],"objects":[{"name":"Trail kiosk","x":4,"y":8,"w":1.1,"d":0.25,"h":2,"mutable":true,"evidence":null,"id":"PK-01-O01"},{"name":"Tree","x":2,"y":10,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-01-O02"},{"name":"Tree","x":10,"y":10,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-01-O03"}],"kind":"park"},"PK-02":{"id":"PK-02","dest":"PK","name":"Ranger station","camera":[20,4.7,1.55],"target":[20,9.5],"heading":"N","bounds":[16,4,24,10],"windows":[["W",8,9],["N",19,21]],"objects":[{"name":"Counter","x":21,"y":7.4,"w":1.5,"d":0.8,"h":0.95,"mutable":false,"evidence":null,"id":"PK-02-O01"},{"name":"Map board","x":22.5,"y":9.95,"w":0.9,"d":0.06,"h":2,"mutable":true,"evidence":null,"id":"PK-02-O02"},{"name":"Trail log","x":21,"y":7.4,"w":0.35,"d":0.25,"h":1,"mutable":true,"evidence":"E08","id":"PK-02-O03"},{"name":"Ranger anchor","x":21.8,"y":7.5,"w":0.45,"d":0.45,"h":1.65,"mutable":true,"evidence":null,"id":"PK-02-O04"}],"kind":"room"},"PK-03":{"id":"PK-03","dest":"PK","name":"Woodland clearing","camera":[6,50,1.65],"target":[6,37],"heading":"S","bounds":[0,36,12,52],"windows":[],"objects":[{"name":"Tree","x":1,"y":38,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-03-O01"},{"name":"Tree","x":10,"y":40,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-03-O02"},{"name":"Tree","x":2,"y":50,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-03-O03"},{"name":"Tree","x":11,"y":49,"w":0.5,"d":0.5,"h":3.5,"mutable":false,"evidence":null,"id":"PK-03-O04"}],"kind":"park"},"HOM-01":{"id":"HOM-01","dest":"HOM","name":"Exterior","camera":[4,-8,1.65],"target":[4,0],"heading":"N","bounds":[0,-10,8,0],"windows":[["N",1,4]],"objects":[],"kind":"exterior"},"HOM-02":{"id":"HOM-02","dest":"HOM","name":"Living room","camera":[1,3,1.55],"target":[6.5,3],"heading":"E","bounds":[0,0,8,6],"windows":[["S",1,4]],"objects":[{"name":"Couch","x":4.1,"y":3.9,"w":2,"d":0.85,"h":0.95,"mutable":false,"evidence":null,"id":"HOM-02-O01"},{"name":"Lamp","x":5.6,"y":4.8,"w":0.3,"d":0.3,"h":1.65,"mutable":false,"evidence":null,"id":"HOM-02-O02"},{"name":"Dog bed","x":3.2,"y":2,"w":0.8,"d":0.6,"h":0.16,"mutable":true,"evidence":null,"id":"HOM-02-O03"},{"name":"Leash","x":7.93,"y":1.5,"w":0.08,"d":0.22,"h":1.4,"mutable":true,"evidence":null,"id":"HOM-02-O04"},{"name":"Cooper anchor","x":5.6,"y":2.2,"w":0.7,"d":0.4,"h":0.62,"mutable":true,"evidence":"E15","id":"HOM-02-O05"}],"kind":"room"},"HOM-03":{"id":"HOM-03","dest":"HOM","name":"Kitchen","camera":[1,8.5,1.55],"target":[6.5,8.5],"heading":"E","bounds":[0,6,8,11],"windows":[["N",2,4]],"objects":[{"name":"Sink / counter","x":3,"y":10.6,"w":5,"d":0.7,"h":0.9,"mutable":false,"evidence":null,"id":"HOM-03-O01"},{"name":"Kitchen table","x":3.9,"y":8.7,"w":1.3,"d":0.8,"h":0.8,"mutable":false,"evidence":null,"id":"HOM-03-O02"},{"name":"Dog bowl","x":5.7,"y":8.2,"w":0.3,"d":0.3,"h":0.13,"mutable":true,"evidence":null,"id":"HOM-03-O03"},{"name":"Cooper anchor","x":5.2,"y":8,"w":0.7,"d":0.4,"h":0.62,"mutable":true,"evidence":null,"id":"HOM-03-O04"}],"kind":"room"}},"edges":[{"id":"M-GAZ","a":"GAZ-03","b":"GAZ-01","cost":0,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-POL","a":"GAZ-03","b":"POL-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-LIB","a":"GAZ-03","b":"LIB-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-DIN","a":"GAZ-03","b":"DIN-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-TVS","a":"GAZ-03","b":"TVS-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-RES","a":"GAZ-03","b":"RES-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-PK","a":"GAZ-03","b":"PK-01","cost":1,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"M-HOM","a":"GAZ-03","b":"HOM-01","cost":0,"desc":"Office wall map → destination exterior; direct return-to-office control (no physical threshold)","coords":[],"width":1},{"id":"D-GAZ-01","a":"GAZ-01","b":"GAZ-02","cost":0,"desc":"(8.5,0), south frontage; N/S, hinge east","coords":[[8.5,0]],"width":1},{"id":"D-GAZ-02","a":"GAZ-02","b":"GAZ-03","cost":0,"desc":"(8.5,7), newsroom north / office south; N/S, hinge east","coords":[[8.5,7]],"width":1},{"id":"D-POL-01","a":"POL-01","b":"POL-02","cost":0,"desc":"(7.5,0), south frontage; N/S, hinge east","coords":[[7.5,0]],"width":1},{"id":"D-POL-02","a":"POL-02","b":"POL-03","cost":0,"desc":"(7.5,6), waiting north / records south; N/S, hinge east","coords":[[7.5,6]],"width":1},{"id":"D-LIB-01","a":"LIB-01","b":"LIB-02","cost":0,"desc":"(8.5,0), south frontage; N/S, hinge east","coords":[[8.5,0]],"width":1},{"id":"D-LIB-02","a":"LIB-02","b":"LIB-03","cost":0,"desc":"(8.5,7), reading north / archives south; N/S, hinge east","coords":[[8.5,7]],"width":1},{"id":"D-DIN-01","a":"DIN-01","b":"DIN-02","cost":0,"desc":"(8.5,0), south frontage; N/S, hinge east","coords":[[8.5,0]],"width":1},{"id":"O-DIN-02","a":"DIN-02","b":"DIN-03","cost":0,"desc":"(8.5,6), 1.8 m open partition passage, N/S; no door/hinge","coords":[[8.5,6]],"width":1.8},{"id":"D-TVS-01","a":"TVS-01","b":"TVS-02","cost":0,"desc":"(9.5,0), south frontage; N/S, hinge east","coords":[[9.5,0]],"width":1},{"id":"D-TVS-02","a":"TVS-02","b":"TVS-03","cost":0,"desc":"(9.5,8), production north / archive south; N/S, hinge east","coords":[[9.5,8]],"width":1},{"id":"P-RES-01","a":"RES-01","b":"RES-02","cost":0,"desc":"(6.5,0), front walkway / porch steps, N/S; no door","coords":[[6.5,0]],"width":1},{"id":"D-RES-02","a":"RES-02","b":"RES-03","cost":0,"desc":"(6.5,2), porch north / living south; N/S, hinge east","coords":[[6.5,2]],"width":1},{"id":"D-PK-01","a":"PK-01","b":"PK-02","cost":0,"desc":"path (12,7) → (16,7), station west door; E/W, hinge north","coords":[[12,7],[16,7]],"width":1},{"id":"T-PK-02","a":"PK-01","b":"PK-03","cost":0,"desc":"(4,12) → (4,36), trail; N/S, no door","coords":[[4,12],[4,36]],"width":1},{"id":"D-HOM-01","a":"HOM-01","b":"HOM-02","cost":0,"desc":"(6.5,0), south frontage; N/S, hinge east","coords":[[6.5,0]],"width":1},{"id":"D-HOM-02","a":"HOM-02","b":"HOM-03","cost":0,"desc":"(6.5,6), living north / kitchen south; N/S, hinge east","coords":[[6.5,6]],"width":1}],"evidence":{"E01":"Eleanor’s VHS warning","E02":"Opening Gazette report","E03":"Hiking case roster","E04":"Archive index","E05":"Diner listing","E06":"Neighborhood photograph","E07":"Broadcast log","E08":"Woodland trail log","E09":"Earlier record placeholder","E13":"Group photograph","E14":"Personal photograph","E15":"Cooper’s familiar presence","E16":"Separate Eleanor case"}};
 const HOT={"GAZ-01":[{"name":"Sign","x":31,"y":15,"w":43,"h":14,"id":"GAZ-01-P01"},{"name":"Front windows","x":13,"y":31,"w":45,"h":28,"id":"GAZ-01-P02"},{"name":"Street newspaper rack","x":64,"y":57,"w":10,"h":25,"id":"GAZ-01-P03"}],"GAZ-02":[{"name":"Filing shelf","x":0,"y":14,"w":13,"h":45,"id":"GAZ-02-O01"},{"name":"Workstation","x":8,"y":53,"w":31,"h":24,"id":"GAZ-02-O02"},{"name":"Workstation","x":50,"y":54,"w":26,"h":24,"id":"GAZ-02-O03"},{"name":"Publishing schedule","x":55,"y":17,"w":12,"h":20,"id":"GAZ-02-P04"},{"name":"Wall clock","x":68.22,"y":14.91,"w":5.65,"h":9.75,"id":"GAZ-02-P05"},{"name":"Gazette sign","x":33,"y":14,"w":20,"h":18,"id":"GAZ-02-P06"}],"GAZ-03":[{"name":"CRT television","x":34.5,"y":29,"w":8.3,"h":14,"id":"GAZ-03-O04"},{"name":"VCR","x":34.8,"y":42,"w":8,"h":4,"id":"GAZ-03-O05"},{"name":"VHS tapes","x":39,"y":47.5,"w":4.5,"h":5,"id":"GAZ-03-O06"},{"name":"Daily newspapers","x":68,"y":64,"w":16.5,"h":9,"id":"GAZ-03-O07"},{"name":"Computer","x":18,"y":37,"w":12,"h":14,"id":"GAZ-03-O08"},{"name":"Telephone","x":35,"y":59,"w":9,"h":9,"id":"GAZ-03-O09"},{"name":"Reporter notebook","x":43.5,"y":67,"w":16,"h":8,"id":"GAZ-03-O10"},{"name":"Wall town map","x":41.8,"y":18.8,"w":13.5,"h":21.8,"id":"GAZ-03-O11"},{"name":"Hiking group photograph","x":56.2,"y":20.1,"w":12.1,"h":18.9,"id":"GAZ-03-O12"},{"name":"Desk lamp","x":27.5,"y":44,"w":11,"h":19,"id":"GAZ-03-O14"},{"name":"Desk surface","x":46,"y":79,"w":23,"h":10,"id":"GAZ-03-O15"},{"name":"Filing cabinets","x":70,"y":38,"w":12,"h":17,"id":"GAZ-03-P13"},{"name":"Clock","x":72.1,"y":15.32,"w":5.32,"h":9.35,"id":"GAZ-03-P14"},{"name":"Calendar","x":79.5,"y":19,"w":5,"h":13,"id":"GAZ-03-P15"},{"name":"Documents","x":52,"y":59,"w":11,"h":7,"id":"GAZ-03-P16"}],"HOM-01":[{"name":"House number","x":63,"y":37,"w":6,"h":9,"id":"HOM-01-P01"},{"name":"Mailbox","x":62,"y":48,"w":6,"h":10,"id":"HOM-01-P02"},{"name":"Picture window","x":21,"y":35,"w":34,"h":24,"id":"HOM-01-P03"}],"HOM-02":[{"name":"Couch","x":45,"y":53,"w":24,"h":30,"id":"HOM-02-O01"},{"name":"Lamp","x":66,"y":43,"w":11,"h":17,"id":"HOM-02-O02"},{"name":"Dog bed","x":0,"y":77,"w":14,"h":19,"id":"HOM-02-O03"},{"name":"Leash","x":73,"y":27,"w":5,"h":15,"id":"HOM-02-O04"},{"name":"Television","x":33,"y":35,"w":14,"h":18,"id":"HOM-02-P05"},{"name":"Personal framed photograph","x":74.5,"y":64,"w":7.5,"h":12.8,"id":"HOM-02-P06"},{"name":"Telephone","x":64,"y":72,"w":8,"h":9,"id":"HOM-02-P07"},{"name":"Answering machine","x":72,"y":75,"w":7,"h":7,"id":"HOM-02-P08"},{"name":"Clock","x":43.88,"y":15.59,"w":6.15,"h":10.75,"id":"HOM-02-P09"},{"name":"Calendar","x":52,"y":19,"w":5.3,"h":17,"id":"HOM-02-P10"},{"name":"Correspondence","x":80,"y":79,"w":12,"h":10,"id":"HOM-02-P11"}],"HOM-03":[{"name":"Sink / counter","x":0,"y":42,"w":21,"h":25,"id":"HOM-03-O01"},{"name":"Kitchen table","x":31,"y":65,"w":42,"h":24,"id":"HOM-03-O02"},{"name":"Food and water bowls","x":77,"y":83,"w":13,"h":10,"id":"HOM-03-O03"},{"name":"Dog food bag","x":81,"y":67,"w":8,"h":17,"id":"HOM-03-P04"},{"name":"Clock","x":58.98,"y":13.54,"w":6.25,"h":10.95,"id":"HOM-03-P05"},{"name":"Refrigerator notes","x":70,"y":32,"w":12,"h":19,"id":"HOM-03-P06"},{"name":"Coffee cups","x":25,"y":49,"w":12,"h":8,"id":"HOM-03-P07"},{"name":"Newspaper","id":"HOM-03-P08","x":31.3,"y":70.6,"w":13,"h":11}],"LIB-01":[{"name":"Library sign","x":40,"y":9,"w":21,"h":9,"id":"LIB-01-P01"},{"name":"Window displays","x":8,"y":33,"w":33,"h":34,"id":"LIB-01-P02"},{"name":"Notice display","x":88,"y":42,"w":5,"h":15,"id":"LIB-01-P03"},{"name":"Wall clock","id":"LIB-01-P04","x":39.82,"y":41.86,"w":3.16,"h":5.68}],"POL-01":[{"name":"Police station sign","x":57,"y":36,"w":7,"h":8,"id":"POL-01-P01"},{"name":"Front windows","x":7,"y":25,"w":49,"h":28,"id":"POL-01-P02"},{"name":"Police vehicle","x":0,"y":66,"w":28,"h":18,"id":"POL-01-P03"}],"LIB-02":[{"name":"Reading table","x":25,"y":54,"w":43,"h":37,"id":"LIB-02-O01"},{"name":"Low shelves","x":0,"y":47,"w":14,"h":35,"id":"LIB-02-O02"},{"name":"Service desk","x":16,"y":43,"w":23,"h":15,"id":"LIB-02-O03"},{"name":"Card catalog","x":40,"y":33,"w":10,"h":17,"id":"LIB-02-P04"},{"name":"Community notices","x":49,"y":25,"w":8,"h":15,"id":"LIB-02-P05"},{"name":"Clock","x":32.52,"y":21.98,"w":4.57,"h":8.05,"id":"LIB-02-P06"}],"LIB-03":[{"name":"Archive shelves","x":31,"y":34,"w":28,"h":22,"id":"LIB-03-O01"},{"name":"Microfilm reader","x":17,"y":38,"w":12,"h":19,"id":"LIB-03-O02"},{"name":"Index drawers","x":59,"y":43,"w":24,"h":13,"id":"LIB-03-O03"},{"name":"Archive index","x":34,"y":62,"w":34,"h":17,"id":"LIB-03-O04"},{"name":"Wall clock","x":71.88,"y":15.38,"w":5.45,"h":9.65,"id":"LIB-03-P05"},{"name":"Calendar","x":80,"y":20,"w":5,"h":14,"id":"LIB-03-P06"}],"POL-02":[{"name":"Bench","x":16,"y":73,"w":61,"h":25,"id":"POL-02-O01"},{"name":"Bulletin board","x":0,"y":17,"w":15,"h":35,"id":"POL-02-O02"},{"name":"Reception counter","x":34,"y":45,"w":40,"h":22,"id":"POL-02-O03"},{"name":"Clock","x":54.31,"y":14.36,"w":6.1,"h":10.65,"id":"POL-02-P04"},{"name":"Calendar","x":64,"y":21,"w":7,"h":10,"id":"POL-02-P05"},{"name":"Reception telephone","x":36,"y":42,"w":7,"h":6,"id":"POL-02-P06"}],"POL-03":[{"name":"Cabinet bank","x":17,"y":40,"w":17,"h":29,"id":"POL-03-O01"},{"name":"Records desk","x":30,"y":62,"w":57,"h":29,"id":"POL-03-O02"},{"name":"Case roster","x":56,"y":19,"w":17,"h":23,"id":"POL-03-O03"},{"name":"Separate case file","x":66,"y":72,"w":14,"h":8,"id":"POL-03-O04"},{"name":"Map","x":36,"y":19,"w":18,"h":23,"id":"POL-03-P05"},{"name":"Telephone","x":33,"y":63,"w":10,"h":8,"id":"POL-03-P06"},{"name":"Clock","x":75.78,"y":12.9,"w":6.25,"h":10.55,"id":"POL-03-P07"}],"DIN-01":[{"name":"Diner sign","x":23,"y":12,"w":65,"h":16,"id":"DIN-01-P01"},{"name":"Menu board","x":64,"y":37,"w":9,"h":23,"id":"DIN-01-P02"},{"name":"Front windows","x":11,"y":33,"w":52,"h":33,"id":"DIN-01-P03"}],"DIN-02":[{"name":"Counter","x":29,"y":39,"w":57,"h":23,"id":"DIN-02-O01"},{"name":"Table","x":2,"y":61,"w":25,"h":17,"id":"DIN-02-O03"},{"name":"Menu board","x":39,"y":17,"w":21,"h":16,"id":"DIN-02-O04"},{"name":"Bulletin listing","x":20,"y":23,"w":13,"h":23,"id":"DIN-02-O05"},{"name":"Coffee equipment","x":47,"y":36,"w":15,"h":13,"id":"DIN-02-P05"},{"name":"Cash register","x":34,"y":39,"w":9,"h":11,"id":"DIN-02-P06"},{"name":"Stools","x":42,"y":60,"w":41,"h":16,"id":"DIN-02-P07"}],"DIN-03":[{"name":"Reference booth","x":48,"y":43,"w":35,"h":27,"id":"DIN-03-O01"},{"name":"Booth","x":12,"y":43,"w":31,"h":21,"id":"DIN-03-O02"},{"name":"Table setting","x":11,"y":56,"w":22,"h":16,"id":"DIN-03-O03"},{"name":"Wall photograph","x":49,"y":18,"w":17,"h":20,"id":"DIN-03-P04"},{"name":"Clock","x":33.4,"y":15.54,"w":6.6,"h":11.65,"id":"DIN-03-P05"}],"TVS-01":[{"name":"Station sign","x":66,"y":37,"w":11,"h":12,"id":"TVS-01-P01"},{"name":"Front windows","x":12,"y":29,"w":52,"h":34,"id":"TVS-01-P02"},{"name":"Broadcast antenna","x":63,"y":0,"w":8,"h":23,"id":"TVS-01-P03"}],"TVS-02":[{"name":"Console","x":23,"y":54,"w":60,"h":20,"id":"TVS-02-O01"},{"name":"CRT monitors","x":39,"y":34,"w":28,"h":19,"id":"TVS-02-O02"},{"name":"Broadcast schedule","x":0,"y":21,"w":9,"h":28,"id":"TVS-02-P03"},{"name":"Station sign","x":35,"y":16,"w":16,"h":12,"id":"TVS-02-P04"},{"name":"Wall photograph","x":51,"y":17,"w":10,"h":13,"id":"TVS-02-P05"},{"name":"Telephone","x":25,"y":56,"w":8,"h":9,"id":"TVS-02-P06"}],"TVS-03":[{"name":"VHS shelving","x":0,"y":11,"w":30,"h":70,"id":"TVS-03-O01"},{"name":"Index desk","x":20,"y":63,"w":64,"h":32,"id":"TVS-03-O02"},{"name":"Playback equipment","x":43,"y":43,"w":13,"h":16,"id":"TVS-03-O03"},{"name":"Broadcast log","x":52,"y":73,"w":17,"h":9,"id":"TVS-03-O04"},{"name":"Archive labels","x":41,"y":35,"w":30,"h":10,"id":"TVS-03-P05"},{"name":"Telephone","x":32,"y":61,"w":10,"h":8,"id":"TVS-03-P06"}],"RES-02":[{"name":"Mailbox","x":71,"y":35,"w":8,"h":10,"id":"RES-02-P01"},{"name":"House number","x":70,"y":26,"w":5,"h":7,"id":"RES-02-P02"},{"name":"Porch post","x":81,"y":2,"w":5,"h":67,"id":"RES-02-O01"},{"name":"Potted plant","x":37,"y":64,"w":13,"h":27,"id":"RES-02-P04"},{"name":"Front window","x":7,"y":2,"w":26,"h":57,"id":"RES-02-P05"}],"RES-03":[{"name":"Couch","x":17,"y":49,"w":54,"h":33,"id":"RES-03-O01"},{"name":"Side table","x":72,"y":60,"w":13,"h":23,"id":"RES-03-O02"},{"name":"Family photograph","x":42,"y":22,"w":12,"h":17,"id":"RES-03-O03"},{"name":"Letters","x":41,"y":77,"w":11,"h":8,"id":"RES-03-P04"},{"name":"Newspaper","x":51,"y":72,"w":15,"h":14,"id":"RES-03-P05"},{"name":"Bookshelf","x":5,"y":21,"w":15,"h":45,"id":"RES-03-P06"}],"RES-01":[{"name":"House number and mailbox","x":61,"y":39,"w":7,"h":14,"id":"RES-01-P01"},{"name":"Curb mailbox","x":79,"y":63,"w":5,"h":13,"id":"RES-01-P02"},{"name":"Parked car","x":0,"y":60,"w":16,"h":23,"id":"RES-01-P03"},{"name":"Front porch","x":26,"y":32,"w":43,"h":33,"id":"RES-01-P04"}],"PK-01":[{"name":"Trail kiosk","x":22,"y":23,"w":26,"h":42,"id":"PK-01-O01"},{"name":"Trail map","x":25,"y":35,"w":16,"h":16,"id":"PK-01-P02"},{"name":"Visitor notices","x":41,"y":35,"w":5,"h":18,"id":"PK-01-P03"},{"name":"Bench","x":47,"y":52,"w":19,"h":14,"id":"PK-01-P04"},{"name":"Park rules","x":65,"y":29,"w":6,"h":16,"id":"PK-01-P05"},{"name":"Trail marker","x":10,"y":49,"w":4,"h":12,"id":"PK-01-P06"}],"PK-02":[{"name":"Counter","x":40,"y":56,"w":59,"h":39,"id":"PK-02-O01"},{"name":"Map board","x":69,"y":17,"w":27,"h":30,"id":"PK-02-O02"},{"name":"Trail log","x":61,"y":59,"w":20,"h":9,"id":"PK-02-O03"},{"name":"Bulletin board","x":51,"y":23,"w":17,"h":21,"id":"PK-02-P04"},{"name":"Ranger gear","x":39,"y":24,"w":11,"h":30,"id":"PK-02-P05"},{"name":"Filing cabinet","x":28,"y":39,"w":9,"h":26,"id":"PK-02-P06"}],"PK-03":[{"name":"Trail marker","x":64,"y":46,"w":5,"h":23,"id":"PK-03-P01"},{"name":"Woodland path","x":18,"y":54,"w":24,"h":29,"id":"PK-03-P02"},{"name":"Tree landmark","x":2,"y":4,"w":15,"h":87,"id":"PK-03-O01"},{"name":"Rock","x":51,"y":63,"w":9,"h":10,"id":"PK-03-P04"}]};
-const ART={"GAZ-01": "/assets/workshop/tnwl-review-693afcc6ba/GAZ-01.webp", "GAZ-02": "/assets/workshop/tnwl-review-693afcc6ba/GAZ-02.webp", "GAZ-03": "/assets/workshop/tnwl-review-693afcc6ba/GAZ-03-no-desk-photo.webp", "POL-01": "/assets/workshop/tnwl-review-693afcc6ba/POL-01.webp", "POL-02": "/assets/workshop/tnwl-review-693afcc6ba/POL-02.webp", "POL-03": "/assets/workshop/tnwl-review-693afcc6ba/POL-03.webp", "LIB-01": "/assets/workshop/tnwl-review-693afcc6ba/LIB-01.webp", "LIB-02": "/assets/workshop/tnwl-review-693afcc6ba/LIB-02.webp", "LIB-03": "/assets/workshop/tnwl-review-693afcc6ba/LIB-03.webp", "DIN-01": "/assets/workshop/tnwl-review-693afcc6ba/DIN-01.webp", "DIN-02": "/assets/workshop/tnwl-review-693afcc6ba/DIN-02.webp", "DIN-03": "/assets/workshop/tnwl-review-693afcc6ba/DIN-03.webp", "TVS-01": "/assets/workshop/tnwl-review-693afcc6ba/TVS-01.webp", "TVS-02": "/assets/workshop/tnwl-review-693afcc6ba/TVS-02.webp", "TVS-03": "/assets/workshop/tnwl-review-693afcc6ba/TVS-03.webp", "RES-01": "/assets/workshop/tnwl-review-693afcc6ba/RES-01.webp", "RES-02": "/assets/workshop/tnwl-review-693afcc6ba/RES-02.webp", "RES-03": "/assets/workshop/tnwl-review-693afcc6ba/RES-03.webp", "PK-01": "/assets/workshop/tnwl-review-693afcc6ba/PK-01.webp", "PK-02": "/assets/workshop/tnwl-review-693afcc6ba/PK-02.webp", "PK-03": "/assets/workshop/tnwl-review-693afcc6ba/PK-03.webp", "HOM-01": "/assets/workshop/tnwl-review-693afcc6ba/HOM-01.webp", "HOM-02": "/assets/workshop/tnwl-review-693afcc6ba/HOM-02.webp", "HOM-03": "/assets/workshop/tnwl-review-693afcc6ba/HOM-03.webp", "E13": "/assets/workshop/tnwl-review-693afcc6ba/E13.webp", "E14": "/assets/workshop/tnwl-review-693afcc6ba/E14-canonical.webp"};
+const ART={"GAZ-01": "assets/workshop/tnwl-review-693afcc6ba/GAZ-01.webp", "GAZ-02": "assets/workshop/tnwl-review-693afcc6ba/GAZ-02.webp", "GAZ-03": "assets/workshop/tnwl-review-693afcc6ba/GAZ-03-no-desk-photo.webp", "POL-01": "assets/workshop/tnwl-review-693afcc6ba/POL-01.webp", "POL-02": "assets/workshop/tnwl-review-693afcc6ba/POL-02.webp", "POL-03": "assets/workshop/tnwl-review-693afcc6ba/POL-03.webp", "LIB-01": "assets/workshop/tnwl-review-693afcc6ba/LIB-01.webp", "LIB-02": "assets/workshop/tnwl-review-693afcc6ba/LIB-02.webp", "LIB-03": "assets/workshop/tnwl-review-693afcc6ba/LIB-03.webp", "DIN-01": "assets/workshop/tnwl-review-693afcc6ba/DIN-01.webp", "DIN-02": "assets/workshop/tnwl-review-693afcc6ba/DIN-02.webp", "DIN-03": "assets/workshop/tnwl-review-693afcc6ba/DIN-03.webp", "TVS-01": "assets/workshop/tnwl-review-693afcc6ba/TVS-01.webp", "TVS-02": "assets/workshop/tnwl-review-693afcc6ba/TVS-02.webp", "TVS-03": "assets/workshop/tnwl-review-693afcc6ba/TVS-03.webp", "RES-01": "assets/workshop/tnwl-review-693afcc6ba/RES-01.webp", "RES-02": "assets/workshop/tnwl-review-693afcc6ba/RES-02.webp", "RES-03": "assets/workshop/tnwl-review-693afcc6ba/RES-03.webp", "PK-01": "assets/workshop/tnwl-review-693afcc6ba/PK-01.webp", "PK-02": "assets/workshop/tnwl-review-693afcc6ba/PK-02.webp", "PK-03": "assets/workshop/tnwl-review-693afcc6ba/PK-03.webp", "HOM-01": "assets/workshop/tnwl-review-693afcc6ba/HOM-01.webp", "HOM-02": "assets/workshop/tnwl-review-693afcc6ba/HOM-02.webp", "HOM-03": "assets/workshop/tnwl-review-693afcc6ba/HOM-03.webp", "E13": "assets/workshop/tnwl-review-693afcc6ba/E13.webp", "E14": "assets/workshop/tnwl-review-693afcc6ba/E14-canonical.webp"};
 const NAV={"GAZ-01": {"GAZ-02": [77, 55]}, "GAZ-02": {"GAZ-01": [80, 56], "GAZ-03": [21, 45]}, "GAZ-03": {"GAZ-02": [93, 51]}, "HOM-01": {"HOM-02": [70, 55]}, "HOM-02": {"HOM-01": [83, 57], "HOM-03": [8, 51]}, "HOM-03": {"HOM-02": [95, 54]}, "POL-01": {"POL-02": [76, 49]}, "POL-02": {"POL-01": [93, 53], "POL-03": [27, 43]}, "POL-03": {"POL-02": [94, 53]}, "LIB-01": {"LIB-02": [81, 54]}, "LIB-02": {"LIB-01": [78, 53], "LIB-03": [14, 43]}, "LIB-03": {"LIB-02": [94, 52]}, "DIN-01": {"DIN-02": [83, 53]}, "DIN-02": {"DIN-01": [94, 53], "DIN-03": [11, 50]}, "DIN-03": {"DIN-02": [92, 52]}, "TVS-01": {"TVS-02": [83, 55]}, "TVS-02": {"TVS-01": [95, 55], "TVS-03": [13, 43]}, "TVS-03": {"TVS-02": [91, 52]}, "RES-02": {"RES-01": [88, 82], "RES-03": [60, 53]}, "RES-03": {"RES-02": [78, 49]}, "RES-01": {"RES-02": [64, 63]}, "PK-01": {"PK-02": [78, 45], "PK-03": [12, 52]}, "PK-02": {"PK-01": [7, 48]}, "PK-03": {"PK-01": [28, 81]}};
 const {destinations:D,scenes:S,edges:E,evidence:EV}=DATA;
 const KEY="tnwl-phase2-private-v1";let review=false,previewHidden=new Set(),activeModal=false,storageOK=true,focusReturn=null;
@@ -55,13 +115,13 @@ function endDay(){
 }
 function modal(name,body,actions=[]){disposeGazette();if(!activeModal||!focusReturn?.isConnected)focusReturn=document.activeElement;activeModal=true;$("#overlay").classList.remove("hidden");$("#overlay").innerHTML='<section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="modal-head"><h2 id="dialog-title">'+esc(name)+'</h2><button id="closeDialog" aria-label="Close">×</button></div><div class="modal-content">'+body+'<div class="modal-actions">'+actions.map((a,i)=>'<button data-act="'+i+'"'+(a.primary?' class="primary"':'')+'>'+esc(a.text)+'</button>').join("")+'</div></div></section>';$("#closeDialog").onclick=closeModal;actions.forEach((a,i)=>$("#overlay [data-act='"+i+"']").onclick=a.fn);$("#closeDialog").focus()}
 function closeModal(){disposeGazette();activeModal=false;$("#overlay").classList.add("hidden");$("#overlay").innerHTML="";if(focusReturn?.isConnected)focusReturn.focus();focusReturn=null}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeModal){closeModal();return}if(e.key==="Tab"&&activeModal){let a=[...$("#overlay").querySelectorAll("button:not(:disabled),a[href],select,.gazette-viewport[tabindex='0']")];if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&activeModal){closeModal();return}if(e.key==="Tab"&&activeModal){let a=[...$("#overlay").querySelectorAll("button:not(:disabled),a[href],select,input:not(:disabled),textarea,summary,.gazette-viewport[tabindex='0']")];if(!a.length)return;if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===a.at(-1)){e.preventDefault();a[0].focus()}}});
 function visible(o){return !previewHidden.has(o.id)&&o.name!=="Screwdriver"}
 function sceneObjects(sc){return ART[sc.id]?(HOT[sc.id]||[]):sc.objects.filter(o=>!o.name.toLowerCase().includes("anchor")&&o.name!=="Screwdriver")}
 // The ordinary-world close-up is immutable until an explicit authored version is added.
 function calendarCloseup(){const weekday=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];return '<div class="calendar-paper"><h3>November 1998</h3><table aria-label="November 1998 calendar"><thead><tr>'+weekday.map(d=>'<th scope="col">'+d+'</th>').join("")+'</tr></thead><tbody>'+Array.from({length:5},(_,w)=>'<tr>'+Array.from({length:7},(_,d)=>{let n=w*7+d+1;return '<td>'+(n<=30?n:'')+'</td>'}).join("")+'</tr>').join("")+'</tbody></table></div>'}
 
-const CLOCKS=Object.freeze({"GAZ-02-P05":{"scene":"GAZ-02","x":71.05,"y":19.78,"w":4.15,"h":6.95,"dial":"#9e8c70","rim":"#392c21"},"GAZ-03-P14":{"scene":"GAZ-03","x":74.76,"y":20,"w":3.82,"h":6.55,"dial":"#99886d","rim":"#403127"},"HOM-02-P09":{"scene":"HOM-02","x":46.95,"y":20.97,"w":4.65,"h":7.95,"dial":"#b09b7a","rim":"#3b2c21"},"HOM-03-P05":{"scene":"HOM-03","x":62.1,"y":19.02,"w":4.75,"h":8.15,"dial":"#aa9677","rim":"#413229"},"LIB-02-P06":{"scene":"LIB-02","x":34.8,"y":26,"w":3.07,"h":5.25,"dial":"#ad9a79","rim":"#47372b"},"LIB-03-P05":{"scene":"LIB-03","x":74.6,"y":20.2,"w":3.95,"h":6.85,"dial":"#ac9877","rim":"#423229"},"POL-02-P04":{"scene":"POL-02","x":57.36,"y":19.68,"w":4.6,"h":7.85,"dial":"#b0a184","rim":"#45382d"},"POL-03-P07":{"scene":"POL-03","x":78.91,"y":18.17,"w":4.75,"h":7.75,"dial":"#ad987b","rim":"#302b26"},"DIN-03-P05":{"scene":"DIN-03","x":36.7,"y":21.36,"w":5.1,"h":8.85,"dial":"#b2a18a","rim":"#4a372c"},"LIB-01-P04":{"scene":"LIB-01","x":41.4,"y":44.7,"w":1.66,"h":2.88,"dial":"#ad9a79","rim":"#47372b","shared":"LIB-02-P06"}});
+const CLOCKS=Object.freeze({"GAZ-01-P04":{"scene":"GAZ-01","x":52.55,"y":44.35,"w":2.45,"h":4.35,"dial":"#9e8c70","rim":"#392c21","shared":"GAZ-02-P05"},"GAZ-02-P05":{"scene":"GAZ-02","x":71.05,"y":19.78,"w":4.15,"h":6.95,"dial":"#9e8c70","rim":"#392c21"},"GAZ-03-P14":{"scene":"GAZ-03","x":74.76,"y":20,"w":3.82,"h":6.55,"dial":"#99886d","rim":"#403127"},"HOM-02-P09":{"scene":"HOM-02","x":46.95,"y":20.97,"w":4.65,"h":7.95,"dial":"#b09b7a","rim":"#3b2c21"},"LIB-02-P06":{"scene":"LIB-02","x":34.8,"y":26,"w":3.07,"h":5.25,"dial":"#ad9a79","rim":"#47372b"},"LIB-03-P05":{"scene":"LIB-03","x":74.6,"y":20.2,"w":3.95,"h":6.85,"dial":"#ac9877","rim":"#423229"},"POL-02-P04":{"scene":"POL-02","x":57.36,"y":19.68,"w":4.6,"h":7.85,"dial":"#b0a184","rim":"#45382d"},"DIN-03-P05":{"scene":"DIN-03","x":36.7,"y":21.36,"w":5.1,"h":8.85,"dial":"#b2a18a","rim":"#4a372c"},"LIB-01-P04":{"scene":"LIB-01","x":41.4,"y":44.7,"w":1.66,"h":2.88,"dial":"#ad9a79","rim":"#47372b","shared":"LIB-02-P06"}});
 // Campaign clock: first arrival consumes the morning slot, second the afternoon, third the evening.
 // Explicit per-day/per-visit schedule overrides and per-clock authored variants are intentionally empty.
 const BASE_VISIT_TIMES=Object.freeze([480,570,870,1170]);
@@ -85,21 +145,22 @@ function sceneClocks(scene){
   return Object.entries(CLOCKS).filter(([id,c])=>c.scene===scene).map(([id])=>{const c=clockState(id);return '<div class="clock-scene-dial" aria-hidden="true" style="left:'+c.x+'%;top:'+c.y+'%;width:'+c.w+'%;height:'+c.h+'%">'+clockFace(c,false)+'</div>'}).join("");
 }
 function clockCloseup(id){const c=clockState(id);return '<div class="clock-case" style="--rim:'+c.rim+'">'+clockFace(c,true)+'</div>'}
-const ISSUE_DATES=Object.freeze(["Monday, November 2, 1998","Tuesday, November 3, 1998","Wednesday, November 4, 1998","Thursday, November 5, 1998","Friday, November 6, 1998","Saturday, November 7, 1998","Sunday, November 8, 1998","Monday, November 9, 1998","Tuesday, November 10, 1998","Wednesday, November 11, 1998"]);
+const CAMPAIGN_EPOCH=Date.UTC(1998,10,2);
+const ISSUE_DATES=Object.freeze(Array.from({length:10},(_,i)=>new Date(CAMPAIGN_EPOCH+i*86400000).toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"UTC"})));
 
 /* Immutable edition registry. Add new dated images explicitly; never mutate an older image.
    Incidental generated names, businesses and addresses on the approved art are provisional. */
 const GAZETTE_EDITIONS=Object.freeze({
-  "1998-11-02":Object.freeze({src:"/assets/workshop/tnwl-review-693afcc6ba/gazette-1998-11-02-baseline.webp",width:1024,height:1536,version:"baseline"})
+  "1998-11-02":Object.freeze({src:"assets/workshop/tnwl-review-693afcc6ba/gazette-1998-11-02-baseline.webp",width:1024,height:1536,version:"baseline",headline:"Eight hikers reported missing"})
 });
-function gazetteDateKey(day){return "1998-11-"+String(day+1).padStart(2,"0")}
+function gazetteDateKey(day){return campaignTime(day,0,false).date.iso}
 let gazetteCleanup=null;
 function disposeGazette(){if(gazetteCleanup){gazetteCleanup();gazetteCleanup=null}}
-function openGazetteIssue(day){
-  const date=ISSUE_DATES[day-1],edition=GAZETTE_EDITIONS[gazetteDateKey(day)];
+function openGazetteIssue(day,location="GAZ-03-O07"){
+  const date=ISSUE_DATES[day-1],edition=resolveNewspaper(location,gazetteDateKey(day));
   if(!date)return;
   if(!edition){modal("Gazette — "+date,'<p class="gazette-unavailable">Edition not yet authored.</p>',[{text:"Close",fn:closeModal}]);return}
-  modal("The Darrow Falls Gazette — "+date,'<div class="gazette-toolbar" aria-label="Newspaper zoom controls"><button id="gazetteOut" aria-label="Zoom out">−</button><output id="gazetteZoom" aria-live="polite">Fit</output><button id="gazetteIn" aria-label="Zoom in">+</button><button id="gazetteFit">Fit page</button><button id="gazetteActual">100%</button></div><div class="gazette-viewport" tabindex="0" role="region" aria-label="Newspaper image. Drag to pan, scroll or pinch to zoom. Use arrow keys to scroll and plus or minus to zoom."><div class="gazette-stage"><img class="gazette-image" src="'+edition.src+'" width="'+edition.width+'" height="'+edition.height+'" draggable="false" alt="The Darrow Falls Gazette, '+esc(date)+'. Front page: Eight hikers reported missing."></div></div>');
+  modal("The Darrow Falls Gazette — "+date,'<div class="gazette-toolbar" aria-label="Newspaper zoom controls"><button id="gazetteOut" aria-label="Zoom out">−</button><output id="gazetteZoom" aria-live="polite">Fit</output><button id="gazetteIn" aria-label="Zoom in">+</button><button id="gazetteFit">Fit page</button><button id="gazetteActual">100%</button></div><div class="gazette-viewport" tabindex="0" role="region" aria-label="Newspaper image. Drag to pan, scroll or pinch to zoom. Use arrow keys to scroll and plus or minus to zoom."><div class="gazette-stage"><img class="gazette-image" src="'+edition.src+'" width="'+edition.width+'" height="'+edition.height+'" draggable="false" alt="The Darrow Falls Gazette, '+esc(date)+'. Front page: '+esc(edition.headline||'Dated front page')+'."></div></div>');
   const dialog=$("#overlay .modal"),view=dialog.querySelector(".gazette-viewport"),stage=view.querySelector(".gazette-stage"),img=stage.querySelector("img");
   dialog.classList.add("gazette-viewer");
   const w=edition.width,h=edition.height,maxZoom=3;
@@ -198,11 +259,591 @@ $("#nextDay").onclick=endDay;$("#notice").textContent=notice+(!storageOK?" (Loca
 const ns=neighbors().filter(a=>sc.id!=="GAZ-03"||!a.edge.id.startsWith("M-"));
 const nav=ns.map(a=>'<button data-go="'+a.to+'"><span>'+esc(a.edge.id.startsWith("M-")?"← Return to Caleb’s office":title(a.to))+'</span><span>Free →</span></button>').join("");
 let objs=sceneObjects(sc).filter(visible),has=!!ART[sc.id],mapBtn=sc.id==="GAZ-03"?'<button class="primary" data-object="GAZ-03-O11">Open wall map</button>':"";
-let art=has?'<div class="photo-scene"><img class="scene-art" src="'+ART[sc.id]+'" alt="'+esc(full(sc.id))+'">'+(sc.id==="HOM-02"?'<img class="framed-e14" src="'+ART.E14+'" alt="" aria-hidden="true">':"")+sceneClocks(sc.id)+objs.map(o=>'<button class="hotspot" data-object="'+o.id+'" aria-label="Inspect '+esc(o.name)+'" title="'+esc(o.name)+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%"></button>').join("")+ns.filter(a=>NAV[sc.id]?.[a.to]).map(a=>'<button class="scene-arrow" data-go="'+a.to+'" title="'+esc(title(a.to))+'" aria-label="Go to '+esc(title(a.to))+'" style="left:'+NAV[sc.id][a.to][0]+'%;top:'+NAV[sc.id][a.to][1]+'%">➜</button>').join("")+(sc.id.endsWith("-01")?'<button class="return-arrow" data-go="GAZ-03">← Office</button>':"")+'</div>':perspective(sc);
+let art=has?'<div class="photo-scene"><img class="scene-art" src="'+homeSceneImage(sc.id)+'" alt="'+esc(full(sc.id))+'">'+(sc.id==="HOM-02"?'<img class="framed-e14" src="'+ART.E14+'" alt="" aria-hidden="true">':"")+homeLayers(sc.id)+destinationLayers(sc.id)+sceneClocks(sc.id)+sceneCalendars(sc.id)+objs.map(o=>'<button class="hotspot" data-object="'+o.id+'" aria-label="Inspect '+esc(o.name)+'" title="'+esc(o.name)+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%"></button>').join("")+ns.filter(a=>NAV[sc.id]?.[a.to]).map(a=>'<button class="scene-arrow" data-go="'+a.to+'" title="'+esc(title(a.to))+'" aria-label="Go to '+esc(title(a.to))+'" style="left:'+NAV[sc.id][a.to][0]+'%;top:'+NAV[sc.id][a.to][1]+'%">➜</button>').join("")+(sc.id.endsWith("-01")?'<button class="return-arrow" data-go="GAZ-03">← Office</button>':"")+'</div>':perspective(sc);
 $("#workspace").innerHTML='<div class="layout"><section class="panel"><div class="panel-head"><div><div class="eyebrow">'+esc(D[sc.dest].name)+'</div><h2>'+esc(sc.name)+'</h2></div><span class="pill">'+(has?"BASELINE ART":"ATLAS PLACEHOLDER")+'</span></div><div class="viewstage">'+art+'</div><div class="stagefoot"><span>'+ (has?"Inspect objects in the scene or use the object list.":"Artwork pending — spatial wireframe retained.")+'</span>'+ (has&&review?'<button id="wireToggle">Show atlas wireframe</button>':"")+'</div><div id="wireReview" class="hidden"></div></section><aside class="panel side"><div class="panel-head"><h2>Explore</h2></div><div class="paneBody"><div class="nav-list">'+mapBtn+nav+'</div>'+(objs.length?'<hr class="divider"><h3>Inspect</h3><div class="objects">'+objs.map(o=>'<button data-object="'+o.id+'">'+esc(o.name)+'</button>').join("")+'</div>':"")+(review?'<hr class="divider"><h3>Destination plan</h3><div class="atlas-plan">'+planSVG(sc.dest,sc.id)+'</div>':"")+'</div></aside></div>';
 wireEvents($("#workspace"));if($("#wireToggle"))$("#wireToggle").onclick=()=>{let t=$("#wireReview");t.classList.toggle("hidden");t.innerHTML=perspective(sc);wireEvents(t)};renderDev()}
 function renderDev(){let root=$("#dev");root.classList.toggle("hidden",!review);$("#reviewToggle").setAttribute("aria-expanded",review);if(!review)return;let sc=current();root.innerHTML='<div class="rowline"><h3>Private development review</h3><small>Bypasses normal navigation; no story events.</small></div><div class="devgrid"><div><label for="devDay">Jump to investigative day (resets daily visits)</label><select id="devDay">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===state.day?"selected":"")+'>Day '+(i+1)+'</option>').join("")+'</select><label for="devScene">Jump to any scene (no visit debit)</label><select id="devScene">'+Object.values(S).map(s=>'<option value="'+s.id+'" '+(s.id===state.scene?"selected":"")+'>'+esc(s.id+" · "+D[s.dest].short+" / "+s.name)+'</option>').join("")+'</select></div><div><label>Current state</label><p>Scene: <b>'+state.scene+'</b><br>Day: '+state.day+'<br>Visits used: '+state.used+' / 3<br>Narrative not authored</p>'+(sc?'<p class="muted">Camera ('+sc.camera.join(", ")+') → ('+sc.target.join(", ")+') · '+sc.heading+'</p>':'')+'</div><div><label>Preview inspection hotspot visibility</label><div class="object-toggle">'+(sc?sceneObjects(sc).map(o=>'<label><input type="checkbox" data-hide="'+o.id+'" '+(visible(o)?"checked":"")+' '+""+'> '+esc(o.name)+'</label>').join(""):"Select a scene to preview objects.")+'</div><button id="restorePreview">Restore ordinary preview</button><p class="muted">Preview hides the interaction, not pixels in the immutable artwork. No reality variations.</p></div></div><details id="connectionDetails"><summary>All 24 reciprocal connections (48 directions)</summary><div style="overflow:auto"><table><thead><tr><th>ID</th><th>Forward</th><th>Return</th><th>Forward / return cost</th><th>Threshold</th></tr></thead><tbody>'+E.map(e=>'<tr><td>'+e.id+'</td><td>'+e.a+' → '+e.b+'</td><td>'+e.b+' → '+e.a+'</td><td>'+e.cost+' / 0</td><td>'+esc(e.desc)+'</td></tr>').join("")+'</tbody></table></div></details>';
 $("#devDay").onchange=e=>{state.day=+e.target.value;state.used=0;state.complete=false;previewHidden.clear();persist();notice="Development day jump — visits reset; no narrative event scheduled.";render()};$("#devScene").onchange=e=>{state.scene=e.target.value;previewHidden.clear();persist();notice="Development scene jump — no visit charged.";render()};$("#restorePreview").onclick=()=>{previewHidden.clear();render()};root.querySelectorAll("[data-hide]").forEach(el=>el.onchange=()=>{if(el.checked)previewHidden.delete(el.dataset.hide);else previewHidden.add(el.dataset.hide);render()})}
 $("#reviewToggle").onclick=()=>{review=!review;previewHidden.clear();render();if(review)$("#dev").scrollIntoView({behavior:"smooth",block:"start"})};$("#restart").onclick=()=>modal("New prototype session","<p>Reset only this Phase Two local prototype session? No other Workshop saves are touched.</p>",[{text:"Cancel",fn:closeModal},{text:"Reset prototype",primary:true,fn:()=>{state=blank();previewHidden.clear();persist();notice="New prototype session.";render()}}]);
+// Day One Gazette private review: existing atlas/visit graph remain authoritative.
+const GAZ_PROP='assets/workshop/tnwl-review-693afcc6ba/town/props/';
+const DAY1=()=>state.day===1 && current().dest==='GAZ';
+const PHONE_TIMELINE=[
+  {
+    "start": 0.35,
+    "end": 2.19,
+    "speaker": "Caleb",
+    "text": "Darrow Falls Gazette. Caleb speaking."
+  },
+  {
+    "start": 2.5100000000000002,
+    "end": 6.001625000000001,
+    "speaker": "Mrs. Brennock",
+    "text": "Hello? We're still meeting at the diner this morning, aren't we?"
+  },
+  {
+    "start": 6.321625,
+    "end": 7.521625,
+    "speaker": "Caleb",
+    "text": "I'm sorry, who is this?"
+  },
+  {
+    "start": 7.8416250000000005,
+    "end": 14.001625,
+    "speaker": "Mrs. Brennock",
+    "text": "Mrs. Brennock. Eleanor arranged for us to meet. Someone at the Gazette said you'd be taking over."
+  },
+  {
+    "start": 14.321625000000001,
+    "end": 15.819854166666667,
+    "speaker": "Caleb",
+    "text": "Oh, yes. Of course. I'll be there."
+  },
+  {
+    "start": 16.139854166666666,
+    "end": 19.967187499999998,
+    "speaker": "Mrs. Brennock",
+    "text": "Thank you, Mr. Ruskell. I really appreciate it."
+  }
+];
+const VHS_TRANSCRIPT="Oh, damn it... I think the microphone's still working.\n\nCaleb, I've been going back over my interviews. People are telling me things that don't match what they told me a few days ago.\n\nAt first, I thought I'd written something down wrong. I've barely slept. But it's happened more than once now.\n\nI don't know what to make of it. Maybe there's a perfectly reasonable explanation.\n\nI wanted to get this on tape because I'm starting to question my own memory.\n\nPlease keep this somewhere safe. I think they're starting to forget.";
+const introNotes=['Monday, November 2','Review Eleanor’s investigation','Follow up with the families','Report due November 11.'];
+const emails=[
+{id:'d1-staff',date:'Mon Nov 2 1998, 7:15 AM',from:'Office desk <staff@gazette.example>',subject:'This week’s schedule',body:'Morning, everyone. Monday layout by 3 PM. Please leave copy in the tray before lunch on Friday. Thanks.'},
+{id:'d1-joke',date:'Mon Nov 2 1998, 7:32 AM',from:'M. Ellis <mellis@gazette.example>',subject:'FWD: The computer ate my homework',body:'A newspaper reporter buys a new computer. The first thing it asks him for is more space. He tells it to write shorter articles.'},
+{id:'d1-spam',date:'Mon Nov 2 1998, 7:45 AM',from:'Internet Opportunity <offers@webbusiness.example>',subject:'YOUR OWN INTERNET BUSINESS!',body:'Turn your spare time into an Internet business! Send a self-addressed stamped envelope for our free information packet. No experience necessary.'},
+{id:'d1-editor',date:'Mon Nov 2 1998, 7:55 AM',from:'Editor <editor@gazette.example>',subject:'Missing hikers investigation',body:"Caleb,\n\nI need you to pick up where Eleanor left off on the missing hikers investigation.\n\nI want a complete report on my desk by November 11. That gives you ten days. Speak to the families, check the official records and see what you can establish.\n\nLet me know if you need anything."}];
+const archives=[
+['1998-10-23','Thursday home run lifts local nine','A late home run lifted the local team in Thursday’s exhibition game. The final game of the fall schedule drew a small crowd.'],
+['1998-09-12','Halloway’s Hardware marks anniversary','The longtime local hardware store marked another year of business with coffee and refreshments on Saturday.'],
+['1998-10-15','Library hosts evening book sale','The public library welcomed residents to an evening sale of donated books. Proceeds support the collections.'],
+['1998-08-21','Mill workers recognized','Employees at a local mill were recognized for years of service at a small luncheon.'],
+['1998-09-30','Hiking club announces fall outings','A local hiking club announced a series of autumn outings. Interested residents may ask about registration at the library.']];
+const documents=[
+['Interview notes — draft.txt','Rebecca — ask about the club’s original registration sheets. Library?\n\nFollow-up interview not yet scheduled.'],
+['Photographs — collected','<img class="inspect-photo" src="'+ART.E13+'" alt="Eight hikers and Cooper, collected group photograph.">'],
+['Interview transcript — incomplete.txt','Interviewer: Could you tell me when you last saw the group?\n\n[Remaining transcript pending.]'],
+['Hikers story — unfinished.txt','Eight members of a local hiking group have been reported missing. Authorities are seeking information.\n\n[Draft — further reporting required.]']];
+function gstate(){
+ if(!state.gazette||typeof state.gazette!=='object')state.gazette={lamp:true,phone:{phase:'new',due:0,pos:0},read:{},notes:{},page:0};
+ const g=state.gazette;if(!g.phone)g.phone={phase:'new',due:0,pos:0};if(!g.read)g.read={};if(!g.notes)g.notes={};if(typeof g.lamp!=='boolean')g.lamp=true;return g;
+}
+HOT['GAZ-01'].push({name:'Wall clock through window',x:51.7,y:43,w:4.2,h:6.6,id:'GAZ-01-P04'});
+HOT['POL-03'].push({name:'Calendar',x:76.3,y:25.1,w:7,h:17.2,id:'POL-03-P08'});
+HOT['GAZ-02'].push({name:'Calendar',x:68.75,y:26,w:5.25,h:14.2,id:'GAZ-02-P07'});
+// Clock hotspot coordinates remain the exact baseline anchors.
+const prevClockFace=clockFace;
+function photoClock(id,scene=false){
+ const c=clockState(id),time=String(Math.floor(c.minutes/60)).padStart(2,'0')+':'+String(c.minutes%60).padStart(2,'0'),h=c.minutes%720/2,m=c.minutes%60*6;
+ const src=id==='GAZ-02-P05'?(scene?'clock-newsroom-dial.webp':'clock-newsroom.webp'):(scene?'clock-office-dial.webp':'clock-office.webp');
+ return '<div class="photo-clock '+(scene?'small-clock':'')+'" role="img" aria-label="Clock showing '+time+'"><img src="'+GAZ_PROP+src+'" alt=""><i class="phand hour" style="transform:rotate('+h+'deg)"></i><i class="phand minute" style="transform:rotate('+m+'deg)"></i><i class="pivot"></i></div>';
+}
+const _clockCloseup=clockCloseup;clockCloseup=function(id){return DAY1()&&['GAZ-02-P05','GAZ-03-P14'].includes(id)?photoClock(id):_clockCloseup(id)};
+const _sceneClocks=sceneClocks;sceneClocks=function(scene){
+ // Gallery scene art is immutable; only a small synchronized face and hands overlay.
+ if(!DAY1()||!['GAZ-02','GAZ-03'].includes(scene))return _sceneClocks(scene);
+ return Object.entries(CLOCKS).filter(([id,c])=>c.scene===scene).map(([id,c])=>'<div class="clock-scene-dial" aria-hidden="true" style="left:'+c.x+'%;top:'+c.y+'%;width:'+c.w+'%;height:'+c.h+'%">'+photoClock(id,true)+'</div>').join('');
+};
+function photoProp(file,alt){return '<img class="physical-prop" src="'+GAZ_PROP+file+'" alt="'+esc(alt)+'">'}
+function openNotebook(page=gstate().page||0){
+ const g=gstate();page=Math.max(0,Math.min(10,page));g.page=page;persist();let content='';
+ if(page<8){content='<h3>Hiker profile '+(page+1)+'</h3>'+['Name','Age','Occupation','Connections'].map(label=>'<label>'+label+'<input data-notefield="'+label+'" value="'+esc(g.notes['p'+page+'-'+label]||'')+'"></label>').join('')}
+ else if(page===8)content='<h3>Eleanor Westwick</h3><p>Occupation: Investigative journalist</p><p>Connection: Colleague</p><p>Age: —</p><p>Other details: —</p>';
+ else if(page===9)content='<h3>General notes</h3>'+introNotes.map(n=>'<p>'+esc(n)+'</p>').join('')+(g.phone.phase==='complete'?'<p>Meet Mrs. Brennock at the diner.</p>':'');
+ else content='<h3>General notes</h3><textarea data-notefield="General" rows="6" aria-label="General notes">'+esc(g.notes['p'+page+'-General']||'')+'</textarea>';
+ modal('Reporter notebook','<div class="notebook-art"><div class="notebook-writing">'+content+'</div></div><div class="page-turn"><button id="nbPrev" '+(!page?'disabled':'')+'>Previous page</button><span>Page '+(page+1)+' of 11</span><button id="nbNext" '+(page===10?'disabled':'')+'>Next page</button></div>');
+ $('#nbPrev').onclick=()=>openNotebook(page-1);$('#nbNext').onclick=()=>openNotebook(page+1);
+ document.querySelectorAll('[data-notefield]').forEach(el=>el.oninput=()=>{g.notes['p'+page+'-'+el.dataset.notefield]=el.value;persist()});
+}
+function pcScreen(body){return '<div class="pc-cabinet"><img src="assets/workshop/tnwl-review-693afcc6ba/town/props/PC-monitor.png" alt="1998 beige CRT computer monitor"><div class="pc-screen"><div class="pc-title">Darrow Falls Gazette — Workstation</div>'+body+'</div></div>'}
+function pcHome(){modal('Computer',pcScreen('<div class="pc-apps">'+['Email','Local Directory','Gazette Archive','Documents'].map((n,i)=>'<button data-pc="'+i+'"><span aria-hidden="true">'+['✉','▤','▣','▧'][i]+'</span>'+n+'</button>').join('')+'</div>'));document.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>pcApp(+b.dataset.pc))}
+function pcApp(n,idx=null){
+ let header=['Email','Local Directory','Gazette Archive','Documents'][n],body='';
+ if(n===0){if(idx===null)body=emails.map((e,i)=>'<button class="pc-row" data-msg="'+i+'"><strong>'+(!gstate().read[e.id]?'● ':'')+esc(e.subject)+'</strong><small>'+esc(e.from)+' · '+esc(e.date)+'</small></button>').join('');else{let e=emails[idx];gstate().read[e.id]=true;persist();body='<h3>'+esc(e.subject)+'</h3><p>From: '+esc(e.from)+'<br>'+esc(e.date)+'</p><pre>'+esc(e.body)+'</pre><button id="pcList">Inbox</button>'}}
+ if(n===1)body=['Darrow Falls Gazette — Newsroom','Darrow Falls Police Department — Records','Public Library — Information','Riverview Diner — Dining','Halloway’s Hardware — Retail','Woodland Park — Ranger office'].map(x=>'<p>'+esc(x)+'</p>').join('');
+ if(n===2)body=idx===null?archives.map((e,i)=>'<button class="pc-row" data-msg="'+i+'">'+esc(e[0]+' — '+e[1])+'</button>').join(''):'<h3>'+esc(archives[idx][1])+'</h3><p>'+esc(archives[idx][0])+'</p><p>'+esc(archives[idx][2])+'</p><button id="pcList">Archive</button>';
+ if(n===3)body=idx===null?documents.map((e,i)=>'<button class="pc-row" data-msg="'+i+'">'+esc(e[0])+'</button>').join(''):'<h3>'+esc(documents[idx][0])+'</h3>'+(idx===1?documents[idx][1]:'<pre>'+esc(documents[idx][1])+'</pre>')+'<button id="pcList">Documents</button>';
+ modal('Computer',pcScreen('<div class="pc-toolbar"><button id="pcHome">Desktop</button> '+esc(header)+'</div><div class="pc-content">'+body+'</div>'));
+ $('#pcHome').onclick=pcHome;document.querySelectorAll('[data-msg]').forEach(b=>b.onclick=()=>pcApp(n,+b.dataset.msg));if($('#pcList'))$('#pcList').onclick=()=>pcApp(n);
+}
+function openTape(){
+ modal('Eleanor’s VHS','<p class="muted">Video temporarily unavailable in this review. The original transcript is preserved below.</p><div class="terminal" style="white-space:pre-wrap">'+esc(VHS_TRANSCRIPT)+'</div>',[{text:'Close',fn:closeModal}]);
+}
+// Hook reserved, inactive: no authored Day Eight removal.
+const VHS_AUTHORED_REMOVALS=Object.freeze({});
+let ring=new Audio('assets/workshop/tnwl-review-693afcc6ba/town/audio/telephone-ring.wav');ring.loop=true;let ringStarted=false,phoneAudio=null;
+function stopRing(){ring.pause();ring.currentTime=0;ringStarted=false}
+function phoneTick(){
+ let g=gstate(),p=g.phone,office=state.day===1&&state.scene==='GAZ-03';
+ if(office&&p.phase==='new'){p.phase='waiting';p.due=Date.now()+17000;persist()}
+ if(office&&p.phase==='waiting'&&Date.now()>=p.due){p.phase='ringing';persist()}
+ const ringing=office&&p.phase==='ringing';
+ let alert=$('#phone-indicator');if(alert){alert.hidden=!ringing;alert.textContent=ringing?'Telephone ringing — answer when ready.':''}
+ if(ringing&&!ringStarted){ringStarted=true;ring.play().catch(()=>{})}
+ if(!ringing&&ringStarted)stopRing();
+ const dialog=$('#overlay .modal-head');if(dialog){let tag=dialog.querySelector('.ring-notice');if(ringing&&!tag){tag=document.createElement('span');tag.className='ring-notice';tag.textContent='Telephone ringing';tag.setAttribute('role','status');dialog.insertBefore(tag,dialog.lastElementChild)}else if(!ringing&&tag)tag.remove()}
+ document.querySelectorAll('[data-object="GAZ-03-O09"]').forEach(x=>x.classList.toggle('ringing',ringing));
+}
+function openPhone(){
+ const p=gstate().phone;
+ if(p.phase==='complete'){modal('Telephone','<p>Appointment confirmed: Meet Mrs. Brennock at the diner.</p>');return}
+ if(!['ringing','answered'].includes(p.phase)){modal('Telephone','<p>The telephone is quiet.</p>');return}
+ stopRing();p.phase='answered';persist();
+ modal('Telephone','<div class="call-display"><p id="call-caption" aria-live="polite">[Receiver lifted]</p><audio id="phone-audio" src="assets/workshop/tnwl-review-693afcc6ba/town/audio/phone-call.wav" preload="auto"></audio><button id="call-play">Continue call</button><p class="muted">You can close and resume the call without losing it.</p><details><summary>Transcript</summary>'+PHONE_TIMELINE.map(t=>'<p><strong>'+esc(t.speaker)+':</strong> '+esc(t.text)+'</p>').join('')+'<p>[Telephone hangs up.]</p></details></div>');
+ const a=$('#phone-audio');phoneAudio=a;a.onloadedmetadata=()=>{a.currentTime=Math.min(p.pos||0,a.duration-.1)};
+ function update(){p.pos=a.currentTime;persist();const c=PHONE_TIMELINE.find(t=>p.pos>=t.start&&p.pos<t.end);if($('#call-caption'))$('#call-caption').textContent=c?c.speaker+': '+c.text:p.pos>PHONE_TIMELINE.at(-1).end?'[Telephone hangs up.]':'…'}
+ a.ontimeupdate=update;a.onended=()=>{p.phase='complete';p.pos=0;persist();phoneAudio=null;stopRing();modal('Telephone','<p>Appointment noted.</p><p>Meet Mrs. Brennock at the diner.</p>');phoneTick()};
+ $('#call-play').onclick=()=>a.play().catch(()=>{});a.play().catch(()=>{});phoneTick();
+}
+function saveCall(){if(phoneAudio){const a=phoneAudio;phoneAudio=null;a.pause();const p=gstate().phone;if(p.phase==='answered'){p.pos=a.currentTime;persist();}}}
+const oldModal=modal;modal=function(...args){saveCall();oldModal(...args);phoneTick()};
+const oldClose=closeModal;closeModal=function(){saveCall();oldClose();phoneTick()};
+const oldInspect=inspect;
+inspect=function(id){
+ if(!DAY1())return oldInspect(id);
+ const scene=state.scene;
+ if(id==='GAZ-03-O14'){const g=gstate();g.lamp=!g.lamp;persist();render();return}
+ if(scene==='GAZ-03'&&['GAZ-03-O04','GAZ-03-O05','GAZ-03-O06'].includes(id))return openTape();
+ if(id==='GAZ-03-O09')return openPhone();
+ if(id==='GAZ-03-O10')return openNotebook();
+ if(id==='GAZ-03-O08')return pcHome();
+ if(id==='GAZ-03-O07')return openGazetteIssue(1);
+ if(id==='GAZ-03-P15'||id==='GAZ-02-P07')return modal('November 1998',photoProp(id==='GAZ-02-P07'?'calendar-newsroom.webp':'calendar-office.webp','November 1998 calendar; Sunday November 1, Monday November 2.'));
+ if(id==='GAZ-02-P04')return modal('Publishing schedule',photoProp('schedule.webp','Publishing schedule for Monday to Saturday, local, sports, advertisements and proof.'));
+ if(id==='GAZ-03-O11')return openPrintedMap();
+ if(['GAZ-03-P16','GAZ-03-O15','GAZ-03-P13'].includes(id))return modal('Desk documents','<p>Ordinary papers and filing supplies.</p>');
+ return oldInspect(id);
+};
+function openPrintedMap(){
+ let pins=Object.values(D).map(d=>{let x=(58+d.pin[0]*70)/700*100,y=(435-d.pin[1]*44)/440*100;return '<button class="printed-pin" style="left:'+x+'%;top:'+y+'%" data-travel="'+d.scenes[0]+'" '+(d.cost&&(state.used>=3||state.complete)?'disabled':'')+' aria-label="'+esc(d.name+(d.cost?' — 1 visit':' — free'))+'">'+esc(d.short)+'</button>'}).join('');
+ modal('Wall town map','<div class="printed-map"><img src="'+GAZ_PROP+'town-map.webp" alt="Printed Darrow Falls town map, north up">'+pins+'</div><div class="nav-list">'+Object.values(D).map(d=>'<button data-travel="'+d.scenes[0]+'" '+(d.cost&&(state.used>=3||state.complete)?'disabled':'')+'>'+esc(d.name)+' · '+(d.cost?'1 visit':'Free')+'</button>').join('')+'</div>');wireEvents($('#overlay'));
+}
+const oldRender=render;render=function(){
+ oldRender();if(DAY1()){
+ const stage=$('.photo-scene');
+ if(stage&&state.scene==='GAZ-03'&&!gstate().lamp){const layer=document.createElement('img');layer.className='gaz-patch';layer.src=GAZ_PROP+'lamp-off-overlay.webp';layer.alt='';stage.insertBefore(layer,stage.children[1]);}
+
+ if(state.scene==='GAZ-03'){let alert=document.createElement('p');alert.id='phone-indicator';alert.className='phone-indicator';alert.hidden=true;alert.setAttribute('role','status');$('#workspace').prepend(alert)}
+ }phoneTick();
+};
+setInterval(phoneTick,500);document.addEventListener('visibilitychange',phoneTick);document.addEventListener('pointerdown',()=>{if(gstate().phone.phase==='ringing'&&state.scene==='GAZ-03'&&ring.paused)ring.play().catch(()=>{})});
+
+// Home ordinary baseline only. No erasure flags, evidence, visits or future events.
+const HOME_PROP='assets/workshop/tnwl-review-693afcc6ba/town/props/home/';
+const HOME_NIGHTS=Object.freeze({'HOM-01':'assets/workshop/tnwl-review-693afcc6ba/town/assets/home-night/HOM-01-night.webp','HOM-02':'assets/workshop/tnwl-review-693afcc6ba/town/assets/home-night/HOM-02-night.webp','HOM-03':'assets/workshop/tnwl-review-693afcc6ba/town/assets/home-night/HOM-03-night.webp'});
+const HOME_VARIANTS=Object.freeze({}); // authored future alterations intentionally inactive
+let homePreview=null;
+function homeAsset(p){return typeof HOME_EMBEDDED!=='undefined'&&HOME_EMBEDDED[p]?HOME_EMBEDDED[p]:p}
+function homeState(){
+ if(!state.home||typeof state.home!=='object')state.home={lamp:true,tv:false,eveningDay:0};
+ const h=state.home;if(typeof h.lamp!=='boolean')h.lamp=true;if(typeof h.tv!=='boolean')h.tv=false;if(!Number.isInteger(h.eveningDay))h.eveningDay=0;return h;
+}
+function homeNight(){return campaignTime().isEvening}
+function homeSceneImage(id){return HOME_NIGHTS[id]&&homeNight()?homeAsset(HOME_NIGHTS[id]):ART[id]}
+function homePhoto(file,alt){return '<img class="physical-prop home-inspect" src="'+homeAsset(HOME_PROP+file)+'" alt="'+esc(alt)+'">'}
+function homeSceneLayer(file,cls=''){return '<img class="home-layer '+cls+'" src="'+homeAsset(HOME_PROP+file)+'" alt="" aria-hidden="true">'}
+function homeLayers(scene){
+ if(!HOME_NIGHTS[scene])return '';
+ const h=homeState(),period=homeNight()?'night':'day';
+ if(scene==='HOM-02'){
+   let s=cooperLayer(period);
+   if(!h.lamp)s+=homeSceneLayer('lamp-off-'+period+'.webp');
+   if(h.tv)s+='<canvas id="home-static" class="home-static '+period+'" width="96" height="72" aria-label="Television showing static" role="img"></canvas>';
+   return s;
+ }
+ if(scene==='HOM-03')return homeSceneLayer('kitchen-clock-removed-'+period+'.webp')+homeSceneLayer('fridge-notes-shared.webp','fridge-notes-layer '+period);
+ return '';
+}
+// Same authored clock dial and time on room plate and close-up; house has no kitchen clock.
+const homeOldClocks=sceneClocks,homeOldClockCloseup=clockCloseup;
+function homeClockState(){return clockState('HOM-02-P09')}
+function homeClock(close=true){
+ const c=homeClockState(),minutes=c.minutes,h=(minutes%720)/2,m=(minutes%60)*6,time=String(Math.floor(minutes/60)).padStart(2,'0')+':'+String(minutes%60).padStart(2,'0');
+ return '<div class="photo-clock '+(close?'home-clock-inspect':'small-clock home-clock-face')+' '+(homeNight()?'home-clock-night':'')+'"'+(close?' role="img" aria-label="Analog clock showing '+time+'"':' aria-hidden="true"')+'><img src="'+homeAsset(HOME_PROP+(close?'clock.webp':'clock-dial.webp'))+'" alt=""><i class="phand hour" style="transform:rotate('+h+'deg)"></i><i class="phand minute" style="transform:rotate('+m+'deg)"></i><i class="pivot"></i></div>';
+}
+sceneClocks=function(id){
+ if(id==='HOM-03')return ''; // physically removed from both baseline composites and all accessible hotspots
+ if(id!=='HOM-02')return homeOldClocks(id);
+ const c=homeClockState();return '<div class="clock-scene-dial" style="left:'+c.x+'%;top:'+c.y+'%;width:'+c.w+'%;height:'+c.h+'%">'+homeClock(false)+'</div>';
+};
+clockCloseup=function(id){return id==='HOM-02-P09'?homeClock(true):homeOldClockCloseup(id)};
+HOT['HOM-03']=HOT['HOM-03'].filter(o=>o.id!=='HOM-03-P05');
+function adjustHomeHot(scene,id,patch){const o=HOT[scene].find(x=>x.id===id);if(o)Object.assign(o,patch)}
+adjustHomeHot('HOM-01','HOM-01-P01',{x:59.5,y:42.2,w:4.4,h:4.7});
+adjustHomeHot('HOM-02','HOM-02-O03',{name:'Cooper / dog bed',x:0,y:77,w:14,h:22});
+adjustHomeHot('HOM-02','HOM-02-P05',{x:30.6,y:34.3,w:10.6,h:17.8});
+adjustHomeHot('HOM-03','HOM-03-P06',{x:69.5,y:26.9,w:9.3,h:16.4});
+const HOME_MAIL=Object.freeze([
+ {sender:'Darrow Falls Electric',title:'Electric service statement',body:'Monthly household service. Please pay by November 16.'},
+ {sender:'Borough water department',title:'Water and sewer bill',body:'Quarterly service statement. Retain this portion for your records.'},
+ {sender:'Fall Value Mailer',title:'Autumn savings circular',body:'Save on household supplies. Offers expire November 15. No purchase necessary.'}
+]);
+function homeMail(){
+ modal('Household correspondence',homePhoto('mail.webp','Ordinary correspondence lying on the side table')+'<div class="home-mail-list">'+HOME_MAIL.map((l,i)=>'<button data-homemail="'+i+'">'+esc(l.sender)+' — '+esc(l.title)+'</button>').join('')+'</div>');
+ document.querySelectorAll('[data-homemail]').forEach(b=>b.onclick=()=>homeLetter(+b.dataset.homemail));
+}
+function homeLetter(i){const m=HOME_MAIL[i];if(!m)return;modal('Correspondence','<article class="home-letter"><p class="letter-from">'+esc(m.sender)+'</p><h3>'+esc(m.title)+'</h3><p>Caleb Ruskell<br>214</p><p>'+esc(m.body)+'</p></article><button id="homeMailBack">Back to correspondence</button>');$('#homeMailBack').onclick=homeMail}
+const preHomeInspect=inspect;
+inspect=function(id){
+ if(current().dest!=='HOM')return preHomeInspect(id);
+ if(!sceneObjects(current()).some(o=>o.id===id&&visible(o)))return;
+ switch(id){
+ case 'HOM-01-P01':return modal('House number',homePhoto('house-number.webp','House number 214'));
+ case 'HOM-02-O02':homeState().lamp=!homeState().lamp;persist();render();note(homeState().lamp?'Lamp on.':'Lamp off.');return;
+ case 'HOM-02-O03':return modal('Cooper','<p class="cooper-line">“Hey, Cooper. Good boy.”</p><p class="muted">Cooper rests quietly in his bed.</p>');
+ case 'HOM-02-O04':return modal('Cooper’s leash',homePhoto('leash.webp','Cooper’s red leash with brass clip on its wooden rack'));
+ case 'HOM-02-P05':homeState().tv=!homeState().tv;persist();render();note(homeState().tv?'Television on — static.':'Television off.');return;
+ case 'HOM-02-P09':return modal('Living room clock',homeClock(true));
+ case 'HOM-02-P10':return modal('November 1998',homePhoto('calendar.webp','November 1998 calendar. Sunday November 1; Monday November 2.'));
+ case 'HOM-02-P11':return homeMail();
+ case 'HOM-03-P04':return modal('Cooper’s dog food',homePhoto('dog-food.webp','Red and cream paper bag of dog food'));
+ case 'HOM-03-P06':return modal('Refrigerator notes',homePhoto('fridge-notes.webp','Article due November 11. Buy milk.'));
+ case 'HOM-03-P08':return openGazetteIssue(state.day);
+ default:return preHomeInspect(id);
+ }
+};
+// Rendering uses the same 24 scene IDs/graph. No duplicate nighttime room IDs.
+// Evening button sets a presentation flag without spending a visit or advancing the date.
+const preHomeEndDay=endDay;
+endDay=function(){
+ if(state.complete)return;
+ if(state.scene==='GAZ-03'){
+  modal('Return home for the evening','<p>Visit Caleb’s home before closing the day. Home is free; unused investigation opportunities do not carry over.</p>',[{text:'Cancel',fn:closeModal},{text:'Go home',primary:true,fn:()=>{closeModal();homeState().eveningDay=state.day;homePreview=null;persist();navigate('HOM-01')}}]);return;
+ }
+ return preHomeEndDay();
+};
+function drawHomeStatic(){
+ const canvas=$('#home-static');if(!canvas||!homeState().tv||state.scene!=='HOM-02'||typeof canvas.getContext!=='function')return;
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.dataset.drawn)return;canvas.dataset.drawn='1';
+ const cx=canvas.getContext('2d');if(!cx)return;const f=cx.createImageData(canvas.width,canvas.height);
+ for(let i=0;i<f.data.length;i+=4){const n=32+Math.random()*195|0;f.data[i]=n;f.data[i+1]=n;f.data[i+2]=Math.min(255,n+3);f.data[i+3]=255}cx.putImageData(f,0,0);
+}
+const homeStaticAudio=new Audio(homeAsset('assets/workshop/tnwl-review-693afcc6ba/town/audio/home-tv-static.wav'));homeStaticAudio.loop=true;homeStaticAudio.volume=.19;
+function syncHomeStaticAudio(){if(state.scene==='HOM-02'&&homeState().tv){if(homeStaticAudio.paused)homeStaticAudio.play().catch(()=>{});}else{homeStaticAudio.pause();homeStaticAudio.currentTime=0;}}
+const preHomeRender=render;
+render=function(){
+ preHomeRender();syncHomeStaticAudio();
+ if(current().dest==='HOM'){
+   drawHomeStatic();const foot=$('.stagefoot');
+   if(review&&foot&&typeof foot.appendChild==='function'){
+      const b=document.createElement('button');b.type='button';b.textContent='Compare day/night artwork';b.onclick=compareHomeArt;foot.appendChild(b);
+
+   }
+ }else homePreview=null;
+};
+setInterval(drawHomeStatic,100);
+
+// Campaign reality: progression is read-only to all display rules.
+const CAMPAIGN_TIME_EVENTS=Object.freeze([]);
+const NEWSPAPER_EVENTS=Object.freeze([]);
+const NEWSPAPER_ALTERNATES=Object.freeze({}); // date -> immutable version -> {src,width,height,headline}
+const CALENDAR_OBJECTS=Object.freeze({
+ 'GAZ-02-P07':{scene:'GAZ-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/time/GAZ-02-calendar.webp',rect:[69.05,32.9,4.9,7.5],paper:[5,43,90,48],color:'#b6a68b'},
+ 'GAZ-03-P15':{scene:'GAZ-03',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/calendar-office.webp',rect:[80.0,25.9,3.65,5.7],paper:[9,48,82,44],color:'#b0a08a'},
+ 'HOM-02-P10':{scene:'HOM-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/home/calendar.webp',rect:[52.0,26.6,5.0,8.8],nightRect:[52.05,27.4,5.0,8.2],paper:[6,50,88,46],color:'#cfbd9e'},
+ 'LIB-03-P06':{scene:'LIB-03',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/time/LIB-03-calendar.webp',rect:[79.7,24.6,4.65,7.1],paper:[12,43,75,47],color:'#b6a085'},
+ 'POL-02-P05':{scene:'POL-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/time/POL-02-calendar.webp',rect:[64.2,26.2,4.65,6.6],paper:[17,49,73,40],color:'#b7ac96'},
+ 'POL-03-P09':{scene:'POL-03',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/dest/pol-desk-calendar.webp',rect:[62.9,60.1,4.7,5.9],paper:[12,23,73,66],color:'#c0ae94'}
+});
+const NEWSPAPER_LOCATIONS=Object.freeze({'GAZ-01-P03':'current','GAZ-03-O07':'archive','HOM-03-P08':'current','RES-03-P05':'current'});
+const TEMPORAL_DIALOGUE_ENABLED=false;
+const TEMPORAL_DIALOGUE=Object.freeze([
+ {id:'early',min:1,line:'Must be running slow.'},
+ {id:'developing',min:2,line:"I could’ve sworn I corrected that yesterday."},
+ {id:'later',min:3,line:'Which one am I supposed to believe?'},
+ {id:'advanced',min:4,line:"I don’t think it’s the clocks anymore."}
+]);
+const DAY_MS=86400000, MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const toDate=(ms)=>{const d=new Date(ms);return {ms,year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate(),weekday:d.getUTCDay(),iso:d.toISOString().slice(0,10)}};
+const wrapMinute=n=>((n%1440)+1440)%1440;
+function campaignTime(day=state.day,used=state.used,evening=day===state.day&&homeState().eveningDay===day){
+ const isEvening=used>=3||evening;
+ return {day,used,isEvening,minutes:isEvening?1170:BASE_VISIT_TIMES[used],date:toDate(CAMPAIGN_EPOCH+(day-1)*DAY_MS)};
+}
+function clockIdentity(id){return CLOCKS[id]?.shared||id}
+function applicable(events,c){return events.filter(e=>e.day<c.day||e.day===c.day&&(e.used??0)<=c.used).slice().sort((a,b)=>a.day-b.day||(a.used??0)-(b.used??0))}
+function temporalRules(c,events=CAMPAIGN_TIME_EVENTS){
+ const r={clockGlobal:0,calendarGlobal:0,clocks:{},calendars:{}};
+ for(const e of applicable(events,c)){
+  const id=clockIdentity(e.id);
+  switch(e.op){
+   case 'clock.global':if(Number.isInteger(e.minutes))r.clockGlobal=e.minutes;break;
+   case 'clock.offset':if(CLOCKS[id]&&Number.isInteger(e.minutes))r.clocks[id]={...r.clocks[id],offset:e.minutes};break;
+   case 'clock.freeze':if(CLOCKS[id]&&Number.isInteger(e.minutes))r.clocks[id]={...r.clocks[id],frozen:wrapMinute(e.minutes)};break;
+   case 'clock.restore':delete r.clocks[id];break;
+   case 'clock.restoreAll':r.clockGlobal=0;r.clocks={};break;
+   case 'calendar.global':if(Number.isInteger(e.days))r.calendarGlobal=e.days;break;
+   case 'calendar.offset':if(CALENDAR_OBJECTS[e.id]&&Number.isInteger(e.days))r.calendars[e.id]=e.days;break;
+   case 'calendar.restore':delete r.calendars[e.id];break;
+   case 'calendar.restoreAll':r.calendarGlobal=0;r.calendars={};break;
+  }
+ }return r;
+}
+function resolveClock(id,c=campaignTime(),r=temporalRules(c)){
+ const key=clockIdentity(id),base=CLOCKS[key],p=CLOCKS[id],local=r.clocks[key]||{};
+ return {...p,dial:base.dial,rim:base.rim,minutes:local.frozen??wrapMinute(c.minutes+r.clockGlobal+(local.offset||0)),canonical:key};
+}
+function resolveCalendar(id,c=campaignTime(),r=temporalRules(c)){
+ return toDate(c.date.ms+DAY_MS*(r.calendarGlobal+(r.calendars[id]||0)));
+}
+function resolveWatch(c=campaignTime()){return {minutes:c.minutes,date:c.date,canonical:'caleb-watch'}}
+function temporalAsset(p){
+ if(typeof DEST_EMBEDDED!=='undefined'&&DEST_EMBEDDED[p])return DEST_EMBEDDED[p];
+ if(typeof TIME_EMBEDDED!=='undefined'&&TIME_EMBEDDED[p])return TIME_EMBEDDED[p];
+ if(typeof HOME_EMBEDDED!=='undefined'&&HOME_EMBEDDED[p])return HOME_EMBEDDED[p];
+ if(typeof asset==='function')return asset(p);
+ return p;
+}
+function calendarPaper(d,color){
+ const first=new Date(Date.UTC(d.year,d.month-1,1)).getUTCDay(),max=new Date(Date.UTC(d.year,d.month,0)).getUTCDate();
+ return '<div class="time-cal-paper" style="--cal-paper:'+color+'" role="img" aria-label="'+MONTH_NAMES[d.month-1]+' '+d.day+', '+d.year+'"><div class="time-cal-title">'+MONTH_NAMES[d.month-1]+' '+d.year+'</div><div class="time-cal-grid">'+['S','M','T','W','T','F','S'].map(v=>'<b>'+v+'</b>').join('')+Array.from({length:42},(_,i)=>{let day=i-first+1;return '<span'+(day===d.day?' class="time-cal-today"':'')+'>'+(day>0&&day<=max?day:'')+'</span>'}).join('')+'</div></div>';
+}
+const rectStyle=r=>'left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%';
+function sceneCalendars(scene){return Object.entries(CALENDAR_OBJECTS).filter(([id,p])=>p.scene===scene).map(([id,p])=>'<div class="time-cal-scene" data-calendar="'+id+'" style="'+rectStyle(homeNight()&&p.nightRect?p.nightRect:p.rect)+'">'+calendarPaper(resolveCalendar(id),homeNight()&&scene==='HOM-02'?'#a28b6d':p.color)+'</div>').join('')}
+function timeCalendarCloseup(id){const p=CALENDAR_OBJECTS[id],d=resolveCalendar(id);return '<div class="time-cal-photo"><img src="'+temporalAsset(p.src)+'" alt="Original physical calendar"><div class="time-cal-insert" style="'+rectStyle(p.paper)+'">'+calendarPaper(d,p.color)+'</div></div>'}
+clockState=function(id,day=state.day,used=state.used){return resolveClock(id,campaignTime(day,used))};
+homeNight=function(){return campaignTime().isEvening};
+homeClockState=function(){return clockState('HOM-02-P09')};
+// Use the same physical Gazette clock artwork throughout the ten-day review.
+const beforeTimeClock=clockCloseup;
+clockCloseup=function(id){const key=clockIdentity(id);return ['GAZ-02-P05','GAZ-03-P14'].includes(key)?photoClock(key):beforeTimeClock(key)};
+const beforeTimeSceneClocks=sceneClocks;
+sceneClocks=function(scene){
+ if(!['GAZ-01','GAZ-02','GAZ-03'].includes(scene))return beforeTimeSceneClocks(scene);
+ return Object.entries(CLOCKS).filter(([id,p])=>p.scene===scene).map(([id,p])=>'<div class="clock-scene-dial" aria-hidden="true" style="'+rectStyle([p.x,p.y,p.w,p.h])+'">'+photoClock(clockIdentity(id),true)+'</div>').join('');
+};
+// Immutable issue identity versus selected version. Location overrides win; restore removes only that layer.
+function editionVersion(date,version){return version==='baseline'?GAZETTE_EDITIONS[date]:NEWSPAPER_ALTERNATES[date]?.[version]}
+function newspaperRules(c,events=NEWSPAPER_EVENTS,lookup=editionVersion){
+ const r={global:{},local:{}};
+ for(const e of applicable(events,c)){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(e.date||''))continue;
+  if(e.op==='newspaper.replace'&&lookup(e.date,e.version))r.global[e.date]=e.version;
+  if(e.op==='newspaper.restore')delete r.global[e.date];
+  if(e.op==='newspaper.override'&&NEWSPAPER_LOCATIONS[e.location]&&lookup(e.date,e.version))r.local[e.location+'|'+e.date]=e.version;
+  if(e.op==='newspaper.restoreLocation')delete r.local[e.location+'|'+e.date];
+ }return r;
+}
+function resolveNewspaper(location,date=campaignTime().date.iso,c=campaignTime(),rules=newspaperRules(c),lookup=editionVersion){
+ const version=rules.local[location+'|'+date]??rules.global[date]??'baseline';
+ const edition=lookup(date,version);return edition?{...edition,date,version}:null;
+}
+// Inspections record only readings the player actually opened. No hidden comparisons or automatic lines.
+function temporalLedger(){if(!state.temporalObservations)state.temporalObservations={readings:[],discrepancies:[],spoken:[]};return state.temporalObservations}
+function recordReading(ledger,kind,id,value,c){
+ const moment=kind==='calendar'||kind==='newspaper'?c.date.iso:c.date.iso+'@'+c.minutes;
+ const item={kind,id,value,moment};
+ if(ledger.readings.some(a=>a.kind===kind&&a.id===id&&a.value===value&&a.moment===moment))return false;
+ let found=false;
+ for(const a of ledger.readings){
+  if(a.kind===kind&&a.moment===moment&&a.id!==id&&a.value!==value){
+   const key=kind+'|'+moment+'|'+[a.id,id].sort().join('|');
+   if(!ledger.discrepancies.includes(key)){ledger.discrepancies.push(key);found=true;}
+  }
+ }
+ ledger.readings.push(item);return found;
+}
+function nextTemporalDialogue(ledger,enabled=TEMPORAL_DIALOGUE_ENABLED,rules=TEMPORAL_DIALOGUE,day=state.day){
+ if(!enabled)return null;
+ const eligible=rules.find(r=>ledger.discrepancies.length>=r.min&&day>=(r.minDay||1)&&!ledger.spoken.includes(r.id));
+ return eligible||null;
+}
+function consumeTemporalDialogue(ledger,id){if(!ledger.spoken.includes(id))ledger.spoken.push(id)}
+function inspectTemporalWatch(){const c=campaignTime(),w=resolveWatch(c);const l=temporalLedger();recordReading(l,'clock',w.canonical,w.minutes,c);recordReading(l,'calendar',w.canonical,w.date.iso,c);persist();return w}
+function rememberTemporal(kind,id,value,c=campaignTime()){const l=temporalLedger();const fresh=recordReading(l,kind,id,value,c);persist();return fresh?nextTemporalDialogue(l):null}
+function temporalLine(candidate){if(!candidate)return '';consumeTemporalDialogue(temporalLedger(),candidate.id);persist();return '<p class="temporal-observation">'+esc(candidate.line)+'</p>'}
+const preTemporalInspect=inspect;
+inspect=function(id){
+ const obj=sceneObjects(current()).find(o=>o.id===id&&visible(o));if(!obj)return;
+ if(CLOCKS[id]){const c=resolveClock(id);const line=rememberTemporal('clock',c.canonical,c.minutes);return modal(obj.name,clockCloseup(id)+temporalLine(line),[{text:'Close',fn:closeModal}])}
+ if(CALENDAR_OBJECTS[id]){const d=resolveCalendar(id);const line=rememberTemporal('calendar',id,d.iso);return modal('Calendar',timeCalendarCloseup(id)+temporalLine(line),[{text:'Close',fn:closeModal}])}
+ if(NEWSPAPER_LOCATIONS[id]==='current')return openGazetteIssue(state.day,id);
+ if(NEWSPAPER_LOCATIONS[id]==='archive'){
+  const list=Array.from({length:state.day},(_,i)=>'<button data-issue="'+(i+1)+'">The Darrow Falls Gazette · '+ISSUE_DATES[i]+'</button>').reverse().join('');
+  modal('Daily newspapers','<div class="list-stack">'+list+'</div>',[{text:'Close',fn:closeModal}]);
+  $('#overlay').querySelectorAll('[data-issue]').forEach(b=>b.onclick=()=>openGazetteIssue(+b.dataset.issue,id));return;
+ }
+ return preTemporalInspect(id);
+};
+function compareHomeArt(){
+ const id=current().id;if(!HOME_NIGHTS[id])return;
+ modal('Day / night artwork reference','<div class="time-compare"><figure><img src="'+ART[id]+'" alt="Daytime baseline"><figcaption>Daytime reference</figcaption></figure><figure><img src="'+homeAsset(HOME_NIGHTS[id])+'" alt="Nighttime baseline"><figcaption>Nighttime reference</figcaption></figure></div><p>Reference only; campaign lighting stays unchanged.</p>');
+}
+
+// Ordinary population and prop service. No authored alterations or later dialogue.
+const CHARACTER_EVENTS=Object.freeze([]);
+const PROP_EVENTS=Object.freeze([]);
+const CHARACTERS=Object.freeze({
+ 'gazette-colleague':{scene:'GAZ-02',name:'Newsroom colleague',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/staff-1.webp',rect:[0,0,100,100],hot:[13,54,17,38],anchor:'GAZ-02-C01',primary:true,full:true},
+ 'gazette-worker-two':{scene:'GAZ-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/staff-2.webp',rect:[0,0,100,100],full:true},
+ 'gazette-worker-three':{scene:'GAZ-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/staff-3.webp',rect:[0,0,100,100],full:true},
+ 'waitress':{scene:'DIN-02',name:'Waitress',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/waitress.webp',rect:[53,28,13,25],hot:[53,28,13,25],anchor:'DIN-02-C01',primary:true},
+ 'diner-customer-one':{scene:'DIN-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/diner-man.webp',rect:[5,42,14,25],clip:10},
+ 'diner-customer-two':{scene:'DIN-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/diner-woman.webp',rect:[23,42,13,23],clip:10},
+ 'mrs-brennock':{scene:'DIN-03',name:'Mrs. Brennock',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/mrs-brennock.webp',rect:[22,35,15,30],hot:[23,35,13,24],anchor:'DIN-03-C01',primary:true,clip:10,days:[1]},
+ 'librarian':{scene:'LIB-02',name:'Librarian',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/librarian.webp',rect:[23.5,28.5,11,20.5],hot:[24,29,10,18],anchor:'LIB-02-C01',primary:true},
+ 'library-reader':{scene:'LIB-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/library-reader.webp',rect:[35,47,16,22],clip:12},
+ 'library-browser':{scene:'LIB-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/library-browser.webp',rect:[66,33,8,29]},
+ 'reception-officer':{scene:'POL-02',name:'Police officer',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/reception-officer.webp',rect:[48,30,11,18],hot:[48,30,11,18],anchor:'POL-02-C01',primary:true},
+ 'police-staff':{scene:'POL-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/police-officer.webp',rect:[24,35,7.5,32]},
+ 'claire':{scene:'RES-03',name:'Claire Elverton',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/resident.webp',rect:[40,34,17,49],hot:[43,34,12,35],anchor:'RES-03-C01',primary:true,clip:20},
+ 'tv-employee-one':{scene:'TVS-02',name:'Station employee',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/tv-employee-one.webp',rect:[39,44,22,43],hot:[42,44,16,35],anchor:'TVS-02-C01',primary:true},
+ 'tv-employee-two':{scene:'TVS-02',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/tv-employee-two.webp',rect:[71,43,20,40]},
+ 'ranger':{scene:'PK-02',name:'Park ranger',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ranger.webp',rect:[59,31,13,29],hot:[60,32,12,26],anchor:'PK-02-C01',primary:true},
+ 'ped-gazette':{scene:'GAZ-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-1.webp',rect:[13,52,9,30],ground:true},
+ 'ped-library':{scene:'LIB-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-2.webp',rect:[60,53,8,28],ground:true},
+ 'ped-diner':{scene:'DIN-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-3.webp',rect:[9,52,7,29],ground:true},
+ 'ped-residential':{scene:'RES-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-4.webp',rect:[88,48,7,28],ground:true},
+ 'cooper':{scene:'HOM-02',name:'Cooper / dog bed',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/home/cooper.webp',anchor:'HOM-02-O03',primary:true,full:true}
+});
+function characterState(id,c=campaignTime(),events=CHARACTER_EVENTS){
+ const base=CHARACTERS[id];if(!base)return null;
+ const baseline=()=>({...base,present:!base.days||base.days.includes(c.day),available:!!base.primary,dialogue:null});
+ let a=baseline();
+ for(const e of applicable(events,c).filter(e=>e.untilDay===undefined||c.day<=e.untilDay)){
+  if(e.id!==id)continue;
+  if(e.op==='character.restore'){a=baseline();continue}
+  if(e.op==='character.appearance'){if(e.src)a.src=e.src;if(e.rect)a.rect=e.rect;if(e.name)a.name=e.name;if(e.hot)a.hot=e.hot;if(e.clip!==undefined)a.clip=e.clip;}
+  if(e.op==='character.presence'&&typeof e.present==='boolean')a.present=e.present;
+  if(e.op==='character.availability'&&typeof e.available==='boolean')a.available=e.available;
+  if(e.op==='character.dialogue')a.dialogue=e.dialogue??null;
+ }
+ return a;
+}
+function destinationAsset(p){
+ if(typeof DEST_EMBEDDED!=='undefined'&&DEST_EMBEDDED[p])return DEST_EMBEDDED[p];
+ return temporalAsset(p);
+}
+function ordinaryCharacterLayer(id,a){
+ if(!a.present||!a.src||!a.rect)return '';
+ const [x,y,w,h]=a.rect;
+ const clip=a.clip?'clip-path:inset(0 0 '+a.clip+'% 0);':'';
+ return '<img class="ordinary-character '+(a.full?'full-character':'')+(a.ground?' grounded-character':'')+'" data-character="'+id+'" src="'+destinationAsset(a.src)+'" alt="" aria-hidden="true" style="'+rectStyle(a.rect)+';'+clip+'">';
+}
+function cooperLayer(period){const a=characterState('cooper');if(!a.present)return '';if(a.src==='assets/workshop/tnwl-review-693afcc6ba/town/props/home/cooper.webp')return homeSceneLayer('cooper.webp','cooper-layer '+period);return '<img class="home-layer cooper-layer '+period+'" src="'+destinationAsset(a.src)+'" alt="" aria-hidden="true">'}
+const anchorCharacter=Object.fromEntries(Object.entries(CHARACTERS).filter(([,a])=>a.anchor).map(([id,a])=>[a.anchor,id]));
+for(const [id,a] of Object.entries(CHARACTERS)){
+ if(!a.anchor||!a.hot)continue;
+ HOT[a.scene]??=[];HOT[a.scene].push({id:a.anchor,name:a.name,x:a.hot[0],y:a.hot[1],w:a.hot[2],h:a.hot[3]});
+}
+function setHot(scene,id,changes){const a=HOT[scene]?.find(x=>x.id===id);if(a)Object.assign(a,changes)}
+function addHot(scene,id,name,rect){HOT[scene]??=[];HOT[scene].push({id,name,x:rect[0],y:rect[1],w:rect[2],h:rect[3]})}
+HOT['LIB-01']=HOT['LIB-01'].filter(o=>o.id!=='LIB-01-P03');
+HOT['POL-03']=HOT['POL-03'].filter(o=>!['POL-03-P07','POL-03-P08'].includes(o.id));
+addHot('POL-03','POL-03-P09','Desk calendar',[62,57,6.1,10.2]);
+setHot('DIN-01','DIN-01-P02',{name:'Daily specials board',x:65,y:36,w:9,h:26});
+setHot('DIN-02','DIN-02-O04',{x:33,y:19,w:25,h:18});setHot('DIN-02','DIN-02-O05',{name:'Bulletin board',x:20,y:24,w:13,h:21});
+setHot('TVS-02','TVS-02-P03',{x:0,y:16,w:8,h:43});
+setHot('POL-01','POL-01-P03',{x:0,y:54,w:35,h:43});
+addHot('TVS-03','TVS-03-P07','Desk lamp',[24,44,12,27]);
+setHot('RES-02','RES-02-P02',{x:69,y:25,w:6.8,h:10});
+addHot('PK-01','PK-01-P01','Trail map',[25.8,35.8,10.8,19]);
+addHot('PK-01','PK-01-P02','Visitor notices',[36.9,36,6.7,17.5]);
+addHot('PK-01','PK-01-P03','Park rules',[65,30,7,19]);
+addHot('PK-02','PK-02-P01','Bulletin board',[51.1,17.2,17.4,25]);
+addHot('PK-02','PK-02-P02','Wall map',[69.8,13,25,30]);
+addHot('PK-02','PK-02-P03','Trail log',[44,60,11,7]);
+const beforeCastObjects=sceneObjects;
+sceneObjects=function(sc){return beforeCastObjects(sc).flatMap(o=>{const id=anchorCharacter[o.id];if(!id)return [o];const a=characterState(id);if(!a.present||!a.available)return [];return [{...o,name:a.name||o.name,...(a.hot?{x:a.hot[0],y:a.hot[1],w:a.hot[2],h:a.hot[3]}:{})}]})};
+const FIXED_PROPS=Object.freeze({
+ 'DIN-01-P02':{src:'diner-specials',label:'Monday specials'},
+ 'DIN-02-O04':{src:'diner-menu',label:'Breakfast and lunch menu'},
+ 'DIN-02-O05':{src:'diner-bulletin',label:'Community bulletin board'},
+ 'DIN-03-P04':{src:'din-wall-photo',label:'Wall photograph'},
+ 'RES-02-P02':{src:'house-number-37',label:'House number 37'},
+ 'RES-02-P01':{src:'mailbox',label:'Mailbox at number 37'},
+ 'RES-01-P01':{src:'house-number-37',label:'House number 37'},
+ 'RES-03-O03':{src:'res-family-source',label:'Family photograph — identities pending approval'},
+ 'LIB-02-P05':{src:'lib-notice-source',label:'Existing notice display — employee portrait pending approval'},
+ 'TVS-01-P01':{src:'tvs-sign',label:'Television Station'},
+ 'TVS-02-P03':{src:'tvs-schedule',label:'Broadcast schedule'},
+ 'POL-01-P03':{src:'pol-car',label:'Police patrol car — unit 324'},
+ 'POL-02-O02':{src:'pol-bulletin',label:'Public notices'},
+ 'POL-03-P05':{src:'pol-map',label:'Police wall map'},
+ 'POL-03-O03':{src:'pol-roster-source',label:'Case roster'},
+ 'POL-03-O04':{src:'case-folder',label:'Separate Eleanor case file'},
+ 'PK-01-P01':{src:'park-trailmap',label:'Trail map'},
+ 'PK-01-P02':{src:'park-visitors-source',label:'Visitor notices'},
+ 'PK-01-P03':{src:'park-rules',label:'Park rules'},
+ 'PK-02-P01':{src:'park-board',label:'Ranger station bulletin board'},
+ 'PK-02-P02':{src:'park-map',label:'Woodland topographical map'}
+});
+const MUTABLE_PROP_ANCHORS=Object.freeze({
+ 'police-car-number':{scene:'POL-01',rect:[10,69.8,6.45,10],src:null},
+ 'police-map-marker':{scene:'POL-03',rect:[36,19,18,23],src:null},
+ 'library-employee-board':{scene:'LIB-02',rect:[47.5,22.8,8.5,18.5],src:null},
+ 'res-family-photo':{scene:'RES-03',rect:[40.4,21.7,13.1,16.3],src:null},
+ 'cooper-collar':{scene:'PK-03',rect:null,src:null}
+});
+function resolveProp(id,c=campaignTime(),events=PROP_EVENTS){
+ const p=FIXED_PROPS[id]||MUTABLE_PROP_ANCHORS[id];if(!p)return null;let a={...p};
+ for(const e of applicable(events,c)){if(e.id!==id)continue;if(e.op==='prop.restore')a={...p};if(e.op==='prop.replace')a={...a,...e.patch};}
+ return a;
+}
+function archiveLampState(){state.tvs??={lamp:true};if(typeof state.tvs.lamp!=='boolean')state.tvs.lamp=true;return state.tvs}
+function destinationLayers(scene){
+ let html='';
+ if(scene==='POL-03')html+='<img class="destination-patch feather-patch" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/pol-records-wall.webp')+'" alt="" aria-hidden="true" style="'+rectStyle([73.96,9.26,10.2,33.58])+'">';
+ if(scene==='TVS-03'&&!archiveLampState().lamp)html+='<img class="destination-patch feather-patch" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/tvs-lamp-off.webp')+'" alt="" aria-hidden="true" style="'+rectStyle([24.65,44.44,12.15,25.93])+'">';
+ for(const id of Object.keys(MUTABLE_PROP_ANCHORS)){const a=resolveProp(id);if(a.scene===scene&&a.src&&a.rect)html+='<img class="destination-patch" style="'+rectStyle(a.rect)+'" src="'+destinationAsset(a.src)+'" alt="" aria-hidden="true">'}
+ for(const id of Object.keys(CHARACTERS)){const a=characterState(id);if(a.scene===scene&&id!=='cooper')html+=ordinaryCharacterLayer(id,a)}
+ return html;
+}
+const MAIL_ITEMS=[['Electric bill','mail-martin'],['Magazine subscription','mail-janet'],['Household correspondence','mail-both'],['Personal letter','mail-claire']];
+function destPhoto(src,alt=''){return '<img class="destination-photo" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/'+src+'.webp')+'" alt="'+esc(alt)+'">'}
+function openResidentialMail(i){
+ if(i===undefined){
+  modal('Household letters',destPhoto('res-letters','Letters on the coffee table')+'<div class="list-stack">'+MAIL_ITEMS.map(([n],idx)=>'<button data-res-letter="'+idx+'">'+n+'</button>').join('')+'</div>');
+  $('#overlay').querySelectorAll('[data-res-letter]').forEach(b=>b.onclick=()=>openResidentialMail(+b.dataset.resLetter));return;
+ }
+ const [name,src]=MAIL_ITEMS[i];modal(name,destPhoto(src,name),[{text:'Back to letters',fn:()=>openResidentialMail()},{text:'Close',fn:closeModal}]);
+}
+const RAW_CLOCKS={
+ 'LIB-02-P06':['lib-reading-clock',[19,19,61.4,61.8]],'LIB-03-P05':['lib-archive-clock',[16.5,15.75,67,68.5]],'POL-02-P04':['pol-wait-clock',[14.6,15.25,70.8,69.5]],'DIN-03-P05':['diner-clock',[14.1,13.75,71.8,72.5]]
+};
+const beforeDestClock=clockCloseup;
+clockCloseup=function(id){
+ const key=clockIdentity(id),item=RAW_CLOCKS[key];if(!item)return beforeDestClock(id);const [src,rect]=item;
+ const c=clockState(id);
+ return '<div class="dest-clock-photo"><img src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/'+src+'.webp')+'" alt="Physical clock case"><div class="dest-clock-face" style="'+rectStyle(rect)+'">'+clockFace(c,true)+'</div></div>';
+};
+const beforeDestInspect=inspect;
+inspect=function(id){
+ const o=sceneObjects(current()).find(o=>o.id===id&&visible(o));
+ if(!o)return;
+ const cid=anchorCharacter[id];
+ if(cid){
+  const a=characterState(cid);
+  if(!a.present||!a.available)return;
+  if(cid==='cooper'&&!a.dialogue)return beforeDestInspect(id);
+  const label=a.name||o.name;
+  const body=a.dialogue?'<p>'+esc(a.dialogue)+'</p>':'<p class="muted">Interview available in a future story update.</p>';
+  return modal(label,body,[{text:'Close',fn:closeModal}]);
+ }
+ if(id==='TVS-03-P07'){archiveLampState().lamp=!archiveLampState().lamp;persist();render();note(archiveLampState().lamp?'Desk lamp on.':'Desk lamp off.');return}
+ if(id==='RES-03-P04')return openResidentialMail();
+ if(id==='DIN-02-O05')return openDinerNoticeBoard();
+ const p=resolveProp(id);
+ if(p&&p.src){
+  let body=destPhoto(p.src,p.label);
+  if(id==='POL-01-P03')body+=destPhoto('pol-unit','Unit number 324');
+  if(id==='POL-03-O03'||id==='POL-03-O04')body+='<p class="muted">Detailed case contents reserved for future interview and clue authoring.</p>';
+  if(id==='RES-02-P01')body+='<p class="muted">Mail contents require resident permission.</p>';
+  return modal(o.name,body,[{text:'Close',fn:closeModal}]);
+ }
+ return beforeDestInspect(id);
+};
+const NOTICE_LAYERS=Object.freeze({
+ 'used-car':{src:'notice-used-car',rect:[8.03,10.67,25.30,44.21]},
+ 'rummage':{src:'notice-rummage',rect:[37.55,9.76,27.31,45.43]},
+ 'babysitting':{src:'notice-babysitting',rect:[68.27,15.24,25.30,36.28]},
+ 'library-sale':{src:'notice-library-sale',rect:[14.46,55.49,32.53,37.80]},
+ 'bowling':{src:'notice-bowling',rect:[54.22,54.57,35.14,39.33]}
+});
+const NOTICE_EVENTS=Object.freeze([]);
+function noticeState(id,c=campaignTime(),events=NOTICE_EVENTS){const base=NOTICE_LAYERS[id];let a={...base,present:true};for(const e of applicable(events,c)){if(e.id!==id)continue;if(e.op==='notice.restore')a={...base,present:true};if(e.op==='notice.replace')a={...a,...e.patch};if(e.op==='notice.presence')a.present=!!e.present;}return a}
+function openDinerNoticeBoard(){let markup='<div class="notice-board-photo"><img src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/diner-board-blank.webp')+'" alt="Diner corkboard">';for(const id of Object.keys(NOTICE_LAYERS)){const a=noticeState(id);if(a.present)markup+='<img class="notice-sheet" src="'+destinationAsset('assets/workshop/tnwl-review-693afcc6ba/town/props/dest/'+a.src+'.webp')+'" alt="'+esc(id.replaceAll('-',' '))+'" style="'+rectStyle(a.rect)+'">'}modal('Bulletin board',markup+'</div>',[{text:'Close',fn:closeModal}])}
+
 render();
 </script></body></html>
+

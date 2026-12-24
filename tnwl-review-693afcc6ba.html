@@ -112,7 +112,9 @@
 .polish-audio-table{width:100%;border-collapse:collapse}.polish-audio-table th,.polish-audio-table td{padding:3px;text-align:left;color:#242b23;border-bottom:1px solid #96978b}.polish-audio-table th{font-weight:bold;background:#d3d8c8}
 .polish-audio-table button{max-width:100%;font-size:inherit;overflow-wrap:anywhere}.polish-audio-player{display:grid;gap:5px;padding:6px;border:2px inset #b6baa7;margin-top:8px;background:#d9dace;color:#252a23}.polish-audio-player p{margin:0}.polish-audio-player label{display:flex;align-items:center;gap:6px}.polish-audio-player input[type=range]{min-width:0;width:100%;accent-color:#475b5c}.polish-audio-player output{font-size:.85em}
 
-</style></head><body>
+</style><style>
+.invest-paper{background:#e1d6bf;color:#28251f;padding:1.4rem;border:1px solid #ac9d80;box-shadow:2px 3px 7px #0004;max-width:720px;margin:auto}.invest-paper h3{margin:.4rem 0 1rem;font-family:Georgia,serif}.invest-transcript{white-space:pre-wrap;line-height:1.65}.invest-newspaper{font-family:Georgia,serif;background:#e0d6bd;color:#27231c;padding:1.5rem;max-width:650px;margin:auto}.invest-newspaper h2{font-size:clamp(24px,5vw,42px);text-align:center}.invest-newspaper h3{font-size:clamp(22px,4vw,32px);line-height:1.1}.invest-newspaper p{font-size:17px;line-height:1.6}.invest-assignment{flex-basis:100%;border-left:3px solid #a68c5b;padding:.35rem .7rem;color:inherit}.invest-review{border-top:1px solid #777;padding:1rem;display:grid;gap:.5rem}.invest-review label{display:flex;align-items:center;gap:.5rem}.invest-review label input{width:auto}
+.invest-hiker{padding:.5rem;border-bottom:1px solid #a68c5b}.invest-hiker label{display:flex;flex-direction:column;gap:.25rem;margin:.5rem 0}.invest-hiker textarea{width:100%;min-height:3rem}.invest-hiker details label{display:flex;flex-direction:row;align-items:center}.invest-hiker summary{cursor:pointer}</style></head><body>
 <header><div class="brand"><div class="eyebrow">Last Lantern Workshop™ · Private prototype</div><h1>The Names We Lost</h1><p>November 1998 · Darrow Falls, Pennsylvania</p></div><div class="head-actions"><button id="reviewToggle" aria-expanded="false">Review tools</button><button id="restart">New prototype session</button></div></header>
 <main class="shell"><section class="status" id="status"></section><p class="notice" id="notice" role="status" aria-live="polite"></p><div id="workspace"></div><section id="dev" class="devbox hidden"></section><footer class="footer">Private Phase Two baseline review · no final investigation, dialogue, audio or altered reality. Local session; no external requests.</footer></main><div id="overlay" class="modalback hidden"></div>
 <script>
@@ -283,10 +285,10 @@ $("#nextDay").onclick=endDay;$("#notice").textContent=notice+(!storageOK?" (Loca
 const ns=neighbors().filter(a=>sc.id!=="GAZ-03"||!a.edge.id.startsWith("M-"));
 const nav=ns.map(a=>'<button data-go="'+a.to+'"><span>'+esc(a.edge.id.startsWith("M-")?"← Return to Caleb’s office":title(a.to))+'</span><span>Free →</span></button>').join("");
 let objs=sceneObjects(sc).filter(visible),has=!!ART[sc.id],mapBtn=sc.id==="GAZ-03"?'<button class="primary" data-object="GAZ-03-O11">Open wall map</button>':"";
-let art=has?'<div class="photo-scene"><img class="scene-art" src="'+homeSceneImage(sc.id)+'" alt="'+esc(full(sc.id))+'">'+(sc.id==="HOM-02"?'<img class="framed-e14" src="'+ART.E14+'" alt="" aria-hidden="true">':"")+homeLayers(sc.id)+destinationLayers(sc.id)+sceneClocks(sc.id)+sceneCalendars(sc.id)+objs.map(o=>'<button class="hotspot" data-object="'+o.id+'" aria-label="Inspect '+esc(o.name)+'" title="'+esc(o.name)+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%"></button>').join("")+ns.filter(a=>NAV[sc.id]?.[a.to]).map(a=>'<button class="scene-arrow" data-go="'+a.to+'" title="'+esc(title(a.to))+'" aria-label="Go to '+esc(title(a.to))+'" style="left:'+NAV[sc.id][a.to][0]+'%;top:'+NAV[sc.id][a.to][1]+'%">➜</button>').join("")+(sc.id.endsWith("-01")?'<button class="return-arrow" data-go="GAZ-03">← Office</button>':"")+'</div>':perspective(sc);
+let art=has?'<div class="photo-scene"><img class="scene-art" src="'+homeSceneImage(sc.id)+'" alt="'+esc(full(sc.id))+'">'+(sc.id==="HOM-02"?'<img class="framed-e14" src="'+ART.E14+'" alt="" aria-hidden="true">':"")+homeLayers(sc.id)+destinationLayers(sc.id)+sceneClocks(sc.id)+sceneCalendars(sc.id)+objs.filter(o=>!o.listOnly).map(o=>'<button class="hotspot" data-object="'+o.id+'" aria-label="Inspect '+esc(o.name)+'" title="'+esc(o.name)+'" style="left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%"></button>').join("")+ns.filter(a=>NAV[sc.id]?.[a.to]).map(a=>'<button class="scene-arrow" data-go="'+a.to+'" title="'+esc(title(a.to))+'" aria-label="Go to '+esc(title(a.to))+'" style="left:'+NAV[sc.id][a.to][0]+'%;top:'+NAV[sc.id][a.to][1]+'%">➜</button>').join("")+(sc.id.endsWith("-01")?'<button class="return-arrow" data-go="GAZ-03">← Office</button>':"")+'</div>':perspective(sc);
 $("#workspace").innerHTML='<div class="layout"><section class="panel"><div class="panel-head"><div><div class="eyebrow">'+esc(D[sc.dest].name)+'</div><h2>'+esc(sc.name)+'</h2></div><span class="pill">'+(has?"BASELINE ART":"ATLAS PLACEHOLDER")+'</span></div><div class="viewstage">'+art+'</div><div class="stagefoot"><span>'+ (has?"Inspect objects in the scene or use the object list.":"Artwork pending — spatial wireframe retained.")+'</span>'+ (has&&review?'<button id="wireToggle">Show atlas wireframe</button>':"")+'</div><div id="wireReview" class="hidden"></div></section><aside class="panel side"><div class="panel-head"><h2>Explore</h2></div><div class="paneBody"><div class="nav-list">'+mapBtn+nav+'</div>'+(objs.length?'<hr class="divider"><h3>Inspect</h3><div class="objects">'+objs.map(o=>'<button data-object="'+o.id+'">'+esc(o.name)+'</button>').join("")+'</div>':"")+(review?'<hr class="divider"><h3>Destination plan</h3><div class="atlas-plan">'+planSVG(sc.dest,sc.id)+'</div>':"")+'</div></aside></div>';
 wireEvents($("#workspace"));if($("#wireToggle"))$("#wireToggle").onclick=()=>{let t=$("#wireReview");t.classList.toggle("hidden");t.innerHTML=perspective(sc);wireEvents(t)};renderDev()}
-function renderDev(){let root=$("#dev");root.classList.toggle("hidden",!review);$("#reviewToggle").setAttribute("aria-expanded",review);if(!review)return;let sc=current();root.innerHTML='<div class="rowline"><h3>Private development review</h3><small>Bypasses normal navigation; no story events.</small></div><div class="devgrid"><div><label for="devDay">Jump to investigative day (resets daily visits)</label><select id="devDay">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===state.day?"selected":"")+'>Day '+(i+1)+'</option>').join("")+'</select><label for="devScene">Jump to any scene (no visit debit)</label><select id="devScene">'+Object.values(S).map(s=>'<option value="'+s.id+'" '+(s.id===state.scene?"selected":"")+'>'+esc(s.id+" · "+D[s.dest].short+" / "+s.name)+'</option>').join("")+'</select></div><div><label>Current state</label><p>Scene: <b>'+state.scene+'</b><br>Day: '+state.day+'<br>Visits used: '+state.used+' / 3<br>Narrative not authored</p>'+(sc?'<p class="muted">Camera ('+sc.camera.join(", ")+') → ('+sc.target.join(", ")+') · '+sc.heading+'</p>':'')+'</div><div><label>Preview inspection hotspot visibility</label><div class="object-toggle">'+(sc?sceneObjects(sc).map(o=>'<label><input type="checkbox" data-hide="'+o.id+'" '+(visible(o)?"checked":"")+' '+""+'> '+esc(o.name)+'</label>').join(""):"Select a scene to preview objects.")+'</div><button id="restorePreview">Restore ordinary preview</button><p class="muted">Preview hides the interaction, not pixels in the immutable artwork. No reality variations.</p></div></div><details id="connectionDetails"><summary>All 24 reciprocal connections (48 directions)</summary><div style="overflow:auto"><table><thead><tr><th>ID</th><th>Forward</th><th>Return</th><th>Forward / return cost</th><th>Threshold</th></tr></thead><tbody>'+E.map(e=>'<tr><td>'+e.id+'</td><td>'+e.a+' → '+e.b+'</td><td>'+e.b+' → '+e.a+'</td><td>'+e.cost+' / 0</td><td>'+esc(e.desc)+'</td></tr>').join("")+'</tbody></table></div></details>';
+function renderDev(){let root=$("#dev");root.classList.toggle("hidden",!review);$("#reviewToggle").setAttribute("aria-expanded",review);if(!review)return;let sc=current();root.innerHTML='<div class="rowline"><h3>Private development review</h3><small>Bypasses normal navigation; no story events.</small></div><div class="devgrid"><div><label for="devDay">Jump to investigative day (resets daily visits)</label><select id="devDay">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'" '+(i+1===state.day?"selected":"")+'>Day '+(i+1)+'</option>').join("")+'</select><label for="devScene">Jump to any scene (no visit debit)</label><select id="devScene">'+Object.values(S).map(s=>'<option value="'+s.id+'" '+(s.id===state.scene?"selected":"")+'>'+esc(s.id+" · "+D[s.dest].short+" / "+s.name)+'</option>').join("")+'</select></div><div><label>Current state</label><p>Scene: <b>'+state.scene+'</b><br>Day: '+state.day+'<br>Visits used: '+state.used+' / 3<br>Investigation baseline active</p>'+(sc?'<p class="muted">Camera ('+sc.camera.join(", ")+') → ('+sc.target.join(", ")+') · '+sc.heading+'</p>':'')+'</div><div><label>Preview inspection hotspot visibility</label><div class="object-toggle">'+(sc?sceneObjects(sc).map(o=>'<label><input type="checkbox" data-hide="'+o.id+'" '+(visible(o)?"checked":"")+' '+""+'> '+esc(o.name)+'</label>').join(""):"Select a scene to preview objects.")+'</div><button id="restorePreview">Restore ordinary preview</button><p class="muted">Preview hides the interaction, not pixels in the immutable artwork. No reality variations.</p></div></div><details id="connectionDetails"><summary>All 24 reciprocal connections (48 directions)</summary><div style="overflow:auto"><table><thead><tr><th>ID</th><th>Forward</th><th>Return</th><th>Forward / return cost</th><th>Threshold</th></tr></thead><tbody>'+E.map(e=>'<tr><td>'+e.id+'</td><td>'+e.a+' → '+e.b+'</td><td>'+e.b+' → '+e.a+'</td><td>'+e.cost+' / 0</td><td>'+esc(e.desc)+'</td></tr>').join("")+'</tbody></table></div></details>';
 $("#devDay").onchange=e=>{state.day=+e.target.value;state.used=0;state.complete=false;previewHidden.clear();persist();notice="Development day jump — visits reset; no narrative event scheduled.";render()};$("#devScene").onchange=e=>{state.scene=e.target.value;previewHidden.clear();persist();notice="Development scene jump — no visit charged.";render()};$("#restorePreview").onclick=()=>{previewHidden.clear();render()};root.querySelectorAll("[data-hide]").forEach(el=>el.onchange=()=>{if(el.checked)previewHidden.delete(el.dataset.hide);else previewHidden.add(el.dataset.hide);render()})}
 $("#reviewToggle").onclick=()=>{review=!review;previewHidden.clear();render();if(review)$("#dev").scrollIntoView({behavior:"smooth",block:"start"})};$("#restart").onclick=()=>modal("New prototype session","<p>Reset only this Phase Two local prototype session? No other Workshop saves are touched.</p>",[{text:"Cancel",fn:closeModal},{text:"Reset prototype",primary:true,fn:()=>{state=blank();previewHidden.clear();persist();notice="New prototype session.";render()}}]);
 // Day One Gazette private review: existing atlas/visit graph remain authoritative.
@@ -718,6 +720,7 @@ const CHARACTERS=Object.freeze({
  'ped-library':{scene:'LIB-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-2.webp',rect:[60,53,8,28],ground:true},
  'ped-diner':{scene:'DIN-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-3.webp',rect:[9,52,7,29],ground:true},
  'ped-residential':{scene:'RES-01',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/cast/ped-4.webp',rect:[88,48,7,28],ground:true},
+ 'peter-delvani':{scene:'POL-03',name:'Peter Delvani',identity:'H05',src:null,rect:null,hot:null,anchor:'POL-03-C-PETER',primary:true,days:[5,6],portraitStatus:'pending director-approved facial assignment'},
  'cooper':{scene:'HOM-02',name:'Cooper / dog bed',src:'assets/workshop/tnwl-review-693afcc6ba/town/props/home/cooper.webp',anchor:'HOM-02-O03',primary:true,full:true}
 });
 function characterState(id,c=campaignTime(),events=CHARACTER_EVENTS){
@@ -1069,6 +1072,588 @@ inspect=function(id){
 };
 
 HOT['PK-01']=[...new Map(HOT['PK-01'].map(o=>[o.id,o])).values()];
+// Ten-day investigation: ordinary source revisions, independent retained copies and appointments.
+const CAMPAIGN_DATA={
+  "appointments": {
+    "1": {
+      "scene": "DIN-03",
+      "id": "E05-MOTHER",
+      "who": "Mrs. Brennock",
+      "dialogue": "CALEB: “Mrs. Brennock? I'm Caleb Ruskell, from the Gazette.”\n\nMRS. BRENNOCK: “Eleanor was asking about my daughter. Lindsay. I thought you might have heard something.”\n\nCALEB: “Tell me about Lindsay.”\n\nMRS. BRENNOCK: “She works here. She'd only recently joined that hiking group. Thomas went with her. She took Cooper, too. When Eleanor told me she'd found him, I thought that meant she'd find Lindsay next.”\n\nCALEB: “I wish I had more to tell you. I'll keep looking.”"
+    },
+    "2": {
+      "scene": "POL-03",
+      "id": "E03-ROSTER",
+      "who": "Records officer",
+      "dialogue": "OFFICER: “This is the list we've released for the search. Eight people. You can take a copy for the paper.”\n\nCALEB: “And Eleanor Westwick?”\n\nOFFICER: “That's a separate inquiry. Don't add her to this list.”"
+    },
+    "3": {
+      "scene": "LIB-03",
+      "id": "E04-CLUB",
+      "who": "Librarian",
+      "dialogue": "LIBRARIAN: “Rebecca kept the records in order. She was always updating the maps.”\n\nCALEB: “Is this the group's membership list?”\n\nLIBRARIAN: “Yes. Martin started it. Rebecca maintained it. There's no reason it would have come from the police.”"
+    },
+    "4": {
+      "scene": "TVS-03",
+      "id": "E07-REQUEST",
+      "who": "Archive employee",
+      "dialogue": "EMPLOYEE: “Eleanor came in looking for the original recording. Most reporters are happy with a copy of our news script.”\n\nCALEB: “What was she looking for?”\n\nEMPLOYEE: “She asked if we could compare the recording with what the log said. I didn't ask why.”"
+    },
+    "5": {
+      "scene": "POL-03",
+      "id": "E17-PETER-LIVE-05",
+      "who": "Peter Delvani",
+      "dialogue": "OFFICER: “Mr. Ruskell, Peter Delvani has agreed to speak to you. He's had a chance to rest. Let him stop if he needs to.”\nCALEB: “Peter, is it all right if I record this? We can stop any time.”\nPETER: “Yes. I want the others found.”\nCALEB: “Start with the first thing that went wrong.”\nPETER: “We were on the outbound marked trail. Martin Elverton slipped over the edge of the embankment. He was below us and said his leg hurt. I saw him try to stand and sit back down. He couldn't climb up.”\nCALEB: “Who stayed with him?”\nPETER: “Janet Elverton stayed with Martin. Diane Fenrick opened her first-aid kit and went down to him. Janet had her camera with her. I can't tell you what she photographed.”\nCALEB: “Why did the group split?”\nPETER: “We needed help. Russell Fenrick knew the trails. Rebecca Marnick had the map. I went with Russell and Rebecca along the marked return trail. I heard Thomas Keldon and Lindsay Brennock discussing the lower way back. Cooper was still with them when I left the embankment. I did not see them take that trail.”\nCALEB: “What happened to your group?”\nPETER: “At the return junction we stopped to look at Rebecca's map. I stepped off the marked path to try to see where the other trail came out. I called to Russell, but I couldn't see either of them from where I was standing. When I got back to the path I couldn't find them. I called again and waited. I don't know whether they'd gone ahead or turned back.”\nCALEB: “Did you see anyone else?”\nPETER: “No. Not after that. I can't tell you where any of them are. I wish I could.”\nCALEB: “We can stop for today. Could I come back tomorrow and ask about what happened around the junction?”\nPETER: “Tomorrow's fine. I want to get it right.”"
+    },
+    "6": {
+      "scene": "POL-03",
+      "id": "E17-PETER-LIVE-06",
+      "who": "Peter Delvani (follow-up)",
+      "dialogue": "OFFICER: “Peter is here for the follow-up. You'll have a few minutes in records.”\nCALEB: “Peter, thank you for coming back. Is it all right to record again?”\nPETER: “Yes. I kept thinking about that junction.”\nCALEB: “Was Rebecca still carrying her map when you last saw her?”\nPETER: “Yes. We stopped together and she had it open. Russell was beside her. I remember her pointing back in the direction of the trailhead. I never saw her reach it.”\nCALEB: “Which way did you walk?”\nPETER: “Off the marked return trail near the junction. I thought I might be able to tell where the lower trail came out, but I couldn't. I lost sight of the two of them. My recollection is that I called before going back to the marked path. I can't be more precise than that.”\nCALEB: “Did you leave anything behind?”\nPETER: “My little flashlight was in my pocket when I left the embankment. I couldn't find it after we separated. It had my initials on it. I don't know where I lost it.”\nCALEB: “What do you remember before the search team found you?”\nPETER: “I tried following the marked path back. I was tired and I couldn't tell you exactly where I'd walked. Eventually I heard people calling and answered. They brought me out. I didn't see any of the others with the search team.”\nCALEB: “And Thomas, Lindsay, Cooper?”\nPETER: “I saw them at the embankment before we went for help. After that, I wasn't there. I don't know what happened to them.”\nCALEB: “That's enough. If something else comes back to you, please let the officer know.”"
+    },
+    "7": {
+      "scene": "TVS-03",
+      "id": "E09-TV",
+      "who": "Archive employee",
+      "dialogue": "EMPLOYEE: “There is another request for this material. I thought you'd want to see it.”\n\nCALEB: “Who's the requester?”\n\nEMPLOYEE: “Caleb Ruskell. Darrow Falls Gazette.”\n\nCALEB: “That's my name.”\n\nEMPLOYEE: “It's filed before your current request.”"
+    },
+    "8": {
+      "scene": "POL-03",
+      "id": "E16-CASE",
+      "who": "Records officer",
+      "dialogue": "CALEB: “I want to confirm Eleanor Westwick's inquiry.”\n\nOFFICER: “It was filed independently of the hiking case. Here's the public reference.”"
+    },
+    "9": {
+      "scene": "PK-02",
+      "id": "E08-SEARCH",
+      "who": "Park ranger",
+      "dialogue": "RANGER: “The club used the public trails. I can show you the areas the search covered, but I can't tell you where they went missing.”\n\nCALEB: “What about the clearing?”\n\nRANGER: “You can reach it from the trailhead. Stay on the marked trail.”"
+    }
+  },
+  "news": {
+    "2": {
+      "headline": "Search continues for missing hiking group.",
+      "body": "Authorities continue to seek information about the eight members of a local hiking club reported missing after a woodland excursion. No resolution has been announced. Anyone with relevant information is encouraged to contact authorities."
+    },
+    "3": {
+      "headline": "Residents await word on missing neighbors.",
+      "body": "The disappearance of eight local hikers remains unresolved. Friends and acquaintances continue to provide information about the group. Authorities have announced no confirmed explanation."
+    },
+    "4": {
+      "headline": "Missing hikers remain unaccounted for.",
+      "body": "Officials have released no new information resolving the disappearance. The Gazette continues to collect accounts from those familiar with the missing residents."
+    },
+    "5": {
+      "headline": "Missing hiker recovered alive.",
+      "body": "Darrow Falls Police confirmed that Peter Delvani, 33, an electrical technician and one of the eight missing hikers, has been recovered alive by search personnel. The other seven remain unaccounted for. Authorities have not yet released the circumstances in full. The Gazette is seeking an interview.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    },
+    "6": {
+      "headline": "Search continues for seven hikers.",
+      "body": "Following the recovery of Peter Delvani yesterday, authorities continue to seek the seven remaining hikers. Delvani has agreed to a follow-up interview. No further recoveries have been announced.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    },
+    "7": {
+      "headline": "Gazette continues review of hiking case.",
+      "body": "The Gazette is reviewing available accounts, records and earlier reporting, including the recovery of Peter Delvani. Seven hikers remain unaccounted for; no confirmed explanation has been reached.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    },
+    "8": {
+      "headline": "Investigation continues as deadline approaches.",
+      "body": "The recovery of Peter Delvani remains the sole confirmed recovery. The Gazette continues its review of available evidence concerning the seven missing hikers.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    },
+    "9": {
+      "headline": "Answers still sought in hiking disappearance.",
+      "body": "Seven hikers remain unaccounted for following Peter Delvani’s recovery. Available records and interviews have not established their whereabouts. The Gazette invites relevant information from those with direct knowledge.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    },
+    "10": {
+      "headline": "Gazette review finds questions unanswered.",
+      "body": "The investigation into the original eight missing hikers remains unresolved. Peter Delvani was recovered alive; the remaining seven have not been located. The Gazette has collected records and testimony but has not established their whereabouts.",
+      "facts": [
+        "H05",
+        "PeterRecovered"
+      ]
+    }
+  }
+}
+;
+const APPOINTMENTS=Object.freeze(CAMPAIGN_DATA.appointments);
+const BASELINE_NEWS=Object.freeze(CAMPAIGN_DATA.news);
+const HIKERS=Object.freeze([
+ ['H01','Martin Elverton',54,'Hardware store owner','Janet’s husband; founded club'],
+ ['H02','Janet Elverton',51,'Elementary school teacher','Martin’s wife; wildlife photography'],
+ ['H03','Russell Fenrick',42,'Auto mechanic','Diane’s sibling; knows the woods'],
+ ['H04','Diane Fenrick',38,'Hospital nurse','Russell’s sibling; carries first-aid kit'],
+ ['H05','Peter Delvani',33,'Electrical technician','Interested in local history'],
+ ['H06','Rebecca Marnick',29,'Library assistant','Club records and maps'],
+ ['H07','Thomas Keldon',25,'Mill worker','Dating Lindsay'],
+ ['H08','Lindsay Brennock',23,'Diner waitress','Dating Thomas; owns Cooper; newer member']
+]);
+const ALL_HIKERS=HIKERS.map(x=>x[0]);
+const SOURCE_EVENTS=Object.freeze([]); // director-authored only; never add QA fixtures here
+const SOURCES={};
+function source(id,day,sc,title,origin,body,method='paper',facts=[],groups=[],prior=false,extra={}){
+ SOURCES[id]=Object.freeze({id,day,sc,title,origin,body,method,facts,groups,prior,version:'baseline',...extra});
+}
+const apText=n=>APPOINTMENTS[n].dialogue;
+source('E05-MOTHER',1,'DIN-03','Mrs. Brennock’s interview','mother',apText(1),'paper',['H07','H08','Cooper','Eleanor'],['D'],false,{until:1,permission:'Ask permission to retain interview'});
+source('E03-NOTICE',1,'POL-02','Public missing-person appeal','police','Eight members of a local hiking club are reported missing. Please contact Darrow Falls Police with information. Eleanor Westwick is the subject of a separate inquiry.','paper',['eight','Eleanor']);
+source('E04-INDEX',1,'LIB-03','Gazette archive index','gazette','November 2, 1998 — Eight hikers reported missing. Reference: Darrow Falls Gazette.','paper',['eight']);
+source('E07-NEWSLOG',1,'TVS-03','Broadcast log','television','Missing local hiking group — eight members. Request the retained coverage through station staff.','paper',['eight']);
+source('E06-MAIL',1,'RES-03','Household correspondence','household','Recipient envelopes: Martin Elverton; Janet Elverton; Martin & Janet Elverton. Claire permits reproduction of the recipient details.','image',['H01','H02'],['A'],false,{permission:'Ask to reproduce correspondence'});
+source('E08-MAP',1,'PK-01','Trail map and public search notice','park','Staff are aware of the missing local hiking club. The map shows the public trails, not a confirmed excursion route.','paper',['eight']);
+source('E03-ROSTER',2,'POL-03','Missing hiking party — press information','police',apText(2)+'\n\n'+HIKERS.map(x=>x[1]+' — '+x[2]).join('\n'),'paper',[...ALL_HIKERS,'eight','Eleanor'],[],false,{permission:'Take released duplicate'});
+source('E03-SUPPLEMENT',2,'POL-03','Released occupation supplement','police',HIKERS.map(x=>x[1]+' — '+x[3]).join('\n'),'paper',ALL_HIKERS);
+source('E05-STAFF',2,'DIN-02','Conversation with diner staff','diner','WAITRESS: “Lindsay Brennock worked here. Thomas Keldon used to visit her.”','paper',['H07','H08'],['D'],false,{permission:'Ask to retain statement'});
+source('E08-INTRO',2,'PK-02','Club introduction','park','RANGER: “Martin Elverton started the club. Russell Fenrick knew these woods.”','paper',['H01','H03']);
+source('E04-CLUB',3,'LIB-03','Local hiking club — membership and duties','club',apText(3)+'\n\n'+HIKERS.map(x=>x[1]+' — '+x[4]).join('\n'),'paper',[...ALL_HIKERS,'eight'],[],false,{permission:'Request photocopy'});
+source('E04-REBECCA',3,'LIB-02','Library staff listing','library','Rebecca Marnick — library assistant. She maintained the club’s maps and records.','paper',['H06'],['C6'],false,{permission:'Request staff listing extract'});
+source('E08-CLUBMAP',3,'PK-02','Club planning map','park','The ranger confirms Martin Elverton’s club and Russell Fenrick’s knowledge of the public trails. No specific excursion route is established.','paper',['H01','H03']);
+source('E07-REQUEST',4,'TVS-03','Eleanor’s archive request','television',apText(4)+'\n\nRequester: Eleanor Westwick, Darrow Falls Gazette. Requested material: earlier broadcast coverage of the missing hiking group; comparison of original broadcast log and retained recording. Filed before the current assignment.','paper',['Eleanor'],[],false,{permission:'Request archive extract'});
+source('E16-STATUS',4,'POL-03','Separate inquiry reference','police','Eleanor Westwick, Gazette journalist — inquiry opened independently of the missing hiking party.','paper',['Eleanor']);
+source('E09-DESKNOTE',4,'GAZ-02','Research note','gazette','Compare original item with the index. Keep the date and source with every copy.','paper',[]);
+source('E05-ELEANOR',4,'DIN-02','Earlier interview','diner','WAITRESS: “Eleanor asked me about Lindsay and her dog.”','paper',['Eleanor','Cooper']);
+source('E06-CLAIRE',5,'RES-03','Claire Elverton’s interview','claire',"CLAIRE: “Martin and Janet were married. That club was Martin's idea. Janet liked taking pictures of the wildlife.”\n\nCALEB: “Do you have anything that might help me establish who they were?”\n\nCLAIRE: “The letters, the photographs, the things people leave behind. I can tell you what I know. Just please don't turn them into nothing but names in the paper.”",'paper',['H01','H02'],['A'],false,{permission:'Ask to retain statement'});
+source('E04-HISTORY',5,'LIB-03','Local-history reference request','library','Peter Delvani — request for local-history references.','paper',['H05'],['C5']);
+source('E08-RANGER',5,'PK-02','Ranger’s account of club preparations','park','RANGER: “Martin’s club was familiar to us. Russell Fenrick knew the woodland. Diane Fenrick handled first-aid supplies in the club’s ordinary preparations.”','paper',['H01','H03','H04'],['B'],false,{permission:'Ask to retain statement'});
+source('E09-COPYNOTE',5,'GAZ-03','Research instruction','gazette','Don’t rely on the newspaper alone. Keep a dated copy of what you actually saw.','paper',[]);
+source('E05-LINDSAY',6,'DIN-02','Lindsay’s employment and Cooper','diner',"WAITRESS: “Lindsay worked shifts here. Thomas used to come by. She talked about taking Cooper out with the hiking club.”\n\nCALEB: “Her dog?”\n\nWAITRESS: “Golden retriever. Red collar, brass tag. That's how I'd describe him.”"+'\n\nReleased staff extract: Lindsay Brennock — waitress.','paper',['H07','H08','Cooper'],['D'],false,{permission:'Request redacted listing and statement'});
+source('E08-COOPER',6,'PK-02','Ranger’s account of Cooper','park','RANGER: “I remember the dog in connection with Lindsay’s club. Eleanor asked us about him after she found him.”','paper',['H08','Cooper','Eleanor']);
+source('E09-TV',7,'TVS-03','Earlier archive request','television',apText(7)+'\n\nRequester: Caleb Ruskell, Darrow Falls Gazette. Subject: earlier coverage of the missing hiking group. Filed before the current Gazette assignment.','paper',['prior'],[],true,{permission:'Request earlier slip'});
+source('E09-POL',7,'POL-03','Earlier press-access reference','police','Caleb Ruskell — Darrow Falls Gazette. Press access for the hiking case, recorded before the current investigation.','paper',['prior'],[],true);
+source('E09-LIB',7,'LIB-03','Earlier archive access slip','library','Caleb Ruskell — request for earlier hiking-case reporting. Filed before the current assignment.','paper',['prior'],[],true);
+source('E09-GAZ',7,'GAZ-02','Earlier routing copy','gazette','Darrow Falls Gazette — assignment routing: Caleb Ruskell, hiking case. Filed before the current assignment.','paper',['prior'],[],true);
+source('E16-CASE',8,'POL-03','Eleanor Westwick — separate inquiry','police',apText(8)+'\n\nOccupation: Gazette journalist. Inquiry opened separately from the missing hikers. Historical reference only; current status not specified.','paper',['Eleanor']);
+source('E08-SEARCH',9,'PK-02','Search history and clearing access','park',apText(9),'paper',[]);
+source('E13',1,'GAZ-03','Hiking group photograph','photo','Eight hikers and one golden retriever. This image does not assign names to faces.','image',['eight','Cooper'],[],false,{permission:'Reproduce photograph',asset:ART.E13});
+source('E14',1,'HOM-02','Caleb and Eleanor photograph','photo-personal','Caleb Ruskell and Eleanor Westwick together in the diner booth.','image',['Eleanor'],[],false,{permission:'Reproduce photograph',asset:ART.E14});
+source('E01',1,'GAZ-03','Eleanor’s VHS','eleanor',VHS_TRANSCRIPT,'transcript',['Eleanor'],[],false,{permission:'Retain transcript'});
+source('E12',10,'GAZ-03','Final tape','eleanor','Caleb, if you’re watching this, I need you to listen. You’ve investigated this before. I know that sounds impossible. I tried to leave you something you could find again. The records can tell you one thing, and everyone you ask can tell you another. But you had a reason to look. Eight people went missing. Don’t lose the reason you started looking.','transcript',['prior','eight','Eleanor']);
+source('E15',1,'HOM-02','Cooper','home','Cooper rests quietly in his bed.','none',['Cooper']);
+// Excursion reconstruction extension. All geography is relative to the existing woodland,
+// and no absolute excursion date, exact disappearance point, or ultimate fate is asserted.
+const EXCURSION_ZONES=Object.freeze({
+ trailhead:'Trailhead / public trail entrance',
+ outbound:'Outbound marked trail',
+ embankment:'Embankment below the outbound trail',
+ junction:'Junction on the return trail',
+ returnTrail:'Marked return trail (recovery area; exact point withheld)',
+ lower:'Lower marked trail / junction',
+ forest:'Forest margin',
+ clearing:'Woodland clearing'
+});
+const EXCURSION_APPOINTMENT_RECORDS=Object.freeze({2:'E03-SEARCH-02',3:'E04-ROUTE',4:'E07-INJURY',5:'E17-RECOVERY',6:'E17-FOLLOWUP',7:'E07-SEARCH-07',8:'E16-COOPER',9:'E08-SEARCH-09'});
+const EXCURSION_FIELDS=Object.freeze(['Name (as you have recorded it)','Last confirmed location','Accompanying people','Intended movement','Significant event / deduction','Evidence references']);
+const EXCURSION_RECORDS=[
+ ['E08-LASTSIGHT',1,'PK-02','Ranger’s initial sighting','park','RANGER: “I remember seeing the club together near the trailhead. Eight people, and a golden retriever. They were heading into the marked public trail system. I didn’t see them come back.”','paper',['eight','Cooper'],[],false,{permission:'Ask to retain witness statement'}],
+ ['E03-SEARCH-02',2,'POL-03','Search-party press summary','police','Public search summary — First release. Search teams checked the trailhead, adjoining marked trails and the forest margin. No missing hiker has been located. Further releases will identify recovered items as they are documented. A recovery location is not necessarily the last location of its owner.','paper',[]],
+ ['E04-ROUTE',3,'LIB-03','Club route planning sheet','club','Club planning sheet retained by Rebecca: start at the trailhead, follow the outbound marked trail, then return by a marked junction. An alternative lower marked trail connects toward the trailhead. This is the club’s intended route, not a record of where anyone actually walked.','paper',[],[],false,{permission:'Request photocopy'}],
+ ['E07-INJURY',4,'TVS-03','Search briefing — injury report','television','Station transcription of the search-party press briefing: a handwritten appeal recovered below an embankment refers to an injured leg and identifies Martin as the writer. Search workers reported a camera and first-aid materials in that area. No person was recovered. The briefing does not establish anyone’s current location.','paper',['H01']],
+ ['E08-MARTIN-NOTE',4,'POL-03','Recovered note — Martin Elverton','search-recovery','Released transcription of a handwritten note recovered at the foot of the embankment. “My leg is hurt. I can’t climb up. Janet and Diane are here. Russell went to get help with Peter and Rebecca. Thomas and Lindsay were going to try the lower trail. Please get help.” Signed Martin. The note was recovered by search personnel; the original remains in custody. No excursion date is recorded.','paper',['H01','H02','H03','H04','H05','H06','H07','H08'],[],false,{permission:'Take released transcription',physical:true,zone:'embankment'}],
+ ['E08-CAMERA',4,'POL-03','Recovered camera and image log','search-recovery','Search recovery catalogue: camera identified as Janet Elverton’s with family assistance, located near the embankment. Developed images include the outbound trail, Martin seated below the slope, and Diane attending to his leg. The images support the injury and first-aid sequence; they do not establish the later fate of the group. The original camera and negatives remain with investigators. Image descriptions only until artwork is approved.','paper',['H01','H02','H04'],[],false,{permission:'Take approved image log extract',physical:true,zone:'embankment'}],
+ ['E08-FIRSTAID',5,'POL-03','Recovered first-aid kit','search-recovery','Search recovery catalogue: first-aid pouch, opened, with used dressing wrappers and remaining bandages, recovered close to the embankment. Identified as Diane Fenrick’s kit by club members’ prior descriptions. Consistent with first aid having been administered; the contents alone do not identify the person treated.','paper',['H04'],[],false,{physical:true,zone:'embankment'}],
+ ['E06-NOTE-RELEASE',5,'RES-03','Claire’s copy of the search release','search-recovery','CLAIRE: “They told us Martin hurt his leg. The note said Janet and Diane stayed with him and some of the others went for help. We’ve been waiting for somebody to tell us where they went after that.” The copy is a family-approved extract of the police release, not an independent eyewitness account.','paper',['H01','H02','H04'],[],false,{permission:'Ask to retain family-approved statement'}],
+ ['E05-LOWER-PLAN',6,'DIN-02','Lindsay and Thomas — planned route','diner','WAITRESS: “Lindsay told me Thomas would walk with her. If they needed to turn back, she said there was a lower trail that led toward the entrance. She was taking Cooper along.” This describes the plan before the excursion, not a witnessed later movement.','paper',['H07','H08','Cooper'],['D']],
+ ['E08-LOWER-SIGHT',6,'PK-02','Last reported sighting on lower trail','park','RANGER: “During my ordinary rounds I recognized Thomas and Lindsay near the lower marked junction. Cooper was with them. They were heading toward the trailhead. I did not see them arrive there.” This sighting is earlier than Eleanor’s recovery of Cooper.','paper',['H07','H08','Cooper'],[],false,{permission:'Ask to retain witness statement',zone:'lower'}],
+ ['E08-DOG-SIGHT',6,'PK-02','Search volunteer’s dog sighting','search-witness','Released statement from a search volunteer: a golden retriever was seen alone near the forest margin. The volunteer did not see Lindsay or Thomas and could not catch the dog. Identification as Cooper is plausible, not confirmed from the sighting alone.','paper',['Cooper'],[],false,{zone:'forest'}],
+ ['E08-REBECCA-MAP',7,'POL-03','Recovered annotated trail map','search-recovery','Recovery catalogue: folded trail map bearing Rebecca Marnick’s name, found alongside the marked return trail beyond the junction. Pencil annotations: “Russell and Peter with me”; “Peter not with us now”; “trailhead this way — going back.” A mark at the junction is consistent with the intended return. The map shows Rebecca’s plan and recorded observations, not proof she reached the trailhead.','paper',['H03','H05','H06'],[],false,{permission:'Take map transcription',physical:true,zone:'junction'}],
+ ['E08-PETER-ITEM',7,'POL-03','Damaged personal belonging — Peter Delvani','search-recovery','Search recovery catalogue: a damaged pocket flashlight with Peter Delvani’s initials, identified by a club acquaintance. Recovered off the marked return trail near the junction. The item could have been dropped or moved; its recovery does not establish Peter’s exact last location or the cause of the damage.','paper',['H05'],[],false,{physical:true,zone:'junction'}],
+ ['E07-SEARCH-07',7,'TVS-03','Archive — search-party follow-up','television','Station log of the released search follow-up: the recovery area includes the embankment, the return junction and the lower marked trail. Martin’s note describes why the party separated. Rebecca’s map records that Peter was no longer with her and Russell. A damaged flashlight associated with Peter was recovered nearby. Peter Delvani has since been recovered alive. The reports do not establish the whereabouts of the other seven hikers.','paper',['H01','H03','H05','H06'],[],false,{permission:'Request log extract'}],
+ ['E16-COOPER',8,'POL-03','Eleanor’s report of the dog recovery','police','Released reference to Eleanor Westwick’s inquiry: she reported finding a golden retriever wandering near the forest margin and identified him as Lindsay Brennock’s Cooper. No accompanying hiker was seen. The record establishes that Cooper was found alive, not when or why he became separated.','paper',['H08','Cooper','Eleanor'],[],false,{zone:'forest'}],
+ ['E08-SEARCH-09',9,'PK-02','Consolidated search-party record','park','Ranger station copy of released recovery references. Embankment: Martin’s note, Janet’s camera and Diane’s first-aid kit. Return junction vicinity: Rebecca’s annotated map and the damaged flashlight associated with Peter. Lower trail: witness sighting of Thomas, Lindsay and the dog. Forest margin: dog sighting and subsequent recovery by Eleanor. Peter Delvani was recovered alive on November 6; the other seven remain unaccounted for. The clearing remains available for inspection; no further belongings are confirmed there in this baseline.','paper',[],[],false,{permission:'Request ranger station copy'}]
+];
+
+for(const row of EXCURSION_RECORDS)source(...row);
+// Peter's recovery arc: live dialogue, cassette, transcript, release, schedule and notebook are separate versioned sources.
+const PETER_INTERVIEW_FACTS=Object.freeze(['H01','H02','H03','H04','H05','H06','H07','H08','Cooper','PeterRecovered','PeterFirsthand']);
+const PETER_FOLLOWUP_FACTS=Object.freeze(['H03','H05','H06','H07','H08','Cooper','PeterRecovered','PeterSeparation']);
+source('E17-NEWS-05',5,'GAZ-03','Gazette recovery coverage — November 6','gazette',BASELINE_NEWS[5].headline+'\n\n'+BASELINE_NEWS[5].body,'paper',['H05','PeterRecovered'],[],false,{recordKind:'newspaper-index',issueDate:'1998-11-06',locationScoped:true});
+source('E17-NOTICE',5,'GAZ-03','Police recovery notification','police-contact','Telephone message — November 6, 1998. Peter Delvani, 33, is alive and has been recovered by the search team. He has agreed to speak to Caleb Ruskell in the police records office today. The remaining seven hikers have not been located.','paper',['H05','PeterRecovered'],[],false,{permission:'Retain telephone message'});
+source('E17-RECOVERY',5,'POL-03','Peter Delvani — recovery report','police','Released recovery report — November 6, 1998. Peter Delvani, age 33, electrical technician, was located alive by search personnel near the marked return trail. Searchers heard him answer their calls and escorted him out of the woodland. He was assessed before consenting to speak to the Gazette. Exact coordinates and medical details are withheld. Status: one recovered (Peter Delvani); seven unaccounted for. The report records his recovery, not the whereabouts of the others.','paper',['H05','PeterRecovered'],['C5'],false,{permission:'Take released recovery report',zone:'returnTrail'});
+source('E17-LIVE-SCHEDULE',5,'POL-03','Follow-up appointment slip — November 7','police','November 7, 1998 — Peter Delvani / Caleb Ruskell. Follow-up in the records office. Confirm consent before recording. Purpose: clarify the return junction, last sighting of Russell and Rebecca, and how Peter became separated.','paper',['H05','PeterRecovered','PeterFollowup'],[],false,{permission:'Retain appointment slip'});
+source('E17-FOLLOWUP',6,'POL-03','Follow-up appointment confirmation','police','November 7, 1998 — Peter Delvani has returned to the records office as arranged. The officer confirms the follow-up interview, with Peter’s consent. No further hikers have been recovered.','paper',['H05','PeterRecovered','PeterFollowup']);
+source('E17-PETER-LIVE-05',5,'POL-03','Speak to Peter — first interview','peter-witness',apText(5),'none',PETER_INTERVIEW_FACTS,[],false,{until:5,actor:'peter-delvani',recordKind:'live'});
+source('E17-PETER-LIVE-06',6,'POL-03','Speak to Peter — follow-up','peter-witness',apText(6),'none',PETER_FOLLOWUP_FACTS,[],false,{until:6,actor:'peter-delvani',recordKind:'live'});
+source('E17-PETER-TAPE-05',5,'GAZ-03','Cassette — Peter interview, November 6','peter-witness',apText(5),'cassette',PETER_INTERVIEW_FACTS,['B','C5','C6'],false,{permission:'Retain duplicate cassette',requires:'E17-PETER-LIVE-05',recordKind:'cassette',mediaStatus:'text replay — voice recording pending'});
+source('E17-PETER-TAPE-06',6,'GAZ-03','Cassette — Peter follow-up, November 7','peter-witness',apText(6),'cassette',PETER_FOLLOWUP_FACTS,['C5','C6'],false,{permission:'Retain duplicate cassette',requires:'E17-PETER-LIVE-06',recordKind:'cassette',mediaStatus:'text replay — voice recording pending'});
+source('E17-PETER-TRANSCRIPT-05',5,'GAZ-03','Written transcript — Peter, November 6','peter-witness',apText(5),'paper',PETER_INTERVIEW_FACTS,['B','C5','C6'],false,{permission:'Retain written transcript',requires:'E17-PETER-LIVE-05',recordKind:'transcript'});
+source('E17-PETER-TRANSCRIPT-06',6,'GAZ-03','Written transcript — Peter, November 7','peter-witness',apText(6),'paper',PETER_FOLLOWUP_FACTS,['C5','C6'],false,{permission:'Retain written follow-up transcript',requires:'E17-PETER-LIVE-06',recordKind:'transcript'});
+source('E17-PETER-NOTES-05',5,'GAZ-03','Reporter’s notebook — Peter, November 6','caleb-notebook','Player-written notes; no automatic findings.','paper',[],[],false,{permission:'Copy notebook entry',requires:'E17-PETER-LIVE-05',recordKind:'player-notes'});
+source('E17-PETER-NOTES-06',6,'GAZ-03','Reporter’s notebook — Peter, November 7','caleb-notebook','Player-written notes; no automatic findings.','paper',[],[],false,{permission:'Copy notebook entry',requires:'E17-PETER-LIVE-06',recordKind:'player-notes'});
+// Independent event targets, inactive until authored by Syn. Event phase milestones latch separately.
+const PETER_ARC_EVENTS=Object.freeze([]);
+const PETER_NEWSPAPER_VERSIONS=Object.freeze({});
+// Future intended dialogue is documentation only. It is never inserted into the active event ledger.
+const PETER_ERASURE_DRAFT=Object.freeze({day:6,phase:'peter-followup',target:'E17-PETER-LIVE-06',version:'director-pending',body:'CALEB: “I’m here to finish my interview with Peter Delvani.”\n\nOFFICER: “Peter Delvani?”\n\nCALEB: “The hiker you found yesterday.”\n\nOFFICER: “I’m sorry, Mr. Ruskell. We haven’t recovered any of the hikers.”'});
+
+Object.freeze(SOURCES);
+const CANDIDATE_INSCRIPTIONS={eight:'EIGHT HIKERS',Eleanor:'ELEANOR WESTWICK',Cooper:'COOPER',prior:'I INVESTIGATED THIS BEFORE',...Object.fromEntries(HIKERS.map(x=>[x[0],x[1].toUpperCase()]))};
+function investigation(){
+ const i=state.investigation??={profile:'truth',appointments:{},paid:{},observed:[],copies:[],deliveries:[],inscriptions:[],anchors:{return:false,notebook:false,final:true},seenReturn:false,finalSeen:false,outcome:null};
+ i.arc??={peterFollowupReached:false,cooperEveningHomeReached:false,notesRevision:{}};
+ return i;
+}
+function arcEventApplies(e,day=state.day,used=state.used,latches=investigation().arc){
+ if(e.day>day||e.day===day&&(e.used??0)>used)return false;
+ if(e.phase==='peter-followup')return !!latches.peterFollowupReached;
+ if(e.phase==='cooper-evening-home')return !!latches.cooperEveningHomeReached;
+ return !e.phase;
+}
+function arcEvents(day=state.day,used=state.used,events=PETER_ARC_EVENTS,profile=investigation().profile,latches=investigation().arc){
+ return profile==='story'?events.filter(e=>arcEventApplies(e,day,used,latches)):[];
+}
+function noteKey(id){return 'peter-'+id}
+function resolvedSource(id,day=state.day,used=state.used,events=SOURCE_EVENTS,profile=investigation().profile){
+ const base=SOURCES[id];if(!base||day<base.day||day>(base.until??10))return null;
+ const i=investigation();
+ // Documents generated by the interview require the player to have actually encountered it.
+ if(base.requires&&!i.observed.some(o=>o.id===base.requires&&o.facts.includes('PeterRecovered')))return null;
+ if(base.recordKind==='player-notes'&&notebookLost())return null;
+ let record={...base,present:true};
+ if(base.recordKind==='player-notes'){
+  record.body=gstate().notes[noteKey(id)]||'';
+  record.version='player-note-'+(i.arc.notesRevision[id]||0);
+ }
+ if(profile==='story')for(const e of [...events,...arcEvents(day,used,PETER_ARC_EVENTS,profile)].filter(e=>e.id===id&&(e.day<day||e.day===day&&(e.used??0)<=used)).sort((a,b)=>a.day-b.day||(a.used??0)-(b.used??0))){
+  if(e.op==='source.restore')record={...base,present:true};
+  if(e.op==='source.replace'&&e.version&&e.patch)record={...record,...e.patch,version:e.version};
+  if(e.op==='source.presence')record.present=!!e.present;
+ }
+ if(record.actor){
+  const actor=characterState(record.actor,campaignTime(day,used,false),profile==='story'?[...CHARACTER_EVENTS,...arcEvents(day,used,PETER_ARC_EVENTS,profile)]:[]);
+  if(!actor?.present||!actor.available)return null;
+ }
+ return record.present?record:null;
+}
+const prePeterCharacterState=characterState;
+characterState=function(id,c=campaignTime(),events){
+ if(events!==undefined)return prePeterCharacterState(id,c,events);
+ if(id==='peter-delvani'||id==='cooper')return prePeterCharacterState(id,c,investigation().profile==='story'?[...CHARACTER_EVENTS,...arcEvents(c.day,c.used)]:[]);
+ return prePeterCharacterState(id,c);
+};
+function observedFacts(){return new Set(investigation().observed.flatMap(o=>o.facts))}
+function observe(r){
+ const i=investigation();if(!i.observed.some(x=>x.id===r.id&&x.version===r.version)){
+  i.observed.push({id:r.id,version:r.version,day:state.day,origin:r.origin,facts:[...r.facts]});persist();
+ }
+}
+function retain(r){
+ if(r.method==='none')return;
+ const i=investigation(),key=r.id+'|'+r.version+'|'+r.method;
+ if(!i.copies.some(c=>c.key===key)){i.copies.push({...r,key,acquired:state.day,facts:[...r.facts],groups:[...r.groups]});persist()}
+}
+function copyAction(r,back){if(r.method==='none')return [];return [{text:investigation().copies.some(c=>c.key===r.id+'|'+r.version+'|'+r.method)?'Copy retained':r.permission||'Retain a copy',fn:()=>{retain(r);back()}}]}
+function paper(r){return '<article class="invest-paper"><small>'+esc(r.origin==='mother'||r.origin==='claire'?'Interview':r.title)+'</small><h3>'+esc(r.title)+'</h3>'+(r.recordKind==='cassette'?'<p><small>Cassette replay — text review; voice asset pending.</small></p>':'')+(r.asset?'<img class="inspect-photo" src="'+esc(r.asset)+'" alt="'+esc(r.body)+'">':'')+'<p class="invest-transcript">'+esc(r.body)+'</p></article>'}
+function showSource(id,back=null,appointmentDay=null){
+ const r=resolvedSource(id);
+ if(appointmentPending()&&appointment().id===id&&state.scene===appointment().scene&&investigation().paid[state.day])appointmentDay=state.day;
+ if(!r){modal('Record unavailable','<p>No record is available from this source.</p>',[{text:'Close',fn:closeModal}]);return false}
+ observe(r);
+ if(appointmentDay===state.day){investigation().appointments[appointmentDay]=true;persist();if($('#invest-appointment-line'))$('#invest-appointment-line').textContent='Appointment completed: '+appointment().who}
+ if(id==='E12'){investigation().finalSeen=true;persist()}
+ const reopen=()=>showSource(id,back,appointmentDay);
+ const prior=investigation().copies.filter(c=>c.id===id&&c.version!==r.version);
+ const relatedId=appointmentDay===state.day?EXCURSION_APPOINTMENT_RECORDS[state.day]:null;
+ const related=relatedId?resolvedSource(relatedId):null;
+ const peterDay=id==='E17-PETER-LIVE-05'?'05':id==='E17-PETER-LIVE-06'?'06':null;
+ const peterActions=peterDay&&r.facts.includes('PeterRecovered')?[
+  ...['TAPE','TRANSCRIPT'].map((kind)=>({text:kind==='TAPE'?'Review / preserve cassette':'Review / preserve transcript',fn:()=>showSource('E17-PETER-'+kind+'-'+peterDay,reopen)})),
+  {text:'Write notebook entry',fn:()=>openPeterNotebook(peterDay,reopen)},
+  ...(peterDay==='05'?[{text:'Review follow-up slip',fn:()=>showSource('E17-LIVE-SCHEDULE',reopen)}]:[])
+ ]:[];
+
+ if(related)observe(related);
+ modal(r.title,paper(r)+(related?'<hr>'+paper(related):''),[...copyAction(r,reopen),...peterActions,...(related?copyAction(related,reopen).map(a=>({...a,text:a.text==='Copy retained'?'Supplement retained':'Retain '+related.title.toLowerCase()})):[]),...(prior.length?[{text:'Show earlier copy',fn:()=>modal('Earlier retained copy',paper(prior[0])+paper(r),[{text:'Back',fn:reopen}])}]:[]),{text:back?'Back':'Close',fn:back||(()=>{closeModal();render()})}]);
+ return true;
+}
+function appointment(){return APPOINTMENTS[state.day]||null}
+function appointmentPending(){return !!appointment()&&!investigation().appointments[state.day]}
+function recoverable(dest){return appointmentPending()&&appointment().scene.startsWith(dest+'-')&&!!investigation().paid[state.day]}
+function travelBlocked(dest){
+ if(!D[dest]?.cost)return false;
+ if(state.complete)return true;
+ if(recoverable(dest))return false;
+ if(state.used>=3)return true;
+ return appointmentPending()&&!investigation().paid[state.day]&&state.used>=2&&!appointment().scene.startsWith(dest+'-');
+}
+const beforeInvestNavigate=navigate;
+navigate=function(to,confirmed=false){
+ const n=neighbors().find(x=>x.to===to),dest=S[to]?.dest;
+ if(!n?.cost)return beforeInvestNavigate(to,confirmed);
+ if(travelBlocked(dest)){note(appointmentPending()?'Keep the remaining visit for your scheduled appointment.':'No investigation visits remain.');return false}
+ if(recoverable(dest)){
+  if(!confirmed){modal('Resume appointment','<p>Return to the appointment already paid for today.</p>',[{text:'Resume',primary:true,fn:()=>navigate(to,true)},{text:'Cancel',fn:closeModal}]);return false}
+  state.scene=to;previewHidden.clear();persist();render();return true
+ }
+ if(confirmed&&appointmentPending()&&appointment().scene.startsWith(dest+'-')){
+  investigation().paid[state.day]=true; // reserve before the existing debit/render transaction
+ }
+ return beforeInvestNavigate(to,confirmed)
+};
+function openInvestMap(){
+ const a=appointment(),pending=appointmentPending();
+ const labeled=d=>d.short+(pending&&a.scene.startsWith(d.scenes[0].slice(0,-2))?' •':'');
+ const btn=(d,k,printed=false)=>{const x=(58+d.pin[0]*70)/700*100,y=(435-d.pin[1]*44)/440*100;return '<button '+(printed?'class="printed-pin" style="left:'+x+'%;top:'+y+'%"':'')+' data-travel="'+d.scenes[0]+'" '+(travelBlocked(k)?'disabled':'')+'>'+esc(printed?labeled(d):d.name+(recoverable(k)?' · Resume appointment':d.cost?' · 1 visit':' · Free')+(pending&&a.scene.startsWith(k+'-')?' · Appointment':''))+'</button>'};
+ modal('Wall town map',(pending?'<p class="invest-assignment">Appointment: '+esc(a.who+' — '+D[S[a.scene].dest].name)+'</p>':'')+'<div class="printed-map"><img src="'+GAZ_PROP+'town-map.webp" alt="Printed Darrow Falls town map">'+Object.entries(D).map(([k,d])=>btn(d,k,true)).join('')+'</div><div class="nav-list">'+Object.entries(D).map(([k,d])=>btn(d,k)).join('')+'</div>');wireEvents($('#overlay'));
+}
+const beforeInvestEnd=endDay;
+endDay=function(){
+ if(state.complete)return;
+ if(appointmentPending()){modal('Appointment outstanding','<p>You still need to meet '+esc(appointment().who)+' at '+esc(D[S[appointment().scene].dest].name)+'.</p>',[{text:'Close',fn:closeModal}]);return}
+ if(state.day===10){
+  if(state.scene==='GAZ-03')return finishInvestigation();
+  if(current().dest==='HOM')return modal('Return to the Gazette','<p>The final review is at your office.</p>',[{text:'Close',fn:closeModal}]);
+ }
+ return beforeInvestEnd();
+};
+function sourcesAt(scene){return Object.values(SOURCES).filter(r=>r.sc===scene&&resolvedSource(r.id)&&!['E01','E12','E13','E14','E15'].includes(r.id))}
+function showTopics(ids,title='Investigation'){
+ const records=ids.map(id=>resolvedSource(id)).filter(Boolean);
+ modal(title,records.length?'<div class="list-stack">'+records.map(r=>'<button data-invest-source="'+r.id+'">'+esc(r.title)+'</button>').join('')+'</div>':'<p>No further information is available today.</p>',[{text:'Close',fn:closeModal}]);
+ $('#overlay').querySelectorAll('[data-invest-source]').forEach(b=>b.onclick=()=>showSource(b.dataset.investSource,()=>showTopics(ids,title)));
+}
+function proofStatus(){
+ const c=investigation().copies;
+ const identities={};for(const r of c)for(const h of r.facts.filter(f=>ALL_HIKERS.includes(f)&&r.body.includes(HIKERS.find(x=>x[0]===f)[1])))(identities[h]??=new Set()).add(r.origin);
+ return {eight:ALL_HIKERS.every(h=>(identities[h]?.size||0)>=2),groups:['A','B','C5','C6','D'].every(g=>c.some(r=>r.groups.includes(g))),prior:c.some(r=>r.prior),family:investigation().deliveries.length>0,final:investigation().finalSeen,peter:c.some(r=>r.origin==='peter-witness'&&r.facts.includes('PeterFirsthand')),peterFollowup:c.some(r=>r.origin==='peter-witness'&&r.facts.includes('PeterSeparation'))}
+}
+function familyCopyEligible(r){return r.groups.includes('A')||r.groups.includes('D')||r.facts.includes('Cooper')&&r.id!=='E01'&&r.id!=='E12'}
+function deliver(r){const i=investigation();if(!familyCopyEligible(r)||!i.copies.some(c=>c.key===r.key))return false;const family=r.groups.includes('A')?'Claire Elverton':'Mrs. Brennock';if(!i.deliveries.some(x=>x.key===r.key&&x.family===family)){i.deliveries.push({key:r.key,family,day:state.day,mode:'duplicate; retained copy stays on file'});persist()}return true}
+function reviewCopies(){
+ const i=investigation();
+ modal('Retained material','<p>Only items you deliberately retained are kept here.</p>'+(i.copies.length?'<div class="list-stack">'+i.copies.map((c,n)=>'<button data-copy="'+n+'">'+esc(c.title)+' · Nov '+(c.acquired+1)+'</button>').join('')+'</div>':'<p>No retained copies.</p>')+(i.deliveries.length?'<h3>Delivery receipts</h3>'+i.deliveries.map(d=>'<p>'+esc(d.family)+' · November '+(d.day+1)+' · '+esc(d.mode)+'</p>').join(''):'')+'<p><small>Copies preserve the version you saw, not the current record.</small></p>',[{text:'Close',fn:closeModal}]);
+ $('#overlay').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{let c=i.copies[+b.dataset.copy];modal(c.title,paper(c),[...(state.day>=9&&familyCopyEligible(c)?[{text:'Arrange to share a duplicate',fn:()=>{let family=c.groups.includes('A')?'Claire Elverton':'Mrs. Brennock';modal('Family contact','<p>Arrange a consent-based handover to '+esc(family)+' by telephone. Keep your own retained copy.</p>',[{text:'Confirm handover',fn:()=>{deliver(c);reviewCopies()}},{text:'Cancel',fn:reviewCopies}])}}]:[]),{text:'Back',fn:reviewCopies}])});
+}
+function notebookLost(){return state.day>=9&&investigation().anchors.notebook}
+function openExcursionNotes(){
+ if(notebookLost())return openNotebook();
+ const g=gstate(),i=investigation(),facts=observedFacts();
+ const profiles=Array.from({length:8},(_,idx)=>['row'+idx,g.notes['p'+idx+'-Name']||'']);
+ const seen=i.observed.filter(r=>SOURCES[r.id]||SOURCES[r.id.split('@')[0]]).map(r=>({key:r.id+'|'+r.version,title:(SOURCES[r.id]||SOURCES[r.id.split('@')[0]]).title,copy:i.copies.some(c=>c.id===r.id&&c.version===r.version)}));
+ const allowed=new Set(seen.map(r=>r.key));
+ const entries=profiles.map((h,idx)=>{
+  const title=h[1]||'Hiker '+(idx+1),body=EXCURSION_FIELDS.map((f,n)=>'<label>'+esc(f)+'<textarea rows="2" data-exc-note="'+h[0]+'-'+n+'">'+esc(g.notes['exc-'+h[0]+'-'+n]||(n===0?h[1]:''))+'</textarea></label>').join('');
+  const saved=JSON.parse(g.notes['exc-'+h[0]+'-refs']||'[]');
+  return '<details class="invest-hiker"><summary>'+esc(title)+'</summary>'+body+'<details><summary>Link encountered sources</summary>'+seen.map(r=>'<label><input type="checkbox" data-exc-link="'+h[0]+'" value="'+esc(r.key)+'" '+(saved.includes(r.key)?'checked':'')+'> '+esc(r.title+(r.copy?' (copy retained)':''))+'</label>').join('')+'</details></details>';
+ });
+ modal('Excursion reconstruction — notebook','<p>Work out where each hiker was last seen, who was with them, where they meant to go and what the evidence supports. Separate a confirmed sighting from your own deduction. Your notes are not automatically verified.</p>'+(entries.length?entries.join(''):'<p>No named hikers recorded from encountered records yet.</p>'),[{text:'Close',fn:closeModal}]);
+ $('#overlay').querySelectorAll('[data-exc-note]').forEach(e=>e.oninput=()=>{g.notes['exc-'+e.dataset.excNote]=e.value;persist()});
+ $('#overlay').querySelectorAll('[data-exc-link]').forEach(e=>e.onchange=()=>{const key='exc-'+e.dataset.excLink+'-refs';let refs=JSON.parse(g.notes[key]||'[]');if(e.checked&&allowed.has(e.value)&&!refs.includes(e.value))refs.push(e.value);if(!e.checked)refs=refs.filter(v=>v!==e.value);g.notes[key]=JSON.stringify(refs);persist()});
+}
+const beforeInvestNotebook=openNotebook;
+function openPeterNotebook(day,back=null){
+ if(notebookLost())return openNotebook();
+ const id='E17-PETER-NOTES-'+day,r=resolvedSource(id);
+ if(!r)return modal('Reporter notebook','<p>No interview notes are available yet.</p>',[{text:'Close',fn:closeModal}]);
+ const key=noteKey(id),i=investigation(),g=gstate();
+ const again=()=>openPeterNotebook(day,back);
+ modal(r.title,'<p>Write what Peter told you. Separate what he saw from what he believes.</p><textarea id="peterNotes" rows="9" aria-label="Your interview notes">'+esc(r.body)+'</textarea>',[
+ {text:'Preserve a copy of this entry',fn:()=>{const current=resolvedSource(id);if(current.body.trim()){retain(current);again()}else note('Write a note before preserving it.');}},
+ {text:back?'Back':'Close',fn:back||closeModal}]);
+ $('#peterNotes').oninput=e=>{g.notes[key]=e.target.value;i.arc.notesRevision[id]=(i.arc.notesRevision[id]||0)+1;persist()};
+}
+openNotebook=function(page){if(notebookLost())return modal('Reporter notebook','<p>The notebook is no longer on the desk.</p>',[{text:'Close',fn:closeModal}]);beforeInvestNotebook(page);const b=document.createElement('button');b.textContent='Excursion reconstruction';b.onclick=openExcursionNotes;$('#overlay .modal-actions')?.appendChild(b);for(const day of ['05','06'])if(resolvedSource('E17-PETER-NOTES-'+day)){const n=document.createElement('button');n.textContent='Peter interview · Nov '+(day==='05'?'6':'7');n.onclick=()=>openPeterNotebook(day,()=>openNotebook(page));$('#overlay .modal-actions')?.appendChild(n)}};
+function inscriptions(){
+ const i=investigation(),facts=observedFacts();
+ modal('Desk surface','<p>Three short inscriptions can fit on the desk.</p>'+i.inscriptions.map(v=>'<p><strong>'+esc(CANDIDATE_INSCRIPTIONS[v])+'</strong></p>').join('')+(i.inscriptions.length<3?'<div class="list-stack">'+Object.entries(CANDIDATE_INSCRIPTIONS).filter(([k])=>facts.has(k)&&!i.inscriptions.includes(k)).map(([k,t])=>'<button data-inscription="'+k+'">'+esc(t)+'</button>').join('')+'</div>':''),[{text:'Close',fn:closeModal}]);
+ $('#overlay').querySelectorAll('[data-inscription]').forEach(el=>el.onclick=()=>{if(i.inscriptions.length<3&&facts.has(el.dataset.inscription)&&!i.inscriptions.includes(el.dataset.inscription)){i.inscriptions.push(el.dataset.inscription);persist()}inscriptions()});
+}
+function returnEncounter(){
+ const i=investigation();if(state.day<8||!i.anchors.return)return;
+ i.seenReturn=true;persist();
+ modal('Eleanor Westwick','<p class="invest-transcript">CALEB: “Eleanor?”\n\nELEANOR: “Caleb.”\n\nCALEB: “I’ve been looking for you.”\n\nELEANOR: “Then don’t stop looking at what you found.”</p>',[{text:'Close',fn:closeModal}]);
+}
+function finalTape(){
+ if(state.day!==10)return;
+ if(!investigation().anchors.final)return modal('Final tape','<p>The director has disabled the proposed final tape for this review.</p>',[{text:'Close',fn:closeModal}]);
+ return showSource('E12');
+}
+function finishInvestigation(){
+ const i=investigation(),s=proofStatus(),qualified=s.eight&&s.groups&&s.prior&&s.final;
+ if(!i.finalSeen&&i.anchors.final)return modal('One last tape','<p>There is a tape waiting for you beside the VCR.</p>',[{text:'Review tape',primary:true,fn:finalTape},{text:'Close',fn:closeModal}]);
+ const actions=[...(qualified?[{text:'Publish the substantiated account',fn:()=>ending('truth')}]:[]),...(s.family?[{text:'Leave the evidence with the families',fn:()=>ending('family')}]:[]),...(s.final?[{text:'Record a warning for whoever investigates next',fn:()=>ending('warning')}]:[]),{text:'Write an ordinary closure',fn:()=>ending('ordinary')},{text:'Abandon the investigation',fn:()=>ending('forgotten')},{text:'Continue investigating',fn:closeModal}];
+ const notebook=notebookLost()?'':Array.from({length:8},(_,idx)=>{const g=gstate(),name=g.notes['exc-row'+idx+'-0']||g.notes['p'+idx+'-Name']||'',values=EXCURSION_FIELDS.slice(1).map((f,n)=>[f,g.notes['exc-row'+idx+'-'+(n+1)]]).filter(x=>x[1]);return values.length?'<h4>'+esc(name||'Hiker '+(idx+1))+'</h4>'+values.map(([f,v])=>'<p><strong>'+esc(f)+':</strong> '+esc(v)+'</p>').join(''):''}).join('');
+ modal('November 11 — deadline','<p>Your editor needs the November 11 report on the original group of eight hikers. Review what you can establish about their excursion, distinguish evidence from deductions, and decide what to report. You may return to your remaining leads and retained material before submitting.</p>'+(notebook?'<details><summary>Your reconstruction notes</summary>'+notebook+'</details>':'')+'<label for="reportDraft">Draft report (optional)</label><textarea id="reportDraft" rows="6" placeholder="What happened? Where were the hikers last seen? What remains unknown?">'+esc(i.reportDraft||'')+'</textarea><p><small>Do not present deductions as confirmed sightings. Your draft is not automatically corrected.</small></p>',actions);
+ $('#reportDraft').oninput=e=>{i.reportDraft=e.target.value;persist()};
+}
+const ENDINGS={truth:['The Names We Lost','You publish a substantiated account of the eight hikers, their distinct lives and the evidence that survives. Your excursion reconstruction documents the known events and uncertainties. Peter Delvani was recovered; the whereabouts of the other seven remain unresolved.'],family:['Finally at Rest','You give the families surviving material that acknowledges the people they remember. Their whereabouts remain unknown.'],warning:['The Next Tape','You record what you know and leave the warning where another investigation might find it.'],ordinary:['Case Closed','You submit an ordinary account of an unresolved disappearance. It is defensible, but does not explain what happened.'],forgotten:['The Forgotten','You stop pursuing the case. The unanswered questions remain.']};
+function ending(k){const i=investigation();i.outcome=k;state.complete=true;persist();render();modal(ENDINGS[k][0],'<p>'+esc(ENDINGS[k][1])+'</p><p class="muted">Proposed ending review.</p>',[{text:'Close',fn:closeModal}])}
+// Newspaper versions integrate with existing independent location and date resolver.
+const beforeInvestEdition=editionVersion;
+editionVersion=function(date,version){
+ if(version==='baseline'){
+  const n=Number(date.slice(-2))-1,article=BASELINE_NEWS[n];
+  if(article)return {...article,version:'baseline',date};
+ }
+ return PETER_NEWSPAPER_VERSIONS[date]?.[version]||beforeInvestEdition(date,version);
+};
+const prePeterResolveNewspaper=resolveNewspaper;
+resolveNewspaper=function(location,date=campaignTime().date.iso,c=campaignTime(),rules,lookup=editionVersion){
+ if(rules===undefined)rules=newspaperRules(c,[...NEWSPAPER_EVENTS,...arcEvents(c.day,c.used)],lookup);
+ return prePeterResolveNewspaper(location,date,c,rules,lookup);
+};
+const beforeInvestIssue=openGazetteIssue;
+openGazetteIssue=function(day,location='GAZ-03-O07'){
+ const edition=resolveNewspaper(location,gazetteDateKey(day));if(!edition)return beforeInvestIssue(day,location);
+ const r={id:(day===5?'E17-NEWS-05':'E02-'+gazetteDateKey(day))+'@'+location,title:'The Darrow Falls Gazette — '+ISSUE_DATES[day-1],origin:'gazette',body:edition.headline+(edition.body?'\n\n'+edition.body:''),version:edition.version,method:'paper',facts:day===1?['eight']:[...(edition.facts||[])],groups:[],prior:false,asset:edition.src};
+ observe(r);
+ if(edition.src){beforeInvestIssue(day,location);const b=document.createElement('button');b.textContent='Retain clipping';b.onclick=()=>{retain(r);b.textContent='Clipping retained'};$('#overlay .modal-actions')?.appendChild(b);return}
+ const reopen=()=>openGazetteIssue(day,location);
+ modal(r.title,'<article class="invest-newspaper"><h2>THE DARROW FALLS GAZETTE</h2><p>'+esc(ISSUE_DATES[day-1])+'</p><hr><h3>'+esc(edition.headline)+'</h3><p>'+esc(edition.body)+'</p></article>',[...copyAction(r,reopen),{text:'Close',fn:closeModal}]);
+};
+const beforeInvestInspect=inspect;
+inspect=function(id){
+ const sc=state.scene;
+ if(!sceneObjects(current()).some(o=>o.id===id&&visible(o)))return;
+ if(id==='GAZ-03-O11')return openInvestMap();
+ if(id==='GAZ-03-O10')return openNotebook();
+ if(['GAZ-03-O06','GAZ-03-O04','GAZ-03-O05'].includes(id)){
+  if(state.day===10)return modal('VHS tapes','<div class="list-stack"><button id="tapeFirst">Eleanor’s original tape</button><button id="tapeLast">Final tape</button></div>',[{text:'Close',fn:closeModal}]),$('#tapeFirst').onclick=()=>showSource('E01'),$('#tapeLast').onclick=finalTape;
+  return showSource('E01');
+ }
+ if(id==='GAZ-03-O12')return showSource('E13');
+ if(sc==='HOM-02'&&sceneObjects(current()).find(o=>o.id===id)?.name==='Personal framed photograph')return showSource('E14');
+ if(id==='HOM-02-O03'){observe(resolvedSource('E15'));return beforeInvestInspect(id)}
+ if(id==='GAZ-03-O09'&&state.day===5&&resolvedSource('E17-NOTICE'))return showSource('E17-NOTICE');
+ if(id==='GAZ-03-O09'&&state.day>1)return modal('Telephone','<p>'+esc(appointmentPending()?'Today’s appointment: '+appointment().who+' at '+D[S[appointment().scene].dest].name+'.':'No outstanding appointment today.')+'</p>',[{text:'Close',fn:closeModal}]);
+ if(['GAZ-03-P16','GAZ-03-O15','GAZ-03-P13'].includes(id))return reviewCopies();
+ if(id==='INVEST-DESK')return inscriptions();
+ if(id==='INVEST-COPIES')return reviewCopies();
+ if(id==='INVEST-RECONSTRUCTION')return openExcursionNotes();
+ if(id==='POL-03-C-PETER'){const r=resolvedSource(state.day===5?'E17-PETER-LIVE-05':'E17-PETER-LIVE-06');return r?showSource(r.id):undefined}
+ if(id.startsWith('INVEST-SOURCE-E17-PETER-NOTES-'))return openPeterNotebook(id.slice(-2));
+
+ if(id==='INVEST-ELEANOR')return returnEncounter();
+ if(id==='INVEST-FINAL')return finalTape();
+ if(id.startsWith('INVEST-SOURCE-'))return showSource(id.slice('INVEST-SOURCE-'.length));
+ const topicMap={
+  'reception-officer':['E03-NOTICE','E03-ROSTER','E03-SUPPLEMENT','E16-STATUS','E16-CASE','E09-POL'],
+  'librarian':['E04-INDEX','E04-CLUB','E04-REBECCA','E04-HISTORY','E09-LIB'],
+  'waitress':['E05-STAFF','E05-ELEANOR','E05-LINDSAY'],
+  'mrs-brennock':['E05-MOTHER'],
+  'claire':['E06-MAIL','E06-CLAIRE'],
+  'tv-employee-one':['E07-NEWSLOG','E07-REQUEST','E09-TV'],
+  'ranger':['E08-INTRO','E08-MAP','E08-CLUBMAP','E08-RANGER','E08-COOPER','E08-SEARCH']
+ };
+ // Required records must be encountered in their appointment room, not through the earlier reception.
+ const cid=anchorCharacter[id],a=appointment();
+ if(topicMap[cid]){
+  let ids=topicMap[cid].filter(x=>resolvedSource(x)&&(!appointmentPending()||x!==a.id||sc===a.scene));
+  if(appointmentPending()&&sc===a.scene&&ids.includes(a.id))return showSource(a.id,null,state.day);
+  if(ids.length)return showTopics(ids,characterState(cid).name);
+ }
+ const records={'POL-03-O03':['E03-NOTICE','E03-ROSTER','E03-SUPPLEMENT'],'POL-03-O04':['E16-STATUS','E16-CASE'],'LIB-03-O04':['E04-INDEX','E04-CLUB','E04-HISTORY','E09-LIB'],'TVS-03-O04':['E07-NEWSLOG','E07-REQUEST','E09-TV'],'TVS-03-O05':['E09-TV'],'PK-02-P03':['E08-INTRO','E08-RANGER','E08-SEARCH']};
+ if(records[id])return showTopics(records[id].filter(x=>!appointmentPending()||x!==a.id||sc===a.scene),sceneObjects(current()).find(o=>o.id===id).name);
+ return beforeInvestInspect(id);
+};
+// Preserve existing hotspots; plot actions without a dedicated visual anchor appear only in the object list.
+const beforeInvestObjects=sceneObjects;
+sceneObjects=function(sc){
+ const base=beforeInvestObjects(sc).filter(o=>!(notebookLost()&&o.id==='GAZ-03-O10'));
+ const additions=sourcesAt(sc.id).filter(r=>r.recordKind!=='live'&&r.recordKind!=='newspaper-index').map(r=>({id:'INVEST-SOURCE-'+r.id,name:r.title,listOnly:true}));
+ if(sc.id==='POL-03'){
+  const actor=characterState('peter-delvani');
+  if(actor.present&&actor.available&&!base.some(o=>o.id===actor.anchor))additions.push({id:actor.anchor,name:'Speak to Peter Delvani',listOnly:!actor.src||!actor.hot,...(actor.hot?{x:actor.hot[0],y:actor.hot[1],w:actor.hot[2],h:actor.hot[3]}:{})});
+ }
+
+ if(sc.id==='GAZ-03'){
+  additions.push({id:'INVEST-COPIES',name:'Retained material',listOnly:true});
+  if(!notebookLost())additions.push({id:'INVEST-RECONSTRUCTION',name:'Excursion reconstruction notes',listOnly:true});
+  if(notebookLost())additions.push({id:'INVEST-DESK',name:'Screwdriver / desk inscriptions',listOnly:true});
+  if(state.day>=8&&investigation().anchors.return)additions.push({id:'INVEST-ELEANOR',name:'Speak to Eleanor',listOnly:true});
+  if(state.day===10&&investigation().anchors.final)additions.push({id:'INVEST-FINAL',name:'Final tape',listOnly:true});
+ }
+ return [...base,...additions];
+};
+// Replace legacy end-day text while preserving original free home movement and evening flag.
+endDay=function(){
+ if(state.complete)return;
+ if(appointmentPending())return modal('Appointment outstanding','<p>You still need to meet '+esc(appointment().who)+' at '+esc(D[S[appointment().scene].dest].name)+'.</p>',[{text:'Close',fn:closeModal}]);
+ if(state.day===10){
+  if(state.scene==='GAZ-03')return finishInvestigation();
+  if(current().dest==='HOM')return modal('Return to the Gazette','<p>The final review is at your office.</p>',[{text:'Close',fn:closeModal}]);
+  return;
+ }
+ if(state.scene==='GAZ-03')return beforeInvestEnd();
+ if(current().dest!=='HOM')return;
+ modal('Advance to Day '+(state.day+1),'<p>Rest for the night. Unused investigation visits do not carry forward.</p>',[{text:'Cancel',fn:closeModal},{text:'Start next day',primary:true,fn:()=>{closeModal();state.day++;state.used=0;state.scene='GAZ-03';previewHidden.clear();homePreview=null;persist();notice='A new day begins at the Gazette.';render()}}]);
+};
+let presentingAppointment=false;
+const beforeInvestRender=render;
+render=function(){
+ const i=investigation(),a=appointment();
+ if(state.day===6&&state.scene==='POL-03'&&i.paid[6]&&!i.arc.peterFollowupReached){i.arc.peterFollowupReached=true;persist()}
+ if(state.day===6&&current().dest==='HOM'&&campaignTime().isEvening&&!i.arc.cooperEveningHomeReached){i.arc.cooperEveningHomeReached=true;persist()}
+ beforeInvestRender();
+
+ // List-only objects never become invisible or misplaced scene hotspots.
+ $('#workspace').querySelectorAll('.hotspot[data-object^="INVEST-"]').forEach(el=>el.remove());
+ const status=$('#status'),next=$('#nextDay');
+ if(a&&!state.complete){
+  const line=document.createElement('div');line.className='invest-assignment';
+  line.textContent=i.appointments[state.day]?'Appointment completed: '+a.who:'Appointment: '+a.who+' — '+D[S[a.scene].dest].name+' (one visit)';line.id='invest-appointment-line';
+  status.appendChild(line);
+ }
+ if(state.day===5&&state.scene==='GAZ-03'&&resolvedSource('E17-NOTICE')){
+  const msg=document.createElement('div');msg.className='invest-assignment';msg.textContent='Police message: Peter Delvani has been recovered alive. ';const b=document.createElement('button');b.textContent='Read message';b.onclick=()=>showSource('E17-NOTICE');msg.appendChild(b);status.appendChild(msg);
+ }
+ if(state.day===10&&next){next.textContent=state.scene==='GAZ-03'?'Prepare final report':'Return to the Gazette for final review'}
+ if(state.complete&&i.outcome){const line=document.createElement('div');line.className='invest-assignment';line.textContent='Investigation complete';const b=document.createElement('button');b.textContent='Review conclusion';b.onclick=()=>modal(ENDINGS[i.outcome][0],'<p>'+esc(ENDINGS[i.outcome][1])+'</p>');line.appendChild(b);status.appendChild(line)}
+ // Automatically present the scheduled encounter on arrival in the appropriate room.
+ // Paid flag survives closing/reloading/returning to the office.
+ if(!presentingAppointment&&appointmentPending()&&i.paid[state.day]&&state.scene===a.scene){
+  presentingAppointment=true;
+  try{if(!showSource(a.id,null,state.day)){modal('Appointment', '<p>The scheduled source is not available. The contact confirms there is no record to release.</p>',[{text:'Acknowledge',fn:()=>{i.appointments[state.day]=true;persist();closeModal();render()}}])}}finally{presentingAppointment=false}
+ }
+ if(review){
+  const panel=document.createElement('div');panel.className='invest-review';
+  panel.innerHTML='<h3>Campaign review settings</h3><label>Profile <select id="investProfile"><option value="truth">Truth Review</option><option value="story">Story Campaign (no authored changes)</option></select></label><label><input id="invest-return" type="checkbox"> Day 8 proposed Eleanor encounter</label><label><input id="invest-notebook" type="checkbox"> Day 9 notebook unavailable / inscriptions</label><label><input id="invest-final" type="checkbox"> Day 10 proposed final tape</label><p>Changes below are private review settings; begin a new session for a clean playthrough.</p><button id="investLedger">Review test state</button>';
+  $('#dev').appendChild(panel);$('#investProfile').value=i.profile;$('#investProfile').onchange=e=>{i.profile=e.target.value;persist();render()};
+  for(const k of ['return','notebook','final']){const el=$('#invest-'+k);el.checked=!!i.anchors[k];el.onchange=()=>{i.anchors[k]=el.checked;persist();render()}}
+  $('#investLedger').onclick=()=>modal('Review test state','<pre>'+esc(JSON.stringify({appointments:i.appointments,paid:i.paid,copies:i.copies.map(c=>c.id+' '+c.version),proof:proofStatus(),arc:i.arc,outcome:i.outcome},null,2))+'</pre>');
+ }
+};
+// Legacy saves have no recorded appointment history. A spent visit to the needed location can
+// be resumed once to avoid trapping a director's existing day-one review.
+if(!state.investigation&&state.used>0){
+ const i=investigation(),a=appointment();if(a&&(current().dest===S[a.scene].dest||state.used===3))i.paid[state.day]=true;
+ persist();
+}
+// A save made in the older investigation build can retain its prior 30-visit budget.
+function migratePeterArc(){
+ const i=investigation();
+ if(i.peterArcVersion===1)return;
+ if([5,6].includes(state.day)&&!i.observed.some(o=>o.id===APPOINTMENTS[state.day].id)&&i.appointments[state.day]){
+  delete i.appointments[state.day];i.paid[state.day]=state.used>0;
+  notice='The police appointment has been updated for this review. Resume it from the town map without spending another visit.';
+ }else if(state.day>6&&!i.observed.some(o=>o.id==='E17-PETER-LIVE-05')){
+  notice='This session predates Peter’s recovery arc. Start a new investigation to review both interviews.';
+ }
+ i.peterArcVersion=1;persist();
+}
+migratePeterArc();
+if(state.day===1&&state.used===0&&!notice)notice='The Gazette needs your report on the whereabouts of the eight missing hikers by November 11.';
+document.querySelector('footer').textContent='Private ten-day investigation review · ordinary baseline · local session.';
+document.querySelector('#restart').textContent='New investigation';
+document.querySelector('#restart').onclick=()=>modal('New investigation','<p>Start a fresh ten-day review? This resets only this game’s local save.</p>',[{text:'Cancel',fn:closeModal},{text:'Start new investigation',primary:true,fn:()=>{const settings=investigation();state=blank();const i=investigation();i.profile=settings.profile;i.anchors={...settings.anchors};i.peterArcVersion=1;previewHidden.clear();persist();notice='The Gazette needs your report on the whereabouts of the eight missing hikers by November 11.';render()}}]);
+
 render();
 </script></body></html>
 

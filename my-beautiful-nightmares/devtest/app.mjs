@@ -1829,7 +1829,12 @@ function openPanel(title,...children) {
   const header = el('header');
   const heading = el('h2',null,title);
   heading.id = 'panel-title';
-  header.append(heading,button('Close',() => {
+  const headerActions = el('div','panel-header-actions');
+  if (title === 'Living Machine Gearbox') {
+    headerActions.append(button('Inventory',() => openLoadout('item')));
+  }
+  header.append(heading,headerActions);
+  headerActions.append(button('Close',() => {
     if (gearboxInspection && panel.classList.contains('loadout')) {
       showGearbox();
       return;
@@ -1886,7 +1891,7 @@ function showGearbox(message = '') {
     : gearboxParts.every(part => parts.includes(part)) ? 'Gearbox repaired. Return to the basement to attach the crank.'
     : 'Select a part from Inventory, then click its mounting position.'));
   status.setAttribute('role','status');
-  body.append(diagram,status,button('Inventory',() => openLoadout('item')));
+  body.append(diagram,status);
   openPanel('Living Machine Gearbox',body);
 }
 function showPuppetMemory() {

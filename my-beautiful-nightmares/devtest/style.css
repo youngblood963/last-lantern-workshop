@@ -1521,3 +1521,10 @@ dialog.achievement-panel::after{inset:0}
 
 /* Invisible timer for original, occasional Ferris Wheel creak; no visual flashing. */
 @keyframes wheelCreakTimer{from{opacity:0}to{opacity:0}}
+
+/* Keep the gearbox and its controls visible on shorter screens. */
+.panel-header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.45rem; }
+.five-gearbox { width:min(82vw,780px,max(12rem,calc((100dvh - 12rem) * 1.7778))); }
+@media (max-height:420px) {
+  .five-gearbox { width:min(82vw,780px,max(10rem,calc((100dvh - 10rem) * 1.7778))); }
+}

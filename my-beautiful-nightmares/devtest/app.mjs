@@ -1,3 +1,4 @@
+import {recordGameEvent} from './game-telemetry.mjs';
 import {beginWomanDeparture,mountWomanDeparture} from './farm-woman-departure.mjs?v=final-playtest-1';
 import {mountFinalPolish,finalAmbientChoice} from './final-environment-polish.mjs?v=final-playtest-1';
 import {createStreetGust} from './street-gust.mjs?v=1';
@@ -371,13 +372,17 @@ function scheduleCampaignCompletion(){
     startCampaignHandoff(prepareNextChapter(state));
   },state.reduceMotion||reducedMotion.matches?100:1000);
 }
+function beginTrackedGame(start){
+  start();
+  recordGameEvent('new-game');
+}
 function newGameChoice(){
   const motion=motionPreference(getSave('auto')?.progress.reduceMotion??false);
   if(panel.open)panel.close();
   // No save is overwritten until the player explicitly begins or skips.
   showCampaignCard(0,[
-    button('Begin Adventure',()=>launch(newCampaignTutorial(motion)),'start'),
-    button('Skip Tutorial',()=>startCampaignHandoff(chapterOneStart(motion)))
+    button('Begin Adventure',()=>beginTrackedGame(()=>launch(newCampaignTutorial(motion))),'start'),
+    button('Skip Tutorial',()=>beginTrackedGame(()=>startCampaignHandoff(chapterOneStart(motion))))
   ]);
 }
 
@@ -1361,6 +1366,11 @@ function renderDialogueBubble(dialogue,room,canPinch = false) {
     if (!ordinary&&!panel.open) bubble.focus({preventScroll:true});
 }
 
+function revealEpiloguePage(){
+  const shown=showEpiloguePage(state);
+  if(shown&&replay===null&&epilogueState(state)?.complete)recordGameEvent('completed');
+  return shown;
+}
 function renderEpilogue(e) {
   const p=epiloguePages[e.page],d=state.dialogue;
   // Retain the current animation on incidental renders; saved pages replay only their own transition.
@@ -1398,11 +1408,11 @@ function renderEpilogue(e) {
       if(state!==activeState||epilogueRenderKey!==activeKey||$('game').hidden)return;
       if(next.status==='rejected'){
         const retry=button('Retry illustration',()=>{clearEpiloguePresentation();render();},'epilogue-retry');
-        const proceed=button('Continue without illustration',()=>{if(state===activeState&&epilogueRenderKey===activeKey){showEpiloguePage(state);render();}},'curtain-next');
+        const proceed=button('Continue without illustration',()=>{if(state===activeState&&epilogueRenderKey===activeKey){revealEpiloguePage();render();}},'curtain-next');
         const recovery=el('div','epilogue-recovery');recovery.append(retry,proceed);stage.append(recovery);retry.focus({preventScroll:true});return;
       }
       stage.classList.add('epilogue-animate');
-      epilogueLater(pause+out+hold+fadeIn,()=>{showEpiloguePage(state);render();});
+      epilogueLater(pause+out+hold+fadeIn,()=>{revealEpiloguePage();render();});
     });
     return;
   }
@@ -2016,7 +2026,7 @@ function tutorialComplete() {
 
 function continueGame() {
   const autosave = getSave('auto');
-  if (autosave) launch(autosave.progress,'auto');
+  if (autosave) { launch(autosave.progress,'auto'); recordGameEvent('continue'); }
 }
 
 function updateTitleActions() {
@@ -2131,7 +2141,7 @@ function saveSlots(kind, message = '') {
       actions.append(button(`Load ${title}`,() => {
         const load = () => {
           const current = getSave(slot);
-          if (current) launch(current.progress,slot);
+          if (current) { const fromTitle=!$('title-screen').hidden; launch(current.progress,slot); if(fromTitle)recordGameEvent('continue'); }
           else saveSlots(kind,'That save is no longer available.');
         };
         if (!$('game').hidden && hasUnsavedProgress()) {

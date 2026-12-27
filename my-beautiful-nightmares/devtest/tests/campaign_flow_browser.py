@@ -190,6 +190,13 @@ with sync_playwright() as pw:
  page.evaluate("""()=>localStorage.setItem('llw-mbn-collection-v1',JSON.stringify({unlocked:true,found:[]}))""")
  page.reload(wait_until='domcontentloaded')
  page.locator('#chapter-select').click();page.get_by_role('button',name='Home Before Midnight',exact=False).click()
+ # Chapter Six replay begins with protected story dialogue; finish it before opening loadout.
+ expect(page.locator('#stage .bubble')).to_be_visible()
+ expect(page.locator('#inventory-button')).to_be_disabled()
+ expect(page.locator('#abilities-button')).to_be_disabled()
+ drain(page)
+ expect(page.locator('#inventory-button')).to_be_enabled()
+ expect(page.locator('#abilities-button')).to_be_enabled()
  page.locator('#abilities-button').click()
  assert 'Small Spaces' in page.locator('#panel').inner_text()
  page.get_by_role('button',name='Close',exact=True).click()

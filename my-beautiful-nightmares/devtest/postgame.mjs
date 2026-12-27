@@ -1,10 +1,10 @@
-import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=final-playtest-1';
+import {bios,chapterLabel,newGame,rooms,mainIds,normalizeMonsterIds,chapterForRoom} from './world.mjs?v=playtester-repairs-20261227';
 import {chapterTwoMonsters,chapterTwoRooms,enterChapterTwoRoom} from './chapter-two.mjs?v=final-playtest-1';
 import {chapterThreeMonsters,chapterThreeRooms,enterChapterThreeRoom} from './chapter-three.mjs?v=final-polish-review-1';
-import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=final-playtest-1';
+import {chapterFourMonsters,chapterFourRooms,startChapterFour} from './chapter-four.mjs?v=playtester-repairs-20261227';
 import {chapterFiveMonsters,chapterFiveRooms,startChapterFive} from './chapter-five.mjs?v=final-playtest-1';
 import {chapterSixRooms,startChapterSix} from './chapter-six.mjs?v=final-polish-review-1';
-import {newTutorial} from './tutorial.mjs?v=outstanding-dialogue-1';
+import {newTutorial} from './tutorial.mjs?v=playtester-repairs-20261227';
 import {startEpilogue} from './epilogue.mjs?v=look-closer-1';
 export const groups=[['mumbles'],Object.values(mainIds),chapterTwoMonsters,chapterThreeMonsters,chapterFourMonsters,chapterFiveMonsters,['ghost','abomination','vampire','hellhound']];
 export const rosterIds=groups.flat();

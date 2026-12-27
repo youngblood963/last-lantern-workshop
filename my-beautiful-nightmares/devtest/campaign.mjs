@@ -1,9 +1,9 @@
 // Campaign handoffs reuse the established chapter initializers, never replay prerequisites.
-import {newGame} from './world.mjs?v=final-playtest-1';
-import {newTutorial,lessons} from './tutorial.mjs?v=outstanding-dialogue-1';
+import {newGame} from './world.mjs?v=playtester-repairs-20261227';
+import {newTutorial,lessons} from './tutorial.mjs?v=playtester-repairs-20261227';
 import {canEnterChapterTwo,enterChapterTwoRoom} from './chapter-two.mjs?v=final-playtest-1';
 import {enterChapterThreeRoom} from './chapter-three.mjs?v=final-polish-review-1';
-import {startChapterFour} from './chapter-four.mjs?v=final-playtest-1';
+import {startChapterFour} from './chapter-four.mjs?v=playtester-repairs-20261227';
 import {startChapterFive} from './chapter-five.mjs?v=final-playtest-1';
 import {canStartChapterSix,startChapterSix} from './chapter-six.mjs?v=final-polish-review-1';
 

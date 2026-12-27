@@ -1,5 +1,5 @@
 import {sceneryAction, sceneryInspect} from "./environmental-interactions.mjs?v=environmental-1";
-import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=final-polish-review-1';
+import { newGame, speak, give, consumeQuestItem } from './world.mjs?v=playtester-repairs-20261227';
 
 export const tutorialTitle = 'A Little Nightmare';
 export const study = { name:'The Study', ratio:1672/941 };

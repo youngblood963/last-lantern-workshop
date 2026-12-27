@@ -68,6 +68,13 @@ let current;
 export function dialogueVoiceStatus(dialogue){
   return dialogue&&dialogue===visitedDialogue&&(dialogue.index??0)===visitedIndex?visitedStatus:"silent";
 }
+// Normalized progress of the actual playing line; no other recording can
+// supply the timing for a scene cue.
+export function dialogueVoiceProgress(dialogue){
+  if(!dialogueVoiceActive(dialogue))return null;
+  const {currentTime,duration}=current.clip;
+  return Number.isFinite(duration)&&duration>0&&Number.isFinite(currentTime)?Math.min(1,Math.max(0,currentTime/duration)):null;
+}
 export function abortDialogueVoice(dialogue){
   if(dialogue&&dialogue===visitedDialogue&&(dialogue.index??0)===visitedIndex){if(current&&!current.signatureId)stopVoice("failed");visitedStatus="failed";}
 }

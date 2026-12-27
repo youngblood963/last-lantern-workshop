@@ -1387,8 +1387,8 @@ dialog.achievement-panel::after{inset:0}
 .farm-articulated-run { animation:farm-articulated-departure 1.25s ease-in both; transform-origin:center bottom; }
 @keyframes farm-articulated-departure {
   0% {transform:none}
-  80% {transform:translate(145%,-25%) scale(.55)}
-  100% {transform:translate(220%,-34%) scale(.35)}
+  80% {transform:translate(181.25%,-31.25%) scale(.55)}
+  100% {transform:translate(275%,-42.5%) scale(.35)}
 }
 .tutorial-opening-layers {isolation:isolate;z-index:3;pointer-events:none}
 .tutorial-opening-foreground{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;clip-path:polygon(90% 65%,100% 65%,100% 78%,90% 78%);visibility:hidden;pointer-events:none}
@@ -1528,3 +1528,18 @@ dialog.achievement-panel::after{inset:0}
 @media (max-height:420px) {
   .five-gearbox { width:min(82vw,780px,max(10rem,calc((100dvh - 10rem) * 1.7778))); }
 }
+
+
+/* One localized cue at the actual lit window in the Woodland Path artwork. */
+.farm-tower-window-cue{pointer-events:none;z-index:2;}
+.farm-tower-window-cue::before,.farm-tower-window-cue::after{content:'';position:absolute;inset:0;opacity:0;}
+.farm-tower-window-cue::before{background:radial-gradient(ellipse,rgba(0,0,0,.9) 18%,rgba(0,0,0,.6) 34%,transparent 70%);animation:tower-window-dim 950ms ease both;}
+.farm-tower-window-cue::after{background:radial-gradient(ellipse,rgba(255,248,228,.95) 0%,rgba(255,248,228,.46) 24%,transparent 73%);animation:tower-window-light 950ms ease both;}
+@keyframes tower-window-dim{0%,52%,100%{opacity:0} 20%,35%{opacity:1}}
+@keyframes tower-window-light{0%,38%,100%{opacity:0} 58%{opacity:1}}
+.farm-tower-window-cue.static-cue::before{animation:none;opacity:0;}
+.farm-tower-window-cue.static-cue::after{animation:none;opacity:.65;}
+@media(prefers-reduced-motion:reduce){.farm-tower-window-cue::before{animation:none;opacity:0}.farm-tower-window-cue::after{animation:none;opacity:.65}}
+/* Keep the clue bubble clear of the window, including tablet landscape. */
+@media(min-width:761px){.bubble.tower-clue-dialogue{left:32%;}}
+@media(max-width:760px) and (orientation:landscape){.bubble.tower-clue-dialogue{left:37%;}}

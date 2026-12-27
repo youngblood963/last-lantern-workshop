@@ -1,5 +1,5 @@
-"""Exercise real media completion, menu continuity, replacement, navigation and
-protected dialogue in desktop, mobile portrait and mobile landscape Chromium."""
+"""Exercise explicit feedback dismissal, menu access and protected dialogue in
+desktop, mobile portrait and mobile landscape Chromium."""
 import os,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
@@ -29,16 +29,18 @@ with sync_playwright() as pw:
    expect(bubble).to_contain_text('Any luck at the grave?');expect(bubble.locator('small')).to_have_count(0)
   talk()
   page.wait_for_function("url=>flowClips.some(a=>a.flowUrl===url&&a.currentTime>0&&!a.paused)",arg=row['file'],timeout=15000)
-  for menu in ('inventory-button','abilities-button','sanctuary','options'):
+  # Non-interrupting menus preserve ordinary text; no timed dismissal.
+  for menu in ('sanctuary','options'):
    page.locator('#'+menu).click();expect(page.locator('#panel')).to_be_visible();expect(bubble).to_have_count(1)
-   assert page.evaluate("url=>flowClips.some(a=>a.flowUrl===url&&a.flowPlays===1&&!a.paused)",row['file'])
-   if menu!='options':
-    page.get_by_role('button',name='Close',exact=True).click();expect(page.locator('#panel')).to_be_hidden()
+   page.get_by_role('button',name='Close',exact=True).click();expect(page.locator('#panel')).to_be_hidden()
   page.wait_for_function("url=>flowClips.some(a=>a.flowUrl===url&&a.flowEnded)",arg=row['file'],timeout=30000)
-  expect(bubble).to_have_count(1)
-  expect(bubble).to_have_count(0,timeout=5000)
-  assert page.evaluate("url=>performance.now()-flowClips.find(a=>a.flowUrl===url).flowEnded>=1500",row['file'])
-  expect(page.locator('#panel')).to_be_visible();page.get_by_role('button',name='Close',exact=True).click()
+  page.wait_for_timeout(2000);expect(bubble).to_have_count(1)
+  page.locator('#inventory-button').click();expect(page.locator('#panel')).to_be_visible();expect(bubble).to_have_count(0)
+  expect(page.locator('#panel [data-choice=ointment]')).to_be_enabled()
+  page.get_by_role('button',name='Close',exact=True).click()
+  talk();page.locator('#abilities-button').click();expect(page.locator('#panel')).to_be_visible();expect(bubble).to_have_count(0)
+  expect(page.locator('#panel [data-choice=mumbles]')).to_be_enabled()
+  page.get_by_role('button',name='Close',exact=True).click()
   talk();page.get_by_role('button',name='Eye',exact=True).click();page.locator('#stage [data-target=recipe]').click()
   expect(bubble).to_have_count(1)
   page.locator('#stage .exit-arrow[data-target=cottage-front]').click();expect(bubble).to_have_count(0)
@@ -46,8 +48,18 @@ with sync_playwright() as pw:
   # First conversation must retain manual sequencing and never auto-advance.
   seed(False);page.get_by_role('button',name='Talk',exact=True).click();page.locator('#stage [data-target=undertaker]').click()
   protected=page.locator('#stage button.bubble');expect(protected).to_contain_text('What are you doing in my house?');expect(protected.locator('small')).to_have_text('Continue')
-  page.wait_for_timeout(2500);expect(protected).to_contain_text('What are you doing in my house?');protected.click();expect(protected).to_contain_text("Oh! I'm terribly sorry")
+  page.wait_for_timeout(2500);expect(protected).to_contain_text('What are you doing in my house?')
+  expect(page.locator('#inventory-button')).to_be_disabled();expect(page.locator('#abilities-button')).to_be_disabled()
+  # A click/tap on the scene advances exactly one beat, without using a hotspot
+  # or exiting. The dedicated Continue button remains usable.
+  box=page.locator('#stage').bounding_box()
+  x,y=box['x']+box['width']*.93,box['y']+box['height']*.75
+  if mobile:page.touchscreen.tap(x,y)
+  else:page.mouse.click(x,y)
+  expect(protected).to_contain_text("Oh! I'm terribly sorry")
+  assert page.evaluate("JSON.parse(localStorage.getItem('llw-mbn-saves-v1:auto')).progress.room")=='cottage-interior'
+  protected.click();expect(protected).not_to_contain_text("Oh! I'm terribly sorry")
   assert not errors,errors
-  print(f'{w}x{h}: real voiced response, four menus, end + tail, replacement, navigation, and protected conversation passed',flush=True)
+  print(f'{w}x{h}: ordinary text persistence, immediate loadout access, replacement, navigation, and protected scene-tap sequencing passed',flush=True)
   ctx.close()
  browser.close()

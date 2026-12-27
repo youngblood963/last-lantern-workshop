@@ -1,5 +1,5 @@
 """Consolidated correction browser regression, local server only."""
-import os,re,threading
+import os,re,threading,subprocess,sys
 from pathlib import Path
 from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
@@ -59,3 +59,6 @@ with sync_playwright() as pw:
   print(f'{label}: fireplace/rotor/gondola assets decoded, corn scope, shed inspection and native ambience playback passed',flush=True);ctx.close()
  b.close()
 server.shutdown()
+
+# The playtester repair regression uses its own local-only server.
+subprocess.run([sys.executable,str(Path(__file__).with_name('playtester_repairs_browser.py'))],check=True)

@@ -1,12 +1,12 @@
 import {recordGameEvent} from './game-telemetry.mjs';
-import {beginWomanDeparture,mountWomanDeparture} from './farm-woman-departure.mjs?v=final-playtest-1';
+import {beginWomanDeparture,mountWomanDeparture} from './farm-woman-departure.mjs?v=playtester-repairs-20261227';
 import {mountFinalPolish,finalAmbientChoice} from './final-environment-polish.mjs?v=final-playtest-1';
 import {createStreetGust} from './street-gust.mjs?v=1';
 import {beginSiblingDeparture,cancelSiblingDeparture,mountSiblingDeparture} from './sibling-departure.mjs?v=final-1';
 import {mountRoundFour,assetHref,resetAmbientClock,createRoomAmbience,createBirdScheduler} from './round-four-ambient.mjs?v=final-playtest-1';
 import {mountApprovedAmbient} from './approved-ambient.mjs?v=round3-private';
 import {beginDeparture,cancelDeparture,mountDeparture} from './workshop-departure.mjs?v=1';
-import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue,createDialogueLifetime} from './dialogue-flow.mjs?v=dialogue-flow-1';
+import {ordinaryDialogue,dialogueBlocks,interactionView,retireOrdinaryDialogue} from './dialogue-flow.mjs?v=dialogue-flow-1';
 import {navigationPreference,setNavigationPreference,navigationOpacity} from './navigation-preference.mjs?v=spectral-1';
 import {center,spectralClickBounds,spectralRevealBounds,fitNavigationBounds,nearestReveal,resolvedNavigationHit} from './navigation-geometry.mjs?v=spectral-1';
 import {motionPreference,setMotionPreference,initializeMotionPreference} from './motion-preference.mjs';
@@ -16,9 +16,9 @@ import {achievements,futureAchievements,hideAchievements,readAchievements,mergeA
 import {interactionBounds,navigationBounds,interactionClip} from "./interaction-geometry.mjs?v=final-polish-review-1";
 import {interactionHighlightsEnabled, setInteractionHighlightsEnabled, interactionHighlightsActive} from "./highlight-preference.mjs?v=highlight-preference-1";
 import {sceneryTargets} from "./environmental-interactions.mjs?v=final-playtest-1";
-import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=final-playtest-1';
+import {newCampaignTutorial,chapterOneStart,nextCampaignChapter,prepareNextChapter} from './campaign.mjs?v=playtester-repairs-20261227';
 import { chapterIllustration, musicIllustration } from './chapter-illustrations.mjs?v=chapter-art-1';
-import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=final-playtest-1';
+import { groups, rosterIds, readProfile, mergeProfile, chapterCount, replayOptions, makeReplay, replayAllowsRoom, roomChapter, curtainCards, earnedDiscoveries, sanctuaryDiscoveries } from './postgame.mjs?v=playtester-repairs-20261227';
 import { epiloguePages, epilogueState, showEpiloguePage, nextEpiloguePage } from './epilogue.mjs?v=look-closer-1';
 import { castleLocations, canStartChapterSix, startChapterSix, forgePlaqueBounds, castleCharacterSprites, castleFlowerCinematic, castleExitAllowed, castleSceneArt, castleFootprints, castleSceneProps, castleTargetSpecs, applyCastleInventoryAbility, castle, storageDark } from './chapter-six.mjs?v=final-polish-review-1';
 import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearboxPart, chapterFiveMonsters, chapterFiveRooms, openWorkshopContainer,
@@ -26,20 +26,20 @@ import { advanceSlime, applyWorkshopInventoryAbility, gearboxParts, installGearb
   workshopTargets } from './chapter-five.mjs?v=final-playtest-1';
 import { assetPath } from './asset-path.mjs';
 import { renderWorkshop } from './render-workshop.mjs?v=final-playtest-1';
-import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, forgetDialogueVoice } from './voice.mjs?v=final-playtest-1';
+import { clearDialogueVoice, setVoiceEnabled, voiceVolume, setVoiceVolume, syncDialogueVoice, voiceEnabled, suspendVoiceForSanctuary, stopSignatureVoice, signatureRecording, toggleSignatureVoice, dialogueVoiceActive, dialogueVoiceStatus, abortDialogueVoice, dialogueVoiceProgress, forgetDialogueVoice } from './voice.mjs?v=playtester-repairs-20261227';
 import { interactionHighlight, highlightMasks } from './interaction-highlights.mjs?v=final-playtest-1';
 import { playEffect, stopActiveEffects, deferredEffect, selectSoundtrack, prepareEpilogueSoundtrack, setMusicEnabled, musicEnabled, setEffectsEnabled, soundEnabled, effectVolume, setEffectVolume, unlockSound, availableMusicLibraryTracks, hideSeekLibraryTrack, musicVolume, setMusicVolume, enterMusicLibrary, fadeCampaignSoundtrack } from './audio.mjs?v=final-audio-audit-1';
 import { playEnvironmentalEffect, stopEnvironmentalEffect, lateCueSnapshot, lateInteractionCue } from './environment-sfx.mjs?v=final-audio-audit-1';
-import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=final-playtest-1';
-import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=final-playtest-1';
+import { manualSlots, getSave, putSave, deleteSave, unlockMumbles, applyTutorialReward } from './saves.mjs?v=playtester-repairs-20261227';
+import { speak, rooms, items, bios, mainIds, chapters, chapterLabel, newGame, opening, combine, combinationPlan, advance, travel, inspect, interaction, visibleTarget, porchOpen, hint } from './world.mjs?v=playtester-repairs-20261227';
 import { hellhoundBark } from './signature-audio.mjs?v=final-playtest-1';
-import { showCollection } from './sanctuary.mjs?v=dialogue-flow-1';
+import { showCollection } from './sanctuary.mjs?v=playtester-repairs-20261227';
 import { unlockHideSeek } from './hide-seek.mjs?v=hide-dialogue-unified-1';
 import { openHideSeek } from './hide-seek-ui.mjs?v=hide-dialogue-unified-1';
-import { itemArt, loadoutEntries } from './loadout.mjs?v=final-playtest-1';
+import { itemArt, loadoutEntries } from './loadout.mjs?v=playtester-repairs-20261227';
 import { actions, dollShelf, exits, shadows } from './scene-layout.mjs?v=street-porch-arrow-1';
 import { tutorialTitle, study, lessons, newTutorial, studyTargets, studyExit, tutorialInteraction,
-  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=dialogue-flow-1';
+  examineTutorial, tutorialHint, bellCombined, visitedMumbles, exitStudy, tutorialHighlight } from './tutorial.mjs?v=playtester-repairs-20261227';
 import { chapterTwoRooms, chapterTwoExits, chapterTwoTargets, chapterTwoMonsters, cemetery,
   chapterTwoExitAllowed, cottageSideExits, chapterOneDepartureReady, requestChapterOneDeparture, enterChapterTwoRoom, teddyBounds, teddyAtCottage } from './chapter-two.mjs?v=final-playtest-1';
 
@@ -47,8 +47,9 @@ import { chapterThreeRooms, chapterThreeTargets, chapterThreeExits, chapterThree
   cathedral, cathedralPlacement, bubblesActive } from './chapter-three.mjs?v=final-polish-review-1';
 
 import { chapterFourRooms, chapterFourMonsters, farm, farmExits, farmTargets, farmTargetBounds,
-  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=final-playtest-1';
-import { farmBackground, renderFarm } from './render-farm.mjs?v=final-playtest-1';
+  startChapterFour, farmExitAllowed, closeCrowSight } from './chapter-four.mjs?v=playtester-repairs-20261227';
+import { towerClueVisible, createTowerCue, towerWindowBounds } from './farm-tower-cue.mjs?v=playtester-repairs-20261227';
+import { farmBackground, renderFarm } from './render-farm.mjs?v=playtester-repairs-20261227';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -333,8 +334,7 @@ function startCampaignHandoff(next){
   campaignHandoff=record;stopRoundFourAudio();campaignScreen.inert=true;syncWorkshopAnimation();
   if(record.saved){savedSnapshot=persistedSnapshot=JSON.stringify(next);}
   stopEnvironmentalEffect();stopActiveEffects();
-  feedbackLifetime.stop();
-  clearDialogueVoice();
+  towerCue.stop();clearDialogueVoice();
   stopSignatureVoice();
   cathedralMoan.pause();playerHum.pause();
   clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
@@ -614,14 +614,12 @@ reducedMotion.addEventListener('change',() => {
 let containerInspection=null;
 const actionFor = target => {const view=interactionView(state);return state.tutorial
   ? tutorialInteraction(view,target,mode,selection) : interaction(view,target,mode,selection);};
-// Retire only ordinary presentation. Never execute advance() or its callbacks.
+// Ordinary feedback has no automatic expiry. Retire only on player action;
+// never execute advance() or its callbacks.
 function retireFeedback(){
   if(!retireOrdinaryDialogue(state))return false;
-  feedbackLifetime.stop();forgetDialogueVoice();return true;
+  forgetDialogueVoice();return true;
 }
-const feedbackLifetime=createDialogueLifetime({status:dialogueVoiceStatus,abortVoice:abortDialogueVoice,
-  onFade:d=>{if(state.dialogue===d)stage.querySelector('.bubble.ordinary-dialogue')?.classList.add('dialogue-fading');},
-  onExpire:d=>{if(state.dialogue===d&&retireFeedback())render();}});
 // Some inventory operations historically require a null dialogue. Temporarily
 // detach only ordinary feedback, restoring it if the operation produces none.
 function inventoryAction(action){
@@ -825,7 +823,7 @@ function go(room) {
   if(previous)state.dialogue=null;
   if (!(state.tutorial ? exitStudy(state) : travel(state,room))) {if(previous&&!state.dialogue)state.dialogue=previous;return;}
   cancelDeparture(state);cancelSiblingDeparture(state);
-  feedbackLifetime.stop();clearDialogueVoice();
+  towerCue.stop();clearDialogueVoice();
   stopEnvironmentalEffect();stopActiveEffects();
   if (state.dialogue?.sceneEffect === 'five-crow-startle') playAnimalEffect(crowCaw);
   mausoleumRattle = room === 'mausoleum' && cemetery(state).zombieActive ? performance.now() : null;
@@ -1027,6 +1025,12 @@ stage.addEventListener('pointercancel',clearNavigationPointer);
 window.addEventListener('blur',clearNavigationPointer);
 window.addEventListener('resize',refreshNavigation);
 stage.addEventListener('click',e=>{
+  // A scene click during visible protected dialogue is only Continue. Consume
+  // it before any hotspot, route resolver or selected item can process it.
+  if(e.detail && dialogueBlocks(state) && !panel.open && !abilityPlayback && !spriteTransition &&
+     !slimePresentation && stage.querySelector('button.bubble') && !e.target.closest('button.bubble')) {
+    e.preventDefault();e.stopImmediatePropagation();finishDialogue();return;
+  }
   // A pointer click on an exit must use the same resolver as the visual cue.
   // Keyboard Enter still follows the explicitly focused native button.
   if(!e.detail||!selection||!e.target.closest('.exit-arrow'))return;
@@ -1349,13 +1353,15 @@ function renderDialogueBubble(dialogue,room,canPinch = false) {
     const [speaker,lineText] = dialogue.lines[dialogue.index ?? 0];
     const ordinary=ordinaryDialogue(state,dialogue);
     const bubble = ordinary?el('div',canPinch?'bubble neighbor-warning ordinary-dialogue':'bubble ordinary-dialogue'):button('',finishDialogue,canPinch ? 'bubble neighbor-warning' : 'bubble');
-    if(ordinary){bubble.setAttribute('role','status');bubble.setAttribute('aria-live','polite');if(feedbackLifetime.isFading(dialogue))bubble.classList.add('dialogue-fading');}
+    if(ordinary){bubble.setAttribute('role','status');bubble.setAttribute('aria-live','polite');}
     if(epilogueState(state))bubble.classList.add('epilogue-dialogue');
     const anchors = { 'You':[52,2], 'Lottie':dialogue.hint ? [67,5] : room === 'backyard' ? [64,8] : [48,10],
       'Living Doll':[70,25], 'Monster Under the Bed':[32,17], 'Shadow Creature':[52,14],
       'Neighbor':[51,6], 'Doppelgänger':[51,6], 'Zombie':[65,5], 'Skeleton':[63,7],
       'Teddy':[78,7], 'Gracie':[48,7], 'Crow':room === 'farm-woods' ? [7,3] : [39,2] };
-    const [left,top] = epilogueState(state)?[50,4]:anchors[speaker] ?? [50,8];
+    const towerClue=towerClueVisible(state,dialogue);
+    if(towerClue)bubble.classList.add('tower-clue-dialogue');
+    const [left,top] = epilogueState(state)?[50,4]:towerClue?[32,10]:anchors[speaker] ?? [50,8];
     bubble.style.setProperty('--left',`${left}%`);
     bubble.style.setProperty('--top',`${top}%`);
     const label=state.chapter===5?({'Fishing Boy':'Older Brother','Upstairs Brother':'Younger Brother','Balcony Boy':'Younger Brother'}[speaker]??speaker):speaker==='Broken Gargoyle'&&castle(state).gargoyleRestored?'Restored Gargoyle':speaker;
@@ -1699,6 +1705,8 @@ function renderStage() {
 }
 
 function openLoadout(type, focusId) {
+  if(dialogueBlocks(state)||state.finished||spriteTransition||abilityPlayback||(slimePresentation&&slimePresentation.dialogue===state.dialogue))return;
+  if(retireFeedback())render();
   const title = type === 'item' ? 'Inventory' : 'Abilities';
   const entries = loadoutEntries(state,type);
   const cards = state.tutorial ? tutorialHighlight(interactionView(state),mode,selection).cards : null;
@@ -1738,11 +1746,24 @@ function openLoadout(type, focusId) {
  const content=el('div','loadout-content');content.append(...panel.childNodes);panel.append(content);
   if (focusId) grid.querySelector(`[data-choice="${focusId}"]`)?.focus({preventScroll:true});
 }
+const towerCue=createTowerCue({
+  voiceStatus:dialogueVoiceStatus,voiceProgress:dialogueVoiceProgress,
+  isVisible:d=>!$('game').hidden&&!document.hidden&&!panel.open&&!abilityPlayback&&!spriteTransition&&
+    state.dialogue===d&&towerClueVisible(state,d)&&Boolean(stage.querySelector('.tower-clue-dialogue')),
+  show:()=>{
+    const reduced=state.reduceMotion||reducedMotion.matches;
+    const node=sprite(null,towerWindowBounds,'farm-tower-window-cue'+(reduced?' static-cue':''));
+    setTimeout(()=>node.remove(),reduced?1600:1100);
+  }
+});
+function syncTowerCue(){
+  towerCue.observe(towerClueVisible(state,state.dialogue)&&!$('game').hidden&&!document.hidden&&!panel.open&&stage.querySelector('.tower-clue-dialogue')?state.dialogue:null);
+}
 function syncVisibleVoice() {
   const visible=!$('game').hidden && stage.querySelector('.bubble') ? state.dialogue : undefined;
-  if(panel.open&&panel.classList.contains('sanctuary-panel')&&(!visible||!ordinaryDialogue(state,visible))){feedbackLifetime.stop();return;}
+  if(panel.open&&panel.classList.contains('sanctuary-panel')&&(!visible||!ordinaryDialogue(state,visible))){syncTowerCue();return;}
   syncDialogueVoice(visible);
-  feedbackLifetime.observe(visible&&ordinaryDialogue(state,visible)?visible:null);
+  syncTowerCue();
 }
 
 const roomAmbience=createRoomAmbience();
@@ -1759,6 +1780,7 @@ function syncRoundFourAudio(){
 }
 function stopRoundFourAudio(){roomAmbience.stop();finalAmbience.stop();ambientBirds.stop();streetGust.stop();resetAmbientClock();}
 document.addEventListener('visibilitychange',syncRoundFourAudio);
+document.addEventListener('visibilitychange',syncTowerCue);
 document.addEventListener('pointerdown',()=>{if(!$('game').hidden)syncRoundFourAudio();},{passive:true});
 window.addEventListener('pagehide',stopRoundFourAudio);
 function render() {
@@ -1794,9 +1816,10 @@ function render() {
   $('room').textContent = state.tutorial ? study.name : storybook?(storybook.page===4?'My Beautiful Nightmares':storybook.complete?'':'Lottie’s Bedroom'):rooms[state.room][0];
   $('room').tabIndex = -1;
   $('guide').disabled = Boolean(dialogueBlocks(state) || state.finished || spriteTransition);
-  $('inventory-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
-  $('abilities-button').disabled = Boolean(openingLocked || abilityPlayback || spriteTransition);
   const slimeAnimating = slimePresentation && state.dialogue === slimePresentation.dialogue;
+  const loadoutLocked=Boolean(dialogueBlocks(state)||state.finished||openingLocked||abilityPlayback||spriteTransition||slimeAnimating);
+  $('inventory-button').disabled = loadoutLocked;
+  $('abilities-button').disabled = loadoutLocked;
   $('sanctuary').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback);
   $('options').disabled = Boolean(openingLocked || spriteTransition || slimeAnimating || abilityPlayback || storybook&&(storybook.phase==='transition'||(!state.dialogue&&!storybook.complete)));
   $('guide').title = 'Ask Lottie for a hint';
@@ -1942,7 +1965,7 @@ function enterHideSeek(){
   const fromTitle=!$('title-screen').hidden;
   stopRoundFourAudio();
   hideActive={}; // guard panel close, animation and campaign timers during the minigame
-  feedbackLifetime.stop();retireOrdinaryDialogue(state);stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();stopActiveEffects();cathedralMoan.pause();playerHum.pause();
+  towerCue.stop();retireOrdinaryDialogue(state);stopSignatureVoice();clearDialogueVoice();stopEnvironmentalEffect();stopActiveEffects();cathedralMoan.pause();playerHum.pause();
   clearTimeout(bubbleTimer);clearTimeout(chestMoanTimer);
   clearTimeout(completionTimer);completionTimer=null;
   $('game').hidden=$('title-screen').hidden=true;syncWorkshopAnimation();
@@ -1985,7 +2008,7 @@ function complete() {
   scheduleCampaignCompletion();
 }
 function launch(progress, source) {
-  feedbackLifetime.stop();clearDialogueVoice();
+  towerCue.stop();clearDialogueVoice();
   epiloguePreloads.clear();sofaPreload=undefined;
   containerInspection=null;
   clearCampaignPresentation();
@@ -2043,8 +2066,7 @@ function updateTitleActions() {
 }
 
 function titleScreen() {
-  cancelSiblingDeparture(state);stopRoundFourAudio();
-  feedbackLifetime.stop();
+  cancelSiblingDeparture(state);stopRoundFourAudio();towerCue.stop();
   epiloguePreloads.clear();sofaPreload=undefined;
   registerDiscoveries();trackAchievements();replay=null;clearCampaignPresentation();clearCurtain();stopLibrary();
   clearEpiloguePresentation();
@@ -2247,14 +2269,14 @@ $('title-sanctuary').addEventListener('click',() => sanctuary(0));
 $('inventory-button').addEventListener('click',() => openLoadout('item'));
 $('abilities-button').addEventListener('click',() => openLoadout('ability'));
 stage.addEventListener('click',event => {
-  if (!selection || dialogueBlocks(state) || state.finished || event.target.closest('button')) return;
-  failedInteraction();
-  render();
+  if (dialogueBlocks(state) || state.finished || event.target.closest('button')||panel.open||abilityPlayback||spriteTransition) return;
+  if(retireFeedback()){render();return;}
+  if(selection){failedInteraction();render();}
 });
 function clear() { selection = null; feedback = ''; render(); }
 $('cancel').addEventListener('click',clear);
 document.addEventListener('keydown',event => {
-  if (event.key === 'Escape' && !hideActive && !panel.open){if(selection)clear();else if(!abilityPlayback&&!spriteTransition&&retireFeedback())render();}
+  if (event.key === 'Escape' && !hideActive && !panel.open){if(!abilityPlayback&&!spriteTransition&&retireFeedback())render();else if(selection)clear();}
 });
 panel.addEventListener('cancel',() => stopSignatureVoice());
 panel.addEventListener('close',() => {
@@ -2275,6 +2297,7 @@ panel.addEventListener('close',() => {
     render();
   }
   stage.querySelector('button.bubble')?.focus({preventScroll:true});
+  syncTowerCue();
 });
 // Keep motion tied to the live scene clock, never to time outside the game.
 let previousWorkshopFrame = performance.now();

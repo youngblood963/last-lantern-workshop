@@ -11,7 +11,7 @@ import { chapterThreeRooms, chapterThreeItems, chapterThreeBios, enterChapterThr
   chapterThreeInteraction, inspectChapterThree, finishChapterThreeDialogue, hintChapterThree, restoreCathedral } from './chapter-three.mjs?v=final-polish-review-1';
 
 import { chapterFourRooms, chapterFourItems, chapterFourBios, farmExitAllowed, enterFarmRoom,
-  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=final-playtest-1';
+  farmInteraction, inspectFarm, finishFarmDialogue, hintFarm, restoreFarm } from './chapter-four.mjs?v=playtester-repairs-20261227';
 
 export const rooms = {
   ...chapterSixRooms,

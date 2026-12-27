@@ -53,7 +53,7 @@ export const chapterFourRooms = Object.fromEntries(Object.entries(locations).map
 export const farmTargets = {
   'cornfield-road':{'dog-bone':['Dog Bone',[57,71,12,10]]},
   'farm-road':{scarecrow:['Scarecrow',[7,26,27,53]]},
-  'farm-porch':{'farmhouse-door':['Farmhouse Door',[46,36,17,20]],gracie:['Gracie',[45,56,18,27]]},
+  'farm-porch':{'farmhouse-door':['Farmhouse Door',[46,36,17,20]],gracie:['Gracie',[46.8,61.4,14.4,21.6]]},
   'farm-barn':{wheelbarrow:['Wheelbarrow',[54,66,23,25]],silk:['Spider Silk',[29,25,7,15]],'gloves-box':['Small Box',[31,77,8,9]]},
   'farm-backyard':{'farmhouse-door':['Farmhouse Door',[62,25,12,38]],stick:['Stick',[55,71,17,12]],cellar:['Cellar Door',[16,50,39,36]]},
   'farm-interior':{shawl:['Shawl',[2,42,17,38]]},
@@ -63,7 +63,7 @@ export const farmTargets = {
     bonnet:['Bonnet',[54,62,14,10]],'farm-window':['Window',[52,42,16,13]],
   },
   'farm-woods':{
-    woman:['Elderly Woman',[44,48,13,38]],crow:['Crow',[12,10,10,13]],
+    woman:['Elderly Woman',[42.7,40.4,15.6,45.6]],crow:['Crow',[12,10,10,13]],
     'nest-mirror':['Mirror',[23,10,6,8]],'distant-tower':['Distant Tower',[62,10,22,48]],
   },
   'farm-tower':{tower:['Tower',[30,5,45,79]]},

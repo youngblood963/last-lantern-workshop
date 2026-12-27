@@ -1,4 +1,4 @@
-import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=final-playtest-1';
+import { farm, farmTargetBounds, meshBonnet, silkVisible, scarecrowPickupVisible } from './chapter-four.mjs?v=playtester-repairs-20261227';
 
 export function farmBackground(state) {
   const q = farm(state);
@@ -28,7 +28,7 @@ export function renderFarm(state,sprite) {
   if (room === 'cornfield-road') {
     if (visual === 'farm-intro') {
       sprite('lottie',[25,33,15,59]);
-      if (line < 2) sprite(line ? 'farm-gracie' : 'farm-gracie-bone',[48,54,27,29],motion ? line ? 'farm-dog-run' : 'farm-dog-wag' : '');
+      if (line < 2) sprite(line ? 'farm-gracie' : 'farm-gracie-bone',[50.7,59.8,21.6,23.2],motion ? line ? 'farm-dog-run' : 'farm-dog-wag' : '');
       if (line===1 && motion) sprite('cornfield-road',[0,0,100,100],'farm-run-foreground cornfield-run-foreground');
     }
     if (!acquired.includes('dog-bone') && (visual !== 'farm-intro' || line > 0)) object('dog-bone');

@@ -1,9 +1,9 @@
 # Cogs & Coin™ — Game Design Bible
-**Last Lantern Workshop™ · v0.4 · 2026-12-28**
+**Last Lantern Workshop™ · v0.6 · 2026-12-28**
 Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
-A cozy, atmospheric Victorian steampunk trading and collecting game. Each interaction should present a decision, discovery or reward. The player operates a working-class pawnshop from behind the counter, learns to recognize curios, balances liquidity and collectibles, and eventually earns access to more prestigious shops. No public launch is authorized.
+A cozy, atmospheric Victorian steampunk trading and collecting game. Each interaction should present a decision, discovery or reward. The player operates a working-class pawnshop from behind the counter, learns to recognize curios, balances liquidity and collectibles, and eventually earns access to more prestigious shops. The long-term vision is an open-ended merchant, collector and property-owner simulation: financial growth, knowledge and shop advancement reinforce one another. No public launch is authorized.
 
 ## Official branding (2026-12-28)
 - Source of truth: approved [Cogs-and-Coin-Artwork-Clockwork-Source.zip](https://chatgpt.com/library?file_id=libfile_cdd92bd9e6a88191aa9a802ad316f424&account_id=personal), containing the original rotor/chain atlas artwork and renderer. No new artwork generated.
@@ -70,7 +70,7 @@ Budget and minimum fraction are provisional game parameters (not real historical
 - Legacy v1 demo save remains untouched in localStorage. Phase One uses `llw.brassbroker.phase1.v2`, stores version 2 and validates on load. A legacy or invalid save starts a new Phase One game. New run clears only the current game through replacement of the v2 save. No migration of old fixed-phase stock.
 
 ## Merchandise model
-Type = `id,name,tier,lo,hi,group,art,guide`. The table gives provisional values for genuine, sound-condition pieces, not guaranteed asking or resale prices. Instance = `uid,id,condition,auth,base,value,appraised,paid,day`. Instance UID is unique even for the same type. Seller type rarity rolls first by tier weight, then selects among all tier items, with customer category preference (65% if matching). All types stay reachable; condition and authenticity roll independently of customer and tier. No label exposes rarity before knowledge/appraisal.
+Type = `id,name,tier,lo,hi,group,art,guide`. The catalog table gives provisional baseline values for genuine, sound-condition pieces under the existing prototype; these are to be reconciled with the approved item-specific price-guide redesign below, not guaranteed asking or resale prices. Instance = `uid,id,condition,auth,base,value,appraised,paid,day`. Instance UID is unique even for the same type. Seller type rarity rolls first by tier weight, then selects among all tier items, with customer category preference (65% if matching). All types stay reachable; condition and authenticity roll independently of customer and tier. No label exposes rarity before knowledge/appraisal.
 
 | Tier | Types | Weight |
 |---|---:|---:|
@@ -80,7 +80,7 @@ Type = `id,name,tier,lo,hi,group,art,guide`. The table gives provisional values 
 | Epic | 3 | 4% |
 | Legendary | 2 | 1% |
 
-A condition is uniformly sampled: Worn .55; Fair .80; Good 1; Excellent 1.22. Authenticity: Imitation 18% (.025), unverified replacement parts 15% (.42), Genuine 67% (1). Base is uniformly sampled in its type band; simulated value is base × condition × authenticity, rounded to a minimum of £1. An imitation legendary can therefore be worth less than a sound genuine common. Sellers sometimes overestimate imitations; ask uses 62–98% of perceived value, with floor adjusted by character and knowledge. Actual buyer offer is not guaranteed by guide or appraisal. Base prices, rarity, probabilities and buyer budgets are intentionally tunable.
+Current prototype baseline retained for price-guide consistency (owner balance review pending): a condition is uniformly sampled: Worn .55; Fair .80; Good 1; Excellent 1.22. Authenticity: Imitation 18% (.025), unverified replacement parts 15% (.42), Genuine 67% (1). Base is uniformly sampled in its type band; simulated value is base × condition × authenticity, rounded to a minimum of £1. An imitation legendary can therefore be worth less than a sound genuine common. Sellers sometimes overestimate imitations; ask uses 62–98% of perceived value, with floor adjusted by character and knowledge. Actual buyer offer is not guaranteed by guide or appraisal. Base prices, rarity, probabilities and buyer budgets are intentionally tunable.
 
 ## Catalog (30 types)
 Art reference A0–A8 = zero-based cell in `curios.png` row-major. **Pending** = no approved final sprite, placeholder in build. Asset request: transparent centered Victorian steampunk isolated object, coherent lighting and no background. No rarity icon or color on unknown instances.
@@ -119,8 +119,27 @@ Art reference A0–A8 = zero-based cell in `curios.png` row-major. **Pending** =
 | automaton | Emperor’s Golden Automaton | Legendary | £750–£1300 | clockwork | Pending | Inspect goldwork, joints and imperial marks. |
 
 ## Knowledge and appraisal
-- 10 XP per completed negotiated or accepted purchase/sale; 30 XP per level. At Lv1: guide and visible wear, not a full value estimate. Lv2: explicit condition clue; Lv3: tentative authenticity clue; Lv4: estimated type rarity and resale range ±30%. Knowledge unlocks progressively better purchase floor (3.5% per additional level, capped at 22%). Information is an estimate unless paid appraisal reveals simulated condition, authenticity, type rarity and estimated resale value. Even full estimate does not guarantee buyers.
-- Appraisal starts £5 paid upfront. Every three completed paid appraisals reduces fee £1, minimum £2, independent of XP. Repeat appraisal on same instance is blocked. Works for visiting seller, sale stock and personal cabinet; state travels with the instance.
+**Owner-approved design revision (2026-12-28; implementation and balance validation pending).** The playtest reported that appraising one vase appears to remove the need to appraise later vases. This is a bug report, not a verified root cause.
+
+- 10 XP per completed negotiated or accepted purchase/sale; 30 XP per level. At Lv1: visible wear, item-type price guide and inspection advice, not the actual instance's value. Lv2: explicit condition clue; Lv3: tentative authenticity clue; Lv4: estimated type rarity and instance resale range ±30%. Preserve existing knowledge-based purchase floor improvements (3.5% per additional level, capped at 22%). Experience improves judgment; it never converts an unknown item into a certified appraisal solely because its type has been encountered before.
+- Appraisal starts at **£15**, paid upfront. Each three completed paid appraisals reduces the fee by £1, to **£5 minimum**, independent of XP (fee = max(5, 15 − floor(completedPaidAppraisals / 3))). The successful appraisal pays the fee once and advances the discount count once; no charge for a repeat appraisal of the same instance or failed/insufficient-funds attempt. This replaces the prior £5-to-£2 schedule.
+- Appraisal applies to the **unique item instance UID**, never the catalog type ID. Every new vase, watch, or any other item rolls its own authenticity, condition and value independently. Two identical-looking objects may be materially different. The specific item's appraisal persists while visiting, after purchase, on sale shelves, in the personal cabinet, in future storage, and across save/reload. It does not reveal any other instance. Audit the reported bug and preserve compatible existing instance records rather than resetting saves unnecessarily.
+- A full appraisal reveals that particular item's assessed condition, authenticity, type rarity and estimated resale value (not a guaranteed selling price).
+
+### Item-specific price guides
+
+Restore a visible reference guide with plausible pound-value ranges for each catalog item by relevant authenticity and condition/functionality classification. These are reference ranges, not a revelation of the current object's underlying attributes or a guaranteed sale price. Mechanical items distinguish genuine nonworking, working and excellent examples; nonmechanical items (e.g. a vase) use meaningful condition distinctions rather than a nonsensical working/nonworking label. Include imitation/counterfeit and appropriate replacement-parts/altered classifications where relevant. Keep names and categories consistent with the instance model.
+
+Example (illustrative, not approved final catalog pricing):
+
+| Brass pocket watch classification | Guide range |
+|---|---:|
+| Counterfeit | £15–£30 |
+| Genuine, nonworking | £35–£60 |
+| Genuine, working | £100–£115 |
+| Genuine, excellent condition | £130–£150 |
+
+Phase A implements all 30 reference guides using the actual existing valuation model, without additional discounts or changing saved values. The original £40–85 watch baseline yields £1–3 imitation, £9–44 altered/parts, £22–47 nonworking, £32–85 working and £49–104 excellent; the earlier example remains illustrative. Mechanical condition labels map worn to nonworking, fair/good to working, excellent to excellent; nonmechanical labels retain condition distinctions. Owner balance review is required before modifying the bands or probabilities.  Reconcile the hidden generation model with these displayed ranges so a rolled object's value is coherent with its rolled classification; avoid accidentally multiplying discounts twice. Keep the current catalog IDs, art and rarity weights. The specific bands and classification probabilities need an economy review, especially against starting cash (£200), daily rent (£25), buyer budgets and the higher appraisal fee. Do not silently adopt these illustrative watch prices as a finalized economy.
 
 ## Shop progression (data only; provisional)
 | Shop | Name | Capacity | Required level | Cash required | Tier weights |
@@ -131,12 +150,39 @@ Art reference A0–A8 = zero-based cell in `curios.png` row-major. **Pending** =
 
 No Shop 2/3 scene, customer roster, advancement button or travel implementation in this pass. Both knowledge and cash required for eventual unlock. All numbers and later weights require owner approval. High-value buyers are deliberately scarce at Shop 1; assess viable options for rare/legendary liquidation without compromising cabinet safety.
 
+### Three interconnected progression tracks (owner-approved direction)
+
+- **Shop progression:** preserve the 6 → 10 → 14 shelf path and cash-plus-knowledge unlock requirements. Each shop is a distinct photorealistic interior with a new social-class customer roster, higher average merchandise quality/rarity, larger buyer budgets and greater operating expenses. Existing numbers/weights above remain provisional. Upgrades are not replaced by property ownership. Ordinary items remain relevant at prestigious shops; rare surprise discoveries remain possible at The Rusty Cog.
+- **Financial progression:** build liquidity through trade, replenish merchandise at auctions, move into higher-value lots and eventually acquire commercial/property assets. Track cash separately from merchandise, personal collection, property and eventual net worth. Higher wealth expands options, not automatic mastery.
+- **Knowledge progression:** improve identification, negotiation and auction judgment through experience and deliberate information gathering; knowledge helps qualify for later shops. Do not let cash alone bypass the knowledge gates.
+- Open-ended play remains the intended direction. No forced campaign ending tied to the first auction or shop upgrade.
+
+## Auctions and future property system (owner-approved direction; not implemented)
+
+### Early game: sealed-lot auctions
+- Make an optional auction available each fifth in-game day, starting Day 5, as an alternate source of stock rather than a required visit. No obligation to bid or win. The ordinary shop/trading path remains viable.
+- Begin with sealed unclaimed bank deposit boxes, with abandoned workshop crates, estate trunks and unclaimed railway luggage as future lot variations. A short external description provides uncertain clues; no item-by-item inspection or hidden truth before bidding.
+- Compete against rival merchants with distinct budgets and bidding tendencies; raise a bid or withdraw. Paid winning lots reveal contents only after settlement. Contents can include common goods/junk, genuine or imitation items and rare finds. No guaranteed profit or mandatory legendary prize.
+- Suggested initial structure: 3–5 lots per auction. Lot quantity, bidding increments, budgets, simulated auction timing/shop visit interaction and price/rarity distributions are provisional design parameters; validate against the actual economy, especially Day 5 affordability.
+- Winning merchandise uses the same unique-instance generation, authenticity, condition, price guide and appraisal rules as shop merchandise. Acquisition, cost allocation and save persistence need clear handling. Add bounded backroom storage so a multi-item lot can be received when shelves are occupied, with player-controlled transfers to available sale shelves; capacity and handling of lots that won't fit must be explicit before a bid is committed. No automatic disposal, free overflow or bypass of cabinet safety.
+- Prevent duplicate charges, negative cash, repeated collection, rerolling sealed outcomes on reload and bids beyond available funds. The auction flow must be optional and allow clean return to the shop.
+- Higher-level auctions unlock as the merchant advances: more substantial estate collections, workshop contents and prestigious rare curios. Exact unlock conditions are to be tuned rather than hardcoded prematurely.
+
+### Late game: property and business auctions (concept only)
+- Expand the auction system to warehouses, foreclosed businesses, factories, estates and commercial properties as wealth and knowledge grow.
+- Potential uses: warehouse storage, rental income, restoration workshops, additional retail locations, personal collection estates, and eventually hosting auctions. These are candidates, not finalized mechanics or guaranteed passive returns.
+- Properties supplement, rather than substitute for, the core shop progression. Acquisition costs, recurring expenses, capacity, income, unlock gates and ownership mechanics will require a separate design/balance pass before implementation. Do not build a full property simulation in the first auction prototype.
+
+
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: browser and protected DEVTEST validation of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
+Not final: Phase A browser and protected DEVTEST validation, Day 5 sealed-lot auction prototype and backroom storage, later auction tiers and property systems, protected DEVTEST deployment of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
+- Phase A local validation passed: opposite-authenticity vases, exact UID and stale-request rejection, independent fee/disclosure, purchase/cabinet/reload, 0/3/6/9 milestones and floor, 30 guides and 9,000 rolled samples, plus four-day selective appraisal smoke (£420 cash, £59 fees). The current baseline already used per-instance flags; a type-wide carryover was not reproduced, but the appraisal action now resolves only a live UID. Browser/DEVTEST validation pending.
+- The photorealistic roster browser regression passed in PR #461; merged into main. Protected deployment verification remains pending.
+- Phase B planned acceptance: Day 5 eligibility, skip/bid/settlement/storage/reload and affordability.
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).
 - Browser verification script `devtest/tests/browser.py`: all customer cells and all item states, actual rendered image pixels, clock, appraisal, purchase, shelf, cabinet, save/reload, mobile width. Local Chromium executable unavailable, so the repository’s dedicated Brass Broker workflow runs the browser check. First CI attempt verified visible pixels for all 12 sprites and all 30 merchandise states, but the final network assertion caught a failed image request during the toggling/reload test. The revised test independently decodes all three assets and reports failed requests other than explicit known-asset cancellations. Final validation status is tracked in PR #459.
 

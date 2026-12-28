@@ -1,9 +1,16 @@
-# Steampunk Pawnshop — Game Design Bible
-**Last Lantern Workshop™ · v0.1 · 2026-12-28**
-Working title: The Brass Broker (provisional). Shop 1: The Rusty Cog.
+# Cogs & Coin™ — Game Design Bible
+**Last Lantern Workshop™ · v0.2 · 2026-12-28**
+Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
 A cozy, atmospheric Victorian steampunk trading and collecting game. Each interaction should present a decision, discovery or reward. The player operates a working-class pawnshop from behind the counter, learns to recognize curios, balances liquidity and collectibles, and eventually earns access to more prestigious shops. No public launch is authorized.
+
+## Official branding (2026-12-28)
+- Source of truth: approved [Cogs-and-Coin-Artwork-Clockwork-Source.zip](https://chatgpt.com/library?file_id=libfile_cdd92bd9e6a88191aa9a802ad316f424&account_id=personal), containing the original rotor/chain atlas artwork and renderer. No new artwork generated.
+- The logo appears on the protected game header. Creator's Workshop selector displays Cogs & Coin™. The Rusty Cog remains the shop name. No public storefront link or access-policy change.
+- The approved 8-second motion uses a synchronized mechanical click track and finishes at the exact approved upright pose; a 0.25-second hold at the stop includes a final metallic clunk. The web MP4 is cropped and compressed from the original render, not redrawn.
+- Animate once per page load, no looping. Clicking/tapping or keyboard-activating the logo replays the sequence with audio. Browser autoplay restrictions can mute the initial animation; replay is audible. Reduced-motion preference displays the static artwork until explicitly replayed. No game time, state, or save keys change.
+- Static promotional master: `devtest/branding/cogs-and-coin-static.png` (1600×480, exact approved upright frame). Web playback: `devtest/branding/cogs-and-coin-clockwork.mp4` (960×150, H.264/AAC); replay controller `devtest/branding/clockwork.js`. Both remain under the existing protected game path. Public-facing promotional placement is not part of this DEVTEST update.
 
 ## Approved visual foundation
 - Preserve protected route `brass-broker/devtest/`, existing `shop.png` (1672×941 behind-counter interior), `curios.png` (3×3 transparent item atlas), original clock, scene mask, wall cabinet and six shelves.
@@ -101,8 +108,9 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: 21 item art sprites, full economy tuning, later shops and customer behavior, final title, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Current game name/path unchanged.
+Not final: 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).
 - Browser verification script `devtest/tests/browser.py`: all customer cells and all item states, actual rendered image pixels, clock, appraisal, purchase, shelf, cabinet, save/reload, mobile width. Local Chromium executable unavailable, so the repository’s dedicated Brass Broker workflow runs the browser check. First CI attempt verified visible pixels for all 12 sprites and all 30 merchandise states, but the final network assertion caught a failed image request during the toggling/reload test. The revised test independently decodes all three assets and reports failed requests other than explicit known-asset cancellations. Final validation status is tracked in PR #459.
+

@@ -4,10 +4,10 @@ import json
 from pathlib import Path
 import subprocess
 
-GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep', 'lantern', 'luna')
+GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep', 'lantern', 'luna', 'brass')
 PREFIXES = {'my-beautiful-nightmares': 'mbn', 'route127': 'route127',
             'neon-in-the-snow': 'neon', 'combat-chess': 'chess',
-            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern', 'lunas-game': 'luna'}
+            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern', 'lunas-game': 'luna', 'brass-broker': 'brass'}
 BATCHES = {
     'chapter_five_music': 'docs/audio-archive/the-toy-factory-waltz.mp3',
     'chapter_six_music': 'docs/audio-archive/the-keeps-lullaby.mp3',
@@ -35,7 +35,7 @@ BATCHES = {
 # always checks links, responsive layout, disclosures and public launch routes.
 # Keep this explicit so new/unknown project files remain conservatively scoped.
 WEBSITE_FILES = frozenset({
-    'index.html', 'about.html', 'support.html', 'privacy.html',
+    'index.html', 'about.html', 'support.html', 'privacy.html', 'creator.html',
     'the-names-we-lost.html', 'sitemap.xml', 'robots.txt', 'styles.css',
     'workshop-nav.css', 'workshop-nav.js', 'project-release.css',
     'my-beautiful-nightmares/index.html',
@@ -67,6 +67,18 @@ WBW_RETIREMENT_WEBSITE_PATHS = frozenset({
     'tools/artwork-hosting/test_release.py',
 })
 
+# Exactly this onboarding bundle adds the Brass Broker's own test scope.
+# Other compiler/workflow edits keep the existing conservative classification.
+BRASS_BOOTSTRAP_PATHS = frozenset({
+    'creator.html',
+    '.github/workflows/direct-r2-pages.yml',
+    'tools/artwork-hosting/deployment_scope.py',
+    'tools/artwork-hosting/test_deployment_scope.py',
+    'brass-broker/devtest/index.html',
+    'brass-broker/devtest/tests/demo.cjs',
+    'brass-broker/devtest/tests/browser.py',
+})
+
 def matches(path, prefix):
     return path.startswith(prefix) if prefix.endswith('/') else path == prefix
 
@@ -76,6 +88,9 @@ def classify(paths, full=False):
     result.update(full=full, artwork=full, website=True)
     paths = tuple(paths)
     if not full and frozenset(paths) == WBW_RETIREMENT_WEBSITE_PATHS:
+        return result
+    if not full and frozenset(paths) == BRASS_BOOTSTRAP_PATHS:
+        result['brass'] = True
         return result
     for path in paths:
         parts = path.split('/')

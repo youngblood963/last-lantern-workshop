@@ -1,5 +1,5 @@
 import unittest
-from deployment_scope import classify, GAMES, BATCHES, WBW_RETIREMENT_WEBSITE_PATHS, WEBSITE_FILES
+from deployment_scope import classify, GAMES, BATCHES, WBW_RETIREMENT_WEBSITE_PATHS, WEBSITE_FILES, BRASS_BOOTSTRAP_PATHS
 from publish_changed import changed_rows
 
 class DeploymentScopeTest(unittest.TestCase):
@@ -38,6 +38,14 @@ class DeploymentScopeTest(unittest.TestCase):
         self.assertTrue(all(classify(WBW_RETIREMENT_WEBSITE_PATHS | {'lunas-game/play/game.mjs'})[game] for game in GAMES))
         self.assertTrue(all(classify(WBW_RETIREMENT_WEBSITE_PATHS, True).values()))
         self.assertTrue(all(classify(['tools/artwork-hosting/release.py'])[game] for game in GAMES))
+
+    def test_brass_broker_scope(self):
+        for paths in (BRASS_BOOTSTRAP_PATHS, {'creator.html', 'brass-broker/devtest/index.html'}, {'brass-broker/devtest/tests/demo.cjs'}):
+            scope = classify(paths)
+            self.assertTrue(scope['brass'] and scope['website'])
+            self.assertFalse(any(scope[key] for key in GAMES if key != 'brass'))
+            self.assertFalse(scope['full'] or scope['artwork'])
+        self.assertTrue(all(classify(BRASS_BOOTSTRAP_PATHS | {'tools/artwork-hosting/release.py'})[game] for game in GAMES))
 
     def test_game_and_combined(self):
         scope = classify(['my-beautiful-nightmares/devtest/app.mjs','combat-chess/devtest/game.mjs'])

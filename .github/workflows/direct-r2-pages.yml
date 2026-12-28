@@ -72,10 +72,16 @@ jobs:
       - name: Luna prototype word mechanics
         if: steps.scope.outputs.luna == 'true'
         run: node --test lunas-game/devtest/tests/*.test.mjs
+      - name: Brass Broker demo regression tests
+        if: steps.scope.outputs.brass == 'true'
+        run: node brass-broker/devtest/tests/demo.cjs
       - name: Install Chromium for post-game viewport checks
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install --with-deps chromium
+      - name: Verify Brass Broker desktop and mobile layout
+        if: steps.scope.outputs.brass == 'true'
+        run: python3 brass-broker/devtest/tests/browser.py
       - name: Verify consolidated playtest on desktop and mobile Chromium
         if: steps.scope.outputs.mbn == 'true'
         run: MBN_PREVIEW_DIR="$RUNNER_TEMP/mbn-consolidated-preview" python3 my-beautiful-nightmares/devtest/tests/final_playtest_browser.py

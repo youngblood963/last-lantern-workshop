@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+class Element{constructor(){this.style={setProperty(k,v){this[k]=v}};this.attrs={};this.classList={add(){},toggle(){}};this.children=[];this.offsetWidth=100;this.textContent=''}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}setAttribute(k,v){this.attrs[k]=v}showModal(){}close(){}}
+const storage=new Map();
+function load(){const els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});vm.runInContext(js,context);return {context,els}}
+let {context,els}=load();const r=t=>vm.runInContext(t,context),state=()=>JSON.parse(r('JSON.stringify(s)')),yes=t=>assert.equal(r(t),true,t),no=t=>assert.equal(r(t),false,t);
+assert.equal(state().cash,200);assert.equal(els.get('time').textContent,'8:00 AM');
+r('s.order=catalog.map(x=>x.id);render()');
+yes('test()');no('test()');assert.equal(state().cash,195);assert.equal(state().minute,480);no('offer(0)');no('offer(1000)');
+yes('offer(1)');assert.equal(state().current.attempts,1);assert.equal(state().minute,480);
+yes('offer(55)');assert.equal(state().cash,140);assert.equal(state().minute,525);assert.equal(els.get('time').textContent,'8:45 AM');
+yes('keep("watch")');assert.equal(state().stock.length,0);assert.equal(state().prize.id,'watch');assert.equal(state().minute,525);
+yes('pass()');yes('offer(23)');yes('pass()');assert.equal(state().phase,'market');assert.equal(state().minute,720);assert.equal(state().buyer.id,'silver');
+const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(els.get('time').textContent,'12:00 PM');
+no('sell(9999)');yes('askSale(9999)');assert.equal(state().served,4);assert.equal(state().buyer.attempts,1);
+yes('sell(s.buyer.counter)');assert.equal(state().sold,1);assert.equal(state().xp,10);assert.equal(state().prize.id,'watch');
+for(let j=0;j<4;j++)yes('skipBuyer()');assert.equal(state().phase,'closed');assert.equal(state().minute,1020);assert.equal(els.get('time').textContent,'5:00 PM');yes('closeDay()');assert.equal(state().day,2);assert.equal(state().minute,480);assert.equal(state().prize.id,'watch');
+for(let i=2;i<=3;i++){while(state().phase==='buy'){const g=JSON.parse(r('JSON.stringify(item())'));if(g.value>g.min+5&&state().cash>=g.min)yes('offer('+g.min+')');else yes('pass()')}while(state().phase==='market'){const b=state().buyer;if(b.id)yes('sell(s.buyer.max)');else yes('skipBuyer()')}yes('closeDay()')}
+assert.equal(state().phase,'end');assert.equal(state().index,12);assert.equal(state().prize.id,'watch');assert.equal(state().cash,200+state().revenue-state().cost-state().testFees-state().expenses);assert.ok(state().xp>=10);no('returnPrize()');console.log('PASS full three-day route:',state().cash,'cash,',state().xp,'XP, protected item retained.');
+r('s=fresh();s.order=catalog.map(x=>x.id);render()');for(let i=0;i<3;i++){for(let j=0;j<4;j++)yes('pass()');for(let j=0;j<5;j++)yes('skipBuyer()');yes('closeDay()')}assert.equal(state().cash,125);assert.equal(state().phase,'end');console.log('PASS pass-only route.');
+r('s=fresh();s.order=catalog.map(x=>x.id);s.cash=1000;render()');for(let j=0;j<4;j++)yes('offer(item().min)');for(let j=0;j<5;j++)yes('skipBuyer()');yes('closeDay()');yes('offer(item().min)');yes('offer(item().min)');assert.equal(state().stock.length,6);no('offer(item().min)');yes('keep(s.stock[0].id)');assert.equal(state().stock.length,5);yes('offer(item().min)');assert.equal(state().stock.length,6);no('returnPrize()');yes('pass()');assert.equal(state().phase,'market');const target=state().buyer.id;yes('keep('+JSON.stringify(target)+')');assert.equal(state().prize.id,target);assert.equal(state().buyer.id,null);no('sell(1)');assert.equal(state().stock.length,6);console.log('PASS capacity and protected active buyer checks.');
+r('s=fresh();s.order=catalog.map(x=>x.id);render()');yes('offer(55)');yes('keep("watch")');yes('pass()');yes('pass()');yes('pass()');for(let j=0;j<5;j++)yes('skipBuyer()');r('s.cash=0');yes('closeDay()');assert.equal(state().phase,'end');assert.equal(state().cash,-25);assert.equal(state().prize.id,'watch');console.log('PASS protected even during insolvency.');
+assert.equal((html.match(/data:image\/png;base64,/g)||[]).length,3);console.log('PASS 3 embedded art assets and all engine tests (DOM simulated).');

@@ -22,7 +22,7 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=['--no-sandbox'])
         for width,height in [(1440,900),(390,844)]:
-            page=browser.new_page(viewport={'width':width,'height':height})
+            page=browser.new_page(viewport={'width':width,'height':height},has_touch=width==390,is_mobile=width==390)
             response=page.goto(origin+'/',wait_until='domcontentloaded')
             assert response.ok
             assert page.locator('body').is_visible()
@@ -32,6 +32,27 @@ try:
                 path=site/unquote(parsed.path).lstrip('/')
                 assert path.is_file() or (path/'index.html').is_file(), f'Broken home link: {href}'
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Home page horizontally overflows'
+            # Shared public navigation is a website responsibility, not a game regression.
+            nav=page.locator('nav.workshop-nav-v3')
+            assert nav.locator(':scope > a').all_inner_texts()==[
+                'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
+            development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
+            more=nav.locator('details:has(a[href="/combat-chess/"])')
+            assert development.locator('summary').text_content().strip()=='In Development'
+            assert more.locator('summary').text_content().strip()=='More'
+            assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
+            assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
+            def open_menu(menu):
+                summary=menu.locator('summary')
+                summary.tap() if width==390 else summary.click()
+            open_menu(development)
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
+            open_menu(more)
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_hidden()
+            assert more.locator('a[href="/combat-chess/"]').is_visible()
+            open_menu(more)
+            assert more.locator('a[href="/combat-chess/"]').is_hidden()
+            assert nav.locator(':scope > a[href="/lunas-game/"]').is_visible()
             # The archived prototype is not part of the deployed site. Only its
             # old entry address survives, as a redirect to the public landing page.
             retired=site/'lunas-game/devtest'

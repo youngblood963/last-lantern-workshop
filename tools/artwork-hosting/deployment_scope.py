@@ -31,6 +31,26 @@ BATCHES = {
     'hide_voice': 'docs/audio-archive/lottie-hide-seek/',
     'hide_music': 'docs/audio-archive/hide-seek/',
 }
+# Public presentation files, not game runtime. The shared website browser suite
+# always checks links, responsive layout, disclosures and public launch routes.
+# Keep this explicit so new/unknown project files remain conservatively scoped.
+WEBSITE_FILES = frozenset({
+    'index.html', 'about.html', 'support.html', 'privacy.html',
+    'the-names-we-lost.html', 'sitemap.xml', 'robots.txt', 'styles.css',
+    'workshop-nav.css', 'workshop-nav.js', 'project-release.css',
+    'my-beautiful-nightmares/index.html',
+    'my-beautiful-nightmares/launch.css',
+    'my-beautiful-nightmares/storybook.css',
+    'my-beautiful-nightmares/storybook.js',
+    'route127/index.html',
+    'neon-in-the-snow/index.html', 'neon-in-the-snow/page.css',
+    'combat-chess/index.html',
+    'veiled-moon/showcase.html',
+    'metalkeep/index.html', 'metalkeep/metalkeep-theme.css',
+    'lunas-game/index.html', 'lunas-game/words.css', 'lunas-game/cover.mjs',
+    'tools/artwork-hosting/site_browser.py',
+})
+
 # Explicitly limited post-release website housekeeping bundle. The compiler
 # and browser harness are touched solely to exclude the retired prototype and
 # smoke-test the public entry. Any additional changed path restores normal
@@ -60,14 +80,13 @@ def classify(paths, full=False):
     for path in paths:
         parts = path.split('/')
         top = parts[0]
-        if path == 'support.html':
-            # The unlisted entrance is part of the prototype's integration.
-            result['luna'] = True
+        if path in WEBSITE_FILES:
+            # Support's prototype link is checked in the website smoke test.
+            # A landing page or shared navigation change is not gameplay.
+            pass
         elif top in PREFIXES:
-            # Landing-page files are website-only; unknown directories within a
-            # project are conservatively considered game runtime dependencies.
-            if len(parts) > 2 or top in ('veiled-moon', 'metalkeep', 'lantern'):
-                result[PREFIXES[top]] = True
+            # All unclassified project files may affect that project's runtime.
+            result[PREFIXES[top]] = True
         elif path.startswith('docs/artwork-hosting/') and path.endswith(('.csv', '.zip')):
             result['artwork'] = True
             for game in GAMES:

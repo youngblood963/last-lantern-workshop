@@ -32,8 +32,23 @@ try:
             def runreset():click('#reset')
             # Public landing and fixed-release play entry, without exposing DEVTEST in navigation.
             assert page.goto(origin+'/').ok
-            click('.workshop-creations summary')
-            click('nav a[href="/lunas-game/"]')
+            nav=page.locator('nav.workshop-nav-v3')
+            assert nav.locator(':scope > a').all_inner_texts()==[
+                'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
+            development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
+            more=nav.locator('details:has(a[href="/combat-chess/"])')
+            assert development.locator('summary').text_content().strip()=='In Development'
+            assert more.locator('summary').text_content().strip()=='More'
+            assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
+            assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
+            click('nav details:has(a[href="/neon-in-the-snow/"]) summary')
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
+            click('nav details:has(a[href="/combat-chess/"]) summary')
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_hidden()
+            assert more.locator('a[href="/combat-chess/"]').is_visible()
+            click('nav details:has(a[href="/combat-chess/"]) summary')
+            assert more.locator('a[href="/combat-chess/"]').is_hidden()
+            click('nav > a[href="/lunas-game/"]')
             page.wait_for_url('**/lunas-game/')
             assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
             page.wait_for_function("document.querySelector('[data-wbw-cover]').getContext('2d').getImageData(480,300,1,1).data[3] > 0")

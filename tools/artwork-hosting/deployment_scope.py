@@ -77,6 +77,7 @@ BRASS_BOOTSTRAP_PATHS = frozenset({
     'brass-broker/devtest/index.html',
     'brass-broker/devtest/tests/demo.cjs',
     'brass-broker/devtest/tests/browser.py',
+    'tools/artwork-hosting/site_browser.py',
 })
 
 def matches(path, prefix):

@@ -57,7 +57,7 @@ try:
             # The Creator P is the sole developer shortcut on public landing pages.
             # MBN deliberately keeps its published /devtest/ game URL.
             development_paths={'/route127/devtest', '/neon-in-the-snow/devtest',
-                               '/combat-chess/devtest', '/lunas-game/adventure-lab',
+                               '/combat-chess/devtest', '/lunas-game/adventure-lab', '/brass-broker/devtest',
                                '/tnwl-review-693afcc6ba.html', '/tnwl-review-693afcc6ba'}
             for landing in ('/','/route127/','/neon-in-the-snow/','/the-names-we-lost.html',
                             '/my-beautiful-nightmares/','/lunas-game/','/combat-chess/',
@@ -79,6 +79,7 @@ try:
             assert page.locator('a[href*="/lunas-game/devtest/"]').count()==0
             assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
             assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==0
+            assert page.locator('a[href*="/brass-broker/devtest"]').count()==0
             entrance=page.locator('.eyebrow a[href="/creator.html"]')
             assert entrance.count()==1 and entrance.inner_text().lower()=='p'
             entrance.click()
@@ -91,14 +92,16 @@ try:
             assert launch.is_disabled()
             options=select.locator('option:not([disabled])').evaluate_all('(items)=>items.map(item=>item.value)')
             assert options==['/neon-in-the-snow/devtest/', '/tnwl-review-693afcc6ba.html',
-                             '/route127/devtest/?cloud=1', '/lunas-game/adventure-lab/']
+                             '/route127/devtest/?cloud=1', '/lunas-game/adventure-lab/', '/brass-broker/devtest/']
             for target in options:
                 path=site/urlsplit(target).path.lstrip('/')
                 assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'
-            select.select_option('/lunas-game/adventure-lab/')
+            select.select_option('/brass-broker/devtest/')
             assert launch.is_enabled()
             launch.click()
-            page.wait_for_url('**/lunas-game/adventure-lab/')
+            page.wait_for_url('**/brass-broker/devtest/')
+            assert page.locator('h1').inner_text()=='The Rusty Cog'
+            assert page.locator('#time').inner_text()=='8:00 AM'
             print(f'{width}px: Creator entrance, responsive launcher and all development destination files passed')
             page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
             page.wait_for_url('**/lunas-game/')

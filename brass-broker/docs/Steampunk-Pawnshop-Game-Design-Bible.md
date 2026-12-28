@@ -1,5 +1,5 @@
 # Cogs & Coin™ — Game Design Bible
-**Last Lantern Workshop™ · v0.2 · 2026-12-28**
+**Last Lantern Workshop™ · v0.4 · 2026-12-28**
 Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
@@ -12,10 +12,36 @@ A cozy, atmospheric Victorian steampunk trading and collecting game. Each intera
 - Animate once per page load, no looping. Clicking/tapping or keyboard-activating the logo replays the sequence with audio. Browser autoplay restrictions can mute the initial animation; replay is audible. Reduced-motion preference displays the static artwork until explicitly replayed. No game time, state, or save keys change.
 - Static promotional master: `devtest/branding/cogs-and-coin-static.png` (1600×480, exact approved upright frame). Web playback: `devtest/branding/cogs-and-coin-clockwork.mp4` (960×150, H.264/AAC); replay controller `devtest/branding/clockwork.js`. Both remain under the existing protected game path. Public-facing promotional placement is not part of this DEVTEST update.
 
+## Official character art direction (owner-approved, 2026-12-28)
+
+**Cinematic photorealism** is the visual standard for all new and replacement character artwork. The visual reference is the owner-approved [Victorian Steampunk Portrait in a Clockwork Workshop.png](https://chatgpt.com/library?file_id=libfile_96d94ffb1e1081919f6dbbacf8113cb9&account_id=personal). Match the reference's realism and atmosphere, not a particular person's identity. This standard supersedes the illustrative style of the initial sprite roster without invalidating the approved roster or gameplay.
+
+### Character production standards
+- Realistic human faces, expressions, anatomy and proportions; natural variation in age, build and individual features.
+- Detailed Victorian steampunk clothing appropriate to profession, social station and setting; believable mechanical accessories rather than arbitrary decorative gears.
+- Natural material textures (fabric, leather, metal, skin) and warm, cinematic lighting compatible with the established shop interior.
+- Transparent sprite backgrounds; clean alpha edges, consistent scale, camera perspective and placement from behind the shop counter.
+- Preserve existing roster IDs, distinct identities, names, visitor behaviors and functionality when artwork is replaced. Appearance is not evidence of honesty, item authenticity or transaction intent.
+
+### Social-class progression
+| Shop | Customer art and social direction |
+|---|---|
+| 1 — The Rusty Cog | Working-class citizens, scavengers, thieves and struggling tradespeople; worn practical clothing and tools. |
+| 2 — Name TBD | Successful merchants, engineers and skilled professionals; well-maintained professional clothing and trade-specific accessories. |
+| 3 — Name TBD | Wealthy collectors, aristocrats and prestigious inventors; refined garments, exceptional craftsmanship and prestigious mechanical accessories. |
+
+The progression is a visual and world-building standard, not a change to implemented economy, visitor selection, rarity weights or unlock conditions. Shops 2 and 3 remain planned.
+
+### Photorealistic roster replacement (owner-authorized, 2026-12-28)
+The owner-approved [Hopeful Victorian Street Urchin Customer.png](https://chatgpt.com/library?file_id=libfile_b064d71b48c8819181ac4fedc20ded0c&account_id=personal) is retained byte-for-byte as the source master, cropped and uniformly scaled only for the production atlas. The owner authorized Vesper to replace the other eleven sprites independently, superseding the earlier individual artwork approval requirement. These replacement designs preserve the original characters' age ranges, distinct faces, occupations, silhouettes and working-class Victorian steampunk clothing. All twelve IDs, sprite indices, budgets, preferences, dialogue and other engine behaviors remain unchanged.
+- Production source pack: [The-Rusty-Cog-Photorealistic-Customer-Sprites.zip](https://chatgpt.com/library?file_id=libfile_c426c4c5f2008191b76a35ce75ab1b78&account_id=personal). Includes exact approved urchin master, three transparent source sheets, normalized atlas, manifest and placement review.
+- The production atlas is 1440×1620 lossily compressed WebP with transparency, with twelve 360×540 cells in the original 4×3 order. Scale and baseline are consistent, with shorter street urchin and pensioner; taller top-hatted gentleman. No changes to camera, counter mask, scene layout or game code.
+- All 12 cells passed alpha, dimensions, crop and distinct ID/order checks. [Placement review](https://chatgpt.com/library?file_id=libfile_c9cc8548c95081919419f415457c8652&account_id=personal) uses the actual shop background and CSS placement/counter clipping; it is a static simulation rather than a browser screenshot. Node gameplay regression suite passed. Run the existing twelve-customer browser drawing tests and protected DEVTEST validation before declaring the rollout live.
+
 ## Approved visual foundation
 - Preserve protected route `brass-broker/devtest/`, existing `shop.png` (1672×941 behind-counter interior), `curios.png` (3×3 transparent item atlas), original clock, scene mask, wall cabinet and six shelves.
 - Clock starts 08:00; nine visits consume 45/75/50/70/50/70/45/75/60 minutes. Closes at 17:00. The lighting anchors interpolate at 08:00, 12:00, 15:00 and 17:00 using existing window, lamp and furnace layers. Inspection, price deliberation, appraisal and cabinet actions consume no time.
-- Approved customer pack: `The-Rusty-Cog-Customer-Sprites.zip` / `The-Rusty-Cog-Customer-Roster.html`, Library. Manifest `customer-roster.json` retained beside normalized 4×3 transparent WebP atlas `customer-roster.webp`. Only the 12 manifest cells are used. Source rectangles are authoritative; all characters are shown at matched height, with the street urchin and elderly pensioner a little shorter.
+- Photorealistic customer pack: `The-Rusty-Cog-Photorealistic-Customer-Sprites.zip`, Library. Manifest `customer-roster.json` and normalized 4×3 transparent WebP atlas `customer-roster.webp` preserve the existing 12-cell mapping. The earlier illustrative source pack remains archived as legacy art, not the new visual standard.
 - Existing item art is reused, not redrawn. The 21 new missing objects are represented by a clearly labelled **Art pending** card in the prototype, not a borrowed image or a claim of completed art. These are the exact outstanding sprite requests below.
 
 ## Customer roster
@@ -108,7 +134,7 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
+Not final: browser and protected DEVTEST validation of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).

@@ -23,3 +23,13 @@ group('appraisal persists across purchase, save/reload and new run legacy isolat
 group('four day seeded mixed playthrough, clock, stock persistence, accounting',()=>{reset(77);const seen=new Set();for(let day=1;day<=4;day++){const order=state().order;assert.equal(new Set(order).size,9);while(state().phase!=='closed'){const st=state();seen.add(st.phase);if(st.phase==='buy'){let min=r('effectiveMin()');if(st.stock.length<6&&st.cash>=min+25&&st.visit.item.value>min)yes('offer('+min+')');else yes('pass()')}else if(st.visit.uid)yes('sell(s.visit.max)');else yes('skipBuyer()');assert.equal(state().served,st.served+1)}assert.equal(state().minute,1020);assert.equal(els.get('time').textContent,'5:00 PM');const stock=state().stock.map(x=>x.uid);yes('closeDay()');assert.equal(state().day,day+1);assert.equal(state().minute,480);assert.deepEqual(state().stock.map(x=>x.uid),stock);assert.equal(state().cash,200+state().revenue-state().cost-state().testFees-state().expenses);assert.ok(r('valid(s)'))}assert.equal(seen.size,2);console.log('  ending cash',state().cash,'XP',state().xp)});
 group('insolvency preserves cabinet',()=>{reset();setter();yes('offer(25)');yes('keep(s.stock[0].uid)');while(state().phase!=='closed'){if(state().phase==='buy')yes('pass()');else yes('skipBuyer()')}r('s.cash=0');yes('closeDay()');assert.equal(state().phase,'end');assert.equal(state().cash,-25);assert.ok(state().prize);no('returnPrize()')});
 group('all existing local assets and explicit missing-art fallback',()=>{for(const f of ['shop.png','curios.png','customer-roster.webp']){assert.ok(html.includes('./'+f));assert.ok(fs.statSync(require('node:path').join(__dirname,'../'+f)).size>100)}assert.equal(r('catalog.filter(g=>g.art===null).length'),21);assert.ok(html.includes('Art pending'))});
+
+group('photorealistic atlas manifest preserves every stable customer ID and cell',()=>{
+ const m=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../customer-roster.json'),'utf8'));
+ assert.deepEqual([m.atlas.width,m.atlas.height,m.atlas.columns,m.atlas.rows,m.atlas.cell_width,m.atlas.cell_height],[1440,1620,4,3,360,540]);
+ assert.equal(m.characters.length,12);
+ assert.deepEqual(m.characters.map(({id,name,sprite})=>({id,name,sprite})),j('people.map(({id,name,sprite})=>({id,name,sprite}))'));
+ m.characters.forEach((c,i)=>{assert.equal(c.atlas_column,i%4);assert.equal(c.atlas_row,Math.floor(i/4));assert.deepEqual(c.normalized_rect,{x:i%4*360,y:Math.floor(i/4)*540,width:360,height:540})});
+ assert.equal(m.characters[0].id,'street-urchin');
+ assert.equal(m.approved_urchin_library_file_id,'libfile_b064d71b48c8819181ac4fedc20ded0c');
+});

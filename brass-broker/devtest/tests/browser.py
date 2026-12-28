@@ -69,7 +69,8 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'curios.png')
     print('PASS 30 merchandise counter/panel states')
     page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
-    page.get_by_role('button',name='Appraise · £5').click()
+    assert page.locator('.price-guide .guide-line').count()==5
+    page.get_by_role('button',name='Appraise · £15').click()
     assert page.locator('#time').inner_text()=='8:00 AM'
     page.get_by_role('button',name='Pay £40').click()
     assert page.locator('#time').inner_text()=='8:45 AM'

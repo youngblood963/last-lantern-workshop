@@ -60,7 +60,28 @@ try:
             assert page.goto(origin+'/support.html',wait_until='domcontentloaded').ok
             assert page.locator('a[href*="/lunas-game/devtest/"]').count()==0
             assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
-            assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==1
+            assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==0
+            entrance=page.locator('.eyebrow a[href="/creator.html"]')
+            assert entrance.count()==1 and entrance.inner_text().lower()=='p'
+            entrance.click()
+            page.wait_for_url('**/creator.html')
+            assert page.locator('h1').inner_text()=='Creator’s Workshop'
+            assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+            select=page.locator('#project')
+            launch=page.locator('#launch')
+            assert launch.is_disabled()
+            options=select.locator('option:not([disabled])').evaluate_all('(items)=>items.map(item=>item.value)')
+            assert options==['/neon-in-the-snow/devtest/', '/tnwl-review-693afcc6ba.html',
+                             '/route127/devtest/?cloud=1', '/combat-chess/devtest/', '/lunas-game/adventure-lab/']
+            for target in options:
+                path=site/urlsplit(target).path.lstrip('/')
+                assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'
+            select.select_option('/lunas-game/adventure-lab/')
+            assert launch.is_enabled()
+            launch.click()
+            page.wait_for_url('**/lunas-game/adventure-lab/')
+            print(f'{width}px: Creator entrance, responsive launcher and all development destination files passed')
             page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
             page.wait_for_url('**/lunas-game/')
             assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'

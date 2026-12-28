@@ -43,6 +43,15 @@ with sync_playwright() as p:
     assert page.title()=='Cogs & Coin™ — The Rusty Cog'
     assert page.locator('#brand-motion').evaluate('(v)=>v.paused && !v.loop')
     assert page.locator('#brand-replay').is_visible()
+    # Validate source atlas size and transparency before checking the live CSS rendering.
+    atlas=Image.open(file.parent/'customer-roster.webp').convert('RGBA')
+    assert atlas.size==(1440,1620)
+    for i in range(12):
+        x,y=(i%4)*360,(i//4)*540
+        alpha=atlas.crop((x,y,x+360,y+540)).getchannel('A')
+        histogram=alpha.histogram()
+        assert sum(histogram[:16])>360*540*.20
+        assert sum(histogram[129:])>360*540*.10
     # Each approved customer cell is visibly drawn against the actual shop.
     for i in range(12):
         name=page.evaluate("""i=>{s.order[0]=people[i].id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)

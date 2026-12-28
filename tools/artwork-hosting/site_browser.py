@@ -26,6 +26,7 @@ try:
             response=page.goto(origin+'/',wait_until='domcontentloaded')
             assert response.ok
             assert page.locator('body').is_visible()
+            assert page.locator('a[href*="/combat-chess/devtest/"]').count()==0
             for href in page.locator('a[href]').evaluate_all('a=>a.map(e=>e.href)'):
                 parsed=urlsplit(href)
                 if parsed.netloc != urlsplit(origin).netloc: continue
@@ -73,7 +74,7 @@ try:
             assert launch.is_disabled()
             options=select.locator('option:not([disabled])').evaluate_all('(items)=>items.map(item=>item.value)')
             assert options==['/neon-in-the-snow/devtest/', '/tnwl-review-693afcc6ba.html',
-                             '/route127/devtest/?cloud=1', '/combat-chess/devtest/', '/lunas-game/adventure-lab/']
+                             '/route127/devtest/?cloud=1', '/lunas-game/adventure-lab/']
             for target in options:
                 path=site/urlsplit(target).path.lstrip('/')
                 assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'

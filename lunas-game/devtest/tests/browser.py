@@ -32,8 +32,21 @@ try:
             def runreset():click('#reset')
             # Public landing and fixed-release play entry, without exposing DEVTEST in navigation.
             assert page.goto(origin+'/').ok
-            click('.workshop-creations summary')
-            click('nav a[href="/lunas-game/"]')
+            nav=page.locator('nav.workshop-nav-v3')
+            assert nav.locator(':scope > a').all_inner_texts()==[
+                'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
+            development=nav.locator('details').filter(has=page.get_by_text('In Development',exact=True))
+            more=nav.locator('details').filter(has=page.get_by_text('More',exact=True))
+            assert development.locator('a').all_inner_texts()==['Neon in the Snow','The Names We Lost']
+            assert more.locator('a').all_inner_texts()==['Route 127 Chess','MetalKeep','Veiled Moon']
+            click('nav summary:text-is("In Development")')
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
+            click('nav summary:text-is("More")')
+            assert development.locator('a[href="/neon-in-the-snow/"]').is_hidden()
+            assert more.locator('a[href="/combat-chess/"]').is_visible()
+            click('nav summary:text-is("More")')
+            assert more.locator('a[href="/combat-chess/"]').is_hidden()
+            click('nav > a[href="/lunas-game/"]')
             page.wait_for_url('**/lunas-game/')
             assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
             page.wait_for_function("document.querySelector('[data-wbw-cover]').getContext('2d').getImageData(480,300,1,1).data[3] > 0")

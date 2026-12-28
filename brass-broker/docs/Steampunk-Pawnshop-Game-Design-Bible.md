@@ -1,5 +1,5 @@
 # Cogs & Coin™ — Game Design Bible
-**Last Lantern Workshop™ · v0.2 · 2026-12-28**
+**Last Lantern Workshop™ · v0.3 · 2026-12-28**
 Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
@@ -12,10 +12,33 @@ A cozy, atmospheric Victorian steampunk trading and collecting game. Each intera
 - Animate once per page load, no looping. Clicking/tapping or keyboard-activating the logo replays the sequence with audio. Browser autoplay restrictions can mute the initial animation; replay is audible. Reduced-motion preference displays the static artwork until explicitly replayed. No game time, state, or save keys change.
 - Static promotional master: `devtest/branding/cogs-and-coin-static.png` (1600×480, exact approved upright frame). Web playback: `devtest/branding/cogs-and-coin-clockwork.mp4` (960×150, H.264/AAC); replay controller `devtest/branding/clockwork.js`. Both remain under the existing protected game path. Public-facing promotional placement is not part of this DEVTEST update.
 
+## Official character art direction (owner-approved, 2026-12-28)
+
+**Cinematic photorealism** is the visual standard for all new and replacement character artwork. The visual reference is the owner-approved [Victorian Steampunk Portrait in a Clockwork Workshop.png](https://chatgpt.com/library?file_id=libfile_96d94ffb1e1081919f6dbbacf8113cb9&account_id=personal). Match the reference's realism and atmosphere, not a particular person's identity. This standard supersedes the illustrative style of the initial sprite roster without invalidating the approved roster or gameplay.
+
+### Character production standards
+- Realistic human faces, expressions, anatomy and proportions; natural variation in age, build and individual features.
+- Detailed Victorian steampunk clothing appropriate to profession, social station and setting; believable mechanical accessories rather than arbitrary decorative gears.
+- Natural material textures (fabric, leather, metal, skin) and warm, cinematic lighting compatible with the established shop interior.
+- Transparent sprite backgrounds; clean alpha edges, consistent scale, camera perspective and placement from behind the shop counter.
+- Preserve existing roster IDs, distinct identities, names, visitor behaviors and functionality when artwork is replaced. Appearance is not evidence of honesty, item authenticity or transaction intent.
+
+### Social-class progression
+| Shop | Customer art and social direction |
+|---|---|
+| 1 — The Rusty Cog | Working-class citizens, scavengers, thieves and struggling tradespeople; worn practical clothing and tools. |
+| 2 — Name TBD | Successful merchants, engineers and skilled professionals; well-maintained professional clothing and trade-specific accessories. |
+| 3 — Name TBD | Wealthy collectors, aristocrats and prestigious inventors; refined garments, exceptional craftsmanship and prestigious mechanical accessories. |
+
+The progression is a visual and world-building standard, not a change to implemented economy, visitor selection, rarity weights or unlock conditions. Shops 2 and 3 remain planned.
+
+### Existing sprite transition
+The current 12-character roster, source atlas, normalized sprite atlas and functionality remain intact as the interim development assets. Syn and Luna will create the replacement cinematic photorealistic artwork in a separate creative session. Vesper must not independently regenerate or substitute these sprites, alter their IDs or delay current engine development for art production. On owner approval of the replacements, install them against the existing roster mapping and rerun scale, crop, transparent-background and in-game placement checks.
+
 ## Approved visual foundation
 - Preserve protected route `brass-broker/devtest/`, existing `shop.png` (1672×941 behind-counter interior), `curios.png` (3×3 transparent item atlas), original clock, scene mask, wall cabinet and six shelves.
 - Clock starts 08:00; nine visits consume 45/75/50/70/50/70/45/75/60 minutes. Closes at 17:00. The lighting anchors interpolate at 08:00, 12:00, 15:00 and 17:00 using existing window, lamp and furnace layers. Inspection, price deliberation, appraisal and cabinet actions consume no time.
-- Approved customer pack: `The-Rusty-Cog-Customer-Sprites.zip` / `The-Rusty-Cog-Customer-Roster.html`, Library. Manifest `customer-roster.json` retained beside normalized 4×3 transparent WebP atlas `customer-roster.webp`. Only the 12 manifest cells are used. Source rectangles are authoritative; all characters are shown at matched height, with the street urchin and elderly pensioner a little shorter.
+- Current interim customer pack (preserve until Syn and Luna approve the photorealistic replacement art): `The-Rusty-Cog-Customer-Sprites.zip` / `The-Rusty-Cog-Customer-Roster.html`, Library. Manifest `customer-roster.json` retained beside normalized 4×3 transparent WebP atlas `customer-roster.webp`. Only the 12 manifest cells are used. Source rectangles are authoritative; all characters are shown at matched height, with the street urchin and elderly pensioner a little shorter.
 - Existing item art is reused, not redrawn. The 21 new missing objects are represented by a clearly labelled **Art pending** card in the prototype, not a borrowed image or a claim of completed art. These are the exact outstanding sprite requests below.
 
 ## Customer roster
@@ -108,7 +131,7 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
+Not final: owner-produced photorealistic replacement customer sprites, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).

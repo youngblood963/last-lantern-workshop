@@ -29,17 +29,20 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','curios.png','customer-roster.webp'))
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','curios.png','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','curios.png','customer-roster.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','curios.png','customer-roster.webp','branding/cogs-and-coin-static.png'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
     decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
+    assert page.title()=='Cogs & Coin™ — The Rusty Cog'
+    assert page.locator('#brand-motion').evaluate('(v)=>v.paused && !v.loop')
+    assert page.locator('#brand-replay').is_visible()
     # Each approved customer cell is visibly drawn against the actual shop.
     for i in range(12):
         name=page.evaluate("""i=>{s.order[0]=people[i].id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)
@@ -75,5 +78,20 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
     assert not errors,errors
+    # A separate normal-motion navigation proves once-per-load playback and replay.
+    motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
+    motion.on('pageerror',lambda e:errors.append(str(e)))
+    motion.goto(file.as_uri())
+    motion.wait_for_function("document.querySelector('#brand-motion').currentTime > 0.2 && document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
+    assert motion.locator('#brand-motion').evaluate('(v)=>!v.loop && v.duration>8 && v.duration<9')
+    motion.wait_for_function("document.querySelector('#brand-motion').ended && !document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
+    assert motion.locator('#time').inner_text()=='8:00 AM'
+    motion.get_by_role('button',name='Cogs & Coin™ — replay clockwork logo').click()
+    motion.wait_for_function("(()=>{const v=document.querySelector('#brand-motion');return !v.muted && !v.paused && v.currentTime>0.1 && v.currentTime<3})()",timeout=10000)
+    motion.wait_for_function("document.querySelector('#brand-motion').ended && !document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
+    assert motion.locator('#time').inner_text()=='8:00 AM'
+    assert not errors,errors
+    print('PASS branding: initial playback, exact upright still, non-looping replay with audio, reduced motion and unchanged clock')
     browser.close()
 print('PASS browser: clock, appraise, trade, shelf, cabinet, save/reload, mobile width and all assets.')
+

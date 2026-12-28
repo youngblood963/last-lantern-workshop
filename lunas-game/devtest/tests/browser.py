@@ -35,16 +35,18 @@ try:
             nav=page.locator('nav.workshop-nav-v3')
             assert nav.locator(':scope > a').all_inner_texts()==[
                 'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
-            development=nav.locator('details').filter(has=page.get_by_text('In Development',exact=True))
-            more=nav.locator('details').filter(has=page.get_by_text('More',exact=True))
-            assert development.locator('a').all_inner_texts()==['Neon in the Snow','The Names We Lost']
-            assert more.locator('a').all_inner_texts()==['Route 127 Chess','MetalKeep','Veiled Moon']
-            click('nav summary:text-is("In Development")')
+            development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
+            more=nav.locator('details:has(a[href="/combat-chess/"])')
+            assert development.locator('summary').text_content().strip()=='In Development'
+            assert more.locator('summary').text_content().strip()=='More'
+            assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
+            assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
+            click('nav details:has(a[href="/neon-in-the-snow/"]) summary')
             assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
-            click('nav summary:text-is("More")')
+            click('nav details:has(a[href="/combat-chess/"]) summary')
             assert development.locator('a[href="/neon-in-the-snow/"]').is_hidden()
             assert more.locator('a[href="/combat-chess/"]').is_visible()
-            click('nav summary:text-is("More")')
+            click('nav details:has(a[href="/combat-chess/"]) summary')
             assert more.locator('a[href="/combat-chess/"]').is_hidden()
             click('nav > a[href="/lunas-game/"]')
             page.wait_for_url('**/lunas-game/')

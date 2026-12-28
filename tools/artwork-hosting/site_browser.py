@@ -54,6 +54,23 @@ try:
             open_menu(more)
             assert more.locator('a[href="/combat-chess/"]').is_hidden()
             assert nav.locator(':scope > a[href="/lunas-game/"]').is_visible()
+            # The Creator P is the sole developer shortcut on public landing pages.
+            # MBN deliberately keeps its published /devtest/ game URL.
+            development_paths={'/route127/devtest', '/neon-in-the-snow/devtest',
+                               '/combat-chess/devtest', '/lunas-game/adventure-lab',
+                               '/tnwl-review-693afcc6ba.html', '/tnwl-review-693afcc6ba'}
+            for landing in ('/','/route127/','/neon-in-the-snow/','/the-names-we-lost.html',
+                            '/my-beautiful-nightmares/','/lunas-game/','/combat-chess/',
+                            '/metalkeep/','/veiled-moon/showcase.html','/about.html'):
+                assert page.goto(origin+landing,wait_until='domcontentloaded').ok, landing
+                destinations=page.locator('a[href]').evaluate_all('(links)=>links.map(a=>a.href)')
+                for href in destinations:
+                    parsed=urlsplit(href)
+                    if parsed.netloc != urlsplit(origin).netloc: continue
+                    path=unquote(parsed.path).rstrip('/')
+                    assert not any(path==dev or path.startswith(dev+'/') for dev in development_paths), f'Redundant developer link on {landing}'
+                if landing=='/':
+                    assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
             # The archived prototype is not part of the deployed site. Only its
             # old entry address survives, as a redirect to the public landing page.
             retired=site/'lunas-game/devtest'

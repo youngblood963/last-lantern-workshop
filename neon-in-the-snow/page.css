@@ -18,11 +18,6 @@ body.neon-teaser .neon-stage{position:relative;isolation:isolate;flex:1 1 auto;m
 .snowfall-far{opacity:.24;filter:blur(.3px);animation:snow-drift 26s linear infinite}
 .snowfall-near{background-size:470px 290px;opacity:.26;transform:rotate(3deg);animation:snow-drift 38s linear infinite}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.neon-secret{position:fixed;z-index:30;left:0;bottom:0;width:54px;height:54px;opacity:0;outline:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.neon-secret:hover,.neon-secret:focus-visible{opacity:1}
-.neon-secret::after{content:"";position:absolute;left:9px;bottom:9px;width:5px;height:5px;border-radius:50%;background:#9cefff;box-shadow:0 0 8px 3px #79ddffb8;opacity:0;transition:opacity .2s ease}
-.neon-secret:hover::after,.neon-secret:focus-visible::after{opacity:.7}
-.neon-secret:focus-visible{outline:2px solid #b5efff;outline-offset:-5px;border-radius:4px}
 @keyframes neon-flicker{
   0%,34%,37%,41%,53%,57%,100%{opacity:1}
   35%{opacity:.75}
@@ -70,5 +65,4 @@ body.neon-teaser .neon-stage{position:relative;isolation:isolate;flex:1 1 auto;m
 @media(prefers-reduced-motion:reduce){
  .neon-glow{animation:none;opacity:1}
  .snowfall-far,.snowfall-near{animation:none;display:none}
- .neon-secret::after{transition:none}
 }

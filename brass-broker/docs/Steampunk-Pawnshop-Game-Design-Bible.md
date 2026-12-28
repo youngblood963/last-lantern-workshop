@@ -1,5 +1,5 @@
 # Cogs & Coin™ — Game Design Bible
-**Last Lantern Workshop™ · v0.6 · 2026-12-28**
+**Last Lantern Workshop™ · v0.7 · 2026-12-28**
 Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
@@ -157,7 +157,14 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 - **Knowledge progression:** improve identification, negotiation and auction judgment through experience and deliberate information gathering; knowledge helps qualify for later shops. Do not let cash alone bypass the knowledge gates.
 - Open-ended play remains the intended direction. No forced campaign ending tied to the first auction or shop upgrade.
 
-## Auctions and future property system (owner-approved direction; not implemented)
+## Auctions and future property system (owner-approved direction; Phase B private prototype)
+
+### Phase B review build (separate from Phase A release)
+- Three sealed bank boxes on day 5 and every fifth day, available before first completed ordinary visit. No real-time wait or clock change. Boxes contain 1/2/3 objects, with £10/15/20 opening lead bids; £5 raises and per-lot rival ceilings. Player retains £25 rent reserve. First completed shop visit skips unfinished lots.
+- Auction-only provisional rarity weights 62/29/8/1/0; existing normal-shop rarity, independent authenticity and condition remain unchanged. Sealed contents and rival ceilings are saved on first attendance, revealed only for a won lot. A single synchronous cash settlement allocates cost evenly by item with integer remainder; no appraisal/XP for winning alone.
+- Six backroom spaces, manual transfers to selling shelves; no bidding when winnings cannot fit. Appraisals use exact live UIDs in storage. Rent liquidates shelf stock first, then backroom if needed, never the cabinet. Valid legacy v2 saves retain existing state and initialize empty storage/auction history, same key and no reset.
+- Temporary modal uses existing shop assets and brass UI, no final auction scene art. All 19 Node groups passed, including legacy, Day 5/10, skip, win, repeat, liquidity/storage, transfer and reload. Seeded Day 5 cash £420 → £395 after first lot; test oracle not a guarantee of typical viability. Browser coverage added but not yet verified; review build is not authorized for release until owner reviews the parameters.
+- Later tiers, property systems and shop expansion remain plan only.
 
 ### Early game: sealed-lot auctions
 - Make an optional auction available each fifth in-game day, starting Day 5, as an alternate source of stock rather than a required visit. No obligation to bid or win. The ordinary shop/trading path remains viable.
@@ -177,12 +184,12 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: Phase A browser and protected DEVTEST validation, Day 5 sealed-lot auction prototype and backroom storage, later auction tiers and property systems, protected DEVTEST deployment of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
+Not final: Phase A protected DEVTEST deployment verification, Phase B sealed-lot auction prototype owner review/browser verification, later auction tiers and property systems, protected DEVTEST deployment of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
-- Phase A local validation passed: opposite-authenticity vases, exact UID and stale-request rejection, independent fee/disclosure, purchase/cabinet/reload, 0/3/6/9 milestones and floor, 30 guides and 9,000 rolled samples, plus four-day selective appraisal smoke (£420 cash, £59 fees). The current baseline already used per-instance flags; a type-wide carryover was not reproduced, but the appraisal action now resolves only a live UID. Browser/DEVTEST validation pending.
+- Phase A local validation passed: opposite-authenticity vases, exact UID and stale-request rejection, independent fee/disclosure, purchase/cabinet/reload, 0/3/6/9 milestones and floor, 30 guides and 9,000 rolled samples, plus four-day selective appraisal smoke (£420 cash, £59 fees). The current baseline already used per-instance flags; a type-wide carryover was not reproduced, but the appraisal action now resolves only a live UID. Phase A desktop/mobile browser and website-link CI passed in PR #462; merged into main. Protected DEVTEST deployment verification pending.
 - The photorealistic roster browser regression passed in PR #461; merged into main. Protected deployment verification remains pending.
-- Phase B planned acceptance: Day 5 eligibility, skip/bid/settlement/storage/reload and affordability.
+- Phase B local acceptance passed; private draft browser checks pending; no auction deployment before owner review.
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).
 - Browser verification script `devtest/tests/browser.py`: all customer cells and all item states, actual rendered image pixels, clock, appraisal, purchase, shelf, cabinet, save/reload, mobile width. Local Chromium executable unavailable, so the repository’s dedicated Brass Broker workflow runs the browser check. First CI attempt verified visible pixels for all 12 sprites and all 30 merchandise states, but the final network assertion caught a failed image request during the toggling/reload test. The revised test independently decodes all three assets and reports failed requests other than explicit known-asset cancellations. Final validation status is tracked in PR #459.
 

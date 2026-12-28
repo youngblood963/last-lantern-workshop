@@ -88,6 +88,25 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
     assert not errors,errors
+    # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
+    page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
+    page.get_by_role('button',name='Auction today').click()
+    assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
+    assert page.get_by_role('button',name='Withdraw',exact=True).count()==1
+    for i in range(12):
+        if page.evaluate("auctionToday().lots[0].status==='won'"):break
+        page.get_by_role('button',name='Raise to',exact=False).click()
+    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && s.minute===480")
+    assert page.get_by_text('Won for',exact=False).is_visible()
+    page.get_by_role('button',name='Return to shop').click()
+    page.reload()
+    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && valid(s)")
+    page.get_by_role('button',name='Backroom 1/6').click()
+    page.get_by_role('button',name='Move to shelf').click()
+    assert page.evaluate("s.backroom.length===0 && s.stock.length===1 && s.minute===480")
+    page.get_by_role('button',name='Close',exact=True).click()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors,errors
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))

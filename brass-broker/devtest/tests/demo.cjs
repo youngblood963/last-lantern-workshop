@@ -56,3 +56,31 @@ group('four-day paid appraisal economy smoke test (selective appraisals)',()=>{
  reset(77);for(let d=1;d<=4;d++){while(state().phase!=='closed'){const st=state();if(st.phase==='buy'){const min=r('effectiveMin()');if(st.stock.length<6&&st.cash>=min+25&&st.visit.item.value>min){if(st.appraisals<d&&st.cash>=min+25+r('fee()'))yes('test()');yes('offer('+min+')')}else yes('pass()')}else if(st.visit.uid)yes('sell(s.visit.max)');else yes('skipBuyer()')}yes('closeDay()');assert.notEqual(state().phase,'end');assert.equal(state().cash,200+state().revenue-state().cost-state().testFees-state().expenses)}console.log('  selective appraisal cash',state().cash,'paid',state().appraisals,'fees',state().testFees);
 });
 console.log('PRICE GUIDE JSON '+JSON.stringify(j('catalog.map(g=>({id:g.id,name:g.name,rows:priceGuide(g)}))')));
+group('auction v2 compatibility, first opening Day 5, sealed contents and reload',()=>{
+ reset(77);assert.equal(r('openAuction()'),null);
+ const legacy=state();delete legacy.backroom;delete legacy.auctions;storage.set('llw.brassbroker.phase1.v2',JSON.stringify(legacy));({context,els}=load());assert.deepEqual(state().stock,legacy.stock);assert.deepEqual(state().backroom,[]);assert.equal(state().cash,legacy.cash);
+ r('s.day=5;render()');assert.equal(r('auctionEligible()'),true);r('openAuction()');let a=state().auctions[0];assert.equal(a.lots.length,3);assert.deepEqual(a.lots.map(x=>x.quantity),[1,2,3]);assert.equal(r('valid(s)'),true);r('auctionDialog()');let presented=els.get('dialog-body').children.map(x=>x.textContent+' '+x.children.map(y=>y.textContent).join(' ')).join(' ');assert.ok(!a.lots.some(l=>l.contents.some(x=>presented.includes(r('lookup('+JSON.stringify(x.id)+').name')))));
+ const before=state();({context,els}=load());assert.deepEqual(state(),before);r('openAuction()');assert.deepEqual(state(),before);
+ yes('withdrawLot(currentLot().id,currentLot().bid)');assert.equal(state().auctions[0].lots[0].status,'lost');assert.equal(state().cash,before.cash);
+ yes('skipAuction()');assert.equal(state().auctions[0].lots[1].status,'skipped');assert.equal(r('currentLot()'),undefined);assert.equal(r('valid(s)'),true);
+});
+group('auction actual settlement, cost allocation, repeat prevention, storage and appraisal reload',()=>{
+ reset(2);r('s.day=5;s.cash=200;openAuction();render()');yes('withdrawLot(currentLot().id,currentLot().bid)');const initial=state(),l=initial.auctions[0].lots[1];
+ while(r('currentLot()?.id===2'))yes('raiseLot(currentLot().id,currentLot().bid)');
+ const won=state().auctions[0].lots[1];assert.equal(won.status,'won');assert.equal(won.paid,won.bid);assert.equal(won.contents,null);assert.equal(state().cash,initial.cash-won.paid);assert.equal(state().cost,initial.cost+won.paid);assert.deepEqual(state().backroom.map(x=>x.uid),won.received);assert.equal(state().backroom.reduce((a,b)=>a+b.paid,0),won.paid);assert.equal(state().minute,480);assert.equal(state().served,0);
+ const before=state();no('raiseLot(2,'+l.bid+')');assert.deepEqual(state(),before);({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('valid(s)'),true);
+ const uid=won.received[0];yes('assess('+JSON.stringify(uid)+')');yes('moveToShelf('+JSON.stringify(uid)+')');assert.equal(state().stock[0].appraised,true);yes('keep('+JSON.stringify(uid)+')');assert.equal(state().prize.uid,uid);const after=state();({context,els}=load());assert.deepEqual(state(),after);
+});
+group('auction insufficient funds, full backroom, full shelves, skip via normal trade and later eligibility',()=>{
+ reset(3);r('s.day=5;s.cash=25;openAuction();render()');const before=state();no('raiseLot(currentLot().id,currentLot().bid)');assert.deepEqual(state(),before);
+ r('s.cash=200;s.backroom=Array.from({length:6},()=>makeInstance(lookup("vase")));render()');const full=state();no('raiseLot(currentLot().id,currentLot().bid)');assert.deepEqual(state(),full);
+ r('s.stock=Array.from({length:6},()=>makeInstance(lookup("watch")));render()');no('moveToShelf(s.backroom[0].uid)');assert.equal(state().backroom.length,6);
+ r('s.stock.pop();render()');yes('moveToShelf(s.backroom[0].uid)');assert.equal(state().stock.length,6);assert.equal(state().backroom.length,5);assert.equal(r('bidAllowed(currentLot())'),true);
+ // Ordinary first visit closes the window; all unbid lots are skipped.
+ setter();yes('pass()');assert.equal(r('auctionEligible()'),false);assert.ok(state().auctions[0].lots.every(l=>l.status==='skipped'));assert.equal(r('openAuction()'),null);assert.equal(r('valid(s)'),true);
+ r('s.day=10;s.served=0;s.minute=480;openVisit();render()');assert.equal(r('auctionEligible()'),true);r('openAuction()');assert.equal(state().auctions.length,2);assert.equal(r('valid(s)'),true);
+});
+group('day five from actual four-day trading smoke: affordable one lot with rent reserve',()=>{
+ reset(77);for(let d=1;d<=4;d++){while(state().phase!=='closed'){const st=state();if(st.phase==='buy'){const min=r('effectiveMin()');if(st.stock.length<6&&st.cash>=min+25&&st.visit.item.value>min){if(st.appraisals<d&&st.cash>=min+25+r('fee()'))yes('test()');yes('offer('+min+')')}else yes('pass()')}else if(st.visit.uid)yes('sell(s.visit.max)');else yes('skipBuyer()')}yes('closeDay()')}
+ assert.equal(state().day,5);r('openAuction()');const before=state().cash;while(r('currentLot()?.id===1'))yes('raiseLot(currentLot().id,currentLot().bid)');assert.equal(state().auctions[0].lots[0].status,'won');assert.ok(state().cash>=25);console.log('  Day 5 cash before/after first lot',before,state().cash);
+});

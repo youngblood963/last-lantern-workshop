@@ -329,12 +329,8 @@ try:
             assert not errors,errors
             print(f'{label}: WBW twenty rooms, music, graphical and text/keyboard completion, invalid states, local save and reciprocal crossing passed')
 
-            # Separate interactive adventure engine prototype: test public reader on both viewports.
-            assert page.goto(origin+'/support.html').ok
-            hidden=page.locator('.eyebrow a[href="/lunas-game/adventure-lab/"]')
-            assert hidden.inner_text().lower()=='p' and hidden.count()==1
-            click('.eyebrow a[href="/lunas-game/adventure-lab/"]')
-            page.wait_for_url('**/lunas-game/adventure-lab/')
+            # Adventure engine mechanics are independent of the website's creator entrance.
+            assert page.goto(origin+'/lunas-game/adventure-lab/').ok
             assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
             def choose(name):

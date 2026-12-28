@@ -1,201 +1,528 @@
 {
-  "project": "The Brass Broker",
+  "project": "Cogs & Coin™",
   "shop": "The Rusty Cog",
-  "format": "transparent PNG sprite sheets; zero-based cell coordinates",
+  "format": "Photorealistic transparent PNG masters; normalized transparent WebP production atlas",
+  "atlas": {
+    "file": "customer-roster.webp",
+    "width": 1440,
+    "height": 1620,
+    "columns": 4,
+    "rows": 3,
+    "cell_width": 360,
+    "cell_height": 540
+  },
+  "reference_library_file_id": "libfile_96d94ffb1e1081919f6dbbacf8113cb9",
+  "approved_urchin_library_file_id": "libfile_b064d71b48c8819181ac4fedc20ded0c",
   "sheets": {
-    "rusty-cog-original.png": {
-      "columns": 2,
-      "rows": 2,
-      "width": 1254,
-      "height": 1254
+    "approved-street-urchin.png": {
+      "width": 1024,
+      "height": 1536,
+      "columns": 1,
+      "rows": 1,
+      "sha256": "6403805c5f864c406a885c224c4c09d4314d3116e40e49a3647f0a043040cfa3"
     },
-    "rusty-cog-streets.png": {
+    "photoreal-group-a.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "e6a72693f30f7c40c7cd9a4a4d68c44aaf24232990893bfcf5cc9d338e6107b4"
+    },
+    "photoreal-group-b.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "785e0d44207025c4a77098bd16d7ed4ef8c354ecb24f91115bea4525d3269657"
+    },
+    "photoreal-group-c.png": {
+      "width": 1536,
+      "height": 1024,
       "columns": 3,
       "rows": 1,
-      "width": 1774,
-      "height": 887
-    },
-    "rusty-cog-workers.png": {
-      "columns": 3,
-      "rows": 1,
-      "width": 1774,
-      "height": 887
-    },
-    "rusty-cog-travelers.png": {
-      "columns": 3,
-      "rows": 1,
-      "width": 1774,
-      "height": 887
+      "sha256": "2c545d5e3a9666ae7513c9a7164d542f8d40477f62d202fe0b6b6eae3c505ef8"
     }
   },
   "characters": [
     {
       "id": "street-urchin",
       "name": "Street Urchin",
-      "sheet": "rusty-cog-streets.png",
+      "sprite": 0,
+      "atlas_column": 0,
+      "atlas_row": 0,
+      "sheet": "approved-street-urchin.png",
       "column": 0,
       "row": 0,
       "source_rect": {
         "x": 0,
         "y": 0,
-        "width": 591,
-        "height": 887
+        "width": 1024,
+        "height": 1536
       },
-      "new": true
+      "visible_rect": {
+        "x": 245,
+        "y": 12,
+        "width": 550,
+        "height": 1518
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "owner-approved original, unchanged except crop/scale",
+      "legacy_source": {
+        "sheet": "rusty-cog-streets.png",
+        "column": 0,
+        "row": 0,
+        "source_rect": {
+          "x": 0,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
     },
     {
       "id": "pickpocket",
       "name": "Pickpocket",
-      "sheet": "rusty-cog-streets.png",
-      "column": 1,
+      "sprite": 1,
+      "atlas_column": 1,
+      "atlas_row": 0,
+      "sheet": "photoreal-group-a.png",
+      "column": 0,
       "row": 0,
       "source_rect": {
-        "x": 591,
+        "x": 0,
         "y": 0,
-        "width": 592,
+        "width": 452,
         "height": 887
       },
-      "new": true
+      "visible_rect": {
+        "x": 114,
+        "y": 18,
+        "width": 338,
+        "height": 861
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-streets.png",
+        "column": 1,
+        "row": 0,
+        "source_rect": {
+          "x": 591,
+          "y": 0,
+          "width": 592,
+          "height": 887
+        }
+      }
     },
     {
       "id": "factory-worker",
       "name": "Factory Worker",
-      "sheet": "rusty-cog-streets.png",
-      "column": 2,
+      "sprite": 2,
+      "atlas_column": 2,
+      "atlas_row": 0,
+      "sheet": "photoreal-group-a.png",
+      "column": 1,
       "row": 0,
       "source_rect": {
-        "x": 1183,
+        "x": 452,
         "y": 0,
-        "width": 591,
+        "width": 435,
         "height": 887
       },
-      "new": true
+      "visible_rect": {
+        "x": 492,
+        "y": 15,
+        "width": 386,
+        "height": 864
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-streets.png",
+        "column": 2,
+        "row": 0,
+        "source_rect": {
+          "x": 1183,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
     },
     {
       "id": "elderly-pensioner",
       "name": "Elderly Pensioner",
-      "sheet": "rusty-cog-workers.png",
-      "column": 0,
+      "sprite": 3,
+      "atlas_column": 3,
+      "atlas_row": 0,
+      "sheet": "photoreal-group-a.png",
+      "column": 2,
       "row": 0,
       "source_rect": {
-        "x": 0,
+        "x": 887,
         "y": 0,
-        "width": 591,
+        "width": 443,
         "height": 887
       },
-      "new": true
+      "visible_rect": {
+        "x": 903,
+        "y": 117,
+        "width": 356,
+        "height": 762
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-workers.png",
+        "column": 0,
+        "row": 0,
+        "source_rect": {
+          "x": 0,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
     },
     {
       "id": "chimney-sweep",
       "name": "Chimney Sweep",
-      "sheet": "rusty-cog-workers.png",
-      "column": 1,
+      "sprite": 4,
+      "atlas_column": 0,
+      "atlas_row": 1,
+      "sheet": "photoreal-group-a.png",
+      "column": 3,
       "row": 0,
       "source_rect": {
-        "x": 591,
+        "x": 1330,
         "y": 0,
-        "width": 592,
+        "width": 444,
         "height": 887
       },
-      "new": true
+      "visible_rect": {
+        "x": 1355,
+        "y": 16,
+        "width": 283,
+        "height": 862
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-workers.png",
+        "column": 1,
+        "row": 0,
+        "source_rect": {
+          "x": 591,
+          "y": 0,
+          "width": 592,
+          "height": 887
+        }
+      }
     },
     {
       "id": "struggling-inventor",
       "name": "Struggling Inventor",
-      "sheet": "rusty-cog-original.png",
+      "sprite": 5,
+      "atlas_column": 1,
+      "atlas_row": 1,
+      "sheet": "photoreal-group-b.png",
       "column": 0,
-      "row": 1,
+      "row": 0,
       "source_rect": {
         "x": 0,
-        "y": 627,
-        "width": 627,
-        "height": 627
+        "y": 0,
+        "width": 443,
+        "height": 887
       },
-      "new": false
+      "visible_rect": {
+        "x": 86,
+        "y": 17,
+        "width": 326,
+        "height": 861
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-original.png",
+        "column": 0,
+        "row": 1,
+        "source_rect": {
+          "x": 0,
+          "y": 627,
+          "width": 627,
+          "height": 627
+        }
+      }
     },
     {
       "id": "railroad-worker",
       "name": "Railroad Worker",
-      "sheet": "rusty-cog-original.png",
-      "column": 0,
+      "sprite": 6,
+      "atlas_column": 2,
+      "atlas_row": 1,
+      "sheet": "photoreal-group-b.png",
+      "column": 1,
       "row": 0,
       "source_rect": {
-        "x": 0,
+        "x": 443,
         "y": 0,
-        "width": 627,
-        "height": 627
+        "width": 419,
+        "height": 887
       },
-      "new": false
+      "visible_rect": {
+        "x": 480,
+        "y": 18,
+        "width": 337,
+        "height": 858
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-original.png",
+        "column": 0,
+        "row": 0,
+        "source_rect": {
+          "x": 0,
+          "y": 0,
+          "width": 627,
+          "height": 627
+        }
+      }
     },
     {
       "id": "scrap-dealer",
       "name": "Scrap Dealer",
-      "sheet": "rusty-cog-workers.png",
+      "sprite": 7,
+      "atlas_column": 3,
+      "atlas_row": 1,
+      "sheet": "photoreal-group-b.png",
       "column": 2,
       "row": 0,
       "source_rect": {
-        "x": 1183,
+        "x": 862,
         "y": 0,
-        "width": 591,
+        "width": 468,
         "height": 887
       },
-      "new": true
+      "visible_rect": {
+        "x": 862,
+        "y": 17,
+        "width": 456,
+        "height": 858
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-workers.png",
+        "column": 2,
+        "row": 0,
+        "source_rect": {
+          "x": 1183,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
     },
     {
       "id": "traveling-peddler",
       "name": "Traveling Peddler",
-      "sheet": "rusty-cog-travelers.png",
+      "sprite": 8,
+      "atlas_column": 0,
+      "atlas_row": 2,
+      "sheet": "photoreal-group-b.png",
+      "column": 3,
+      "row": 0,
+      "source_rect": {
+        "x": 1330,
+        "y": 0,
+        "width": 444,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1365,
+        "y": 61,
+        "width": 348,
+        "height": 804
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-travelers.png",
+        "column": 0,
+        "row": 0,
+        "source_rect": {
+          "x": 0,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
+    },
+    {
+      "id": "market-woman",
+      "name": "Market Woman",
+      "sprite": 9,
+      "atlas_column": 1,
+      "atlas_row": 2,
+      "sheet": "photoreal-group-c.png",
       "column": 0,
       "row": 0,
       "source_rect": {
         "x": 0,
         "y": 0,
-        "width": 591,
-        "height": 887
+        "width": 517,
+        "height": 1024
       },
-      "new": true
-    },
-    {
-      "id": "market-woman",
-      "name": "Market Woman",
-      "sheet": "rusty-cog-original.png",
-      "column": 1,
-      "row": 0,
-      "source_rect": {
-        "x": 627,
-        "y": 0,
-        "width": 627,
-        "height": 627
+      "visible_rect": {
+        "x": 93,
+        "y": 59,
+        "width": 424,
+        "height": 953
       },
-      "new": false
+      "normalized_rect": {
+        "x": 360,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-original.png",
+        "column": 1,
+        "row": 0,
+        "source_rect": {
+          "x": 627,
+          "y": 0,
+          "width": 627,
+          "height": 627
+        }
+      }
     },
     {
       "id": "unemployed-mechanic",
       "name": "Unemployed Mechanic",
-      "sheet": "rusty-cog-travelers.png",
+      "sprite": 10,
+      "atlas_column": 2,
+      "atlas_row": 2,
+      "sheet": "photoreal-group-c.png",
       "column": 1,
       "row": 0,
       "source_rect": {
-        "x": 591,
+        "x": 517,
         "y": 0,
-        "width": 592,
-        "height": 887
+        "width": 507,
+        "height": 1024
       },
-      "new": true
+      "visible_rect": {
+        "x": 592,
+        "y": 25,
+        "width": 336,
+        "height": 990
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-travelers.png",
+        "column": 1,
+        "row": 0,
+        "source_rect": {
+          "x": 591,
+          "y": 0,
+          "width": 592,
+          "height": 887
+        }
+      }
     },
     {
       "id": "suspicious-gentleman",
       "name": "Suspicious Gentleman",
-      "sheet": "rusty-cog-travelers.png",
+      "sprite": 11,
+      "atlas_column": 3,
+      "atlas_row": 2,
+      "sheet": "photoreal-group-c.png",
       "column": 2,
       "row": 0,
       "source_rect": {
-        "x": 1183,
+        "x": 1024,
         "y": 0,
-        "width": 591,
-        "height": 887
+        "width": 512,
+        "height": 1024
       },
-      "new": true
+      "visible_rect": {
+        "x": 1050,
+        "y": 8,
+        "width": 395,
+        "height": 1007
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "art_origin": "Vesper photorealistic replacement, owner-authorized",
+      "legacy_source": {
+        "sheet": "rusty-cog-travelers.png",
+        "column": 2,
+        "row": 0,
+        "source_rect": {
+          "x": 1183,
+          "y": 0,
+          "width": 591,
+          "height": 887
+        }
+      }
     }
   ]
 }

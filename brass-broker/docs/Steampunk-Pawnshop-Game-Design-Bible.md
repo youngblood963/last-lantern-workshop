@@ -1,5 +1,5 @@
 # Cogs & Coin™ — Game Design Bible
-**Last Lantern Workshop™ · v0.3 · 2026-12-28**
+**Last Lantern Workshop™ · v0.4 · 2026-12-28**
 Official title: **Cogs & Coin™**. Shop 1: The Rusty Cog. The previous working title was The Brass Broker. Protected URL remains unchanged.
 
 ## Vision
@@ -32,13 +32,16 @@ A cozy, atmospheric Victorian steampunk trading and collecting game. Each intera
 
 The progression is a visual and world-building standard, not a change to implemented economy, visitor selection, rarity weights or unlock conditions. Shops 2 and 3 remain planned.
 
-### Existing sprite transition
-The current 12-character roster, source atlas, normalized sprite atlas and functionality remain intact as the interim development assets. Syn and Luna will create the replacement cinematic photorealistic artwork in a separate creative session. Vesper must not independently regenerate or substitute these sprites, alter their IDs or delay current engine development for art production. On owner approval of the replacements, install them against the existing roster mapping and rerun scale, crop, transparent-background and in-game placement checks.
+### Photorealistic roster replacement (owner-authorized, 2026-12-28)
+The owner-approved [Hopeful Victorian Street Urchin Customer.png](https://chatgpt.com/library?file_id=libfile_b064d71b48c8819181ac4fedc20ded0c&account_id=personal) is retained byte-for-byte as the source master, cropped and uniformly scaled only for the production atlas. The owner authorized Vesper to replace the other eleven sprites independently, superseding the earlier individual artwork approval requirement. These replacement designs preserve the original characters' age ranges, distinct faces, occupations, silhouettes and working-class Victorian steampunk clothing. All twelve IDs, sprite indices, budgets, preferences, dialogue and other engine behaviors remain unchanged.
+- Production source pack: [The-Rusty-Cog-Photorealistic-Customer-Sprites.zip](https://chatgpt.com/library?file_id=libfile_c426c4c5f2008191b76a35ce75ab1b78&account_id=personal). Includes exact approved urchin master, three transparent source sheets, normalized atlas, manifest and placement review.
+- The production atlas is 1440×1620 lossily compressed WebP with transparency, with twelve 360×540 cells in the original 4×3 order. Scale and baseline are consistent, with shorter street urchin and pensioner; taller top-hatted gentleman. No changes to camera, counter mask, scene layout or game code.
+- All 12 cells passed alpha, dimensions, crop and distinct ID/order checks. [Placement review](https://chatgpt.com/library?file_id=libfile_c9cc8548c95081919419f415457c8652&account_id=personal) uses the actual shop background and CSS placement/counter clipping; it is a static simulation rather than a browser screenshot. Node gameplay regression suite passed. Run the existing twelve-customer browser drawing tests and protected DEVTEST validation before declaring the rollout live.
 
 ## Approved visual foundation
 - Preserve protected route `brass-broker/devtest/`, existing `shop.png` (1672×941 behind-counter interior), `curios.png` (3×3 transparent item atlas), original clock, scene mask, wall cabinet and six shelves.
 - Clock starts 08:00; nine visits consume 45/75/50/70/50/70/45/75/60 minutes. Closes at 17:00. The lighting anchors interpolate at 08:00, 12:00, 15:00 and 17:00 using existing window, lamp and furnace layers. Inspection, price deliberation, appraisal and cabinet actions consume no time.
-- Current interim customer pack (preserve until Syn and Luna approve the photorealistic replacement art): `The-Rusty-Cog-Customer-Sprites.zip` / `The-Rusty-Cog-Customer-Roster.html`, Library. Manifest `customer-roster.json` retained beside normalized 4×3 transparent WebP atlas `customer-roster.webp`. Only the 12 manifest cells are used. Source rectangles are authoritative; all characters are shown at matched height, with the street urchin and elderly pensioner a little shorter.
+- Photorealistic customer pack: `The-Rusty-Cog-Photorealistic-Customer-Sprites.zip`, Library. Manifest `customer-roster.json` and normalized 4×3 transparent WebP atlas `customer-roster.webp` preserve the existing 12-cell mapping. The earlier illustrative source pack remains archived as legacy art, not the new visual standard.
 - Existing item art is reused, not redrawn. The 21 new missing objects are represented by a clearly labelled **Art pending** card in the prototype, not a borrowed image or a claim of completed art. These are the exact outstanding sprite requests below.
 
 ## Customer roster
@@ -131,7 +134,7 @@ No Shop 2/3 scene, customer roster, advancement button or travel implementation 
 ## Implemented vs. planned
 Implemented: approved 12-cell customer atlas, daily mixed trades, nine unique visitors, 30 item types, five weighted tiers, distinct type/instance data and independent condition/authenticity; cash, reputation, inventory, cabinet, clock/lighting, appraisal loyalty and knowledge; new versioned save; shop progression configuration.
 
-Not final: owner-produced photorealistic replacement customer sprites, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
+Not final: browser and protected DEVTEST validation of the photorealistic roster, 21 item art sprites, full economy tuning, later shops and customer behavior, campaign length, unlock conditions, collection expansion, other features. No public storefront link added. Official title updated; route and save keys unchanged.
 
 ## QA
 - Node deterministic tests (`devtest/tests/demo.cjs`): 100,000 item rolls, all 30 reachable, sample counts 50,077 / 30,058 / 15,033 / 3,879 / 953; daily uniqueness and all 12 customers; fees/loyalty; invalid negotiation and clock; distinct instance IDs; shelf capacity; cabinet protection; margins and XP; save/reload; four-day playthrough; account reconciliation; insolvency. Seeded four-day route finishes with £479 and 330 XP (balance smoke, not proof of final tuning).

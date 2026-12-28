@@ -1,0 +1,201 @@
+{
+  "project": "The Brass Broker",
+  "shop": "The Rusty Cog",
+  "format": "transparent PNG sprite sheets; zero-based cell coordinates",
+  "sheets": {
+    "rusty-cog-original.png": {
+      "columns": 2,
+      "rows": 2,
+      "width": 1254,
+      "height": 1254
+    },
+    "rusty-cog-streets.png": {
+      "columns": 3,
+      "rows": 1,
+      "width": 1774,
+      "height": 887
+    },
+    "rusty-cog-workers.png": {
+      "columns": 3,
+      "rows": 1,
+      "width": 1774,
+      "height": 887
+    },
+    "rusty-cog-travelers.png": {
+      "columns": 3,
+      "rows": 1,
+      "width": 1774,
+      "height": 887
+    }
+  },
+  "characters": [
+    {
+      "id": "street-urchin",
+      "name": "Street Urchin",
+      "sheet": "rusty-cog-streets.png",
+      "column": 0,
+      "row": 0,
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "pickpocket",
+      "name": "Pickpocket",
+      "sheet": "rusty-cog-streets.png",
+      "column": 1,
+      "row": 0,
+      "source_rect": {
+        "x": 591,
+        "y": 0,
+        "width": 592,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "factory-worker",
+      "name": "Factory Worker",
+      "sheet": "rusty-cog-streets.png",
+      "column": 2,
+      "row": 0,
+      "source_rect": {
+        "x": 1183,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "elderly-pensioner",
+      "name": "Elderly Pensioner",
+      "sheet": "rusty-cog-workers.png",
+      "column": 0,
+      "row": 0,
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "chimney-sweep",
+      "name": "Chimney Sweep",
+      "sheet": "rusty-cog-workers.png",
+      "column": 1,
+      "row": 0,
+      "source_rect": {
+        "x": 591,
+        "y": 0,
+        "width": 592,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "struggling-inventor",
+      "name": "Struggling Inventor",
+      "sheet": "rusty-cog-original.png",
+      "column": 0,
+      "row": 1,
+      "source_rect": {
+        "x": 0,
+        "y": 627,
+        "width": 627,
+        "height": 627
+      },
+      "new": false
+    },
+    {
+      "id": "railroad-worker",
+      "name": "Railroad Worker",
+      "sheet": "rusty-cog-original.png",
+      "column": 0,
+      "row": 0,
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 627,
+        "height": 627
+      },
+      "new": false
+    },
+    {
+      "id": "scrap-dealer",
+      "name": "Scrap Dealer",
+      "sheet": "rusty-cog-workers.png",
+      "column": 2,
+      "row": 0,
+      "source_rect": {
+        "x": 1183,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "traveling-peddler",
+      "name": "Traveling Peddler",
+      "sheet": "rusty-cog-travelers.png",
+      "column": 0,
+      "row": 0,
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "market-woman",
+      "name": "Market Woman",
+      "sheet": "rusty-cog-original.png",
+      "column": 1,
+      "row": 0,
+      "source_rect": {
+        "x": 627,
+        "y": 0,
+        "width": 627,
+        "height": 627
+      },
+      "new": false
+    },
+    {
+      "id": "unemployed-mechanic",
+      "name": "Unemployed Mechanic",
+      "sheet": "rusty-cog-travelers.png",
+      "column": 1,
+      "row": 0,
+      "source_rect": {
+        "x": 591,
+        "y": 0,
+        "width": 592,
+        "height": 887
+      },
+      "new": true
+    },
+    {
+      "id": "suspicious-gentleman",
+      "name": "Suspicious Gentleman",
+      "sheet": "rusty-cog-travelers.png",
+      "column": 2,
+      "row": 0,
+      "source_rect": {
+        "x": 1183,
+        "y": 0,
+        "width": 591,
+        "height": 887
+      },
+      "new": true
+    }
+  ]
+}

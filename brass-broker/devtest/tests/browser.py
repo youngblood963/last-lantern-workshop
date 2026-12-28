@@ -2,56 +2,78 @@ from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
+import os
 
-file = Path(__file__).resolve().parents[1] / 'index.html'
+file=Path(__file__).resolve().parents[1]/'index.html'
 
-def assert_background_image(locator, filename):
-    assert locator.is_visible(), filename
-    info = locator.evaluate("""async (el) => {
-      const style = getComputedStyle(el);
-      const url = style.backgroundImage.match(/^url\\(["']?(.*?)["']?\\)$/)?.[1];
-      if (!url) return {url:null,width:0};
-      const img=new Image();img.src=url;await img.decode();
-      return {url:img.src,width:img.naturalWidth,height:img.naturalHeight};
-    }""")
-    assert info['url'].endswith('/'+filename), info
-    assert info['width'] > 0 and info['height'] > 0, info
-
-def assert_drawn(locator, filename):
-    assert_background_image(locator, filename)
-    before=Image.open(BytesIO(locator.screenshot(animations="disabled"))).convert("RGB")
-    locator.evaluate("(el) => el.style.backgroundImage = 'none'")
-    after=Image.open(BytesIO(locator.screenshot(animations="disabled"))).convert("RGB")
-    locator.evaluate("(el) => el.style.removeProperty('background-image')")
-    changed=sum(1 for pix in ImageChops.difference(before,after).getdata() if max(pix)>12)
-    assert changed>100, (filename,changed)
-    print(f"{filename} is visibly rendered ({changed} changed pixels)")
+def draw(locator,filename):
+    assert locator.is_visible(),filename
+    info=locator.evaluate("""async el=>{const url=getComputedStyle(el).backgroundImage.match(/^url\\(["']?(.*?)["']?\\)$/)?.[1];if(!url)return null;const im=new Image();im.src=url;await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]}""")
+    assert info and info[0].endswith('/'+filename) and info[1]>0 and info[2]>0,info
+    before=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
+    locator.evaluate("(el)=>el.style.backgroundImage='none'")
+    after=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
+    locator.evaluate("(el)=>el.style.removeProperty('background-image')")
+    changed=sum(1 for px in ImageChops.difference(before,after).getdata() if max(px)>12)
+    assert changed>100,(filename,changed)
+    return changed
 
 with sync_playwright() as p:
-    browser=p.chromium.launch()
-    page=browser.new_page(viewport={"width":1440,"height":900},reduced_motion="reduce")
+    opts={}
+    if os.environ.get('CHROMIUM_PATH'):opts['executable_path']=os.environ['CHROMIUM_PATH']
+    browser=p.chromium.launch(**opts)
+    page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
     errors=[]
-    page.on("pageerror",lambda e: errors.append(str(e)))
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    # The draw test deliberately removes CSS backgrounds and reloads the page;
+    # Chromium can cancel an in-flight load. Only ignore explicit cancellations
+    # for the three checked assets, which are independently decoded below.
+    def request_failed(r):
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','curios.png','customer-roster.webp'))
+        if not (known and r.failure=='net::ERR_ABORTED'):
+            errors.append((r.url,r.failure))
+    page.on('requestfailed',request_failed)
+    def decode_assets():
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','curios.png','customer-roster.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
-    assert page.locator(".back").evaluate("(img) => img.complete && img.naturalWidth > 0")
-    assert page.locator("#time").inner_text()=="8:00 AM"
-    assert_drawn(page.locator(".item-photo"),"curios.png")
-    assert_background_image(page.locator("#customer"),"customers.png")
-    assert_background_image(page.locator("#counter-object"),"curios.png")
-    page.get_by_role("button",name=r"Pay £",exact=False).click()
-    assert page.locator("#time").inner_text()=="8:45 AM"
-    assert_background_image(page.locator(".shelf-slot.occupied"),"curios.png")
-    page.locator(".shelf-slot.occupied").click()
-    page.get_by_role("button",name="Keep in personal case").click()
-    assert_background_image(page.locator("#prize-art"),"curios.png")
-    assert page.locator("#time").inner_text()=="8:45 AM"
+    decode_assets()
+    assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
+    assert page.locator('#time').inner_text()=='8:00 AM'
+    # Each approved customer cell is visibly drawn against the actual shop.
+    for i in range(12):
+        name=page.evaluate("""i=>{s.order[0]=people[i].id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)
+        assert page.locator('#customer').get_attribute('aria-label')==name
+        changed=draw(page.locator('#customer'),'customer-roster.webp')
+        print(f'PASS {name} sprites: {changed} changed pixels')
+    # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
+    for i in range(30):
+        asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
+        if asset is None:
+            assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
+            assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
+        else:
+            draw(page.locator('.item-photo'),'curios.png')
+            draw(page.locator('#counter-object'),'curios.png')
+    print('PASS 30 merchandise counter/panel states')
+    page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
+    page.get_by_role('button',name='Appraise · £5').click()
+    assert page.locator('#time').inner_text()=='8:00 AM'
+    page.get_by_role('button',name='Pay £40').click()
+    assert page.locator('#time').inner_text()=='8:45 AM'
+    draw(page.locator('.shelf-slot.occupied'),'curios.png')
+    page.locator('.shelf-slot.occupied').click()
+    page.get_by_role('button',name='Keep in personal case').click()
+    draw(page.locator('#prize-art'),'curios.png')
+    assert page.locator('#time').inner_text()=='8:45 AM'
     page.reload()
-    assert_background_image(page.locator("#prize-art"),"curios.png")
-    assert page.locator("#time").inner_text()=="8:45 AM"
-    page.set_viewport_size({"width":390,"height":844})
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    assert_drawn(page.locator(".item-photo"),"curios.png")
-    assert not errors, errors
+    decode_assets()
+    draw(page.locator('#prize-art'),'curios.png')
+    assert page.locator('#time').inner_text()=='8:45 AM'
+    page.screenshot(path='/tmp/rusty-cog-desktop.png')
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
+    assert not errors,errors
     browser.close()
-print("Brass Broker rendered-art smoke passed: customer, counter, item photo, shelves, personal case, reload, mobile width.")
-
+print('PASS browser: clock, appraise, trade, shelf, cabinet, save/reload, mobile width and all assets.')

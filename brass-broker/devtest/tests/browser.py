@@ -25,8 +25,19 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.on('requestfailed',lambda r:errors.append(r.url))
+    # The draw test deliberately removes CSS backgrounds and reloads the page;
+    # Chromium can cancel an in-flight load. Only ignore explicit cancellations
+    # for the three checked assets, which are independently decoded below.
+    def request_failed(r):
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','curios.png','customer-roster.webp'))
+        if not (known and r.failure=='net::ERR_ABORTED'):
+            errors.append((r.url,r.failure))
+    page.on('requestfailed',request_failed)
+    def decode_assets():
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','curios.png','customer-roster.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
+    decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
     # Each approved customer cell is visibly drawn against the actual shop.
@@ -56,6 +67,7 @@ with sync_playwright() as p:
     draw(page.locator('#prize-art'),'curios.png')
     assert page.locator('#time').inner_text()=='8:45 AM'
     page.reload()
+    decode_assets()
     draw(page.locator('#prize-art'),'curios.png')
     assert page.locator('#time').inner_text()=='8:45 AM'
     page.screenshot(path='/tmp/rusty-cog-desktop.png')

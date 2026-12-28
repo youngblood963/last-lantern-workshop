@@ -101,11 +101,45 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Return to shop').click()
     page.reload()
     assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && valid(s)")
-    page.get_by_role('button',name='Backroom 1/6').click()
+    page.get_by_role('button',name='Inventory 0/6 · 1/12').click()
     page.get_by_role('button',name='Move to shelf').click()
     assert page.evaluate("s.backroom.length===0 && s.stock.length===1 && s.minute===480")
     page.get_by_role('button',name='Close',exact=True).click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors,errors
+    # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
+    page.set_viewport_size({'width':1440,'height':900})
+    page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
+    page.get_by_role('button',name='Journal 0/30').click()
+    assert page.locator('.journal-card').count()==6
+    assert page.locator('.journal-card h3').all_text_contents()==['???']*6
+    assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
+    assert not page.locator('.journal-description').count()
+    page.screenshot(path='/tmp/rusty-cog-journal-undiscovered-desktop.png')
+    page.get_by_role('button',name='Close',exact=True).click()
+    page.get_by_role('button',name='Appraise · £15').click()
+    page.get_by_role('button',name='Pay £40').click()
+    page.get_by_role('button',name='Journal 1/30').click()
+    assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
+    assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
+    assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5
+    page.screenshot(path='/tmp/rusty-cog-journal-revealed-desktop.png')
+    for n in [6,4,4,5,3,2]:
+        page.get_by_role('button',name='Next',exact=True).click()
+        assert page.locator('.journal-card').count()==n
+        assert page.locator('.journal-card h3').all_text_contents()==['???']*n
+    assert page.get_by_role('button',name='Next',exact=True).is_disabled()
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.locator('.journal-paper').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    page.screenshot(path='/tmp/rusty-cog-journal-mobile.png')
+    page.get_by_role('button',name='Close',exact=True).click()
+    page.get_by_role('button',name='Inventory 1/6 · 0/12').click()
+    page.get_by_role('button',name='Move to backroom').click()
+    assert page.evaluate('s.stock.length===0 && s.backroom.length===1')
+    page.get_by_role('button',name='Move to shelf').click()
+    assert page.evaluate('s.stock.length===1 && s.backroom.length===0 && s.stock[0].appraised')
+    page.screenshot(path='/tmp/rusty-cog-inventory-mobile.png')
+    page.get_by_role('button',name='Close',exact=True).click()
     assert not errors,errors
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')

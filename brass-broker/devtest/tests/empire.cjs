@@ -1,0 +1,62 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+class Element{constructor(){this.style={setProperty(k,v){this[k]=v}};this.attrs={};this.classList={add(){},toggle(){}};this.children=[];this.offsetWidth=100;this.textContent='';this.open=false}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}setAttribute(k,v){this.attrs[k]=v}showModal(){this.open=true}close(){this.open=false}}
+const storage=new Map([['llw.brassbroker.demo.v1','legacy-save-preserved']]);
+function load(){const els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});vm.runInContext(js,context);return {context,els}}
+let {context,els}=load();const r=t=>vm.runInContext(t,context),j=t=>JSON.parse(r('JSON.stringify('+t+')')),state=()=>j('s'),yes=t=>assert.equal(r(t),true,t),no=t=>assert.equal(r(t),false,t);
+function reset(seed=42){r('random=(()=>{let a='+seed+';return()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296)})();s=fresh();openVisit();render(true)')}
+function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInstance(lookup("'+type+'")),ask:50,min:25,attempts:0,counter:null};s.phase="buy";Object.assign(s.visit.item,{auth:2,condition:2,base:60,value:60'+overrides+'});render()')}
+function group(name,fn){fn();console.log('PASS '+name)}
+
+
+group('six establishments, independent simulated accounts, only one closing cycle, exact market share',()=>{
+ reset(809);r("s.cash=20000;ensureEmpire();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");
+ assert.equal(r('valid(s)'),true);assert.equal(r('Object.keys(s.empire.businesses).length'),6);assert.equal(r('s.empire.gazette.length'),1);
+ assert.ok(r('s.empire.gazette[0].rows.every(row=>!row.total||row.stores.reduce((n,x)=>n+x.share,0)===100)'));
+ assert.ok(r('businessDefs.filter(d=>!d.primary).every(d=>{const b=s.empire.businesses[d.id];return b.visits>0&&b.expenses===shopConfig(d.tier).rent&&b.cash===b.openingCapital+b.revenue-b.cost-b.expenses})'));
+ const before=state();no('settleDistrictDay(s.served,null)');assert.deepEqual(state(),before);({context,els}=load());assert.deepEqual(state(),before);
+});
+group('rival closes from actual unpaid rent, acquisition no duplicate inventory, switch and preserve original identity',()=>{
+ reset(123);r("s.cash=80000;ensureEmpire();const b=s.empire.businesses['iron-exchange'];b.cash=0;b.withdrawn=b.openingCapital;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");
+ assert.equal(r("s.empire.businesses['iron-exchange'].status"),'closed');assert.ok(r('acquisitionQuote("iron-exchange")'));assert.equal(r('valid(s)'),true);const before=state();const price=r('acquisitionQuote("iron-exchange").total');
+ yes('acquireBusiness("iron-exchange")');no('acquireBusiness("iron-exchange")');assert.equal(state().cash,before.cash-price);assert.equal(r('valid(s)'),true);
+ yes('queueBusiness("iron-exchange")');yes('closeDay()');assert.equal(r('currentBusinessName()'),'The Iron Exchange');assert.equal(r('s.shop'),'rusty-cog');assert.equal(r('valid(s)'),true);assert.equal(els.get('shelf-items').children.length,6);({context,els}=load());assert.equal(r('currentBusinessName()'),'The Iron Exchange');
+});
+group('home protects exact UIDs and employee capital transfers reconcile',()=>{
+ reset(144);r("s.cash=20000;ensureEmpire();s.stock=[makeInstance(lookup('watch'))];s.stock[0].paid=400;s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;settleDistrictDay(s.served,null);render()");
+ const uid=r('s.stock[0].uid');yes('moveHome('+JSON.stringify(uid)+')');assert.equal(r('s.empire.home.collection[0].uid'),uid);assert.equal(r('s.stock.length'),0);assert.equal(r('valid(s)'),true);
+ r("s.cash=10;liquidate()");assert.equal(r('s.empire.home.collection[0].uid'),uid);r('s.cash=20000');
+ yes('returnHome('+JSON.stringify(uid)+')');assert.equal(r('s.backroom[0].uid'),uid);yes('moveHome('+JSON.stringify(uid)+')');
+ r("s.empire.businesses['shop-2'].owner='player'");const start=state().cash;yes('allocateBusiness("shop-2",3000)');assert.equal(state().cash,start-3000);yes('hireBusiness("shop-2","apprentice")');yes('closeDay()');
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");assert.equal(r('valid(s)'),true);assert.ok(r("s.empire.businesses['shop-2'].expenses>=530"));assert.ok(r("s.empire.businesses['shop-2'].cash>=0"));assert.equal(r('s.empire.home.collection[0].uid'),uid);yes('dismissBusiness("shop-2")');const available=r("s.empire.businesses['shop-2'].cash");if(available)yes('withdrawBusiness("shop-2",'+available+')');assert.equal(r('valid(s)'),true);
+});
+group('rival full layout capacities exactly 6, 12, 20 plus four portfolio positions',()=>{
+ reset(519);r('ensureEmpire()');for(const [id,shop,count] of [['iron-exchange','rusty-cog',6],['brass-emporium','shop-2',12],['imperial-cabinet','shop-3',20]]){
+ r(`s.empire.businesses[s.empire.active].status='idle';s.empire.active='${id}';s.empire.businesses['${id}'].owner='player';s.empire.businesses['${id}'].status='managed';s.shop='${shop}';s.stock=Array.from({length:${count}},(_,i)=>makeInstance(catalog[i]));if(s.shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()`);
+ assert.equal(els.get('shelf-items').children.length,count);assert.equal(r('valid(s)'),true);if(shop==='shop-3')assert.equal(els.get('crown-portfolio').children.filter(x=>x.className.includes('grand-photo occupied')).length,4);
+ }
+});
+group('Sovereign rival winning lot pays actual cash and receives exact goods once',()=>{
+ reset(771);r("s.shop='shop-3';s.cash=100000;s.xp=270;s.day=5;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ yes('chooseAuctionInvitation("attend")');assert.ok(r('auctionToday().lots.some(l=>l.rivalStore==="imperial-cabinet")'));assert.equal(r('valid(s)'),true);
+ while(!r('currentLot()?.rivalStore'))yes('withdrawLot(currentLot().id,currentLot().bid)');
+ const before=state(),lot=r('currentLot().id'),bid=r('currentLot().bid');yes('withdrawLot('+lot+','+bid+')');const after=state(),award=after.auctions[0].lots[lot-1].rivalAward;
+ assert.equal(award.paid,bid);assert.equal(after.empire.businesses['imperial-cabinet'].cash,before.empire.businesses['imperial-cabinet'].cash-bid);assert.equal(after.cash,before.cash);assert.ok(award.received.every(uid=>after.empire.businesses['imperial-cabinet'].backroom.some(x=>x.uid===uid)));no('withdrawLot('+lot+','+bid+')');assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),after);
+});
+group('automatic maximum settles with one debit, bounded by player reserve',()=>{
+ reset(172);r("s.shop='shop-3';s.cash=100000;s.day=5;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");yes('chooseAuctionInvitation("attend")');const before=state();
+ no('bidLot(currentLot().id,currentLot().bid,s.cash,true)');assert.deepEqual(state(),before);
+ yes('bidLot(currentLot().id,currentLot().bid,20000,true)');const a=state(),lot=a.auctions[0].lots[0];assert.equal(lot.status,'won');assert.equal(a.cash,before.cash-lot.paid);assert.equal(a.backroom.length,1);assert.equal(r('valid(s)'),true);
+});
+
+group('residential progression unlocks exact 4/12/24 protected capacity and each room displays its mounts',()=>{
+ reset(942);r("s.shop='shop-3';s.cash=150000;s.xp=270;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");
+ assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);
+ yes('buyResidence("townhouse")');yes('buyResidence("mansion")');no('buyResidence("mansion")');assert.equal(r('s.cash'),60000);r("s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i<20?catalog[i]:grandCatalog[i-20]));homeDialog(2)");assert.equal(r('valid(s)'),true);assert.equal(r('s.empire.home.collection.length'),24);
+});
+group('actual diversion matches competitor finances and happens at most once in a day',()=>{
+ reset(941);r("ensureEmpire();s.empire.businesses['iron-exchange'].rep=100;s.rep=0;s.empire.seed=0;s.served=1;s.minute=480+s.visitDurations[0];s.empire.businesses['iron-exchange'].loyalty[person().id]=12;openVisit();render()");
+ // Find a deterministic routing seed without changing the player's trading RNG.
+ let found=r("!!s.visit.divertedTo");for(let seed=0;!found&&seed<1000;seed++){r('s.empire.seed='+((seed*2654435761)>>>0)+';openVisit();render()');found=r("!!s.visit.divertedTo")}
+ assert.ok(found);assert.equal(r('s.empire.diversions.length'),1);assert.equal(r('s.empire.businesses["iron-exchange"].visits'),1);const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('valid(s)'),true);
+});

@@ -137,3 +137,31 @@ dialog p{color:#dbc3a3}
 
 /* Keep the approved central room and counter pixels intact. Only the shelving zones use the edited plate. */
 .scene.gilded::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url('../rooms/gilded-gear-broad-shelves.webp') center/100% 100% no-repeat;filter:brightness(var(--brightness)) contrast(var(--contrast)) saturate(var(--sat)) sepia(var(--sepia));transition:filter 1.35s ease;clip-path:inset(0 0 22% 0);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%);mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%)}
+
+/* Mobile: keep the shop in view and open the actual live trade panel on demand. */
+#mobile-trade-access[hidden],#mobile-trade-feedback[hidden]{display:none}
+#mobile-trade-dialog{padding:0;margin:auto;position:fixed;inset:0;width:min(560px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:hidden}
+#mobile-trade-dialog[open]{display:flex;flex-direction:column}
+#mobile-trade-dialog .mobile-trade-bar{flex:0 0 auto;display:flex;justify-content:flex-end;padding:7px 10px;border-bottom:1px solid #81613b}
+#mobile-trade-dialog #mobile-trade-close{min-height:42px}
+#game-shell #mobile-trade-dialog #trade-shell{flex:1 1 auto;min-height:0;max-height:none;width:100%;overflow-y:auto;overscroll-behavior:contain;border:0;border-radius:0;padding:12px;scrollbar-width:thin}
+#mobile-trade-dialog #trade-panel{min-width:0;overflow:visible}
+#mobile-trade-dialog .offerform input{font-size:16px}
+body:has(#mobile-trade-dialog[open]){overflow:hidden}
+@media(max-width:800px){
+ #game-shell #game-grid>#trade-shell.mobile-trade-available{display:none}
+ #mobile-trade-access{margin:7px 0 0}
+ #mobile-trade-launch{width:100%;min-height:44px}
+ #mobile-trade-feedback{margin:5px 2px 0;color:#dbc3a3;font-size:12px;line-height:1.3}
+ #game-shell .scene-tools{position:relative;display:block;margin-top:28px;padding:7px}
+ #game-shell .scene-tools #count{position:absolute;top:-24px;left:0;right:0;text-align:center;line-height:18px;white-space:normal}
+ #game-shell .scene-tools .tools-left{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+ #game-shell .scene-tools .tools-left .secondary{width:100%;min-width:0;min-height:44px;padding:5px 4px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-size:clamp(12px,3.4vw,14px);line-height:1.16}
+ #game-shell .scene-tools .tools-left [hidden]{display:none}
+ #game-shell #mobile-trade-dialog .item-head{grid-template-columns:62px minmax(0,1fr);gap:8px}
+ #game-shell #mobile-trade-dialog .item-photo{width:62px}
+ #game-shell #mobile-trade-dialog .trade h2{font-size:20px}
+ #game-shell #mobile-trade-dialog .trade .reference,#game-shell #mobile-trade-dialog .trade .reveal{padding:7px 9px}
+ #game-shell #mobile-trade-dialog .trade .button-row button{min-height:44px}
+}
+@media(max-width:359px){#game-shell .scene-tools .tools-left{grid-template-columns:repeat(2,minmax(0,1fr))}}

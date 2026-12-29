@@ -232,3 +232,24 @@ group('holding a premium genuine watch: independent actual visits, worthwhile up
  }return{poor,recovered,loss,premium,quotes,fullDay}})()`);
  assert.equal(report.fullDay,1000);assert.ok(report.poor>200&&report.recovered/report.poor>=.78&&report.loss/report.quotes>.20&&report.premium/report.quotes>.18);console.log('  premium holding outcomes '+JSON.stringify(report));
 });
+group('ordinary wholesale concessions, urgent genuine and imitation quotes, hidden-value isolation',()=>{
+ reset(32);
+ const q=j(`(()=>{const p=people[11],profile=customerKnowledge[3],x=makeInstance(lookup('automaton'));Object.assign(x,{auth:2,condition:2,craft:2});for(const k of ['base','value','appraised','paid'])Object.defineProperty(x,k,{get(){throw Error('hidden '+k)}});random=()=>.5;const a=sellerQuote(p,x,profile);random=()=>.5;const b=sellerQuote(p,x,profile,urgentSaleReasons[0]);return {a:[a.ask,a.min,a.perceived],b:[b.ask,b.min,b.perceived],urgent:b.urgent,reason:b.urgencyReason}})()`);
+ assert.equal(q.a[2],q.b[2]);assert.ok(q.b[0]<q.a[0]*.5&&q.b[1]<q.a[1]*.5);assert.ok(q.urgent);assert.equal(q.reason,'family');
+ reset();r(`s.visit=sellerQuote(person(),makeInstance(lookup('watch')),customerKnowledge[3]);s.phase='buy';s.visit.min=Math.max(2,s.visit.min);s.visit.ask=Math.max(4,s.visit.ask);render()`);
+ const min=r('effectiveMin()');yes('offer(1)');assert.equal(state().visit.attempts,1);const before=state();yes('offer('+min+')');assert.equal(state().stock[0].uid,before.visit.item.uid);assert.equal(state().cash,before.cash-min);
+ for(const auth of [0,2]){
+  reset();r(`const urgentItem=makeInstance(lookup('automaton'));Object.assign(urgentItem,{auth:${auth},condition:2,craft:2,value:${auth===2?900:5}});s.visit=sellerQuote(person(),urgentItem,customerKnowledge[0],urgentSaleReasons[0]);s.phase='buy';s.cash=2000;render()`);
+  const original=state();r('s.cash=0');no('offer(1)');r('s.cash=2000');yes('test()');const tested=state();assert.equal(tested.visit.item.uid,original.visit.item.uid);assert.equal(tested.visit.item.auth,auth);
+  for(const k of ['ask','min','perceived','knowledge','urgent','urgencyReason','cue'])assert.equal(tested.visit[k],original.visit[k],k);
+  assert.equal(tested.served,original.served);assert.equal(tested.cash,1985);({context,els}=load());assert.deepEqual(state(),tested);
+  const price=r('effectiveMin()');yes('offer('+price+')');assert.equal(state().cash,1985-price);assert.equal(state().stock[0].uid,original.visit.item.uid);assert.equal(state().stock[0].appraised,true);assert.equal(state().served,1);
+ }
+ reset();setter();yes('offer(1)');yes('offer(1)');assert.equal(state().stock.length,0);assert.equal(state().served,1);
+});
+group('natural urgent visits: 4% independent of tier, authenticity and customer; ordinary vs urgent discounts',()=>{
+ reset(32145);
+ const results=j(`(()=>{const out=[];for(const shop of ['rusty-cog','shop-2']){s.shop=shop;const groups={};let total=0,urgent=0;const ratios=[[],[]],floors=[[],[]],reasons={};for(let i=0;i<50000;i++){const p=people[i%12],v=makeSeller(p),x=v.item,g=lookup(x.id);if(v.min<1||v.min>v.ask)throw Error('floor');total++;urgent+=+v.urgent;let k=+v.urgent;ratios[k].push(v.ask/v.perceived);floors[k].push(v.min/v.perceived);for(const key of ['tier'+g.tier,'auth'+x.auth,p.id]){const a=groups[key]??=[0,0];a[0]++;a[1]+=k}if(v.urgent)reasons[v.urgencyReason]=(reasons[v.urgencyReason]||0)+1;}const summary=a=>{a.sort((a,b)=>a-b);return [.1,.5,.9].map(q=>Math.round(a[Math.floor(q*a.length)]*1000)/10)};out.push({shop,total,urgent,groups,reasons,ask:ratios.map(summary),min:floors.map(summary)})}return out})()`);
+ for(const x of results){assert.ok(x.urgent/x.total>.03&&x.urgent/x.total<.05);assert.equal(Object.keys(x.reasons).length,4);assert.ok(x.groups.tier4[1]>0&&x.groups.auth0[1]>0&&x.groups.auth2[1]>0);assert.ok(x.ask[1][1]<x.ask[0][1]*.5);assert.ok(x.min[1][1]<x.min[0][1]*.5);for(const [n,u] of Object.values(x.groups))assert.ok(u/n>.01&&u/n<.08)}
+ console.log('  seller discount percentiles (p10/p50/p90) '+JSON.stringify(results));
+});

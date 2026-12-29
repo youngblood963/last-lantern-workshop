@@ -23,6 +23,7 @@ jobs:
   build:
     outputs:
       mbn: ${{ steps.scope.outputs.mbn }}
+      site: ${{ steps.scope.outputs.site }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,7 +39,15 @@ jobs:
         run: |
           base="$PR_BASE"
           if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
-            base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/direct-r2-pages.yml/runs?branch=main&event=push&status=success&per_page=30" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .run_number < $GITHUB_RUN_NUMBER) | .head_sha" | head -1) || base=""
+            # A successful build with a skipped publish is not a production baseline.
+            base=""
+            while IFS=$'\t' read -r run sha; do
+              [[ -n "$run" ]] || continue
+              if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '.jobs[] | select(.name == "publish" and .conclusion == "success") | .id' | grep -q '[0-9]'; then
+                base="$sha"
+                break
+              fi
+            done < <(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/direct-r2-pages.yml/runs?branch=main&status=success&per_page=30" --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .run_number < $GITHUB_RUN_NUMBER and (.event == \"push\" or .event == \"workflow_dispatch\")) | [.id,.head_sha] | @tsv")
           fi
           if [[ -n "$base" ]]; then
             git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base" || base=""
@@ -46,6 +55,27 @@ jobs:
           args=()
           [[ "$FULL" != true ]] || args+=(--full)
           python3 -B tools/artwork-hosting/deployment_scope.py --base "$base" "${args[@]}" --output "$RUNNER_TEMP/scope.json"
+      - name: Reuse exact successful PR regression coverage when available
+        id: reuse
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.scope.outputs.full != 'true' && steps.scope.outputs.site == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.scope.outputs.base }}
+        run: |
+          echo "verified=false" >> "$GITHUB_OUTPUT"
+          [[ -n "$BASE" ]] || exit 0
+          # Never reuse across changes to the release workflow, security or test infrastructure.
+          git diff --quiet "$BASE" HEAD -- .github tools/artwork-hosting || exit 0
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq ".[] | select(.merged_at != null and .merge_commit_sha == \"$GITHUB_SHA\") | .head.sha" | head -1) || exit 0
+          [[ "$head" =~ ^[0-9a-f]{40}$ ]] || exit 0
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/direct-r2-pages.yml/runs?event=pull_request&status=success&head_sha=$head&per_page=10" --jq ".workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\") | .id" | head -1) || exit 0
+          [[ "$run" =~ ^[0-9]+$ ]] || exit 0
+          receipt_dir=$(mktemp -d)
+          if gh run download "$run" --repo "$GITHUB_REPOSITORY" -n scope-regression-receipt -D "$receipt_dir" &&
+             python3 -B tools/artwork-hosting/scope_receipt.py verify "$RUNNER_TEMP/scope.json" "$receipt_dir/receipt.json" "$GITHUB_REPOSITORY" "$run"; then
+            echo "verified=true" >> "$GITHUB_OUTPUT"
+            echo "Reusing PR regression results for identical source tree, scope and production baseline."
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -55,35 +85,53 @@ jobs:
           python3 -B -m unittest discover -s tools/artwork-hosting
           node --test tools/artwork-hosting/*.test.*
       - name: Neon regression tests
-        if: steps.scope.outputs.neon == 'true'
+        if: steps.scope.outputs.neon == 'true' && steps.reuse.outputs.verified != 'true'
         run: node --test neon-in-the-snow/devtest/tests/*.test.mjs
       - name: Combat Chess regression tests
-        if: steps.scope.outputs.chess == 'true'
+        if: steps.scope.outputs.chess == 'true' && steps.reuse.outputs.verified != 'true'
         run: node --test combat-chess/devtest/tests/*.test.mjs
       - name: Route 127 gameplay regression tests
-        if: steps.scope.outputs.route127 == 'true'
+        if: steps.scope.outputs.route127 == 'true' && steps.reuse.outputs.verified != 'true'
         run: |
           node route127/devtest/tests/gameplay-rendering-repairs.cjs
           node route127/devtest/tests/public-turn-isolation.cjs
           node route127/devtest/tests/wo67_vendor_clicks.cjs
       - name: Test game progression, navigation and saves
-        if: steps.scope.outputs.mbn == 'true'
+        if: steps.scope.outputs.mbn == 'true' && steps.reuse.outputs.verified != 'true'
         run: node --test my-beautiful-nightmares/devtest/tests/*.test.mjs
-      - name: Luna prototype word mechanics
-        if: steps.scope.outputs.luna == 'true'
-        run: node --test lunas-game/devtest/tests/*.test.mjs
+      - name: World Between Words mechanics
+        if: steps.scope.outputs.luna == 'true' && steps.reuse.outputs.verified != 'true'
+        run: node --test lunas-game/devtest/tests/engine.test.mjs
+      - name: Hidden Adventure Lab mechanics
+        if: steps.scope.outputs.adventure_lab == 'true' && steps.reuse.outputs.verified != 'true'
+        run: node --test lunas-game/devtest/tests/adventure-engine.test.mjs
+      - name: Monitoring scope (repository-side only)
+        if: steps.scope.outputs.keeper == 'true'
+        run: |
+          # The active Lantern Keeper workers are independently deployed in Cloudflare.
+          # Validate any repository-side monitoring sources without deploying or querying private data.
+          for dir in lantern-keeper monitoring tools/lantern-keeper; do
+            if [[ -d "$dir" ]]; then
+              find "$dir" -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -print0 | xargs -0 -r -n 1 node --check
+              python3 -B -m unittest discover -s "$dir"
+            fi
+          done
+      - name: Private audiobook package and saved-state checks
+        if: steps.scope.outputs.audiobook == 'true' && steps.reuse.outputs.verified != 'true'
+        run: node tools/artwork-hosting/audiobook_logic.cjs
       - name: Brass Broker demo regression tests
-        if: steps.scope.outputs.brass == 'true'
+        if: steps.scope.outputs.brass == 'true' && steps.reuse.outputs.verified != 'true'
         run: node brass-broker/devtest/tests/demo.cjs
-      - name: Install Chromium for post-game viewport checks
+      - name: Install Chromium for applicable browser checks
+        if: steps.scope.outputs.browser == 'true' && steps.reuse.outputs.verified != 'true'
         run: |
           python3 -m pip install playwright pillow
           python3 -m playwright install --with-deps chromium
       - name: Verify Brass Broker desktop and mobile layout
-        if: steps.scope.outputs.brass == 'true'
+        if: steps.scope.outputs.brass == 'true' && steps.reuse.outputs.verified != 'true'
         run: python3 brass-broker/devtest/tests/browser.py
       - name: Verify consolidated playtest on desktop and mobile Chromium
-        if: steps.scope.outputs.mbn == 'true'
+        if: steps.scope.outputs.mbn == 'true' && steps.reuse.outputs.verified != 'true'
         run: MBN_PREVIEW_DIR="$RUNNER_TEMP/mbn-consolidated-preview" python3 my-beautiful-nightmares/devtest/tests/final_playtest_browser.py
       - name: Verify six restored curtain artwork files
         if: steps.scope.outputs.full == 'true'
@@ -1090,7 +1138,7 @@ jobs:
           [[ "$FULL" != true ]] || flags+=(--full)
           python3 -B tools/artwork-hosting/publish_changed.py --base "$BASE" --receipt "$RUNNER_TEMP/changed-artwork.csv" "${flags[@]}"
       - name: Preserve Wintermere narration masters and verify studio R2 audio
-        if: github.ref == 'refs/heads/main' && steps.scope.outputs.luna == 'true'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.wintermere_audio == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -1099,7 +1147,7 @@ jobs:
           AWS_PAGER: ''
         run: python3 tools/artwork-hosting/publish_wintermere_audio.py
       - name: Archive and verify Wintermere Chapter One artwork in R2
-        if: github.ref == 'refs/heads/main' && steps.scope.outputs.luna == 'true'
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.wintermere_artwork == 'true'
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -1108,19 +1156,32 @@ jobs:
           AWS_PAGER: ''
         run: python3 tools/artwork-hosting/publish_wintermere_artwork.py
       - name: Build source using pinned and locally checked artwork
+        if: steps.scope.outputs.site == 'true'
         run: |
           python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --reuse-verified
           python3 -B tools/artwork-hosting/validate_pages.py "$RUNNER_TEMP/site"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/release-revision.txt"
-      - name: Website links, layout and affected game entry points
+      - name: Website links, layout and navigation
+        if: steps.scope.outputs.website == 'true' && steps.reuse.outputs.verified != 'true'
+        run: python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site"
+      - name: Affected game entry point checks
+        if: steps.scope.outputs.entry_browser == 'true' && steps.reuse.outputs.verified != 'true'
         run: |
-          mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.stdout.write("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern") if s[g]))' "$RUNNER_TEMP/scope.json")
-          python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site" "${games[@]}"
-      - name: Luna prototype desktop and touch checks on staged Pages
-        if: steps.scope.outputs.luna == 'true'
-        run: python3 lunas-game/devtest/tests/browser.py "$RUNNER_TEMP/site"
+          mapfile -t games < <(python3 -c 'import json,sys; s=json.load(open(sys.argv[1])); sys.stdout.write("\n".join(g for g in ("mbn","route127","neon","chess","veiled","metalkeep","lantern","tnwl") if s[g]))' "$RUNNER_TEMP/scope.json")
+          if (( ${#games[@]} )); then
+            python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site" "${games[@]}" --project-only
+          fi
+      - name: World Between Words staged desktop and touch checks
+        if: steps.scope.outputs.luna == 'true' && steps.reuse.outputs.verified != 'true'
+        run: python3 lunas-game/devtest/tests/browser.py "$RUNNER_TEMP/site" --scope wbw
+      - name: Hidden Adventure Lab staged reader checks
+        if: steps.scope.outputs.adventure_lab == 'true' && steps.reuse.outputs.verified != 'true'
+        run: python3 lunas-game/devtest/tests/browser.py "$RUNNER_TEMP/site" --scope lab
+      - name: Private audiobook staged smoke
+        if: steps.scope.outputs.audiobook == 'true' && steps.reuse.outputs.verified != 'true'
+        run: python3 tools/artwork-hosting/audiobook_browser.py "$RUNNER_TEMP/site"
       - name: Chapter Two shed reentry and legacy progression
-        if: steps.scope.outputs.mbn == 'true'
+        if: steps.scope.outputs.mbn == 'true' && steps.reuse.outputs.verified != 'true'
         run: |
           python3 -m http.server 8878 --bind 127.0.0.1 > "$RUNNER_TEMP/shed-http.log" 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
@@ -1197,13 +1258,25 @@ jobs:
         with:
           name: mbn-curtain-six-screenshots
           path: ${{ runner.temp }}/mbn-curtain-six
+      # PR builds validate the staging tree but never publish it; only a small
+      # non-executable proof is retained for exact-tree regression reuse.
+      - name: Record successful PR regression coverage
+        if: github.event_name == 'pull_request' && steps.scope.outputs.site == 'true'
+        run: python3 -B tools/artwork-hosting/scope_receipt.py write "$RUNNER_TEMP/scope.json" "$RUNNER_TEMP/receipt.json" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && steps.scope.outputs.site == 'true'
+        with:
+          name: scope-regression-receipt
+          path: ${{ runner.temp }}/receipt.json
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && steps.scope.outputs.site == 'true'
         with:
           path: ${{ runner.temp }}/site
 
   publish:
     if: >-
-      github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/main' && needs.build.outputs.site == 'true' &&
       ((github.event_name == 'push' && vars.LLW_AUTO_PAGES == 'true') ||
       (github.event_name == 'workflow_dispatch' && inputs.publish))
     needs: build
@@ -1255,5 +1328,6 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Confirm unlocked shed reentry on the actual deployed game
         run: MBN_SHED_ONLY=1 python3 my-beautiful-nightmares/devtest/tests/chapter_two_public_browser.py
+
 
 

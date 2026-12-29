@@ -5,11 +5,12 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import urlsplit, unquote
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
 parser.add_argument('site', type=Path)
 parser.add_argument('games', nargs='*')
+parser.add_argument('--project-only', action='store_true')
 args = parser.parse_args()
 site = args.site.resolve()
 server = ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(site)))
@@ -17,111 +18,124 @@ Thread(target=server.serve_forever,daemon=True).start()
 origin = f'http://127.0.0.1:{server.server_port}'
 pages = {'mbn':'/my-beautiful-nightmares/devtest/', 'route127':'/route127/playtest/',
          'neon':'/neon-in-the-snow/devtest/', 'chess':'/combat-chess/play/',
-         'veiled':'/veiled-moon/', 'metalkeep':'/metalkeep/', 'lantern':'/lantern/'}
+         'veiled':'/veiled-moon/', 'metalkeep':'/metalkeep/', 'lantern':'/lantern/',
+         'tnwl':'/tnwl-review-693afcc6ba.html'}
 try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=['--no-sandbox'])
-        for width,height in [(1440,900),(390,844)]:
-            page=browser.new_page(viewport={'width':width,'height':height},has_touch=width==390,is_mobile=width==390)
-            response=page.goto(origin+'/',wait_until='domcontentloaded')
-            assert response.ok
-            assert page.locator('body').is_visible()
-            assert page.locator('a[href*="/combat-chess/devtest/"]').count()==0
-            for href in page.locator('a[href]').evaluate_all('a=>a.map(e=>e.href)'):
-                parsed=urlsplit(href)
-                if parsed.netloc != urlsplit(origin).netloc: continue
-                path=site/unquote(parsed.path).lstrip('/')
-                assert path.is_file() or (path/'index.html').is_file(), f'Broken home link: {href}'
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Home page horizontally overflows'
-            # Shared public navigation is a website responsibility, not a game regression.
-            nav=page.locator('nav.workshop-nav-v3')
-            assert nav.locator(':scope > a').all_inner_texts()==[
-                'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
-            development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
-            more=nav.locator('details:has(a[href="/combat-chess/"])')
-            assert development.locator('summary').text_content().strip()=='In Development'
-            assert more.locator('summary').text_content().strip()=='More'
-            assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
-            assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
-            def open_menu(menu):
-                summary=menu.locator('summary')
-                summary.tap() if width==390 else summary.click()
-            open_menu(development)
-            assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
-            open_menu(more)
-            assert development.locator('a[href="/neon-in-the-snow/"]').is_hidden()
-            assert more.locator('a[href="/combat-chess/"]').is_visible()
-            open_menu(more)
-            assert more.locator('a[href="/combat-chess/"]').is_hidden()
-            assert nav.locator(':scope > a[href="/lunas-game/"]').is_visible()
-            # The Creator P is the sole developer shortcut on public landing pages.
-            # MBN deliberately keeps its published /devtest/ game URL.
-            development_paths={'/route127/devtest', '/neon-in-the-snow/devtest',
-                               '/combat-chess/devtest', '/lunas-game/adventure-lab', '/brass-broker/devtest',
-                               '/tnwl-review-693afcc6ba.html', '/tnwl-review-693afcc6ba'}
-            for landing in ('/','/route127/','/neon-in-the-snow/','/the-names-we-lost.html',
-                            '/my-beautiful-nightmares/','/lunas-game/','/combat-chess/',
-                            '/metalkeep/','/veiled-moon/showcase.html','/about.html'):
-                assert page.goto(origin+landing,wait_until='domcontentloaded').ok, landing
-                destinations=page.locator('a[href]').evaluate_all('(links)=>links.map(a=>a.href)')
-                for href in destinations:
+        if not args.project_only:
+            for width,height in [(1440,900),(390,844)]:
+                page=browser.new_page(viewport={'width':width,'height':height},has_touch=width==390,is_mobile=width==390)
+                response=page.goto(origin+'/',wait_until='domcontentloaded')
+                assert response.ok
+                assert page.locator('body').is_visible()
+                assert page.locator('a[href*="/combat-chess/devtest/"]').count()==0
+                for href in page.locator('a[href]').evaluate_all('a=>a.map(e=>e.href)'):
                     parsed=urlsplit(href)
                     if parsed.netloc != urlsplit(origin).netloc: continue
-                    path=unquote(parsed.path).rstrip('/')
-                    assert not any(path==dev or path.startswith(dev+'/') for dev in development_paths), f'Redundant developer link on {landing}'
-                if landing=='/':
-                    assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
-            # The archived prototype is not part of the deployed site. Only its
-            # old entry address survives, as a redirect to the public landing page.
-            retired=site/'lunas-game/devtest'
-            assert sorted(p.relative_to(retired).as_posix() for p in retired.rglob('*') if p.is_file())==['index.html']
-            assert page.goto(origin+'/support.html',wait_until='domcontentloaded').ok
-            assert page.locator('a[href*="/lunas-game/devtest/"]').count()==0
-            assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
-            assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==0
-            assert page.locator('a[href*="/brass-broker/devtest"]').count()==0
-            entrance=page.locator('.eyebrow a[href="/creator.html"]')
-            assert entrance.count()==1 and entrance.inner_text().lower()=='p'
-            entrance.click()
-            page.wait_for_url('**/creator.html')
-            assert page.locator('h1').inner_text()=='Creator’s Workshop'
-            assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
-            select=page.locator('#project')
-            launch=page.locator('#launch')
-            assert launch.is_disabled()
-            options=select.locator('option:not([disabled])').evaluate_all('(items)=>items.map(item=>item.value)')
-            assert options==['/neon-in-the-snow/devtest/', '/tnwl-review-693afcc6ba.html',
-                             '/route127/devtest/?cloud=1', '/lunas-game/adventure-lab/', '/brass-broker/devtest/']
-            for target in options:
-                path=site/urlsplit(target).path.lstrip('/')
-                assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'
-            select.select_option('/brass-broker/devtest/')
-            assert launch.is_enabled()
-            launch.click()
-            page.wait_for_url('**/brass-broker/devtest/')
-            assert page.locator('h1').inner_text()=='The Rusty Cog'
-            assert page.locator('#time').inner_text()=='8:00 AM'
-            print(f'{width}px: Creator entrance, responsive launcher and all development destination files passed')
-            page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
-            page.wait_for_url('**/lunas-game/')
-            assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
-            page.wait_for_function("document.querySelector('[data-wbw-cover]').getContext('2d').getImageData(480,300,1,1).data[3] > 0")
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
-            page.locator('a.words-play').click()
-            page.wait_for_url('**/lunas-game/play/')
-            page.locator('#new-game').click()
-            assert page.locator('#game').is_visible()
-            assert page.locator('.object').count()>0
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
-            print(f'{width}px: WBW retired entry redirects, hidden link removed, public landing and playable entry passed')
-            page.close()
+                    path=site/unquote(parsed.path).lstrip('/')
+                    assert path.is_file() or (path/'index.html').is_file(), f'Broken home link: {href}'
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Home page horizontally overflows'
+                # Shared public navigation is a website responsibility, not a game regression.
+                nav=page.locator('nav.workshop-nav-v3')
+                assert nav.locator(':scope > a').all_inner_texts()==[
+                    'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
+                development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
+                more=nav.locator('details:has(a[href="/combat-chess/"])')
+                assert development.locator('summary').text_content().strip()=='In Development'
+                assert more.locator('summary').text_content().strip()=='More'
+                assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
+                assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
+                def open_menu(menu):
+                    summary=menu.locator('summary')
+                    summary.tap() if width==390 else summary.click()
+                open_menu(development)
+                assert development.locator('a[href="/neon-in-the-snow/"]').is_visible()
+                open_menu(more)
+                expect(development.locator('a[href="/neon-in-the-snow/"]')).to_be_hidden()
+                assert more.locator('a[href="/combat-chess/"]').is_visible()
+                open_menu(more)
+                expect(more.locator('a[href="/combat-chess/"]')).to_be_hidden()
+                assert nav.locator(':scope > a[href="/lunas-game/"]').is_visible()
+                # The Creator P is the sole developer shortcut on public landing pages.
+                # MBN deliberately keeps its published /devtest/ game URL.
+                development_paths={'/route127/devtest', '/neon-in-the-snow/devtest',
+                                   '/combat-chess/devtest', '/lunas-game/adventure-lab', '/brass-broker/devtest',
+                                   '/tnwl-review-693afcc6ba.html', '/tnwl-review-693afcc6ba'}
+                for landing in ('/','/route127/','/neon-in-the-snow/','/the-names-we-lost.html',
+                                '/my-beautiful-nightmares/','/lunas-game/','/combat-chess/',
+                                '/metalkeep/','/veiled-moon/showcase.html','/about.html'):
+                    assert page.goto(origin+landing,wait_until='domcontentloaded').ok, landing
+                    destinations=page.locator('a[href]').evaluate_all('(links)=>links.map(a=>a.href)')
+                    for href in destinations:
+                        parsed=urlsplit(href)
+                        if parsed.netloc != urlsplit(origin).netloc: continue
+                        path=unquote(parsed.path).rstrip('/')
+                        assert not any(path==dev or path.startswith(dev+'/') for dev in development_paths), f'Redundant developer link on {landing}'
+                    if landing=='/':
+                        assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
+                # The archived prototype is not part of the deployed site. Only its
+                # old entry address survives, as a redirect to the public landing page.
+                retired=site/'lunas-game/devtest'
+                assert sorted(p.relative_to(retired).as_posix() for p in retired.rglob('*') if p.is_file())==['index.html']
+                assert page.goto(origin+'/support.html',wait_until='domcontentloaded').ok
+                assert page.locator('a[href*="/lunas-game/devtest/"]').count()==0
+                assert page.locator('footer').inner_text()=='© 2026 Last Lantern Workshop™'
+                assert page.locator('a[href="/lunas-game/adventure-lab/"]').count()==0
+                assert page.locator('a[href*="/brass-broker/devtest"]').count()==0
+                entrance=page.locator('.eyebrow a[href="/creator.html"]')
+                assert entrance.count()==1 and entrance.inner_text().lower()=='p'
+                entrance.click()
+                page.wait_for_url('**/creator.html')
+                assert page.locator('h1').inner_text()=='Creator’s Workshop'
+                assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+                select=page.locator('#project')
+                launch=page.locator('#launch')
+                assert launch.is_disabled()
+                options=select.locator('option:not([disabled])').evaluate_all('(items)=>items.map(item=>item.value)')
+                assert options==['/neon-in-the-snow/devtest/', '/tnwl-review-693afcc6ba.html',
+                                 '/route127/devtest/?cloud=1', '/lunas-game/adventure-lab/', '/brass-broker/devtest/']
+                for target in options:
+                    path=site/urlsplit(target).path.lstrip('/')
+                    assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'
+                select.select_option('/brass-broker/devtest/')
+                assert launch.is_enabled()
+                # Validate launcher targets and enabled action without entering any game.
+                assert all(options)
+                # Exercise the actual launcher navigation with a tiny test
+                # response, not an unrelated game's initialization.
+                page.route('**/brass-broker/devtest/', lambda route: route.fulfill(status=200,body='Launcher destination'))
+                launch.click()
+                page.wait_for_url('**/brass-broker/devtest/')
+                page.unroute('**/brass-broker/devtest/')
+                print(f'{width}px: Creator entrance, responsive launcher and all development destination files passed')
+                # This archived URL is a website redirect, not a gameplay test.
+                page.goto(origin+'/lunas-game/devtest/',wait_until='commit')
+                page.wait_for_url('**/lunas-game/')
+                assert page.locator('h1').inner_text().replace('\n',' ')=='The World Between Words'
+                assert page.locator('a.words-play').get_attribute('href')
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2')
+                page.close()
         for game in args.games:
             page=browser.new_page(viewport={'width':1440,'height':900})
+            errors=[]
+            page.on('pageerror',lambda error:errors.append(str(error)))
             response=page.goto(origin+pages[game],wait_until='domcontentloaded')
             assert response.ok and page.locator('body').is_visible(), game
+            if game=='tnwl':
+                expect(page.get_by_role('heading',name='The Names We Lost')).to_be_visible()
+                expect(page.locator('#reviewToggle')).to_be_visible()
+            elif game=='veiled':
+                expect(page.locator('[data-action="begin"]')).to_be_visible()
+            elif game=='lantern':
+                expect(page.locator('#game')).to_be_visible()
+            elif game=='metalkeep':
+                expect(page.locator('h1')).to_contain_text('Metal')
+            assert not errors,(game,errors)
             page.close()
         browser.close()
 finally:
     server.shutdown()
 print('Website viewport and link checks; selected game entry points passed:', args.games)
+

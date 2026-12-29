@@ -1,72 +1,85 @@
 import unittest
-from deployment_scope import classify, GAMES, BATCHES, WBW_RETIREMENT_WEBSITE_PATHS, WEBSITE_FILES, BRASS_BOOTSTRAP_PATHS
+from deployment_scope import classify, GAMES, BATCHES, MEDIA, WEBSITE_FILES
 from publish_changed import changed_rows
 
 class DeploymentScopeTest(unittest.TestCase):
+    def active(self, paths):
+        scope = classify(paths)
+        return {game for game in GAMES if scope[game]}
+
+    def test_each_independent_project(self):
+        for path, game in (
+            ('my-beautiful-nightmares/devtest/game.mjs','mbn'),
+            ('route127/playtest/runtime/roads.js','route127'),
+            ('neon-in-the-snow/devtest/app.js','neon'),
+            ('combat-chess/play/game.mjs','chess'),
+            ('veiled-moon/app.js','veiled'),
+            ('metalkeep/index.html','metalkeep'),
+            ('metalkeep/metalkeep-theme.css','metalkeep'),
+            ('lantern/index.html','lantern'),
+            ('lunas-game/play/game.mjs','luna'),
+            ('lunas-game/adventure-lab/engine.js','adventure_lab'),
+            ('brass-broker/devtest/index.html','brass'),
+            ('tnwl-review-693afcc6ba.html','tnwl'),
+            ('reading/8f3ca47d9b6e/gift.js','audiobook'),
+            ('reading/8f3ca47d9b6e/runtime/engine.js','audiobook'),
+            ('lantern-keeper/worker.js','keeper'),
+            ('tools/neon-cloud/index.js','neon'),
+            ('route127/backend/worker.js','route127'),
+            ('lunas-game/devtest/tests/adventure-engine.test.mjs','adventure_lab'),
+            ('lunas-game/devtest/tests/engine.test.mjs','luna'),
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(self.active([path]), {game})
+                scope = classify([path])
+                self.assertFalse(scope['website'] or scope['full'])
+                self.assertFalse(any(scope[k] for k in (*BATCHES,*MEDIA,'artwork')))
+                self.assertEqual(scope['site'], game != 'keeper')
+                self.assertEqual(scope['browser'], game != 'keeper')
+
     def test_website_only(self):
         for path in sorted(WEBSITE_FILES | {'assets/workshop/homepage.css'}):
             with self.subTest(path=path):
                 scope = classify([path])
-                self.assertTrue(scope['website'])
-                self.assertFalse(any(scope[key] for key in (*GAMES,*BATCHES,'artwork','full')))
-        scope = classify(WEBSITE_FILES)
-        self.assertFalse(any(scope[key] for key in GAMES))
+                self.assertTrue(scope['website'] and scope['browser'] and scope['site'])
+                self.assertFalse(any(scope[key] for key in (*GAMES,*BATCHES,*MEDIA,'full')))
+        self.assertFalse(self.active(WEBSITE_FILES))
 
-    def test_website_and_game_change(self):
-        scope = classify(WEBSITE_FILES | {'lunas-game/play/game.mjs'})
-        self.assertTrue(scope['website'] and scope['luna'])
-        self.assertFalse(any(scope[game] for game in GAMES if game != 'luna'))
+    def test_mixed_and_cumulative(self):
+        paths = ['reading/8f3ca47d9b6e/index.html','brass-broker/devtest/index.html',
+                 'docs/adventure-studio/The-Thirteenth-Card-Story-Bible.md','index.html']
+        self.assertEqual(self.active(paths), {'audiobook','brass'})
+        self.assertTrue(classify(paths)['website'])
+        self.assertEqual(self.active(['lunas-game/devtest/tests/browser.py']), {'luna','adventure_lab'})
 
-    def test_project_runtime_not_accidentally_whitelisted(self):
-        for path, game in (
-            ('veiled-moon/index.html', 'veiled'),
-            ('veiled-moon/app.js', 'veiled'),
-            ('metalkeep/runtime.js', 'metalkeep'),
-            ('lunas-game/play/game.mjs', 'luna'),
-            ('lunas-game/adventure-lab/app.js', 'luna'),
-            ('route127/game.js', 'route127'),
-            ('lantern/index.html', 'lantern'),
-        ):
-            with self.subTest(path=path):
-                scope = classify([path])
-                self.assertTrue(scope[game])
-                self.assertFalse(any(scope[other] for other in GAMES if other != game))
-    def test_wbw_retirement_is_website_only_without_bypassing_other_changes(self):
-        scope = classify(WBW_RETIREMENT_WEBSITE_PATHS)
-        self.assertTrue(scope['website'])
-        self.assertFalse(any(scope[key] for key in (*GAMES,*BATCHES,'artwork','full')))
-        self.assertTrue(all(classify(WBW_RETIREMENT_WEBSITE_PATHS | {'lunas-game/play/game.mjs'})[game] for game in GAMES))
-        self.assertTrue(all(classify(WBW_RETIREMENT_WEBSITE_PATHS, True).values()))
-        self.assertTrue(all(classify(['tools/artwork-hosting/release.py'])[game] for game in GAMES))
+    def test_docs_and_retired_source(self):
+        for path in ('brass-broker/docs/bible.md','route127/README.md','docs/route127/info.json',
+                     'docs/adventure-studio/The-Thirteenth-Card-Story-Bible.md',
+                     'development_archive/lunas-game/devtest/index.html'):
+            scope=classify([path])
+            self.assertFalse(any(scope.values()), path)
 
-    def test_brass_broker_scope(self):
-        for paths in (BRASS_BOOTSTRAP_PATHS, {'creator.html', 'brass-broker/devtest/index.html'}, {'brass-broker/devtest/tests/demo.cjs'}):
-            scope = classify(paths)
-            self.assertTrue(scope['brass'] and scope['website'])
-            self.assertFalse(any(scope[key] for key in GAMES if key != 'brass'))
-            self.assertFalse(scope['full'] or scope['artwork'])
-        self.assertTrue(all(classify(BRASS_BOOTSTRAP_PATHS | {'tools/artwork-hosting/release.py'})[game] for game in GAMES))
+    def test_shared_and_unknown_fail_closed(self):
+        for path in ('tools/artwork-hosting/release.py','assets/common.js','shared-runtime.js',
+                     '.github/workflows/direct-r2-pages.yml','unknown-project/index.html'):
+            scope=classify([path])
+            self.assertTrue(all(scope[g] for g in GAMES))
+            self.assertTrue(scope['website'] and scope['site'] and scope['browser'])
+            self.assertFalse(any(scope[k] for k in (*MEDIA,*BATCHES,'artwork','full')))
 
-    def test_game_and_combined(self):
-        scope = classify(['my-beautiful-nightmares/devtest/app.mjs','combat-chess/devtest/game.mjs'])
-        self.assertTrue(scope['mbn'] and scope['chess'])
-        self.assertFalse(scope['neon'] or scope['route127'])
-    def test_luna_isolation(self):
-        for path in ("lunas-game/devtest/game.mjs", "lunas-game/devtest/tests/browser.py", "lunas-game/play/game.mjs"):
-            scope = classify([path])
-            self.assertTrue(scope["luna"])
-            self.assertFalse(any(scope[game] for game in GAMES if game != "luna"))
-            self.assertFalse(scope["artwork"] or scope["full"])
-        scope = classify(["lunas-game/devtest/game.mjs", "my-beautiful-nightmares/devtest/app.mjs"])
-        self.assertTrue(scope["luna"] and scope["mbn"])
-    def test_shared(self):
-        for path in ('tools/artwork-hosting/release.py','assets/common.js','shared-runtime.js','.github/workflows/direct-r2-pages.yml'):
-            self.assertTrue(all(classify([path])[game] for game in GAMES))
     def test_media(self):
-        scope = classify(['docs/audio-archive/lottie-final-batch-one/SHA256SUMS'])
+        scope=classify(['docs/audio-archive/lottie-final-batch-one/SHA256SUMS'])
         self.assertTrue(scope['lottie_final'] and scope['mbn'])
         self.assertFalse(scope['old_woman'] or scope['curtain_music'])
-        self.assertTrue(classify(['docs/artwork-hosting/mbn-chapter-title-artwork.csv'])['artwork'])
+        scope=classify(['docs/artwork-hosting/mbn-chapter-title-artwork.csv'])
+        self.assertTrue(scope['artwork'])
+        self.assertEqual(self.active(['docs/artwork-hosting/mbn-chapter-title-artwork.csv']), {'mbn'})
+        self.assertEqual(self.active(['docs/audio-archive/wintermere/chapter-01/manifest.json']), {'audiobook','adventure_lab'})
+        self.assertTrue(classify(['docs/audio-archive/wintermere/chapter-01/manifest.json'])['wintermere_audio'])
+        self.assertTrue(classify(['docs/artwork-archive/wintermere/chapter-01/manifest.json'])['wintermere_artwork'])
+        self.assertTrue(classify(['brass-broker/devtest/art/object.webp'])['artwork'])
+        self.assertEqual(self.active(['brass-broker/devtest/art/object.webp']), {'brass'})
+
     def test_full(self):
         self.assertTrue(all(classify([],True).values()))
     def test_changed_rows(self):
@@ -75,3 +88,4 @@ class DeploymentScopeTest(unittest.TestCase):
         self.assertEqual(changed_rows([first,second],{'a':first}),[second])
         self.assertEqual(changed_rows([first],{'a':{**first,'sha256':'old'}}),[first])
         self.assertEqual(changed_rows([first],{'a':first}),[])
+

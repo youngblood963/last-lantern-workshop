@@ -4,10 +4,15 @@ import json
 from pathlib import Path
 import subprocess
 
-GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep', 'lantern', 'luna', 'brass')
+# Stable scope keys keep the existing workflow wiring compatible.
+GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep',
+         'lantern', 'luna', 'adventure_lab', 'brass', 'tnwl', 'audiobook', 'keeper')
 PREFIXES = {'my-beautiful-nightmares': 'mbn', 'route127': 'route127',
             'neon-in-the-snow': 'neon', 'combat-chess': 'chess',
-            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern', 'lunas-game': 'luna', 'brass-broker': 'brass'}
+            'veiled-moon': 'veiled', 'metalkeep': 'metalkeep', 'lantern': 'lantern',
+            'lunas-game': 'luna', 'brass-broker': 'brass', 'reading': 'audiobook',
+            'the-names-we-lost': 'tnwl', 'lantern-keeper': 'keeper',
+            'monitoring': 'keeper'}
 BATCHES = {
     'chapter_five_music': 'docs/audio-archive/the-toy-factory-waltz.mp3',
     'chapter_six_music': 'docs/audio-archive/the-keeps-lullaby.mp3',
@@ -46,78 +51,98 @@ WEBSITE_FILES = frozenset({
     'neon-in-the-snow/index.html', 'neon-in-the-snow/page.css',
     'combat-chess/index.html',
     'veiled-moon/showcase.html',
-    'metalkeep/index.html', 'metalkeep/metalkeep-theme.css',
     'lunas-game/index.html', 'lunas-game/words.css', 'lunas-game/cover.mjs',
-    'tools/artwork-hosting/site_browser.py',
 })
 
-# Explicitly limited post-release website housekeeping bundle. The compiler
-# and browser harness are touched solely to exclude the retired prototype and
-# smoke-test the public entry. Any additional changed path restores normal
-# conservative classification (including all gameplay and media checks).
-WBW_RETIREMENT_WEBSITE_PATHS = frozenset({
-    'development_archive/lunas-game/devtest/index.html',
-    'lunas-game/devtest/index.html',
-    'lunas-game/devtest/tests/browser.py',
-    'support.html',
-    'tools/artwork-hosting/deployment_scope.py',
-    'tools/artwork-hosting/release.py',
-    'tools/artwork-hosting/site_browser.py',
-    'tools/artwork-hosting/test_deployment_scope.py',
-    'tools/artwork-hosting/test_release.py',
-})
-
-# Exactly this onboarding bundle adds the Brass Broker's own test scope.
-# Other compiler/workflow edits keep the existing conservative classification.
-BRASS_BOOTSTRAP_PATHS = frozenset({
-    'creator.html',
-    '.github/workflows/direct-r2-pages.yml',
-    'tools/artwork-hosting/deployment_scope.py',
-    'tools/artwork-hosting/test_deployment_scope.py',
-    'brass-broker/devtest/index.html',
-    'brass-broker/devtest/tests/demo.cjs',
-    'brass-broker/devtest/tests/browser.py',
-    'tools/artwork-hosting/site_browser.py',
+# Media archive changes are intentionally separate from runtime changes. The
+# private gift has pinned, local runtime copies: adventure-lab changes do not
+# implicitly affect it. Its actual source directory is reading/.
+MEDIA = ('chapter_two_voice', 'animal_sfx', 'character_voice', 'environment_sfx',
+         'voice_recovery', 'wintermere_audio', 'wintermere_artwork')
+IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif')
+SITE_GAMES = tuple(game for game in GAMES if game != 'keeper')
+WEBSITE_FILES |= frozenset({
+    'CNAME', 'app-ads.txt', 'Favicon.png', 'last-lantern-logo.png',
+    'metalkeep-showcase.png', 'route-127-showcase.png', 'veiled-moon-showcase.png',
+    'workshop-emblem.webp', 'workshop-gear.svg', 'workshop-house.svg',
+    'workshop-lantern.svg', 'workshop-mark.svg', 'workshop-windmill.svg',
+    'lunas-game/social-cover.png',
 })
 
 def matches(path, prefix):
     return path.startswith(prefix) if prefix.endswith('/') else path == prefix
 
+def documentation(path):
+    # Media manifests, source packages and executable tests are NOT docs just
+    # because they happen to live under a docs directory.
+    name = path.rsplit('/', 1)[-1].lower()
+    return (name.endswith(('.md', '.rst', '.adoc')) or
+            name in ('readme', 'readme.txt', 'changelog', 'license', 'license.txt'))
+
 def classify(paths, full=False):
-    result = dict.fromkeys((*GAMES, *BATCHES, 'chapter_two_voice', 'animal_sfx',
-                            'character_voice', 'environment_sfx', 'voice_recovery'), full)
-    result.update(full=full, artwork=full, website=True)
-    paths = tuple(paths)
-    if not full and frozenset(paths) == WBW_RETIREMENT_WEBSITE_PATHS:
-        return result
-    if not full and frozenset(paths) == BRASS_BOOTSTRAP_PATHS:
-        result['brass'] = True
-        return result
+    result = dict.fromkeys((*GAMES, *BATCHES, *MEDIA), full)
+    result.update(full=full, artwork=full, website=full)
+    def shared():
+        # Unknown code / infrastructure can affect every project, but does not
+        # justify republishing unchanged media. Historical audit is opt-in.
+        for game in GAMES:
+            result[game] = True
+        result['website'] = True
+
     for path in paths:
-        parts = path.split('/')
-        top = parts[0]
-        if path in WEBSITE_FILES:
-            # Support's prototype link is checked in the website smoke test.
-            # A landing page or shared navigation change is not gameplay.
-            pass
-        elif top in PREFIXES:
-            # All unclassified project files may affect that project's runtime.
-            result[PREFIXES[top]] = True
+        top = path.split('/')[0]
+        if documentation(path) or path.startswith('development_archive/'):
+            continue
+        if path in WEBSITE_FILES or path.startswith('assets/workshop/'):
+            result['website'] = True
+        elif path.startswith(('lunas-game/adventure-lab/', 'lunas-game/devtest/tests/adventure-engine.',
+                              'lunas-game/devtest/tests/bedtime_browser.py')):
+            result['adventure_lab'] = True
+        elif path == 'lunas-game/devtest/tests/browser.py':
+            result['luna'] = result['adventure_lab'] = True
+        elif path == 'tnwl-review-693afcc6ba.html' or path.startswith('tnwl-review-'):
+            result['tnwl'] = True
+        elif path.startswith(('docs/audio-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_audio.py')):
+            result['wintermere_audio'] = result['adventure_lab'] = result['audiobook'] = True
+        elif path.startswith(('docs/artwork-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_artwork.py')):
+            result['wintermere_artwork'] = result['adventure_lab'] = result['audiobook'] = True
+        elif path in ('tools/artwork-hosting/audiobook_logic.cjs',
+                      'tools/artwork-hosting/audiobook_browser.py'):
+            result['audiobook'] = True
+        elif path.startswith('docs/adventure-studio/'):
+            result['audiobook'] = True
         elif path.startswith('docs/artwork-hosting/') and path.endswith(('.csv', '.zip')):
             result['artwork'] = True
-            for game in GAMES:
+            name = path.rsplit('/', 1)[-1]
+            game = next((g for prefix, g in [('mbn-', 'mbn'), ('neon-', 'neon'),
+                        ('route127-', 'route127')] if name.startswith(prefix)), None)
+            if game:
                 result[game] = True
-        elif path.startswith(('docs/audio-archive/', 'docs/audio-hosting/', 'docs/my-beautiful-nightmares/', 'docs/mbn-artistic-playthrough/')):
+            else:
+                shared()
+        elif path.startswith(('docs/audio-archive/', 'docs/audio-hosting/',
+                              'docs/my-beautiful-nightmares/', 'docs/mbn-artistic-playthrough/')):
             result['mbn'] = True
-        elif path.startswith('assets/workshop/'):
-            # Homepage/landing assets, not a game runtime dependency.
-            pass
-        elif top in ('tools', '.github', 'assets') or path.endswith(('.js', '.mjs', '.cjs', '.json')):
-            for game in GAMES:
-                result[game] = True
-        elif top not in ('docs', 'development_archive') and len(parts) > 1:
-            for game in GAMES:
-                result[game] = True
+        elif path.startswith(('tools/neon-cloud/', 'tools/neon-map/')):
+            result['neon'] = True
+        elif path == 'tools/audit-voice-coverage.mjs':
+            result['mbn'] = True
+        elif path.startswith(('tools/lantern-keeper/', '.github/workflows/lantern-keeper')):
+            result['keeper'] = True
+        elif top in PREFIXES:
+            result[PREFIXES[top]] = True
+        elif path.startswith('.github/workflows/mbn-') or path.startswith((
+                '.github/workflows/animal-sfx-', '.github/workflows/character-voice-',
+                '.github/workflows/environment-sfx-', '.github/workflows/voice-recovery-')):
+            result['mbn'] = True
+        elif path.startswith('.github/workflows/route127-'):
+            result['route127'] = True
+        elif top == 'docs':
+            # Unreferenced documentation and audit evidence are not deployable.
+            continue
+        else:
+            shared()
+
         for batch, prefix in BATCHES.items():
             result[batch] |= matches(path, prefix)
         result['chapter_two_voice'] |= (path.endswith('CHAPTER-TWO-VOICE-LEDGER.json') or
@@ -126,7 +151,12 @@ def classify(paths, full=False):
         result['character_voice'] |= path == 'docs/audio-hosting/chapter-four-voices.csv' or (path.startswith('my-beautiful-nightmares/devtest/art/voices/') and path.endswith('.mp3'))
         result['environment_sfx'] |= path == 'docs/audio-hosting/environment-sfx.tsv' or path.startswith('docs/audio-hosting/environment-sfx/')
         result['voice_recovery'] |= path == 'docs/audio-hosting/voice-recovery-r2.tsv' or path.startswith(('docs/audio-hosting/mumbles-generated/','my-beautiful-nightmares/devtest/art/voices/recovered/'))
-        result['artwork'] |= path.lower().endswith(('.png','.jpg','.jpeg','.webp','.gif','.svg','.avif'))
+        # Wintermere archive artwork uses its own publisher, not the resolver.
+        if not path.startswith('docs/artwork-archive/'):
+            result['artwork'] |= path.lower().endswith(IMAGES)
+    result['site'] = result['website'] or result['artwork'] or any(result[g] for g in SITE_GAMES)
+    result['entry_browser'] = any(result[g] for g in ('mbn','route127','neon','chess','veiled','metalkeep','lantern','tnwl'))
+    result['browser'] = result['website'] or any(result[g] for g in SITE_GAMES)
     return result
 
 def main():
@@ -149,3 +179,4 @@ def main():
                 file.write(f'{key}={str(value).lower() if isinstance(value,bool) else value}\n')
 if __name__ == '__main__':
     main()
+

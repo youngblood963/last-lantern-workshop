@@ -4,7 +4,7 @@
   const status = document.getElementById('storybook-audio-status');
 
   function updateControl() {
-    control.textContent = theme.paused ? 'Play Lottie’s Theme' : 'Pause Lottie’s Theme';
+    control.textContent = theme.paused ? 'Play Button-Eyed Girl' : 'Pause Button-Eyed Girl';
   }
 
   control.addEventListener('click', async () => {

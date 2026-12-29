@@ -58,6 +58,13 @@ with sync_playwright() as p:
     assert page.title()=='Cogs & Coin™ — The Rusty Cog'
     assert page.locator('#brand-motion').evaluate('(v)=>v.paused && !v.loop')
     assert page.locator('#brand-replay').is_visible()
+    for width,height in ((1440,900),(390,844)):
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.get_by_text('Click logo to replay with sound',exact=True).count()==0
+        assert page.get_by_text('Click a piece on the shelves or the personal display case to manage your collection.',exact=True).count()==0
+        assert page.locator('#saved').is_visible()
+        assert page.get_by_role('button',name='Cogs & Coin™ — replay clockwork logo').is_visible()
+    page.set_viewport_size({'width':1440,'height':900})
     # Ambient room glows must never paint across the foreground customers.
     layers=page.evaluate("""()=>Object.fromEntries(['.lamp-glow','.furnace-glow','.customer-mask','#counter-object'].map(sel=>[sel,Number(getComputedStyle(document.querySelector(sel)).zIndex)]))""")
     assert layers['.lamp-glow'] < layers['.customer-mask'] < layers['#counter-object'],layers

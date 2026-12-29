@@ -64,7 +64,7 @@ with sync_playwright() as p:
         changed=draw(page.locator('#customer'),'customer-roster.webp')
         print(f'PASS {name} sprites: {changed} changed pixels')
     # Owner regression: a low-value appraised spyglass must not keep its £41 default.
-    page.evaluate("""()=>{s=fresh();s.visit={kind:'buy',item:makeInstance(lookup('spyglass')),ask:61,min:30,attempts:0,counter:null};Object.assign(s.visit.item,{auth:0,condition:2,base:80,value:2});s.phase='buy';render(true)}""")
+    page.evaluate("""()=>{s=fresh();s.visit={kind:'buy',item:makeInstance(lookup('spyglass')),ask:61,min:30,attempts:0,counter:null};Object.assign(s.visit.item,{auth:0,condition:2,base:80,craft:2,value:2});s.phase='buy';render(true)}""")
     assert page.locator('#offer-input').input_value()=='41'
     page.get_by_role('button',name='Appraise · £15').click()
     assert page.locator('#offer-input').input_value()=='1'
@@ -88,7 +88,7 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise.webp')
     print('PASS 30 merchandise counter/panel states')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
-    page.evaluate("""()=>{s=fresh();const p=people[11];s.order=[p.id,...s.order.filter(id=>id!==p.id)].slice(0,9);s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
+    page.evaluate("""()=>{s=fresh();const p=people[11];s.order=[p.id,...s.order.filter(id=>id!==p.id)].slice(0,9);s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,craft:2,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.get_by_role('button',name='Appraise · £15').click()
@@ -156,12 +156,25 @@ with sync_playwright() as p:
     assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
     page.reload()
     assert not page.get_by_role('button',name='Attend Auction').is_visible()
-    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,value:1100,paid:500});s.order=[people[0].id,...s.order.filter(id=>id!==people[0].id)].slice(0,9);const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
+    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,craft:3,value:1100,paid:500});s.order=[people[0].id,...s.order.filter(id=>id!==people[0].id)].slice(0,9);const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
     assert page.evaluate("s.visit.opening>644 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.reload()
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
+    # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
+    page.evaluate("()=>{s=fresh();s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:45,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{base:40,craft:0,auth:2,condition:2,value:40});render(true)}")
+    assert page.get_by_text('Basic workmanship.',exact=False).is_visible()
+    low=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
+    page.evaluate("()=>{Object.assign(s.visit.item,{base:85,craft:4,value:85});render(true)}")
+    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
+    high=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
+    assert high!=low
+    quote=page.evaluate("JSON.stringify(s.visit)")
+    page.reload()
+    assert page.evaluate("JSON.stringify(s.visit)")==quote
+    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
+    print('PASS visible workmanship, individualized price-guide ranges and quote continuity')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")

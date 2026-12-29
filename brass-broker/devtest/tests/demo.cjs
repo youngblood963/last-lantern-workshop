@@ -152,7 +152,7 @@ group('Rusty Cog rent, auction reserve boundary, unpaid rent, older quote and sa
 });
 
 group('300-seed held-out visible-information economy calibration',()=>{
- const report=require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'economy.cjs'),require('node:path').join(__dirname,'../index.html'),'300','30001','15','--verify'],{encoding:'utf8'});
+ const report=require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'economy.cjs'),require('node:path').join(__dirname,'../index.html'),'300','52001','30','--verify'],{encoding:'utf8'});
  console.log(report.trim());
 });
 
@@ -214,4 +214,21 @@ group('automatic auction invitation Day 5/10/15, explicit choice, no trade or ti
  reset();r('s.day=5;s.cash=200;s.backroom=Array.from({length:12},()=>makeInstance(lookup("watch")));render()');yes('chooseAuctionInvitation("attend")');assert.equal(r('bidAllowed(currentLot())'),false);
  reset();r('s.day=5;openAuction();delete s.auctionInvitation;render()');const legacy=state();({context,els}=load());assert.deepEqual(state(),legacy);assert.equal(r('auctionInvitationPending()'),false);
  reset();r('s.day=5;openAuction();finishAuctionWindow();s.served=1;s.minute=525;delete s.auctionInvitation;openVisit();render()');assert.equal(r('auctionInvitationPending()'),false);
+});
+group('visible workmanship bands reflect individual goods, preserve old quotes and never read hidden price',()=>{
+ reset(321);
+ const stats=j(`(()=>{const g=lookup('watch'),p=people[11],profile=customerKnowledge[3];const a={id:g.id,uid:'item-1',craft:0,condition:2,auth:2,day:1},b={...a,uid:'item-2',craft:4};for(const x of [a,b])for(const k of ['base','value','paid','appraised'])Object.defineProperty(x,k,{get(){throw Error('hidden '+k)}});
+ random=()=>.5;const low=estimateForCustomer(p,a,'buyer',profile),lowGuide=priceGuide(g,a);random=()=>.5;const high=estimateForCustomer(p,b,'buyer',profile),highGuide=priceGuide(g,b);return{low,high,lowGuide,highGuide}})()`);
+ assert.ok(stats.high.perceived>stats.low.perceived*1.5);assert.ok(stats.highGuide[3].range[1]>stats.lowGuide[3].range[1]);
+ reset(828);assert.equal(r(`(()=>{for(const g of catalog)for(let i=0;i<200;i++){const x=makeInstance(g),row=x.auth===0?0:x.auth===1?1:x.condition===0?2:x.condition===3?4:3;const [lo,hi]=priceGuide(g,x)[row].range;if(x.value<lo||x.value>hi)return false}return true})()`),true);
+ reset();r(`s.stock=[makeInstance(lookup('watch'))];Object.assign(s.stock[0],{base:80,value:80,auth:2,condition:2,paid:40});delete s.stock[0].craft;s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:30,max:45,attempts:0,counter:null};render()`);const old=state();({context,els}=load());const migrated=state();assert.equal(migrated.stock[0].craft,4);assert.deepEqual(migrated.visit,old.visit);assert.equal(migrated.stock[0].value,old.stock[0].value);assert.equal(migrated.stock[0].paid,old.stock[0].paid);assert.equal(migrated.cash,old.cash);assert.ok(r("clue(s.stock[0]).includes('Exceptional workmanship')"));const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
+});
+group('holding a premium genuine watch: independent actual visits, worthwhile upside and legitimate losing offers',()=>{
+ reset(12);
+ const report=j(`(()=>{const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);let poor=0,recovered=0,loss=0,premium=0,quotes=0,fullDay=0;for(let seed=61001;seed<62001;seed++){
+ random=rng(seed);s=fresh();const x=makeInstance(lookup('watch'));Object.assign(x,{auth:2,condition:2,base:80,craft:4,value:80,paid:65});s.stock=[x];openVisit();const amounts=[];
+ while(s.phase!=='closed'){if(s.phase==='buy'){pass();continue}const q=s.visit;if(q.uid!==x.uid)throw Error('same UID');amounts.push(q.opening);quotes++;if(q.opening<65)loss++;if(q.opening>=80)premium++;if(!askSale(q.max+1)||s.visit.counter!==q.max||!skipBuyer()||s.visit===q||!s.stock.includes(x))throw Error('quote persistence');}
+ if(amounts.length!==4)throw Error('visit count');fullDay++;if(amounts[0]<65){poor++;if(amounts.slice(1).some(v=>v>65))recovered++}
+ }return{poor,recovered,loss,premium,quotes,fullDay}})()`);
+ assert.equal(report.fullDay,1000);assert.ok(report.poor>200&&report.recovered/report.poor>=.78&&report.loss/report.quotes>.20&&report.premium/report.quotes>.18);console.log('  premium holding outcomes '+JSON.stringify(report));
 });

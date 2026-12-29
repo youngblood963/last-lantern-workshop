@@ -6,7 +6,7 @@ const els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()
 const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:()=>null,setItem(){}}});
 vm.runInContext(js,context);
 const run=vm.runInContext(`(()=>{
- render=()=>{};
+ render=()=>{};const denom=n=>typeof denomination==='function'?denomination(n):n;
  const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
  const visible=(x)=>{const g=lookup(x.id),description=clue(x),guide=priceGuide(g,x);let row=description.includes('Heavy wear')?2:description.includes('Clean surfaces')?4:3;
  const [lo,hi]=guide[row].range;const estimated=description.match(/Appraised resale estimate: £(\\d+)/);const rough=description.match(/Estimated resale £(\\d+)–£(\\d+)/);
@@ -18,8 +18,8 @@ const run=vm.runInContext(`(()=>{
      const v=s.visit,ask=v.ask,room=capacity()-s.stock.length,held=s.stock.length+s.backroom.length,available=s.cash-(policy==='careless'?0:rent());
      if(room<=0||available<1||inventoryFull())return pass();
      let obs=visible(v.item);
-     const appraise=policy==='careless'?roll()<.35:policy==='beginner'?ask>=55&&roll()<.17:policy==='casual'?ask>=35&&roll()<.16:ask>=65&&roll()<.14&&s.cash>=ask+fee()+rent()+20;
-     if(appraise&&available>=fee()+Math.min(ask,20)){test();obs=visible(v.item)}
+     const appraise=policy==='careless'?roll()<.35:policy==='beginner'?ask>=denom(55)&&roll()<.17:policy==='casual'?ask>=denom(35)&&roll()<.16:ask>=denom(65)&&roll()<.14&&s.cash>=ask+fee()+rent()+denom(20);
+     if(appraise&&available>=fee()+Math.min(ask,denom(20))){test();obs=visible(v.item)}
      const cash=s.cash-(policy==='careless'?0:rent());
      if(policy==='careless'){if(ask<=cash)return offer(ask);if(cash>0&&roll()<.6)return offer(cash);return pass()}
      // Casual human: limited stock, occasionally pays asking, simple rounded counter, no perfect information.
@@ -41,52 +41,52 @@ const run=vm.runInContext(`(()=>{
      const x=buyerItem();if(!x)return skipBuyer();const opening=s.visit.opening,paid=x.paid;
      if(policy==='careless')return sell(opening);
      if(policy==='casual'){
-       if(opening>=paid+8&&roll()<.65)return sell(opening);
-       const target=Math.max(opening+1,paid+10,Math.round(opening*1.10)),served=s.served;
+       if(opening>=paid+denom(8)&&roll()<.65)return sell(opening);
+       const target=Math.max(opening+1,paid+denom(10),Math.round(opening*1.10)),served=s.served;
        askSale(target);
        if(s.served===served&&s.phase==='market'){const counter=s.visit.counter;if(counter!==null&&(counter>=paid||s.cash<rent()*2||s.stock.length>=4||roll()<.12))sell(counter);else skipBuyer()}
        return;
      }
-     const obs=visible(x);const target=Math.max(opening+1,Math.round(opening*(policy==='cautious'?1.19:1.12)),Math.min(Math.round(obs.estimate*1.07),paid+Math.max(4,Math.round(paid*.25))));
+     const obs=visible(x);const target=Math.max(opening+1,Math.round(opening*(policy==='cautious'?1.19:1.12)),Math.min(Math.round(obs.estimate*1.07),paid+Math.max(denom(4),Math.round(paid*.25))));
      if(policy==='beginner'&&roll()<.4&&opening>=paid)return sell(opening);
      const served=s.served;askSale(target);
      if(s.served===served&&s.phase==='market'){const counter=s.visit.counter;if(counter!==null&&(counter>=paid||obs.suspicious||s.cash<rent()*2||s.stock.length>=capacity()-1))sell(counter);else skipBuyer()}
    }
  }
  return (seed,policy,days,withAuctions,fixedShop)=>{
-   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();if(fixedShop==='shop-2'){s.shop=fixedShop;s.cash=500;s.xp=120;
+   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();if(fixedShop==='shop-2'||fixedShop==='shop-3'){s.shop=fixedShop;s.cash=denom(fixedShop==='shop-3'?1750:500);s.xp=fixedShop==='shop-3'?270:120;
        if(typeof newDaySchedule==='function')Object.assign(s,newDaySchedule(s.shop,s.rep));else s.order=dailyOrder(s.shop,s.rep);
    }const startingCash=s.cash;openVisit();
    const gross=[],genuine=[],daily={},results={day5:null,day10:null,day15:null,move:null,ended:null};
    let rentPaid=0,relocationPaid=0,profit=0;const dailyShop1=[];const auctionDays=[];const visits={buyers:0,sellers:0,emptyBuyers:0,fullShelfSellers:0,fullStorageSellers:0,stockSum:0};
-   const snapshot=()=>({cash:s.cash,stock:s.stock.length,backroom:s.backroom.length,xp:s.xp,fees:s.testFees,rent:rentPaid,relocation:relocationPaid,reserve:rent(),bid30:s.cash>=30+rent()&&s.backroom.length<backroomCapacity(),net:profit-s.testFees-s.expenses,operatingNet:profit-s.testFees-rentPaid,bought:s.bought,sold:s.sold,shop:s.shop,margin:gross.slice(),genuine:genuine.slice(),bad:s.badBuys});
+   const snapshot=()=>({cash:s.cash,stock:s.stock.length,backroom:s.backroom.length,xp:s.xp,fees:s.testFees,rent:rentPaid,relocation:relocationPaid,reserve:rent(),bid30:s.cash>=denom(30)+rent()&&s.backroom.length<backroomCapacity(),net:profit-s.testFees-s.expenses,operatingNet:profit-s.testFees-rentPaid,bought:s.bought,sold:s.sold,shop:s.shop,margin:gross.slice(),genuine:genuine.slice(),bad:s.badBuys});
    while(s.day<=days&&s.phase!=='end'){
      if([5,10,15,20,30].includes(s.day))results['day'+s.day]=snapshot();
      const startDay={shop:s.shop,day:s.day,margin:gross.length,profit,fees:s.testFees,rent:rentPaid,sold:s.sold,bought:s.bought};
      // Explicitly decline without generating lots, preserving the original no-auction RNG path.
      if(auctionInvitationPending()){
-       if(withAuctions&&policy!=='careless'&&s.cash>=rent()+30&&s.backroom.length<backroomCapacity()){
+       if(withAuctions&&policy!=='careless'&&s.cash>=rent()+denom(30)&&s.backroom.length<backroomCapacity()){
          chooseAuctionInvitation('attend');const before=s.cash;
          // One box, real rival responses, a visible £35 spending ceiling and ordinary reserve.
-         while(currentLot()?.id===1&&nextBid(currentLot())<=35&&bidAllowed(currentLot()))raiseLot(currentLot().id,currentLot().bid);
+         while(currentLot()?.id===1&&nextBid(currentLot())<=denom(s.shop==='shop-3'?650:35)&&bidAllowed(currentLot()))raiseLot(currentLot().id,currentLot().bid);
          if(currentLot()?.id===1)withdrawLot(currentLot().id,currentLot().bid);
          const won=auctionToday().lots[0].status==='won';auctionDays.push({day:s.day,won,spent:before-s.cash});skipAuction();
        }else chooseAuctionInvitation('skip');
      }
-     if(withAuctions)while(s.backroom.length&&s.stock.length<capacity())moveToShelf(s.backroom[0].uid);
+     if(withAuctions)for(const x of [...s.backroom])if(displayAvailable(x))moveToShelf(x.uid);
      while(s.phase==='buy'||s.phase==='market'){
        const before=s.served,prior=s.revenue,target=s.phase==='market'?buyerItem():null;
        if(fixedShop||s.shop==='rusty-cog'){visits.stockSum+=s.stock.length;if(s.phase==='market'){visits.buyers++;if(!target)visits.emptyBuyers++}else{visits.sellers++;if(s.stock.length===capacity())visits.fullShelfSellers++;if(inventoryFull())visits.fullStorageSellers++}}
        decision(policy,roll);
        if(s.revenue>prior&&target){const margin=s.revenue-prior-target.paid;profit+=margin;gross.push(margin);if(target.auth===2&&lookup(target.id).tier<=1)genuine.push(margin)}
        if(s.served===before){if(s.phase==='buy')pass();else skipBuyer();}
-       if(withAuctions&&s.served>0&&s.phase!=='market')while(s.backroom.length&&s.stock.length<capacity())moveToShelf(s.backroom[0].uid);
+       if(withAuctions&&s.served>0&&s.phase!=='market')for(const x of [...s.backroom])if(displayAvailable(x))moveToShelf(x.uid);
      }
      if(s.phase==='closed'){
-       const d=s.day,move=!fixedShop&&canRelocate(),served=s.served,buys=s.bought-startDay.bought,display=s.stock.length;if(move&&!results.move)results.move=d+1;
+       const d=s.day,move=!fixedShop&&canRelocate(),moveFee=move?nextShop().fee:0,served=s.served,buys=s.bought-startDay.bought,display=s.stock.length;if(move&&!results.move)results.move=d+1;
        const stockBefore=[...s.stock,...s.backroom],revBefore=s.revenue,expenseBefore=s.expenses;
        ensureShopInvitation();if(!move&&shopInvitationPending())decideRelocation("later");else closeDay(move);
-       if(move)relocationPaid+=shops[1].fee;rentPaid+=s.expenses-expenseBefore-(move?shops[1].fee:0);
+       if(move)relocationPaid+=moveFee;rentPaid+=s.expenses-expenseBefore-moveFee;
        if(s.revenue>revBefore){const retained=new Set([...s.stock,...s.backroom].map(x=>x.uid));const disposed=stockBefore.filter(x=>!retained.has(x.uid));profit+=s.revenue-revBefore-disposed.reduce((a,x)=>a+x.paid,0)}
        if(!valid(s)||s.cash!==startingCash+s.revenue-s.cost-s.testFees-s.expenses)throw Error('accounting or validity '+seed+' '+policy+' '+d);
        if(fixedShop||startDay.shop==='rusty-cog')dailyShop1.push({day:d,served,buys,display,net:profit-startDay.profit-(s.testFees-startDay.fees)-(rentPaid-startDay.rent),margins:gross.slice(startDay.margin),sales:gross.length-startDay.margin});

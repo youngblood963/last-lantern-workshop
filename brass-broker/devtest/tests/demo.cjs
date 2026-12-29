@@ -330,3 +330,9 @@ group('Gilded Gear visitor roster, reputation bands, stable old save and indepen
  assert.ok(sample.specialist>sample.baseline+.15);assert.ok(sample.quotes.every(q=>q.max>=q.opening&&q.opening>=1));assert.ok(new Set(sample.quotes.map(q=>q.opening)).size>5);
  console.log('  Specialist knowledge '+sample.specialist+' vs original '+sample.baseline);
 });
+
+group('valuation audit: independent replica bids, held UID and purchase recommendation',()=>{
+ const out=require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'valuation-audit.cjs')],{encoding:'utf8'});
+ const report=JSON.parse(out).after;
+ for(const [shop,stats] of Object.entries(report))console.log('  '+shop+' repeated £1 bids '+JSON.stringify(stats.repeat));
+});

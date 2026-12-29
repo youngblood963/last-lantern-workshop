@@ -1,12 +1,14 @@
 # Cogs & Coin — buying and selling valuation audit (2026-12-29)
 Baseline main: c33e89268aa5c9fb4b86b726e4d63fc14a29a6bd (index blob 0689e3ccd2e9c9dae330c15a53b47ef0fe9fa598).
+The initial audit tables below record the valuation-only revision e505197662cf7c61ab14cca01fdc72476806f3f4, before the owner-approved demand-band swap. See the final addendum for the progression revision.
+
 ## Findings and scope
 - The active item appraisal and 68% purchase target already used the individual UID; a low visible seller ask/counter or available cash capped the submitted recommendation. New labels distinguish the appraisal target from that cap and the blind quote-based recommendation. No seller repricing. Remove pre-negotiation private floor hint from low-cash notice.
 - Replica buyers previously received +30 percentage points detection (except mistaken +5), causing all knowledgeable/expert buyers to detect most replicas. Lower the ordinary replica detection bonus to +22 points (mistaken remains +5); retain expertise differences. The initial stronger correction failed the existing campaign guardrail; the final targeted revision passed it. A recognized replica now retains fractional estimated value until final quote rounding; personal demand/interest can add limited practical/decorative value, including a small smoothly tapered premium for interested buyers of very cheap replicas. Expert uninterested bargain hunters may refuse a recognized replica with a sub-£1 maximum. Genuine and altered quote calculations, underlying values, seller quotes, rarity and progression are unchanged. Existing saved quotes persist; next visits use new logic.
 - No duplicate authenticity multiplier or global fallback found. Appraisal, payment and hidden exact value/base are not ordinary NPC pricing inputs. Known level-four player estimate is existing approved behavior and not used in the purchase recommendation.
 ## Method
 15,000 ordinary seller/buyer quote pairs per shop per version, seeded independently per pair (840000–854999) with real shop-specific roster, catalog, physical evidence, demand and quote engine; only one displayed item per sampled buyer. Sample excludes components/restored collectibles; these have separate unchanged logic. Separately 1,000 actual nine-visit day paths per shop/version (970000–970999) simulate holding an appraised worn £1 compass acquired for £4, passing sellers, negotiating and declining buyers. Each quote pair is also settled through real buy/sell actions using ample QA funds to isolate price behavior; a refusal is settled by declining with stock retained. Quote distributions include every attempted sale; completed sales are counted below. Percentages include refusals unless specified. P10/50/90 use ordered opening quotes; 0 means refusal. Seller distributions use asking price. All genuine/altered buyer distributions and all seller distributions are exactly equal between versions for these matched draws.
-Reproduce: node brass-broker/devtest/tests/valuation-audit.cjs baseline.html brass-broker/devtest/index.html. Without baseline argument runs revised regression only.
+Reproduce the historical audit using the test and revised HTML from e505197662cf7c61ab14cca01fdc72476806f3f4, with the baseline HTML from c33e89268aa5c9fb4b86b726e4d63fc14a29a6bd. The current test also supports progression comparison (--progression) against the pre-swap corrected HTML.
 
 ## The Rusty Cog
 Actual completed sales: 15,000 baseline; 14,962 corrected, after 15,000 purchase settlements per version.
@@ -109,3 +111,19 @@ Same £1 compass, refused first £1 quote and received at least one subsequent q
 
 ## Validation boundary
 Local quote, purchase/sale settlement, actual repeat-visit and 1,200 campaign regressions passed. Full repository browser/artwork regression and deployment tracked in PR CI. Existing saves not modified. No public launch requested.
+
+## Owner-approved progression correction (29 December 2026)
+The higher demand bands previously assigned to The Rusty Cog now apply to The Gilded Gear, and vice versa. Bargain hunters, demand weights, independent perception and recognition, seller asks and firmness, knowledge progression and saved quotes are unchanged. This is a shop-level reward for advancement, not a new individual player-level multiplier.
+
+| Demand | Rusty Cog opening / maximum | Gilded Gear opening / maximum |
+|---|---|---|
+| Bargain | 55–75% / 75–90% | 55–75% / 75–90% |
+| Ordinary | 80–95% / 95–112% | 80–96% / 96–113% |
+| Collector | 95–110% / 110–127% | 100–117% / 117–134% |
+| Motivated | 110–125% / 125–143% | 118–136% / 136–154% |
+
+The percentages are relative to the customer's perceived value including recognized-replica utility, not the appraisal or the purchase price. Deterministic endpoint regression verifies all eight demand ranges. 15,000 real purchase settlements and 14,962 / 14,966 completed sales per shop on both revisions; matched sellers remain exactly identical; all genuine and altered buyer opening quantiles change only in the intended direction. The proportion of £1-valued imitations receiving £1 bids changes from 52.0% to 52.3% at Rusty Cog and 53.9% to 53.7% at Gilded Gear. Held-UID repeat better bids remain 61.1% and 56.9%.
+
+All unmodified 1,200-campaign balance assertions pass. Casual early daily net mean £34.80, median £20; cautious Day 5 auction affordability 100% vs careless 62.7%; careless daily net mean −£1.70, median −£14, 45.3% ended; casual median relocation day 15. No tuning outside the explicitly approved demand-band swap.
+
+The prior PR browser check found seven pixels of panel overflow at 1440×900. Replace the extra appraisal paragraph with the existing short single-line offer label (quote-based or target, capped if applicable); price formula unchanged. Full asset/browser checks remain required in PR CI.

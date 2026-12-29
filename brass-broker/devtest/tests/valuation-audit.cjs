@@ -58,8 +58,22 @@ function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
 const run=engine(current);
 assert.equal(run(`(()=>{s=fresh();const p=people[11],x=makeInstance(lookup('spyglass'));s.visit={kind:'buy',item:x,ask:100,min:30,attempts:0,counter:null};s.phase='buy';Object.assign(x,{appraised:false,auth:0,value:1});const before=suggestedPurchaseOffer();Object.defineProperty(x,'value',{get(){throw Error('hidden value')},configurable:true});Object.defineProperty(x,'auth',{get(){throw Error('hidden auth')},configurable:true});return suggestedPurchaseOffer()===before})()`),true);
 assert.equal(run(`(()=>{s=fresh();s.cash=1000;s.phase='buy';const x=makeInstance(lookup('watch')),y=makeInstance(lookup('watch'));Object.assign(x,{appraised:false,auth:2,value:80});Object.assign(y,{appraised:true,auth:0,value:1});s.stock=[y];s.visit={kind:'buy',item:x,ask:100,min:30,attempts:0,counter:null};const before=suggestedPurchaseOffer();if(before!==67||!assess(x.uid)||suggestedPurchaseOffer()!==54||s.visit.ask!==100||s.visit.min!==30||!y.appraised)return false;s.visit.ask=3;return appraisalPurchaseTarget(x)===54&&suggestedPurchaseOffer()===3})()`),true);
+const bands=JSON.parse(run(`JSON.stringify((()=>{const p=people[0],x=makeInstance(lookup('watch')),out={};for(const shop of ['rusty-cog','shop-2']){s.shop=shop;out[shop]=customerDemand.map(d=>{random=()=>0;const low=buyerQuote(p,x,{knowledge:'expert',perceived:100},d);random=()=>.999999;const high=buyerQuote(p,x,{knowledge:'expert',perceived:100},d);return [low.opening,high.opening,low.max,high.max]})}return out})())`));
+assert.deepEqual(bands['rusty-cog'],[[55,75,75,90],[80,95,95,112],[95,110,110,127],[110,125,125,143]]);
+assert.deepEqual(bands['shop-2'],[[55,75,75,90],[80,96,96,113],[100,117,117,134],[118,136,136,154]]);
 const after=sample(run);
 for(const shop of Object.values(after)){assert.ok(shop.repeat.firstOne>20);assert.ok(shop.repeat.laterBetter/shop.repeat.firstOne>.4);assert.ok(Object.values(shop.buyers).some(b=>b.refuse>0));}
 const result={...(baseline?{before:sample(engine(baseline))}:{}),after};
-if(result.before)for(const [id,a] of Object.entries(after)){const b=result.before[id];assert.deepEqual(a.sellers,b.sellers);for(const [key,v] of Object.entries(a.buyers))if(/^[12] \//.test(key))assert.deepEqual(v,b.buyers[key]);assert.ok(a.repeat.laterBetter/a.repeat.firstOne>b.repeat.laterBetter/b.repeat.firstOne);}
+if(result.before)for(const [id,a] of Object.entries(after)){
+ const b=result.before[id];assert.deepEqual(a.sellers,b.sellers);
+ if(process.argv.includes('--progression')){
+  for(const [key,v] of Object.entries(a.buyers))if(/^[12] \//.test(key)){
+   const old=b.buyers[key];assert.equal(v.n,old.n);
+   for(const metric of ['p10','median','p90','max'])assert.ok(id==='shop-2'?v[metric]>=old[metric]:v[metric]<=old[metric],id+' '+key+' '+metric);
+  }
+ }else{
+  for(const [key,v] of Object.entries(a.buyers))if(/^[12] \//.test(key))assert.deepEqual(v,b.buyers[key]);
+  assert.ok(a.repeat.laterBetter/a.repeat.firstOne>b.repeat.laterBetter/b.repeat.firstOne);
+ }
+}
 console.log(JSON.stringify(result,null,2));

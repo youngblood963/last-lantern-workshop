@@ -1,0 +1,32 @@
+[
+  {
+    "location": "menu",
+    "title": "The Curious Collector",
+    "source_library_id": "libfile_a6b3fc27e540819197e79c047da3d692",
+    "file": "the-curious-collector.mp3",
+    "bytes": 4224091,
+    "sha256": "470d56783569042bbd46ddae2b3bbe1bef40398ae3b989260cc1aee9599cac28",
+    "duration": 171.36,
+    "key": "cogs-and-coin/audio/470d56783569042bbd46ddae2b3bbe1bef40398ae3b989260cc1aee9599cac28/the-curious-collector.mp3"
+  },
+  {
+    "location": "rusty-cog",
+    "title": "Clockwork Alley",
+    "source_library_id": "libfile_d90789c0244c8191a58ce685041bf57e",
+    "file": "clockwork-alley.mp3",
+    "bytes": 3914434,
+    "sha256": "88a4a92225e79be8463b08b3fa7a2187d19eab9ff0d1f7744ae019f487dd0424",
+    "duration": 160.032,
+    "key": "cogs-and-coin/audio/88a4a92225e79be8463b08b3fa7a2187d19eab9ff0d1f7744ae019f487dd0424/clockwork-alley.mp3"
+  },
+  {
+    "location": "shop-2",
+    "title": "Antique Curiosities",
+    "source_library_id": "libfile_3bd94929c69081919e6be7952faac3db",
+    "file": "antique-curiosities.mp3",
+    "bytes": 3993134,
+    "sha256": "e41d99404c18a31182a41c8f205bfc96330c94b01f2542a3c4063f3c2770a389",
+    "duration": 162.024,
+    "key": "cogs-and-coin/audio/e41d99404c18a31182a41c8f205bfc96330c94b01f2542a3c4063f3c2770a389/antique-curiosities.mp3"
+  }
+]

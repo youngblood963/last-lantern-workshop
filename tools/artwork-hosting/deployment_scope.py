@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+from project_audio_scope import PROJECTS, project_for_path, unknown_soundtrack_path, approved_bootstrap
 
 # Stable scope keys keep the existing workflow wiring compatible.
 GAMES = ('mbn', 'route127', 'neon', 'chess', 'veiled', 'metalkeep',
@@ -58,7 +59,7 @@ WEBSITE_FILES = frozenset({
 # private gift has pinned, local runtime copies: adventure-lab changes do not
 # implicitly affect it. Its actual source directory is reading/.
 MEDIA = ('chapter_two_voice', 'animal_sfx', 'character_voice', 'environment_sfx',
-         'voice_recovery', 'wintermere_audio', 'wintermere_artwork')
+         'voice_recovery', 'wintermere_audio', 'wintermere_artwork', 'project_audio')
 IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif')
 SITE_GAMES = tuple(game for game in GAMES if game != 'keeper')
 WEBSITE_FILES |= frozenset({
@@ -79,7 +80,7 @@ def documentation(path):
     return (name.endswith(('.md', '.rst', '.adoc')) or
             name in ('readme', 'readme.txt', 'changelog', 'license', 'license.txt'))
 
-def classify(paths, full=False):
+def classify(paths, full=False, approved_audio_paths=frozenset()):
     result = dict.fromkeys((*GAMES, *BATCHES, *MEDIA), full)
     result.update(full=full, artwork=full, website=full)
     def shared():
@@ -90,6 +91,9 @@ def classify(paths, full=False):
         result['website'] = True
 
     for path in paths:
+        if not full and path in approved_audio_paths:
+            result['project_audio'] = result['brass'] = True
+            continue
         top = path.split('/')[0]
         if documentation(path) or path.startswith('development_archive/'):
             continue
@@ -102,6 +106,10 @@ def classify(paths, full=False):
             result['luna'] = result['adventure_lab'] = True
         elif path == 'tnwl-review-693afcc6ba.html' or path.startswith('tnwl-review-'):
             result['tnwl'] = True
+        elif (slug := project_for_path(path)) is not None:
+            result['project_audio'] = result[PROJECTS[slug][0]] = True
+        elif unknown_soundtrack_path(path):
+            shared()
         elif path.startswith(('docs/audio-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_audio.py')):
             result['wintermere_audio'] = result['adventure_lab'] = result['audiobook'] = True
         elif path.startswith(('docs/artwork-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_artwork.py')):
@@ -168,7 +176,7 @@ def main():
     full = args.full or not args.base
     paths = [] if full else subprocess.check_output(
         ['git','diff','--name-only','--no-renames','-z',args.base,'HEAD']).decode().split('\0')[:-1]
-    result = classify(paths, full)
+    result = classify(paths, full, approved_bootstrap(args.base, paths) if not full else frozenset())
     result['base'] = args.base
     args.output.write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))

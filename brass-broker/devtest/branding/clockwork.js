@@ -5,6 +5,7 @@
   const video = document.getElementById('brand-motion');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let attempt = 0;
+  window.CogsAudio?.registerEffect(video);
   function showStill() {
     button.classList.remove('is-playing');
   }
@@ -13,7 +14,9 @@
     showStill();
     video.pause();
     video.currentTime = 0;
-    video.muted = false;
+    const settings=window.CogsAudio?.preferences;
+    video.volume=(settings?.effects??60)/100;
+    video.muted=!!settings&&(!settings.sound||settings.effects===0);
     try {
       await video.play();
     } catch (error) {

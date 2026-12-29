@@ -18,7 +18,7 @@
   function currentTrack(){return tracks[target]||tracks['rusty-cog']}
   function note(){if(status)status.textContent=!prefs.sound?'Sound is off.':pending?'Music will start when you interact.':currentTrack().title}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(prefs))}catch{}}
-  function volume(slot,weight=slot?.weight??1){if(!slot)return;slot.weight=weight;slot.audio.volume=prefs.sound?prefs.music/100*weight:0;slot.audio.muted=!prefs.sound}
+  function volume(slot,weight=slot?.weight??1){if(!slot)return;weight=Math.max(0,Math.min(1,weight));slot.weight=weight;slot.audio.volume=prefs.sound?prefs.music/100*weight:0;slot.audio.muted=!prefs.sound}
   function stop(slot){if(!slot)return;slot.audio.pause();slot.audio.removeAttribute('src');slot.audio.load()}
   function make(track){const audio=new Audio();audio.loop=true;audio.preload='auto';audio.src=track.url;audio.dataset.cogsTrack=track.title;return {audio,track,weight:0}}
   function cancelFade(){cancelAnimationFrame(raf);raf=0}
@@ -37,7 +37,7 @@
     starting=false;pending=false;const old=active;const initial=old?.weight??1;
     if(!old){active=next;incoming=null;volume(active,1);note();return}
     const start=performance.now();
-    const fade=now=>{if(token!==serial||!prefs.sound)return;const p=Math.min(1,(now-start)/1050);volume(old,initial*(1-p));volume(next,p);if(p<1)raf=requestAnimationFrame(fade);else{stop(old);active=next;incoming=null;raf=0;note()}};
+    const fade=now=>{if(token!==serial||!prefs.sound)return;const p=Math.max(0,Math.min(1,(now-start)/1050));volume(old,initial*(1-p));volume(next,p);if(p<1)raf=requestAnimationFrame(fade);else{stop(old);active=next;incoming=null;raf=0;note()}};
     raf=requestAnimationFrame(fade);note();
   }
   function location(id,fallback){const key=tracks[id]?id:tracks[fallback]?fallback:target;if(key===target){if(pending&&!starting)note();return}target=key;++serial;starting=false;cancelFade();if(incoming){stop(incoming);incoming=null}volume(active,1);note();void playTarget()}

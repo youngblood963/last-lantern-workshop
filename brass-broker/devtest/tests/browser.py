@@ -186,6 +186,21 @@ with sync_playwright() as p:
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
     assert page.evaluate('s.visit.item.appraised && s.cash===185 && s.served===0')
     print('PASS urgent seller dialogue, fixed quote, appraisal and reload')
+    # Full selling shelves bias the next arrival toward buyers; an active seller does not reroll.
+    page.evaluate("""()=>{s=fresh();s.cash=1000;s.stock=Array.from({length:5},()=>makeInstance(lookup('watch')));s.backroom=[makeInstance(lookup('watch'))];s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}""")
+    quote=page.evaluate("JSON.stringify(s.visit)")
+    page.get_by_role('button',name='Inventory',exact=False).click()
+    page.get_by_role('button',name='Move to shelf',exact=True).click()
+    page.get_by_role('button',name='Close',exact=True).click()
+    assert page.evaluate("s.stock.length===6")
+    assert page.evaluate("JSON.stringify(s.visit)")==quote
+    page.evaluate("()=>{random=()=>.5}")
+    page.get_by_role('button',name='Pass',exact=True).click()
+    assert page.evaluate("s.phase==='market' && s.served===1 && s.intents[1]==='market'")
+    buyer=page.evaluate("JSON.stringify(s.visit)")
+    page.reload()
+    assert page.evaluate("JSON.stringify(s.visit)")==buyer
+    print('PASS stock-aware next buyer, inventory move preserves active seller and buyer reload')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")

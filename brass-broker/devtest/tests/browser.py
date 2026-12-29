@@ -164,13 +164,14 @@ with sync_playwright() as p:
     assert not errors,errors
     # Real relocation through the closing summary, deferred then committed after rechecking cash.
     page.evaluate("()=>{s=fresh();s.cash=800;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    assert page.locator('.summary-line').filter(has_text='Daily expenses').inner_text().split()[-1]=='£15'
     page.get_by_role('button',name='Review relocation offer').click()
-    assert page.get_by_text('Tomorrow’s till £525',exact=False).is_visible()
+    assert page.get_by_text('Tomorrow’s till £535',exact=False).is_visible()
     page.get_by_role('button',name='Defer for now').click()
     assert page.evaluate("s.cash===800&&s.shop==='rusty-cog'")
     page.get_by_role('button',name='Review relocation offer').click()
     page.get_by_role('button',name='Accept and relocate tomorrow').click()
-    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===525&&s.expenses===275&&valid(s)")
+    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===535&&s.expenses===265&&valid(s)")
     assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
     assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear.webp')}")
     assert page.locator('.shelf-slot').count()==10

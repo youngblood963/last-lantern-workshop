@@ -217,7 +217,7 @@ with sync_playwright() as p:
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
-    page.get_by_role('button',name='Journal 0/30').click()
+    page.get_by_role('button',name='Journal 0/50').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
     assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
@@ -226,7 +226,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £15').click()
     page.get_by_role('button',name='Pay £40').click()
-    page.get_by_role('button',name='Journal 1/30').click()
+    page.get_by_role('button',name='Journal 1/50').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
     assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5

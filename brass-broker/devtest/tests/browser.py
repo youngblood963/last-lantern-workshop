@@ -109,18 +109,21 @@ with sync_playwright() as p:
     assert page.locator('.price-guide .guide-line').count()==5
     page.get_by_role('button',name='Appraise · £15').click()
     assert page.locator('#time').inner_text()=='8:00 AM'
+    expected_time=page.evaluate('timeText(480+dayDurations(s)[0])')
+    schedule=page.evaluate('JSON.stringify([s.order,s.visitDurations])')
     page.get_by_role('button',name='Pay £40').click()
-    assert page.locator('#time').inner_text()=='8:45 AM'
+    assert page.locator('#time').inner_text()==expected_time
     draw(page.locator('.shelf-slot.occupied'),'merchandise.webp')
     page.locator('.shelf-slot.occupied').click()
     page.get_by_role('button',name='Keep in personal case').click()
     draw(page.locator('#prize-art'),'merchandise.webp')
-    assert page.locator('#time').inner_text()=='8:45 AM'
+    assert page.locator('#time').inner_text()==expected_time
     page.reload()
     enter_game(page)
     decode_assets()
     draw(page.locator('#prize-art'),'merchandise.webp')
-    assert page.locator('#time').inner_text()=='8:45 AM'
+    assert page.locator('#time').inner_text()==expected_time
+    assert page.evaluate('JSON.stringify([s.order,s.visitDurations])')==schedule
     page.screenshot(path='/tmp/rusty-cog-desktop.png')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

@@ -206,6 +206,8 @@ with sync_playwright() as p:
     enter_game(page)
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
+    # Resume the existing inline-panel regression on desktop; mobile uses the explicit tap-to-trade suite below.
+    page.set_viewport_size({'width':1440,'height':900})
     # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
     page.evaluate("()=>{s=fresh();s.xp=90;s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
     assert page.get_by_text(page.evaluate('clue(s.visit.item)'),exact=True).is_visible()

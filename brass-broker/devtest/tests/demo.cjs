@@ -11,7 +11,7 @@ group('catalog, all 50 reachable, five configured weights and 100,000 seeded sam
  assert.equal(r('catalog.length'),80);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
  reset(387);const result=j('(()=>{let count=[0,0,0,0,0],ids=new Set();for(let i=0;i<100000;i++){let g=chooseType(people[i%12]);count[g.tier]++;ids.add(g.id)}return {count,ids:[...ids]}})()');
  assert.equal(result.ids.length,50);result.count.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.5,.3,.15,.04,.01][i])<.008));console.log('  rarity counts',result.count);
- assert.equal(r('people.length'),12);assert.equal(r('new Set(people.map(p=>p.sprite)).size'),12);
+ assert.equal(r('people.length'),32);assert.equal(r('new Set(people.map(p=>p.sprite)).size'),32);
  assert.ok(r('Math.round(1300*1.22*auths[0][1])<85'));
 });
 group('daily schedule, all 12 appear, every day has unique visitors',()=>{reset(9);const d=j('(()=>{let seen=new Set();for(let i=0;i<100;i++){const o=dailyOrder();if(new Set(o).size!==9)throw Error("duplicates");o.forEach(x=>seen.add(x))}return [...seen]})()');assert.equal(d.length,12);assert.equal(state().order.length,9);assert.equal(state().intents.filter(x=>x!==null).length,1);assert.equal(state().intents[0],'buy')});
@@ -28,7 +28,7 @@ group('photorealistic atlas manifest preserves every stable customer ID and cell
  const m=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../customer-roster.json'),'utf8'));
  assert.deepEqual([m.atlas.width,m.atlas.height,m.atlas.columns,m.atlas.rows,m.atlas.cell_width,m.atlas.cell_height],[1440,1620,4,3,360,540]);
  assert.equal(m.characters.length,12);
- assert.deepEqual(m.characters.map(({id,name,sprite})=>({id,name,sprite})),j('people.map(({id,name,sprite})=>({id,name,sprite}))'));
+ assert.deepEqual(m.characters.map(({id,name,sprite})=>({id,name,sprite})),j('people.filter(p=>p.tier!==2).map(({id,name,sprite})=>({id,name,sprite}))'));
  m.characters.forEach((c,i)=>{assert.equal(c.atlas_column,i%4);assert.equal(c.atlas_row,Math.floor(i/4));assert.deepEqual(c.normalized_rect,{x:i%4*360,y:Math.floor(i/4)*540,width:360,height:540})});
  assert.equal(m.characters[0].id,'street-urchin');
  assert.equal(m.approved_urchin_library_file_id,'libfile_b064d71b48c8819181ac4fedc20ded0c');
@@ -188,7 +188,7 @@ group('no character wallets: compass, all 12 buyers, legendary quotes, counter a
  const offers=Array.from({length:500},()=>makeBuyer(people[0]).opening);
  const oldQuote=Math.min(legacyBudget,Math.max(...offers));
  const legendary=makeInstance(lookup('automaton'));Object.assign(legendary,{auth:2,condition:2,base:1100,value:1100,paid:500});s.stock=[legendary];random=rng(2026);
- const stats=people.map(p=>{const quotes=Array.from({length:100},()=>makeBuyer(p));if(quotes.some(q=>q.uid!==legendary.uid||q.max<q.opening||'budget' in q))throw Error('eligibility or maximum');return {id:p.id,min:Math.min(...quotes.map(q=>q.opening)),max:Math.max(...quotes.map(q=>q.opening)),near:quotes.find(q=>q.opening>644&&q.opening>=q.perceived*.8&&q.opening<=q.perceived*1.25)?.opening}});
+ const stats=people.filter(p=>p.tier!==2).map(p=>{const quotes=Array.from({length:100},()=>makeBuyer(p));if(quotes.some(q=>q.uid!==legendary.uid||q.max<q.opening||'budget' in q))throw Error('eligibility or maximum');return {id:p.id,min:Math.min(...quotes.map(q=>q.opening)),max:Math.max(...quotes.map(q=>q.opening)),near:quotes.find(q=>q.opening>644&&q.opening>=q.perceived*.8&&q.opening<=q.perceived*1.25)?.opening}});
  report[shop]={oldQuote,low:Math.min(...offers),high:Math.max(...offers),stats};
  }return report})()`);
  for(const v of Object.values(report)){assert.equal(v.oldQuote,24);assert.ok(v.low<=24&&v.high>24);for(const p of v.stats){assert.ok(p.near>644&&p.max>1000&&p.min<p.max)}}
@@ -313,3 +313,20 @@ group('estate auction calibration, sealed provenance, reserve, storage, exact on
 
 // Additional scoped Tier II restoration regression (same workflow entry point).
 require('./restoration.cjs');
+
+group('Gilded Gear visitor roster, reputation bands, stable old save and independent premium specialists',()=>{
+ reset(5061);
+ const report=j(`(()=>{let result=[];for(const rep of [0,39,40,59,60,79,80,100]){const seen=new Set;let tier2=0;for(let i=0;i<5000;i++){const order=dailyOrder('shop-2',rep);if(order.length!==9||new Set(order).size!==9)throw Error('duplicate');for(const id of order){seen.add(id);if(gildedPeople.some(p=>p.id===id))tier2++}}result.push({rep,tier2:tier2/45000,seen:seen.size})}return result})()`);
+ for(const row of report){assert.ok(Math.abs(row.tier2-r('tierTwoChance('+row.rep+')'))<.012,JSON.stringify(row));assert.equal(row.seen,32)}
+ console.log('  Reputation distribution '+JSON.stringify(report));
+ assert.equal(r('gildedPeople.length'),20);assert.equal(r('new Set(people.map(p=>p.id)).size'),32);
+ assert.equal(r('gildedPeople.every(p=>p.favorites.every(id=>!!lookup(id)))'),true);
+ assert.equal(r('Array.from({length:200},()=>dailyOrder("rusty-cog",100)).flat().some(id=>gildedPeople.some(p=>p.id===id))'),false);
+ // Old shop-two schedules loaded exactly; fresh shop-one rejects new IDs.
+ reset();r('s.shop="shop-2";render(true)');const legacy=state();({context,els}=load());assert.deepEqual(state(),legacy);
+ reset();assert.equal(r('(()=>{const v=JSON.parse(JSON.stringify(s));v.order[0]=gildedPeople[0].id;return valid(v)})()'),false);
+ r('s.shop="shop-2";s.order=dailyOrder("shop-2",100);openVisit();render(true)');const newSave=state();assert.ok(r('valid(s)'));({context,els}=load());assert.deepEqual(state(),newSave);
+ const sample=j(`(()=>{const p=gildedPeople.find(p=>p.id==='master-clockmaker'),g=lookup('mantelclock');let k=0,b=0;for(let i=0;i<5000;i++){if(['expert','knowledgeable'].includes(customerProfile(p,g).id))k++;if(['expert','knowledgeable'].includes(customerProfile(people[0],g).id))b++}const x=makeInstance(g);Object.assign(x,{auth:2,condition:2,craft:4});for(const prop of ['value','base','paid','appraised'])Object.defineProperty(x,prop,{get(){throw Error('hidden '+prop)}});s.stock=[x];const quotes=Array.from({length:25},()=>makeBuyer(p));return {specialist:k/5000,baseline:b/5000,quotes:quotes.map(q=>({opening:q.opening,max:q.max,knowledge:q.knowledge}))}})()`);
+ assert.ok(sample.specialist>sample.baseline+.15);assert.ok(sample.quotes.every(q=>q.max>=q.opening&&q.opening>=1));assert.ok(new Set(sample.quotes.map(q=>q.opening)).size>5);
+ console.log('  Specialist knowledge '+sample.specialist+' vs original '+sample.baseline);
+});

@@ -120,6 +120,17 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
     assert not errors,errors
+    page.set_viewport_size({'width':1440,'height':900})
+    for shop in ['rusty-cog','shop-2']:
+        page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=500;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:25,min:20,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(25))throw Error('purchase failed')}""",shop)
+        draw(page.locator('.shelf-slot.occupied'),'merchandise-extension.webp')
+        page.evaluate("""()=>{const uid=s.stock[0].uid;if(!moveToBackroom(uid)||!moveToShelf(uid)||!keep(uid))throw Error('storage failed')}""")
+        draw(page.locator('#prize-art'),'merchandise-extension.webp')
+        page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:40,max:60,attempts:0,counter:null};render(true)}""")
+        draw(page.locator('#counter-object'),'merchandise-extension.webp')
+        page.evaluate("""()=>{if(!sell(40)||!s.journal.cufflinks)throw Error('New merchandise sale failed')}""")
+    print('PASS new merchandise purchase, shelf, cabinet, storage and resale in both shops')
+    page.set_viewport_size({'width':390,'height':844})
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
     page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
     assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()

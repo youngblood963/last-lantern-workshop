@@ -275,6 +275,7 @@ group('catalog expansion preserves old indices and new source maps, genuine and 
  reset();const manifest=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../journal-art/manifest.json')));
  assert.deepEqual(j('catalog.slice(0,30).map(g=>g.id)'),Object.keys(manifest.items));
  assert.deepEqual(j('catalog.slice(30).map(g=>g.id)'),Object.keys(manifest.extension.items));
+ assert.equal(r('conditionLabel(lookup("mantelclock"),0)'), 'Worn / nonworking');assert.equal(r('conditionLabel(lookup("bowler"),0)'), 'Worn');
  assert.deepEqual(j('journalPageArt'),[0,1,7,2,3,8,4,9,5,10,6,11]);
  for(const id of Object.keys(manifest.extension.items)){assert.deepEqual(j('merchandiseLayout["'+id+'"]'),manifest.extension.items[id].square);}
  setter('cufflinks',',auth:0,condition:3');yes('offer(25)');assert.equal(state().journal.cufflinks.best,null);

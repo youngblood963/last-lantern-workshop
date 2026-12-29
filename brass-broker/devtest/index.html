@@ -206,7 +206,7 @@ function relocationDialog(){if(!canRelocate())return;const next=shops[1];showDia
 const conditions=[['Worn',.55],['Fair',.8],['Good',1],['Excellent',1.22]];
 const auths=[['Imitation',.025],['Unverified replacement parts',.42],['Genuine',1]];
 // Classification labels share the original instance model: no extra multiplier or reroll.
-const mechanical=new Set(['watch','compass','gauge','lantern','spanner','lock','musicbox','butterfly','spyglass','camera','cassette','barometer','toy','heart','chronometer','astrolabe','aether','telescope','cipher','clockheart','automaton']);
+const mechanical=new Set(['watch','compass','gauge','lantern','spanner','lock','musicbox','butterfly','spyglass','camera','cassette','barometer','toy','heart','chronometer','astrolabe','aether','telescope','cipher','clockheart','automaton','puzzlebox','microscope','mantelclock','orrery','locomotive','mechanicalhand','clockworkdragon']);
 function resaleValue(base,condition,auth){return Math.max(1,Math.round(base*conditions[condition][1]*auths[auth][1]))}
 function conditionLabel(g,c){return mechanical.has(g.id)?['Worn / nonworking','Fair / working','Good / working','Excellent / working'][c]:conditions[c][0]}
 function authLabel(g,a){return a===1&&!mechanical.has(g.id)?'Altered / replacement material':auths[a][0]}

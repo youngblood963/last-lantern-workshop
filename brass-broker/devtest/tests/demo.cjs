@@ -265,10 +265,12 @@ group('natural urgent visits: 4% independent of tier, authenticity and customer;
  for(const x of results){assert.ok(x.urgent/x.total>.03&&x.urgent/x.total<.05);assert.equal(Object.keys(x.reasons).length,4);assert.ok(x.groups.tier4[1]>0&&x.groups.auth0[1]>0&&x.groups.auth2[1]>0);assert.ok(x.ask[1][1]<x.ask[0][1]*.5);assert.ok(x.min[1][1]<x.min[0][1]*.5);for(const [n,u] of Object.values(x.groups))assert.ok(u/n>.01&&u/n<.08)}
  console.log('  seller discount percentiles (p10/p50/p90) '+JSON.stringify(results));
 });
-group('inventory-sensitive visitor intent: weighted arrivals and full nonconsecutive schedule in both shops',()=>{
+group('inventory-sensitive visitor intent: identical absolute stock odds, bounded buyer cap and full nonconsecutive schedule',()=>{
+ assert.ok(r('Array.from({length:7},(_,n)=>inventoryBuyerWeight(n,6)===inventoryBuyerWeight(n,12)).every(Boolean)'));
+ assert.equal(r('inventoryBuyerWeight(12,12)'),6);
  reset(9127);
  const report=j(`(()=>{const results=[];for(const shop of ['rusty-cog','shop-2']){s.shop=shop;const cap=capacity(),rows=[];for(let count=0;count<=cap;count++){s.stock=Array.from({length:count},()=>makeInstance(lookup('watch')));s.served=1;let buyers=0;for(let i=0;i<2500;i++){openVisit();buyers+=s.phase==='market';if(s.intents[1]!==s.phase)throw Error('intent record')}rows.push({count,weight:inventoryBuyerWeight(count,cap),buyers})}results.push({shop,cap,rows})}return results})()`);
- for(const {cap,rows} of report){for(const {count,weight,buyers} of rows){const expected=count===0?2:count/cap<=1/3?3:count/cap<=2/3?4:count<cap?5:6;assert.equal(weight,expected);assert.ok(Math.abs(buyers/2500-expected/9)<.04)}}
+ for(const {cap,rows} of report){for(const {count,weight,buyers} of rows){const reference=Math.min(cap,6),expected=count===0?2:count/reference<=1/3?3:count/reference<=2/3?4:count<reference?5:6;assert.equal(weight,expected);assert.ok(Math.abs(buyers/2500-expected/9)<.04)}}
  console.log('  buyer frequency samples '+JSON.stringify(report));
  for(const shop of ['rusty-cog','shop-2']){reset(82);r(`s.shop='${shop}';s.stock=[];s.cash=10000;s.served=0;s.minute=480;openVisit();render()`);assert.equal(state().phase,'buy');const order=state().order;for(let i=0;i<order.length;i++){if(state().phase==='buy')yes('pass()');else yes('skipBuyer()');assert.equal(state().served,i+1)}assert.equal(state().phase,'closed');assert.equal(state().minute,1020);assert.ok(order.every((id,i)=>i===0||id!==order[i-1]));assert.equal(state().intents.filter(x=>x!==null).length,order.length)}
 });

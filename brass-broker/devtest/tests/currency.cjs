@@ -10,7 +10,7 @@ function group(name,fn){fn();console.log('PASS '+name)}
 
 
 group('10x economic constants, fine whole-pound pricing, all catalog values',()=>{
- assert.equal(r('s.cash'),2000);assert.equal(r('rent()'),150);assert.equal(r('fee()'),150);
+ assert.equal(r('s.cash'),2000);assert.equal(r('rent()'),150);assert.equal(r('fee()'),50);
  assert.deepEqual(j('shops.map(x=>[x.rent,x.fee,x.unlock.cash,x.unlock.level])'),[[150,0,0,1],[450,2500,7500,5],[750,7500,25000,10]]);
  assert.equal(r('lookup("watch").lo'),400);assert.deepEqual(j('AUCTION.openings'),[100,150,200]);assert.equal(r('ESTATE.increment'),100);
  assert.equal(r('resaleValue(411,2,0)'),10);assert.equal(r('resaleValue(450,2,0)'),11);

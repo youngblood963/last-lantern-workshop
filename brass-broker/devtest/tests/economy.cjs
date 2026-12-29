@@ -8,18 +8,18 @@ vm.runInContext(js,context);
 const run=vm.runInContext(`(()=>{
  render=()=>{};const denom=n=>typeof denomination==='function'?denomination(n):n;
  const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const visible=(x)=>{const g=lookup(x.id),description=clue(x),guide=priceGuide(g,x);let row=description.includes('Heavy wear')?2:description.includes('Clean surfaces')?4:3;
+ const visible=(x)=>{const g=lookup(x.id),description=clue(x),guide=priceGuide(g,x);let row=description.includes('Scuffs catch the light')?2:description.includes('even sheen')?4:3;
  const [lo,hi]=guide[row].range;const estimated=description.match(/Appraised resale estimate: £(\\d+)/);const rough=description.match(/Estimated resale £(\\d+)–£(\\d+)/);
  const estimate=estimated?Number(estimated[1]):rough?(Number(rough[1])+Number(rough[2]))/2:(lo+hi)/2;
- return {description,estimate,suspicious:/suggest replacement or imitation|Imitation|Unverified replacement parts|Altered \\/ replacement material/.test(description),appraised:!!estimated};};
+ return {description,estimate,suspicious:/Imitation|Unverified replacement parts|Altered \\/ replacement material/.test(description),appraised:!!estimated};};
  // Policies see only displayed money, price guide, clue text, appraisal result and actual negotiation replies.
  function decision(policy,roll){
    if(s.phase==='buy'){
      const v=s.visit,ask=v.ask,room=capacity()-s.stock.length,held=s.stock.length+s.backroom.length,available=s.cash-(policy==='careless'?0:rent());
      if(room<=0||available<1||inventoryFull())return pass();
      let obs=visible(v.item);
-     const appraise=policy==='careless'?roll()<.35:policy==='beginner'?ask>=denom(55)&&roll()<.17:policy==='casual'?ask>=denom(35)&&roll()<.16:ask>=denom(65)&&roll()<.14&&s.cash>=ask+fee()+rent()+denom(20);
-     if(appraise&&available>=fee()+Math.min(ask,denom(20))){test();obs=visible(v.item)}
+     const appraise=policy==='careless'?roll()<.35:policy==='beginner'?ask>=denom(55)&&roll()<.17:policy==='casual'?ask>=denom(35)&&roll()<.16:ask>=denom(65)&&roll()<.14&&s.cash>=ask+fee(v.item)+rent()+denom(20);
+     if(appraise&&available>=fee(v.item)+Math.min(ask,denom(20))){test();obs=visible(v.item)}
      const cash=s.cash-(policy==='careless'?0:rent());
      if(policy==='careless'){if(ask<=cash)return offer(ask);if(cash>0&&roll()<.6)return offer(cash);return pass()}
      // Casual human: limited stock, occasionally pays asking, simple rounded counter, no perfect information.

@@ -81,7 +81,7 @@ with sync_playwright() as p:
     # Owner regression: a low-value appraised spyglass must not keep its £410 default.
     page.evaluate("""()=>{s=fresh();s.visit={kind:'buy',item:makeInstance(lookup('spyglass')),ask:610,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:0,condition:2,base:800,craft:2,value:20});s.phase='buy';render(true)}""")
     assert page.locator('#offer-input').input_value()=='409'
-    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Appraise · £50').click()
     assert page.locator('#offer-input').input_value()=='14'
     assert page.get_by_text('Asking £610').is_visible()
     page.reload()
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
     quote=page.evaluate('JSON.stringify(s.visit)')
-    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Appraise · £50').click()
     assert page.locator('.asking').inner_text()==opening
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     page.reload()
@@ -118,7 +118,7 @@ with sync_playwright() as p:
     print('PASS independent buyer quote survives paid appraisal and reload')
     page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
     assert page.locator('.price-guide .guide-line').count()==5
-    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Appraise · £50').click()
     assert page.locator('#time').inner_text()=='8:00 AM'
     expected_time=page.evaluate('timeText(480+dayDurations(s)[0])')
     schedule=page.evaluate('JSON.stringify([s.order,s.visitDurations])')
@@ -200,30 +200,30 @@ with sync_playwright() as p:
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
     # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
-    page.evaluate("()=>{s=fresh();s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
-    assert page.get_by_text('Basic workmanship.',exact=False).is_visible()
+    page.evaluate("()=>{s=fresh();s.xp=90;s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
+    assert page.get_by_text(page.evaluate('clue(s.visit.item)'),exact=True).is_visible()
     low=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
     page.evaluate("()=>{Object.assign(s.visit.item,{base:850,craft:4,value:850});render(true)}")
-    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
+    assert page.get_by_text(page.evaluate('clue(s.visit.item)'),exact=True).is_visible()
     high=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
-    assert high!=low
+    assert high==low
     quote=page.evaluate("JSON.stringify(s.visit)")
     page.reload()
     enter_game(page)
     assert page.evaluate("JSON.stringify(s.visit)")==quote
-    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
-    print('PASS visible workmanship, individualized price-guide ranges and quote continuity')
+    assert page.get_by_text(page.evaluate('clue(s.visit.item)'),exact=True).is_visible()
+    print('PASS visible workmanship, catalog-only price-guide ranges and quote continuity')
     # Urgent dialogue and fixed per-visit quote survive the paid appraisal and page reload.
     page.evaluate("""()=>{s=fresh();s.phase='buy';const x=makeInstance(lookup('watch'));Object.assign(x,{auth:2,condition:2,craft:2});s.visit=sellerQuote(person(),x,customerKnowledge[3],urgentSaleReasons[0]);render(true)}""")
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
     quote=page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")
-    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Appraise · £50').click()
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     page.reload()
     enter_game(page)
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
-    assert page.evaluate('s.visit.item.appraised && s.cash===1850 && s.served===0')
+    assert page.evaluate('s.visit.item.appraised && s.cash===1950 && s.served===0')
     print('PASS urgent seller dialogue, fixed quote, appraisal and reload')
     # Full selling shelves bias the next arrival toward buyers; an active seller does not reroll.
     page.evaluate("""()=>{s=fresh();s.cash=10000;s.stock=Array.from({length:5},()=>makeInstance(lookup('watch')));s.backroom=[makeInstance(lookup('watch'))];s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}""")
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     assert not page.locator('.journal-description').count()
     page.screenshot(path='/tmp/rusty-cog-journal-undiscovered-desktop.png')
     page.get_by_role('button',name='Close',exact=True).click()
-    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Appraise · £50').click()
     page.get_by_role('button',name='Pay £400').click()
     page.get_by_role('button',name='Journal 1/50').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'

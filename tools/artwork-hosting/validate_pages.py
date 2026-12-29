@@ -12,7 +12,11 @@ from release import PUBLISHED_BUDGET, asset_url
 ENTRIES = ('index.html', 'route127/devtest/index.html', 'route127/playtest/index.html',
            'neon-in-the-snow/devtest/index.html', 'veiled-moon/index.html',
            'combat-chess/index.html', 'combat-chess/devtest/index.html',
-           'combat-chess/play/index.html', 'my-beautiful-nightmares/index.html')
+           'combat-chess/play/index.html', 'my-beautiful-nightmares/index.html',
+           'metalkeep/index.html', 'lantern/index.html', 'lunas-game/index.html',
+           'lunas-game/play/index.html', 'lunas-game/adventure-lab/index.html',
+           'brass-broker/devtest/index.html', 'tnwl-review-693afcc6ba.html',
+           'reading/8f3ca47d9b6e/index.html', 'creator.html')
 RESOLVER_ENTRIES = ENTRIES[1:4]
 
 
@@ -21,11 +25,14 @@ class ScriptsAndStyles(HTMLParser):
         super().__init__()
         self.references = []
         self.base = ''
+        self.links = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == 'base' and not self.base:
             self.base = attrs.get('href', '')
+        elif tag == 'a' and attrs.get('href'):
+            self.links.append(attrs['href'])
         elif tag == 'script' and attrs.get('src'):
             self.references.append(attrs['src'])
         elif tag == 'link' and attrs.get('rel') == 'stylesheet' and attrs.get('href'):
@@ -56,6 +63,18 @@ def validate(site, source):
         if entry in RESOLVER_ENTRIES:
             require(parser.references and parser.references[0] == f'/artwork-hosting.js?v={revision[1]}',
                     f'The artwork resolver must load first in {entry}.')
+        if entry.startswith('reading/'):
+            # A private reader must never acquire scripts/styles from the
+            # protected Creator's Workshop. Keep the working runtime pinned.
+            require(not any(urlsplit(ref).path.startswith('/lunas-game/') for ref in parser.references),
+                    'Private reader depends on a protected workshop path.')
+        if entry == 'index.html':
+            for reference in parser.links:
+                parsed = urlsplit(reference)
+                if not (parsed.scheme or parsed.netloc) and parsed.path:
+                    target = (root / unquote(parsed.path).lstrip('/')).resolve()
+                    require(target.is_relative_to(root) and (target.is_file() or (target/'index.html').is_file()),
+                            f'Broken homepage link: {reference}')
         directory = path.parent
         if parser.base:
             parsed = urlsplit(parser.base)
@@ -91,3 +110,4 @@ if __name__ == '__main__':
     parser.add_argument('--source', type=Path, default=Path('.'))
     args = parser.parse_args()
     validate(args.site, args.source)
+

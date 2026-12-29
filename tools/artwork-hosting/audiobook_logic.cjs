@@ -1,0 +1,24 @@
+// Test the frozen private bundle, not the protected Adventure Lab.
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const root=process.env.AUDIOBOOK_FIXTURE || path.resolve(__dirname,'../../reading/8f3ca47d9b6e');
+const E=require(path.join(root,'runtime/engine.js'));
+globalThis.AdventurePackages=[];
+require(path.join(root,'book.js'));
+require(path.join(root,'journeys.js'));
+const book=AdventurePackages[0];
+assert.equal(book.title,'The Thirteenth Card');
+assert.equal(E.chapters(book).length,10);
+assert.deepEqual(E.validate(book).filter(issue=>issue.level==='error'),[]);
+const state=E.initial(book), contents=new Map();
+const storage={getItem:key=>contents.get(key)??null,setItem:(key,value)=>contents.set(key,value)};
+const bedtime=E.storage(book,storage,'bedtime'), reader=E.storage(book,storage,'reader');
+assert.equal(bedtime.load(),null);
+assert.ok(bedtime.save(state));
+assert.deepEqual(bedtime.load(),state);
+assert.equal(reader.load(),null);
+const chapter=E.chapters(book)[0];
+assert.deepEqual(bedtime.checkpoint(chapter.id),state);
+bedtime.setAudio({enabled:true,volume:15,narration:80});
+assert.deepEqual(bedtime.audio(),{enabled:true,narration:80,volume:15});
+console.log('Private bundle: ten chapters, package validation, checkpoint, independent progress and audio preferences passed.');

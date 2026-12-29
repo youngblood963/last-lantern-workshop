@@ -63,25 +63,25 @@ with sync_playwright() as p:
         assert sum(histogram[129:])>360*540*.10
     # Each approved customer cell is visibly drawn against the actual shop.
     for i in range(12):
-        name=page.evaluate("""i=>{s.order[0]=people[i].id;if(s.order[1]===s.order[0])s.order[1]=people.find(p=>p.id!==s.order[0]&&p.id!==s.order[2]&&p.tier!==2).id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)
+        name=page.evaluate("""i=>{s.order[0]=people[i].id;if(s.order[1]===s.order[0])s.order[1]=people.find(p=>p.id!==s.order[0]&&p.id!==s.order[2]&&p.tier!==2).id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};render(true);return person().name}""",i)
         assert page.locator('#customer').get_attribute('aria-label')==name
         changed=draw(page.locator('#customer'),'customer-roster.webp')
         print(f'PASS {name} sprites: {changed} changed pixels')
-    # Owner regression: a low-value appraised spyglass must not keep its £41 default.
-    page.evaluate("""()=>{s=fresh();s.visit={kind:'buy',item:makeInstance(lookup('spyglass')),ask:61,min:30,attempts:0,counter:null};Object.assign(s.visit.item,{auth:0,condition:2,base:80,craft:2,value:2});s.phase='buy';render(true)}""")
-    assert page.locator('#offer-input').input_value()=='41'
-    page.get_by_role('button',name='Appraise · £15').click()
-    assert page.locator('#offer-input').input_value()=='1'
-    assert page.get_by_text('Asking £61').is_visible()
+    # Owner regression: a low-value appraised spyglass must not keep its £410 default.
+    page.evaluate("""()=>{s=fresh();s.visit={kind:'buy',item:makeInstance(lookup('spyglass')),ask:610,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:0,condition:2,base:800,craft:2,value:20});s.phase='buy';render(true)}""")
+    assert page.locator('#offer-input').input_value()=='409'
+    page.get_by_role('button',name='Appraise · £150').click()
+    assert page.locator('#offer-input').input_value()=='14'
+    assert page.get_by_text('Asking £610').is_visible()
     page.reload()
     enter_game(page)
-    assert page.locator('#offer-input').input_value()=='1'
+    assert page.locator('#offer-input').input_value()=='14'
     assert page.locator('#time').inner_text()=='8:00 AM'
-    page.evaluate("""()=>{s.visit.item.appraised=true;s.visit.item.value=80;s.visit.ask=100;s.cash=100;render()}""")
-    assert page.locator('#offer-input').input_value()=='54'
+    page.evaluate("""()=>{s.visit.item.appraised=true;s.visit.item.value=800;s.visit.ask=1000;s.cash=1000;render()}""")
+    assert page.locator('#offer-input').input_value()=='544'
     page.evaluate("""()=>{s.cash=0;render()}""")
     assert page.locator('#offer-input').is_disabled() and page.locator('#offer-input').input_value()==''
-    print('PASS appraisal-aware live UID purchase suggestions, £41 to £1, £80 to £54, reload and no cash')
+    print('PASS appraisal-aware live UID purchase suggestions, £409 to £14, £800 to £544 reload and no cash')
     # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
     for i in range(50):
         asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
@@ -93,25 +93,25 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
-    page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,craft:2,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
+    page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
     quote=page.evaluate('JSON.stringify(s.visit)')
-    page.get_by_role('button',name='Appraise · £15').click()
+    page.get_by_role('button',name='Appraise · £150').click()
     assert page.locator('.asking').inner_text()==opening
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     page.reload()
     enter_game(page)
     assert page.locator('.asking').inner_text()==opening
     assert page.evaluate('JSON.stringify(s.visit)')==quote
-    assert page.get_by_text('Appraised resale estimate: £2.',exact=False).is_visible()
+    assert page.get_by_text('Appraised resale estimate: £20.',exact=False).is_visible()
     print('PASS independent buyer quote survives paid appraisal and reload')
-    page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
+    page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
     assert page.locator('.price-guide .guide-line').count()==5
-    page.get_by_role('button',name='Appraise · £15').click()
+    page.get_by_role('button',name='Appraise · £150').click()
     assert page.locator('#time').inner_text()=='8:00 AM'
     expected_time=page.evaluate('timeText(480+dayDurations(s)[0])')
     schedule=page.evaluate('JSON.stringify([s.order,s.visitDurations])')
-    page.get_by_role('button',name='Pay £40').click()
+    page.get_by_role('button',name='Pay £400').click()
     assert page.locator('#time').inner_text()==expected_time
     draw(page.locator('.shelf-slot.occupied'),'merchandise.webp')
     page.locator('.shelf-slot.occupied').click()
@@ -131,17 +131,17 @@ with sync_playwright() as p:
     assert not errors,errors
     page.set_viewport_size({'width':1440,'height':900})
     for shop in ['rusty-cog','shop-2']:
-        page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=500;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:25,min:20,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(25))throw Error('purchase failed')}""",shop)
+        page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=5000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:250,min:200,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(250))throw Error('purchase failed')}""",shop)
         draw(page.locator('.shelf-slot.occupied'),'merchandise-extension.webp')
         page.evaluate("""()=>{const uid=s.stock[0].uid;if(!moveToBackroom(uid)||!moveToShelf(uid)||!keep(uid))throw Error('storage failed')}""")
         draw(page.locator('#prize-art'),'merchandise-extension.webp')
-        page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:40,max:60,attempts:0,counter:null};render(true)}""")
+        page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:400,max:600,attempts:0,counter:null};render(true)}""")
         draw(page.locator('#counter-object'),'merchandise-extension.webp')
-        page.evaluate("""()=>{if(!sell(40)||!s.journal.cufflinks)throw Error('New merchandise sale failed')}""")
+        page.evaluate("""()=>{if(!sell(400)||!s.journal.cufflinks)throw Error('New merchandise sale failed')}""")
     print('PASS new merchandise purchase, shelf, cabinet, storage and resale in both shops')
     page.set_viewport_size({'width':390,'height':844})
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
-    page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
+    page.evaluate("()=>{s=fresh();s.day=5;s.cash=2000;openVisit();render(true)}")
     assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()
     page.keyboard.press('Escape')
     assert page.get_by_role('button',name='Attend Auction').is_visible()
@@ -181,18 +181,18 @@ with sync_playwright() as p:
     page.reload()
     enter_game(page)
     assert not page.get_by_role('button',name='Attend Auction').is_visible()
-    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,craft:3,value:1100,paid:500});s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=people.find(q=>q.id!==s.order[0]&&q.id!==s.order[2]&&q.tier!==2).id;const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
-    assert page.evaluate("s.visit.opening>644 && s.visit.max>=s.visit.opening")
+    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:11000,craft:3,value:11000,paid:5000});s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=people.find(q=>q.id!==s.order[0]&&q.id!==s.order[2]&&q.tier!==2).id;const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
+    assert page.evaluate("s.visit.opening>6440 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.reload()
     enter_game(page)
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
     # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
-    page.evaluate("()=>{s=fresh();s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:45,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{base:40,craft:0,auth:2,condition:2,value:40});render(true)}")
+    page.evaluate("()=>{s=fresh();s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
     assert page.get_by_text('Basic workmanship.',exact=False).is_visible()
     low=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
-    page.evaluate("()=>{Object.assign(s.visit.item,{base:85,craft:4,value:85});render(true)}")
+    page.evaluate("()=>{Object.assign(s.visit.item,{base:850,craft:4,value:850});render(true)}")
     assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
     high=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
     assert high!=low
@@ -206,16 +206,16 @@ with sync_playwright() as p:
     page.evaluate("""()=>{s=fresh();s.phase='buy';const x=makeInstance(lookup('watch'));Object.assign(x,{auth:2,condition:2,craft:2});s.visit=sellerQuote(person(),x,customerKnowledge[3],urgentSaleReasons[0]);render(true)}""")
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
     quote=page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")
-    page.get_by_role('button',name='Appraise · £15').click()
+    page.get_by_role('button',name='Appraise · £150').click()
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     page.reload()
     enter_game(page)
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
-    assert page.evaluate('s.visit.item.appraised && s.cash===185 && s.served===0')
+    assert page.evaluate('s.visit.item.appraised && s.cash===1850 && s.served===0')
     print('PASS urgent seller dialogue, fixed quote, appraisal and reload')
     # Full selling shelves bias the next arrival toward buyers; an active seller does not reroll.
-    page.evaluate("""()=>{s=fresh();s.cash=1000;s.stock=Array.from({length:5},()=>makeInstance(lookup('watch')));s.backroom=[makeInstance(lookup('watch'))];s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}""")
+    page.evaluate("""()=>{s=fresh();s.cash=10000;s.stock=Array.from({length:5},()=>makeInstance(lookup('watch')));s.backroom=[makeInstance(lookup('watch'))];s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}""")
     quote=page.evaluate("JSON.stringify(s.visit)")
     page.get_by_role('button',name='Inventory',exact=False).click()
     page.get_by_role('button',name='Move to shelf',exact=True).click()
@@ -232,7 +232,7 @@ with sync_playwright() as p:
     print('PASS stock-aware next buyer, inventory move preserves active seller and buyer reload')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
-    page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
+    page.evaluate("()=>{s=fresh();s.cash=2000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
     page.get_by_role('button',name='Journal 0/50').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
@@ -240,8 +240,8 @@ with sync_playwright() as p:
     assert not page.locator('.journal-description').count()
     page.screenshot(path='/tmp/rusty-cog-journal-undiscovered-desktop.png')
     page.get_by_role('button',name='Close',exact=True).click()
-    page.get_by_role('button',name='Appraise · £15').click()
-    page.get_by_role('button',name='Pay £40').click()
+    page.get_by_role('button',name='Appraise · £150').click()
+    page.get_by_role('button',name='Pay £400').click()
     page.get_by_role('button',name='Journal 1/50').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
@@ -276,7 +276,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     assert not errors,errors
     # Automatic relocation, protected decision, permanent deferral, revisit and Day 5 estate invitation.
-    page.evaluate("()=>{s=fresh();s.day=3;s.cash=800;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    page.evaluate("()=>{s=fresh();s.day=3;s.cash=8000;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
     assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
@@ -284,21 +284,21 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Maybe Later').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
-    assert page.evaluate("s.day===4&&s.cash===785&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
+    assert page.evaluate("s.day===4&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
     page.get_by_role('button',name='Shop Upgrades').click()
     assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
     page.get_by_role('button',name='Close',exact=True).click()
     page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
     assert not page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
     page.get_by_role('button',name='Shop Upgrades').click()
-    assert page.get_by_text('Tomorrow’s till £520',exact=False).is_visible()
+    assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
     page.get_by_role('button',name='Accept & Relocate').click()
-    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.cash===520&&s.expenses===280&&valid(s)")
+    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.cash===5200&&s.expenses===2800&&valid(s)")
     assert page.get_by_text('Day 5 — Estate Lockbox Auction invitation').is_visible()
     page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Estate chest 1 · 2 sealed objects').is_visible()
     assert page.locator('.estate-room .auction-box.open').count()==3
-    assert page.get_by_role('button',name='Raise to £35').is_visible()
+    assert page.get_by_role('button',name='Raise to £350').is_visible()
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-mobile.png')
     page.set_viewport_size({'width':1440,'height':900})
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-desktop.png')
@@ -336,7 +336,7 @@ with sync_playwright() as p:
         assert abs(report['aspect']-1672/941)<0.025,report
     for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
         fit.set_viewport_size({'width':w,'height':h})
-        fit.evaluate("()=>{s=fresh();s.cash=800;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:120,min:70,attempts:0,counter:null};s.phase='buy';render(true)}")
+        fit.evaluate("()=>{s=fresh();s.cash=8000;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:1200,min:700,attempts:0,counter:null};s.phase='buy';render(true)}")
         assert_fit()
         if h<=800:
             fit.locator('#trade-panel .price-guide summary').click()
@@ -344,7 +344,7 @@ with sync_playwright() as p:
             assert fit.locator('#dialog .guide-line').count()==5
             fit.get_by_role('button',name='Close',exact=True).click()
             assert_fit()
-        fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=70;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:80,max:100,attempts:0,counter:null};render(true)}")
+        fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=700;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:800,max:1000,attempts:0,counter:null};render(true)}")
         assert_fit()
         fit.evaluate("()=>{s.xp=119;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
         assert_fit()
@@ -413,7 +413,7 @@ with sync_playwright() as p:
             buf=BytesIO();pic.save(buf,format='JPEG',quality=82)
             encoded=base64.b64encode(buf.getvalue()).decode()
             for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {shop} {i//4096:03d} {encoded[i:i+4096]}')
-        fit.evaluate("""()=>{const x=s.stock[0];s.visit={kind:'market',uid:x.uid,opening:48,max:65,attempts:0,counter:null};s.phase='market';render(true)}""")
+        fit.evaluate("""()=>{const x=s.stock[0];s.visit={kind:'market',uid:x.uid,opening:480,max:650,attempts:0,counter:null};s.phase='market';render(true)}""")
         assert_fit()
         fit.locator('#trade-panel button').filter(has_text='Appraise').click()
         assert_fit()
@@ -491,3 +491,7 @@ runpy.run_path(str(Path(__file__).with_name('restoration_browser.py')),run_name=
 
 from audio_browser import test_audio
 test_audio()
+
+# Tier III, acquired stores and homes are required protected DEVTEST gates.
+for suite in ('crown_browser.py','empire_browser.py'):
+    runpy.run_path(str(Path(__file__).with_name(suite)),run_name='__main__')

@@ -96,6 +96,7 @@ const run=vm.runInContext(`(()=>{
    results.dailyShop1=dailyShop1;results.auctionDays=auctionDays;results.visits=visits;return results;
  };
 })()`,context);
+const scale=vm.runInContext("typeof denomination==='function'?denomination(1):1",context);
 const pct=(a,b)=>Math.round(1000*a/b)/10;
 function q(a,p){if(!a.length)return null;a=[...a].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*p)]}
 const spread=a=>[q(a,.1),q(a,.5),q(a,.9)];
@@ -104,7 +105,7 @@ for(const policy of ['casual','beginner','cautious','careless']){
  const trials=Array.from({length:count},(_,i)=>run(startSeed+i,policy,days,process.argv.includes('--auction'),fixedShop)),summary={policy,count,seedStart:startSeed,seedEnd:startSeed+count-1};
  for(const d of [5,10,15,20,30].filter(d=>d<=days)){
    const a=trials.map(t=>t['day'+d]).filter(Boolean);
-   summary['day'+d]={reach:pct(a.length,count),liquid45:pct(a.filter(x=>x.cash>=45).length,count),bid30:pct(a.filter(x=>x.bid30).length,count),cash:spread(a.map(x=>x.cash)),stock:spread(a.map(x=>x.stock+x.backroom)),net:spread(a.map(x=>x.net)),operatingNet:spread(a.map(x=>x.operatingNet)),relocationFees:spread(a.map(x=>x.relocation)),fees:spread(a.map(x=>x.fees)),rent:spread(a.map(x=>x.rent)),grossMargins:spread(a.flatMap(x=>x.margin)),genuineOrdinaryMargins:spread(a.flatMap(x=>x.genuine)),xp:spread(a.map(x=>x.xp)),bad:spread(a.map(x=>x.bad))};
+   summary['day'+d]={reach:pct(a.length,count),liquid45:pct(a.filter(x=>x.cash>=45*scale).length,count),bid30:pct(a.filter(x=>x.bid30).length,count),cash:spread(a.map(x=>x.cash)),stock:spread(a.map(x=>x.stock+x.backroom)),net:spread(a.map(x=>x.net)),operatingNet:spread(a.map(x=>x.operatingNet)),relocationFees:spread(a.map(x=>x.relocation)),fees:spread(a.map(x=>x.fees)),rent:spread(a.map(x=>x.rent)),grossMargins:spread(a.flatMap(x=>x.margin)),genuineOrdinaryMargins:spread(a.flatMap(x=>x.genuine)),xp:spread(a.map(x=>x.xp)),bad:spread(a.map(x=>x.bad))};
  }
  const daysData=trials.flatMap(t=>t.dailyShop1),early=daysData.filter(x=>x.day<=4),margins=early.flatMap(x=>x.margins),mean=a=>a.length?Math.round(10*a.reduce((p,c)=>p+c,0)/a.length)/10:null;
  summary.shop=fixedShop??'campaign';summary.fullShop={days:daysData.length,visitsPerDay:mean(daysData.map(x=>x.served)),purchasesPerDay:mean(daysData.map(x=>x.buys)),salesPerDay:mean(daysData.map(x=>x.sales)),displayAtClose:mean(daysData.map(x=>x.display)),netMean:mean(daysData.map(x=>x.net)),netMedian:q(daysData.map(x=>x.net),.5),negativeDays:pct(daysData.filter(x=>x.net<0).length,daysData.length)};summary.earlyBusiness={days:early.length,grossProfitPerSaleMean:mean(margins),grossProfitPerSaleMedian:q(margins,.5),salesPerDayMean:mean(early.map(x=>x.sales)),dailyNetMean:mean(early.map(x=>x.net)),dailyNetMedian:q(early.map(x=>x.net),.5),lossSales:pct(margins.filter(x=>x<0).length,margins.length),negativeDays:pct(early.filter(x=>x.net<0).length,early.length)};
@@ -117,9 +118,9 @@ for(const policy of ['casual','beginner','cautious','careless']){
 if(process.argv.includes('--verify')){
  const [casual,beginner,cautious,careless]=summaries;
  assert.ok(cautious.day5.reach>=80 && cautious.day5.bid30>=70 && cautious.day5.operatingNet[1]>0);
- assert.ok(casual.earlyBusiness.grossProfitPerSaleMean>=15&&casual.earlyBusiness.grossProfitPerSaleMean<=25&&casual.earlyBusiness.dailyNetMean>=20&&casual.earlyBusiness.dailyNetMean<=50&&casual.earlyBusiness.dailyNetMedian>=20&&casual.earlyBusiness.salesPerDayMean>=2&&casual.earlyBusiness.salesPerDayMean<=4&&casual.earlyBusiness.lossSales>0&&casual.earlyBusiness.negativeDays>0&&casual.day5.bid30>=80);
- assert.ok(cautious.day5.genuineOrdinaryMargins[1]>=10 && cautious.day5.genuineOrdinaryMargins[1]<=25);
- assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.earlyBusiness.dailyNetMean<=3 && careless.earlyBusiness.dailyNetMedian<0 && careless.earlyBusiness.lossSales>=20 && careless.ended>=30);
+ assert.ok(casual.earlyBusiness.grossProfitPerSaleMean>=15*scale&&casual.earlyBusiness.grossProfitPerSaleMean<=25*scale&&casual.earlyBusiness.dailyNetMean>=20*scale&&casual.earlyBusiness.dailyNetMean<=50*scale&&casual.earlyBusiness.dailyNetMedian>=20*scale&&casual.earlyBusiness.salesPerDayMean>=2&&casual.earlyBusiness.salesPerDayMean<=4&&casual.earlyBusiness.lossSales>0&&casual.earlyBusiness.negativeDays>0&&casual.day5.bid30>=80);
+ assert.ok(cautious.day5.genuineOrdinaryMargins[1]>=10*scale && cautious.day5.genuineOrdinaryMargins[1]<=25*scale);
+ assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.earlyBusiness.dailyNetMean<=3*scale && careless.earlyBusiness.dailyNetMedian<0 && careless.earlyBusiness.lossSales>=20 && careless.ended>=30);
  assert.ok(cautious.relocation>0 && casual.relocationDays[1]>=12&&casual.relocationDays[1]<=30);
 }
 

@@ -351,6 +351,9 @@ group('valuation audit: independent replica bids, held UID and purchase recommen
  for(const [shop,stats] of Object.entries(report))console.log('  '+shop+' repeated bids at or below £10 '+JSON.stringify(stats.repeat));
 });
 
+group('open occupied personal display case through the existing click handler',()=>{
+ reset();r('s.shop="shop-2";s.prize=makeInstance(lookup("watch"));s.prize2=makeInstance(lookup("vase"));render(true)');r("$('prize-case-2').onclick()");assert.equal(els.get('dialog').open,true);assert.equal(els.get('dialog-title').textContent,'Personal collection');
+});
 // Crown, migration, and empire release gates.
 require('./crown.cjs');
 require('./currency.cjs');

@@ -29,12 +29,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','curios.png','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4'))
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','curios.png','customer-roster.webp','branding/cogs-and-coin-static.png'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
     decode_assets()
@@ -65,8 +65,8 @@ with sync_playwright() as p:
             assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
             assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
         else:
-            draw(page.locator('.item-photo'),'curios.png')
-            draw(page.locator('#counter-object'),'curios.png')
+            draw(page.locator('.item-photo'),'merchandise.webp')
+            draw(page.locator('#counter-object'),'merchandise.webp')
     print('PASS 30 merchandise counter/panel states')
     page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
     assert page.locator('.price-guide .guide-line').count()==5
@@ -74,20 +74,111 @@ with sync_playwright() as p:
     assert page.locator('#time').inner_text()=='8:00 AM'
     page.get_by_role('button',name='Pay £40').click()
     assert page.locator('#time').inner_text()=='8:45 AM'
-    draw(page.locator('.shelf-slot.occupied'),'curios.png')
+    draw(page.locator('.shelf-slot.occupied'),'merchandise.webp')
     page.locator('.shelf-slot.occupied').click()
     page.get_by_role('button',name='Keep in personal case').click()
-    draw(page.locator('#prize-art'),'curios.png')
+    draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()=='8:45 AM'
     page.reload()
     decode_assets()
-    draw(page.locator('#prize-art'),'curios.png')
+    draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()=='8:45 AM'
     page.screenshot(path='/tmp/rusty-cog-desktop.png')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
     assert not errors,errors
+    # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
+    page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
+    page.get_by_role('button',name='Auction today').click()
+    assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
+    assert page.locator('.auction-box.open').count()==3
+    page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')
+    page.get_by_role('button',name='Bank box 3 · open',exact=True).click()
+    assert page.get_by_text('This lot opens after the current lot is settled.').is_visible()
+    page.get_by_role('button',name='Continue to current lot 1').click()
+    assert page.get_by_role('button',name='Withdraw',exact=True).count()==1
+    for i in range(12):
+        if page.evaluate("auctionToday().lots[0].status==='won'"):break
+        page.get_by_role('button',name='Raise to',exact=False).click()
+    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && s.minute===480")
+    assert page.get_by_text('Won for',exact=False).is_visible()
+    page.get_by_role('button',name='Return to shop').click()
+    page.reload()
+    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && valid(s)")
+    page.get_by_role('button',name='Inventory 0/6 · 1/12').click()
+    page.get_by_role('button',name='Move to shelf').click()
+    assert page.evaluate("s.backroom.length===0 && s.stock.length===1 && s.minute===480")
+    page.get_by_role('button',name='Close',exact=True).click()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors,errors
+    # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
+    page.set_viewport_size({'width':1440,'height':900})
+    page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
+    page.get_by_role('button',name='Journal 0/30').click()
+    assert page.locator('.journal-card').count()==6
+    assert page.locator('.journal-card h3').all_text_contents()==['???']*6
+    assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
+    assert not page.locator('.journal-description').count()
+    page.screenshot(path='/tmp/rusty-cog-journal-undiscovered-desktop.png')
+    page.get_by_role('button',name='Close',exact=True).click()
+    page.get_by_role('button',name='Appraise · £15').click()
+    page.get_by_role('button',name='Pay £40').click()
+    page.get_by_role('button',name='Journal 1/30').click()
+    assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
+    assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
+    assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5
+    page.screenshot(path='/tmp/rusty-cog-journal-revealed-desktop.png')
+    for n in [6,4,4,5,3,2]:
+        page.get_by_role('button',name='Next',exact=True).click()
+        assert page.locator('.journal-card').count()==n
+        assert page.locator('.journal-plate .journal-art.silhouette').count()==n
+        assert page.locator('.journal-card h3').all_text_contents()==['???']*n
+    assert page.get_by_role('button',name='Next',exact=True).is_disabled()
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.locator('.journal-paper').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    page.screenshot(path='/tmp/rusty-cog-journal-mobile.png')
+    page.set_viewport_size({'width':1440,'height':900})
+    for j in range(7):
+        page.evaluate('j=>{s.journal={};journalDialog(j)}',j)
+        assert page.locator('.journal-plate .journal-art.silhouette').count()==[6,6,4,4,5,3,2][j]
+        page.locator('.journal-plate').screenshot(path=f'/tmp/merch-hidden-{j+1}.png')
+        page.evaluate('j=>{for(const g of journalPages()[j])s.journal[g.id]={best:3};journalDialog(j)}',j)
+        assert page.locator('.journal-plate .journal-art.silhouette').count()==0
+        page.locator('.journal-plate').screenshot(path=f'/tmp/merch-revealed-{j+1}.png')
+    page.evaluate('()=>{s.journal={};journalPages()[0].filter((_,i)=>i%2===0).forEach(g=>s.journal[g.id]={best:null});journalDialog(0)}')
+    page.locator('.journal-dialog').screenshot(path='/tmp/merch-mixed.png')
+    page.get_by_role('button',name='Close',exact=True).click()
+    page.get_by_role('button',name='Inventory 1/6 · 0/12').click()
+    page.get_by_role('button',name='Move to backroom').click()
+    assert page.evaluate('s.stock.length===0 && s.backroom.length===1')
+    page.get_by_role('button',name='Move to shelf').click()
+    assert page.evaluate('s.stock.length===1 && s.backroom.length===0 && s.stock[0].appraised')
+    page.screenshot(path='/tmp/rusty-cog-inventory-mobile.png')
+    page.get_by_role('button',name='Close',exact=True).click()
+    assert not errors,errors
+    # Real relocation through the closing summary, deferred then committed after rechecking cash.
+    page.evaluate("()=>{s=fresh();s.cash=800;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    page.get_by_role('button',name='Review relocation offer').click()
+    assert page.get_by_text('Tomorrow’s till £525',exact=False).is_visible()
+    page.get_by_role('button',name='Defer for now').click()
+    assert page.evaluate("s.cash===800&&s.shop==='rusty-cog'")
+    page.get_by_role('button',name='Review relocation offer').click()
+    page.get_by_role('button',name='Accept and relocate tomorrow').click()
+    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===525&&s.expenses===275&&valid(s)")
+    assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
+    assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear.webp')}")
+    assert page.locator('.shelf-slot').count()==10
+    assert page.locator('#backroom-button').inner_text()=='Inventory 0/10 · 0/24'
+    page.screenshot(path='/tmp/gilded-gear-desktop.png')
+    page.set_viewport_size({'width':390,'height':844})
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.screenshot(path='/tmp/gilded-gear-mobile.png')
+    page.reload()
+    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===525&&valid(s)")
+    assert page.locator('.shelf-slot').count()==10
+    assert not errors,errors
+    print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))

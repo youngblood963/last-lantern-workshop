@@ -162,6 +162,19 @@ with sync_playwright() as p:
     page.reload()
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
+    # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
+    page.evaluate("()=>{s=fresh();s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:45,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{base:40,craft:0,auth:2,condition:2,value:40});render(true)}")
+    assert page.get_by_text('Basic workmanship.',exact=False).is_visible()
+    low=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
+    page.evaluate("()=>{Object.assign(s.visit.item,{base:85,craft:4,value:85});render(true)}")
+    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
+    high=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
+    assert high!=low
+    quote=page.evaluate("JSON.stringify(s.visit)")
+    page.reload()
+    assert page.evaluate("JSON.stringify(s.visit)")==quote
+    assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
+    print('PASS visible workmanship, individualized price-guide ranges and quote continuity')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")

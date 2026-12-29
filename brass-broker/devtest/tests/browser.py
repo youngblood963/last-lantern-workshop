@@ -43,6 +43,11 @@ with sync_playwright() as p:
     assert page.title()=='Cogs & Coin™ — The Rusty Cog'
     assert page.locator('#brand-motion').evaluate('(v)=>v.paused && !v.loop')
     assert page.locator('#brand-replay').is_visible()
+    # Ambient room glows must never paint across the foreground customers.
+    layers=page.evaluate("""()=>Object.fromEntries(['.lamp-glow','.furnace-glow','.customer-mask','#counter-object'].map(sel=>[sel,Number(getComputedStyle(document.querySelector(sel)).zIndex)]))""")
+    assert layers['.lamp-glow'] < layers['.customer-mask'] < layers['#counter-object'],layers
+    assert layers['.furnace-glow'] < layers['.customer-mask'],layers
+    print('PASS ambient light layers remain behind customers')
     # Validate source atlas size and transparency before checking the live CSS rendering.
     atlas=Image.open(file.parent/'customer-roster.webp').convert('RGBA')
     assert atlas.size==(1440,1620)

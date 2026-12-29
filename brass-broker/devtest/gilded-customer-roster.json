@@ -1,0 +1,833 @@
+{
+  "project": "Cogs & Coin™",
+  "shop": "The Gilded Gear",
+  "format": "Original transparent PNG cutouts; uniform-scale WebP production atlas",
+  "atlas": {
+    "file": "gilded-customer-roster.webp",
+    "width": 1440,
+    "height": 2700,
+    "columns": 4,
+    "rows": 5,
+    "cell_width": 360,
+    "cell_height": 540,
+    "sha256": "c834f797a5b8a073023f1739dfa2a959311b6965c6939cd15376f01f49250ac0"
+  },
+  "sheets": {
+    "merchant-a.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "7824979dcc8984633d25a21c8b3288c28ac3d517c2db7b117af798edfc1ce612"
+    },
+    "merchant-engineers.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "000e5e641f8318db0433d0b84c00851109d4fcb41f6b73ea051753f80392d400"
+    },
+    "engineers-collectors.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "8950d369ab964bb0e07f32d29be2619df922092b0912c0fa72b7da4bb44c55f9"
+    },
+    "collectors-professionals.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "6af27808a80a16727a36eda80c8504115af8491233a15d2adae61b984023d7ca"
+    },
+    "professional-patrons.png": {
+      "width": 1774,
+      "height": 887,
+      "columns": 4,
+      "rows": 1,
+      "sha256": "85ac245a4986300a144c0e37076f99654e70eb8dd1dba35e967b91d35cfcd359"
+    }
+  },
+  "characters": [
+    {
+      "id": "established-antiquarian",
+      "name": "Established Antiquarian",
+      "tier": 2,
+      "sprite": 12,
+      "atlas_column": 0,
+      "atlas_row": 0,
+      "sheet": "merchant-a.png",
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 444,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 0,
+        "y": 24,
+        "width": 444,
+        "height": 863
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "vase",
+        "teacaddy",
+        "puzzlebox",
+        "starfallcrown"
+      ],
+      "temperament": "collector",
+      "firmness": 0.65
+    },
+    {
+      "id": "silk-merchant",
+      "name": "Silk Merchant",
+      "tier": 2,
+      "sprite": 13,
+      "atlas_column": 1,
+      "atlas_row": 0,
+      "sheet": "merchant-a.png",
+      "source_rect": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 452,
+        "y": 15,
+        "width": 434,
+        "height": 872
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor"
+      ],
+      "preferred_items": [
+        "fan",
+        "brooch",
+        "hairpin",
+        "opera_glasses"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.61
+    },
+    {
+      "id": "jewelry-merchant",
+      "name": "Jewelry Merchant",
+      "tier": 2,
+      "sprite": 14,
+      "atlas_column": 2,
+      "atlas_row": 0,
+      "sheet": "merchant-a.png",
+      "source_rect": {
+        "x": 887,
+        "y": 0,
+        "width": 443,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 894,
+        "y": 22,
+        "width": 431,
+        "height": 865
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor"
+      ],
+      "preferred_items": [
+        "ring",
+        "silver",
+        "locket",
+        "brooch",
+        "cane",
+        "starfallcrown"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.67
+    },
+    {
+      "id": "import-merchant",
+      "name": "Import Merchant",
+      "tier": 2,
+      "sprite": 15,
+      "atlas_column": 3,
+      "atlas_row": 0,
+      "sheet": "merchant-a.png",
+      "source_rect": {
+        "x": 1330,
+        "y": 0,
+        "width": 444,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1330,
+        "y": 16,
+        "width": 444,
+        "height": 871
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 0,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "precision"
+      ],
+      "preferred_items": [
+        "vase",
+        "gilt_atlas",
+        "spyglass",
+        "compass"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.64
+    },
+    {
+      "id": "estate-dealer",
+      "name": "Estate Dealer",
+      "tier": 2,
+      "sprite": 16,
+      "atlas_column": 0,
+      "atlas_row": 1,
+      "sheet": "merchant-engineers.png",
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 424,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 3,
+        "y": 3,
+        "width": 420,
+        "height": 884
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "teacaddy",
+        "mantelclock",
+        "locket",
+        "cipher"
+      ],
+      "temperament": "collector",
+      "firmness": 0.65
+    },
+    {
+      "id": "mechanical-engineer",
+      "name": "Mechanical Engineer",
+      "tier": 2,
+      "sprite": 17,
+      "atlas_column": 1,
+      "atlas_row": 1,
+      "sheet": "merchant-engineers.png",
+      "source_rect": {
+        "x": 424,
+        "y": 0,
+        "width": 464,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 424,
+        "y": 5,
+        "width": 464,
+        "height": 882
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "tools",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "locomotive",
+        "aether",
+        "mechanicalhand",
+        "heart"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.63
+    },
+    {
+      "id": "master-clockmaker",
+      "name": "Master Clockmaker",
+      "tier": 2,
+      "sprite": 18,
+      "atlas_column": 2,
+      "atlas_row": 1,
+      "sheet": "merchant-engineers.png",
+      "source_rect": {
+        "x": 888,
+        "y": 0,
+        "width": 448,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 918,
+        "y": 13,
+        "width": 418,
+        "height": 874
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "clockwork",
+        "precision"
+      ],
+      "preferred_items": [
+        "watch",
+        "mantelclock",
+        "clockheart",
+        "chronometer"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.68
+    },
+    {
+      "id": "scientific-instrument-maker",
+      "name": "Scientific Instrument Maker",
+      "tier": 2,
+      "sprite": 19,
+      "atlas_column": 3,
+      "atlas_row": 1,
+      "sheet": "merchant-engineers.png",
+      "source_rect": {
+        "x": 1336,
+        "y": 0,
+        "width": 438,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1367,
+        "y": 8,
+        "width": 407,
+        "height": 879
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 540,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "tools"
+      ],
+      "preferred_items": [
+        "microscope",
+        "telescope",
+        "precision_balance",
+        "orrery"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.65
+    },
+    {
+      "id": "airship-engineer",
+      "name": "Airship Engineer",
+      "tier": 2,
+      "sprite": 20,
+      "atlas_column": 0,
+      "atlas_row": 2,
+      "sheet": "engineers-collectors.png",
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 444,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 7,
+        "y": 8,
+        "width": 437,
+        "height": 879
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "chronometer",
+        "compass",
+        "barometer",
+        "aether"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.62
+    },
+    {
+      "id": "eccentric-collector",
+      "name": "Eccentric Collector",
+      "tier": 2,
+      "sprite": 21,
+      "atlas_column": 1,
+      "atlas_row": 2,
+      "sheet": "engineers-collectors.png",
+      "source_rect": {
+        "x": 444,
+        "y": 0,
+        "width": 443,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 462,
+        "y": 6,
+        "width": 425,
+        "height": 881
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "clockwork",
+        "decor"
+      ],
+      "preferred_items": [
+        "clockworkdragon",
+        "automaton",
+        "puzzlebox",
+        "butterfly"
+      ],
+      "temperament": "collector",
+      "firmness": 0.6
+    },
+    {
+      "id": "lady-collector",
+      "name": "Lady Collector",
+      "tier": 2,
+      "sprite": 22,
+      "atlas_column": 2,
+      "atlas_row": 2,
+      "sheet": "engineers-collectors.png",
+      "source_rect": {
+        "x": 887,
+        "y": 0,
+        "width": 435,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 895,
+        "y": 23,
+        "width": 420,
+        "height": 864
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "vase",
+        "fan",
+        "porcelain_tea_set",
+        "musicbox"
+      ],
+      "temperament": "collector",
+      "firmness": 0.64
+    },
+    {
+      "id": "retired-explorer",
+      "name": "Retired Explorer",
+      "tier": 2,
+      "sprite": 23,
+      "atlas_column": 3,
+      "atlas_row": 2,
+      "sheet": "engineers-collectors.png",
+      "source_rect": {
+        "x": 1322,
+        "y": 0,
+        "width": 452,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1322,
+        "y": 14,
+        "width": 452,
+        "height": 873
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 1080,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "decor"
+      ],
+      "preferred_items": [
+        "compass",
+        "spyglass",
+        "astrolabe",
+        "gilt_atlas"
+      ],
+      "temperament": "collector",
+      "firmness": 0.6
+    },
+    {
+      "id": "curiosity-enthusiast",
+      "name": "Curiosity Enthusiast",
+      "tier": 2,
+      "sprite": 24,
+      "atlas_column": 0,
+      "atlas_row": 3,
+      "sheet": "collectors-professionals.png",
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 437,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 0,
+        "y": 13,
+        "width": 419,
+        "height": 874
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 1620,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "clockwork",
+        "precision"
+      ],
+      "preferred_items": [
+        "toy",
+        "butterfly",
+        "puzzlebox",
+        "mechanicalhand"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.58
+    },
+    {
+      "id": "university-professor",
+      "name": "University Professor",
+      "tier": 2,
+      "sprite": 25,
+      "atlas_column": 1,
+      "atlas_row": 3,
+      "sheet": "collectors-professionals.png",
+      "source_rect": {
+        "x": 437,
+        "y": 0,
+        "width": 451,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 437,
+        "y": 7,
+        "width": 451,
+        "height": 880
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 1620,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "decor"
+      ],
+      "preferred_items": [
+        "microscope",
+        "orrery",
+        "telescope",
+        "gilt_atlas"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.64
+    },
+    {
+      "id": "physician",
+      "name": "Physician",
+      "tier": 2,
+      "sprite": 26,
+      "atlas_column": 2,
+      "atlas_row": 3,
+      "sheet": "collectors-professionals.png",
+      "source_rect": {
+        "x": 888,
+        "y": 0,
+        "width": 443,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 900,
+        "y": 15,
+        "width": 431,
+        "height": 872
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 1620,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "decor"
+      ],
+      "preferred_items": [
+        "microscope",
+        "watch",
+        "precision_balance",
+        "inkwell"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.62
+    },
+    {
+      "id": "solicitor",
+      "name": "Solicitor",
+      "tier": 2,
+      "sprite": 27,
+      "atlas_column": 3,
+      "atlas_row": 3,
+      "sheet": "collectors-professionals.png",
+      "source_rect": {
+        "x": 1331,
+        "y": 0,
+        "width": 443,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1350,
+        "y": 7,
+        "width": 424,
+        "height": 880
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 1620,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "precision"
+      ],
+      "preferred_items": [
+        "locket",
+        "silver",
+        "cipher",
+        "calling_card_case"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.67
+    },
+    {
+      "id": "architect",
+      "name": "Architect",
+      "tier": 2,
+      "sprite": 28,
+      "atlas_column": 0,
+      "atlas_row": 4,
+      "sheet": "professional-patrons.png",
+      "source_rect": {
+        "x": 0,
+        "y": 0,
+        "width": 440,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 3,
+        "y": 110,
+        "width": 401,
+        "height": 777
+      },
+      "normalized_rect": {
+        "x": 0,
+        "y": 2160,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "precision",
+        "tools"
+      ],
+      "preferred_items": [
+        "precision_balance",
+        "compass",
+        "gauge",
+        "orrery"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.62
+    },
+    {
+      "id": "factory-proprietor",
+      "name": "Factory Proprietor",
+      "tier": 2,
+      "sprite": 29,
+      "atlas_column": 1,
+      "atlas_row": 4,
+      "sheet": "professional-patrons.png",
+      "source_rect": {
+        "x": 440,
+        "y": 0,
+        "width": 454,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 440,
+        "y": 123,
+        "width": 454,
+        "height": 764
+      },
+      "normalized_rect": {
+        "x": 360,
+        "y": 2160,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "clockwork",
+        "tools"
+      ],
+      "preferred_items": [
+        "locomotive",
+        "aether",
+        "mechanicalhand",
+        "gauge"
+      ],
+      "temperament": "enthusiast",
+      "firmness": 0.66
+    },
+    {
+      "id": "boutique-owner",
+      "name": "Boutique Owner",
+      "tier": 2,
+      "sprite": 30,
+      "atlas_column": 2,
+      "atlas_row": 4,
+      "sheet": "professional-patrons.png",
+      "source_rect": {
+        "x": 894,
+        "y": 0,
+        "width": 436,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 894,
+        "y": 132,
+        "width": 404,
+        "height": 755
+      },
+      "normalized_rect": {
+        "x": 720,
+        "y": 2160,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor"
+      ],
+      "preferred_items": [
+        "brooch",
+        "fan",
+        "hairpin",
+        "ruby_atomizer"
+      ],
+      "temperament": "merchant",
+      "firmness": 0.6
+    },
+    {
+      "id": "distinguished-gentleman",
+      "name": "Distinguished Gentleman",
+      "tier": 2,
+      "sprite": 31,
+      "atlas_column": 3,
+      "atlas_row": 4,
+      "sheet": "professional-patrons.png",
+      "source_rect": {
+        "x": 1330,
+        "y": 0,
+        "width": 444,
+        "height": 887
+      },
+      "visible_rect": {
+        "x": 1376,
+        "y": 120,
+        "width": 398,
+        "height": 767
+      },
+      "normalized_rect": {
+        "x": 1080,
+        "y": 2160,
+        "width": 360,
+        "height": 540
+      },
+      "preferred_groups": [
+        "decor",
+        "clockwork"
+      ],
+      "preferred_items": [
+        "cane",
+        "clockheart",
+        "automaton",
+        "silver_cigarette_case"
+      ],
+      "temperament": "collector",
+      "firmness": 0.66
+    }
+  ]
+}

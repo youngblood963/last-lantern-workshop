@@ -31,12 +31,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     setup_audio_routes(page)
     page.goto(file.as_uri())
@@ -380,6 +380,42 @@ with sync_playwright() as p:
     fit.evaluate('()=>{s.stock=s.stock.slice(0,5);renderScene(true)}')
     fit.screenshot(path='/tmp/gilded-gear-partial-mobile.png')
     fit.close()
+    # Verify all 20 new character sprites in the actual Tier II scene at both viewport sizes.
+    import json
+    manifest=json.loads((file.parent/'gilded-customer-roster.json').read_text())
+    new_atlas=Image.open(file.parent/'gilded-customer-roster.webp').convert('RGBA')
+    assert new_atlas.size==(1440,2700) and len(manifest['characters'])==20
+    for i,c in enumerate(manifest['characters']):
+        assert c['sprite']==i+12 and c['atlas_column']==i%4 and c['atlas_row']==i//4
+        x,y=i%4*360,i//4*540
+        alpha=new_atlas.crop((x,y,x+360,y+540)).getchannel('A')
+        histogram=alpha.histogram()
+        assert sum(histogram[:16])>360*540*.20 and sum(histogram[129:])>360*540*.10
+    for width,height in ((1440,900),(390,844)):
+        roster=browser.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
+        setup_audio_routes(roster)
+        roster.on('pageerror',lambda e:errors.append(str(e)))
+        roster.goto(file.as_uri());enter_game(roster)
+        for i,c in enumerate(manifest['characters']):
+            roster.evaluate('''id=>{s.shop='shop-2';s.day=2;s.served=0;s.minute=480;s.order=[id,...people.filter(p=>p.id!==id&&p.tier!==2).slice(0,8).map(p=>p.id)];s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';render(true)}''',c['id'])
+            sprite=roster.locator('#customer')
+            assert sprite.get_attribute('aria-label')==c['name']
+            metrics=sprite.evaluate('''e=>{let a=e.getBoundingClientRect(),b=document.querySelector('#scene').getBoundingClientRect(),style=getComputedStyle(e);return {ratio:a.width/a.height,position:style.backgroundPosition,size:style.backgroundSize,top:(a.top-b.top)/b.height,inside:a.left>=b.left-1&&a.right<=b.right+1,clip:getComputedStyle(e.parentElement).clipPath,layer:Number(getComputedStyle(e.parentElement).zIndex),glow:Number(getComputedStyle(document.querySelector('.lamp-glow')).zIndex)}}''')
+            assert abs(metrics['ratio']-2/3)<.025 and metrics['inside'] and abs(metrics['top']-.13)<.02,metrics
+            assert metrics['size']=='400% 500%' and metrics['layer']>metrics['glow'],metrics
+            for minute in (480,720,900):
+                roster.evaluate('m=>lighting(m)',minute)
+            changed=draw(sprite,'gilded-customer-roster.webp')
+            assert changed>100
+            if i in (0,8,17):roster.screenshot(path=f'/tmp/gilded-customer-{width}-{i}.png')
+        roster.evaluate('''()=>{s.order=[people[0].id,...gildedPeople.slice(0,8).map(p=>p.id)];s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}''')
+        assert 'gilded-visitor' not in roster.locator('#customer').get_attribute('class')
+        assert draw(roster.locator('#customer'),'customer-roster.webp')>100
+        assert roster.evaluate('valid(s)&&document.documentElement.scrollWidth<=innerWidth')
+        roster.reload();enter_game(roster)
+        assert roster.evaluate('s.shop==="shop-2"&&person().id==="street-urchin"&&valid(s)')
+        print(f'PASS Gilded Gear {width}x{height}: all 20 unique transparent customer cells, correct ratio, counter mask, light layering, original visitor and saved roster')
+        roster.close()
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))

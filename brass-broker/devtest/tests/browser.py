@@ -380,3 +380,7 @@ with sync_playwright() as p:
     browser.close()
 print('PASS browser: clock, appraise, trade, shelf, cabinet, save/reload, mobile width and all assets.')
 
+
+# Additional scoped Tier II UI regression (same workflow entry point).
+import runpy
+runpy.run_path(str(Path(__file__).with_name('restoration_browser.py')),run_name='__main__')

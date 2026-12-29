@@ -1193,5 +1193,1108 @@
         ]
       }
     }
+  },
+  "premium": {
+    "atlas_grid": [
+      7,
+      6
+    ],
+    "cell_size": 384,
+    "pages": [
+      {
+        "master": "Gilded Victorian curiosities on parchment.png",
+        "library_id": "libfile_8f1b4e9612288191a23188e4d377c892",
+        "atlas_page": 0,
+        "items": [
+          "opera_glasses",
+          "ruby_atomizer",
+          "silver_cigarette_case",
+          "gilt_atlas"
+        ]
+      },
+      {
+        "master": "Gilded Gear’s Four Victorian Treasures.png",
+        "library_id": "libfile_7f928355484881918cfeb1c007c4d000",
+        "atlas_page": 1,
+        "items": [
+          "porcelain_tea_set",
+          "emerald_decanter",
+          "enamel_frame",
+          "precision_balance"
+        ]
+      },
+      {
+        "master": "Gilded Gear’s Four Victorian Treasures(1).png",
+        "library_id": "libfile_9869c77b1b8c8191a8e649783811afac",
+        "atlas_page": 2,
+        "items": [
+          "calling_card_case",
+          "gold_lorgnette",
+          "cobalt_perfume",
+          "amethyst_seal"
+        ]
+      },
+      {
+        "master": "Gilded Gear’s five antique treasures.png",
+        "library_id": "libfile_0e875a3489e881919c627d26793bbc4b",
+        "atlas_page": 3,
+        "items": [
+          "cameo_necklace",
+          "concert_violin",
+          "marine_sextant",
+          "stereo_viewer",
+          "bronze_stallion"
+        ]
+      },
+      {
+        "master": "Gilded Victorian Calculator, Static Machine, and Harp.png",
+        "library_id": "libfile_f3662e989a5c8191bd7c2fa599430a80",
+        "atlas_page": 4,
+        "items": [
+          "mechanical_calculator",
+          "static_machine",
+          "gilded_harp"
+        ]
+      },
+      {
+        "master": "Victorian engineering treasures: pump, bridge, typewriter.png",
+        "library_id": "libfile_15fed7688f788191bf86caff5072e49e",
+        "atlas_page": 5,
+        "items": [
+          "steam_fire_pump",
+          "drawbridge_model",
+          "spherical_typewriter"
+        ]
+      },
+      {
+        "master": "Victorian Shield, Press, and Magic Lantern.png",
+        "library_id": "libfile_68bf1ec556e08191b94366db7a2e419e",
+        "atlas_page": 6,
+        "items": [
+          "ceremonial_shield",
+          "printing_press",
+          "magic_lantern"
+        ]
+      },
+      {
+        "master": "Gilded Chalice and Clockwork Elephant.png",
+        "library_id": "libfile_64830e2ea8108191a38e9885a744e3a5",
+        "atlas_page": 7,
+        "items": [
+          "solar_chalice",
+          "imperial_elephant"
+        ]
+      },
+      {
+        "master": "Celestial Egg and Royal Chess Set.png",
+        "library_id": "libfile_2d3cb840d564819197b8f2fdb734a4f6",
+        "atlas_page": 8,
+        "items": [
+          "celestial_egg",
+          "royal_chess_set"
+        ]
+      },
+      {
+        "master": "The gilded astronomer’s orrery.png",
+        "library_id": "libfile_b829eb0c9b28819192eea5bdcc2de162",
+        "atlas_page": 9,
+        "items": [
+          "rest_orrery",
+          "part_orrery_base",
+          "part_orrery_arm"
+        ]
+      },
+      {
+        "master": "The Nightingale Automaton Collection.png",
+        "library_id": "libfile_2623698f31a48191b615a5ea124e6161",
+        "atlas_page": 10,
+        "items": [
+          "rest_nightingale",
+          "part_nightingale_bird",
+          "part_nightingale_cage",
+          "part_nightingale_base"
+        ]
+      },
+      {
+        "master": "Gilded Celestial Clock Restoration Set.png",
+        "library_id": "libfile_e26dbcde68c88191b78e845c71f40cf8",
+        "atlas_page": 11,
+        "items": [
+          "rest_clock",
+          "part_clock_cabinet",
+          "part_clock_dial",
+          "part_clock_movement",
+          "part_clock_pendulum"
+        ]
+      }
+    ],
+    "items": {
+      "opera_glasses": {
+        "page": 0,
+        "source_bbox": [
+          136,
+          77,
+          607,
+          432
+        ],
+        "square": [
+          130,
+          -16,
+          619,
+          619
+        ],
+        "atlas_index": 50,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 0,
+        "bottom_padding": 0.1518578352180937,
+        "label": [
+          143,
+          175
+        ]
+      },
+      "ruby_atomizer": {
+        "page": 0,
+        "source_bbox": [
+          916,
+          30,
+          477,
+          446
+        ],
+        "square": [
+          910,
+          9,
+          489,
+          489
+        ],
+        "atlas_index": 51,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 1,
+        "bottom_padding": 0.044989775051124746,
+        "label": [
+          376,
+          164
+        ]
+      },
+      "silver_cigarette_case": {
+        "page": 0,
+        "source_bbox": [
+          171,
+          583,
+          527,
+          297
+        ],
+        "square": [
+          165,
+          462,
+          539,
+          539
+        ],
+        "atlas_index": 52,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 2,
+        "bottom_padding": 0.22448979591836735,
+        "label": [
+          141,
+          295
+        ]
+      },
+      "gilt_atlas": {
+        "page": 0,
+        "source_bbox": [
+          858,
+          489,
+          494,
+          433
+        ],
+        "square": [
+          852,
+          453,
+          506,
+          506
+        ],
+        "atlas_index": 53,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 3,
+        "bottom_padding": 0.07312252964426877,
+        "label": [
+          360,
+          309
+        ]
+      },
+      "porcelain_tea_set": {
+        "page": 1,
+        "source_bbox": [
+          118,
+          51,
+          624,
+          371
+        ],
+        "square": [
+          112,
+          -81,
+          636,
+          636
+        ],
+        "atlas_index": 54,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 4,
+        "bottom_padding": 0.20911949685534592,
+        "label": [
+          140,
+          146
+        ]
+      },
+      "emerald_decanter": {
+        "page": 1,
+        "source_bbox": [
+          998,
+          20,
+          273,
+          438
+        ],
+        "square": [
+          910,
+          14,
+          450,
+          450
+        ],
+        "atlas_index": 55,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 5,
+        "bottom_padding": 0.013333333333333334,
+        "label": [
+          369,
+          158
+        ]
+      },
+      "enamel_frame": {
+        "page": 1,
+        "source_bbox": [
+          200,
+          452,
+          417,
+          495
+        ],
+        "square": [
+          155,
+          446,
+          507,
+          507
+        ],
+        "atlas_index": 56,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 6,
+        "bottom_padding": 0.011834319526627219,
+        "label": [
+          133,
+          317
+        ]
+      },
+      "precision_balance": {
+        "page": 1,
+        "source_bbox": [
+          847,
+          476,
+          529,
+          465
+        ],
+        "square": [
+          841,
+          438,
+          541,
+          541
+        ],
+        "atlas_index": 57,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 7,
+        "bottom_padding": 0.07024029574861368,
+        "label": [
+          362,
+          315
+        ]
+      },
+      "calling_card_case": {
+        "page": 2,
+        "source_bbox": [
+          122,
+          52,
+          555,
+          364
+        ],
+        "square": [
+          116,
+          -49,
+          567,
+          567
+        ],
+        "atlas_index": 58,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 8,
+        "bottom_padding": 0.17989417989417988,
+        "label": [
+          130,
+          144
+        ]
+      },
+      "gold_lorgnette": {
+        "page": 2,
+        "source_bbox": [
+          759,
+          59,
+          699,
+          393
+        ],
+        "square": [
+          753,
+          -100,
+          711,
+          711
+        ],
+        "atlas_index": 59,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 9,
+        "bottom_padding": 0.22362869198312235,
+        "label": [
+          361,
+          156
+        ]
+      },
+      "cobalt_perfume": {
+        "page": 2,
+        "source_bbox": [
+          238,
+          438,
+          367,
+          506
+        ],
+        "square": [
+          163,
+          432,
+          518,
+          518
+        ],
+        "atlas_index": 60,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 10,
+        "bottom_padding": 0.011583011583011582,
+        "label": [
+          137,
+          316
+        ]
+      },
+      "amethyst_seal": {
+        "page": 2,
+        "source_bbox": [
+          966,
+          432,
+          285,
+          514
+        ],
+        "square": [
+          846,
+          426,
+          526,
+          526
+        ],
+        "atlas_index": 61,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 11,
+        "bottom_padding": 0.011406844106463879,
+        "label": [
+          361,
+          317
+        ]
+      },
+      "cameo_necklace": {
+        "page": 3,
+        "source_bbox": [
+          82,
+          38,
+          347,
+          420
+        ],
+        "square": [
+          40,
+          32,
+          432,
+          432
+        ],
+        "atlas_index": 62,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 12,
+        "bottom_padding": 0.013888888888888888,
+        "label": [
+          83,
+          158
+        ]
+      },
+      "concert_violin": {
+        "page": 3,
+        "source_bbox": [
+          523,
+          16,
+          469,
+          457
+        ],
+        "square": [
+          517,
+          4,
+          481,
+          481
+        ],
+        "atlas_index": 63,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 13,
+        "bottom_padding": 0.02494802494802495,
+        "label": [
+          247,
+          163
+        ]
+      },
+      "marine_sextant": {
+        "page": 3,
+        "source_bbox": [
+          1028,
+          13,
+          470,
+          450
+        ],
+        "square": [
+          1022,
+          -3,
+          482,
+          482
+        ],
+        "atlas_index": 64,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 14,
+        "bottom_padding": 0.03319502074688797,
+        "label": [
+          411,
+          160
+        ]
+      },
+      "stereo_viewer": {
+        "page": 3,
+        "source_bbox": [
+          198,
+          464,
+          461,
+          496
+        ],
+        "square": [
+          175,
+          458,
+          508,
+          508
+        ],
+        "atlas_index": 65,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 15,
+        "bottom_padding": 0.011811023622047244,
+        "label": [
+          139,
+          322
+        ]
+      },
+      "bronze_stallion": {
+        "page": 3,
+        "source_bbox": [
+          753,
+          444,
+          574,
+          518
+        ],
+        "square": [
+          747,
+          410,
+          586,
+          586
+        ],
+        "atlas_index": 66,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 16,
+        "bottom_padding": 0.05802047781569966,
+        "label": [
+          339,
+          322
+        ]
+      },
+      "mechanical_calculator": {
+        "page": 4,
+        "source_bbox": [
+          35,
+          295,
+          539,
+          523
+        ],
+        "square": [
+          29,
+          281,
+          551,
+          551
+        ],
+        "atlas_index": 67,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 17,
+        "bottom_padding": 0.025408348457350273,
+        "label": [
+          99,
+          275
+        ]
+      },
+      "static_machine": {
+        "page": 4,
+        "source_bbox": [
+          563,
+          198,
+          504,
+          604
+        ],
+        "square": [
+          507,
+          192,
+          616,
+          616
+        ],
+        "atlas_index": 68,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 18,
+        "bottom_padding": 0.00974025974025974,
+        "label": [
+          265,
+          270
+        ]
+      },
+      "gilded_harp": {
+        "page": 4,
+        "source_bbox": [
+          1120,
+          82,
+          372,
+          750
+        ],
+        "square": [
+          925,
+          76,
+          762,
+          762
+        ],
+        "atlas_index": 69,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 19,
+        "bottom_padding": 0.007874015748031496,
+        "label": [
+          425,
+          280
+        ]
+      },
+      "steam_fire_pump": {
+        "page": 5,
+        "source_bbox": [
+          22,
+          175,
+          464,
+          596
+        ],
+        "square": [
+          -50,
+          169,
+          608,
+          608
+        ],
+        "atlas_index": 70,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 20,
+        "bottom_padding": 0.009868421052631578,
+        "label": [
+          83,
+          260
+        ]
+      },
+      "drawbridge_model": {
+        "page": 5,
+        "source_bbox": [
+          486,
+          236,
+          596,
+          519
+        ],
+        "square": [
+          480,
+          192,
+          608,
+          608
+        ],
+        "atlas_index": 71,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 21,
+        "bottom_padding": 0.07401315789473684,
+        "label": [
+          255,
+          255
+        ]
+      },
+      "spherical_typewriter": {
+        "page": 5,
+        "source_bbox": [
+          1102,
+          232,
+          413,
+          521
+        ],
+        "square": [
+          1042,
+          226,
+          533,
+          533
+        ],
+        "atlas_index": 72,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 22,
+        "bottom_padding": 0.01125703564727955,
+        "label": [
+          426,
+          254
+        ]
+      },
+      "ceremonial_shield": {
+        "page": 6,
+        "source_bbox": [
+          28,
+          95,
+          455,
+          761
+        ],
+        "square": [
+          -131,
+          89,
+          773,
+          773
+        ],
+        "atlas_index": 73,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 23,
+        "bottom_padding": 0.007761966364812419,
+        "label": [
+          83,
+          288
+        ]
+      },
+      "printing_press": {
+        "page": 6,
+        "source_bbox": [
+          467,
+          128,
+          574,
+          749
+        ],
+        "square": [
+          374,
+          122,
+          761,
+          761
+        ],
+        "atlas_index": 74,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 24,
+        "bottom_padding": 0.00788436268068331,
+        "label": [
+          245,
+          294
+        ]
+      },
+      "magic_lantern": {
+        "page": 6,
+        "source_bbox": [
+          1019,
+          81,
+          485,
+          790
+        ],
+        "square": [
+          861,
+          75,
+          802,
+          802
+        ],
+        "atlas_index": 75,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 25,
+        "bottom_padding": 0.007481296758104738,
+        "label": [
+          411,
+          293
+        ]
+      },
+      "solar_chalice": {
+        "page": 7,
+        "source_bbox": [
+          178,
+          94,
+          448,
+          818
+        ],
+        "square": [
+          -13,
+          88,
+          830,
+          830
+        ],
+        "atlas_index": 76,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 26,
+        "bottom_padding": 0.007228915662650603,
+        "label": [
+          131,
+          306
+        ]
+      },
+      "imperial_elephant": {
+        "page": 7,
+        "source_bbox": [
+          739,
+          68,
+          729,
+          834
+        ],
+        "square": [
+          681,
+          62,
+          846,
+          846
+        ],
+        "atlas_index": 77,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 27,
+        "bottom_padding": 0.0070921985815602835,
+        "label": [
+          359,
+          303
+        ]
+      },
+      "celestial_egg": {
+        "page": 8,
+        "source_bbox": [
+          133,
+          58,
+          424,
+          832
+        ],
+        "square": [
+          -77,
+          52,
+          844,
+          844
+        ],
+        "atlas_index": 78,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 28,
+        "bottom_padding": 0.0071090047393364926,
+        "label": [
+          112,
+          299
+        ]
+      },
+      "royal_chess_set": {
+        "page": 8,
+        "source_bbox": [
+          574,
+          182,
+          844,
+          640
+        ],
+        "square": [
+          568,
+          74,
+          856,
+          856
+        ],
+        "atlas_index": 79,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 29,
+        "bottom_padding": 0.1261682242990654,
+        "label": [
+          324,
+          277
+        ]
+      },
+      "rest_orrery": {
+        "page": 9,
+        "source_bbox": [
+          66,
+          102,
+          707,
+          764
+        ],
+        "square": [
+          32,
+          96,
+          776,
+          776
+        ],
+        "atlas_index": 80,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 30,
+        "bottom_padding": 0.007731958762886598,
+        "label": [
+          137,
+          291
+        ]
+      },
+      "part_orrery_base": {
+        "page": 9,
+        "source_bbox": [
+          890,
+          77,
+          562,
+          335
+        ],
+        "square": [
+          884,
+          -42,
+          574,
+          574
+        ],
+        "atlas_index": 81,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 31,
+        "bottom_padding": 0.20905923344947736,
+        "label": [
+          381,
+          143
+        ]
+      },
+      "part_orrery_arm": {
+        "page": 9,
+        "source_bbox": [
+          839,
+          450,
+          644,
+          482
+        ],
+        "square": [
+          833,
+          363,
+          656,
+          656
+        ],
+        "atlas_index": 82,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 32,
+        "bottom_padding": 0.1326219512195122,
+        "label": [
+          378,
+          312
+        ]
+      },
+      "rest_nightingale": {
+        "page": 10,
+        "source_bbox": [
+          238,
+          10,
+          330,
+          488
+        ],
+        "square": [
+          153,
+          4,
+          500,
+          500
+        ],
+        "atlas_index": 83,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 33,
+        "bottom_padding": 0.012,
+        "label": [
+          131,
+          171
+        ]
+      },
+      "part_nightingale_bird": {
+        "page": 10,
+        "source_bbox": [
+          922,
+          73,
+          362,
+          397
+        ],
+        "square": [
+          899,
+          67,
+          409,
+          409
+        ],
+        "atlas_index": 84,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 34,
+        "bottom_padding": 0.014669926650366748,
+        "label": [
+          359,
+          162
+        ]
+      },
+      "part_nightingale_cage": {
+        "page": 10,
+        "source_bbox": [
+          207,
+          515,
+          348,
+          471
+        ],
+        "square": [
+          140,
+          509,
+          483,
+          483
+        ],
+        "atlas_index": 85,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 35,
+        "bottom_padding": 0.012422360248447204,
+        "label": [
+          124,
+          323
+        ]
+      },
+      "part_nightingale_base": {
+        "page": 10,
+        "source_bbox": [
+          840,
+          621,
+          535,
+          301
+        ],
+        "square": [
+          834,
+          498,
+          547,
+          547
+        ],
+        "atlas_index": 86,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 36,
+        "bottom_padding": 0.22486288848263253,
+        "label": [
+          361,
+          309
+        ]
+      },
+      "rest_clock": {
+        "page": 11,
+        "source_bbox": [
+          124,
+          10,
+          309,
+          984
+        ],
+        "square": [
+          -219,
+          4,
+          996,
+          996
+        ],
+        "atlas_index": 87,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 37,
+        "bottom_padding": 0.006024096385542169,
+        "label": [
+          91,
+          323
+        ]
+      },
+      "part_clock_cabinet": {
+        "page": 11,
+        "source_bbox": [
+          665,
+          16,
+          178,
+          509
+        ],
+        "square": [
+          494,
+          10,
+          521,
+          521
+        ],
+        "atlas_index": 88,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 38,
+        "bottom_padding": 0.011516314779270634,
+        "label": [
+          245,
+          180
+        ]
+      },
+      "part_clock_dial": {
+        "page": 11,
+        "source_bbox": [
+          991,
+          61,
+          404,
+          413
+        ],
+        "square": [
+          981,
+          55,
+          425,
+          425
+        ],
+        "atlas_index": 89,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 39,
+        "bottom_padding": 0.01411764705882353,
+        "label": [
+          388,
+          163
+        ]
+      },
+      "part_clock_movement": {
+        "page": 11,
+        "source_bbox": [
+          610,
+          542,
+          340,
+          428
+        ],
+        "square": [
+          560,
+          536,
+          440,
+          440
+        ],
+        "atlas_index": 90,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 40,
+        "bottom_padding": 0.013636363636363636,
+        "label": [
+          254,
+          323
+        ]
+      },
+      "part_clock_pendulum": {
+        "page": 11,
+        "source_bbox": [
+          1145,
+          504,
+          175,
+          473
+        ],
+        "square": [
+          990,
+          498,
+          485,
+          485
+        ],
+        "atlas_index": 91,
+        "atlas": "premium-atlas.webp",
+        "atlas_cell": 41,
+        "bottom_padding": 0.012371134020618556,
+        "label": [
+          401,
+          323
+        ]
+      }
+    }
   }
 }

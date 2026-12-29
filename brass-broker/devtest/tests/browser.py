@@ -30,12 +30,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
     decode_assets()
@@ -164,7 +164,7 @@ with sync_playwright() as p:
     assert not errors,errors
     # A separate scheduled opening in Shop Two; skip is explicit and persistent.
     page.evaluate("()=>{s=fresh();s.shop='shop-2';s.day=10;s.cash=0;openVisit();render(true)}")
-    assert page.get_by_text('Day 10 — Bank auction invitation').is_visible()
+    assert page.get_by_text('Day 10 — Estate Lockbox Auction invitation').is_visible()
     page.get_by_role('button',name='Skip Auction').click()
     assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
     page.reload()
@@ -259,26 +259,48 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/rusty-cog-inventory-mobile.png')
     page.get_by_role('button',name='Close',exact=True).click()
     assert not errors,errors
-    # Real relocation through the closing summary, deferred then committed after rechecking cash.
-    page.evaluate("()=>{s=fresh();s.cash=800;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-    assert page.locator('.summary-line').filter(has_text='Daily expenses').inner_text().split()[-1]=='£15'
-    page.get_by_role('button',name='Review relocation offer').click()
-    assert page.get_by_text('Tomorrow’s till £535',exact=False).is_visible()
-    page.get_by_role('button',name='Defer for now').click()
-    assert page.evaluate("s.cash===800&&s.shop==='rusty-cog'")
-    page.get_by_role('button',name='Review relocation offer').click()
-    page.get_by_role('button',name='Accept and relocate tomorrow').click()
-    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===535&&s.expenses===265&&valid(s)")
+    # Automatic relocation, protected decision, permanent deferral, revisit and Day 5 estate invitation.
+    page.evaluate("()=>{s=fresh();s.day=3;s.cash=800;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
+    assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
+    page.reload()
+    assert page.get_by_role('button',name='Maybe Later').is_visible()
+    assert page.get_by_role('button',name='Close',exact=True).is_disabled()
+    page.get_by_role('button',name='Maybe Later').click()
+    assert page.evaluate("s.day===4&&s.cash===785&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
+    page.get_by_role('button',name='Shop Upgrades').click()
+    assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
+    page.get_by_role('button',name='Close',exact=True).click()
+    page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    assert not page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
+    page.get_by_role('button',name='Shop Upgrades').click()
+    assert page.get_by_text('Tomorrow’s till £520',exact=False).is_visible()
+    page.get_by_role('button',name='Accept & Relocate').click()
+    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.cash===520&&s.expenses===280&&valid(s)")
+    assert page.get_by_text('Day 5 — Estate Lockbox Auction invitation').is_visible()
+    page.get_by_role('button',name='Attend Auction').click()
+    assert page.get_by_text('Estate chest 1 · 2 sealed objects').is_visible()
+    assert page.locator('.estate-room .auction-box.open').count()==3
+    assert page.get_by_role('button',name='Raise to £35').is_visible()
+    page.locator('.estate-room').screenshot(path='/tmp/estate-room-mobile.png')
+    page.set_viewport_size({'width':1440,'height':900})
+    page.locator('.estate-room').screenshot(path='/tmp/estate-room-desktop.png')
+    for i in range(20):
+        if page.evaluate("auctionToday().lots[0].status==='won'"):break
+        page.get_by_role('button',name='Raise to',exact=False).click()
+    assert page.evaluate("auctionToday().lots[0].status==='won'&&s.backroom.length===2&&s.served===0&&valid(s)")
+    page.get_by_role('button',name='Skip remaining lots').click()
+    page.get_by_role('button',name='Return to shop').click()
     assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
     assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear-display.webp')}")
     assert page.locator('.shelf-slot').count()==12
-    assert page.locator('#backroom-button').inner_text()=='Inventory 0/12 · 0/24'
+    assert page.locator('#backroom-button').inner_text()=='Inventory 0/12 · 2/24'
     page.screenshot(path='/tmp/gilded-gear-desktop.png')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
-    assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===535&&valid(s)")
+    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.backroom.length===2&&valid(s)")
     assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')
@@ -303,7 +325,7 @@ with sync_playwright() as p:
             assert_fit()
         fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=70;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:80,max:100,attempts:0,counter:null};render(true)}")
         assert_fit()
-        fit.evaluate("()=>{s.xp=120;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
+        fit.evaluate("()=>{s.xp=119;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
         assert_fit()
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.

@@ -58,7 +58,7 @@ main{max-width:1680px!important;padding:14px clamp(10px,2vw,25px)!important}head
 #prize-art-2,#prize-case-2{display:none}.gilded #prize-art-2,.gilded #prize-case-2{display:block}.gilded .hand,.gilded .pivot{z-index:1}
 .gilded #prize-case{left:63.3%;top:27%;width:7.6%;height:15.3%}.gilded #prize-case-2{left:63.3%;top:42.4%;width:7.6%;height:12.1%}
 
-.auction-dialog{width:min(950px,96vw);max-width:96vw;padding:12px}.auction-room{position:relative;aspect-ratio:1672/941;background:url('./rooms/auction-room.webp') center/100% 100% no-repeat;border:1px solid #a6834e;border-radius:5px;overflow:hidden}
+.upgrade-preview{display:block;width:100%;aspect-ratio:1672/941;object-fit:cover;border:1px solid #a6834e;border-radius:5px;margin:0 0 12px}.estate-room{background-image:url('./rooms/estate-auction.webp')!important}.estate-room .box-1{left:21%;top:50%;width:11.3%;height:14%}.estate-room .box-2{left:40.3%;top:47%;width:15.6%;height:17%}.estate-room .box-3{left:62.7%;top:46.5%;width:22.6%;height:17.5%}.estate-room .auction-box:not(.open){background:#140d09a8}.auction-dialog{width:min(950px,96vw);max-width:96vw;padding:12px}.auction-room{position:relative;aspect-ratio:1672/941;background:url('./rooms/auction-room.webp') center/100% 100% no-repeat;border:1px solid #a6834e;border-radius:5px;overflow:hidden}
 .auctioneer{position:absolute;left:51%;top:0%;width:22.14%;height:auto;aspect-ratio:2/3;transform:translateX(-50%);background:var(--customers);background-size:400% 300%;background-position:100% 100%;clip-path:inset(0 0 55% 0);pointer-events:none}
 .auction-box{position:absolute;background:transparent center/100% 100% no-repeat;border:1px solid transparent;border-radius:4px;padding:0;color:#ffe4ae;display:flex;justify-content:center;align-items:center}.auction-box.selected,.auction-box:hover{border-color:#ecbf69;box-shadow:0 0 12px #edbb6580}.auction-box span{background:#2b2019dc;padding:3px 6px;border-radius:4px;font-size:clamp(9px,1.6vw,14px)}.box-1{left:23.65%;top:45.8%;width:8.96%;height:11.3%}.box-2{left:40.22%;top:42.7%;width:13.15%;height:14.45%}.box-3{left:60.41%;top:41.45%;width:25.84%;height:15.9%}.lot-nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lot-nav button{flex:1;white-space:nowrap}.auction-reveals{display:flex;gap:8px}.auction-reveal{flex:1;min-width:0;text-align:center;font-size:12px}.auction-reveal .item-photo{width:min(110px,100%);margin:auto}
 
@@ -120,7 +120,7 @@ main{max-width:1680px!important;padding:14px clamp(10px,2vw,25px)!important}head
 </div></div>
 
 <div class="timeline" id="timeline" aria-hidden="true"></div>
-<div class="scene-tools"><div class="tools-left"><button class="secondary" id="help">How to play</button><button class="secondary" id="ledger-button">Ledger</button><button class="secondary" id="auction-button">Auctions</button><button class="secondary" id="backroom-button">Inventory</button><button class="secondary" id="journal-button">Collector’s journal</button><button class="secondary" id="restart">New run</button></div><span id="count">0 / 9 customers served</span></div>
+<div class="scene-tools"><div class="tools-left"><button class="secondary" id="help">How to play</button><button class="secondary" id="ledger-button">Ledger</button><button class="secondary" id="auction-button">Auctions</button><button class="secondary" id="upgrades-button">Shop Upgrades</button><button class="secondary" id="backroom-button">Inventory</button><button class="secondary" id="journal-button">Collector’s journal</button><button class="secondary" id="restart">New run</button></div><span id="count">0 / 9 customers served</span></div>
 <div class="foot"><p>Click a piece on the shelves or the personal display case to manage your collection.</p><p id="saved">Saved on this device</p></div>
 </div><aside class="trade"><div id="trade-panel"></div><p id="feedback" class="feedback" aria-live="polite"></p></aside></div>
 </main>
@@ -128,7 +128,10 @@ main{max-width:1680px!important;padding:14px clamp(10px,2vw,25px)!important}head
 <script>
 'use strict';
 const SAVE='llw.brassbroker.phase1.v2',LEGACY='llw.brassbroker.demo.v1',START=200,VISITS=9;
-const AUCTION={interval:5,lots:3,increment:5,weights:[62,29,8,1,0],reserve:15};
+const AUCTION={interval:5,lots:3,increment:5,weights:[62,29,8,1,0],reserve:15,name:'Bank deposit-box auction',short:'Bank auction',lot:'Bank box',quantities:[1,2,3],openings:[10,15,20]};
+const ESTATE={interval:5,lots:3,increment:10,weights:[35,35,20,8,2],name:'Estate Lockbox Auction',short:'Estate Lockbox Auction',lot:'Estate chest',quantities:[2,3,4],openings:[25,35,50],provenance:['Small leather travelling chest from a private estate; exterior bears a worn inventory tag.','Brass-bound household chest from an estate inventory; the seal is intact.','Large reinforced estate chest with heavy brass fittings; contents are unverified.']};
+function auctionConfig(a=null,shop=s.shop){return a?(a.kind==='estate'?ESTATE:AUCTION):shop==='shop-2'?ESTATE:AUCTION}
+function auctionCatalog(shop=s.shop){return catalog.filter(g=>!g.minimumShop||shops.some(x=>x.id===g.minimumShop)&&shops.findIndex(x=>x.id===g.minimumShop)<=shops.findIndex(x=>x.id===shop))}
 const tiers=[['Common',50],['Uncommon',30],['Rare',15],['Epic',4],['Legendary',1]];
 // Type id, display name, tier, genuine sound-condition value band, category, approved atlas cell, distinguishing guide clue.
 const catalog=[
@@ -213,7 +216,17 @@ const favoriteIndex=uid=>favoriteSlots().findIndex(x=>x?.uid===uid);
 function validFavorites(v){const cap=favoriteCapacity(v);for(const [key,x] of Object.entries(v)){if(key==='prize'||/^prize[2-9]\d*$/.test(key)){const i=key==='prize'?0:Number(key.slice(5))-1;if(x!==null&&(i>=cap||!validItem(x)))return false}}return v.prize===null||validItem(v.prize)}
 
 function canRelocate(){return s.shop==='rusty-cog'&&s.phase==='closed'&&level()>=shops[1].unlock.level&&s.cash-rent()>=shops[1].unlock.cash}
-function relocationDialog(){if(!canRelocate())return;const next=shops[1];showDialog('An invitation to The Gilded Gear',[el('p','A prosperous new location is available. Accept to close The Rusty Cog and trade from The Gilded Gear starting tomorrow.'),el('p','Cash '+money(s.cash)+' · Current rent '+money(rent())+' · Relocation '+money(next.fee)+' · Tomorrow’s till '+money(s.cash-rent()-next.fee),'notice'),el('p','New daily rent '+money(next.rent)+' · '+next.capacity+' selling shelves · '+next.backroom+' backroom slots · '+next.favorites+' protected favorites. All stock, cabinet, reputation and journal carry over.'),btnList('Accept and relocate tomorrow',()=>{if(closeDay(true)&&!auctionInvitationPending())$('dialog').close()},false),btnList('Defer for now',()=>$('dialog').close(),false)])}
+function relocationEligible(){const next=shops[1];return s.shop==='rusty-cog'&&level()>=next.unlock.level&&s.cash-rent()>=next.unlock.cash}
+function shopInvitationPending(){return s.shop==='rusty-cog'&&s.phase==='closed'&&s.shopInvitation?.choice==='pending'}
+function ensureShopInvitation(){if(canRelocate()&&!s.shopInvitation)s.shopInvitation={day:s.day,choice:'pending'}}
+function decideRelocation(choice){if(s.shop!=='rusty-cog'||s.phase!=='closed'||!['accept','later'].includes(choice))return false;if(choice==='accept'&&!canRelocate()){relocationDialog();return false}if(choice==='later'){s.shopInvitation={day:s.shopInvitation?.day??s.day,choice:'later'};log('Deferred relocation to The Gilded Gear.')}const ok=closeDay(choice==='accept');if(ok&&!auctionInvitationPending())$('dialog').close();return ok}
+function relocationDialog(){const next=shops[1],current=shopConfig(),pending=shopInvitationPending();if(s.shop!=='rusty-cog'){showDialog('Shop Upgrades',[el('p','You already operate from '+current.name+'. The next shop is not yet available.')]);return}
+ const img=el('img','','upgrade-preview');img.src='./rooms/gilded-gear-display.webp';img.alt='The Gilded Gear shop interior';
+ const body=[img,el('p','Would you like to relocate to The Gilded Gear? You will close The Rusty Cog and operate from your new shop starting tomorrow. Only one shop is active at a time.'),el('p','Relocation '+money(next.fee)+' · New daily rent '+money(next.rent)+' · Cash after today’s rent '+money(s.cash-rent())+' · Tomorrow’s till '+money(s.cash-rent()-next.fee),'notice'),el('p',current.capacity+' → '+next.capacity+' selling slots · '+current.backroom+' → '+next.backroom+' storage · '+current.favorites+' → '+next.favorites+' protected favorites'),el('p','Your inventory, knowledge, reputation, journal and appraisal discounts carry over.')];
+ if(!relocationEligible())body.push(el('p','Requirements: '+money(next.unlock.cash)+' after today’s rent (missing '+money(Math.max(0,next.unlock.cash-(s.cash-rent())))+') · Knowledge Lv. '+next.unlock.level+' (your level '+level()+').','notice'));
+ if(s.phase==='closed'&&(canRelocate()||pending)){const actions=el('div','','dialog-actions');btn(actions,'Accept & Relocate',()=>decideRelocation('accept'),'primary',!canRelocate());btn(actions,'Maybe Later',()=>decideRelocation('later'),'secondary');body.push(actions)}else body.push(el('p',s.phase==='end'?'This run has ended.':'Revisit Shop Upgrades at closing to relocate. Eligibility is checked again then.','reference'));
+ showDialog(pending?'New Shop Available! — The Gilded Gear':'Shop Upgrades — The Gilded Gear',body);if(pending)$('dialog-close').disabled=true;
+}
 const conditions=[['Worn',.55],['Fair',.8],['Good',1],['Excellent',1.22]];
 const auths=[['Imitation',.025],['Unverified replacement parts',.42],['Genuine',1]];
 // Classification labels share the original instance model: no extra multiplier or reroll.
@@ -359,6 +372,7 @@ function validItem(x){return x&&typeof x.uid==='string'&&/^item-\d+$/.test(x.uid
 function valid(v){
  if(!v||v.version!==2||!shopConfig(v.shop)||!Number.isSafeInteger(v.day)||v.day<1||!Number.isInteger(v.served)||v.served<0||v.served>VISITS||v.minute!==start+durations.slice(0,v.served).reduce((a,b)=>a+b,0)||!Array.isArray(v.order)||v.order.length!==VISITS||new Set(v.order).size!==VISITS||!v.order.every(id=>people.some(p=>p.id===id))||!Array.isArray(v.intents)||v.intents.length!==VISITS||v.intents.some(x=>![null,'buy','market'].includes(x))||!Array.isArray(v.stock)||v.stock.length>shopConfig(v.shop).capacity||!v.stock.every(validItem)||!validFavorites(v)||!Array.isArray(v.ledger)||!v.ledger.every(x=>typeof x==='string')||!Number.isSafeInteger(v.cash)||!['buy','market','closed','end'].includes(v.phase)||!nonnegative(v.rep)||v.rep>100||!['xp','nextId','appraisals','testFees','expenses','revenue','cost','bought','sold','badBuys'].every(k=>nonnegative(v[k])))return false;
  const active=['buy','market'].includes(v.phase),a=v.visit,items=[...v.stock,...favorites(v),...(v.phase==='buy'&&a?.item?[a.item]:[])];if(new Set(items.map(x=>x.uid)).size!==items.length||items.some(x=>Number(x.uid.slice(5))>=v.nextId))return false;
+ if(v.shopInvitation!==undefined){const i=v.shopInvitation;if(!i||!Number.isSafeInteger(i.day)||i.day<1||i.day>v.day||!['pending','later','accepted'].includes(i.choice)||i.choice==='pending'&&(v.shop!=='rusty-cog'||v.phase!=='closed'||i.day!==v.day)||i.choice==='accepted'&&v.shop==='rusty-cog')return false}
  if(!validAuctionExtension(v,items)||!validJournal(v.journal))return false;
  if(!active)return v.served===VISITS&&a===null;
  if(v.served>=VISITS||!a||a.kind!==v.phase||!nonnegative(a.attempts)||a.attempts>1||!(a.counter===null||nonnegative(a.counter)))return false;
@@ -397,7 +411,7 @@ function keep(uid,slot=favoriteSlots().findIndex(x=>!x)){if(slot===-1)slot=0;if(
 function returnPrize(slot=0,destination='shelf'){if(s.phase==='end'||!Number.isInteger(slot)||slot<0||slot>=favoriteCapacity()||!['shelf','backroom'].includes(destination))return false;const x=favoriteAt(slot),storage=destination==='backroom';if(!x||(storage?s.backroom.length>=backroomCapacity():s.stock.length>=capacity()))return false;(storage?s.backroom:s.stock).push(x);s[favoriteKey(slot)]=null;log('Returned '+lookup(x.id).name+' to '+(storage?'backroom storage':'selling shelves')+'.');feedback=storage?lookup(x.id).name+' is now ordinary backroom stock.':lookup(x.id).name+' is available for sale.';render();return true}
 function wholesale(x){return Math.max(1,Math.round(x.value*.75))}
 function liquidate(){while(s.cash<rent()&&(s.stock.length||s.backroom.length)){const x=s.stock.length?s.stock.shift():s.backroom.shift(),price=wholesale(x);s.cash+=price;s.revenue+=price;s.sold++;log('Sold '+lookup(x.id).name+' at wholesale to cover expenses.')}}
-function closeDay(move=false){if(s.phase!=='closed'||(move&&!canRelocate()))return false;const owed=rent();liquidate();const paid=Math.min(owed,Math.max(0,s.cash));s.cash-=paid;s.expenses+=paid;log('Paid daily shop expenses: '+money(paid)+'.');if(paid<owed){log('Shop shuttered: '+money(owed-paid)+' rent unpaid.');s.phase='end';feedback='';render();return true}if(move){const next=shops[1];s.cash-=next.fee;s.expenses+=next.fee;log('Relocated to '+next.name+' for '+money(next.fee)+'.');s.shop=next.id} s.day++;s.served=0;s.minute=start;s.order=dailyOrder();s.intents=newIntents();openVisit();feedback=move?'Welcome to The Gilded Gear. A new business day begins.':'A new business day begins.';render(true);return true}
+function closeDay(move=false){if(s.phase!=='closed'||(move&&!canRelocate()))return false;ensureShopInvitation();if(!move&&shopInvitationPending()){save();relocationDialog();return false}const owed=rent();liquidate();const paid=Math.min(owed,Math.max(0,s.cash));s.cash-=paid;s.expenses+=paid;log('Paid daily shop expenses: '+money(paid)+'.');if(paid<owed){log('Shop shuttered: '+money(owed-paid)+' rent unpaid.');s.phase='end';feedback='';render();return true}if(move){const next=shops[1];s.shopInvitation={day:s.shopInvitation?.day??s.day,choice:'accepted'};s.cash-=next.fee;s.expenses+=next.fee;log('Relocated to '+next.name+' for '+money(next.fee)+'.');s.shop=next.id} s.day++;s.served=0;s.minute=start;s.order=dailyOrder();s.intents=newIntents();openVisit();feedback=move?'Welcome to The Gilded Gear. A new business day begins.':'A new business day begins.';render(true);return true}
 const anchors=[
  {minute:480,brightness:.84,contrast:1.02,sepia:.02,sat:.88,glass:[18,49,97,.13],wash:[97,164,235,.12],sun:[141,190,239,.11],lamp:.5,fire:.52,glow:.18},
  {minute:720,brightness:1.12,contrast:.98,sepia:.015,sat:1.02,glass:[103,166,225,.08],wash:[190,217,255,.18],sun:[224,234,255,.19],lamp:.22,fire:.38,glow:.12},
@@ -448,7 +462,7 @@ function buyView(p){const g=item(),v=s.visit,x=v.item,customer=person();p.append
  const blocked=inventoryFull()||s.cash<1;form(p,'Your offer (£)',suggestedPurchaseOffer(),Math.min(v.ask,s.cash),offer,blocked);
  const buttons=el('div','','button-row');btn(buttons,'Pay '+money(v.ask),()=>offer(v.ask),'secondary',blocked||s.cash<v.ask);btn(buttons,'Pass',pass,'secondary');p.append(buttons,el('p',v.attempts?'One offer remaining.':'Two negotiation offers available.','muted small'))}
 function marketView(p){const customer=person(),b=s.visit,x=buyerItem();p.append(el('div',customer.name+' · Buying','customer-label'));if(!x){p.append(el('h2',b.protected?'That item is not for sale':b.stored?'That item is in storage':'No suitable merchandise'),el('p',b.protected?'“I understand. I’ll leave it in your collection.”':b.stored?'“I see it is no longer on the shelf.”':'“Do you have anything in my price range? I’ll check back another day.”','quote'));btn(p,'Let customer leave',skipBuyer,'primary');return}const g=lookup(x.id),row=el('div','','item-head'),d=el('div');d.append(el('h2',g.name),el('p','Buyer offers '+money(b.counter??b.opening),'asking'));row.append(picture(g),d);p.append(el('p','“'+(b.cue??'I’m interested in this piece.')+' Would you take '+money(b.counter??b.opening)+'?”','quote'),row,el('p','You paid '+money(x.paid)+' · Margin at offered price '+money((b.counter??b.opening)-x.paid),'clue'),el('p',clue(x),x.appraised?'reveal':'reference'),guideView(g,true,x));if(!x.appraised)btn(p,'Appraise · '+money(fee()),()=>assess(x.uid),'secondary',s.cash<fee());form(p,'Your asking price (£)',b.counter??Math.max(b.opening+1,Math.round(b.opening*1.12)),9999,askSale);const bs=el('div','','button-row');btn(bs,'Accept '+money(b.counter??b.opening),()=>sell(b.counter??b.opening),'primary');btn(bs,'Decline / hold item',skipBuyer,'secondary');p.append(bs,el('p',b.attempts?'One counteroffer remaining.':'Ask for more or accept the buyer’s offer.','muted small'))}
-function summary(p){const ending=s.phase==='end';p.append(el('h2',ending?'Shop shuttered':'Closed for the day'),el('p',ending?'Your personal collection remains yours.':'The street has darkened. Settle your shop expenses before opening tomorrow.','quote'));const rows=[['Cash',money(s.cash)],['Daily expenses',money(rent())],['Selling stock',s.stock.length+' items'],['Backroom',s.backroom.length+' / '+backroomCapacity()],['Personal collection',favorites().length+' / '+favoriteCapacity()+' protected'],['Knowledge','Level '+level()+' · '+s.xp+' XP'],['Items bought / sold',s.bought+' / '+s.sold],['Paid appraisals',s.appraisals],['Next appraisal',money(fee())]];for(const [a,b] of rows){const d=el('div','','summary-line');d.append(el('span',a),el('strong',String(b)));p.append(d)}if(ending)btn(p,'Start a new run',confirmRestart,'primary');else{if(s.cash<rent())p.append(el('p','If cash is insufficient to pay rent, unprotected selling stock, then backroom stock, is sold at wholesale until the rent is covered. The cabinet is safe.','notice'));if(canRelocate()){p.append(el('p','Invitation: The Gilded Gear is available. Move when you’re ready.','notice'));btn(p,'Review relocation offer',relocationDialog,'secondary')}else if(s.shop==='rusty-cog'&&level()>=5&&s.cash>=750)p.append(el('p','Maintain £750 after today’s rent to qualify for relocation.','notice'));btn(p,'Pay rent and open tomorrow',()=>closeDay(false),'primary')}}
+function summary(p){const ending=s.phase==='end';p.append(el('h2',ending?'Shop shuttered':'Closed for the day'),el('p',ending?'Your personal collection remains yours.':'The street has darkened. Settle your shop expenses before opening tomorrow.','quote'));const rows=[['Cash',money(s.cash)],['Daily expenses',money(rent())],['Selling stock',s.stock.length+' items'],['Backroom',s.backroom.length+' / '+backroomCapacity()],['Personal collection',favorites().length+' / '+favoriteCapacity()+' protected'],['Knowledge','Level '+level()+' · '+s.xp+' XP'],['Items bought / sold',s.bought+' / '+s.sold],['Paid appraisals',s.appraisals],['Next appraisal',money(fee())]];for(const [a,b] of rows){const d=el('div','','summary-line');d.append(el('span',a),el('strong',String(b)));p.append(d)}if(ending)btn(p,'Start a new run',confirmRestart,'primary');else{if(s.cash<rent())p.append(el('p','If cash is insufficient to pay rent, unprotected selling stock, then backroom stock, is sold at wholesale until the rent is covered. The cabinet is safe.','notice'));if(canRelocate()){p.append(el('p','Invitation: The Gilded Gear is available. Move when you’re ready.','notice'));btn(p,'Review relocation offer',relocationDialog,'secondary')}else if(s.shop==='rusty-cog'&&level()>=shops[1].unlock.level&&s.cash>=shops[1].unlock.cash)p.append(el('p','Maintain '+money(shops[1].unlock.cash)+' after today’s rent to qualify for relocation.','notice'));btn(p,'Pay rent and open tomorrow',()=>closeDay(false),'primary')}}
 function confirmRestart(){showDialog('Open a new shop?',[el('p','This resets only the Phase One save. The original prototype save remains untouched.'),btnList('Start new run',()=>{$('dialog').close();s=fresh();openVisit();feedback='';lastCustomer='';render(true)},false)])}
 
 function validAuctionExtension(v,activeItems){
@@ -458,9 +472,10 @@ function validAuctionExtension(v,activeItems){
  if(!Array.isArray(v.backroom)||v.backroom.length>shopConfig(v.shop).backroom||!v.backroom.every(validItem)||!Array.isArray(v.auctions))return false;
  const all=[...activeItems,...v.backroom], reserved=[], received=new Set(), days=new Set();
  for(const a of v.auctions){
-  if(!a||!Number.isSafeInteger(a.day)||a.day<AUCTION.interval||a.day%AUCTION.interval!==0||a.day>v.day||days.has(a.day)||!Array.isArray(a.lots)||a.lots.length!==AUCTION.lots)return false;days.add(a.day);
+  if(!a||!['estate',undefined].includes(a.kind)||!Number.isSafeInteger(a.day)||a.day<AUCTION.interval||a.day%AUCTION.interval!==0||a.day>v.day||days.has(a.day)||!Array.isArray(a.lots)||a.lots.length!==AUCTION.lots)return false;days.add(a.day);
   for(let i=0;i<a.lots.length;i++){
-   const l=a.lots[i];if(!l||l.id!==i+1||!Number.isInteger(l.quantity)||l.quantity<1||l.quantity>3||!nonnegative(l.bid)||!nonnegative(l.opening)||l.opening<5||l.bid<l.opening||!['open','lost','skipped','won'].includes(l.status)||!['Deliberate collector','Cautious dealer','Persistent trader'].includes(l.rival)||!nonnegative(l.ceiling)||!nonnegative(l.paid)||!Array.isArray(l.received)||!Array.isArray(l.revealed))return false;
+   const l=a.lots[i];if(!l||l.id!==i+1||!Number.isInteger(l.quantity)||l.quantity<1||l.quantity>(a.kind==='estate'?4:3)||!nonnegative(l.bid)||!nonnegative(l.opening)||l.opening<5||l.bid<l.opening||!['open','lost','skipped','won'].includes(l.status)||!['Deliberate collector','Cautious dealer','Persistent trader'].includes(l.rival)||!nonnegative(l.ceiling)||!nonnegative(l.paid)||!Array.isArray(l.received)||!Array.isArray(l.revealed))return false;
+   if(a.kind==='estate'&&(l.quantity!==ESTATE.quantities[i]||l.opening!==ESTATE.openings[i]||(l.bid-l.opening)%ESTATE.increment!==0))return false;
    if(l.status==='won'){if(l.contents!==null||l.paid!==l.bid||l.received.length!==l.quantity||l.revealed.length!==l.quantity||l.revealed.some(id=>!lookup(id)))return false;for(const uid of l.received){if(typeof uid!=='string'||!/^item-\d+$/.test(uid)||Number(uid.slice(5))>=v.nextId||received.has(uid))return false;received.add(uid)}}
    else{if(l.paid!==0||l.received.length||l.revealed.length||!Array.isArray(l.contents)||l.contents.length!==l.quantity||!l.contents.every(validItem)||l.contents.some(x=>x.appraised||x.paid!==0))return false;reserved.push(...l.contents)}
    if(l.status==='open'&&(a.day!==v.day||v.served!==0||!['buy','market'].includes(v.phase)))return false;
@@ -475,7 +490,7 @@ function auctionEligible(){return auctionScheduled()&&!(s.auctionInvitation?.day
 function chooseAuctionInvitation(choice){
  if(!auctionInvitationPending()||!['attend','skip'].includes(choice))return false;
  s.auctionInvitation={day:s.day,choice};
- if(choice==='attend'){openAuction();render();auctionDialog()}else{log('Declined the bank auction invitation.');render();$('dialog').close()}
+ if(choice==='attend'){openAuction();render();auctionDialog()}else{log('Declined the '+auctionConfig().short+' invitation.');render();$('dialog').close()}
  return true;
 }
 function auctionInvitationDialog(){
@@ -483,64 +498,64 @@ function auctionInvitationDialog(){
  const actions=el('div','','dialog-actions');
  btn(actions,'Attend Auction',()=>chooseAuctionInvitation('attend'),'primary');
  btn(actions,'Skip Auction',()=>chooseAuctionInvitation('skip'),'secondary');
- showDialog('Day '+s.day+' — Bank auction invitation',[el('p','The bank is opening its sealed deposit boxes this morning. Attend to view the lots, or skip and open your shop. Attendance does not commit you to a bid.'),el('p','Cash '+money(s.cash)+' · Backroom '+s.backroom.length+'/'+backroomCapacity()+' · Rent reserve '+money(rent()),'notice'),actions]);
+ const cfg=auctionConfig();showDialog('Day '+s.day+' — '+cfg.short+' invitation',[el('p',(cfg===ESTATE?'The estate salon is opening its sealed chests this morning.':'The bank is opening its sealed deposit boxes this morning.')+' Attend to view the lots, or skip and open your shop. Attendance does not commit you to a bid.'),el('p','Cash '+money(s.cash)+' · Backroom '+s.backroom.length+'/'+backroomCapacity()+' · Rent reserve '+money(rent()),'notice'),actions]);
  $('dialog-close').disabled=true;
 }
 function auctionToday(){return s.auctions.find(a=>a.day===s.day)}
 function openAuction(){
  if(!auctionEligible())return null;
  let a=auctionToday();if(a)return a;
- const rivals=['Deliberate collector','Cautious dealer','Persistent trader'];
- a={day:s.day,lots:Array.from({length:AUCTION.lots},(_,i)=>{
-  const quantity=i===0?1:i===1?2:3,opening=5+quantity*5,rival=rivals[i],ceiling=opening+[10,5,15][i]+Math.floor(random()*5)*5;
-  const contents=Array.from({length:quantity},()=>{const tier=rollTier(AUCTION.weights);return makeInstance(pick(catalog.filter(g=>g.tier===tier)))}); 
+ const cfg=auctionConfig(),estate=cfg===ESTATE,rivals=['Deliberate collector','Cautious dealer','Persistent trader'],pool=auctionCatalog();
+ a={day:s.day,...(estate?{kind:'estate'}:{}),lots:Array.from({length:cfg.lots},(_,i)=>{
+  const quantity=cfg.quantities[i],opening=cfg.openings[i],rival=rivals[i],ceiling=estate?opening+[20,30,40][i]+Math.floor(random()*[6,9,12][i])*10:opening+[10,5,15][i]+Math.floor(random()*5)*5;
+  const contents=Array.from({length:quantity},()=>{const tier=rollTier(cfg.weights);return makeInstance(pick(pool.filter(g=>g.tier===tier)))});
   return {id:i+1,quantity,opening,bid:opening,rival,ceiling,status:'open',contents,paid:0,received:[],revealed:[]};
  })};
  s.auctions.push(a);s.auctionInvitation={day:s.day,choice:'attend'};save();return a;
 }
 function currentLot(){return auctionToday()?.lots.find(l=>l.status==='open')}
-function nextBid(l){return l.bid+AUCTION.increment}
+function nextBid(l){return l.bid+auctionConfig(auctionToday()).increment}
 function bidAllowed(l){return auctionEligible()&&l===currentLot()&&l.status==='open'&&s.cash-nextBid(l)>=rent()&&s.backroom.length+l.quantity<=backroomCapacity()}
 function raiseLot(id,shownBid){
  const l=currentLot();if(!l||l.id!==id||l.bid!==shownBid||!bidAllowed(l))return false;
  const amount=nextBid(l);
- if(l.ceiling>=amount+AUCTION.increment){l.bid=amount+AUCTION.increment;feedback=l.rival+' counters at '+money(l.bid)+'.';render();return true}
+ const cfg=auctionConfig(auctionToday());if(l.ceiling>=amount+cfg.increment){l.bid=amount+cfg.increment;feedback=l.rival+' counters at '+money(l.bid)+'.';render();return true}
  // Settlement is atomic in this synchronous state transition: exactly one charge and one receipt.
  l.bid=amount;l.status='won';l.paid=amount;
  l.received=l.contents.map(x=>x.uid);l.revealed=l.contents.map(x=>x.id);
  const share=Math.floor(amount/l.quantity),extra=amount%l.quantity;
  let discoveries=0;for(let i=0;i<l.contents.length;i++){const x=l.contents[i];x.paid=share+(i<extra?1:0);s.backroom.push(x);if(recordAcquisition(x))discoveries++}
  l.contents=null;s.cash-=amount;s.cost+=amount;s.bought+=l.quantity;
- log('Won sealed bank box '+l.id+' for '+money(amount)+'; '+l.quantity+' items delivered to backroom.');feedback='Lot won — contents delivered to the backroom.'+(discoveries?' · '+discoveries+' new journal '+(discoveries===1?'discovery!':'discoveries!'):'');render();return true;
+ log('Won sealed '+cfg.lot.toLowerCase()+' '+l.id+' for '+money(amount)+'; '+l.quantity+' items delivered to backroom.');feedback='Lot won — contents delivered to the backroom.'+(discoveries?' · '+discoveries+' new journal '+(discoveries===1?'discovery!':'discoveries!'):'');render();return true;
 }
-function withdrawLot(id,shownBid){const l=currentLot();if(!auctionEligible()||!l||l.id!==id||l.bid!==shownBid)return false;l.status='lost';log('Withdrew from bank box '+l.id+'.');render();return true}
+function withdrawLot(id,shownBid){const l=currentLot();if(!auctionEligible()||!l||l.id!==id||l.bid!==shownBid)return false;l.status='lost';log('Withdrew from '+auctionConfig(auctionToday()).lot.toLowerCase()+' '+l.id+'.');render();return true}
 function finishAuctionWindow(){const a=auctionToday();if(a)for(const l of a.lots)if(l.status==='open')l.status='skipped'}
-function skipAuction(){if(!auctionEligible())return false;const a=openAuction();if(!a)return false;finishAuctionWindow();log('Skipped remaining bank boxes.');render();return true}
+function skipAuction(){if(!auctionEligible())return false;const a=openAuction();if(!a)return false;finishAuctionWindow();log('Skipped remaining '+(auctionConfig(a)===ESTATE?'estate chests.':'bank boxes.'));render();return true}
 let selectedAuctionLot=1;
 function auctionDialog(select=null){
  if(auctionInvitationPending()){auctionInvitationDialog();return}
- const a=auctionEligible()?openAuction():auctionToday();
+ const a=auctionEligible()?openAuction():auctionToday(),cfg=auctionConfig(a),estate=cfg===ESTATE;
  const body=[el('p','Cash '+money(s.cash)+' · Backroom '+s.backroom.length+'/'+backroomCapacity()+' · Rent reserve '+money(rent()),'notice')];
- if(!a){if(s.auctionInvitation?.day===s.day&&s.auctionInvitation.choice==='skip')body.push(el('p','You skipped today’s auction.'));body.push(el('p','Next opening: Day '+((Math.floor(s.day/AUCTION.interval)+1)*AUCTION.interval)+'. Auctions run before the first shop visitor; ordinary trading is unchanged.'));showDialog('Bank deposit-box auction',body);return}
+ if(!a){if(s.auctionInvitation?.day===s.day&&s.auctionInvitation.choice==='skip')body.push(el('p','You skipped today’s auction.'));body.push(el('p','Next opening: Day '+((Math.floor(s.day/AUCTION.interval)+1)*AUCTION.interval)+'. Auctions run before the first shop visitor; ordinary trading is unchanged.'));showDialog(cfg.name,body);return}
  const current=currentLot();if(select!==null)selectedAuctionLot=select;else if(current)selectedAuctionLot=current.id;
- const room=el('div','','auction-room');room.setAttribute('role','group');room.setAttribute('aria-label','Approved bank auction room with three bank boxes');
- const host=el('div','','auctioneer');host.setAttribute('aria-label','Interim auctioneer');room.append(host);
+ const room=el('div','','auction-room'+(estate?' estate-room':''));room.setAttribute('role','group');room.setAttribute('aria-label',estate?'Estate auction salon with three sealed chests':'Approved bank auction room with three bank boxes');
+ if(!estate){const host=el('div','','auctioneer');host.setAttribute('aria-label','Interim auctioneer');room.append(host)}
  for(const l of a.lots){
-  const button=el('button','','auction-box box-'+l.id+' '+l.status);button.type='button';button.setAttribute('aria-label','Bank box '+l.id+' · '+l.status);button.title='Bank box '+l.id+' · '+l.status;button.onclick=()=>auctionDialog(l.id);
-  if(l.status==='open'){button.style.backgroundImage='url(./rooms/box-'+l.id+'.webp)'}else{button.append(el('span',l.status==='won'?'Sold':l.status==='lost'?'Withdrawn':'Skipped'))}
+  const button=el('button','','auction-box box-'+l.id+' '+l.status);button.type='button';button.setAttribute('aria-label',cfg.lot+' '+l.id+' · '+l.status);button.title=cfg.lot+' '+l.id+' · '+l.status;button.onclick=()=>auctionDialog(l.id);
+  if(l.status==='open'){if(!estate)button.style.backgroundImage='url(./rooms/box-'+l.id+'.webp)'}else{button.append(el('span',l.status==='won'?'Sold':l.status==='lost'?'Withdrawn':'Skipped'))}
   if(l.id===selectedAuctionLot)button.className+=' selected';room.append(button);
  }
  body.push(room);
  const nav=el('div','','lot-nav');for(const l of a.lots)btn(nav,'Lot '+l.id+' · '+(l.status==='open'?'Sealed':l.status==='won'?'Sold':l.status==='lost'?'Withdrawn':'Skipped'),()=>auctionDialog(l.id),l.id===selectedAuctionLot?'primary':'secondary');body.push(nav);
  const l=a.lots.find(x=>x.id===selectedAuctionLot)||current||a.lots[0];const row=el('div','','lot-card');
- row.append(el('h3','Bank box '+l.id+' · '+l.quantity+' sealed '+(l.quantity===1?'object':'objects')));
+ row.append(el('h3',cfg.lot+' '+l.id+' · '+l.quantity+' sealed '+(l.quantity===1?'object':'objects')));if(estate)row.append(el('p',cfg.provenance[l.id-1],'reference'));
  if(l.status==='won'){row.append(el('p','Won for '+money(l.paid)+' · Delivered to backroom'));const items=el('div','','auction-reveals');for(const id of l.revealed){const g=lookup(id),item=el('div','','auction-reveal');item.append(picture(g,'item-photo'),el('span',g.name));items.append(item)}row.append(items)}
  else if(l.status==='open'){row.append(el('p','Lead bid '+money(l.bid)+' · '+l.rival));if(l===current&&auctionEligible()){const bid=l.bid;btn(row,'Raise to '+money(nextBid(l)),()=>{if(raiseLot(l.id,bid))auctionDialog(l.id)},'primary',!bidAllowed(l));btn(row,'Withdraw',()=>{if(withdrawLot(l.id,bid))auctionDialog()},'secondary');if(!bidAllowed(l))row.append(el('p',s.backroom.length+l.quantity>backroomCapacity()?'Not enough backroom capacity. Transfer stock before bidding.':'Insufficient cash after rent reserve.','notice'))}else row.append(el('p','This lot opens after the current lot is settled.','reference'))}
  else row.append(el('p',l.status==='lost'?'Lost / withdrawn — contents remain sealed':'Skipped — contents remain sealed'));
  body.push(row);
  if(current&&auctionEligible()&&l!==current)body.push(btnList('Continue to current lot '+current.id,()=>auctionDialog(current.id),false));
  if(auctionEligible()&&current)body.push(btnList('Skip remaining lots',()=>{skipAuction();auctionDialog()},false));
- body.push(btnList('Return to shop',()=>$('dialog').close(),false));showDialog('Bank deposit-box auction',body);$('dialog').className='auction-dialog';
+ body.push(btnList('Return to shop',()=>$('dialog').close(),false));showDialog(cfg.name,body);$('dialog').className='auction-dialog';
 }
 function moveToBackroom(uid){if(s.phase==='end'||s.backroom.length>=backroomCapacity())return false;const x=s.stock.find(y=>y.uid===uid);if(!x)return false;s.stock=s.stock.filter(y=>y.uid!==uid);s.backroom.push(x);if(s.phase==='market'&&s.visit.uid===uid)s.visit={kind:'market',uid:null,opening:0,max:0,attempts:0,counter:null,stored:true};log('Moved '+lookup(x.id).name+' from shelf to backroom.');render();return true}
 function moveToShelf(uid){
@@ -591,9 +606,9 @@ function journalDialog(page=currentJournalPage){
 }
 
 if(typeof matchMedia==='function'){const fitMedia=matchMedia('(min-width:801px) and (min-height:480px) and (max-height:800px)');fitMedia.addEventListener?.('change',()=>{const guide=document.querySelector('#trade-panel .price-guide');if(guide)guide.open=!fitMedia.matches})}
-function render(reset=false){stats();renderScene(reset);const p=$('trade-panel');p.replaceChildren();if(s.phase==='buy')buyView(p);else if(s.phase==='market')marketView(p);else summary(p);$('feedback').textContent=feedback;save();if(auctionInvitationPending())auctionInvitationDialog();else $('dialog-close').disabled=false}
+function render(reset=false){stats();renderScene(reset);const p=$('trade-panel');p.replaceChildren();if(s.phase==='buy')buyView(p);else if(s.phase==='market')marketView(p);else summary(p);$('feedback').textContent=feedback;ensureShopInvitation();save();if(shopInvitationPending())relocationDialog();else if(auctionInvitationPending())auctionInvitationDialog();else $('dialog-close').disabled=false}
 function help(){showDialog('Running '+shopConfig().name,[...(s.shop==='shop-2'?[el('p','Playtest: interim customer portraits; professional roster and restoration workbench are planned.','reference')]:[]),el('p','Nine different customers visit every day. Empty shelves attract more sellers; stocked shelves attract more buyers. Either can arrive at any time. A completed trade or refusal moves the clock; inspecting and appraising do not.'),el('p','Selling shelves and backroom capacity depend on your active shop; items carry over. First acquisitions unlock journal entries permanently, and genuine appraisals confirm specimens. Trade successfully to earn 10 XP. Every 30 XP raises knowledge: condition clues, authenticity hints, then estimated rarity and value. Better knowledge also improves purchase negotiations.'),el('p','Appraisals reveal condition, authenticity, type rarity and a resale estimate. The fee starts at £15; every three completed paid appraisals reduces it by £1, down to £5. Each appraisal certifies one specific item; the price guide is reference only.'),el('p','Keep up to '+favoriteCapacity()+' favorites in the separate locked cabinet. They are never offered to buyers or liquidated for rent. Backroom stock may also be liquidated after selling stock if rent remains unpaid. The shop continues until it can no longer cover rent. Later shops are not yet open.')])}
-$('auction-button').onclick=auctionDialog;$('backroom-button').onclick=backroomDialog;$('journal-button').onclick=()=>journalDialog();$('dialog-close').onclick=()=>{if(!auctionInvitationPending())$('dialog').close()};$('dialog').oncancel=e=>{if(auctionInvitationPending())e.preventDefault()};$('dialog').onclose=()=>{if(auctionInvitationPending())auctionInvitationDialog()};$('prize-case').onclick=()=>inventoryDialog(0);$('prize-case-2').onclick=()=>inventoryDialog(1);$('help').onclick=help;$('restart').onclick=confirmRestart;$('ledger-button').onclick=()=>showDialog('Shop ledger',s.ledger.map(x=>el('p',x,'ledger-line')));
+$('auction-button').onclick=auctionDialog;$('upgrades-button').onclick=relocationDialog;$('backroom-button').onclick=backroomDialog;$('journal-button').onclick=()=>journalDialog();$('dialog-close').onclick=()=>{if(!auctionInvitationPending()&&!shopInvitationPending())$('dialog').close()};$('dialog').oncancel=e=>{if(auctionInvitationPending()||shopInvitationPending())e.preventDefault()};$('dialog').onclose=()=>{if(shopInvitationPending())relocationDialog();else if(auctionInvitationPending())auctionInvitationDialog()};$('prize-case').onclick=()=>inventoryDialog(0);$('prize-case-2').onclick=()=>inventoryDialog(1);$('help').onclick=help;$('restart').onclick=confirmRestart;$('ledger-button').onclick=()=>showDialog('Shop ledger',s.ledger.map(x=>el('p',x,'ledger-line')));
 
 for(let i=0;i<=9;i++)$('timeline').append(el('span'));render(true);
 

@@ -87,6 +87,18 @@ with sync_playwright() as p:
             draw(page.locator('.item-photo'),'merchandise.webp')
             draw(page.locator('#counter-object'),'merchandise.webp')
     print('PASS 30 merchandise counter/panel states')
+    # Customer perception is independent of the player's appraisal, persists with the live quote.
+    page.evaluate("""()=>{s=fresh();const p=people[11];s.order=[p.id,...s.order.filter(id=>id!==p.id)].slice(0,9);s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
+    opening=page.locator('.asking').inner_text()
+    quote=page.evaluate('JSON.stringify(s.visit)')
+    page.get_by_role('button',name='Appraise · £15').click()
+    assert page.locator('.asking').inner_text()==opening
+    assert page.evaluate('JSON.stringify(s.visit)')==quote
+    page.reload()
+    assert page.locator('.asking').inner_text()==opening
+    assert page.evaluate('JSON.stringify(s.visit)')==quote
+    assert page.get_by_text('Appraised resale estimate: £2.',exact=False).is_visible()
+    print('PASS independent buyer quote survives paid appraisal and reload')
     page.evaluate("""()=>{s=fresh();s.intents[0]='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
     assert page.locator('.price-guide .guide-line').count()==5
     page.get_by_role('button',name='Appraise · £15').click()

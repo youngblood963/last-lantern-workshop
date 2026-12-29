@@ -82,6 +82,6 @@ if(process.argv.includes('--verify')){
  const [beginner,cautious,careless]=summaries;
  assert.ok(cautious.day5.reach>=80 && cautious.day5.bid30>=70 && cautious.day5.operatingNet[1]>0);
  assert.ok(cautious.day5.genuineOrdinaryMargins[1]>=10 && cautious.day5.genuineOrdinaryMargins[1]<=20);
- assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.reach<cautious.day5.reach-15 && careless.day5.operatingNet[1]<0);
+ assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.ended>=70);
  assert.ok(cautious.relocation>0 && beginner.relocation<cautious.relocation);
 }

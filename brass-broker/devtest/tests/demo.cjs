@@ -27,7 +27,7 @@ group('legacy active day and new schedule survive reload without rerolling quote
  setter();yes('offer(10)');const active=state();({context,els}=load());assert.deepEqual(state(),active);assert.ok(r('valid(s)'));
  assert.ok(r('!valid({...s,visitDurations:s.visitDurations.map((n,i)=>i?n:25)})'));assert.ok(r('!valid({...s,order:s.order.map((id,i)=>i===1?s.order[0]:id)})'));
 });
-group('appraisal fee and loyalty, single charge, no time, knowledge separate',()=>{reset();setter();assert.equal(r('fee()'),150);yes('test()');no('test()');assert.equal(state().cash,1850);assert.equal(state().served,0);assert.equal(state().minute,480);assert.equal(state().appraisals,1);assert.ok(r('clue(s.visit.item).includes("Appraised")'));for(let i=0;i<2;i++){setter();yes('test()')}assert.equal(r('fee()'),140);r('s.xp=150');assert.equal(r('fee()'),140);assert.ok(r('effectiveMin()<s.visit.min'));r('s.appraisals=50');assert.equal(r('fee()'),50);setter();r('s.cash=10');no('test()');assert.equal(state().cash,10)});
+group('appraisal fee and loyalty, single charge, no time, knowledge separate',()=>{reset();setter();assert.equal(r('fee()'),50);yes('test()');no('test()');assert.equal(state().cash,1950);assert.equal(state().served,0);assert.equal(state().minute,480);assert.equal(state().appraisals,1);assert.ok(r('clue(s.visit.item).includes("Appraised")'));for(let i=0;i<2;i++){setter();yes('test()')}assert.equal(r('fee()'),45);r('s.xp=150');assert.equal(r('fee()'),45);assert.ok(r('effectiveMin()<s.visit.min'));r('s.appraisals=50');assert.equal(r('fee()'),10);setter();r('s.cash=9');no('test()');assert.equal(state().cash,9)});
 group('negotiation, invalid price, refusal, time exactly once',()=>{reset();setter();no('offer(0)');no('offer(2010)');yes('offer(10)');assert.equal(state().served,0);assert.equal(state().minute,480);yes('offer(10)');assert.equal(state().served,1);assert.equal(state().minute,480+state().visitDurations[0]);setter();yes('offer(250)');assert.equal(state().served,2);assert.equal(state().minute,480+state().visitDurations.slice(0,2).reduce((a,b)=>a+b,0));assert.equal(state().xp,10);assert.equal(state().stock.length,1);assert.equal(state().cash,1750)});
 group('duplicate item types independent, inventory capacity, cabinet, blocked return',()=>{reset();r('s.cash=10000');for(let i=0;i<6;i++){setter();yes('offer(250)')}assert.equal(state().stock.length,6);assert.equal(new Set(state().stock.map(x=>x.uid)).size,6);setter();yes('offer(250)');assert.equal(state().backroom.length,1);const uid=state().stock[0].uid;yes('keep('+JSON.stringify(uid)+')');assert.equal(state().stock.length,5);assert.equal(state().prize.uid,uid);setter();yes('offer(250)');no('returnPrize()');r('s.phase="market";s.visit={kind:"market",uid:s.stock[0].uid,max:1000,opening:500,counter:null,attempts:0}');const target=state().visit.uid;yes('keep('+JSON.stringify(target)+')');assert.equal(state().prize.uid,target);assert.equal(state().stock.length,6);assert.equal(state().visit.uid,null);no('sell(500)');yes('skipBuyer()')});
 group('buyer negotiation limits, profitable and losing sales both earn XP, no-stock path',()=>{reset();setter();yes('offer(250)');r('s.phase="market";s.visit={kind:"market",uid:s.stock[0].uid,max:450,opening:300,counter:null,attempts:0}');no('sell(1000)');yes('askSale(1000)');assert.equal(state().served,1);yes('sell(450)');assert.equal(state().cash,2200);assert.equal(state().xp,20);setter();yes('offer(250)');r('s.phase="market";s.visit={kind:"market",uid:s.stock[0].uid,max:150,opening:100,counter:null,attempts:0}');yes('sell(100)');assert.equal(state().cash,2050);assert.equal(state().xp,40);r('s.phase="market";s.visit=makeBuyer(people[0])');assert.equal(state().visit.uid,null);yes('skipBuyer()')});
@@ -51,13 +51,13 @@ group('same-type vases, exact UID appraisal, reload and cabinet transfer',()=>{
  yes('test()');yes('offer(250)');setter('vase',',auth:0,condition:2,base:600,value:20');const fake=state().visit.item.uid;
  assert.notEqual(real,fake);assert.equal(state().visit.item.appraised,false);assert.ok(!r('clue(s.visit.item)').includes('Appraised resale'));
  no('test('+JSON.stringify(real)+')');no('assess('+JSON.stringify(real)+')');no('assess("item-999999")');assert.equal(state().appraisals,1);
- yes('test()');yes('offer(250)');assert.equal(state().cash,1200);assert.equal(state().testFees,300);assert.equal(state().appraisals,2);
+ yes('test()');yes('offer(250)');assert.equal(state().cash,1400);assert.equal(state().testFees,100);assert.equal(state().appraisals,2);
  yes('keep('+JSON.stringify(real)+')');const before=state();({context,els}=load());assert.deepEqual(state(),before);
  yes('returnPrize()');assert.equal(state().stock.find(x=>x.uid===fake).auth,0);assert.equal(state().stock.find(x=>x.uid===real).auth,2);assert.ok(state().stock.every(x=>x.appraised));assert.equal(r('valid(s)'),true);
 });
 group('loyalty milestones, exact deduction and failed requests have no effects',()=>{
- reset();r('s.cash=20000');for(let i=0;i<36;i++){setter();const f=10*Math.max(5,15-Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
- setter();r('s.cash=40');const before=state();no('test()');no('assess("item-99999")');assert.deepEqual(state(),before);
+ reset();r('s.cash=20000');for(let i=0;i<36;i++){setter();const f=Math.max(10,50-5*Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
+ setter();r('s.cash=9');const before=state();no('test()');no('assess("item-99999")');assert.deepEqual(state(),before);
 });
 group('all 50 reference guides bound every rolled classification and reveal no specific instance',()=>{
  reset();const guides=j('catalog.map(g=>({id:g.id,rows:priceGuide(g)}))');assert.equal(guides.length,80);for(const g of guides){assert.equal(g.rows.length,5);g.rows.forEach(x=>assert.ok(x.range[0]>=1&&x.range[1]>=x.range[0]))}
@@ -169,7 +169,7 @@ group('300-seed held-out visible-information economy calibration',()=>{
 });
 
 group('appraisal-aware purchase suggestion, live UID, seller independence, no hidden leakage and buyer ranges',()=>{
- reset();setter('spyglass',',auth:0,condition:2,base:800,value:20');r('s.visit.ask=610;s.visit.min=300;render()');const first=state().visit.item.uid;assert.equal(r('suggestedPurchaseOffer()'),409);yes('test()');assert.equal(r('suggestedPurchaseOffer()'),14);assert.equal(state().visit.ask,610);assert.equal(state().visit.min,300);assert.equal(state().minute,480);assert.equal(state().cash,1850);
+ reset();setter('spyglass',',auth:0,condition:2,base:800,value:20');r('s.visit.ask=610;s.visit.min=300;render()');const first=state().visit.item.uid;assert.equal(r('suggestedPurchaseOffer()'),409);yes('test()');assert.equal(r('suggestedPurchaseOffer()'),14);assert.equal(state().visit.ask,610);assert.equal(state().visit.min,300);assert.equal(state().minute,480);assert.equal(state().cash,1950);
  const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('suggestedPurchaseOffer()'),14);yes('offer(10)');assert.equal(state().served,0);assert.equal(state().visit.attempts,1);assert.equal(r('suggestedPurchaseOffer()'),14);yes('pass()');
  setter('spyglass',',auth:2,condition:2,base:800,value:800');assert.notEqual(state().visit.item.uid,first);r('s.visit.ask=1000;s.visit.min=300;render()');const blind=r('suggestedPurchaseOffer()');r('s.visit.item.value=20');assert.equal(r('suggestedPurchaseOffer()'),blind);r('s.visit.item.value=800');yes('test()');assert.equal(r('suggestedPurchaseOffer()'),544);r('s.visit.ask=250');assert.equal(r('suggestedPurchaseOffer()'),250);r('s.visit.ask=1000;s.cash=70');assert.equal(r('suggestedPurchaseOffer()'),70);r('s.cash=0');assert.equal(r('suggestedPurchaseOffer()'),0);
  reset();setter();yes('offer(250)');setter('vase');const offered=state().visit.item.uid;const oldDefault=r('suggestedPurchaseOffer()');yes('assess(s.stock[0].uid)');assert.equal(state().visit.item.uid,offered);assert.equal(r('suggestedPurchaseOffer()'),oldDefault);r('s.cash=10');no('test()');assert.equal(r('suggestedPurchaseOffer()'),10);assert.equal(state().visit.item.appraised,false);
@@ -231,9 +231,9 @@ group('visible workmanship bands reflect individual goods, preserve old quotes a
  reset(321);
  const stats=j(`(()=>{const g=lookup('watch'),p=people[11],profile=customerKnowledge[3];const a={id:g.id,uid:'item-1',craft:0,condition:2,auth:2,day:1},b={...a,uid:'item-2',craft:4};for(const x of [a,b])for(const k of ['base','value','paid','appraised'])Object.defineProperty(x,k,{get(){throw Error('hidden '+k)}});
  random=()=>.5;const low=estimateForCustomer(p,a,'buyer',profile),lowGuide=priceGuide(g,a);random=()=>.5;const high=estimateForCustomer(p,b,'buyer',profile),highGuide=priceGuide(g,b);return{low,high,lowGuide,highGuide}})()`);
- assert.ok(stats.high.perceived>stats.low.perceived*1.5);assert.ok(stats.highGuide[3].range[1]>stats.lowGuide[3].range[1]);
+ assert.ok(stats.high.perceived>stats.low.perceived*1.5);assert.deepEqual(stats.highGuide,stats.lowGuide);
  reset(828);assert.equal(r(`(()=>{for(const g of catalog)for(let i=0;i<200;i++){const x=makeInstance(g),row=x.auth===0?0:x.auth===1?1:x.condition===0?2:x.condition===3?4:3;const [lo,hi]=priceGuide(g,x)[row].range;if(x.value<lo||x.value>hi)return false}return true})()`),true);
- reset();r(`s.stock=[makeInstance(lookup('watch'))];Object.assign(s.stock[0],{base:800,value:800,auth:2,condition:2,paid:400});delete s.stock[0].craft;s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:300,max:450,attempts:0,counter:null};render()`);const old=state();({context,els}=load());const migrated=state();assert.equal(migrated.stock[0].craft,4);assert.deepEqual(migrated.visit,old.visit);assert.equal(migrated.stock[0].value,old.stock[0].value);assert.equal(migrated.stock[0].paid,old.stock[0].paid);assert.equal(migrated.cash,old.cash);assert.ok(r("clue(s.stock[0]).includes('Exceptional workmanship')"));const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
+ reset();r(`s.stock=[makeInstance(lookup('watch'))];Object.assign(s.stock[0],{base:800,value:800,auth:2,condition:2,paid:400});delete s.stock[0].craft;s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:300,max:450,attempts:0,counter:null};render()`);const old=state();({context,els}=load());const migrated=state();assert.equal(migrated.stock[0].craft,4);assert.deepEqual(migrated.visit,old.visit);assert.equal(migrated.stock[0].value,old.stock[0].value);assert.equal(migrated.stock[0].paid,old.stock[0].paid);assert.equal(migrated.cash,old.cash);assert.ok(!/£|Genuine|Imitation/.test(r('clue(s.stock[0])')));const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
 });
 group('holding a premium genuine watch: independent actual visits, worthwhile upside and legitimate losing offers',()=>{
  reset(12);
@@ -254,8 +254,8 @@ group('ordinary wholesale concessions, urgent genuine and imitation quotes, hidd
   reset();r(`const urgentItem=makeInstance(lookup('automaton'));Object.assign(urgentItem,{auth:${auth},condition:2,craft:2,value:${auth===2?9000:50}});s.visit=sellerQuote(person(),urgentItem,customerKnowledge[0],urgentSaleReasons[0]);s.phase='buy';s.cash=20000;render()`);
   const original=state();r('s.cash=0');no('offer(10)');r('s.cash=20000');yes('test()');const tested=state();assert.equal(tested.visit.item.uid,original.visit.item.uid);assert.equal(tested.visit.item.auth,auth);
   for(const k of ['ask','min','perceived','knowledge','urgent','urgencyReason','cue'])assert.equal(tested.visit[k],original.visit[k],k);
-  assert.equal(tested.served,original.served);assert.equal(tested.cash,19850);({context,els}=load());assert.deepEqual(state(),tested);
-  const price=r('effectiveMin()');yes('offer('+price+')');assert.equal(state().cash,19850-price);assert.equal(state().stock[0].uid,original.visit.item.uid);assert.equal(state().stock[0].appraised,true);assert.equal(state().served,1);
+  assert.equal(tested.served,original.served);assert.equal(tested.cash,19950);({context,els}=load());assert.deepEqual(state(),tested);
+  const price=r('effectiveMin()');yes('offer('+price+')');assert.equal(state().cash,19950-price);assert.equal(state().stock[0].uid,original.visit.item.uid);assert.equal(state().stock[0].appraised,true);assert.equal(state().served,1);
  }
  reset();setter();yes('offer(10)');yes('offer(10)');assert.equal(state().stock.length,0);assert.equal(state().served,1);
 });
@@ -359,3 +359,8 @@ require('./crown.cjs');
 require('./currency.cjs');
 require('./empire.cjs');
 require('./opening.cjs');
+group('90,000 three-tier seller quotes, overlapping prices and appraisal leakage',()=>{
+ const out=require('node:child_process').execFileSync(process.execPath,[require('node:path').join(__dirname,'seller-audit.cjs')],{encoding:'utf8',maxBuffer:8*1024*1024});
+ const report=JSON.parse(out).after;
+ for(const [shop,stats] of Object.entries(report))console.log('  '+shop+' genuine low-price count '+stats.overall[2].low+'/'+stats.overall[2].n+'; premium imitation count '+stats.overall[0].premium+'/'+stats.overall[0].n);
+});

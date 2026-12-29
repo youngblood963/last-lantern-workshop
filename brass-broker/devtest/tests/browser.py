@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('rooms/opening-city.webp','rooms/rivals/apartment.webp','shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
@@ -40,7 +40,13 @@ with sync_playwright() as p:
         assert all(w>0 and h>0 for w,h in sizes),sizes
     setup_audio_routes(page)
     page.goto(file.as_uri())
-    enter_game(page)
+    page.locator('#new-game').click()
+    assert page.locator('#opening-screen').is_visible()
+    assert page.evaluate('localStorage.getItem(SAVE)') is None
+    for label in ('Continue to your apartment','Read the Gazette','Review the opportunity','Accept acquisition'):
+        page.get_by_role('button',name=label,exact=True).click()
+    assert page.evaluate("s.cash===2000&&s.rep===0&&s.day===1&&s.campaign.opening.acquisition===1000")
+    assert not page.locator('#opening-screen').is_visible()
     decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
@@ -141,8 +147,8 @@ with sync_playwright() as p:
     print('PASS new merchandise purchase, shelf, cabinet, storage and resale in both shops')
     page.set_viewport_size({'width':390,'height':844})
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
-    page.evaluate("()=>{s=fresh();s.day=5;s.cash=2000;openVisit();render(true)}")
-    assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()
+    page.evaluate("()=>{s=fresh();s.day=3;s.cash=2000;openVisit();render(true)}")
+    assert page.get_by_text('Day 3 — Bank auction invitation').is_visible()
     page.keyboard.press('Escape')
     assert page.get_by_role('button',name='Attend Auction').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
@@ -174,8 +180,8 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
     # A separate scheduled opening in Shop Two; skip is explicit and persistent.
-    page.evaluate("()=>{s=fresh();s.shop='shop-2';s.day=10;s.cash=0;openVisit();render(true)}")
-    assert page.get_by_text('Day 10 — Estate Lockbox Auction invitation').is_visible()
+    page.evaluate("()=>{s=fresh();s.shop='shop-2';s.day=6;s.cash=0;openVisit();render(true)}")
+    assert page.get_by_text('Day 6 — Estate Lockbox Auction invitation').is_visible()
     page.get_by_role('button',name='Skip Auction').click()
     assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
     page.reload()
@@ -275,8 +281,8 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/rusty-cog-inventory-mobile.png')
     page.get_by_role('button',name='Close',exact=True).click()
     assert not errors,errors
-    # Automatic relocation, protected decision, permanent deferral, revisit and Day 5 estate invitation.
-    page.evaluate("()=>{s=fresh();s.day=3;s.cash=8000;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    # Automatic relocation, protected decision, permanent deferral, revisit and Day 6 estate invitation.
+    page.evaluate("()=>{s=fresh();s.day=4;s.cash=8000;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
     assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
@@ -284,7 +290,7 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Maybe Later').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
-    assert page.evaluate("s.day===4&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
+    assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
     page.get_by_role('button',name='Shop Upgrades').click()
     assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
     page.get_by_role('button',name='Close',exact=True).click()
@@ -293,8 +299,8 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Shop Upgrades').click()
     assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
     page.get_by_role('button',name='Accept & Relocate').click()
-    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.cash===5200&&s.expenses===2800&&valid(s)")
-    assert page.get_by_text('Day 5 — Estate Lockbox Auction invitation').is_visible()
+    assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.cash===5200&&s.expenses===2800&&valid(s)")
+    assert page.get_by_text('Day 6 — Estate Lockbox Auction invitation').is_visible()
     page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Estate chest 1 · 2 sealed objects').is_visible()
     assert page.locator('.estate-room .auction-box.open').count()==3
@@ -318,7 +324,7 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
     enter_game(page)
-    assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.backroom.length===2&&valid(s)")
+    assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.backroom.length===2&&valid(s)")
     assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')

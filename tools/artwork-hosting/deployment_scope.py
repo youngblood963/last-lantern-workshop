@@ -58,7 +58,7 @@ WEBSITE_FILES = frozenset({
 # private gift has pinned, local runtime copies: adventure-lab changes do not
 # implicitly affect it. Its actual source directory is reading/.
 MEDIA = ('chapter_two_voice', 'animal_sfx', 'character_voice', 'environment_sfx',
-         'voice_recovery', 'wintermere_audio', 'wintermere_artwork')
+         'voice_recovery', 'wintermere_audio', 'wintermere_artwork', 'cogs_music')
 IMAGES = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif')
 SITE_GAMES = tuple(game for game in GAMES if game != 'keeper')
 WEBSITE_FILES |= frozenset({
@@ -102,6 +102,8 @@ def classify(paths, full=False):
             result['luna'] = result['adventure_lab'] = True
         elif path == 'tnwl-review-693afcc6ba.html' or path.startswith('tnwl-review-'):
             result['tnwl'] = True
+        elif path.startswith(('docs/audio-archive/cogs-and-coin/', 'tools/artwork-hosting/publish_cogs_audio.py')):
+            result['cogs_music'] = result['brass'] = True
         elif path.startswith(('docs/audio-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_audio.py')):
             result['wintermere_audio'] = result['adventure_lab'] = result['audiobook'] = True
         elif path.startswith(('docs/artwork-archive/wintermere/', 'tools/artwork-hosting/publish_wintermere_artwork.py')):

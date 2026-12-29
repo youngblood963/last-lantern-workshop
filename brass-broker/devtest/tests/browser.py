@@ -3,6 +3,7 @@ from io import BytesIO
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 import os
+from audio_browser import setup_audio_routes, enter_game
 
 file=Path(__file__).resolve().parents[1]/'index.html'
 
@@ -30,14 +31,16 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
         sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
+    setup_audio_routes(page)
     page.goto(file.as_uri())
+    enter_game(page)
     decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
@@ -71,6 +74,7 @@ with sync_playwright() as p:
     assert page.locator('#offer-input').input_value()=='1'
     assert page.get_by_text('Asking £61').is_visible()
     page.reload()
+    enter_game(page)
     assert page.locator('#offer-input').input_value()=='1'
     assert page.locator('#time').inner_text()=='8:00 AM'
     page.evaluate("""()=>{s.visit.item.appraised=true;s.visit.item.value=80;s.visit.ask=100;s.cash=100;render()}""")
@@ -96,6 +100,7 @@ with sync_playwright() as p:
     assert page.locator('.asking').inner_text()==opening
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     page.reload()
+    enter_game(page)
     assert page.locator('.asking').inner_text()==opening
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     assert page.get_by_text('Appraised resale estimate: £2.',exact=False).is_visible()
@@ -112,6 +117,7 @@ with sync_playwright() as p:
     draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()=='8:45 AM'
     page.reload()
+    enter_game(page)
     decode_assets()
     draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()=='8:45 AM'
@@ -138,6 +144,7 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Attend Auction').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.reload()
+    enter_game(page)
     assert page.get_by_role('button',name='Attend Auction').is_visible()
     page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
@@ -155,6 +162,7 @@ with sync_playwright() as p:
     assert page.get_by_text('Won for',exact=False).is_visible()
     page.get_by_role('button',name='Return to shop').click()
     page.reload()
+    enter_game(page)
     assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && valid(s)")
     page.get_by_role('button',name='Inventory 0/6 · 1/12').click()
     page.get_by_role('button',name='Move to shelf').click()
@@ -168,11 +176,13 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Skip Auction').click()
     assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
     page.reload()
+    enter_game(page)
     assert not page.get_by_role('button',name='Attend Auction').is_visible()
     page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,craft:3,value:1100,paid:500});s.order=[people[0].id,...s.order.filter(id=>id!==people[0].id)].slice(0,9);const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
     assert page.evaluate("s.visit.opening>644 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.reload()
+    enter_game(page)
     assert page.evaluate('JSON.stringify(s.visit)')==quote
     print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
     # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
@@ -185,6 +195,7 @@ with sync_playwright() as p:
     assert high!=low
     quote=page.evaluate("JSON.stringify(s.visit)")
     page.reload()
+    enter_game(page)
     assert page.evaluate("JSON.stringify(s.visit)")==quote
     assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
     print('PASS visible workmanship, individualized price-guide ranges and quote continuity')
@@ -195,6 +206,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Appraise · £15').click()
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     page.reload()
+    enter_game(page)
     assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
     assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
     assert page.evaluate('s.visit.item.appraised && s.cash===185 && s.served===0')
@@ -212,6 +224,7 @@ with sync_playwright() as p:
     assert page.evaluate("s.phase==='market' && s.served===1 && s.intents[1]==='market'")
     buyer=page.evaluate("JSON.stringify(s.visit)")
     page.reload()
+    enter_game(page)
     assert page.evaluate("JSON.stringify(s.visit)")==buyer
     print('PASS stock-aware next buyer, inventory move preserves active seller and buyer reload')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
@@ -264,6 +277,7 @@ with sync_playwright() as p:
     assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
+    enter_game(page)
     assert page.get_by_role('button',name='Maybe Later').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
@@ -300,6 +314,7 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
+    enter_game(page)
     assert page.evaluate("s.shop==='shop-2'&&s.day===5&&s.backroom.length===2&&valid(s)")
     assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
@@ -307,7 +322,9 @@ with sync_playwright() as p:
     # Syn Rule: every desktop routine control fits inside the actual viewport,
     # including a short laptop-height window. No hidden document overflow.
     fit=browser.new_page(viewport={'width':1366,'height':690},reduced_motion='reduce')
+    setup_audio_routes(fit)
     fit.goto(file.as_uri())
+    enter_game(fit)
     def assert_fit():
         report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
         assert report['scroll']<=report['height']+1 and report['body']<=report['height']+1,report
@@ -366,15 +383,16 @@ with sync_playwright() as p:
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))
+    setup_audio_routes(motion)
     motion.goto(file.as_uri())
     motion.wait_for_function("document.querySelector('#brand-motion').currentTime > 0.2 && document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
     assert motion.locator('#brand-motion').evaluate('(v)=>!v.loop && v.duration>8 && v.duration<9')
     motion.wait_for_function("document.querySelector('#brand-motion').ended && !document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
-    assert motion.locator('#time').inner_text()=='8:00 AM'
+    assert motion.locator('#time').text_content()=='8:00 AM'
     motion.get_by_role('button',name='Cogs & Coin™ — replay clockwork logo').click()
     motion.wait_for_function("(()=>{const v=document.querySelector('#brand-motion');return !v.muted && !v.paused && v.currentTime>0.1 && v.currentTime<3})()",timeout=10000)
     motion.wait_for_function("document.querySelector('#brand-motion').ended && !document.querySelector('#brand-replay').classList.contains('is-playing')",timeout=15000)
-    assert motion.locator('#time').inner_text()=='8:00 AM'
+    assert motion.locator('#time').text_content()=='8:00 AM'
     assert not errors,errors
     print('PASS branding: initial playback, exact upright still, non-looping replay with audio, reduced motion and unchanged clock')
     browser.close()
@@ -384,3 +402,6 @@ print('PASS browser: clock, appraise, trade, shelf, cabinet, save/reload, mobile
 # Additional scoped Tier II UI regression (same workflow entry point).
 import runpy
 runpy.run_path(str(Path(__file__).with_name('restoration_browser.py')),run_name='__main__')
+
+from audio_browser import test_audio
+test_audio()

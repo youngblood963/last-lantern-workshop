@@ -1137,6 +1137,18 @@ jobs:
           [[ "$GITHUB_REF" != refs/heads/main ]] || flags+=(--publish)
           [[ "$FULL" != true ]] || flags+=(--full)
           python3 -B tools/artwork-hosting/publish_changed.py --base "$BASE" --receipt "$RUNNER_TEMP/changed-artwork.csv" "${flags[@]}"
+      - name: Verify and publish Cogs & Coin soundtrack originals
+        if: steps.scope.outputs.cogs_music == 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          AWS_DEFAULT_REGION: auto
+          AWS_PAGER: ''
+        run: |
+          args=()
+          [[ "$GITHUB_REF" != refs/heads/main ]] || args+=(--publish)
+          python3 -B tools/artwork-hosting/publish_cogs_audio.py "${args[@]}"
       - name: Preserve Wintermere narration masters and verify studio R2 audio
         if: github.ref == 'refs/heads/main' && steps.scope.outputs.wintermere_audio == 'true'
         env:

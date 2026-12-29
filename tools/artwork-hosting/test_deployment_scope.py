@@ -68,6 +68,9 @@ class DeploymentScopeTest(unittest.TestCase):
             self.assertFalse(any(scope[k] for k in (*MEDIA,*BATCHES,'artwork','full')))
 
     def test_media(self):
+        for path in ('docs/audio-archive/cogs-and-coin/soundtrack-manifest.json','tools/artwork-hosting/publish_cogs_audio.py'):
+            self.assertEqual(self.active([path]), {'brass'})
+            self.assertTrue(classify([path])['cogs_music'])
         scope=classify(['docs/audio-archive/lottie-final-batch-one/SHA256SUMS'])
         self.assertTrue(scope['lottie_final'] and scope['mbn'])
         self.assertFalse(scope['old_woman'] or scope['curtain_music'])

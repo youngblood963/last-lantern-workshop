@@ -63,7 +63,7 @@ with sync_playwright() as p:
         assert sum(histogram[129:])>360*540*.10
     # Each approved customer cell is visibly drawn against the actual shop.
     for i in range(12):
-        name=page.evaluate("""i=>{s.order[0]=people[i].id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)
+        name=page.evaluate("""i=>{s.order[0]=people[i].id;if(s.order[1]===s.order[0])s.order[1]=people.find(p=>p.id!==s.order[0]&&p.id!==s.order[2]&&p.tier!==2).id;lastCustomer='';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};render(true);return person().name}""",i)
         assert page.locator('#customer').get_attribute('aria-label')==name
         changed=draw(page.locator('#customer'),'customer-roster.webp')
         print(f'PASS {name} sprites: {changed} changed pixels')
@@ -93,7 +93,7 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
-    page.evaluate("""()=>{s=fresh();const p=people[11];s.order=[p.id,...s.order.filter(id=>id!==p.id)].slice(0,9);s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,craft:2,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
+    page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,craft:2,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.get_by_role('button',name='Appraise · £15').click()
@@ -178,7 +178,7 @@ with sync_playwright() as p:
     page.reload()
     enter_game(page)
     assert not page.get_by_role('button',name='Attend Auction').is_visible()
-    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,craft:3,value:1100,paid:500});s.order=[people[0].id,...s.order.filter(id=>id!==people[0].id)].slice(0,9);const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
+    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,craft:3,value:1100,paid:500});s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=people.find(q=>q.id!==s.order[0]&&q.id!==s.order[2]&&q.tier!==2).id;const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
     assert page.evaluate("s.visit.opening>644 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
     page.reload()
@@ -384,7 +384,7 @@ with sync_playwright() as p:
     import base64
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?152:62;s.order=dailyOrder(shop,s.rep);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?152:62;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())
@@ -444,7 +444,7 @@ with sync_playwright() as p:
         roster.on('pageerror',lambda e:errors.append(str(e)))
         roster.goto(file.as_uri());enter_game(roster)
         for i,c in enumerate(manifest['characters']):
-            roster.evaluate('''id=>{s.shop='shop-2';s.day=2;s.served=0;s.minute=480;s.order=[id,...people.filter(p=>p.id!==id&&p.tier!==2).slice(0,8).map(p=>p.id)];s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';render(true)}''',c['id'])
+            roster.evaluate('''id=>{s.shop='shop-2';s.day=2;s.served=0;s.minute=480;s.order=dailyOrder('shop-2',s.rep,s.order.length,id);s.order[0]=id;if(s.order[1]===id)s.order[1]=people.find(p=>p.id!==id&&p.id!==s.order[2]).id;s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';render(true)}''',c['id'])
             sprite=roster.locator('#customer')
             assert sprite.get_attribute('aria-label')==c['name']
             metrics=sprite.evaluate('''e=>{let a=e.getBoundingClientRect(),b=document.querySelector('#scene').getBoundingClientRect(),style=getComputedStyle(e);return {ratio:a.width/a.height,position:style.backgroundPosition,size:style.backgroundSize,top:(a.top-b.top)/b.height,inside:a.left>=b.left-1&&a.right<=b.right+1,clip:getComputedStyle(e.parentElement).clipPath,layer:Number(getComputedStyle(e.parentElement).zIndex),glow:Number(getComputedStyle(document.querySelector('.lamp-glow')).zIndex)}}''')
@@ -455,7 +455,7 @@ with sync_playwright() as p:
             changed=draw(sprite,'gilded-customer-roster.webp')
             assert changed>100
             if i in (0,8,17):roster.screenshot(path=f'/tmp/gilded-customer-{width}-{i}.png')
-        roster.evaluate('''()=>{s.order=[people[0].id,...gildedPeople.slice(0,8).map(p=>p.id)];s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}''')
+        roster.evaluate('''()=>{s.order=dailyOrder('shop-2',s.rep,s.order.length,people[0].id);s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=gildedPeople.find(p=>p.id!==s.order[2]).id;s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}''')
         assert 'gilded-visitor' not in roster.locator('#customer').get_attribute('class')
         assert draw(roster.locator('#customer'),'customer-roster.webp')>100
         assert roster.evaluate('valid(s)&&document.documentElement.scrollWidth<=innerWidth')

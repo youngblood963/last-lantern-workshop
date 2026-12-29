@@ -38,7 +38,7 @@ function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
   }
   // Actual visit advancement, negotiation, decline and persistence on exactly the same UID.
   for(let i=0;i<1000;i++){
-   random=rng(970000+i);s=fresh();s.shop=shop;s.rep=65;s.order=dailyOrder(shop,s.rep);
+   random=rng(970000+i);s=fresh();s.shop=shop;s.rep=65;s.order=dailyOrder(shop,s.rep,s.order.length);
    const x=makeInstance(lookup('compass'));Object.assign(x,{auth:0,base:25,craft:0,condition:0,value:1,appraised:true,paid:4});s.stock=[x];openVisit();
    const offers=[];
    while(s.phase!=='closed'){
@@ -46,7 +46,7 @@ function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
     if(s.visit.uid){if(s.visit.uid!==x.uid)throw Error('changed item');offers.push(s.visit.opening);const quote=s.visit;if(!askSale(quote.max+1)||s.visit!==quote||quote.counter!==quote.max)throw Error('counter');}
     if(!skipBuyer()||!s.stock.includes(x))throw Error('holding failed');
    }
-   if(!valid(s)||s.served!==9)throw Error('invalid close');
+   if(!valid(s)||s.served!==s.order.length)throw Error('invalid close');
    repeat.runs++;if(!offers.length)repeat.noOffers++;if(offers[0]===1&&offers.length>1){repeat.firstOne++;if(offers.slice(1).some(n=>n>1))repeat.laterBetter++;if(offers.slice(1).every(n=>n===1))repeat.laterAllOne++}
   }
   const summarize=map=>Object.fromEntries(Object.entries(map).sort().map(([k,a])=>{const values=a.map(r=>r[0]).sort((a,b)=>a-b),q=p=>values[Math.floor((values.length-1)*p)];return[k,{n:a.length,refuse:values.filter(x=>x===0).length,one:values.filter(x=>x===1).length,p10:q(.1),median:q(.5),p90:q(.9),max:values.at(-1),aboveTruth:a.filter(r=>r[0]>r[2]).length}]}));

@@ -25,7 +25,7 @@ const run=vm.runInContext(`(()=>{
      if(obs.suspicious&&(!obs.appraised||obs.estimate<ask*.75))return pass();
      const limit=Math.floor(Math.min(cash,obs.estimate*(policy==='cautious'?.70:.84),s.cash*(held>=3?.48:.72)));
      if(limit<1||ask>limit*2.2)return pass();
-     let price=Math.max(1,Math.min(ask,limit,Math.round(ask*(policy==='cautious'?.57:roll()<.40?1:.69))));
+     let suggested=obs.appraised?(typeof suggestedPurchaseOffer==='function'?suggestedPurchaseOffer():Math.max(1,Math.min(ask,cash,Math.round(ask*(.67-Math.min(.1,(level()-1)*.015)))))):null;let price=Math.max(1,Math.min(ask,limit,suggested??Math.round(ask*(policy==='cautious'?.57:roll()<.40?1:.69))));
      let served=s.served;offer(price);
      if(s.served===served&&s.phase==='buy'){const counter=s.visit.counter;if(counter!==null&&counter<=limit)offer(counter);else pass()}
    }else{

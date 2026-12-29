@@ -17,6 +17,7 @@ with sync_playwright() as p:
               const e=ensureEmpire();e.businesses[e.active].status='idle';e.active=store;e.businesses[store].owner='player';e.businesses[store].status='managed';
               s.stock=Array.from({length:count},(_,i)=>makeInstance(catalog[i]));if(shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));
               s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
+              if(nextShop())setShopInvitation('later'); // Fixture has already deferred the next-tier offer.
               document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
             }""",[shop,store,count])
             page.locator('#scene-back').evaluate('im=>im.decode()')

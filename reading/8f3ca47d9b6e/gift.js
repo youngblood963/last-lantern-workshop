@@ -1,5 +1,9 @@
 'use strict';
 (()=>{
+ const hostElement=document.querySelector('#gift');
+ if(!globalThis.AdventureEngine||!globalThis.AdventurePackages?.[0]||!globalThis.AdventureBedtime||!globalThis.AdventureReader||!globalThis.AdventureNarration){
+  const notice=document.createElement('p');notice.textContent='The storybook could not finish loading. Please reload this page; your saved progress is unchanged.';notice.setAttribute('role','alert');hostElement.append(notice);return;
+ }
  const E=AdventureEngine,book=AdventurePackages[0],host=document.querySelector('#gift'),namespace='llw-gift:'+book.id+':gift-2026:';
  const storage={getItem:k=>localStorage.getItem(namespace+k),setItem:(k,v)=>localStorage.setItem(namespace+k,v)};
  const q=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};

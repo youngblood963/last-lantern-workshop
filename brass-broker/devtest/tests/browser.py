@@ -30,12 +30,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
     decode_assets()
@@ -270,16 +270,16 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Accept and relocate tomorrow').click()
     assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===535&&s.expenses===265&&valid(s)")
     assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
-    assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear.webp')}")
-    assert page.locator('.shelf-slot').count()==10
-    assert page.locator('#backroom-button').inner_text()=='Inventory 0/10 · 0/24'
+    assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear-display.webp')}")
+    assert page.locator('.shelf-slot').count()==12
+    assert page.locator('#backroom-button').inner_text()=='Inventory 0/12 · 0/24'
     page.screenshot(path='/tmp/gilded-gear-desktop.png')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
     assert page.evaluate("s.shop==='shop-2'&&s.day===2&&s.cash===535&&valid(s)")
-    assert page.locator('.shelf-slot').count()==10
+    assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')
     # Syn Rule: every desktop routine control fits inside the actual viewport,
@@ -308,7 +308,7 @@ with sync_playwright() as p:
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.
     fit.set_viewport_size({'width':1440,'height':900})
-    for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[4,-4,3,-3,3,-3,-5,3,-5,4])]:
+    for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[4.8,-.4,-7.2,3.3,.4,-4.9,-3.2,-.7,5.4,-4.4,-.5,7.0])]:
         fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null)[i]));render(true)}""",shop)
         slots=fit.locator('.shelf-slot.occupied')
         assert slots.count()==len(angles)
@@ -322,6 +322,24 @@ with sync_playwright() as p:
         assert fit.get_by_role('dialog').is_visible()
         fit.get_by_role('button',name='Close',exact=True).click()
         print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
+    # Actual shop-two views, with independently populated favorites and runtime hands.
+    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(catalog[48]);render(true)}""")
+    assert fit.locator('.shelf-slot.occupied').count()==12
+    assert fit.locator('#prize-art').is_visible() and fit.locator('#prize-art-2').is_visible()
+    for minute,label in [(480,'8:00 AM'),(720,'12:00 PM'),(1020,'5:00 PM')]:
+        fit.evaluate('m=>{s.minute=m;renderScene(true)}',minute)
+        assert fit.locator('#clock').get_attribute('aria-label')=='Wall clock, '+label
+        assert fit.locator('#hour').evaluate("e=>e.style.transform")==f'rotate({minute/2:g}deg)'
+        assert fit.locator('#minute').evaluate("e=>e.style.transform")==f'rotate({(minute-480)*6}deg)'
+        fit.locator('#scene').screenshot(path=f'/tmp/gear-stock-clock-{minute}.png')
+    fit.locator('#prize-case-2').click()
+    assert fit.get_by_role('dialog').is_visible()
+    fit.get_by_role('button',name='Close',exact=True).click()
+    fit.set_viewport_size({'width':390,'height':844})
+    assert fit.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    fit.screenshot(path='/tmp/gilded-gear-full-mobile.png')
+    fit.evaluate('()=>{s.stock=s.stock.slice(0,5);renderScene(true)}')
+    fit.screenshot(path='/tmp/gilded-gear-partial-mobile.png')
     fit.close()
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')

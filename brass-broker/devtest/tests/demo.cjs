@@ -44,7 +44,7 @@ group('same-type vases, exact UID appraisal, reload and cabinet transfer',()=>{
  yes('returnPrize()');assert.equal(state().stock.find(x=>x.uid===fake).auth,0);assert.equal(state().stock.find(x=>x.uid===real).auth,2);assert.ok(state().stock.every(x=>x.appraised));assert.equal(r('valid(s)'),true);
 });
 group('loyalty milestones, exact deduction and failed requests have no effects',()=>{
- reset();r('s.cash=2000');for(let i=0;i<34;i++){setter();const f=Math.max(5,15-Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
+ reset();r('s.cash=2000');for(let i=0;i<36;i++){setter();const f=Math.max(5,15-Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
  setter();r('s.cash=4');const before=state();no('test()');no('assess("item-99999")');assert.deepEqual(state(),before);
 });
 group('all 50 reference guides bound every rolled classification and reveal no specific instance',()=>{
@@ -121,11 +121,11 @@ group('relocation eligibility, defer, stale confirmation, exact fee, inventory a
  yes('closeDay(false)');assert.equal(state().shop,'rusty-cog');assert.equal(state().cash,750);assert.equal(state().day,2);
  r('s.cash=800;while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()};s.stock=[makeInstance(lookup("watch"))];s.backroom=[makeInstance(lookup("vase"))];s.prize=makeInstance(lookup("ring"));s.journal={watch:{best:2},vase:{best:null}};s.stock[0].appraised=true;s.stock[0].paid=42;s.rep=77;render()');
  const before=state();yes('closeDay(true)');const after=state();assert.equal(after.shop,'shop-2');assert.equal(after.cash,before.cash-15-250);assert.equal(after.expenses,before.expenses+265);assert.equal(after.day,before.day+1);for(const key of ['stock','backroom','prize','journal','xp','rep','bought','sold','cost','revenue'])assert.deepEqual(after[key],before[key]);
- no('closeDay(true)');assert.equal(state().cash,after.cash);assert.equal(r('capacity()'),10);assert.equal(r('backroomCapacity()'),24);assert.equal(r('rent()'),45);assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),after);
+ no('closeDay(true)');assert.equal(state().cash,after.cash);assert.equal(r('capacity()'),12);assert.equal(r('backroomCapacity()'),24);assert.equal(r('rent()'),45);assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),after);
  r('while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');const c=state().cash;yes('closeDay(false)');assert.equal(state().cash,c-45);assert.equal(state().shop,'shop-2')
 });
-group('Gilded Gear 10+24 capacity, auction reserve and actual rarity roll',()=>{
- reset(42);r('s.shop="shop-2";s.day=5;s.cash=9000;openVisit();render(true);chooseAuctionInvitation("skip")');for(let i=0;i<34;i++){if(state().phase==='closed')yes('closeDay(false)');if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');setter('watch');yes('offer(25)')}assert.equal(state().stock.length,10);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('closeDay(false)');setter('watch');no('offer(25)');
+group('Gilded Gear 12+24 capacity, auction reserve and actual rarity roll',()=>{
+ reset(42);r('s.shop="shop-2";s.day=5;s.cash=9000;openVisit();render(true);chooseAuctionInvitation("skip")');for(let i=0;i<36;i++){if(state().phase==='closed')yes('closeDay(false)');if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');setter('watch');yes('offer(25)')}assert.equal(state().stock.length,12);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('closeDay(false)');setter('watch');no('offer(25)');
  r('s=fresh();s.shop="shop-2";s.day=5;s.cash=59;openVisit();openAuction();render()');assert.equal(r('bidAllowed(currentLot())'),false);r('s.cash=60');assert.equal(r('bidAllowed(currentLot())'),true);r('s.backroom=Array.from({length:24},()=>makeInstance(lookup("watch")))');assert.equal(r('bidAllowed(currentLot())'),false);
  const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(people[i%12]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.35,.33,.22,.08,.02][i])<.008));
 });
@@ -284,4 +284,16 @@ group('catalog expansion preserves old indices and new source maps, genuine and 
  r('s.phase="market";s.visit={kind:"market",uid:s.stock[0].uid,max:100,opening:50,attempts:0,counter:null};render()');yes('sell(50)');assert.equal(state().journal.cufflinks.best,2);
  const auctionIds=j('(()=>{const ids=new Set;for(let n=0;n<250;n++){s=fresh();s.day=5;for(const lot of openAuction().lots)for(const x of lot.contents)ids.add(x.id)}return [...ids]})()');assert.ok(auctionIds.includes('cufflinks')&&auctionIds.includes('microscope'));
  const sampled=j('(()=>{const seen=new Set;for(let n=0;n<20000;n++){const g=chooseType(people[n%12]);seen.add(g.id)}return [...seen]})()');assert.equal(sampled.length,50);
+});
+
+group('Gilded Gear second favorite, exact old save migration, slot swaps, full-capacity retrieval, liquidation and quoting',()=>{
+ reset();assert.equal(r('favoriteCapacity()'),1);r('s.stock=[makeInstance(lookup("watch"))];recordAcquisition(s.stock[0]);s.stock[0].appraised=true;s.stock[0].paid=47;render()');const first=state().stock[0];no('keep(s.stock[0].uid,1)');yes('keep(s.stock[0].uid,0)');
+ r('s.cash=1000;s.xp=120;while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');yes('closeDay(true)');assert.equal(r('favoriteCapacity()'),2);assert.equal(r('capacity()'),12);assert.equal(r('backroomCapacity()'),24);assert.deepEqual(state().prize,first);assert.equal(r('favoriteAt(1)'),null);
+ r('s.stock=[makeInstance(lookup("clockworkdragon")),makeInstance(lookup("compass"))];s.stock.forEach(recordAcquisition);s.stock[0].paid=74;render()');const second=state().stock[0];yes('keep(s.stock[0].uid,1)');assert.deepEqual(state().prize2,second);assert.deepEqual(state().prize,first);
+ yes('assess(s.prize2.uid)');const rated=state().prize2;assert.equal(r('favoriteIndex(s.prize2.uid)'),1);assert.equal(r('valid(s)'),true);
+ const saved=state();({context,els}=load());assert.deepEqual(state(),saved);assert.equal(r('valid({...s,prize2:s.prize})'),false);
+ r('s.stock=Array.from({length:12},()=>makeInstance(lookup("compass")));recordAcquisition(s.stock[0]);s.phase="market";s.visit={kind:"market",uid:s.stock[0].uid,opening:50,max:70,attempts:0,counter:null};render()');const target=state().stock[0];no('returnPrize(1)');yes('keep(s.stock[0].uid,1)');assert.equal(state().stock.length,12);assert.deepEqual(state().prize2,target);assert.deepEqual(state().stock[11],rated);assert.deepEqual(state().prize,first);assert.equal(state().visit.protected,true);assert.equal(state().visit.uid,null);
+ yes('returnPrize(1,"backroom")');assert.equal(r('favoriteAt(1)'),null);assert.deepEqual(state().backroom[0],target);no('returnPrize(1)');yes('keep(s.stock[11].uid,1)');assert.deepEqual(state().prize2,rated);
+ r('s.cash=0;for(const x of [...s.stock,...s.backroom])x.value=1;liquidate();render()');assert.deepEqual(state().prize,first);assert.deepEqual(state().prize2,rated);assert.ok(r('valid(s)'));
+ const final=state();({context,els}=load());assert.deepEqual(state(),final);
 });

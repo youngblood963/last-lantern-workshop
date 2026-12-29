@@ -175,6 +175,17 @@ with sync_playwright() as p:
     assert page.evaluate("JSON.stringify(s.visit)")==quote
     assert page.get_by_text('Exceptional workmanship.',exact=False).is_visible()
     print('PASS visible workmanship, individualized price-guide ranges and quote continuity')
+    # Urgent dialogue and fixed per-visit quote survive the paid appraisal and page reload.
+    page.evaluate("""()=>{s=fresh();s.phase='buy';const x=makeInstance(lookup('watch'));Object.assign(x,{auth:2,condition:2,craft:2});s.visit=sellerQuote(person(),x,customerKnowledge[3],urgentSaleReasons[0]);render(true)}""")
+    assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
+    quote=page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")
+    page.get_by_role('button',name='Appraise · £15').click()
+    assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
+    page.reload()
+    assert page.evaluate("JSON.stringify([s.visit.item.uid,s.visit.ask,s.visit.min,s.visit.urgent,s.visit.urgencyReason])")==quote
+    assert page.get_by_text('I need cash to feed my family today.',exact=False).is_visible()
+    assert page.evaluate('s.visit.item.appraised && s.cash===185 && s.served===0')
+    print('PASS urgent seller dialogue, fixed quote, appraisal and reload')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")

@@ -256,13 +256,25 @@ function estimateForCustomer(p,x,role,profile=customerProfile(p,lookup(x.id))){
  const g=lookup(x.id),observation=observeMerchandise(x,profile,role);
  return {knowledge:profile.id,perceived:perceivedValue(g,observation,profile,role)};
 }
-function sellerQuote(p,x,profile=customerProfile(p,lookup(x.id))){
+// Urgency is a temporary visit circumstance, independent of the item and customer.
+const urgentSaleReasons=[
+ {id:'family',cue:'I need cash to feed my family today.'},
+ {id:'household',cue:'An unexpected household expense. I need the money today.'},
+ {id:'travel',cue:'I must travel at once. Could you pay me today?'},
+ {id:'estate',cue:'I must clear the estate quickly. I can take less for it.'}
+];
+function rollSellerUrgency(){const r=random();return r<.04?urgentSaleReasons[Math.floor(r/.04*urgentSaleReasons.length)]:null}
+function sellerQuote(p,x,profile=customerProfile(p,lookup(x.id)),urgency=null){
  const estimate=estimateForCustomer(p,x,'seller',profile),early=s.shop==='rusty-cog';
- const ask=Math.max(3,Math.round(estimate.perceived*((early?.58:.62)+random()*(early?.32:.36))));
- const cue=profile.id==='uninformed'?'I’m not quite sure what it’s worth.':profile.id==='mistaken'?'I’m certain this is a fine piece.':null;
- return {kind:'buy',item:x,ask,min:Math.max(1,Math.round(ask*p.firm)),attempts:0,counter:null,...estimate,cue};
+ const factor=urgency ? .12+random()*.18 : early ? .55+random()*.27 : .60+random()*.36;
+ const ask=Math.max(urgency?1:3,Math.round(estimate.perceived*factor));
+ // Firmness is relative to asking price; player knowledge still discounts this floor only once.
+ const firmness=urgency?Math.max(.25,p.firm-.12):p.firm;
+ const min=Math.max(1,Math.min(ask,Math.round(ask*firmness)));
+ const cue=urgency?.cue??(profile.id==='uninformed'?'I’m not quite sure what it’s worth.':profile.id==='mistaken'?'I’m certain this is a fine piece.':null);
+ return {kind:'buy',item:x,ask,min,attempts:0,counter:null,...estimate,cue,urgent:!!urgency,urgencyReason:urgency?.id??null};
 }
-function makeSeller(p){const g=chooseType(p),x=makeInstance(g);return sellerQuote(p,x)}
+function makeSeller(p){const g=chooseType(p),x=makeInstance(g);return sellerQuote(p,x,undefined,rollSellerUrgency())}
 // Shop One gives enthusiasts a meaningful premium; Shop Two retains its original demand bands.
 const rustyDemand={
  bargain:[.55,.75,.15],ordinary:[.80,.96,.17],collector:[1.00,1.17,.17],motivated:[1.18,1.36,.18]
@@ -311,7 +323,7 @@ function valid(v){
  if(!validAuctionExtension(v,items)||!validJournal(v.journal))return false;
  if(!active)return v.served===VISITS&&a===null;
  if(v.served>=VISITS||!a||a.kind!==v.phase||!nonnegative(a.attempts)||a.attempts>1||!(a.counter===null||nonnegative(a.counter)))return false;
- return v.phase==='buy'?validItem(a.item)&&nonnegative(a.ask)&&nonnegative(a.min)&&a.min>=1&&a.min<=a.ask:nonnegative(a.max)&&nonnegative(a.opening)&&a.max>=a.opening&&(a.uid===null||v.stock.some(x=>x.uid===a.uid));
+ return v.phase==='buy'?validItem(a.item)&&(a.urgent===undefined||a.urgent===false&&a.urgencyReason===null||a.urgent===true&&urgentSaleReasons.some(r=>r.id===a.urgencyReason&&r.cue===a.cue))&&nonnegative(a.ask)&&nonnegative(a.min)&&a.min>=1&&a.min<=a.ask:nonnegative(a.max)&&nonnegative(a.opening)&&a.max>=a.opening&&(a.uid===null||v.stock.some(x=>x.uid===a.uid));
 }
 let feedback='',lastCustomer='',legacyNotice=false;
 let s=(()=>{try{let v=JSON.parse(localStorage.getItem(SAVE));if(valid(v))return v;legacyNotice=!!localStorage.getItem(LEGACY)||!!v}catch{}return fresh()})();

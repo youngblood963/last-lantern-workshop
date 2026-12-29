@@ -208,6 +208,22 @@ with sync_playwright() as p:
         fit.evaluate("()=>{s.xp=120;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
         assert_fit()
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
+    # Full stock displays: perspective follows the painted boards, never the counter.
+    fit.set_viewport_size({'width':1440,'height':900})
+    for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[4,-4,3,-3,3,-3,-5,3,-5,4])]:
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null)[i]));render(true)}""",shop)
+        slots=fit.locator('.shelf-slot.occupied')
+        assert slots.count()==len(angles)
+        matrices=slots.evaluate_all("""els=>els.map(el=>{const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);return [Math.atan(m.b)*180/Math.PI,m.a,m.c,m.d]})""")
+        for expected,(angle,a,c,d) in zip(angles,matrices):
+            assert abs(angle-expected)<.02 and abs(a-1)<.001 and abs(c)<.001 and abs(d-1)<.001,(expected,angle,a,c,d)
+        assert fit.locator('#counter-object').evaluate("""el=>Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).b)<.001""")
+        draw(slots.first,'merchandise.webp')
+        fit.locator('#scene').screenshot(path=f'/tmp/{shop}-perspective-stock.png')
+        slots.first.click()
+        assert fit.get_by_role('dialog').is_visible()
+        fit.get_by_role('button',name='Close',exact=True).click()
+        print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
     fit.close()
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')

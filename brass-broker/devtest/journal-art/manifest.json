@@ -1,0 +1,1197 @@
+{
+  "source_dimensions": [
+    1536,
+    1024
+  ],
+  "atlas_grid": [
+    6,
+    5
+  ],
+  "cell_size": 256,
+  "pages": [
+    {
+      "page": 1,
+      "master": "Victorian steampunk collector’s plate.png",
+      "library_id": "libfile_6585102e4964819183ff67ccf64834ad",
+      "background": "backgrounds/page-1.png",
+      "items": [
+        "watch",
+        "compass",
+        "gauge",
+        "oilcan",
+        "wallet",
+        "key"
+      ]
+    },
+    {
+      "page": 2,
+      "master": "Six Victorian Curiosities on Parchment.png",
+      "library_id": "libfile_291860c5367c8191b53fa5f106d4ebf4",
+      "background": "backgrounds/page-2.png",
+      "items": [
+        "lantern",
+        "thimble",
+        "spanner",
+        "vase",
+        "lock",
+        "inkwell"
+      ]
+    },
+    {
+      "page": 3,
+      "master": "Victorian Curiosities: Medallion, Music Box, Butterfly, Toolkit.png",
+      "library_id": "libfile_9e7626d0361081919c64a844ee6cb31e",
+      "background": "backgrounds/page-3.png",
+      "items": [
+        "silver",
+        "musicbox",
+        "butterfly",
+        "engraver"
+      ]
+    },
+    {
+      "page": 4,
+      "master": "Victorian Brass Instruments on Parchment.png",
+      "library_id": "libfile_988385c38fbc81919abe7b6b9cfa3bac",
+      "background": "backgrounds/page-4.png",
+      "items": [
+        "spyglass",
+        "camera",
+        "cassette",
+        "barometer"
+      ]
+    },
+    {
+      "page": 5,
+      "master": "Victorian Cabinet of Mechanical Treasures.png",
+      "library_id": "libfile_ae8ca233100c8191b31d7cea0dbe6071",
+      "background": "backgrounds/page-5.png",
+      "items": [
+        "ring",
+        "toy",
+        "heart",
+        "chronometer",
+        "astrolabe"
+      ]
+    },
+    {
+      "page": 6,
+      "master": "Three Victorian instruments on parchment.png",
+      "library_id": "libfile_a5849c1442f48191853d6443686fca1a",
+      "background": "backgrounds/page-6.png",
+      "items": [
+        "aether",
+        "telescope",
+        "cipher"
+      ]
+    },
+    {
+      "page": 7,
+      "master": "Clockwork Heart and Golden Automaton.png",
+      "library_id": "libfile_b21c53ce6cb8819189c0a2552b7f020b",
+      "background": "backgrounds/page-7.png",
+      "items": [
+        "clockheart",
+        "automaton"
+      ]
+    }
+  ],
+  "items": {
+    "watch": {
+      "page": 1,
+      "asset": "sprites/watch.png",
+      "source_bbox": [
+        146,
+        67,
+        282,
+        411
+      ],
+      "square": [
+        76,
+        61,
+        423,
+        423
+      ],
+      "atlas_index": 0,
+      "bottom_padding": 0.014184397163120567,
+      "mask": "embedded alpha channel"
+    },
+    "compass": {
+      "page": 1,
+      "asset": "sprites/compass.png",
+      "source_bbox": [
+        618,
+        36,
+        277,
+        458
+      ],
+      "square": [
+        522,
+        30,
+        470,
+        470
+      ],
+      "atlas_index": 1,
+      "bottom_padding": 0.01276595744680851,
+      "mask": "embedded alpha channel"
+    },
+    "gauge": {
+      "page": 1,
+      "asset": "sprites/gauge.png",
+      "source_bbox": [
+        1083,
+        94,
+        323,
+        409
+      ],
+      "square": [
+        1034,
+        88,
+        421,
+        421
+      ],
+      "atlas_index": 2,
+      "bottom_padding": 0.014251781472684086,
+      "mask": "embedded alpha channel"
+    },
+    "oilcan": {
+      "page": 1,
+      "asset": "sprites/oilcan.png",
+      "source_bbox": [
+        78,
+        547,
+        386,
+        374
+      ],
+      "square": [
+        72,
+        535,
+        398,
+        398
+      ],
+      "atlas_index": 3,
+      "bottom_padding": 0.03015075376884422,
+      "mask": "embedded alpha channel"
+    },
+    "wallet": {
+      "page": 1,
+      "asset": "sprites/wallet.png",
+      "source_bbox": [
+        542,
+        612,
+        444,
+        290
+      ],
+      "square": [
+        536,
+        529,
+        456,
+        456
+      ],
+      "atlas_index": 4,
+      "bottom_padding": 0.18201754385964913,
+      "mask": "embedded alpha channel"
+    },
+    "key": {
+      "page": 1,
+      "asset": "sprites/key.png",
+      "source_bbox": [
+        1051,
+        571,
+        398,
+        381
+      ],
+      "square": [
+        1045,
+        557,
+        410,
+        410
+      ],
+      "atlas_index": 5,
+      "bottom_padding": 0.036585365853658534,
+      "mask": "embedded alpha channel"
+    },
+    "lantern": {
+      "page": 2,
+      "asset": "sprites/lantern.png",
+      "source_bbox": [
+        173,
+        35,
+        241,
+        425
+      ],
+      "square": [
+        75,
+        29,
+        437,
+        437
+      ],
+      "atlas_index": 6,
+      "bottom_padding": 0.013729977116704805,
+      "mask": "embedded alpha channel"
+    },
+    "thimble": {
+      "page": 2,
+      "asset": "sprites/thimble.png",
+      "source_bbox": [
+        619,
+        96,
+        280,
+        324
+      ],
+      "square": [
+        591,
+        90,
+        336,
+        336
+      ],
+      "atlas_index": 7,
+      "bottom_padding": 0.017857142857142856,
+      "mask": "embedded alpha channel"
+    },
+    "spanner": {
+      "page": 2,
+      "asset": "sprites/spanner.png",
+      "source_bbox": [
+        1003,
+        84,
+        449,
+        377
+      ],
+      "square": [
+        997,
+        42,
+        461,
+        461
+      ],
+      "atlas_index": 8,
+      "bottom_padding": 0.0911062906724512,
+      "mask": "embedded alpha channel"
+    },
+    "vase": {
+      "page": 2,
+      "asset": "sprites/vase.png",
+      "source_bbox": [
+        128,
+        517,
+        324,
+        432
+      ],
+      "square": [
+        68,
+        511,
+        444,
+        444
+      ],
+      "atlas_index": 9,
+      "bottom_padding": 0.013513513513513514,
+      "mask": "embedded alpha channel"
+    },
+    "lock": {
+      "page": 2,
+      "asset": "sprites/lock.png",
+      "source_bbox": [
+        601,
+        505,
+        317,
+        437
+      ],
+      "square": [
+        535,
+        499,
+        449,
+        449
+      ],
+      "atlas_index": 10,
+      "bottom_padding": 0.013363028953229399,
+      "mask": "embedded alpha channel"
+    },
+    "inkwell": {
+      "page": 2,
+      "asset": "sprites/inkwell.png",
+      "source_bbox": [
+        1104,
+        518,
+        287,
+        406
+      ],
+      "square": [
+        1039,
+        512,
+        418,
+        418
+      ],
+      "atlas_index": 11,
+      "bottom_padding": 0.014354066985645933,
+      "mask": "embedded alpha channel"
+    },
+    "silver": {
+      "page": 3,
+      "asset": "sprites/silver.png",
+      "source_bbox": [
+        222,
+        64,
+        378,
+        408
+      ],
+      "square": [
+        201,
+        58,
+        420,
+        420
+      ],
+      "atlas_index": 12,
+      "bottom_padding": 0.014285714285714285,
+      "mask": "embedded alpha channel"
+    },
+    "musicbox": {
+      "page": 3,
+      "asset": "sprites/musicbox.png",
+      "source_bbox": [
+        883,
+        48,
+        472,
+        442
+      ],
+      "square": [
+        877,
+        27,
+        484,
+        484
+      ],
+      "atlas_index": 13,
+      "bottom_padding": 0.04338842975206612,
+      "mask": "embedded alpha channel"
+    },
+    "butterfly": {
+      "page": 3,
+      "asset": "sprites/butterfly.png",
+      "source_bbox": [
+        131,
+        531,
+        567,
+        410
+      ],
+      "square": [
+        125,
+        447,
+        579,
+        579
+      ],
+      "atlas_index": 14,
+      "bottom_padding": 0.14680483592400692,
+      "mask": "embedded alpha channel"
+    },
+    "engraver": {
+      "page": 3,
+      "asset": "sprites/engraver.png",
+      "source_bbox": [
+        829,
+        515,
+        542,
+        440
+      ],
+      "square": [
+        823,
+        458,
+        554,
+        554
+      ],
+      "atlas_index": 15,
+      "bottom_padding": 0.10288808664259928,
+      "mask": "embedded alpha channel"
+    },
+    "spyglass": {
+      "page": 4,
+      "asset": "sprites/spyglass.png",
+      "source_bbox": [
+        148,
+        86,
+        629,
+        369
+      ],
+      "square": [
+        142,
+        -50,
+        641,
+        641
+      ],
+      "atlas_index": 16,
+      "bottom_padding": 0.2121684867394696,
+      "mask": "embedded alpha channel"
+    },
+    "camera": {
+      "page": 4,
+      "asset": "sprites/camera.png",
+      "source_bbox": [
+        935,
+        34,
+        442,
+        435
+      ],
+      "square": [
+        929,
+        25,
+        454,
+        454
+      ],
+      "atlas_index": 17,
+      "bottom_padding": 0.022026431718061675,
+      "mask": "embedded alpha channel"
+    },
+    "cassette": {
+      "page": 4,
+      "asset": "sprites/cassette.png",
+      "source_bbox": [
+        193,
+        475,
+        445,
+        483
+      ],
+      "square": [
+        168,
+        469,
+        495,
+        495
+      ],
+      "atlas_index": 18,
+      "bottom_padding": 0.012121212121212121,
+      "mask": "embedded alpha channel"
+    },
+    "barometer": {
+      "page": 4,
+      "asset": "sprites/barometer.png",
+      "source_bbox": [
+        935,
+        483,
+        376,
+        457
+      ],
+      "square": [
+        889,
+        477,
+        469,
+        469
+      ],
+      "atlas_index": 19,
+      "bottom_padding": 0.01279317697228145,
+      "mask": "embedded alpha channel"
+    },
+    "ring": {
+      "page": 5,
+      "asset": "sprites/ring.png",
+      "source_bbox": [
+        173,
+        107,
+        282,
+        264
+      ],
+      "square": [
+        167,
+        92,
+        294,
+        294
+      ],
+      "atlas_index": 20,
+      "bottom_padding": 0.05102040816326531,
+      "mask": "embedded alpha channel"
+    },
+    "toy": {
+      "page": 5,
+      "asset": "sprites/toy.png",
+      "source_bbox": [
+        597,
+        51,
+        350,
+        379
+      ],
+      "square": [
+        577,
+        45,
+        391,
+        391
+      ],
+      "atlas_index": 21,
+      "bottom_padding": 0.015345268542199489,
+      "mask": "embedded alpha channel"
+    },
+    "heart": {
+      "page": 5,
+      "asset": "sprites/heart.png",
+      "source_bbox": [
+        1069,
+        38,
+        355,
+        403
+      ],
+      "square": [
+        1039,
+        32,
+        415,
+        415
+      ],
+      "atlas_index": 22,
+      "bottom_padding": 0.014457831325301205,
+      "mask": "embedded alpha channel"
+    },
+    "chronometer": {
+      "page": 5,
+      "asset": "sprites/chronometer.png",
+      "source_bbox": [
+        283,
+        435,
+        379,
+        527
+      ],
+      "square": [
+        203,
+        429,
+        539,
+        539
+      ],
+      "atlas_index": 23,
+      "bottom_padding": 0.011131725417439703,
+      "mask": "embedded alpha channel"
+    },
+    "astrolabe": {
+      "page": 5,
+      "asset": "sprites/astrolabe.png",
+      "source_bbox": [
+        872,
+        418,
+        384,
+        515
+      ],
+      "square": [
+        801,
+        412,
+        527,
+        527
+      ],
+      "atlas_index": 24,
+      "bottom_padding": 0.011385199240986717,
+      "mask": "embedded alpha channel"
+    },
+    "aether": {
+      "page": 6,
+      "asset": "sprites/aether.png",
+      "source_bbox": [
+        70,
+        217,
+        347,
+        557
+      ],
+      "square": [
+        -41,
+        211,
+        569,
+        569
+      ],
+      "atlas_index": 25,
+      "bottom_padding": 0.01054481546572935,
+      "mask": "embedded alpha channel"
+    },
+    "telescope": {
+      "page": 6,
+      "asset": "sprites/telescope.png",
+      "source_bbox": [
+        476,
+        219,
+        530,
+        573
+      ],
+      "square": [
+        449,
+        213,
+        585,
+        585
+      ],
+      "atlas_index": 26,
+      "bottom_padding": 0.010256410256410256,
+      "mask": "embedded alpha channel"
+    },
+    "cipher": {
+      "page": 6,
+      "asset": "sprites/cipher.png",
+      "source_bbox": [
+        1037,
+        273,
+        462,
+        513
+      ],
+      "square": [
+        1006,
+        267,
+        525,
+        525
+      ],
+      "atlas_index": 27,
+      "bottom_padding": 0.011428571428571429,
+      "mask": "embedded alpha channel"
+    },
+    "clockheart": {
+      "page": 7,
+      "asset": "sprites/clockheart.png",
+      "source_bbox": [
+        176,
+        99,
+        604,
+        772
+      ],
+      "square": [
+        86,
+        93,
+        784,
+        784
+      ],
+      "atlas_index": 28,
+      "bottom_padding": 0.007653061224489796,
+      "mask": "embedded alpha channel"
+    },
+    "automaton": {
+      "page": 7,
+      "asset": "sprites/automaton.png",
+      "source_bbox": [
+        1003,
+        40,
+        302,
+        765
+      ],
+      "square": [
+        766,
+        34,
+        777,
+        777
+      ],
+      "atlas_index": 29,
+      "bottom_padding": 0.007722007722007722,
+      "mask": "embedded alpha channel"
+    }
+  },
+  "extension": {
+    "atlas_grid": [
+      5,
+      4
+    ],
+    "cell_size": 384,
+    "pages": [
+      {
+        "master": "Victorian Steampunk Curiosities Collection.png",
+        "library_id": "libfile_a6834741122c8191919c64c63377e6e7",
+        "atlas_page": 0,
+        "items": [
+          "cufflinks",
+          "belt",
+          "bowler",
+          "flask",
+          "umbrella",
+          "comb"
+        ]
+      },
+      {
+        "master": "Victorian Curiosities on Golden Parchment.png",
+        "library_id": "libfile_d695eee6ef048191b728021fddd469b6",
+        "atlas_page": 1,
+        "items": [
+          "hairpin",
+          "puzzlebox",
+          "brooch",
+          "fan"
+        ]
+      },
+      {
+        "master": "Five rare Victorian steampunk treasures.png",
+        "library_id": "libfile_346952757324819196c7462f4bb25d17",
+        "atlas_page": 2,
+        "items": [
+          "locket",
+          "microscope",
+          "mantelclock",
+          "teacaddy",
+          "cane"
+        ]
+      },
+      {
+        "master": "Three Victorian steampunk treasures on parchment.png",
+        "library_id": "libfile_97a940333ad08191b83d4467bb93cfbf",
+        "atlas_page": 3,
+        "items": [
+          "orrery",
+          "locomotive",
+          "mechanicalhand"
+        ]
+      },
+      {
+        "master": "Imperial Crown and Clockwork Dragon.png",
+        "library_id": "libfile_b7c64b43be3481918fb9563cd509f5ae",
+        "atlas_page": 4,
+        "items": [
+          "starfallcrown",
+          "clockworkdragon"
+        ]
+      }
+    ],
+    "items": {
+      "cufflinks": {
+        "page": 0,
+        "source_bbox": [
+          112,
+          156,
+          366,
+          244
+        ],
+        "square": [
+          106,
+          89,
+          378,
+          378
+        ],
+        "atlas_index": 30,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 0,
+        "bottom_padding": 0.17724867724867724,
+        "label": [
+          96,
+          139
+        ]
+      },
+      "belt": {
+        "page": 0,
+        "source_bbox": [
+          553,
+          108,
+          408,
+          306
+        ],
+        "square": [
+          547,
+          51,
+          420,
+          420
+        ],
+        "atlas_index": 31,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 1,
+        "bottom_padding": 0.1357142857142857,
+        "label": [
+          246,
+          144
+        ]
+      },
+      "bowler": {
+        "page": 0,
+        "source_bbox": [
+          1032,
+          109,
+          437,
+          317
+        ],
+        "square": [
+          1026,
+          43,
+          449,
+          449
+        ],
+        "atlas_index": 32,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 2,
+        "bottom_padding": 0.14699331848552338,
+        "label": [
+          407,
+          148
+        ]
+      },
+      "flask": {
+        "page": 0,
+        "source_bbox": [
+          138,
+          509,
+          302,
+          419
+        ],
+        "square": [
+          74,
+          503,
+          431,
+          431
+        ],
+        "atlas_index": 33,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 3,
+        "bottom_padding": 0.013921113689095127,
+        "label": [
+          94,
+          311
+        ]
+      },
+      "umbrella": {
+        "page": 0,
+        "source_bbox": [
+          538,
+          491,
+          450,
+          463
+        ],
+        "square": [
+          526,
+          485,
+          475,
+          475
+        ],
+        "atlas_index": 34,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 4,
+        "bottom_padding": 0.01263157894736842,
+        "label": [
+          248,
+          320
+        ]
+      },
+      "comb": {
+        "page": 0,
+        "source_bbox": [
+          1061,
+          528,
+          372,
+          371
+        ],
+        "square": [
+          1055,
+          522,
+          384,
+          384
+        ],
+        "atlas_index": 35,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 5,
+        "bottom_padding": 0.018229166666666668,
+        "label": [
+          406,
+          302
+        ]
+      },
+      "hairpin": {
+        "page": 1,
+        "source_bbox": [
+          121,
+          74,
+          580,
+          415
+        ],
+        "square": [
+          115,
+          -14,
+          592,
+          592
+        ],
+        "atlas_index": 36,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 6,
+        "bottom_padding": 0.15033783783783783,
+        "label": [
+          134,
+          168
+        ]
+      },
+      "puzzlebox": {
+        "page": 1,
+        "source_bbox": [
+          853,
+          80,
+          531,
+          365
+        ],
+        "square": [
+          847,
+          -9,
+          543,
+          543
+        ],
+        "atlas_index": 37,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 7,
+        "bottom_padding": 0.16390423572744015,
+        "label": [
+          364,
+          154
+        ]
+      },
+      "brooch": {
+        "page": 1,
+        "source_bbox": [
+          170,
+          497,
+          431,
+          451
+        ],
+        "square": [
+          154,
+          491,
+          463,
+          463
+        ],
+        "atlas_index": 38,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 8,
+        "bottom_padding": 0.012958963282937365,
+        "label": [
+          125,
+          318
+        ]
+      },
+      "fan": {
+        "page": 1,
+        "source_bbox": [
+          713,
+          501,
+          736,
+          456
+        ],
+        "square": [
+          707,
+          355,
+          748,
+          748
+        ],
+        "atlas_index": 39,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 9,
+        "bottom_padding": 0.19518716577540107,
+        "label": [
+          352,
+          321
+        ]
+      },
+      "locket": {
+        "page": 2,
+        "source_bbox": [
+          140,
+          67,
+          321,
+          354
+        ],
+        "square": [
+          118,
+          61,
+          366,
+          366
+        ],
+        "atlas_index": 40,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 10,
+        "bottom_padding": 0.01639344262295082,
+        "label": [
+          98,
+          146
+        ]
+      },
+      "microscope": {
+        "page": 2,
+        "source_bbox": [
+          599,
+          28,
+          295,
+          472
+        ],
+        "square": [
+          505,
+          22,
+          484,
+          484
+        ],
+        "atlas_index": 41,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 11,
+        "bottom_padding": 0.012396694214876033,
+        "label": [
+          243,
+          172
+        ]
+      },
+      "mantelclock": {
+        "page": 2,
+        "source_bbox": [
+          1027,
+          21,
+          388,
+          464
+        ],
+        "square": [
+          983,
+          15,
+          476,
+          476
+        ],
+        "atlas_index": 42,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 12,
+        "bottom_padding": 0.012605042016806723,
+        "label": [
+          397,
+          167
+        ]
+      },
+      "teacaddy": {
+        "page": 2,
+        "source_bbox": [
+          218,
+          493,
+          393,
+          431
+        ],
+        "square": [
+          193,
+          487,
+          443,
+          443
+        ],
+        "atlas_index": 43,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 13,
+        "bottom_padding": 0.013544018058690745,
+        "label": [
+          135,
+          310
+        ]
+      },
+      "cane": {
+        "page": 2,
+        "source_bbox": [
+          766,
+          512,
+          635,
+          432
+        ],
+        "square": [
+          760,
+          405,
+          647,
+          647
+        ],
+        "atlas_index": 44,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 14,
+        "bottom_padding": 0.16692426584234932,
+        "label": [
+          353,
+          316
+        ]
+      },
+      "orrery": {
+        "page": 3,
+        "source_bbox": [
+          59,
+          168,
+          428,
+          624
+        ],
+        "square": [
+          -45,
+          162,
+          636,
+          636
+        ],
+        "atlas_index": 45,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 15,
+        "bottom_padding": 0.009433962264150943,
+        "label": [
+          89,
+          267
+        ]
+      },
+      "locomotive": {
+        "page": 3,
+        "source_bbox": [
+          498,
+          306,
+          602,
+          476
+        ],
+        "square": [
+          492,
+          237,
+          614,
+          614
+        ],
+        "atlas_index": 46,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 16,
+        "bottom_padding": 0.11237785016286644,
+        "label": [
+          260,
+          264
+        ]
+      },
+      "mechanicalhand": {
+        "page": 3,
+        "source_bbox": [
+          1158,
+          159,
+          278,
+          632
+        ],
+        "square": [
+          975,
+          153,
+          644,
+          644
+        ],
+        "atlas_index": 47,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 17,
+        "bottom_padding": 0.009316770186335404,
+        "label": [
+          422,
+          266
+        ]
+      },
+      "starfallcrown": {
+        "page": 4,
+        "source_bbox": [
+          111,
+          129,
+          639,
+          695
+        ],
+        "square": [
+          77,
+          123,
+          707,
+          707
+        ],
+        "atlas_index": 48,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 18,
+        "bottom_padding": 0.008486562942008486,
+        "label": [
+          140,
+          277
+        ]
+      },
+      "clockworkdragon": {
+        "page": 4,
+        "source_bbox": [
+          826,
+          94,
+          587,
+          766
+        ],
+        "square": [
+          731,
+          88,
+          778,
+          778
+        ],
+        "atlas_index": 49,
+        "atlas": "merchandise-extension.webp",
+        "atlas_cell": 19,
+        "bottom_padding": 0.007712082262210797,
+        "label": [
+          364,
+          289
+        ]
+      }
+    }
+  }
+}

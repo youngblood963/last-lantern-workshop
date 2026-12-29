@@ -179,6 +179,31 @@ with sync_playwright() as p:
     assert page.locator('.shelf-slot').count()==10
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')
+    # Syn Rule: every desktop routine control fits inside the actual viewport,
+    # including a short laptop-height window. No hidden document overflow.
+    fit=browser.new_page(viewport={'width':1366,'height':690},reduced_motion='reduce')
+    fit.goto(file.as_uri())
+    def assert_fit():
+        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
+        assert report['scroll']<=report['height']+1 and report['body']<=report['height']+1,report
+        assert report['fit'] and report['controls'],report
+        assert abs(report['aspect']-1672/941)<0.025,report
+    for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
+        fit.set_viewport_size({'width':w,'height':h})
+        fit.evaluate("()=>{s=fresh();s.cash=800;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:120,min:70,attempts:0,counter:null};s.phase='buy';render(true)}")
+        assert_fit()
+        if h<=800:
+            fit.locator('#trade-panel .price-guide summary').click()
+            assert fit.get_by_role('dialog').is_visible()
+            assert fit.locator('#dialog .guide-line').count()==5
+            fit.get_by_role('button',name='Close',exact=True).click()
+            assert_fit()
+        fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=70;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:80,max:100,attempts:0,counter:null};render(true)}")
+        assert_fit()
+        fit.evaluate("()=>{s.xp=120;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
+        assert_fit()
+        print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
+    fit.close()
     # A separate normal-motion navigation proves once-per-load playback and replay.
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))

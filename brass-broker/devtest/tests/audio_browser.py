@@ -74,7 +74,7 @@ def test_audio():
             page.evaluate("()=>{const m=CogsAudio.media;m.currentTime=m.duration-.25}")
             page.wait_for_function("CogsAudio.media.currentTime<3&&CogsAudio.media===window._shopMusic",timeout=10000)
             # Real relocation path, not direct soundtrack selection.
-            page.evaluate("""()=>{s.cash=850;s.xp=150;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
+            page.evaluate("""()=>{s.cash=8500;s.xp=150;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()
             audio_wait(page,'Antique Curiosities')
             assert page.evaluate("s.shop==='shop-2'&&CogsAudio.media!==window._shopMusic")

@@ -135,7 +135,7 @@ main{max-width:1680px!important;padding:14px clamp(10px,2vw,25px)!important}head
 </div></div>
 
 <div class="timeline" id="timeline" aria-hidden="true"></div>
-<div class="scene-tools"><div class="tools-left"><button class="secondary" id="help">How to play</button><button class="secondary" id="ledger-button">Ledger</button><button class="secondary" id="auction-button">Auctions</button><button class="secondary" id="upgrades-button">Shop Upgrades</button><button class="secondary" id="backroom-button">Inventory</button><button class="secondary" id="journal-button">Collector’s journal</button><button class="secondary" id="workbench-button" hidden>Workbench</button><button class="secondary" type="button" data-audio-options>Audio</button><button class="secondary" id="restart">New run</button></div><span id="count">0 / 9 customers served</span></div>
+<div class="scene-tools"><div class="tools-left"><button class="secondary" id="help">How to play</button><button class="secondary" id="ledger-button">Ledger</button><button class="secondary" id="auction-button">Auctions</button><button class="secondary" id="upgrades-button">Shop Upgrades</button><button class="secondary" id="backroom-button">Inventory</button><button class="secondary" id="journal-button">Collector’s journal</button><button class="secondary" id="workbench-button" hidden>Workbench</button><button class="secondary" type="button" data-audio-options>Audio</button><button class="secondary" id="restart">New run</button></div><span id="count">0 customers served</span></div>
 <div class="foot"><p>Click a piece on the shelves or the personal display case to manage your collection.</p><p id="saved">Saved on this device</p></div>
 </div><aside class="trade"><div id="trade-panel"></div><p id="feedback" class="feedback" aria-live="polite"></p></aside></div>
 </main>
@@ -144,7 +144,7 @@ main{max-width:1680px!important;padding:14px clamp(10px,2vw,25px)!important}head
 <dialog id="new-game-confirm" aria-labelledby="new-game-title"><h2 id="new-game-title">Start a new game?</h2><p>Your current Cogs &amp; Coin progress will be replaced. Your audio preferences will remain.</p><div class="dialog-actions"><button id="new-game-no" class="secondary" type="button">Keep my save</button><button id="new-game-yes" class="primary" type="button">Start new game</button></div></dialog>
 <script>
 'use strict';
-const SAVE='llw.brassbroker.phase1.v2',LEGACY='llw.brassbroker.demo.v1',START=200,VISITS=9;
+const SAVE='llw.brassbroker.phase1.v2',LEGACY='llw.brassbroker.demo.v1',START=200,BUYER_ODDS_SCALE=9;
 const AUCTION={interval:5,lots:3,increment:5,weights:[62,29,8,1,0],reserve:15,name:'Bank deposit-box auction',short:'Bank auction',lot:'Bank box',quantities:[1,2,3],openings:[10,15,20]};
 const ESTATE={interval:5,lots:3,increment:10,weights:[35,35,20,8,2],name:'Estate Lockbox Auction',short:'Estate Lockbox Auction',lot:'Estate chest',quantities:[2,3,4],openings:[25,35,50],provenance:['Small leather travelling chest from a private estate; exterior bears a worn inventory tag.','Brass-bound household chest from an estate inventory; the seal is intact.','Large reinforced estate chest with heavy brass fittings; contents are unverified.']};
 function auctionConfig(a=null,shop=s.shop){return a?(a.kind==='estate'?ESTATE:AUCTION):shops.findIndex(x=>x.id===shop)>=1?ESTATE:AUCTION}
@@ -279,7 +279,19 @@ function priceGuide(g,x=null){
 function compactTradeGuide(){return typeof matchMedia==='function'&&matchMedia('(min-width:801px) and (min-height:480px) and (max-height:800px)').matches}
 function guideView(g,trade=false,x=null){const box=el('details','','price-guide');box.open=!(trade&&compactTradeGuide());const summary=el('summary','Price guide · reference only');if(trade)summary.onclick=e=>{if(compactTradeGuide()){e.preventDefault();showDialog(g.name+' — price guide',[guideView(g,false,x)])}};box.append(summary);for(const row of priceGuide(g,x)){const line=el('div','','guide-line');line.append(el('span',row.label),el('strong',row.range[0]===row.range[1]?money(row.range[0]):money(row.range[0])+'–'+money(row.range[1])));box.append(line)}return box}
 
-const durations=[45,75,50,70,50,70,45,75,60],start=480;
+const legacyDurations=[45,75,50,70,50,70,45,75,60],start=480,closing=1020,visitLengths=[30,35,40,45];
+// Draw only durations that leave enough time for another legal slot (or exactly 5 PM).
+// A legacy day retains its original roster and durations until closing; no reroll of an active offer.
+function planDurations(){const slots=[];let remaining=closing-start;while(remaining){const legal=visitLengths.filter(n=>{const left=remaining-n;return left===0||left>=30&&Math.ceil(left/45)<=Math.floor(left/30)});const n=pick(legal);slots.push(n);remaining-=n}return slots}
+const dayDurations=v=>v.visitDurations??legacyDurations;
+function validSchedule(v){
+ const d=dayDurations(v),modern=Object.hasOwn(v,'visitDurations');
+ if(!Array.isArray(d)||modern&&(!d.length||d.length<12||d.length>18||d.some(n=>!visitLengths.includes(n)))||d.reduce((a,b)=>a+b,0)!==closing-start)return false;
+ return Array.isArray(v.order)&&v.order.length===d.length&&(modern?v.order.every((id,i)=>i===0||id!==v.order[i-1]):new Set(v.order).size===d.length)&&
+ v.order.every(id=>people.some(p=>p.id===id&&(v.shop!=='rusty-cog'||p.tier!==2)))&&Array.isArray(v.intents)&&v.intents.length===d.length&&v.intents.every(x=>[null,'buy','market'].includes(x))&&
+ Number.isInteger(v.served)&&v.served>=0&&v.served<=d.length&&v.minute===start+d.slice(0,v.served).reduce((a,b)=>a+b,0)
+}
+
 const $=id=>document.getElementById(id),money=n=>(n<0?'−':'')+'£'+Math.abs(n),lookup=id=>catalog.find(x=>x.id===id)||restorationCatalog.find(x=>x.id===id),clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 let random=Math.random;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -426,12 +438,17 @@ function makeBuyer(p){
  return buyerQuote(p,r.x,r.estimate,demand);
 }
 function tierTwoChance(reputation){return reputation<40?.60:reputation<60?.75:reputation<80?.90:.95}
-function dailyOrder(shop='rusty-cog',reputation=50){
- const original=people.filter(p=>p.tier!==2).map(p=>p.id);
- if(shop!=='shop-2')return shuffle(original).slice(0,VISITS);
- const pools=[original,gildedPeople.map(p=>p.id)],order=[],chance=tierTwoChance(reputation);
- while(order.length<VISITS){let tier=random()<chance?1:0;if(!pools[tier].length)tier=1-tier;if(!pools[tier].length)break;order.push(pools[tier].splice(Math.floor(random()*pools[tier].length),1)[0])}
+function dailyOrder(shop='rusty-cog',reputation=50,count=legacyDurations.length,previous=null){
+ const original=people.filter(p=>p.tier!==2).map(p=>p.id),premium=gildedPeople.map(p=>p.id),order=[],chance=tierTwoChance(reputation);
+ while(order.length<count){
+  const pool=shop==='shop-2'&&random()<chance?premium:original;
+  const id=pick(pool.filter(id=>id!==previous));order.push(id);previous=id;
+ }
  return order
+}
+function newDaySchedule(shop,rep,previous=null){
+ const visitDurations=planDurations(),order=dailyOrder(shop,rep,visitDurations.length,previous);
+ return {visitDurations,order,intents:Array(order.length).fill(null)}
 }
 // Roll intent when a visitor arrives, based only on sellable shelf occupancy.
 function inventoryBuyerWeight(count,cap){
@@ -441,20 +458,19 @@ function inventoryBuyerWeight(count,cap){
  if(count<cap)return 5;
  return 6;
 }
-function newIntents(){return Array(VISITS).fill(null)}
-function fresh(){return {version:2,shop:'rusty-cog',day:1,phase:'buy',served:0,minute:start,order:dailyOrder(),intents:newIntents(),cash:START,rep:50,xp:0,stock:[],prize:null,backroom:[],auctions:[],journal:{},ledger:['Opened with '+money(START)+' in the till.'],visit:null,nextId:1,bought:0,sold:0,appraisals:0,testFees:0,expenses:0,revenue:0,cost:0,badBuys:0}}
+function fresh(){return {version:2,shop:'rusty-cog',day:1,phase:'buy',served:0,minute:start,...newDaySchedule('rusty-cog',50),cash:START,rep:50,xp:0,stock:[],prize:null,backroom:[],auctions:[],journal:{},ledger:['Opened with '+money(START)+' in the till.'],visit:null,nextId:1,bought:0,sold:0,appraisals:0,testFees:0,expenses:0,revenue:0,cost:0,badBuys:0}}
 const person=()=>people.find(p=>p.id===s.order[s.served]);
-function openVisit(){const p=person();if(!p)return false;const intent=(!s.stock.length&&s.served===0)||random()*VISITS>=inventoryBuyerWeight(s.stock.length,capacity())?'buy':'market';s.intents[s.served]=intent;s.visit=intent==='buy'?makeSeller(p):makeBuyer(p);s.phase=s.visit.kind;return true}
+function openVisit(){const p=person();if(!p)return false;const intent=(!s.stock.length&&s.served===0)||random()*BUYER_ODDS_SCALE>=inventoryBuyerWeight(s.stock.length,capacity())?'buy':'market';s.intents[s.served]=intent;s.visit=intent==='buy'?makeSeller(p):makeBuyer(p);s.phase=s.visit.kind;return true}
 const nonnegative=v=>Number.isSafeInteger(v)&&v>=0;
 function validItem(x){return x&&typeof x.uid==='string'&&/^item-\d+$/.test(x.uid)&&lookup(x.id)&&Number.isInteger(x.condition)&&conditions[x.condition]&&Number.isInteger(x.auth)&&auths[x.auth]&&nonnegative(x.base)&&nonnegative(x.value)&&x.value>=1&&typeof x.appraised==='boolean'&&nonnegative(x.paid)&&nonnegative(x.day)&&(x.craft===undefined||Number.isInteger(x.craft)&&x.craft>=0&&x.craft<=4)}
 function valid(v){
- if(!v||v.version!==2||!shopConfig(v.shop)||!Number.isSafeInteger(v.day)||v.day<1||!Number.isInteger(v.served)||v.served<0||v.served>VISITS||v.minute!==start+durations.slice(0,v.served).reduce((a,b)=>a+b,0)||!Array.isArray(v.order)||v.order.length!==VISITS||new Set(v.order).size!==VISITS||!v.order.every(id=>people.some(p=>p.id===id&&(v.shop!=='rusty-cog'||p.tier!==2)))||!Array.isArray(v.intents)||v.intents.length!==VISITS||v.intents.some(x=>![null,'buy','market'].includes(x))||!Array.isArray(v.stock)||v.stock.length>shopConfig(v.shop).capacity||!v.stock.every(validItem)||!validFavorites(v)||!Array.isArray(v.ledger)||!v.ledger.every(x=>typeof x==='string')||!Number.isSafeInteger(v.cash)||!['buy','market','closed','end'].includes(v.phase)||!nonnegative(v.rep)||v.rep>100||!['xp','nextId','appraisals','testFees','expenses','revenue','cost','bought','sold','badBuys'].every(k=>nonnegative(v[k])))return false;
+ if(!v||v.version!==2||!shopConfig(v.shop)||!Number.isSafeInteger(v.day)||v.day<1||!validSchedule(v)||!Array.isArray(v.stock)||v.stock.length>shopConfig(v.shop).capacity||!v.stock.every(validItem)||!validFavorites(v)||!Array.isArray(v.ledger)||!v.ledger.every(x=>typeof x==='string')||!Number.isSafeInteger(v.cash)||!['buy','market','closed','end'].includes(v.phase)||!nonnegative(v.rep)||v.rep>100||!['xp','nextId','appraisals','testFees','expenses','revenue','cost','bought','sold','badBuys'].every(k=>nonnegative(v[k])))return false;
  const active=['buy','market'].includes(v.phase),a=v.visit,items=[...v.stock,...favorites(v),...(v.phase==='buy'&&a?.item?[a.item]:[])];if(new Set(items.map(x=>x.uid)).size!==items.length||items.some(x=>Number(x.uid.slice(5))>=v.nextId))return false;
  if(v.shopInvitation!==undefined){const i=v.shopInvitation;if(!i||!Number.isSafeInteger(i.day)||i.day<1||i.day>v.day||!['pending','later','accepted'].includes(i.choice)||i.choice==='pending'&&(v.shop!=='rusty-cog'||v.phase!=='closed'||i.day!==v.day)||i.choice==='accepted'&&v.shop==='rusty-cog')return false}
  if([...v.stock,...(v.backroom??[]),...favorites(v)].some(x=>lookup(x.id).component||lookup(x.id).restored))return false;
  if(!validAuctionExtension(v,[...items,...Object.values(v.restoration?.parts??{}),...Object.values(v.restoration?.completed??{}).flatMap(c=>c.item?[c.item]:[])])||!validJournal(v.journal)||!validRestoration(v))return false;
- if(!active)return v.served===VISITS&&a===null;
- if(v.served>=VISITS||!a||a.kind!==v.phase||!nonnegative(a.attempts)||a.attempts>1||!(a.counter===null||nonnegative(a.counter)))return false;
+ if(!active)return v.served===dayDurations(v).length&&a===null;
+ if(v.served>=dayDurations(v).length||!a||a.kind!==v.phase||!nonnegative(a.attempts)||a.attempts>1||!(a.counter===null||nonnegative(a.counter)))return false;
  return v.phase==='buy'?validItem(a.item)&&(a.urgent===undefined||a.urgent===false&&a.urgencyReason===null||a.urgent===true&&urgentSaleReasons.some(r=>r.id===a.urgencyReason&&r.cue===a.cue))&&nonnegative(a.ask)&&nonnegative(a.min)&&a.min>=1&&a.min<=a.ask:nonnegative(a.max)&&nonnegative(a.opening)&&a.max>=a.opening&&(a.uid===null||[...v.stock,...availableRestored(v)].some(x=>x.uid===a.uid));
 }
 let feedback='',lastCustomer='',legacyNotice=false;
@@ -479,7 +495,7 @@ function assess(uid){if(auctionInvitationPending())return false;const x=ownedOrO
 function test(uid=s.visit?.item?.uid){return s.phase==='buy'&&s.visit.item.uid===uid&&assess(uid)}
 function clue(x){const g=lookup(x.id);if(g.component)return g.guide+' Protected workbench component.';if(g.restored)return 'Completed restoration · Known value '+money(x.value)+'. Not a guaranteed sale price.';if(x.appraised)return tiers[g.tier][0]+' type · '+conditionLabel(g,x.condition)+' · '+authLabel(g,x.auth)+'. Appraised resale estimate: '+money(x.value)+'. Not a guaranteed sale price.';let a=[g.guide,['Heavy wear and scuffed fittings.','Some wear, with a few rough spots.','Light surface wear; fittings look intact.','Clean surfaces and neatly fitting parts.'][x.condition]];a.push(craftsmanshipLabels[x.craft??2]+' workmanship.');if(level()>=2)a.push('Condition looks '+conditions[x.condition][0].toLowerCase()+'.');if(level()>=3)a.push(x.auth===2?'Marks appear consistent with an original.':'Some details suggest replacement or imitation.');if(level()>=4)a.push('Likely '+tiers[g.tier][0].toLowerCase()+' type. Estimated resale '+money(Math.max(1,Math.floor(x.value*.7)))+'–'+money(Math.max(2,Math.ceil(x.value*1.3)))+'.');return a.join(' ')}
 function effectiveMin(){return Math.max(1,Math.round(s.visit.min*(1-Math.min(.22,(level()-1)*.035))))}
-function advance(){finishAuctionWindow();s.minute+=durations[s.served];s.served++;s.visit=null;if(s.served===VISITS)s.phase='closed';else openVisit()}
+function advance(){finishAuctionWindow();s.minute+=dayDurations(s)[s.served];s.served++;s.visit=null;if(s.served===dayDurations(s).length)s.phase='closed';else openVisit()}
 function inventoryFull(){return s.stock.length>=capacity()&&s.backroom.length>=backroomCapacity()}
 function buy(price){if(auctionInvitationPending())return false;
  if(s.phase==='buy'&&item()?.component){if(!Number.isInteger(price)||price<effectiveMin()||price>s.cash||price>s.visit.ask||!acquirePart(s.visit.item,price))return false;const g=item();s.cash-=price;s.cost+=price;s.bought++;s.xp+=10;rep(2);log('Bought restoration component '+g.name+' for '+money(price)+'.');advance();feedback=g.name+' stored in the protected workbench.';render();return true}
@@ -494,7 +510,7 @@ function keep(uid,slot=favoriteSlots().findIndex(x=>!x)){if(slot===-1)slot=0;if(
 function returnPrize(slot=0,destination='shelf'){if(s.phase==='end'||!Number.isInteger(slot)||slot<0||slot>=favoriteCapacity()||!['shelf','backroom'].includes(destination))return false;const x=favoriteAt(slot),storage=destination==='backroom';if(!x||(storage?s.backroom.length>=backroomCapacity():s.stock.length>=capacity()))return false;(storage?s.backroom:s.stock).push(x);s[favoriteKey(slot)]=null;log('Returned '+lookup(x.id).name+' to '+(storage?'backroom storage':'selling shelves')+'.');feedback=storage?lookup(x.id).name+' is now ordinary backroom stock.':lookup(x.id).name+' is available for sale.';render();return true}
 function wholesale(x){return Math.max(1,Math.round(x.value*.75))}
 function liquidate(){while(s.cash<rent()&&(s.stock.length||s.backroom.length)){const x=s.stock.length?s.stock.shift():s.backroom.shift(),price=wholesale(x);s.cash+=price;s.revenue+=price;s.sold++;log('Sold '+lookup(x.id).name+' at wholesale to cover expenses.')}}
-function closeDay(move=false){if(s.phase!=='closed'||(move&&!canRelocate()))return false;ensureShopInvitation();if(!move&&shopInvitationPending()){save();relocationDialog();return false}const owed=rent();liquidate();const paid=Math.min(owed,Math.max(0,s.cash));s.cash-=paid;s.expenses+=paid;log('Paid daily shop expenses: '+money(paid)+'.');if(paid<owed){log('Shop shuttered: '+money(owed-paid)+' rent unpaid.');s.phase='end';feedback='';render();return true}if(move){const next=shops[1];s.shopInvitation={day:s.shopInvitation?.day??s.day,choice:'accepted'};s.cash-=next.fee;s.expenses+=next.fee;log('Relocated to '+next.name+' for '+money(next.fee)+'.');s.shop=next.id} s.day++;s.served=0;s.minute=start;s.order=dailyOrder(s.shop,s.rep);s.intents=newIntents();openVisit();feedback=move?'Welcome to The Gilded Gear. A new business day begins.':'A new business day begins.';render(true);return true}
+function closeDay(move=false){if(s.phase!=='closed'||(move&&!canRelocate()))return false;ensureShopInvitation();if(!move&&shopInvitationPending()){save();relocationDialog();return false}const owed=rent();liquidate();const paid=Math.min(owed,Math.max(0,s.cash));s.cash-=paid;s.expenses+=paid;log('Paid daily shop expenses: '+money(paid)+'.');if(paid<owed){log('Shop shuttered: '+money(owed-paid)+' rent unpaid.');s.phase='end';feedback='';render();return true}if(move){const next=shops[1];s.shopInvitation={day:s.shopInvitation?.day??s.day,choice:'accepted'};s.cash-=next.fee;s.expenses+=next.fee;log('Relocated to '+next.name+' for '+money(next.fee)+'.');s.shop=next.id} s.day++;s.served=0;s.minute=start;Object.assign(s,newDaySchedule(s.shop,s.rep,s.order.at(-1)));openVisit();feedback=move?'Welcome to The Gilded Gear. A new business day begins.':'A new business day begins.';render(true);return true}
 const anchors=[
  {minute:480,brightness:.84,contrast:1.02,sepia:.02,sat:.88,glass:[18,49,97,.13],wash:[97,164,235,.12],sun:[141,190,239,.11],lamp:.5,fire:.52,glow:.18},
  {minute:720,brightness:1.12,contrast:.98,sepia:.015,sat:1.02,glass:[103,166,225,.08],wash:[190,217,255,.18],sun:[224,234,255,.19],lamp:.22,fire:.38,glow:.12},
@@ -539,7 +555,9 @@ function renderScene(reset=false){const room=s.shop==='shop-2',scene=$('scene'),
  $('phase').textContent=active?period+' · '+(s.phase==='buy'?'Buying':'Selling'):'Evening · Closed';
  if(!active){sprite.className='customer away';lastCustomer=''}else if(lastCustomer!==key){const p=person(),gilded=p.tier===2,k=p.sprite-(gilded?12:0);sprite.className='customer'+(gilded?' gilded-visitor':'');sprite.style.backgroundPosition=(k%4)/3*100+'% '+Math.floor(k/4)*(gilded?25:50)+'%';sprite.setAttribute('role','img');sprite.setAttribute('aria-label',person().name);void sprite.offsetWidth;sprite.classList.add('enter');lastCustomer=key}
  const onCounter=$('counter-object');onCounter.className='counter-object'+(g?'':' empty');onCounter.textContent='';onCounter.disabled=!g;if(g){position(onCounter,g);onCounter.title=g.name;onCounter.setAttribute('aria-label',g.name);onCounter.onclick=()=>showDialog(g.name,[picture(g,'dialog-photo'),el('p',clue(x),x.appraised?'reveal':'reference'),...(g.component?[]:[guideView(g,false,x)])])}else onCounter.onclick=null;
- shelves();restorationDisplays();[...$('timeline').children].forEach((e,i)=>e.classList.toggle('done',i<=s.served));$('count').textContent=s.served+' / 9 customers served';
+ shelves();restorationDisplays();const timeline=$('timeline'),count=s.order.length;
+ if(timeline.children.length!==count+1){timeline.replaceChildren(...Array.from({length:count+1},()=>el('span')));timeline.style.gridTemplateColumns='repeat('+(count+1)+',1fr)'}
+ [...timeline.children].forEach((e,i)=>e.classList.toggle('done',i<=s.served));$('count').textContent=s.served+' / '+count+' customers served';
 }
 function form(p,label,defaultValue,max,fn,disabled=false){const wrap=el('div','','offerform'),lab=el('label',label),input=el('input');input.type='number';input.min='1';input.max=String(Math.max(1,max));input.step='1';input.value=disabled?'':String(Math.max(1,defaultValue));input.id='offer-input';lab.setAttribute('for',input.id);wrap.append(lab,input);const submit=()=>{if(!fn(Number(input.value))){feedback='Enter a valid whole-pound amount within your available funds.';render()}};btn(wrap,'Make offer',submit,'primary',disabled);input.disabled=disabled;input.onkeydown=e=>{if(e.key==='Enter'&&!disabled)submit()};p.append(wrap)}
 // The suggestion is derived from the active offered UID. Hidden value is never read before appraisal.
@@ -710,10 +728,10 @@ function journalDialog(page=currentJournalPage){
 
 if(typeof matchMedia==='function'){const fitMedia=matchMedia('(min-width:801px) and (min-height:480px) and (max-height:800px)');fitMedia.addEventListener?.('change',()=>{const guide=document.querySelector('#trade-panel .price-guide');if(guide)guide.open=!fitMedia.matches})}
 function render(reset=false){if(typeof window!=='undefined')window.CogsAudio?.location(s.shop);stats();renderScene(reset);const p=$('trade-panel');p.replaceChildren();if(s.phase==='buy')buyView(p);else if(s.phase==='market')marketView(p);else summary(p);$('feedback').textContent=feedback;ensureShopInvitation();save();if(shopInvitationPending())relocationDialog();else if(auctionInvitationPending())auctionInvitationDialog();else $('dialog-close').disabled=false}
-function help(){showDialog('Running '+shopConfig().name,[...(s.shop==='shop-2'?[el('p','The Gilded Gear welcomes established merchants, engineers, professionals and collectors. Higher reputation attracts more of them; familiar visitors still return.','reference')]:[]),el('p','Nine different customers visit every day. Empty shelves attract more sellers; stocked shelves attract more buyers. Either can arrive at any time. A completed trade or refusal moves the clock; inspecting and appraising do not.'),el('p','Selling shelves and backroom capacity depend on your active shop; items carry over. First acquisitions unlock journal entries permanently, and genuine appraisals confirm specimens. Trade successfully to earn 10 XP. Every 30 XP raises knowledge: condition clues, authenticity hints, then estimated rarity and value. Better knowledge also improves purchase negotiations.'),el('p','Appraisals reveal condition, authenticity, type rarity and a resale estimate. The fee starts at £15; every three completed paid appraisals reduces it by £1, down to £5. Each appraisal certifies one specific item; the price guide is reference only.'),el('p','Keep up to '+favoriteCapacity()+' favorites in the separate locked cabinet. They are never offered to buyers or liquidated for rent. Backroom stock may also be liquidated after selling stock if rent remains unpaid. The shop continues until it can no longer cover rent. Later shops are not yet open.')])}
+function help(){showDialog('Running '+shopConfig().name,[...(s.shop==='shop-2'?[el('p','The Gilded Gear welcomes established merchants, engineers, professionals and collectors. Higher reputation attracts more of them; familiar visitors still return.','reference')]:[]),el('p','The shop opens at 8 AM and closes at 5 PM. Visits typically last 30–45 in-game minutes and familiar customers may return later in the day. Empty shelves attract more sellers; stocked shelves attract more buyers. Either can arrive at any time. A completed trade or refusal moves the clock; inspecting and appraising do not.'),el('p','Selling shelves and backroom capacity depend on your active shop; items carry over. First acquisitions unlock journal entries permanently, and genuine appraisals confirm specimens. Trade successfully to earn 10 XP. Every 30 XP raises knowledge: condition clues, authenticity hints, then estimated rarity and value. Better knowledge also improves purchase negotiations.'),el('p','Appraisals reveal condition, authenticity, type rarity and a resale estimate. The fee starts at £15; every three completed paid appraisals reduces it by £1, down to £5. Each appraisal certifies one specific item; the price guide is reference only.'),el('p','Keep up to '+favoriteCapacity()+' favorites in the separate locked cabinet. They are never offered to buyers or liquidated for rent. Backroom stock may also be liquidated after selling stock if rent remains unpaid. The shop continues until it can no longer cover rent. Later shops are not yet open.')])}
 $('auction-button').onclick=auctionDialog;$('upgrades-button').onclick=relocationDialog;$('backroom-button').onclick=backroomDialog;$('journal-button').onclick=()=>journalDialog();$('dialog-close').onclick=()=>{if(!auctionInvitationPending()&&!shopInvitationPending())$('dialog').close()};$('dialog').oncancel=e=>{if(auctionInvitationPending()||shopInvitationPending())e.preventDefault()};$('dialog').onclose=()=>{if(shopInvitationPending())relocationDialog();else if(auctionInvitationPending())auctionInvitationDialog()};$('prize-case').onclick=()=>inventoryDialog(0);$('prize-case-2').onclick=()=>inventoryDialog(1);$('workbench-button').onclick=workbenchDialog;$('help').onclick=help;$('restart').onclick=confirmRestart;$('ledger-button').onclick=()=>showDialog('Shop ledger',s.ledger.map(x=>el('p',x,'ledger-line')));
 
-for(let i=0;i<=9;i++)$('timeline').append(el('span'));if(typeof window==='undefined')render(true);
+if(typeof window==='undefined')render(true);
 
 </script><script src="./audio.js" defer></script><script src="./start.js" defer></script><script src="./branding/clockwork.js" defer></script></body></html>
 

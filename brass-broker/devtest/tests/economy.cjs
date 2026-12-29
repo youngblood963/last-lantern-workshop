@@ -53,14 +53,16 @@ const run=vm.runInContext(`(()=>{
      if(s.served===served&&s.phase==='market'){const counter=s.visit.counter;if(counter!==null&&(counter>=paid||obs.suspicious||s.cash<rent()*2||s.stock.length>=capacity()-1))sell(counter);else skipBuyer()}
    }
  }
- return (seed,policy,days,withAuctions)=>{
-   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();openVisit();
+ return (seed,policy,days,withAuctions,fixedShop)=>{
+   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();if(fixedShop==='shop-2'){s.shop=fixedShop;s.cash=500;s.xp=120;
+       if(typeof newDaySchedule==='function')Object.assign(s,newDaySchedule(s.shop,s.rep));else s.order=dailyOrder(s.shop,s.rep);
+   }const startingCash=s.cash;openVisit();
    const gross=[],genuine=[],daily={},results={day5:null,day10:null,day15:null,move:null,ended:null};
    let rentPaid=0,relocationPaid=0,profit=0;const dailyShop1=[];const auctionDays=[];const visits={buyers:0,sellers:0,emptyBuyers:0,fullShelfSellers:0,fullStorageSellers:0,stockSum:0};
    const snapshot=()=>({cash:s.cash,stock:s.stock.length,backroom:s.backroom.length,xp:s.xp,fees:s.testFees,rent:rentPaid,relocation:relocationPaid,reserve:rent(),bid30:s.cash>=30+rent()&&s.backroom.length<backroomCapacity(),net:profit-s.testFees-s.expenses,operatingNet:profit-s.testFees-rentPaid,bought:s.bought,sold:s.sold,shop:s.shop,margin:gross.slice(),genuine:genuine.slice(),bad:s.badBuys});
    while(s.day<=days&&s.phase!=='end'){
      if([5,10,15,20,30].includes(s.day))results['day'+s.day]=snapshot();
-     const startDay={shop:s.shop,day:s.day,margin:gross.length,profit,fees:s.testFees,rent:rentPaid,sold:s.sold};
+     const startDay={shop:s.shop,day:s.day,margin:gross.length,profit,fees:s.testFees,rent:rentPaid,sold:s.sold,bought:s.bought};
      // Explicitly decline without generating lots, preserving the original no-auction RNG path.
      if(auctionInvitationPending()){
        if(withAuctions&&policy!=='careless'&&s.cash>=rent()+30&&s.backroom.length<backroomCapacity()){
@@ -74,20 +76,20 @@ const run=vm.runInContext(`(()=>{
      if(withAuctions)while(s.backroom.length&&s.stock.length<capacity())moveToShelf(s.backroom[0].uid);
      while(s.phase==='buy'||s.phase==='market'){
        const before=s.served,prior=s.revenue,target=s.phase==='market'?buyerItem():null;
-       if(s.shop==='rusty-cog'){visits.stockSum+=s.stock.length;if(s.phase==='market'){visits.buyers++;if(!target)visits.emptyBuyers++}else{visits.sellers++;if(s.stock.length===capacity())visits.fullShelfSellers++;if(inventoryFull())visits.fullStorageSellers++}}
+       if(fixedShop||s.shop==='rusty-cog'){visits.stockSum+=s.stock.length;if(s.phase==='market'){visits.buyers++;if(!target)visits.emptyBuyers++}else{visits.sellers++;if(s.stock.length===capacity())visits.fullShelfSellers++;if(inventoryFull())visits.fullStorageSellers++}}
        decision(policy,roll);
        if(s.revenue>prior&&target){const margin=s.revenue-prior-target.paid;profit+=margin;gross.push(margin);if(target.auth===2&&lookup(target.id).tier<=1)genuine.push(margin)}
        if(s.served===before){if(s.phase==='buy')pass();else skipBuyer();}
        if(withAuctions&&s.served>0&&s.phase!=='market')while(s.backroom.length&&s.stock.length<capacity())moveToShelf(s.backroom[0].uid);
      }
      if(s.phase==='closed'){
-       const d=s.day,move=canRelocate();if(move&&!results.move)results.move=d+1;
+       const d=s.day,move=!fixedShop&&canRelocate(),served=s.served,buys=s.bought-startDay.bought,display=s.stock.length;if(move&&!results.move)results.move=d+1;
        const stockBefore=[...s.stock,...s.backroom],revBefore=s.revenue,expenseBefore=s.expenses;
-       closeDay(move);
+       ensureShopInvitation();if(!move&&shopInvitationPending())decideRelocation("later");else closeDay(move);
        if(move)relocationPaid+=shops[1].fee;rentPaid+=s.expenses-expenseBefore-(move?shops[1].fee:0);
        if(s.revenue>revBefore){const retained=new Set([...s.stock,...s.backroom].map(x=>x.uid));const disposed=stockBefore.filter(x=>!retained.has(x.uid));profit+=s.revenue-revBefore-disposed.reduce((a,x)=>a+x.paid,0)}
-       if(!valid(s)||s.cash!==START+s.revenue-s.cost-s.testFees-s.expenses)throw Error('accounting or validity '+seed+' '+policy+' '+d);
-       if(startDay.shop==='rusty-cog')dailyShop1.push({day:d,net:profit-startDay.profit-(s.testFees-startDay.fees)-(rentPaid-startDay.rent),margins:gross.slice(startDay.margin),sales:gross.length-startDay.margin});
+       if(!valid(s)||s.cash!==startingCash+s.revenue-s.cost-s.testFees-s.expenses)throw Error('accounting or validity '+seed+' '+policy+' '+d);
+       if(fixedShop||startDay.shop==='rusty-cog')dailyShop1.push({day:d,served,buys,display,net:profit-startDay.profit-(s.testFees-startDay.fees)-(rentPaid-startDay.rent),margins:gross.slice(startDay.margin),sales:gross.length-startDay.margin});
        if(s.phase==='end')results.ended=d;
      }
    }
@@ -97,15 +99,15 @@ const run=vm.runInContext(`(()=>{
 const pct=(a,b)=>Math.round(1000*a/b)/10;
 function q(a,p){if(!a.length)return null;a=[...a].sort((a,b)=>a-b);return a[Math.floor((a.length-1)*p)]}
 const spread=a=>[q(a,.1),q(a,.5),q(a,.9)];
-const summaries=[];
+const summaries=[],fixedShop=process.argv.find(a=>a.startsWith('--shop='))?.split('=')[1]??null;
 for(const policy of ['casual','beginner','cautious','careless']){
- const trials=Array.from({length:count},(_,i)=>run(startSeed+i,policy,days,process.argv.includes('--auction'))),summary={policy,count,seedStart:startSeed,seedEnd:startSeed+count-1};
+ const trials=Array.from({length:count},(_,i)=>run(startSeed+i,policy,days,process.argv.includes('--auction'),fixedShop)),summary={policy,count,seedStart:startSeed,seedEnd:startSeed+count-1};
  for(const d of [5,10,15,20,30].filter(d=>d<=days)){
    const a=trials.map(t=>t['day'+d]).filter(Boolean);
    summary['day'+d]={reach:pct(a.length,count),liquid45:pct(a.filter(x=>x.cash>=45).length,count),bid30:pct(a.filter(x=>x.bid30).length,count),cash:spread(a.map(x=>x.cash)),stock:spread(a.map(x=>x.stock+x.backroom)),net:spread(a.map(x=>x.net)),operatingNet:spread(a.map(x=>x.operatingNet)),relocationFees:spread(a.map(x=>x.relocation)),fees:spread(a.map(x=>x.fees)),rent:spread(a.map(x=>x.rent)),grossMargins:spread(a.flatMap(x=>x.margin)),genuineOrdinaryMargins:spread(a.flatMap(x=>x.genuine)),xp:spread(a.map(x=>x.xp)),bad:spread(a.map(x=>x.bad))};
  }
  const daysData=trials.flatMap(t=>t.dailyShop1),early=daysData.filter(x=>x.day<=4),margins=early.flatMap(x=>x.margins),mean=a=>a.length?Math.round(10*a.reduce((p,c)=>p+c,0)/a.length)/10:null;
- summary.earlyBusiness={days:early.length,grossProfitPerSaleMean:mean(margins),grossProfitPerSaleMedian:q(margins,.5),salesPerDayMean:mean(early.map(x=>x.sales)),dailyNetMean:mean(early.map(x=>x.net)),dailyNetMedian:q(early.map(x=>x.net),.5),lossSales:pct(margins.filter(x=>x<0).length,margins.length),negativeDays:pct(early.filter(x=>x.net<0).length,early.length)};
+ summary.shop=fixedShop??'campaign';summary.fullShop={days:daysData.length,visitsPerDay:mean(daysData.map(x=>x.served)),purchasesPerDay:mean(daysData.map(x=>x.buys)),salesPerDay:mean(daysData.map(x=>x.sales)),displayAtClose:mean(daysData.map(x=>x.display)),netMean:mean(daysData.map(x=>x.net)),netMedian:q(daysData.map(x=>x.net),.5),negativeDays:pct(daysData.filter(x=>x.net<0).length,daysData.length)};summary.earlyBusiness={days:early.length,grossProfitPerSaleMean:mean(margins),grossProfitPerSaleMedian:q(margins,.5),salesPerDayMean:mean(early.map(x=>x.sales)),dailyNetMean:mean(early.map(x=>x.net)),dailyNetMedian:q(early.map(x=>x.net),.5),lossSales:pct(margins.filter(x=>x<0).length,margins.length),negativeDays:pct(early.filter(x=>x.net<0).length,early.length)};
  const totals=trials.reduce((s,t)=>{for(const k of Object.keys(t.visits))s[k]=(s[k]||0)+t.visits[k];return s},{}),visitCount=totals.buyers+totals.sellers;
  summary.inventoryFlow={buyerShare:pct(totals.buyers,visitCount),emptyBuyerShare:pct(totals.emptyBuyers,totals.buyers),fullShelfSellerShare:pct(totals.fullShelfSellers,totals.sellers),fullStorageSellerShare:pct(totals.fullStorageSellers,totals.sellers),meanOccupied:Math.round(100*totals.stockSum/visitCount)/100};
  summary.auctionDay5={attended:pct(trials.filter(t=>t.auctionDays.some(a=>a.day===5)).length,count),won:pct(trials.filter(t=>t.auctionDays.some(a=>a.day===5&&a.won)).length,count)};summary.shop1DailyNet=spread(daysData.map(x=>x.net));summary.relocation=pct(trials.filter(t=>t.move&&t.move<=days).length,count);summary.relocationDays=spread(trials.map(t=>t.move).filter(d=>d&&d<=days));summary.ended=pct(trials.filter(t=>t.ended).length,count);
@@ -119,4 +121,12 @@ if(process.argv.includes('--verify')){
  assert.ok(cautious.day5.genuineOrdinaryMargins[1]>=10 && cautious.day5.genuineOrdinaryMargins[1]<=25);
  assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.earlyBusiness.dailyNetMean<=3 && careless.earlyBusiness.dailyNetMedian<0 && careless.earlyBusiness.lossSales>=20 && careless.ended>=30);
  assert.ok(cautious.relocation>0 && casual.relocationDays[1]>=12&&casual.relocationDays[1]<=30);
+}
+
+if(process.argv.includes('--traffic-verify')){
+ const [casual,beginner,cautious,careless]=summaries;
+ for(const row of summaries){assert.ok(row.fullShop.visitsPerDay>=12&&row.fullShop.visitsPerDay<=18);assert.ok(row.earlyBusiness.lossSales>0&&row.earlyBusiness.negativeDays>0)}
+ assert.ok(cautious.earlyBusiness.dailyNetMean>casual.earlyBusiness.dailyNetMean&&casual.earlyBusiness.dailyNetMean>careless.earlyBusiness.dailyNetMean);
+ assert.ok(casual.earlyBusiness.dailyNetMean>0&&cautious.earlyBusiness.dailyNetMean>0&&careless.earlyBusiness.lossSales>casual.earlyBusiness.lossSales);
+ assert.ok(cautious.day5.bid30>careless.day5.bid30);
 }

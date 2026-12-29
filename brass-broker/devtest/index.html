@@ -450,12 +450,14 @@ function newDaySchedule(shop,rep,previous=null){
  const visitDurations=planDurations(),order=dailyOrder(shop,rep,visitDurations.length,previous);
  return {visitDurations,order,intents:Array(order.length).fill(null)}
 }
-// Roll intent when a visitor arrives, based only on sellable shelf occupancy.
+// A larger room must not make the same sellable assortment less attractive.
+// The six-shelf storefront is the reference display; never exceed the established 6/9 buyer cap.
 function inventoryBuyerWeight(count,cap){
  if(count===0)return 2;
- if(count/cap<=1/3)return 3;
- if(count/cap<=2/3)return 4;
- if(count<cap)return 5;
+ const reference=Math.min(cap,shops[0].capacity);
+ if(count/reference<=1/3)return 3;
+ if(count/reference<=2/3)return 4;
+ if(count<reference)return 5;
  return 6;
 }
 function fresh(){return {version:2,shop:'rusty-cog',day:1,phase:'buy',served:0,minute:start,...newDaySchedule('rusty-cog',50),cash:START,rep:50,xp:0,stock:[],prize:null,backroom:[],auctions:[],journal:{},ledger:['Opened with '+money(START)+' in the till.'],visit:null,nextId:1,bought:0,sold:0,appraisals:0,testFees:0,expenses:0,revenue:0,cost:0,badBuys:0}}

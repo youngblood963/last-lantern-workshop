@@ -11,9 +11,10 @@ def draw(locator,filename):
     info=locator.evaluate("""async el=>{const url=getComputedStyle(el).backgroundImage.match(/^url\\(["']?(.*?)["']?\\)$/)?.[1];if(!url)return null;const im=new Image();im.src=url;await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]}""")
     assert info and info[0].endswith('/'+filename) and info[1]>0 and info[2]>0,info
     before=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
+    original=locator.evaluate("el=>el.style.backgroundImage")
     locator.evaluate("(el)=>el.style.backgroundImage='none'")
     after=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
-    locator.evaluate("(el)=>el.style.removeProperty('background-image')")
+    locator.evaluate("(el,original)=>el.style.backgroundImage=original",original)
     changed=sum(1 for px in ImageChops.difference(before,after).getdata() if max(px)>12)
     assert changed>100,(filename,changed)
     return changed
@@ -29,12 +30,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp'))
+        known=any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     page.goto(file.as_uri())
     decode_assets()
@@ -78,15 +79,15 @@ with sync_playwright() as p:
     assert page.locator('#offer-input').is_disabled() and page.locator('#offer-input').input_value()==''
     print('PASS appraisal-aware live UID purchase suggestions, £41 to £1, £80 to £54, reload and no cash')
     # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
-    for i in range(30):
+    for i in range(50):
         asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
         if asset is None:
             assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
             assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
         else:
-            draw(page.locator('.item-photo'),'merchandise.webp')
-            draw(page.locator('#counter-object'),'merchandise.webp')
-    print('PASS 30 merchandise counter/panel states')
+            draw(page.locator('.item-photo'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
+            draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
+    print('PASS 50 merchandise counter/panel states')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order=[p.id,...s.order.filter(id=>id!==p.id)].slice(0,9);s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:80,craft:2,value:2,paid:36});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
@@ -119,6 +120,17 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/rusty-cog-mobile.png',full_page=True)
     assert not errors,errors
+    page.set_viewport_size({'width':1440,'height':900})
+    for shop in ['rusty-cog','shop-2']:
+        page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=500;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:25,min:20,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(25))throw Error('purchase failed')}""",shop)
+        draw(page.locator('.shelf-slot.occupied'),'merchandise-extension.webp')
+        page.evaluate("""()=>{const uid=s.stock[0].uid;if(!moveToBackroom(uid)||!moveToShelf(uid)||!keep(uid))throw Error('storage failed')}""")
+        draw(page.locator('#prize-art'),'merchandise-extension.webp')
+        page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:40,max:60,attempts:0,counter:null};render(true)}""")
+        draw(page.locator('#counter-object'),'merchandise-extension.webp')
+        page.evaluate("""()=>{if(!sell(40)||!s.journal.cufflinks)throw Error('New merchandise sale failed')}""")
+    print('PASS new merchandise purchase, shelf, cabinet, storage and resale in both shops')
+    page.set_viewport_size({'width':390,'height':844})
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
     page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
     assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()
@@ -130,6 +142,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
     assert page.locator('.auction-box.open').count()==3
+    assert abs(page.locator('.auctioneer').evaluate('e=>e.getBoundingClientRect().width/e.getBoundingClientRect().height')-2/3)<.02
     page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')
     page.get_by_role('button',name='Bank box 3 · open',exact=True).click()
     assert page.get_by_text('This lot opens after the current lot is settled.').is_visible()
@@ -204,7 +217,7 @@ with sync_playwright() as p:
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
-    page.get_by_role('button',name='Journal 0/30').click()
+    page.get_by_role('button',name='Journal 0/50').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
     assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
@@ -213,12 +226,12 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £15').click()
     page.get_by_role('button',name='Pay £40').click()
-    page.get_by_role('button',name='Journal 1/30').click()
+    page.get_by_role('button',name='Journal 1/50').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
     assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5
     page.screenshot(path='/tmp/rusty-cog-journal-revealed-desktop.png')
-    for n in [6,4,4,5,3,2]:
+    for n in [6,6,4,4,4,5,5,3,3,2,2]:
         page.get_by_role('button',name='Next',exact=True).click()
         assert page.locator('.journal-card').count()==n
         assert page.locator('.journal-plate .journal-art.silhouette').count()==n
@@ -228,9 +241,9 @@ with sync_playwright() as p:
     assert page.locator('.journal-paper').evaluate('e=>e.scrollWidth<=e.clientWidth')
     page.screenshot(path='/tmp/rusty-cog-journal-mobile.png')
     page.set_viewport_size({'width':1440,'height':900})
-    for j in range(7):
+    for j in range(12):
         page.evaluate('j=>{s.journal={};journalDialog(j)}',j)
-        assert page.locator('.journal-plate .journal-art.silhouette').count()==[6,6,4,4,5,3,2][j]
+        assert page.locator('.journal-plate .journal-art.silhouette').count()==[6,6,6,4,4,4,5,5,3,3,2,2][j]
         page.locator('.journal-plate').screenshot(path=f'/tmp/merch-hidden-{j+1}.png')
         page.evaluate('j=>{for(const g of journalPages()[j])s.journal[g.id]={best:3};journalDialog(j)}',j)
         assert page.locator('.journal-plate .journal-art.silhouette').count()==0

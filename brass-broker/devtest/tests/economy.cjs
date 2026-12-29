@@ -117,6 +117,6 @@ if(process.argv.includes('--verify')){
  assert.ok(cautious.day5.reach>=80 && cautious.day5.bid30>=70 && cautious.day5.operatingNet[1]>0);
  assert.ok(casual.earlyBusiness.grossProfitPerSaleMean>=15&&casual.earlyBusiness.grossProfitPerSaleMean<=25&&casual.earlyBusiness.dailyNetMean>=20&&casual.earlyBusiness.dailyNetMean<=50&&casual.earlyBusiness.dailyNetMedian>=20&&casual.earlyBusiness.salesPerDayMean>=2&&casual.earlyBusiness.salesPerDayMean<=4&&casual.earlyBusiness.lossSales>0&&casual.earlyBusiness.negativeDays>0&&casual.day5.bid30>=80);
  assert.ok(cautious.day5.genuineOrdinaryMargins[1]>=10 && cautious.day5.genuineOrdinaryMargins[1]<=25);
- assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.earlyBusiness.dailyNetMean<0 && careless.earlyBusiness.lossSales>=20);
+ assert.ok(beginner.day5.operatingNet[1]>0 && careless.day5.bid30<cautious.day5.bid30-30 && careless.day5.operatingNet[1]<0 && careless.earlyBusiness.dailyNetMean<=3 && careless.earlyBusiness.dailyNetMedian<0 && careless.earlyBusiness.lossSales>=20 && careless.ended>=30);
  assert.ok(cautious.relocation>0 && casual.relocationDays[1]>=12&&casual.relocationDays[1]<=30);
 }

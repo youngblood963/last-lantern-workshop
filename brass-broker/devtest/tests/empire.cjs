@@ -37,14 +37,14 @@ group('rival full layout capacities exactly 6, 12, 20 plus four portfolio positi
  }
 });
 group('Sovereign rival winning lot pays actual cash and receives exact goods once',()=>{
- reset(771);r("s.shop='shop-3';s.cash=100000;s.xp=270;s.day=5;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ reset(771);r("s.shop='shop-3';s.cash=100000;s.xp=270;s.day=3;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
  yes('chooseAuctionInvitation("attend")');assert.ok(r('auctionToday().lots.some(l=>l.rivalStore==="imperial-cabinet")'));assert.equal(r('valid(s)'),true);
  while(!r('currentLot()?.rivalStore'))yes('withdrawLot(currentLot().id,currentLot().bid)');
  const before=state(),lot=r('currentLot().id'),bid=r('currentLot().bid');yes('withdrawLot('+lot+','+bid+')');const after=state(),award=after.auctions[0].lots[lot-1].rivalAward;
  assert.equal(award.paid,bid);assert.equal(after.empire.businesses['imperial-cabinet'].cash,before.empire.businesses['imperial-cabinet'].cash-bid);assert.equal(after.cash,before.cash);assert.ok(award.received.every(uid=>after.empire.businesses['imperial-cabinet'].backroom.some(x=>x.uid===uid)));no('withdrawLot('+lot+','+bid+')');assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),after);
 });
 group('automatic maximum settles with one debit, bounded by player reserve',()=>{
- reset(172);r("s.shop='shop-3';s.cash=100000;s.day=5;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");yes('chooseAuctionInvitation("attend")');const before=state();
+ reset(172);r("s.shop='shop-3';s.cash=100000;s.day=3;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");yes('chooseAuctionInvitation("attend")');const before=state();
  no('bidLot(currentLot().id,currentLot().bid,s.cash,true)');assert.deepEqual(state(),before);
  yes('bidLot(currentLot().id,currentLot().bid,20000,true)');const a=state(),lot=a.auctions[0].lots[0];assert.equal(lot.status,'won');assert.equal(a.cash,before.cash-lot.paid);assert.equal(a.backroom.length,1);assert.equal(r('valid(s)'),true);
 });

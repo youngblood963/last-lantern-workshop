@@ -31,6 +31,8 @@ def enter_game(page):
     else:
         page.locator('#new-game').click()
         if page.locator('#new-game-confirm').is_visible():page.locator('#new-game-yes').click()
+        for label in ('Continue to your apartment','Read the Gazette','Review the opportunity','Accept acquisition'):
+            page.get_by_role('button',name=label,exact=True).click()
     page.locator('#game-shell').wait_for(state='visible')
 def audio_wait(page,title):
     page.wait_for_function("""title=>window.CogsAudio.track===title&&CogsAudio.media?.dataset.cogsTrack===title&&!CogsAudio.media.paused&&CogsAudio.media.volume>0""",arg=title,timeout=12000)
@@ -85,7 +87,7 @@ def test_audio():
             page.locator('#dialog [data-audio-options]').click()
             assert page.locator('#audio-dialog').is_visible()
             page.locator('#audio-close').click();assert page.locator('#dialog').is_visible();page.locator('#dialog-close').click()
-            page.evaluate("window._gearMusic=CogsAudio.media;s.day=5;s.served=0;s.minute=480;openVisit();render()")
+            page.evaluate("window._gearMusic=CogsAudio.media;s.day=3;s.served=0;s.minute=480;openVisit();render()")
             assert page.get_by_role('button',name='Attend Auction').is_visible()
             page.get_by_role('button',name='Attend Auction').click()
             assert page.evaluate('CogsAudio.media===window._gearMusic')
@@ -106,3 +108,4 @@ def test_audio():
             page.close()
         browser.close()
 if __name__=='__main__':test_audio()
+

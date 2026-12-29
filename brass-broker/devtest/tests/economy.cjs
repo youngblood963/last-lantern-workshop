@@ -44,7 +44,8 @@ const run=vm.runInContext(`(()=>{
    const snapshot=()=>({cash:s.cash,stock:s.stock.length,backroom:s.backroom.length,xp:s.xp,fees:s.testFees,rent:rentPaid,relocation:relocationPaid,reserve:rent(),bid30:s.cash>=30+rent()&&s.backroom.length<backroomCapacity(),net:profit-s.testFees-s.expenses,operatingNet:profit-s.testFees-rentPaid,bought:s.bought,sold:s.sold,shop:s.shop,margin:gross.slice(),genuine:genuine.slice(),bad:s.badBuys});
    while(s.day<=days&&s.phase!=='end'){
      if([5,10,15].includes(s.day))results['day'+s.day]=snapshot();
-     // No auction bidding: tests whether ordinary trading alone sustains progression.
+     // Explicitly decline without generating lots, preserving the original no-auction RNG path.
+     if(auctionInvitationPending())chooseAuctionInvitation('skip');
      while(s.phase==='buy'||s.phase==='market'){
        const before=s.served,prior=s.revenue,target=s.phase==='market'?buyerItem():null;
        decision(policy,roll);

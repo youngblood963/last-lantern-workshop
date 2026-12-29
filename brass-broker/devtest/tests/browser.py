@@ -121,7 +121,13 @@ with sync_playwright() as p:
     assert not errors,errors
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
     page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
-    page.get_by_role('button',name='Auction today').click()
+    assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()
+    page.keyboard.press('Escape')
+    assert page.get_by_role('button',name='Attend Auction').is_visible()
+    assert page.get_by_role('button',name='Close',exact=True).is_disabled()
+    page.reload()
+    assert page.get_by_role('button',name='Attend Auction').is_visible()
+    page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
     assert page.locator('.auction-box.open').count()==3
     page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')
@@ -143,6 +149,19 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
+    # A separate scheduled opening in Shop Two; skip is explicit and persistent.
+    page.evaluate("()=>{s=fresh();s.shop='shop-2';s.day=10;s.cash=0;openVisit();render(true)}")
+    assert page.get_by_text('Day 10 — Bank auction invitation').is_visible()
+    page.get_by_role('button',name='Skip Auction').click()
+    assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
+    page.reload()
+    assert not page.get_by_role('button',name='Attend Auction').is_visible()
+    page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:1100,value:1100,paid:500});s.order=[people[0].id,...s.order.filter(id=>id!==people[0].id)].slice(0,9);const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
+    assert page.evaluate("s.visit.opening>644 && s.visit.max>=s.visit.opening")
+    quote=page.evaluate('JSON.stringify(s.visit)')
+    page.reload()
+    assert page.evaluate('JSON.stringify(s.visit)')==quote
+    print('PASS automatic auction invitation and uncapped legendary quote persist across reload')
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=200;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:40,min:20,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")

@@ -31,12 +31,12 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known=r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
     def decode_assets():
-        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
+        sizes=page.evaluate('''async()=>Promise.all(['shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','branding/cogs-and-coin-static.png','rooms/gilded-gear.webp','rooms/gilded-gear-display.webp','rooms/gilded-gear-broad-shelves.webp','interface/wood-materials.webp','rooms/estate-auction.webp','rooms/auction-room.webp','rooms/box-1.webp','rooms/box-2.webp','rooms/box-3.webp','journal-art/journal-pages.webp','merchandise-extension.webp','journal-art/journal-extension.webp'].map(async f=>{const im=new Image();im.src='./'+f;await im.decode();return [im.naturalWidth,im.naturalHeight]}))''')
         assert all(w>0 and h>0 for w,h in sizes),sizes
     setup_audio_routes(page)
     page.goto(file.as_uri())
@@ -326,9 +326,10 @@ with sync_playwright() as p:
     fit.goto(file.as_uri())
     enter_game(fit)
     def assert_fit():
-        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
+        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),panelScroll:panel.scrollHeight,panelClient:panel.clientHeight,controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
         assert report['scroll']<=report['height']+1 and report['body']<=report['height']+1,report
         assert report['fit'] and report['controls'],report
+        assert report['panelScroll']<=report['panelClient']+2,report
         assert abs(report['aspect']-1672/941)<0.025,report
     for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
         fit.set_viewport_size({'width':w,'height':h})
@@ -347,7 +348,7 @@ with sync_playwright() as p:
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.
     fit.set_viewport_size({'width':1440,'height':900})
-    for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[4.8,-.4,-7.2,3.3,.4,-4.9,-3.2,-.7,5.4,-4.4,-.5,7.0])]:
+    for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[3.7]*3+[-12.2]*3+[-5.3]*3+[14]*3)]:
         fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null)[i]));render(true)}""",shop)
         slots=fit.locator('.shelf-slot.occupied')
         assert slots.count()==len(angles)
@@ -379,6 +380,52 @@ with sync_playwright() as p:
     fit.screenshot(path='/tmp/gilded-gear-full-mobile.png')
     fit.evaluate('()=>{s.stock=s.stock.slice(0,5);renderScene(true)}')
     fit.screenshot(path='/tmp/gilded-gear-partial-mobile.png')
+    # Visual-only interface and broadened shelf verification with genuine browser captures.
+    import base64
+    fit.set_viewport_size({'width':1440,'height':900})
+    for shop in ('rusty-cog','shop-2'):
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?152:62;s.order=dailyOrder(shop,s.rep);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("document.fonts.ready")
+        assert_fit()
+        assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())
+        assert fit.locator('#game-shell').get_attribute('data-room')==shop
+        design=fit.evaluate("""()=>({font:getComputedStyle(document.querySelector('#shop-name')).fontFamily,loaded:document.fonts.check('20px "Playfair Display"'),wood:getComputedStyle(document.querySelector('.trade')).backgroundImage,woodPosition:getComputedStyle(document.querySelector('.trade')).backgroundPosition,heading:getComputedStyle(document.querySelector('#trade-panel h2')).fontSize,controls:[...document.querySelectorAll('#trade-panel .offerform,#trade-panel .button-row')].map(n=>n.getBoundingClientRect().bottom),panel:document.querySelector('#trade-panel').getBoundingClientRect().bottom,shelves:getComputedStyle(document.querySelector('#scene'),'::before').backgroundImage})""")
+        assert 'Playfair Display' in design['font'] and design['loaded'] and 'wood-materials.webp' in design['wood'],design
+        assert float(design['heading'].replace('px',''))>=22 and design['panel']-max(design['controls'])<60,design
+        assert fit.locator('.shelf-slot.occupied').count()==(12 if shop=='shop-2' else 6)
+        if shop=='shop-2':
+            assert 'gilded-gear-broad-shelves.webp' in design['shelves'] and '100%' in design['woodPosition'],design
+            assert fit.locator('#prize-art-2').is_visible()
+            assert fit.evaluate("capacity()===12&&backroomCapacity()===24&&favoriteCapacity()===2")
+            for first in (0,3,6,9):
+                xs=fit.locator('.shelf-slot.occupied').evaluate_all("els=>els.map(e=>parseFloat(e.style.left))")[first:first+3]
+                assert xs==sorted(xs) and len(set(xs))==3,xs
+        else:
+            assert '0%' in design['woodPosition'] and design['shelves']=='none',design
+        # Export representative screenshots from the isolated test state only.
+        # Compact JPEGs in PR log permit review without a shared workflow change.
+        if os.environ.get('GITHUB_EVENT_NAME')=='pull_request':
+            pic=Image.open(BytesIO(fit.screenshot(animations='disabled'))).convert('RGB')
+            pic.thumbnail((1120,700),Image.Resampling.LANCZOS)
+            buf=BytesIO();pic.save(buf,format='JPEG',quality=82)
+            encoded=base64.b64encode(buf.getvalue()).decode()
+            for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {shop} {i//4096:03d} {encoded[i:i+4096]}')
+        fit.evaluate("""()=>{const x=s.stock[0];s.visit={kind:'market',uid:x.uid,opening:48,max:65,attempts:0,counter:null};s.phase='market';render(true)}""")
+        assert_fit()
+        fit.locator('#trade-panel button').filter(has_text='Appraise').click()
+        assert_fit()
+        fit.locator('#backroom-button').click()
+        assert fit.get_by_role('dialog').is_visible()
+        fit.get_by_role('button',name='Close',exact=True).click()
+        fit.locator('#journal-button').click()
+        assert fit.get_by_role('dialog').is_visible()
+        fit.get_by_role('button',name='Close',exact=True).click()
+        fit.set_viewport_size({'width':390,'height':844})
+        assert fit.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert all(x.is_visible() for x in fit.locator('header .stat').all())
+        assert fit.locator('#trade-panel .button-row').is_visible()
+        fit.set_viewport_size({'width':1440,'height':900})
+        print('PASS polished interface',shop,'full shelf stock, buyer, seller, appraisal, inventory, journal and mobile stats')
     fit.close()
     # Verify all 20 new character sprites in the actual Tier II scene at both viewport sizes.
     import json

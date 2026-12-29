@@ -1,0 +1,139 @@
+/* Cogs & Coin — presentation only. All room coordinate and game state APIs remain intact. */
+@font-face{font-family:'Playfair Display';src:url('./playfair-display-regular.ttf') format('truetype');font-weight:400;font-display:swap}
+:root{
+ --display-serif:'Playfair Display',Georgia,'Times New Roman',serif;
+ --reading-serif:Georgia,'Times New Roman',serif;
+ --wood-position:left top;
+ --wood-surface:linear-gradient(110deg,#1b100b82,#1d120c9c 48%,#110a07bd),url('./wood-materials.webp');
+ --bevel:inset 0 1px 0 #c49a6170,inset 0 0 0 3px #170e08b5,inset 0 0 0 4px #88623985,0 4px 12px #0008;
+ --ink:#f7ead4;--muted:#dbc3a3;--line:#9b7549;--brass:#d7b379;
+}
+#game-shell[data-room='shop-2']{--wood-position:right top;--wood-surface:linear-gradient(115deg,#220f0b75,#24120d9c 48%,#180b08b5),url('./wood-materials.webp')}
+body{font:16px/1.38 var(--reading-serif);background:radial-gradient(ellipse at 50% 0,#37261b,#120b08 75%)}
+#game-shell header,#game-shell .trade,#game-shell .scene-tools{
+ background-image:var(--wood-surface);background-size:auto,200% auto;background-position:center,var(--wood-position);background-repeat:no-repeat,repeat-y;
+ border:1px solid #a9814c;border-radius:5px;box-shadow:var(--bevel);
+}
+#game-shell header{padding:9px 12px}
+#game-shell .brand-heading{display:contents}
+#game-brand-slot{min-width:0}
+#game-shell .brand-replay{border:1px solid #b78e52;border-radius:3px;background:#160f0a;box-shadow:inset 0 0 0 1px #352417}
+#game-shell .brand-shop{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;margin:0;gap:3px;min-width:0;border-left:1px solid #ac805366;padding:0 9px}
+#game-shell .brand-shop h1{font:400 clamp(18px,1.8vw,29px)/1.08 var(--display-serif);white-space:normal;color:#f3d9a5;text-shadow:0 2px 2px #100703}
+#game-shell .brand-shop span{font:11px/1.15 var(--reading-serif);text-align:center;color:#d4b997}
+#game-shell .topbar{display:grid;grid-template-columns:.7fr 1fr 1.5fr 1.2fr 1fr;align-items:stretch;gap:0;min-width:0}
+#game-shell .stat{display:flex;text-align:center;justify-content:center;align-items:center;padding:3px 5px;border-left:1px solid #ac805366;min-width:0;white-space:normal}
+#game-shell .stat strong{font:700 clamp(16px,1.55vw,23px)/1.1 var(--reading-serif);color:#f9e1b5;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#game-shell .stat small{font:12px/1.2 var(--reading-serif);color:#e1c7a1;margin-top:4px;white-space:normal}
+#game-shell .time-readout{min-width:0;text-align:center;padding:3px 8px;border-left:1px solid #ac805366}
+#game-shell #time{font:700 clamp(18px,2vw,28px)/1.05 var(--reading-serif);white-space:nowrap}
+#game-shell #phase{font:12px/1.2 var(--reading-serif);color:#e6c996;max-width:none}
+#game-shell .scene{border:2px solid #b69158;box-shadow:0 0 0 1px #4b2d14,0 5px 24px #0008;border-radius:4px}
+#game-shell .scene-tools{padding:7px 9px;margin:0;gap:6px}
+#game-shell .scene-tools .tools-left{gap:5px;flex:1;min-width:0}
+#game-shell .scene-tools .secondary{font:600 13px/1.1 var(--reading-serif);min-height:32px;padding:6px 9px}
+#game-shell #count{color:#f4d9ad;font-size:13px;white-space:nowrap}
+#game-shell .foot{color:#c2a789;font-size:12px}
+#game-shell .trade{padding:16px 17px;display:flex;flex-direction:column}
+#trade-panel{display:flex;flex-direction:column;align-items:stretch;flex:1;gap:8px}
+#trade-panel>*{flex-shrink:0;margin:0}
+#trade-panel .customer-label{font:400 clamp(20px,1.6vw,25px)/1.13 var(--display-serif);color:#f3d396;padding-bottom:7px;border-bottom:1px solid #ad805180}
+#trade-panel .quote{font:italic 16px/1.35 var(--reading-serif);color:#ffedce}
+#trade-panel .item-head{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;margin:3px 0;padding:8px 0;border-color:#ab80536b}
+#trade-panel .item-photo{width:110px}
+#trade-panel h2{font:400 24px/1.13 var(--display-serif);color:#ffdfac;overflow-wrap:anywhere;margin:0}
+#trade-panel .asking{font:700 20px/1.1 var(--reading-serif);color:#ffcf82;margin:7px 0 0}
+#trade-panel .clue,#trade-panel .reference,#trade-panel .reveal{font:15px/1.3 var(--reading-serif);color:#f6e4ca}
+#trade-panel .reference,#trade-panel .reveal{background:#130b08b5;border-left:2px solid #ba9054;border-radius:2px;padding:9px 10px}
+#trade-panel .reveal{border-color:#9fbb81;color:#e8f0cf}
+#trade-panel .notice,#trade-panel .small{font-size:13px;line-height:1.2;color:#ead0ad}
+#trade-panel .price-guide{font:13px/1.22 var(--reading-serif);margin:0;background:#160d08aa;border-color:#9e784b}
+#trade-panel .guide-line{font-size:13px}
+#trade-panel>.offerform{margin-top:auto;padding-top:9px;border-top:1px solid #bc915e7a;gap:7px}
+#trade-panel>.offerform label{font-size:14px;color:#f6dcb5}
+#trade-panel .button-row{margin:0;gap:7px;flex-wrap:nowrap}
+#trade-panel .button-row button{flex:1 1 0;min-width:0}
+#trade-panel>button:last-child{margin-top:auto}
+#trade-panel .summary-line{font-size:15px;padding:5px 0}
+#trade-panel .summary-line+button{margin-top:3px}
+#game-shell .feedback{font:14px/1.2 var(--reading-serif);color:#ffe1a3;margin:10px 0 0!important;padding-top:7px;border-color:#bc915e7a;min-height:0}
+#game-shell .feedback:empty{display:none}
+button.primary,button.secondary{
+ font-family:var(--reading-serif);border-radius:3px;transition:background-color .15s,border-color .15s,box-shadow .15s;
+}
+button.secondary{color:#f0dcb9;background:linear-gradient(#493021,#24160f);border:1px solid #9f7848;box-shadow:inset 0 1px 0 #c89f5f55,inset 0 -1px 0 #130b07,0 1px 3px #0007}
+button.primary{color:#201207;background:linear-gradient(#e3c184,#bc8e4d 48%,#9f713a);border:1px solid #e5bf7a;box-shadow:inset 0 1px 0 #fff1c68a,inset 0 -1px 0 #745020,0 2px 5px #0008}
+button.secondary:hover:not(:disabled),button.primary:hover:not(:disabled){border-color:#f3cb85;box-shadow:inset 0 1px 0 #e1b777,0 0 9px #d9ad5850}
+#trade-panel .primary,#trade-panel .secondary{font:700 15px/1.12 var(--reading-serif);min-height:40px;padding:8px 10px}
+#trade-panel input[type=number]{font:700 17px/1.1 var(--reading-serif);background:#160d08;border-color:#b48c54;box-shadow:inset 0 1px 4px #0009}
+dialog:not(.journal-dialog){font-family:var(--reading-serif);background:#29190f;border:1px solid #b68b50;box-shadow:inset 0 0 0 3px #1b100a,inset 0 0 0 4px #765332,0 18px 50px #000b}
+dialog h2,dialog h3{font-family:var(--display-serif)}
+dialog p{color:#dbc3a3}
+.journal-paper p{color:inherit}
+@media(min-width:801px) and (min-height:480px){
+ #game-shell header{grid-template-columns:minmax(154px,1.04fr) minmax(118px,.73fr) minmax(0,2.75fr) minmax(94px,.65fr);gap:0}
+ #game-shell .game-grid{grid-template-columns:minmax(0,1fr) clamp(295px,29vw,414px);gap:11px}
+ #game-shell #trade-panel{overflow-y:auto;scrollbar-width:thin;padding-right:1px;min-height:0}
+ #game-shell .scene-side{gap:5px}
+}
+@media(min-width:801px) and (min-height:480px) and (max-height:800px){
+ #game-shell header{padding:6px 9px}
+ #game-shell .brand-shop h1{font-size:19px}
+ #game-shell .brand-shop span{font-size:10px}
+ #game-shell .stat strong{font-size:clamp(14px,1.45vw,19px)}
+ #game-shell .stat small,#game-shell #phase{font-size:11px}
+ #game-shell .trade{padding:11px 12px}
+ #trade-panel{gap:5px}
+ #trade-panel .customer-label{font-size:19px;padding-bottom:5px}
+ #trade-panel h2{font-size:20px}
+ #trade-panel .quote,#trade-panel .clue,#trade-panel .reference,#trade-panel .reveal{font-size:13px;line-height:1.2}
+ #trade-panel .item-head{grid-template-columns:70px minmax(0,1fr);gap:8px;padding:4px 0;margin:0}
+ #trade-panel .item-photo{width:70px}
+ #trade-panel .asking{font-size:17px;margin-top:4px}
+ #trade-panel .reference,#trade-panel .reveal{padding:6px 8px}
+ #trade-panel .price-guide,#trade-panel .notice,#trade-panel .small{font-size:12px}
+ #trade-panel .primary,#trade-panel .secondary{font-size:13px;min-height:31px;padding:6px 8px}
+ #trade-panel>.offerform{padding-top:6px;gap:4px}
+ #trade-panel>.offerform label{font-size:12px}
+ #trade-panel input[type=number]{font-size:14px;padding:7px}
+ #trade-panel .summary-line{font-size:13px;padding:3px 0}
+ #game-shell .feedback{font-size:12px;padding-top:5px;margin-top:5px!important}
+ #game-shell .scene-tools{padding:5px 7px}
+ #game-shell .scene-tools .secondary{font-size:12px;min-height:28px;padding:5px 7px}
+ #game-shell #count,#game-shell .foot{font-size:11px}
+}
+@media(min-width:801px) and (min-height:480px) and (max-height:600px){
+ #game-shell header{padding:5px 7px}
+ #game-shell .brand-shop h1{font-size:17px}
+ #trade-panel{gap:4px}
+ #trade-panel .item-head{grid-template-columns:56px minmax(0,1fr)}
+ #trade-panel .item-photo{width:56px}
+ #trade-panel .customer-label{font-size:18px}
+ #trade-panel h2{font-size:18px}
+ #trade-panel .quote,#trade-panel .reference,#trade-panel .reveal,#trade-panel .clue{font-size:12px}
+ #trade-panel .notice,#trade-panel .small{font-size:11px}
+ #trade-panel .primary,#trade-panel .secondary{min-height:29px}
+ #trade-panel .summary-line{padding:2px 0}
+}
+@media(max-width:800px){
+ #game-shell header{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;padding:9px}
+ #game-shell .brand-shop h1{font-size:21px}
+ #game-shell .brand-shop span{font-size:10px}
+ #game-shell .topbar{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #ac805366;padding-top:5px}
+ #game-shell .topbar .stat{display:flex;padding:3px 2px}
+ #game-shell .stat:first-child{border-left:0}
+ #game-shell .stat strong{font-size:15px}
+ #game-shell .stat small{font-size:10px}
+ #game-shell .time-readout{grid-column:1/-1;border-left:0;border-top:1px solid #ac805366;padding:5px 0 0;display:flex;justify-content:center;align-items:baseline;gap:10px}
+ #game-shell #time{font-size:19px}
+ #game-shell .scene-tools{margin-top:6px}
+ #game-shell .scene-tools .secondary{min-height:34px}
+ #game-shell .trade{padding:13px}
+ #trade-panel h2{font-size:22px}
+ #trade-panel .item-head{grid-template-columns:90px minmax(0,1fr)}
+ #trade-panel .item-photo{width:90px}
+ #trade-panel .customer-label{font-size:22px}
+}
+
+/* Keep the approved central room and counter pixels intact. Only the shelving zones use the edited plate. */
+.scene.gilded::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url('../rooms/gilded-gear-broad-shelves.webp') center/100% 100% no-repeat;filter:brightness(var(--brightness)) contrast(var(--contrast)) saturate(var(--sat)) sepia(var(--sepia));transition:filter 1.35s ease;clip-path:inset(0 0 22% 0);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%);mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%)}

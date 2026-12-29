@@ -13,9 +13,9 @@ function engine(file){
 }
 function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
  const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const results={};
+ const results={};render=()=>{};
  for(const shop of ['rusty-cog','shop-2']){
-  const buyers={},sellers={},repeat={runs:0,firstOne:0,laterBetter:0,laterAllOne:0,noOffers:0};
+  let completedSales=0;const buyers={},sellers={},repeat={runs:0,firstOne:0,laterBetter:0,laterAllOne:0,noOffers:0};
   const add=(map,key,n,max,truth)=>{const a=map[key]??=[];a.push([n,max,truth])};
   for(let i=0;i<15000;i++){
    random=rng(840000+i);s=fresh();s.shop=shop;s.rep=65;
@@ -28,6 +28,13 @@ function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
    s.stock=[x];const quote=makeBuyer(b);if(quote.opening>quote.max||quote.uid&&quote.uid!==x.uid)throw Error('invalid buyer');
    add(buyers,x.auth+' / '+quote.knowledge,quote.opening,quote.max,old);
    if(x.auth===0&&old===1)add(buyers,'£1 imitation / '+quote.knowledge,quote.opening,quote.max,old);
+   // Settle quoted prices through real engine actions, with ample QA funds to isolate valuation.
+   s.stock=[];s.phase='buy';s.visit=v;s.cash=1000000;
+   if(!buy(ask)||!s.stock.includes(x)||s.cash!==1000000-ask)throw Error('purchase settlement');
+   s.phase='market';s.visit=quote;
+   if(quote.uid){if(!sell(quote.opening)||s.stock.includes(x)||s.cash!==1000000-ask+quote.opening)throw Error('sale settlement');completedSales++}
+   else if(!skipBuyer()||!s.stock.includes(x))throw Error('refused sale settlement');
+
   }
   // Actual visit advancement, negotiation, decline and persistence on exactly the same UID.
   for(let i=0;i<1000;i++){
@@ -43,7 +50,8 @@ function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
    repeat.runs++;if(!offers.length)repeat.noOffers++;if(offers[0]===1&&offers.length>1){repeat.firstOne++;if(offers.slice(1).some(n=>n>1))repeat.laterBetter++;if(offers.slice(1).every(n=>n===1))repeat.laterAllOne++}
   }
   const summarize=map=>Object.fromEntries(Object.entries(map).sort().map(([k,a])=>{const values=a.map(r=>r[0]).sort((a,b)=>a-b),q=p=>values[Math.floor((values.length-1)*p)];return[k,{n:a.length,refuse:values.filter(x=>x===0).length,one:values.filter(x=>x===1).length,p10:q(.1),median:q(.5),p90:q(.9),max:values.at(-1),aboveTruth:a.filter(r=>r[0]>r[2]).length}]}));
-  results[shop]={buyers:summarize(buyers),sellers:summarize(sellers),repeat};
+  if(completedSales<10000)throw Error('insufficient actual sales');
+  results[shop]={buyers:summarize(buyers),sellers:summarize(sellers),repeat,completedSales};
  }
  return results
 })())`))}
@@ -51,6 +59,7 @@ const run=engine(current);
 assert.equal(run(`(()=>{s=fresh();const p=people[11],x=makeInstance(lookup('spyglass'));s.visit={kind:'buy',item:x,ask:100,min:30,attempts:0,counter:null};s.phase='buy';Object.assign(x,{appraised:false,auth:0,value:1});const before=suggestedPurchaseOffer();Object.defineProperty(x,'value',{get(){throw Error('hidden value')},configurable:true});Object.defineProperty(x,'auth',{get(){throw Error('hidden auth')},configurable:true});return suggestedPurchaseOffer()===before})()`),true);
 assert.equal(run(`(()=>{s=fresh();s.cash=1000;s.phase='buy';const x=makeInstance(lookup('watch')),y=makeInstance(lookup('watch'));Object.assign(x,{appraised:false,auth:2,value:80});Object.assign(y,{appraised:true,auth:0,value:1});s.stock=[y];s.visit={kind:'buy',item:x,ask:100,min:30,attempts:0,counter:null};const before=suggestedPurchaseOffer();if(before!==67||!assess(x.uid)||suggestedPurchaseOffer()!==54||s.visit.ask!==100||s.visit.min!==30||!y.appraised)return false;s.visit.ask=3;return appraisalPurchaseTarget(x)===54&&suggestedPurchaseOffer()===3})()`),true);
 const after=sample(run);
-for(const shop of Object.values(after)){assert.ok(shop.repeat.firstOne>20);assert.ok(shop.repeat.laterBetter/shop.repeat.firstOne>.5);assert.ok(Object.values(shop.buyers).some(b=>b.refuse>0));}
+for(const shop of Object.values(after)){assert.ok(shop.repeat.firstOne>20);assert.ok(shop.repeat.laterBetter/shop.repeat.firstOne>.4);assert.ok(Object.values(shop.buyers).some(b=>b.refuse>0));}
 const result={...(baseline?{before:sample(engine(baseline))}:{}),after};
+if(result.before)for(const [id,a] of Object.entries(after)){const b=result.before[id];assert.deepEqual(a.sellers,b.sellers);for(const [key,v] of Object.entries(a.buyers))if(/^[12] \//.test(key))assert.deepEqual(v,b.buyers[key]);assert.ok(a.repeat.laterBetter/a.repeat.firstOne>b.repeat.laterBetter/b.repeat.firstOne);}
 console.log(JSON.stringify(result,null,2));

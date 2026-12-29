@@ -2,22 +2,23 @@
 Baseline main: c33e89268aa5c9fb4b86b726e4d63fc14a29a6bd (index blob 0689e3ccd2e9c9dae330c15a53b47ef0fe9fa598).
 ## Findings and scope
 - The active item appraisal and 68% purchase target already used the individual UID; a low visible seller ask/counter or available cash capped the submitted recommendation. New labels distinguish the appraisal target from that cap and the blind quote-based recommendation. No seller repricing. Remove pre-negotiation private floor hint from low-cash notice.
-- Replica buyers previously received +30 percentage points detection (except mistaken +5), causing all knowledgeable/expert buyers to detect most replicas. Restore profile-specific detection for imitations only. A recognized replica now retains fractional estimated value until final quote rounding; personal demand/interest can add limited practical/decorative value. Expert uninterested bargain hunters may refuse a recognized replica with a sub-£1 maximum. Genuine and altered quote calculations, underlying values, seller quotes, rarity and progression are unchanged. Existing saved quotes persist; next visits use new logic.
+- Replica buyers previously received +30 percentage points detection (except mistaken +5), causing all knowledgeable/expert buyers to detect most replicas. Lower the ordinary replica detection bonus to +22 points (mistaken remains +5); retain expertise differences. The initial stronger correction failed the existing campaign guardrail; the final targeted revision passed it. A recognized replica now retains fractional estimated value until final quote rounding; personal demand/interest can add limited practical/decorative value, including a small smoothly tapered premium for interested buyers of very cheap replicas. Expert uninterested bargain hunters may refuse a recognized replica with a sub-£1 maximum. Genuine and altered quote calculations, underlying values, seller quotes, rarity and progression are unchanged. Existing saved quotes persist; next visits use new logic.
 - No duplicate authenticity multiplier or global fallback found. Appraisal, payment and hidden exact value/base are not ordinary NPC pricing inputs. Known level-four player estimate is existing approved behavior and not used in the purchase recommendation.
 ## Method
-15,000 ordinary seller/buyer quote pairs per shop per version, seeded independently per pair (840000–854999) with real shop-specific roster, catalog, physical evidence, demand and quote engine; only one displayed item per sampled buyer. Sample excludes components/restored collectibles; these have separate unchanged logic. Separately 1,000 actual nine-visit day paths per shop/version (970000–970999) simulate holding an appraised worn £1 compass acquired for £4, passing sellers, negotiating and declining buyers. Quote samples are opportunities, not completed sales. Percentages include refusals unless specified. P10/50/90 use ordered opening quotes; 0 means refusal. Seller distributions use asking price. All genuine/altered buyer distributions and all seller distributions are exactly equal between versions for these matched draws.
+15,000 ordinary seller/buyer quote pairs per shop per version, seeded independently per pair (840000–854999) with real shop-specific roster, catalog, physical evidence, demand and quote engine; only one displayed item per sampled buyer. Sample excludes components/restored collectibles; these have separate unchanged logic. Separately 1,000 actual nine-visit day paths per shop/version (970000–970999) simulate holding an appraised worn £1 compass acquired for £4, passing sellers, negotiating and declining buyers. Each quote pair is also settled through real buy/sell actions using ample QA funds to isolate price behavior; a refusal is settled by declining with stock retained. Quote distributions include every attempted sale; completed sales are counted below. Percentages include refusals unless specified. P10/50/90 use ordered opening quotes; 0 means refusal. Seller distributions use asking price. All genuine/altered buyer distributions and all seller distributions are exactly equal between versions for these matched draws.
 Reproduce: node brass-broker/devtest/tests/valuation-audit.cjs baseline.html brass-broker/devtest/index.html. Without baseline argument runs revised regression only.
 
 ## The Rusty Cog
+Actual completed sales: 15,000 baseline; 14,962 corrected, after 15,000 purchase settlements per version.
 
 ### Customer opening offers
 | Authenticity / expertise | N | £1 before → after | Refusals before → after | P10/median/P90 before → after (£) | Max before → after (£) |
 |---|---:|---:|---:|---:|---:|
-| Imitation / casual | 882 | 444 → 232 | 0 → 0 | 1/1/46 → 1/14/88 | 703 → 760 |
-| Imitation / expert | 543 | 361 → 249 | 0 → 36 | 1/1/4 → 1/1/9 | 435 → 435 |
-| Imitation / knowledgeable | 824 | 508 → 311 | 0 → 0 | 1/1/4 → 1/2/49 | 230 → 371 |
-| Imitation / mistaken | 131 | 9 → 6 | 0 → 0 | 3/35/130 → 9/36/132 | 512 → 512 |
-| Imitation / uninformed | 320 | 89 → 19 | 0 → 0 | 1/12/92 → 2/30/118 | 960 → 997 |
+| Imitation / casual | 882 | 444 → 323 | 0 → 0 | 1/1/46 → 1/3/64 | 703 → 703 |
+| Imitation / expert | 543 | 361 → 218 | 0 → 38 | 1/1/4 → 1/2/5 | 435 → 435 |
+| Imitation / knowledgeable | 824 | 508 → 353 | 0 → 0 | 1/1/4 → 1/2/6 | 230 → 230 |
+| Imitation / mistaken | 131 | 9 → 7 | 0 → 0 | 3/35/130 → 6/35/130 | 512 → 512 |
+| Imitation / uninformed | 320 | 89 → 62 | 0 → 0 | 1/12/92 → 1/18/100 | 960 → 960 |
 | Altered / casual | 726 | 0 → 0 | 0 → 0 | 7/23/81 → 7/23/81 | 889 → 889 |
 | Altered / expert | 454 | 0 → 0 | 0 → 0 | 6/16/64 → 6/16/64 | 236 → 236 |
 | Altered / knowledgeable | 670 | 0 → 0 | 0 → 0 | 6/18/55 → 6/18/55 | 534 → 534 |
@@ -28,11 +29,11 @@ Reproduce: node brass-broker/devtest/tests/valuation-audit.cjs baseline.html bra
 | Genuine / knowledgeable | 3070 | 0 → 0 | 0 → 0 | 13/38/128 → 13/38/128 | 1435 → 1435 |
 | Genuine / mistaken | 510 | 0 → 0 | 0 → 0 | 13/42/136 → 13/42/136 | 1583 → 1583 |
 | Genuine / uninformed | 1173 | 0 → 0 | 0 → 0 | 12/35/120 → 12/35/120 | 532 → 532 |
-| £1 imitation / casual | 546 | 393 → 210 | 0 → 0 | 1/1/29 → 1/11/40 | 83 → 88 |
-| £1 imitation / expert | 326 | 316 → 214 | 0 → 35 | 1/1/1 → 0/1/3 | 40 → 68 |
-| £1 imitation / knowledgeable | 478 | 454 → 283 | 0 → 0 | 1/1/1 → 1/1/29 | 57 → 75 |
-| £1 imitation / mistaken | 79 | 9 → 6 | 0 → 0 | 1/25/51 → 9/27/52 | 65 → 65 |
-| £1 imitation / uninformed | 176 | 70 → 15 | 0 → 0 | 1/12/35 → 2/19/39 | 61 → 89 |
+| £1 imitation / casual | 546 | 393 → 286 | 0 → 0 | 1/1/29 → 1/1/34 | 83 → 86 |
+| £1 imitation / expert | 326 | 316 → 180 | 0 → 37 | 1/1/1 → 0/1/3 | 40 → 40 |
+| £1 imitation / knowledgeable | 478 | 454 → 311 | 0 → 0 | 1/1/1 → 1/1/3 | 57 → 57 |
+| £1 imitation / mistaken | 79 | 9 → 7 | 0 → 0 | 1/25/51 → 2/25/51 | 65 → 65 |
+| £1 imitation / uninformed | 176 | 70 → 51 | 0 → 0 | 1/12/35 → 1/15/36 | 61 → 67 |
 
 ### Seller asking prices
 | Authenticity / expertise | N | £1 before → after | Refusals before → after | P10/median/P90 before → after (£) | Max before → after (£) |
@@ -53,18 +54,19 @@ Reproduce: node brass-broker/devtest/tests/valuation-audit.cjs baseline.html bra
 | Genuine / mistaken | 509 | 0 → 0 | 0 → 0 | 9/32/116 → 9/32/116 | 893 → 893 |
 | Genuine / uninformed | 939 | 0 → 0 | 0 → 0 | 9/29/86 → 9/29/86 | 939 → 939 |
 
-Same £1 compass, refused first £1 quote and received at least one subsequent quote: better later offer in 278/694 (40.1%) before, 348/483 (72.0%) after. Still all £1: 416 → 135 runs among those conditioned samples. Better than £1 does not necessarily mean profit.
+Same £1 compass, refused first £1 quote and received at least one subsequent quote: better later offer in 278/694 (40.1%) before, 328/537 (61.1%) after. Still all £1: 416 → 209 runs among those conditioned samples. Better than £1 does not necessarily mean profit.
 
 ## The Gilded Gear
+Actual completed sales: 15,000 baseline; 14,966 corrected, after 15,000 purchase settlements per version.
 
 ### Customer opening offers
 | Authenticity / expertise | N | £1 before → after | Refusals before → after | P10/median/P90 before → after (£) | Max before → after (£) |
 |---|---:|---:|---:|---:|---:|
-| Imitation / casual | 761 | 263 → 139 | 0 → 0 | 1/2/90 → 1/17/163 | 1208 → 1212 |
-| Imitation / expert | 629 | 268 → 184 | 0 → 34 | 1/2/6 → 1/3/16 | 267 → 460 |
-| Imitation / knowledgeable | 940 | 431 → 263 | 0 → 0 | 1/2/6 → 1/4/85 | 149 → 1148 |
-| Imitation / mistaken | 126 | 10 → 5 | 0 → 0 | 2/51/221 → 5/56/221 | 806 → 806 |
-| Imitation / uninformed | 266 | 66 → 27 | 0 → 0 | 1/8/123 → 1/39/181 | 962 → 962 |
+| Imitation / casual | 761 | 263 → 192 | 0 → 0 | 1/2/90 → 1/4/120 | 1208 → 1208 |
+| Imitation / expert | 629 | 268 → 152 | 0 → 34 | 1/2/6 → 1/3/9 | 267 → 267 |
+| Imitation / knowledgeable | 940 | 431 → 311 | 0 → 0 | 1/2/6 → 1/2/9 | 149 → 149 |
+| Imitation / mistaken | 126 | 10 → 7 | 0 → 0 | 2/51/221 → 3/51/221 | 806 → 806 |
+| Imitation / uninformed | 266 | 66 → 47 | 0 → 0 | 1/8/123 → 1/17/129 | 962 → 962 |
 | Altered / casual | 668 | 0 → 0 | 0 → 0 | 8/33/147 → 8/33/147 | 1085 → 1085 |
 | Altered / expert | 477 | 0 → 0 | 0 → 0 | 7/29/100 → 7/29/100 | 518 → 518 |
 | Altered / knowledgeable | 727 | 0 → 0 | 0 → 0 | 7/29/95 → 7/29/95 | 519 → 519 |
@@ -75,11 +77,11 @@ Same £1 compass, refused first £1 quote and received at least one subsequent q
 | Genuine / knowledgeable | 3327 | 0 → 0 | 0 → 0 | 16/66/207 → 16/66/207 | 1895 → 1895 |
 | Genuine / mistaken | 487 | 0 → 0 | 0 → 0 | 15/66/222 → 15/66/222 | 1080 → 1080 |
 | Genuine / uninformed | 1009 | 0 → 0 | 0 → 0 | 14/55/194 → 14/55/194 | 1356 → 1356 |
-| £1 imitation / casual | 291 | 213 → 116 | 0 → 0 | 1/1/23 → 1/10/39 | 65 → 70 |
-| £1 imitation / expert | 249 | 233 → 155 | 0 → 34 | 1/1/1 → 0/1/3 | 70 → 70 |
-| £1 imitation / knowledgeable | 396 | 375 → 231 | 0 → 0 | 1/1/1 → 1/1/29 | 60 → 64 |
-| £1 imitation / mistaken | 50 | 9 → 5 | 0 → 0 | 1/22/43 → 1/25/48 | 66 → 68 |
-| £1 imitation / uninformed | 112 | 56 → 22 | 0 → 0 | 1/1/30 → 1/19/41 | 75 → 83 |
+| £1 imitation / casual | 291 | 213 → 156 | 0 → 0 | 1/1/23 → 1/1/32 | 65 → 65 |
+| £1 imitation / expert | 249 | 233 → 121 | 0 → 34 | 1/1/1 → 0/1/3 | 70 → 70 |
+| £1 imitation / knowledgeable | 396 | 375 → 269 | 0 → 0 | 1/1/1 → 1/1/3 | 60 → 60 |
+| £1 imitation / mistaken | 50 | 9 → 6 | 0 → 0 | 1/22/43 → 1/22/43 | 66 → 66 |
+| £1 imitation / uninformed | 112 | 56 → 40 | 0 → 0 | 1/1/30 → 1/10/33 | 75 → 75 |
 
 ### Seller asking prices
 | Authenticity / expertise | N | £1 before → after | Refusals before → after | P10/median/P90 before → after (£) | Max before → after (£) |
@@ -100,7 +102,10 @@ Same £1 compass, refused first £1 quote and received at least one subsequent q
 | Genuine / mistaken | 520 | 0 → 0 | 0 → 0 | 15/64/200 → 15/64/200 | 1504 → 1504 |
 | Genuine / uninformed | 673 | 1 → 1 | 0 → 0 | 14/50/169 → 14/50/169 | 1470 → 1470 |
 
-Same £1 compass, refused first £1 quote and received at least one subsequent quote: better later offer in 253/715 (35.4%) before, 327/522 (62.6%) after. Still all £1: 462 → 195 runs among those conditioned samples. Better than £1 does not necessarily mean profit.
+Same £1 compass, refused first £1 quote and received at least one subsequent quote: better later offer in 253/715 (35.4%) before, 334/587 (56.9%) after. Still all £1: 462 → 253 runs among those conditioned samples. Better than £1 does not necessarily mean profit.
+
+## Existing campaign balance guard (unchanged assertions)
+300 runs per policy, four policies, 30 days, seeds 52001–52300: all existing assertions pass. Casual daily mean net £38, median £22; cautious Day 5 auction affordability 100% vs careless 64.7%; careless daily mean net £2.30, median negative; 45% careless runs ended. No broader economy rebalance. First candidate failed the guard (careless mean £8.90), was not deployed.
 
 ## Validation boundary
-Local quote and actual visit regressions passed; full repository browser/artwork regression and deployment are tracked separately in PR CI. Existing saves not modified. No public launch requested.
+Local quote, purchase/sale settlement, actual repeat-visit and 1,200 campaign regressions passed. Full repository browser/artwork regression and deployment tracked in PR CI. Existing saves not modified. No public launch requested.

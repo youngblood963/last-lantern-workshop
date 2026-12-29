@@ -310,8 +310,8 @@ function customerProfile(p,g){return weightedChoice(customerKnowledge,p.tier===2
 function observeMerchandise(x,profile,role){
  // Physical condition is observable but can be misjudged. Authenticity produces imperfect marks/evidence.
  const condition=random()<profile.condition?x.condition:clamp(x.condition+(random()<.5?-1:1),0,3);
- // Do not give every buyer an extra 30-point counterfeit test. Use their actual expertise for replicas.
- const detection=role==='buyer'?(x.auth===0?profile.detect[0]:Math.min(.98,profile.detect[x.auth]+(profile.id==='mistaken'?.05:.30))):profile.detect[x.auth]*(profile.id==='expert'?1:profile.id==='knowledgeable'?.85:.40);
+ // Do not give every buyer an extra 30-point counterfeit test. Keep a smaller inspection bonus for replicas, preserving distinct expertise.
+ const detection=role==='buyer'?(x.auth===0?Math.min(.98,profile.detect[0]+(profile.id==='mistaken'?.05:.22)):Math.min(.98,profile.detect[x.auth]+(profile.id==='mistaken'?.05:.30))):profile.detect[x.auth]*(profile.id==='expert'?1:profile.id==='knowledgeable'?.85:.40);
  const auth=x.auth===2?(random()<profile.falseAlarm?1:2):(random()<detection?x.auth:2);
  const craft=Number.isInteger(x.craft)?x.craft:2;
  const workmanship=random()<profile.condition?craft:clamp(craft+(random()<.5?-1:1),0,4);
@@ -391,8 +391,10 @@ function buyerQuote(p,x,estimate,demand){
  // Recognition does not erase decorative, practical or personal value. Demand is applied once,
  // and a recognized replica can still attract a modest utility premium (not a genuine valuation).
  const keen=interested(p,lookup(x.id));
- const utility=estimate.recognizedReplica?1+({bargain:0,ordinary:.35,collector:.9,motivated:1.45}[demand.id])*(keen?1.5:.5):1;
- const perceived=estimate.perceived*utility;
+ const utility=estimate.recognizedReplica?1+({bargain:0,ordinary:.25,collector:.65,motivated:1.15}[demand.id])*(keen?1.5:.25):1;
+ // A small use/decorative premium tapers smoothly for particularly cheap pieces.
+ const smallReplicaPremium=estimate.recognizedReplica&&keen?Math.max(0,1-estimate.perceived/3)*({bargain:0,ordinary:.8,collector:1.5,motivated:2}[demand.id]):0;
+ const perceived=estimate.perceived*utility+smallReplicaPremium;
  const max=Math.max(1,Math.round(perceived*maxFactor));
  const opening=Math.max(1,Math.min(max,Math.round(perceived*openingFactor)));
  if(estimate.recognizedReplica&&estimate.knowledge==='expert'&&!keen&&demand.id==='bargain'&&perceived*maxFactor<1)

@@ -125,7 +125,7 @@ group('relocation eligibility, defer, stale confirmation, exact fee, inventory a
  r('while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');const c=state().cash;yes('closeDay(false)');assert.equal(state().cash,c-45);assert.equal(state().shop,'shop-2')
 });
 group('Gilded Gear 10+24 capacity, auction reserve and actual rarity roll',()=>{
- reset(42);r('s.shop="shop-2";s.day=5;s.cash=9000;openVisit();render(true)');for(let i=0;i<34;i++){if(state().phase==='closed')yes('closeDay(false)');setter('watch');yes('offer(25)')}assert.equal(state().stock.length,10);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('closeDay(false)');setter('watch');no('offer(25)');
+ reset(42);r('s.shop="shop-2";s.day=5;s.cash=9000;openVisit();render(true);chooseAuctionInvitation("skip")');for(let i=0;i<34;i++){if(state().phase==='closed')yes('closeDay(false)');if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');setter('watch');yes('offer(25)')}assert.equal(state().stock.length,10);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('closeDay(false)');setter('watch');no('offer(25)');
  r('s=fresh();s.shop="shop-2";s.day=5;s.cash=59;openVisit();openAuction();render()');assert.equal(r('bidAllowed(currentLot())'),false);r('s.cash=60');assert.equal(r('bidAllowed(currentLot())'),true);r('s.backroom=Array.from({length:24},()=>makeInstance(lookup("watch")))');assert.equal(r('bidAllowed(currentLot())'),false);
  const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(people[i%12]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.35,.33,.22,.08,.02][i])<.008));
 });
@@ -135,6 +135,7 @@ group('seeded campaign routes including Day 5 sealed auction and real relocation
  for(let n=0;n<40&&state().phase!=='end';n++){
   const d=state().day;
   if(d===5){r('openAuction()');yes('withdrawLot(currentLot().id,currentLot().bid)');while(r('currentLot()?.id===2 && bidAllowed(currentLot())'))yes('raiseLot(currentLot().id,currentLot().bid)');auction=state().auctions[0].lots.map(l=>l.status);yes('skipAuction()');const b=state();({context,els}=load());assert.deepEqual(state(),b);r('random=(()=>{let a='+ (seed+5) +';return()=>((a=(Math.imul(1664525,a)+1013904223)>>>0)/4294967296)})()')}
+  if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');
   while(state().phase!=='closed'&&state().phase!=='end'){let st=state();if(st.phase==='buy'){const x=st.visit.item,min=r('effectiveMin()');if(st.stock.length<r('capacity()')&&st.cash>=min+r('rent()')&&x.value>min+5)yes('offer('+min+')');else yes('pass()')}else if(st.visit.uid){yes('sell(s.visit.max)')}else yes('skipBuyer()')}
   if(r('canRelocate()')){moved=d+1;yes('closeDay(true)');assert.equal(state().shop,'shop-2');break}if(state().phase==='closed')yes('closeDay(false)')
  }
@@ -178,4 +179,22 @@ group('independent customer valuation, knowledge, demand, exact quote persistenc
 group('10,000-visit samples per shop: varied knowledge, rare bargains, collector premiums, independent budgets',()=>{
  reset(431);const samples=j(`(()=>{let reports=[];for(const shop of ['rusty-cog','shop-2']){s.shop=shop;let report={shop,sellers:0,rare:0,rareBargain:0,fake:0,fakeOvervalued:0,buyers:0,genuine:0,premium:0,fakeBuyers:0,fakePremium:0,knowledge:{},demand:{}};for(let i=0;i<10000;i++){const seller=makeSeller(people[i%12]),x=seller.item;report.sellers++;report.knowledge[seller.knowledge]=(report.knowledge[seller.knowledge]||0)+1;if(x.auth===2&&lookup(x.id).tier>=2){report.rare++;if(seller.ask<x.value*.5)report.rareBargain++}if(x.auth===0){report.fake++;if(seller.ask>x.value*3)report.fakeOvervalued++}s.stock=[x];const p=people[(i+5)%12],b=makeBuyer(p);if(!b.uid)continue;report.buyers++;report.demand[b.demand]=(report.demand[b.demand]||0)+1;if(b.opening>b.max||b.max>Math.round(p.budget*shopConfig().budget))throw Error('budget');if(x.auth===2){report.genuine++;if(b.opening>=x.value*1.1)report.premium++}if(x.auth===0){report.fakeBuyers++;if(b.opening>x.value*3)report.fakePremium++}}reports.push(report)}return reports})()`);
  for(const v of samples){assert.equal(Object.keys(v.knowledge).length,5);assert.equal(Object.keys(v.demand).length,4);assert.ok(v.rareBargain>0&&v.rareBargain<v.rare);assert.ok(v.premium>0&&v.premium<v.genuine*.5);assert.ok(v.fakeOvervalued>0&&v.fakeOvervalued<v.fake);assert.ok(v.fakePremium>0&&v.fakePremium<v.fakeBuyers);assert.ok(v.demand.motivated<v.buyers*.10);console.log('  perception sample '+JSON.stringify(v))}
+});
+group('automatic auction invitation Day 5/10/15, explicit choice, no trade or time advance, legacy continuity',()=>{
+ for(const shop of ['rusty-cog','shop-2']){
+  reset();r('s.shop='+JSON.stringify(shop)+';s.day=4;s.cash=1000;render()');assert.equal(r('auctionInvitationPending()'),false);
+  for(const day of [5,10,15]){
+   r('s.day='+day+';s.served=0;s.minute=480;openVisit();render()');assert.equal(r('auctionInvitationPending()'),true);assert.equal(els.get('dialog').open,true);assert.equal(els.get('dialog-close').disabled,true);
+   const pending=state();no('offer(1)');no('pass()');no('skipBuyer()');no('sell(1)');no('askSale(1)');no('test()');assert.deepEqual(state(),pending);
+   let prevented=false;els.get('dialog').oncancel({preventDefault(){prevented=true}});assert.ok(prevented);els.get('dialog-close').onclick();assert.equal(els.get('dialog').open,true);
+   ({context,els}=load());assert.deepEqual(state(),pending);assert.equal(els.get('dialog').open,true);
+   if(day===10){yes('chooseAuctionInvitation("attend")');assert.equal(state().auctions.length,1);assert.equal(state().minute,480);assert.equal(state().cash,pending.cash);assert.equal(els.get('dialog-close').disabled,false);const attended=state();({context,els}=load());assert.deepEqual(state(),attended);assert.equal(r('auctionInvitationPending()'),false);r('auctionDialog()');assert.equal(state().auctions.length,1);yes('skipAuction()')}
+   else {yes('chooseAuctionInvitation("skip")');assert.equal(state().auctions.length,pending.auctions.length);assert.equal(state().minute,480);assert.equal(state().cash,pending.cash);assert.equal(r('auctionEligible()'),false);assert.equal(els.get('dialog').open,false);const after=state();({context,els}=load());assert.deepEqual(state(),after);assert.equal(r('auctionInvitationPending()'),false);assert.equal(r('openAuction()'),null)}
+   no('chooseAuctionInvitation("attend")');if(state().phase==='buy')yes('pass()');else yes('skipBuyer()');assert.equal(state().served,1);assert.equal(r('auctionInvitationPending()'),false);assert.ok(r('valid(s)'));
+  }
+ }
+ reset();r('s.day=5;s.cash=0;render()');yes('chooseAuctionInvitation("attend")');assert.equal(r('bidAllowed(currentLot())'),false);assert.equal(state().cash,0);yes('skipAuction()');
+ reset();r('s.day=5;s.cash=200;s.backroom=Array.from({length:12},()=>makeInstance(lookup("watch")));render()');yes('chooseAuctionInvitation("attend")');assert.equal(r('bidAllowed(currentLot())'),false);
+ reset();r('s.day=5;openAuction();delete s.auctionInvitation;render()');const legacy=state();({context,els}=load());assert.deepEqual(state(),legacy);assert.equal(r('auctionInvitationPending()'),false);
+ reset();r('s.day=5;openAuction();finishAuctionWindow();s.served=1;s.minute=525;delete s.auctionInvitation;openVisit();render()');assert.equal(r('auctionInvitationPending()'),false);
 });

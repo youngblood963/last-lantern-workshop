@@ -121,7 +121,13 @@ with sync_playwright() as p:
     assert not errors,errors
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
     page.evaluate("()=>{s=fresh();s.day=5;s.cash=200;openVisit();render(true)}")
-    page.get_by_role('button',name='Auction today').click()
+    assert page.get_by_text('Day 5 — Bank auction invitation').is_visible()
+    page.keyboard.press('Escape')
+    assert page.get_by_role('button',name='Attend Auction').is_visible()
+    assert page.get_by_role('button',name='Close',exact=True).is_disabled()
+    page.reload()
+    assert page.get_by_role('button',name='Attend Auction').is_visible()
+    page.get_by_role('button',name='Attend Auction').click()
     assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
     assert page.locator('.auction-box.open').count()==3
     page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')

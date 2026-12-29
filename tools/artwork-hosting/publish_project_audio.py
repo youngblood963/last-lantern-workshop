@@ -1,4 +1,4 @@
-"""Verify the exact approved Cogs & Coin originals; upload only missing immutable objects."""
+"""Verify and publish changed project soundtrack originals; no cross-project uploads."""
 import argparse
 import concurrent.futures
 import hashlib
@@ -11,26 +11,37 @@ import tempfile
 import time
 from urllib.parse import quote
 
-ARCHIVE = Path('docs/audio-archive/cogs-and-coin')
+from project_audio_scope import PROJECTS, ARCHIVE, selected_projects
 BUCKET = 'last-lantern-assets'
 ORIGIN = 'https://assets.lastlanternworkshop.com/'
 def digest(p):
     return hashlib.sha256(p.read_bytes()).hexdigest()
 def aws(*args, check=True):
     return subprocess.run(['aws','s3api',*map(str,args),'--endpoint-url',os.environ['R2_ENDPOINT'],'--region','auto','--cli-connect-timeout','20','--cli-read-timeout','60'],capture_output=True,text=True,check=check)
-def local():
-    rows=json.loads((ARCHIVE/'soundtrack-manifest.json').read_text())
-    assert len(rows)==3 and {a['location'] for a in rows}=={'menu','rusty-cog','shop-2'}
-    script=Path('brass-broker/devtest/audio.js').read_text()
+def local(slug, base=None):
+    archive=Path(ARCHIVE)/slug
+    manifest=archive/'soundtrack-manifest.json'
+    assert manifest.is_file() and not manifest.is_symlink(), manifest
+    rows=json.loads(manifest.read_text())
+    original={}
+    if base:
+        old=subprocess.run(['git','show',f'{base}:{manifest.as_posix()}'],capture_output=True,text=True)
+        if old.returncode==0:original={r['key']:r for r in json.loads(old.stdout)}
+    assert isinstance(rows,list) and rows, manifest
+    assert len({r['location'] for r in rows})==len(rows), manifest
     for row in rows:
         name=row['file'];assert re.fullmatch(r'[a-z0-9-]+\.mp3',name)
-        p=ARCHIVE/name;assert not p.is_symlink() and p.stat().st_size==row['bytes'] and digest(p)==row['sha256']
-        assert row['key']==f"cogs-and-coin/audio/{row['sha256']}/{name}"
-        assert ORIGIN+row['key'] in script
-        print('Verified original',name,row['sha256'],flush=True)
+        p=archive/name;assert not p.is_symlink() and p.stat().st_size==row['bytes'] and digest(p)==row['sha256']
+        assert row['key']==f"{slug}/audio/{row['sha256']}/{name}"
+        # Runtime assignment must exist in this project's own deployed source.
+        assert subprocess.run(['git','grep','-F','-l',ORIGIN+row['key'],'HEAD','--',PROJECTS[slug][1]],capture_output=True).returncode==0, row['key']
+        prior=original.get(row['key'],{})
+        row['unchanged']=all(prior.get(k)==row[k] for k in ('key','sha256','bytes','file'))
+        row['path']=p
+        print('Verified original',slug,name,row['sha256'],flush=True)
     return rows
 def publish(row):
-    p=ARCHIVE/row['file'];sha=row['sha256'];key=row['key']
+    p=row['path'];sha=row['sha256'];key=row['key']
     # Immutable archive and playback share the supplied original bytes, not duplicate objects.
     head=aws('head-object','--bucket',BUCKET,'--key',key,check=False)
     if head.returncode:
@@ -50,6 +61,14 @@ def publish(row):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--publish',action='store_true')
-    a=parser.parse_args();rows=local()
+    parser.add_argument('--base',default='')
+    parser.add_argument('--full',action='store_true')
+    a=parser.parse_args()
+    if a.full or not a.base:
+        projects=[slug for slug in PROJECTS if (Path(ARCHIVE)/slug/'soundtrack-manifest.json').is_file()]
+    else:
+        paths=subprocess.check_output(['git','diff','--name-only','--no-renames','-z',a.base,'HEAD']).decode().split('\0')[:-1]
+        projects=selected_projects(paths)
+    rows=[row for slug in projects for row in local(slug,None if a.full else a.base)]
     if a.publish:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(publish,rows))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(publish,[row for row in rows if not row['unchanged']]))

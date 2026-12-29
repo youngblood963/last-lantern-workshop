@@ -1,0 +1,30 @@
+{
+  "base": "9b8897957e4ad604b894582ab4aa853bc708f6e0",
+  "project": "cogs-and-coin",
+  "files": {
+    ".github/workflows/direct-r2-pages.yml": {
+      "before": "0bfd0f010e3279c72c2794072cc190c98499cfee",
+      "after": "d72263594f8a5aaaf9e2b07da8b7c5403b819948"
+    },
+    "tools/artwork-hosting/deployment_scope.py": {
+      "before": "37acc23e48d502aef57b9965ae5ca80e066d1bf8",
+      "after": "346ffc4aede33ef3bd073f983cdbdf5eb52bc205"
+    },
+    "tools/artwork-hosting/project_audio_scope.py": {
+      "before": null,
+      "after": "0284e975070300ee442a959e34f16331e2d58584"
+    },
+    "tools/artwork-hosting/publish_project_audio.py": {
+      "before": null,
+      "after": "904d72180ea5036da6ff23db4e4cc19ae10bd767"
+    },
+    "tools/artwork-hosting/test_deployment_scope.py": {
+      "before": "b7653f08b65af105cfc1e54a654e64280d3d2ad3",
+      "after": "00c11ad7f0495fcb0a33b6eeffa51a5319995c18"
+    },
+    "tools/artwork-hosting/test_project_audio_scope.py": {
+      "before": null,
+      "after": "96eaf6d7d9a053a7bff8bbd16ba29e61cd554064"
+    }
+  }
+}

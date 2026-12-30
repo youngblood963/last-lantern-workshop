@@ -1,4 +1,4 @@
-/* Cogs & Coin™ — approved clockwork animation, independent of trading state. */
+/* Cogs & Coin — approved clockwork animation, independent of trading state. */
 (() => {
   'use strict';
   const button = document.getElementById('brand-replay');

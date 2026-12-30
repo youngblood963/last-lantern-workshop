@@ -97,6 +97,20 @@ with sync_playwright() as p:
         assert page.locator('#crown-counter').is_visible()
         case=display.bounding_box()
         assert case['x']+case['width']<item['x'] and case['y']>scene['y']+scene['height']*.65
+        # Verify all 20 new elite portraits decode, map precisely and preserve natural proportions.
+        portrait_atlas=Image.open(file.parent/'crown-customer-roster.webp').convert('RGBA')
+        assert portrait_atlas.size==(1440,2700)
+        await_decode="async()=>{const im=new Image();im.src='crown-customer-roster.webp';await im.decode();return im.naturalWidth===1440&&im.naturalHeight===2700}"
+        assert page.evaluate(await_decode)
+        for i in range(20):
+            x,y=i%4*360,i//4*540
+            histogram=portrait_atlas.crop((x,y,x+360,y+540)).getchannel('A').histogram()
+            assert sum(histogram[:16])>360*540*.20 and sum(histogram[129:])>360*540*.10
+            actual=page.evaluate("""i=>{s.order[s.served]=crownPeople[i].id;lastCustomer='';s.visit.divertedTo=null;render(true);const c=document.getElementById('customer'),b=c.getBoundingClientRect();return {name:c.getAttribute('aria-label'),expected:crownPeople[i].name,pos:c.style.backgroundPosition,expectedPos:(i%4)/3*100+'% '+Math.floor(i/4)*25+'%',bg:getComputedStyle(c).backgroundImage,w:b.width,h:b.height}}""",i)
+            assert actual['name']==actual['expected'] and all(abs(float(a.rstrip('%'))-float(b.rstrip('%')))<.01 for a,b in zip(actual['pos'].split(),actual['expectedPos'].split()))
+            assert 'crown-customer-roster.webp' in actual['bg']
+            assert abs(actual['w']/actual['h']-2/3)<.02
+        print(f'PASS {width}x{height}: 20 unique Crown sprites, transparency, atlas positions and native proportions')
         page.locator('#scene').screenshot(path=f'/tmp/crown-active-{width}.png',animations='disabled')
         page.locator('#counter-object').click()
         if width<=800:

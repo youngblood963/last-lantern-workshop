@@ -34,3 +34,6 @@ group('Tier III auctions persist one sealed acquisition per lot, exact debit, no
  yes('chooseAuctionInvitation("attend")');assert.equal(state().auctions[0].kind,'grand');assert.ok(r('auctionToday().lots.length===4&&auctionToday().lots.slice(0,3).every(l=>l.quantity===1&&isGrand(l.contents[0]))&&auctionToday().lots[3].quantity===3&&auctionToday().lots[3].contents.every(x=>!isGrand(x))'));assert.equal(r('valid(s)'),true);const before=state();({context,els}=load());assert.deepEqual(state(),before);
  while(r('currentLot()?.id===1'))yes('raiseLot(currentLot().id,currentLot().bid)');const after=state(),lot=after.auctions[0].lots[0];assert.equal(after.cash,before.cash-lot.paid);assert.equal(after.backroom.length,1);assert.equal(after.backroom[0].uid,lot.received[0]);no('raiseLot(1,'+lot.bid+')');assert.equal(r('valid(s)'),true);
 });
+
+// Dedicated Tier III character identities and independent customer expertise.
+require('./crown-clientele.cjs');

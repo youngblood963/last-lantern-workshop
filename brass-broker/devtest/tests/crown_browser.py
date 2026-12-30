@@ -18,11 +18,34 @@ with sync_playwright() as p:
             document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
         }""")
         page.locator('#scene-back').evaluate('im=>im.decode()')
-        page.evaluate("""async()=>Promise.all(['rooms/crown-case.webp','rooms/crown-acquisitions.webp','rooms/crown-counter.webp','merchandise.webp'].map(async src=>{const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)throw Error(src)}))""")
+        page.evaluate("""async()=>Promise.all(['rooms/crown-case.webp','rooms/crown-acquisitions.webp','rooms/crown-counter.webp','rooms/crown-favorite-case.webp','merchandise.webp'].map(async src=>{const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)throw Error(src)}))""")
         assert page.locator('.crown-case-interior').count()==4
         assert page.locator('.crown-slot.occupied').count()==20
         assert page.locator('.grand-photo.occupied').count()==0
         assert page.locator('#crown-portfolio').is_visible()
+        display=page.get_by_role('button',name='Manage protected collectibles')
+        assert display.is_visible()
+        assert display.locator('.crown-favorite').count()==0
+        before=page.evaluate('JSON.stringify(s)')
+        display.click()
+        assert page.locator('#dialog-title').inner_text()=='Personal collection'
+        assert page.get_by_role('button',name='Favorite 3 · empty').is_visible()
+        page.locator('#dialog-close').click()
+        assert page.evaluate('JSON.stringify(s)')==before
+        page.evaluate("""()=>{s.prize=makeInstance(lookup('vase'));s.prize2=makeInstance(lookup('ring'));s.prize3=makeInstance(lookup('grand_airship'));render(true)}""")
+        assert display.locator('.crown-favorite.occupied').count()==3
+        for art in display.locator('.crown-favorite.occupied').all():
+            rect=art.bounding_box()
+            assert abs(rect['width']/rect['height']-1)<.03
+        before=page.evaluate('JSON.stringify(s)')
+        names=page.evaluate('favoriteSlots().map(x=>lookup(x.id).name)')
+        for i,name in enumerate(names):
+            display.click()
+            page.get_by_role('button',name=f'Favorite {i+1} · occupied').click()
+            page.get_by_role('button',name='Inspect prized item').click()
+            assert page.locator('#dialog-title').inner_text()==name
+            page.locator('#dialog-close').click()
+        assert page.evaluate('JSON.stringify(s)')==before
         page.locator('#scene').screenshot(path=f'/tmp/crown-{width}.png',animations='disabled')
         for slot in page.locator('.crown-slot.occupied').all():
             name=slot.get_attribute('aria-label')
@@ -51,6 +74,8 @@ with sync_playwright() as p:
         assert abs((item['x']+item['width']/2-scene['x'])/scene['width']-.5)<.02
         assert book['x']>item['x']+item['width'] and book['y']>scene['y']+scene['height']*.65
         assert page.locator('#crown-counter').is_visible()
+        case=display.bounding_box()
+        assert case['x']+case['width']<item['x'] and case['y']>scene['y']+scene['height']*.65
         page.locator('#scene').screenshot(path=f'/tmp/crown-active-{width}.png',animations='disabled')
         page.locator('#counter-object').click()
         if width<=800:
@@ -66,6 +91,6 @@ with sync_playwright() as p:
         assert page.evaluate('JSON.stringify(s)')==before
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
-        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 4 asset decodes, natural customer aspect ratio and centered trade item; no horizontal overflow')
+        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 5 asset decodes, protected collectible case, natural customer aspect ratio and centered trade item; no horizontal overflow')
         page.close()
     browser.close()

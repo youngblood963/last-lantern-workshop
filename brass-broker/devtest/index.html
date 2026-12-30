@@ -153,8 +153,14 @@ dialog.acquisition-book-dialog{width:min(600px,94vw);max-width:94vw}
 .crown .prize-art,.crown .prize-case,.crown .clock,.crown .window-shade,.crown .window-wash,.crown .floor-light,.crown .lamp-glow,.crown .furnace-glow,.crown .warmth{display:none}
 .crown .customer-mask{inset:0;height:auto;clip-path:inset(0 0 22% 0);z-index:9;pointer-events:none}
 .crown .customer{left:50%;top:9%;height:82%;width:auto;aspect-ratio:2/3}
-.crown.tier-three #crown-favorites{left:3%;top:77%;width:23%;height:13%;align-items:center}
-.crown.tier-three .crown-favorite{height:auto;aspect-ratio:1;min-width:0;max-height:100%}
+/* Tier III: one physical, uninterrupted velvet display case, no empty slot borders. */
+.crown.tier-three #crown-favorites{display:block;left:3%;top:auto;bottom:10.5%;width:30%;height:auto;aspect-ratio:2.5;padding:0;border:0;background:none;gap:0}
+.crown-favorites-open{position:absolute;inset:0;width:100%;height:100%;padding:0;background:url(./rooms/crown-favorite-case.webp) center/100% 100% no-repeat;border:1px solid transparent;border-radius:5px;filter:brightness(var(--brightness));box-shadow:none;cursor:pointer}
+.crown-favorites-open:hover,.crown-favorites-open:focus-visible{border-color:#ffda86;box-shadow:0 0 9px #ffda8666}
+.crown-favorites-open .crown-favorite{position:absolute;bottom:24%;width:22%;height:auto;aspect-ratio:1;transform:translateX(-50%);border:0;background-color:transparent;pointer-events:none;filter:drop-shadow(0 2px 2px #1b0c08a0)}
+.crown-favorites-open .crown-favorite.acquisition-photo{border:1px solid #b68c50;box-shadow:0 1px 3px #1b0c08a0}
+.crown-favorites-open::after{content:"";position:absolute;inset:10% 8% 15%;background:linear-gradient(145deg,transparent 32%,#fff1 34%,transparent 39%,transparent 72%,#fff1 74%,transparent 76%);pointer-events:none;border-radius:2px}
+
 .crown .counter-object{left:88%;bottom:4%;width:9%;z-index:11}
 .crown.tier-three .counter-object{left:50%;bottom:13%;width:13%;z-index:11}
 .acquisition-photo{background-repeat:no-repeat!important}
@@ -892,7 +898,10 @@ function crownShelves(){
  const ordinary=s.stock.filter(x=>!isGrand(x));
  positions.forEach((p,i)=>{const x=ordinary[i],b=crownButton(x,'crown-slot','Empty glass case position '+(i+1),()=>inspectStock(x.uid));placeCrown(b,p);b.style.transform='translate(-50%,-50%) rotate('+p.angle+'deg)';container.append(b)});
  portfolio.hidden=s.shop!=='shop-3';portfolio.onclick=portfolioDialog;
- favoriteSlots().forEach((x,i)=>{const b=crownButton(x,'crown-favorite','Protected favorite '+(i+1),()=>inspectStock(x.uid,true));if(!x){b.disabled=false;b.onclick=()=>inventoryDialog(i)}fav.append(b)});
+ if(s.shop==='shop-3'){
+  const display=el('button','','crown-favorites-open');display.type='button';display.setAttribute('aria-label','Manage protected collectibles');display.title='Personal collection';display.onclick=()=>inventoryDialog();
+  favoriteSlots().forEach((x,i)=>{if(!x)return;const art=el('span','','crown-favorite occupied');position(art,lookup(x.id));art.style.left=(20+i*30)+'%';art.setAttribute('aria-hidden','true');display.append(art)});fav.append(display);
+ }else favoriteSlots().forEach((x,i)=>{const b=crownButton(x,'crown-favorite','Protected favorite '+(i+1),()=>inspectStock(x.uid,true));if(!x){b.disabled=false;b.onclick=()=>inventoryDialog(i)}fav.append(b)});
 }
 function shelves(){if(s.shop==='shop-3'||businessDef(currentBusinessId())?.art){crownShelves();return}for(const id of ['crown-case-interiors','crown-glass','crown-portfolio','crown-favorites'])$(id).replaceChildren();const places=s.shop==='shop-2'?gildedLocs:locs;const container=$('shelf-items');container.replaceChildren();for(let i=0;i<capacity();i++){const x=s.stock[i],slot=el('button','','shelf-slot'+(x?' occupied':' empty'));slot.type='button';slot.style.left=places[i][0]+'%';slot.style.top=places[i][1]+'%';slot.style.setProperty('--shelf-tilt',places[i][2]+'deg');const width=places[i][3]??7.5,padScale=width*1672/941;if(s.shop==='shop-2')slot.style.width=width+'%';if(x){const g=lookup(x.id);slot.style.top=(places[i][1]+(premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03)*padScale)+'%';position(slot,g);slot.title=g.name+' · '+money(x.paid);slot.setAttribute('aria-label',g.name+', paid '+money(x.paid));slot.onclick=()=>inspectStock(x.uid)}else{slot.disabled=true;slot.setAttribute('aria-label','Empty shelf slot')}container.append(slot)}
  for(let i=0;i<2;i++){const id=i?'-2':'',a=$('prize-art'+id),hit=$('prize-case'+id),x=i<favoriteCapacity()?favoriteAt(i):null;a.className='prize-art'+(x?'':' empty');a.textContent='';if(x){const g=lookup(x.id);position(a,g);const base=s.shop==='shop-2'?(i===0?42.3:54.0):50.7;a.style.top=(base+(premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03)*11)+'%';hit.setAttribute('aria-label','Personal collection'+(favoriteCapacity()>1?' '+(i+1):'')+': '+g.name+' · not for sale')}else hit.setAttribute('aria-label','Personal collection'+(favoriteCapacity()>1?' '+(i+1):'')+': empty');}

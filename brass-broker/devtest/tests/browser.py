@@ -40,6 +40,13 @@ with sync_playwright() as p:
         assert all(w>0 and h>0 for w,h in sizes),sizes
     setup_audio_routes(page)
     page.goto(file.as_uri())
+    assert page.locator('meta[name="theme-color"]').get_attribute('content')=='#2c1a12'
+    assert page.evaluate("getComputedStyle(document.documentElement).scrollbarColor")=='rgb(179, 139, 83) rgb(32, 21, 15)'
+    assert page.locator('#new-game').evaluate("el=>getComputedStyle(el).backgroundImage.includes('radial-gradient')")
+    assert page.locator('#new-game').evaluate("el=>getComputedStyle(el).color")=='rgb(40, 21, 9)'
+    assert page.locator('#continue-game').evaluate("el=>getComputedStyle(el).color")=='rgb(223, 210, 188)'
+    assert page.locator('#continue-game').is_disabled()
+    assert page.locator('#start-screen [data-audio-options]').evaluate("el=>getComputedStyle(el).color")=='rgb(243, 223, 189)'
     for width,height in ((1440,900),(390,844)):
         page.set_viewport_size({'width':width,'height':height})
         main_menu=page.evaluate('''async()=>{const bg=getComputedStyle(document.querySelector('#start-screen')).backgroundImage,im=new Image();im.src='./rooms/opening-city.webp';await im.decode();const rects=['#menu-logo','.start-menu','#new-game','#continue-game','[data-audio-options]'].map(sel=>document.querySelector('#start-screen '+sel)?.getBoundingClientRect()??document.querySelector(sel).getBoundingClientRect());const box=document.querySelector('.start-content').getBoundingClientRect();return {bg,art:im.naturalWidth,center:rects.every(r=>Math.abs(r.left+r.width/2-innerWidth/2)<2),vertical:Math.abs(box.top+box.height/2-innerHeight/2)<2,buttonAlignment:getComputedStyle(document.querySelector('#new-game')).textAlign,transparent:getComputedStyle(document.querySelector('#brand-replay')).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(document.querySelector('#brand-replay')).borderTopWidth==='0px',logo:document.querySelector('.brand-still').getAttribute('src'),fit:document.documentElement.scrollWidth<=innerWidth}}''')

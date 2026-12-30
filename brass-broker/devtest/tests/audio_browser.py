@@ -102,6 +102,22 @@ def test_audio():
             page.screenshot(path=f'/tmp/cogs-menu-{width}.png')
             enter_game(page);audio_wait(page,'Antique Curiosities')
             assert page.evaluate("s.shop==='shop-2'&&CogsAudio.preferences.music===42&&CogsAudio.preferences.effects===23")
+            # Take the real Tier III relocation path and ensure subsequent renders do not restore Tier II music.
+            page.evaluate("""()=>{s.cash=40000;s.xp=500;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
+            page.get_by_role('button',name='Accept & Relocate').click()
+            audio_wait(page,'The Gilded Vault')
+            assert page.evaluate("s.shop==='shop-3'&&CogsAudio.media.loop&&Math.abs(CogsAudio.media.volume-.42)<.01")
+            page.evaluate("window._crownMusic=CogsAudio.media;render()")
+            page.wait_for_timeout(250)
+            assert page.evaluate("CogsAudio.track==='The Gilded Vault'&&CogsAudio.media===window._crownMusic")
+            page.evaluate("()=>{const m=CogsAudio.media;m.currentTime=m.duration-.25}")
+            page.wait_for_function("CogsAudio.media.currentTime<3&&CogsAudio.media===window._crownMusic",timeout=10000)
+            raw=page.evaluate('localStorage.getItem(SAVE)')
+            page.reload();page.locator('#start-screen').wait_for()
+            assert page.evaluate('CogsAudio.track')=='The Curious Collector'
+            assert page.evaluate('localStorage.getItem(SAVE)')==raw
+            enter_game(page);audio_wait(page,'The Gilded Vault')
+            assert page.evaluate("s.shop==='shop-3'&&CogsAudio.preferences.music===42&&CogsAudio.preferences.effects===23")
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert not errors,errors
             print(f'PASS audio/menu {width}x{height}: exact supplied tracks, autoplay interaction, continuous transactions, journal/workbench/auction, loop, crossfade, master, independent persisted volumes, save confirmation and Continue')

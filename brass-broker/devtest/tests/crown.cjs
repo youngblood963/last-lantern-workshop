@@ -30,9 +30,38 @@ group('Physical Tier III display case opens protected collection without changin
  display=els.get('crown-favorites').children[0];assert.equal(display.children.length,3);old=state();display.onclick();assert.equal(els.get('dialog-title').textContent,'Personal collection');assert.equal(els.get('dialog-body').children[1].children.length,3);els.get('dialog-body').children[1].children[2].onclick();assert.match(els.get('dialog-body').children[2].textContent,/Currently displaying:/);assert.deepEqual(state(),old);assert.equal(r('valid(s)'),true);
 });
 group('Tier III auctions persist one sealed acquisition per lot, exact debit, no repeat receipt',()=>{
- reset(201);r("s.shop='shop-3';s.cash=100000;s.xp=450;s.day=3;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ reset(201);r("s.shop='shop-3';s.cash=100000;s.xp=450;s.day=4;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
  yes('chooseAuctionInvitation("attend")');assert.equal(state().auctions[0].kind,'grand');assert.ok(r('auctionToday().lots.length===4&&auctionToday().lots.slice(0,3).every(l=>l.quantity===1&&isGrand(l.contents[0]))&&auctionToday().lots[3].quantity===3&&auctionToday().lots[3].contents.every(x=>!isGrand(x))'));assert.equal(r('valid(s)'),true);const before=state();({context,els}=load());assert.deepEqual(state(),before);
  while(r('currentLot()?.id===1'))yes('raiseLot(currentLot().id,currentLot().bid)');const after=state(),lot=after.auctions[0].lots[0];assert.equal(after.cash,before.cash-lot.paid);assert.equal(after.backroom.length,1);assert.equal(after.backroom[0].uid,lot.received[0]);no('raiseLot(1,'+lot.bid+')');assert.equal(r('valid(s)'),true);
+});
+
+group('Regent alternating schedule, exact shelf-stock purchases and legacy Sovereign save',()=>{
+ for(const shop of ['rusty-cog','shop-2','shop-3']){
+  reset();r(`s.shop='${shop}';Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit()`);
+  for(let day=1;day<=16;day++){
+   r('s.day='+day);assert.equal(r('auctionScheduled()'),day%(shop==='shop-3'?2:3)===0);
+   if(shop==='shop-3'&&day%2===0)assert.equal(r('auctionConfig().short'),day%4===0?'Sovereign Auction House':'Regent Merchandise Auction');
+  }
+ }
+ reset(208);r("s.shop='shop-3';s.day=2;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ assert.match(els.get('dialog-title').textContent,/Regent Merchandise Auction/);
+ yes('chooseAuctionInvitation("attend")');assert.equal(r('auctionToday().kind'),'regent');assert.deepEqual(j('auctionToday().lots.map(l=>l.quantity)'),[2,3,4]);
+ assert.ok(r('auctionToday().lots.every(l=>l.contents.every(x=>!isGrand(x)&&!lookup(x.id).component))'));
+ assert.equal(els.get('dialog-title').textContent,'The Regent Auction Rooms');
+ const before=state();assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),before);
+ while(r('!!currentLot()'))yes('bidLot(currentLot().id,currentLot().bid,20000,true)');
+ const won=state();assert.equal(won.backroom.length,9);assert.equal(won.cash,before.cash-won.auctions[0].lots.reduce((n,l)=>n+l.paid,0));assert.equal(r('valid(s)'),true);
+ for(const x of won.backroom)yes('moveToShelf('+JSON.stringify(x.uid)+')');
+ assert.equal(r('s.stock.length'),9);assert.equal(r('s.stock.filter(isGrand).length'),0);
+ ({context,els}=load());assert.equal(r('s.stock.length'),9);assert.equal(r('valid(s)'),true);
+ reset(209);r("s.shop='shop-3';s.day=4;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ yes('chooseAuctionInvitation("attend")');r('s.day=3;s.auctions[0].day=3;s.auctionInvitation.day=3;render()');
+ const legacy=state();assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),legacy);assert.equal(r('auctionConfig(auctionToday()).short'),'Sovereign Auction House');assert.equal(r('auctionEligible()'),true);
+ yes('skipAuction()');assert.equal(r('valid(s)'),true);
+ reset(210);r("s.shop='shop-3';s.day=6;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
+ yes('chooseAuctionInvitation("skip")');assert.equal(r('auctionEligible()'),false);assert.equal(r('valid(s)'),true);
+ let skipped=state();({context,els}=load());assert.deepEqual(state(),skipped);
+ r('auctionDialog()');assert.match(els.get('dialog-body').children.map(x=>x.textContent).join(' '),/Day 8 — Sovereign Auction House/);
 });
 
 // Dedicated Tier III character identities and independent customer expertise.

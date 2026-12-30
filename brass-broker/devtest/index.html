@@ -836,16 +836,21 @@ const locs=[[77.2,38.0,-6.8],[85.8,36.2,-6.8],[94.1,34.4,-6.8],[77.2,55.1,11.3],
 const gildedLocs=[[7.3,39.1,3.7,6.7],[15.1,40.0,3.7,6.7],[23.0,40.9,3.7,6.4],[7.3,62.5,-12.2,6.7],[15.1,59.5,-12.2,6.7],[23.0,56.5,-12.2,6.4],[86.4,40.8,-5.3,4.5],[91.2,40.0,-5.3,4.6],[96.0,39.1,-5.3,4.5],[85.35,58.1,14,3.8],[89.17,60.0,14,3.8],[93.12,61.85,14,3.8]];
 // Coordinates are relative to the immutable room master; each case exposes five independent hit targets.
 const crownCases=[{x:11.5,y:20,w:17,h:50},{x:31.5,y:20,w:17,h:50},{x:51.5,y:20,w:17,h:50},{x:71.5,y:20,w:17,h:50}];
-const crownPositions=crownCases.flatMap(c=>[[.34,.30],[.66,.30],[.34,.53],[.66,.53],[.50,.80]].map(([x,y])=>({x:c.x+c.w*x,y:c.y+c.h*y,w:c.w*.30,h:c.h*.18,angle:0})));
+// Contact points on the actual painted shelf surfaces (not centers of item cells).
+const crownShelfContacts=[[.34,.322],[.66,.322],[.34,.546],[.66,.546],[.50,.852]];
+const roomAspect=1672/941;
+function shelfContactPositions(cases,slots,widthRatio){return cases.flatMap(c=>slots.map(([x,y])=>{const w=c.w*widthRatio;return {x:c.x+c.w*x,y:c.y+c.h*y,w,h:w*roomAspect,angle:0}}))}
+const crownPositions=shelfContactPositions(crownCases,crownShelfContacts,.30);
+function placeShelfContact(el,p,item){const g=item?lookup(item.id):null,transparentBottom=g?(premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03):0;placeCrown(el,{...p,y:p.y+p.h*transparentBottom});el.style.transform='translate(-50%,-100%)';}
 function placeCrown(e,p){Object.assign(e.style,{left:p.x+'%',top:p.y+'%',width:p.w+'%',height:p.h+'%'})}
 function crownButton(x,cls,label,action){const b=el('button','',''+cls+(x?' occupied':' empty'));b.type='button';b.setAttribute('aria-label',x?lookup(x.id).name:label);if(x){position(b,lookup(x.id));b.title=lookup(x.id).name+' · '+money(x.paid);b.onclick=action}else b.disabled=true;return b}
 // Room configuration: front-facing modular bays, independent hit targets, no merchandise baked into backgrounds.
 const rivalLayouts={
- iron:{cases:[{x:13,y:17,w:20,h:54},{x:40,y:17,w:20,h:54},{x:67,y:17,w:20,h:54}],slots:[[.5,.30],[.5,.73]],shelf:'iron-shelf',glass:false},
- brass:{cases:[{x:13,y:17,w:20,h:54},{x:40,y:17,w:20,h:54},{x:67,y:17,w:20,h:54}],slots:[[.31,.30],[.69,.30],[.31,.73],[.69,.73]],shelf:'brass-shelf',glass:true},
- imperial:{cases:[{x:12,y:18,w:16,h:51},{x:32,y:18,w:16,h:51},{x:52,y:18,w:16,h:51},{x:72,y:18,w:16,h:51}],slots:[[.34,.30],[.66,.30],[.34,.53],[.66,.53],[.50,.80]],shelf:'crown-case',glass:true}
+ iron:{cases:[{x:13,y:17,w:20,h:54},{x:40,y:17,w:20,h:54},{x:67,y:17,w:20,h:54}],slots:[[.5,.488],[.5,.844]],shelf:'iron-shelf',glass:false},
+ brass:{cases:[{x:13,y:17,w:20,h:54},{x:40,y:17,w:20,h:54},{x:67,y:17,w:20,h:54}],slots:[[.31,.472],[.69,.472],[.31,.766],[.69,.766]],shelf:'brass-shelf',glass:true},
+ imperial:{cases:[{x:12,y:18,w:16,h:51},{x:32,y:18,w:16,h:51},{x:52,y:18,w:16,h:51},{x:72,y:18,w:16,h:51}],slots:crownShelfContacts,shelf:'crown-case',glass:true}
 };
-function rivalDisplayPositions(layout){return layout.cases.flatMap(c=>layout.slots.map(([x,y])=>({x:c.x+c.w*x,y:c.y+c.h*y,w:c.w*(layout.slots.length===2?.42:.30),h:c.h*(layout.slots.length===2?.24:.18),angle:0})))}
+function rivalDisplayPositions(layout){return shelfContactPositions(layout.cases,layout.slots,layout.slots.length===2?.42:.30)}
 function businessMoneyAction(parent,label,max,fn){const line=el('div','','offerform'),input=el('input');input.type='number';input.min='1';input.max=String(Math.max(1,max));input.step='1';input.value=String(Math.max(1,Math.min(max,denomination(100))));input.setAttribute('aria-label',label+' amount');line.append(input);btn(line,label,()=>{if(fn(Number(input.value)))businessesDialog()},'secondary',max<1);parent.append(line)}
 function businessesDialog(){
  const e=ensureEmpire();save();const body=[el('p','Personal till '+money(s.cash)+' · Directly managing '+currentBusinessName(),'notice'),el('p','Each district maintains its own trading results. Unstaffed owned shops are idle and require no operating funds.','reference')];
@@ -896,7 +901,7 @@ function crownShelves(){
  const layout=rivalLayouts[businessDef(currentBusinessId())?.art],cases=layout?.cases??crownCases,positions=layout?rivalDisplayPositions(layout):crownPositions;
  for(const c of cases){const inside=el('div','','crown-case-interior'),reflection=el('div','','crown-case-glass'),frame=el('div','','crown-case-frame');for(const e of [inside,reflection,frame]){placeCrown(e,c);e.setAttribute('aria-hidden','true')}if(layout)inside.style.backgroundImage='url(./rooms/'+(layout.shelf==='crown-case'?'':'rivals/')+layout.shelf+'.webp)';layer.append(inside);if(!layout||layout.glass)glass.append(reflection,frame)}
  const ordinary=s.stock.filter(x=>!isGrand(x));
- positions.forEach((p,i)=>{const x=ordinary[i],b=crownButton(x,'crown-slot','Empty glass case position '+(i+1),()=>inspectStock(x.uid));placeCrown(b,p);b.style.transform='translate(-50%,-50%) rotate('+p.angle+'deg)';container.append(b)});
+ positions.forEach((p,i)=>{const x=ordinary[i],b=crownButton(x,'crown-slot','Empty glass case position '+(i+1),()=>inspectStock(x.uid));placeShelfContact(b,p,x);container.append(b)});
  portfolio.hidden=s.shop!=='shop-3';portfolio.onclick=portfolioDialog;
  if(s.shop==='shop-3'){
   const display=el('button','','crown-favorites-open');display.type='button';display.setAttribute('aria-label','Manage protected collectibles');display.title='Personal collection';display.onclick=()=>inventoryDialog();

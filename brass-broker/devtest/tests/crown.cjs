@@ -15,7 +15,9 @@ group('Crown relocation preserves old invitation, inventory and exact settlement
 });
 group('24 distinct occupied targets, independent caps, shared storage and protected UID',()=>{
  r("s.stock=Array.from({length:20},(_,i)=>makeInstance(catalog[i])).concat(grandCatalog.slice(0,4).map(makeInstance));s.backroom=[makeInstance(lookup('grand_airship')),makeInstance(lookup('watch'))];s.phase='market';s.visit=makeBuyer(person());render()");
- assert.equal(els.get('shelf-items').children.length,20);{r("$('crown-portfolio').onclick()");assert.equal(els.get('dialog-body').children[0].children.flatMap(page=>page.children.map(card=>card.children[0])).filter(x=>x.className.includes('grand-photo occupied')).length,4);}assert.equal(r('valid(s)'),true);
+ assert.equal(els.get('shelf-items').children.length,20);
+ for(let i=0;i<20;i++){const slot=els.get('shelf-items').children[i],point=j('crownPositions['+i+']'),pad=r('bottomPad[lookup(s.stock['+i+'].id).art]');assert.equal(slot.style.transform,'translate(-50%,-100%)');assert.ok(Math.abs(parseFloat(slot.style.top)-point.h*pad-point.y)<1e-8);assert.ok(Math.abs(parseFloat(slot.style.height)/parseFloat(slot.style.width)-1672/941)<1e-8)}
+ {r("$('crown-portfolio').onclick()");assert.equal(els.get('dialog-body').children[0].children.flatMap(page=>page.children.map(card=>card.children[0])).filter(x=>x.className.includes('grand-photo occupied')).length,4);}assert.equal(r('valid(s)'),true);
  no('moveToShelf(s.backroom[0].uid)');no('moveToShelf(s.backroom[1].uid)');
  yes('moveToBackroom(s.stock[0].uid)');no('moveToShelf(s.backroom[0].uid)');yes('moveToShelf(s.backroom[1].uid)');
  const uid=r('s.stock.find(isGrand).uid');yes('keep('+JSON.stringify(uid)+',2)');assert.equal(state().prize3.uid,uid);yes('moveToShelf(s.backroom[0].uid)');no('returnPrize(2)');yes('returnPrize(2,"backroom")');

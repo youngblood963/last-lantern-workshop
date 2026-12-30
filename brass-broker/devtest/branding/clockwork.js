@@ -16,7 +16,7 @@
     video.currentTime = 0;
     const settings=window.CogsAudio?.preferences;
     video.volume=(settings?.effects??60)/100;
-    video.muted=!!settings&&(!settings.sound||settings.effects===0);
+    video.muted=!!settings&&(!settings.sound||settings.effectsEnabled===false||settings.effects===0);
     try {
       await video.play();
     } catch (error) {

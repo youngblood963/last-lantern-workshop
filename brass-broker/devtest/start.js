@@ -5,6 +5,7 @@
   const confirmation=document.getElementById('new-game-confirm');
   let step=0,accepted=false;
   function menu(){
+    resetSceneCues();window.CogsAudio.stopCues();
     if(document.getElementById('dialog').open)document.getElementById('dialog').close();
     document.getElementById('menu-logo').append(logo);
     game.hidden=true;opening.hidden=true;start.hidden=false;
@@ -16,7 +17,7 @@
     if(confirmation.open)confirmation.close();
     document.getElementById('game-brand-slot').append(logo);
     start.hidden=true;opening.hidden=true;game.hidden=false;window.CogsAudio.location(s.shop);
-    render(true);hadSavedProgress=true;savedPayloadPresent=true;
+    render(true);if(newGame){resetSceneCues();window.CogsAudio.stopCues();queueShopDoor()}hadSavedProgress=true;savedPayloadPresent=true;
   }
   function scene(){
     panel.replaceChildren();
@@ -25,7 +26,7 @@
     if(step===1){panel.append(el('h1','Your apartment'),el('p','Your savings amount to £3,000. The morning edition of The Clockwork Gazette has arrived.'))}
     if(step===2)panel.append(openingEdition());
     if(step===3){panel.append(el('h1','The Rusty Cog'),el('p','Acquire the retiring proprietor’s business, leasehold and equipment. The property is rented, not purchased.'),el('p','Personal savings · £3,000'),el('p','Business acquisition · −£1,000'),el('h2','Operating capital · £2,000'),el('p','Daily rent · '+money(shopConfig('rusty-cog').rent)))}
-    btn(panel,step===0?'Continue to your apartment':step===1?'Read the Gazette':step===2?'Review the opportunity':'Accept acquisition',()=>{if(step===3){enter(true);return}step++;scene()},'primary');
+    btn(panel,step===0?'Continue to your apartment':step===1?'Read the Gazette':step===2?'Review the opportunity':'Accept acquisition',()=>{if(step===3){enter(true);return}step++;scene();if(step===2)window.CogsAudio.effect('newspaper')},'primary');
     btn(panel,'Return to main menu',menu,'secondary');
   }
   function begin(){if(confirmation.open)confirmation.close();if(document.getElementById('dialog').open)document.getElementById('dialog').close();step=0;accepted=false;start.hidden=true;game.hidden=true;opening.hidden=false;scene()}

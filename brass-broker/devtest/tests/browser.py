@@ -209,7 +209,7 @@ with sync_playwright() as p:
     # Resume the existing inline-panel regression on desktop; mobile uses the explicit tap-to-trade suite below.
     page.set_viewport_size({'width':1440,'height':900})
     # Workmanship is visible, adjusts the guide, and survives reload without changing an existing quote.
-    page.evaluate("()=>{s=fresh();s.xp=90;s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
+    page.evaluate("()=>{s=fresh();s.xp=150;s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:450,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{base:400,craft:0,auth:2,condition:2,value:400});render(true)}")
     assert page.get_by_text(page.evaluate('clue(s.visit.item)'),exact=True).is_visible()
     low=page.locator('#trade-panel .price-guide .guide-line').all_text_contents()
     page.evaluate("()=>{Object.assign(s.visit.item,{base:850,craft:4,value:850});render(true)}")
@@ -296,7 +296,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     assert not errors,errors
     # Automatic relocation, protected decision, permanent deferral, revisit and Day 6 estate invitation.
-    page.evaluate("()=>{s=fresh();s.day=4;s.cash=8000;s.xp=120;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+    page.evaluate("()=>{s=fresh();s.day=4;s.cash=8000;s.xp=200;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
     assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
@@ -366,7 +366,7 @@ with sync_playwright() as p:
             assert_fit()
         fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=700;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:800,max:1000,attempts:0,counter:null};render(true)}")
         assert_fit()
-        fit.evaluate("()=>{s.xp=119;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
+        fit.evaluate("()=>{s.xp=199;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
         assert_fit()
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.
@@ -407,7 +407,7 @@ with sync_playwright() as p:
     import base64
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?152:62;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())

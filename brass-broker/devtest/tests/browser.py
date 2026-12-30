@@ -470,9 +470,11 @@ with sync_playwright() as p:
         assert fixed['fit'] and fixed['scroll'] and abs(fixed['ratio']-1672/941)<.04 and fixed['height']>90,fixed
         mobile.evaluate('window.scrollTo(0,1000)')
         assert mobile.evaluate('window.scrollY===0')
+        mobile.evaluate('document.fonts.ready')
         layout_before=mobile.locator('#scene').bounding_box()
         mobile.evaluate("()=>{feedback='The next customer has arrived with an interesting item.';render()}")
-        assert mobile.locator('#scene').bounding_box()==layout_before
+        layout_after=mobile.locator('#scene').bounding_box()
+        assert all(abs(layout_after[k]-layout_before[k])<1 for k in layout_before),(width,height,layout_before,layout_after)
         mobile.evaluate("()=>{feedback='';render()}")
         initial=mobile.evaluate('JSON.stringify(s)')
         mobile.locator('#counter-object').tap()

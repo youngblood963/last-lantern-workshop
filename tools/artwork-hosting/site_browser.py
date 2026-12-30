@@ -39,7 +39,7 @@ try:
                 # Shared public navigation is a website responsibility, not a game regression.
                 nav=page.locator('nav.workshop-nav-v3')
                 assert nav.locator(':scope > a').all_inner_texts()==[
-                    'My Beautiful Nightmares','The World Between Words','Route 127','About','Support']
+                    'My Beautiful Nightmares','Cogs & Coin™','The World Between Words','Route 127','About','Support']
                 development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
                 more=nav.locator('details:has(a[href="/combat-chess/"])')
                 assert development.locator('summary').text_content().strip()=='In Development'
@@ -63,7 +63,7 @@ try:
                                    '/combat-chess/devtest', '/lunas-game/adventure-lab', '/brass-broker/devtest',
                                    '/tnwl-review-693afcc6ba.html', '/tnwl-review-693afcc6ba'}
                 for landing in ('/','/route127/','/neon-in-the-snow/','/the-names-we-lost.html',
-                                '/my-beautiful-nightmares/','/lunas-game/','/combat-chess/',
+                                '/my-beautiful-nightmares/','/brass-broker/','/lunas-game/','/combat-chess/',
                                 '/metalkeep/','/veiled-moon/showcase.html','/about.html'):
                     assert page.goto(origin+landing,wait_until='domcontentloaded').ok, landing
                     destinations=page.locator('a[href]').evaluate_all('(links)=>links.map(a=>a.href)')
@@ -74,6 +74,20 @@ try:
                         assert not any(path==dev or path.startswith(dev+'/') for dev in development_paths), f'Redundant developer link on {landing}'
                     if landing=='/':
                         assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
+                # Cogs & Coin has a public showcase, while the game remains protected.
+                assert page.goto(origin+'/brass-broker/',wait_until='domcontentloaded').ok
+                expect(page.get_by_role('heading',name='Cogs & Coin™',exact=True)).to_be_visible()
+                assert page.locator('nav a[aria-current="page"]').get_attribute('href')=='/brass-broker/'
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Cogs showcase horizontally overflows'
+                assert page.locator('main img').count()==7
+                assert page.locator('main img').evaluate_all(
+                    "async imgs => { await Promise.all(imgs.map(img => { img.loading='eager'; return img.decode(); })); return imgs.every(img => img.naturalWidth > 0); }")
+                logo=page.locator('.cogs-hero h1 img').bounding_box()
+                assert logo and abs((logo['x']+logo['width']/2)-width/2)<3, 'Cogs hero logo is not centered'
+                assert 'in development' not in page.locator('main').inner_text().lower()
+                page.locator('a[href="#the-game"]').click()
+                expect(page.locator('#the-game')).to_be_in_viewport()
+                print(f'{width}px: Cogs & Coin showcase, centered logo and promotional artwork passed')
                 # The archived prototype is not part of the deployed site. Only its
                 # old entry address survives, as a redirect to the public landing page.
                 retired=site/'lunas-game/devtest'

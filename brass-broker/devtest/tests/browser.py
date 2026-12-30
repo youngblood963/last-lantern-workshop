@@ -64,7 +64,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name=label,exact=True).click()
     assert page.evaluate("s.cash===2000&&s.rep===0&&s.day===1&&s.campaign.opening.acquisition===1000")
     assert not page.locator('#opening-screen').is_visible()
-    assert page.locator('#help').evaluate("el=>getComputedStyle(el).backgroundImage.includes('radial-gradient') && !getComputedStyle(el).backgroundImage.includes('/button-art/')")
+    assert page.locator('#options-button').evaluate("el=>getComputedStyle(el).backgroundImage.includes('radial-gradient') && !getComputedStyle(el).backgroundImage.includes('/button-art/')")
     decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
@@ -364,7 +364,7 @@ with sync_playwright() as p:
     fit.goto(file.as_uri())
     enter_game(fit)
     def assert_fit():
-        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),panelScroll:panel.scrollHeight,panelClient:panel.clientHeight,controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
+        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#options-button','#backroom-button','#journal-button','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),panelScroll:panel.scrollHeight,panelClient:panel.clientHeight,controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
         assert report['scroll']<=report['height']+1 and report['body']<=report['height']+1,report
         assert report['fit'] and report['controls'],report
         assert report['panelScroll']<=report['panelClient']+2,report

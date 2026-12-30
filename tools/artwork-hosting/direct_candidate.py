@@ -3,7 +3,11 @@ import argparse
 import csv
 from hashlib import sha256
 import io
-from pathlib import Path
+import json
+import re
+import stat
+import subprocess
+from pathlib import Path, PurePosixPath
 import shutil
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote
@@ -153,6 +157,61 @@ def publish_combat_chess(site):
         '<link rel="canonical" href="https://lastlanternworkshop.com/combat-chess/play/">',
         1), encoding='utf-8')
 
+# Cogs & Coin releases are pinned separately from the active DEVTEST source.
+COGS_RUNTIME_SUFFIXES = frozenset({
+    '.js', '.mjs', '.css', '.json', '.png', '.webp', '.jpg', '.jpeg', '.svg',
+    '.gif', '.avif', '.webm', '.mp4', '.mp3', '.ogg', '.wav', '.woff', '.woff2',
+    '.ttf', '.ico',
+})
+COGS_SOURCE = PurePosixPath('brass-broker/devtest')
+
+def cogs_release_revision(root):
+    data = json.loads((root / 'brass-broker/public-release.json').read_text())
+    revision = data['revision']
+    if not re.fullmatch(r'[a-f0-9]{40}', revision):
+        raise ValueError('Cogs & Coin release must be pinned to a full Git commit.')
+    return revision
+
+def publish_cogs_coin(root, site):
+    revision = cogs_release_revision(root)
+    public = site / 'brass-broker/play'
+    public.mkdir(parents=True, exist_ok=False)
+    archive = subprocess.check_output(
+        ['git', '-C', str(root), 'archive', '--format=zip', revision, COGS_SOURCE.as_posix()])
+    files = set()
+    with ZipFile(io.BytesIO(archive)) as snapshot:
+        for info in snapshot.infolist():
+            if info.is_dir():
+                continue
+            path = PurePosixPath(info.filename)
+            if not path.is_relative_to(COGS_SOURCE) or '..' in path.parts or path.is_absolute():
+                raise ValueError(f'Unexpected Cogs & Coin release archive path: {path}')
+            relative = path.relative_to(COGS_SOURCE)
+            if any(p.startswith('.') or p.casefold() in {'tests', 'docs', 'development_archive', '__pycache__'} for p in relative.parts):
+                continue
+            if relative.as_posix() != 'index.html' and relative.suffix.lower() not in COGS_RUNTIME_SUFFIXES:
+                continue
+            if stat.S_ISLNK(info.external_attr >> 16):
+                raise ValueError(f'Symbolic links cannot be published: {relative}')
+            dest = public.joinpath(*relative.parts)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(snapshot.read(info))
+            files.add(relative.as_posix())
+    required = {'index.html', 'audio.js', 'start.js', 'shop.png', 'interface/victorian.css',
+                'branding/clockwork.js', 'branding/cogs-and-coin-transparent.png',
+                'branding/cogs-and-coin-transparent.webm', 'rooms/opening-city.webp'}
+    if not required <= files:
+        raise ValueError(f'Missing Cogs & Coin runtime files: {required - files}')
+    entry = public / 'index.html'
+    html = entry.read_text(encoding='utf-8')
+    source_robots = '<meta name="robots" content="noindex,nofollow">'
+    if html.count(source_robots) != 1:
+        raise ValueError('Expected the isolated Cogs & Coin DEVTEST robots directive.')
+    entry.write_text(html.replace(source_robots,
+        '<link rel="canonical" href="https://lastlanternworkshop.com/brass-broker/play/">', 1),
+        encoding='utf-8')
+    print(f'Cogs & Coin public release: {revision}, {len(files)} runtime files.')
+
 def build(root, output, jobs, *, verify_bytes=False, remote=True):
     rows = selected(root)
     with TemporaryDirectory() as directory:
@@ -165,6 +224,7 @@ def build(root, output, jobs, *, verify_bytes=False, remote=True):
         omissions.write_text(''.join(row['path'] + '\n' for row in rows))
         stage(root, receipt, output, omissions, jobs, metadata_only=not verify_bytes, remote=remote)
     publish_combat_chess(output)
+    publish_cogs_coin(root, output)
     print(f'Direct R2 manifest: {len(rows):,} paths, {sum(int(row["bytes"]) for row in rows):,} bytes.')
 
 if __name__ == '__main__':

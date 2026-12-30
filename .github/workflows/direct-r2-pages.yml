@@ -1171,6 +1171,8 @@ jobs:
       - name: Build source using pinned and locally checked artwork
         if: steps.scope.outputs.site == 'true'
         run: |
+          cogs_release=$(python3 -c 'import json,re; r=json.load(open("brass-broker/public-release.json"))["revision"]; assert re.fullmatch(r"[a-f0-9]{40}",r); print(r)')
+          git cat-file -e "$cogs_release^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$cogs_release"
           python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --reuse-verified
           python3 -B tools/artwork-hosting/validate_pages.py "$RUNNER_TEMP/site"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/release-revision.txt"

@@ -15,7 +15,7 @@ ENTRIES = ('index.html', 'route127/devtest/index.html', 'route127/playtest/index
            'combat-chess/play/index.html', 'my-beautiful-nightmares/index.html',
            'metalkeep/index.html', 'lantern/index.html', 'lunas-game/index.html',
            'lunas-game/play/index.html', 'lunas-game/adventure-lab/index.html',
-           'brass-broker/devtest/index.html', 'tnwl-review-693afcc6ba.html',
+           'brass-broker/devtest/index.html', 'brass-broker/index.html', 'brass-broker/play/index.html', 'tnwl-review-693afcc6ba.html',
            'reading/8f3ca47d9b6e/index.html', 'creator.html')
 RESOLVER_ENTRIES = ENTRIES[1:4]
 
@@ -89,6 +89,13 @@ def validate(site, source):
             target = ((root if relative.startswith('/') else directory) / relative.lstrip('/')).resolve()
             require(target.is_relative_to(root) and target.is_file(),
                     f'Missing local script or stylesheet in {entry}: {reference}')
+    cogs = site / 'brass-broker/play'
+    require((cogs / 'shop.png').is_file() and (cogs / 'rooms/opening-city.webp').is_file(),
+            'Cogs & Coin public shop and opening artwork are missing.')
+    require(not any(p.name in ('tests', 'index.baseline.html', 'phase1-baseline.html') for p in cogs.rglob('*')),
+            'A Cogs & Coin development-only file leaked into the public snapshot.')
+    require('https://lastlanternworkshop.com/brass-broker/play/' in (cogs/'index.html').read_text(),
+            'Cogs & Coin public canonical URL is missing.')
     require((site / "combat-chess/play/art/board.webp").is_file(), "Public Combat Chess board artwork is missing.")
     require((site / "my-beautiful-nightmares/poster.webp").is_file(), "Nightmares teaser artwork is missing.")
     for path in (LOCAL_STENCIL, 'route127/playtest/assets/fonts/SairaStencilOne-Regular.woff',

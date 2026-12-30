@@ -39,13 +39,13 @@ try:
                 # Shared public navigation is a website responsibility, not a game regression.
                 nav=page.locator('nav.workshop-nav-v3')
                 assert nav.locator(':scope > a').all_inner_texts()==[
-                    'My Beautiful Nightmares','Cogs & Coin','The World Between Words','Route 127','About','Support']
+                    'My Beautiful Nightmares','Cogs & Coin','Route 127','About','Support']
                 development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
                 more=nav.locator('details:has(a[href="/combat-chess/"])')
                 assert development.locator('summary').text_content().strip()=='In Development'
                 assert more.locator('summary').text_content().strip()=='More'
                 assert development.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/neon-in-the-snow/','/the-names-we-lost.html']
-                assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
+                assert more.locator('a').evaluate_all("(links) => links.map(a => a.getAttribute('href'))")==['/lunas-game/','/combat-chess/','/metalkeep/','/veiled-moon/showcase.html']
                 def open_menu(menu):
                     summary=menu.locator('summary')
                     summary.tap() if width==390 else summary.click()
@@ -54,9 +54,10 @@ try:
                 open_menu(more)
                 expect(development.locator('a[href="/neon-in-the-snow/"]')).to_be_hidden()
                 assert more.locator('a[href="/combat-chess/"]').is_visible()
+                assert more.locator('a[href="/lunas-game/"]').is_visible()
                 open_menu(more)
                 expect(more.locator('a[href="/combat-chess/"]')).to_be_hidden()
-                assert nav.locator(':scope > a[href="/lunas-game/"]').is_visible()
+                assert nav.locator(':scope > a[href="/lunas-game/"]').count()==0
                 # The Creator P is the sole developer shortcut on public landing pages.
                 # MBN deliberately keeps its published /devtest/ game URL.
                 development_paths={'/route127/devtest', '/neon-in-the-snow/devtest',
@@ -74,7 +75,7 @@ try:
                         assert not any(path==dev or path.startswith(dev+'/') for dev in development_paths), f'Redundant developer link on {landing}'
                     if landing=='/':
                         assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
-                # Cogs & Coin has a public showcase, while the game remains protected.
+                # Cogs & Coin public launch and separate protected DEVTEST.
                 assert page.goto(origin+'/brass-broker/',wait_until='domcontentloaded').ok
                 expect(page.get_by_role('heading',name='Cogs & Coin',exact=True)).to_be_visible()
                 assert '™' not in page.title()
@@ -89,7 +90,36 @@ try:
                 assert 'in development' not in page.locator('main').inner_text().lower()
                 page.locator('a[href="#the-game"]').click()
                 expect(page.locator('#the-game')).to_be_in_viewport()
-                print(f'{width}px: Cogs & Coin showcase, centered logo and promotional artwork passed')
+                # Public game must launch without a development-path dependency.
+                protected_requests=[]
+                game_errors=[]
+                page.on('request',lambda req: protected_requests.append(req.url) if '/brass-broker/devtest/' in urlsplit(req.url).path else None)
+                page.on('pageerror',lambda err:game_errors.append(str(err)))
+                assert page.get_by_role('link',name='Play Now',exact=True).count()==2
+                page.get_by_role('link',name='Play Now',exact=True).first.click()
+                page.wait_for_url('**/brass-broker/play/')
+                expect(page.locator('#start-screen')).to_be_visible()
+                assert page.locator('#new-game').is_enabled()
+                assert page.locator('#continue-game').is_disabled()
+                page.locator('#new-game').click()
+                for label in ('Continue to your apartment','Read the Gazette','Review the opportunity','Accept acquisition'):
+                    page.get_by_role('button',name=label,exact=True).click()
+                expect(page.locator('#game-shell')).to_be_visible()
+                assert page.evaluate("s.shop==='rusty-cog'&&s.cash===2000&&s.day===1")
+                assert page.evaluate("CogsAudio.track==='Clockwork Alley'")
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
+                raw=page.evaluate('localStorage.getItem(SAVE)')
+                assert raw
+                page.reload()
+                expect(page.locator('#start-screen')).to_be_visible()
+                assert page.locator('#continue-game').is_enabled()
+                assert page.evaluate('localStorage.getItem(SAVE)')==raw
+                page.locator('#continue-game').click()
+                expect(page.locator('#game-shell')).to_be_visible()
+                assert page.evaluate("s.cash===2000")
+                assert not protected_requests,protected_requests
+                assert not game_errors,game_errors
+                print(f'{width}px: Cogs & Coin showcase, public play, opening acquisition and saved Continue passed')
                 # The archived prototype is not part of the deployed site. Only its
                 # old entry address survives, as a redirect to the public landing page.
                 retired=site/'lunas-game/devtest'

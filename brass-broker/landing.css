@@ -95,3 +95,5 @@ body.cogs-landing .cogs-button:focus-visible {outline:2px solid #fff0cb;outline-
 }
 @media(max-width:360px){.cogs-hero{min-height:380px}.cogs-facts span{font-size:.79rem}.cogs-facts>div{padding:0 4px}}
 @media(prefers-reduced-motion:reduce){.cogs-button{transition:none}html{scroll-behavior:auto}}
+
+.cogs-actions {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}

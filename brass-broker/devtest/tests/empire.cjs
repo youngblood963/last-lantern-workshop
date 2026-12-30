@@ -33,7 +33,7 @@ group('home protects exact UIDs and employee capital transfers reconcile',()=>{
 group('rival full layout capacities exactly 6, 12, 20 plus four portfolio positions',()=>{
  reset(519);r('ensureEmpire()');for(const [id,shop,count] of [['iron-exchange','rusty-cog',6],['brass-emporium','shop-2',12],['imperial-cabinet','shop-3',20]]){
  r(`s.empire.businesses[s.empire.active].status='idle';s.empire.active='${id}';s.empire.businesses['${id}'].owner='player';s.empire.businesses['${id}'].status='managed';s.shop='${shop}';s.stock=Array.from({length:${count}},(_,i)=>makeInstance(catalog[i]));if(s.shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()`);
- assert.equal(els.get('shelf-items').children.length,count);assert.equal(r('valid(s)'),true);if(shop==='shop-3')assert.equal(els.get('crown-portfolio').children.filter(x=>x.className.includes('grand-photo occupied')).length,4);
+ assert.equal(els.get('shelf-items').children.length,count);assert.equal(r('valid(s)'),true);if(shop==='shop-3'){r("$('crown-portfolio').onclick()");assert.equal(els.get('dialog-body').children[0].children.flatMap(page=>page.children.map(card=>card.children[0])).filter(x=>x.className.includes('grand-photo occupied')).length,4);}
  }
 });
 group('Sovereign rival winning lot pays actual cash and receives exact goods once',()=>{

@@ -22,9 +22,17 @@ with sync_playwright() as p:
             }""",[shop,store,count])
             page.locator('#scene-back').evaluate('im=>im.decode()')
             assert page.locator('.crown-slot.occupied').count()==count
-            assert page.locator('.grand-photo.occupied').count()==(4 if count==20 else 0)
-            for slot in page.locator('.crown-slot.occupied,.grand-photo.occupied').all():
+            assert page.locator('#crown-portfolio').is_visible()==(count==20)
+            for slot in page.locator('.crown-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.locator('#dialog-close').click()
+            if count==20:
+                page.locator('#crown-portfolio').click()
+                assert page.locator('.grand-photo.occupied').count()==4
+                for i in range(4):
+                    photo=page.locator('.grand-photo.occupied').nth(i)
+                    name=photo.get_attribute('aria-label');photo.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name
+                    page.get_by_role('button',name='Back to portfolio').click()
+                page.locator('#dialog-close').click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('#scene').screenshot(path=f'/tmp/{store}-{width}.png',animations='disabled')
         page.evaluate("""()=>{s.empire.home.id='mansion';s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i===0?lookup('butterfly'):i<20?catalog[i]:grandCatalog[i-20]));s.empire.home.collection[0].condition=2;homeDialog(0)}""")

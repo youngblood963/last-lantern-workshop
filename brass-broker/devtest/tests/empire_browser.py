@@ -56,6 +56,28 @@ with sync_playwright() as p:
         page.locator('.home-slot.occupied').first.click()
         page.get_by_role('button',name='Activate mechanical butterfly').click()
         page.locator('video.collectible-animation').evaluate("""v=>new Promise((resolve,reject)=>{if(v.readyState>=2)resolve(true);else{v.addEventListener('loadeddata',()=>resolve(true),{once:true});v.addEventListener('error',()=>reject(Error('video decode failed')),{once:true})}})""")
+        # Gazette's actual ink must remain legible on paper, including archived opening issue.
+        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.rep=100;merit(0,'Verified achievement','Actual event for the reader.',5);gazetteDialog()}""")
+        paper=page.locator('.gazette-paper')
+        assert paper.locator('table').count()==3
+        assert paper.get_by_text('Verified achievement',exact=True).count()==1
+        assert paper.locator('.gazette-feedback').count()==1
+        before=page.evaluate('JSON.stringify(s)')
+        for view in ([width,height], [320,600]) if width==390 else ([width,height],):
+            page.set_viewport_size({'width':view[0],'height':view[1]})
+            for placement in range(11):
+                page.evaluate('n=>{s.empire.gazette[0].editorial.placement=n;gazetteDialog()}',placement)
+                metrics=paper.evaluate("""e=>{const luminance=c=>{const a=c.match(/[0-9.]+/g).slice(0,3).map(Number).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*a[0]+.7152*a[1]+.0722*a[2]};const bg=luminance('rgb(240,225,187)');const nodes=[...e.querySelectorAll('h2,h3,h4,p,th,td,strong,small')];return {contrast:Math.min(...nodes.map(n=>(bg+.05)/(luminance(getComputedStyle(n).color)+.05))),overflow:e.scrollWidth-e.clientWidth,dialogOverflow:document.querySelector('#dialog').scrollWidth-document.querySelector('#dialog').clientWidth,bodyFont:parseFloat(getComputedStyle(e.querySelector('article p')).fontSize)}}""")
+                assert metrics['contrast']>=4.5,metrics
+                assert metrics['overflow']<=1 and metrics['dialogOverflow']<=1,metrics
+                assert metrics['bodyFont']>=16,metrics
+            page.locator('#dialog').screenshot(path=f'/tmp/gazette-{view[0]}.png',animations='disabled')
+        page.evaluate('saved=>{s=JSON.parse(saved);gazetteDialog(s.empire.gazette.length)}',before)
+        assert paper.locator('.gazette-masthead').inner_text()=='The Clockwork Gazette'
+        assert paper.get_by_text('A city of merchants',exact=True).count()==1
+        assert page.evaluate('JSON.stringify(s)')==before
+        page.locator('#dialog-close').click()
+        print(f'PASS {width}x{height}: Gazette masthead, all eleven editorial layouts, dark-ink contrast, mobile fit, market tables and immutable opening archive')
         assert not errors,errors
         print(f'PASS {width}x{height}: all 42 rival merchandise targets, 24 mansion targets and animation decode')
         page.close()

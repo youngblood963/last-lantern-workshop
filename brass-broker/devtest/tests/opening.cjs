@@ -24,3 +24,19 @@ group('bankruptcy closes only the insolvent business while viable ownership surv
  reset();r('ensureEmpire();s.cash=0;while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');r('const b=s.empire.businesses["shop-2"];b.owner="player";b.cash=1000;b.allocated=1000;s.empire.allocated=1000');yes('closeDay()');assert.equal(r('s.shop'),'shop-2');assert.equal(r('s.cash'),1000);assert.equal(r('s.empire.businesses["rusty-cog"].status'),'closed');assert.equal(r('valid(s)'),true);
  r('s.cash=0;while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');yes('closeDay()');assert.equal(r('s.phase'),'end');assert.equal(r('career().closure.day'),2);assert.equal(r('valid(s)'),true);r("save()");const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
 });
+group('newspaper presentation preserves historical contents and current state',()=>{
+ reset();r('while(s.phase!=="closed"){if(s.phase==="buy")pass();else skipBuyer()}');
+ const saved=state();r('gazetteDialog()');assert.equal(els.get('dialog').className,'gazette-reader');
+ const paper=els.get('dialog-body').children[0];assert.ok(paper.className.startsWith('gazette-paper'));
+ const walk=(node)=>[node,...node.children.flatMap(walk)];const nodes=walk(paper);
+ assert.ok(nodes.some(x=>x.textContent==='The Clockwork Gazette'&&x.className==='gazette-masthead'));
+ assert.ok(nodes.some(x=>x.textContent==='The Rusty Cog reopens'));
+ assert.ok(nodes.some(x=>x.className==='gazette-feedback'));
+ assert.equal(nodes.filter(x=>x.className==='gazette-district').length,3);
+ for(const district of saved.empire.gazette[0].rows)for(const store of district.stores){assert.ok(nodes.some(x=>x.textContent===businessNameFor(store.id)));assert.ok(nodes.some(x=>x.textContent===store.status))}
+ assert.deepEqual(state(),saved);
+ r('gazetteDialog(s.empire.gazette.length)');assert.ok(els.get('dialog-body').children[0].className.includes('opening-edition'));
+ assert.deepEqual(state(),saved);
+ r("showDialog('Inventory',[el('p','Test')])");assert.equal(els.get('dialog').className,'');
+});
+function businessNameFor(id){return r('businessDef('+JSON.stringify(id)+').name')}

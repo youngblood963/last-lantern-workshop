@@ -135,6 +135,10 @@ def test_audio():
             page.get_by_role('button',name='Accept & Relocate').click()
             audio_wait(page,'The Gilded Vault')
             assert page.evaluate("s.shop==='shop-3'&&CogsAudio.media.loop&&Math.abs(CogsAudio.media.volume-.42)<.01")
+            # On an auction morning the mandatory invitation must be resolved before opening the shop's portfolio.
+            if page.get_by_role('button',name='Skip Auction',exact=True).is_visible():
+                page.get_by_role('button',name='Skip Auction',exact=True).click()
+            page.locator('#dialog').wait_for(state='hidden')
             page.evaluate("""()=>{window._cues=[];const real=CogsAudio.effect;CogsAudio.effect=(...names)=>{_cues.push(...names);return real(...names)};portfolioDialog();portfolioDialog()}""")
             assert page.evaluate("_cues.filter(x=>x==='book-open').length===1")
             page.locator('#dialog-close').click()

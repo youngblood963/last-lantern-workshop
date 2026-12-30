@@ -54,7 +54,7 @@ const run=vm.runInContext(`(()=>{
    }
  }
  return (seed,policy,days,withAuctions,fixedShop)=>{
-   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();if(fixedShop==='shop-2'||fixedShop==='shop-3'){s.shop=fixedShop;s.cash=denom(fixedShop==='shop-3'?1750:500);s.xp=fixedShop==='shop-3'?270:120;
+   random=rng(seed);const roll=rng(seed^0x9e3779b9);s=fresh();if(fixedShop==='shop-2'||fixedShop==='shop-3'){s.shop=fixedShop;s.cash=denom(fixedShop==='shop-3'?1750:500);s.xp=fixedShop==='shop-3'?450:200;
        if(typeof newDaySchedule==='function')Object.assign(s,newDaySchedule(s.shop,s.rep));else s.order=dailyOrder(s.shop,s.rep);
    }const startingCash=s.cash;openVisit();
    const gross=[],genuine=[],daily={},results={day5:null,day10:null,day15:null,move:null,ended:null};

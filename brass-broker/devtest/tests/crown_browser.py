@@ -22,7 +22,7 @@ with sync_playwright() as p:
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(file.as_uri())
         page.evaluate("""()=>{
-            s=fresh();s.shop='shop-3';s.cash=40000;s.xp=270;
+            s=fresh();s.shop='shop-3';s.cash=40000;s.xp=450;
             Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();
             s.stock=['spanner','inkwell','spanner','belt','emerald_decanter'].map(id=>makeInstance(lookup(id))).concat(Array.from({length:15},(_,i)=>makeInstance(catalog[i+12])),grandCatalog.slice(0,4).map(makeInstance));
             s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;

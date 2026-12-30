@@ -75,3 +75,25 @@ group('completed restorations transfer to chosen rooms, survive reload, and retu
  yes('moveHome('+uid+',2)');assert.equal(r('valid(s)'),true);
  r('const bad=JSON.parse(JSON.stringify(s));bad.restoration.completed['+id+'].item=bad.empire.home.collection.find(x=>x.uid==='+uid+')');no('valid(bad)');
 });
+
+group('bank transfers reconcile, compound exactly once per business day and cover rent',()=>{
+ reset(713);assert.equal(r('level()'),1);r('s.xp=49');assert.equal(r('level()'),1);r('s.xp=50');assert.equal(r('level()'),2);
+ no('bankDeposit(2001)');no('bankDeposit(0)');no('bankDeposit(1.5)');yes('bankDeposit(1000)');assert.equal(r('s.cash'),1000);assert.equal(r('s.bank.balance'),1000);
+ no('bankWithdraw(1001)');yes('bankWithdraw(100)');yes('bankDeposit(100)');assert.equal(r('s.bank.balance'),1000);
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1035);assert.equal(r('s.bank.interest'),35);assert.equal(r('s.bank.lastInterestDay'),1);const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
+ // Closing another day compounds once; refresh and repeated rendering have no effect.
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1071);assert.equal(r('s.bank.remainder'),45);assert.equal(r('s.bank.interest'),71);
+ if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.cash=0");yes('closeDay()');assert.notEqual(r('s.phase'),'end');assert.equal(r('s.bank.withdrawals'),250);assert.equal(r('valid(s)'),true);
+});
+group('staffed shops deposit only positive net surplus without transferring capital or rival funds',()=>{
+ reset(719);r("ensureEmpire();s.cash=20000;s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;s.empire.businesses['shop-2'].owner='player'");yes('allocateBusiness("shop-2",3000)');yes('hireBusiness("shop-2","apprentice")');
+ r("var b=s.empire.businesses['shop-2'];b.cash+=1200;b.revenue+=1200");assert.equal(r('bankShopSurplus(b,700)'),700);assert.equal(r('b.cash'),3500);assert.equal(r('b.workingCapital'),3000);assert.equal(r('s.bank.balance'),700);assert.equal(r('s.bank.shopDeposits'),700);assert.equal(r('b.withdrawn'),700);
+ assert.equal(r('bankShopSurplus(b,-10)'),0);r('b.expenses+=3100;b.cash-=3100');assert.equal(r('bankShopSurplus(b,200)'),0);assert.equal(r('b.cash'),400);r('b.cash+=2500;b.revenue+=2500');assert.equal(r('bankShopSurplus(b,2500)'),0);assert.equal(r('b.cash'),2900);r('b.cash+=300;b.revenue+=300');assert.equal(r('bankShopSurplus(b,300)'),200);assert.equal(r('b.cash'),3000);assert.equal(r('valid(s)'),true);
+ // Real simulated settlement is once-only, and transfers equal actual positive day cash surplus after reserved expenses.
+ reset(712);r("ensureEmpire();s.cash=20000;var b=s.empire.businesses['shop-2'];b.owner='player';b.status='operating';b.employee={kind:'experienced',xp:0};b.cash=5000;b.allocated=5000;s.empire.allocated=5000;for(let i=0;i<12;i++){const x=makeInstance(lookup('watch'));x.auth=2;x.condition=3;x.value=800;x.paid=100;b.stock.push(x)}b.cost=1200;b.cash-=1200");
+ const before=r('b.cash');r('settleDistrictDay(14,null)');const net=r("s.empire.gazette[0].rows[1].stores.find(x=>x.id==='shop-2').net");
+ const expected=Math.min(Math.max(0,net),Math.max(0,before+net-Math.max(before,610)));assert.equal(r('s.bank.shopDeposits'),expected);assert.equal(r('b.cash'),before+net-expected);assert.equal(r('valid(s)'),true);const snapshot=state();no('settleDistrictDay(14,null)');assert.deepEqual(state(),snapshot);
+});
+group('legacy knowledge and bank migration preserves attained level and partial XP exactly once',()=>{
+ reset(777);const old=state();old.xp=97;delete old.knowledgeScale;delete old.bank;storage.set('llw.brassbroker.phase1.v2',JSON.stringify(old));({context,els}=load());assert.equal(r('s.xp'),157);assert.equal(r('level()'),4);assert.equal(r('s.bank.balance'),0);assert.equal(r('s.knowledgeScale'),50);assert.equal(r('s.cash'),old.cash);assert.deepEqual(state().visit,old.visit);const prior=state();({context,els}=load());assert.deepEqual(state(),prior);no('valid({...s,bank:{...s.bank,balance:100}})');
+});

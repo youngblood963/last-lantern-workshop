@@ -39,7 +39,7 @@ try:
                 # Shared public navigation is a website responsibility, not a game regression.
                 nav=page.locator('nav.workshop-nav-v3')
                 assert nav.locator(':scope > a').all_inner_texts()==[
-                    'My Beautiful Nightmares','Cogs & Coin™','The World Between Words','Route 127','About','Support']
+                    'My Beautiful Nightmares','Cogs & Coin','The World Between Words','Route 127','About','Support']
                 development=nav.locator('details:has(a[href="/neon-in-the-snow/"])')
                 more=nav.locator('details:has(a[href="/combat-chess/"])')
                 assert development.locator('summary').text_content().strip()=='In Development'
@@ -76,7 +76,9 @@ try:
                         assert page.locator('a.lantern-secret[href="lantern/"]').count()==1
                 # Cogs & Coin has a public showcase, while the game remains protected.
                 assert page.goto(origin+'/brass-broker/',wait_until='domcontentloaded').ok
-                expect(page.get_by_role('heading',name='Cogs & Coin™',exact=True)).to_be_visible()
+                expect(page.get_by_role('heading',name='Cogs & Coin',exact=True)).to_be_visible()
+                assert '™' not in page.title()
+                assert '™' not in page.locator('nav a[href="/brass-broker/"]').inner_text()
                 assert page.locator('nav a[aria-current="page"]').get_attribute('href')=='/brass-broker/'
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 2'), 'Cogs showcase horizontally overflows'
                 assert page.locator('main img').count()==7

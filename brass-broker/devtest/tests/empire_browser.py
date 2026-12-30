@@ -56,6 +56,21 @@ with sync_playwright() as p:
         page.locator('.home-slot.occupied').first.click()
         page.get_by_role('button',name='Activate mechanical butterfly').click()
         page.locator('video.collectible-animation').evaluate("""v=>new Promise((resolve,reject)=>{if(v.readyState>=2)resolve(true);else{v.addEventListener('loadeddata',()=>resolve(true),{once:true});v.addEventListener('error',()=>reject(Error('video decode failed')),{once:true})}})""")
+        # The player selects a room and transfers actual completed workbench items.
+        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}ensureEmpire().home.id='mansion';homeDialog(2)}""")
+        names=page.evaluate('restorationProjects.map(q=>lookup(q.id).name)')
+        for name in names:
+            page.get_by_role('button',name='Move collectibles home').click()
+            page.locator('.collection-row').filter(has_text=name).get_by_role('button',name='Display at home').click()
+            assert 'Private exhibition gallery' in page.locator('#dialog-title').inner_text()
+        assert page.locator('.home-slot.occupied').count()==3
+        page.locator('.home-slot.occupied').first.click()
+        assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()
+        page.get_by_role('button',name='Return to protected workbench').click()
+        assert page.locator('.home-slot.occupied').count()==2
+        assert page.evaluate('valid(s)')
+        assert page.evaluate('availableRestored().length')==0
+        print(f'PASS {width}x{height}: three completed restorations in gallery, protected workbench return')
         # Gazette's actual ink must remain legible on paper, including archived opening issue.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.rep=100;merit(0,'Verified achievement','Actual event for the reader.',5);gazetteDialog()}""")
         paper=page.locator('.gazette-paper')

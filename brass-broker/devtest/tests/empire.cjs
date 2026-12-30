@@ -60,3 +60,18 @@ group('actual diversion matches competitor finances and happens at most once in 
  let found=r("!!s.visit.divertedTo");for(let seed=0;!found&&seed<1000;seed++){r('s.empire.seed='+((seed*2654435761)>>>0)+';openVisit();render()');found=r("!!s.visit.divertedTo")}
  assert.ok(found);assert.equal(r('s.empire.diversions.length'),1);assert.equal(r('s.empire.businesses["iron-exchange"].visits'),1);const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('valid(s)'),true);
 });
+
+group('completed restorations transfer to chosen rooms, survive reload, and return safely',()=>{
+ reset(712);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}");const items=j('Object.values(s.restoration.completed).map(c=>c.item)');
+ yes('authorizeRestored(restorationProjects[0].id,true)');no('moveHome(restorationProjects[0].id,0)');
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('buyResidence("mansion")');
+ const cash=r('s.cash'),xp=r('s.xp');
+ for(const x of items)yes('moveHome('+JSON.stringify(x.uid)+',2)');
+ assert.equal(r('homeRooms()[2].length'),3);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
+ for(const x of items){const id=JSON.stringify(x.id),uid=JSON.stringify(x.uid);assert.deepEqual(j('s.empire.home.collection.find(x=>x.uid==='+uid+')'),x);assert.equal(r('s.restoration.completed['+id+'].item'),null);no('authorizeRestored('+id+',true)');no('restoreCollectible('+id+')')}
+ assert.equal(r('s.cash'),cash);assert.equal(r('s.xp'),xp);assert.equal(r('valid(s)'),true);r('render()');const before=state();({context,els}=load());assert.deepEqual(state(),before);
+ const x=items[0],uid=JSON.stringify(x.uid),id=JSON.stringify(x.id);yes('moveHomeToRoom('+uid+',3)');assert.equal(r('homeRoomIndex('+uid+')'),3);
+ r('s.backroom=Array.from({length:backroomCapacity()},()=>makeInstance(catalog[0]))');yes('returnHome('+uid+')');assert.deepEqual(j('s.restoration.completed['+id+'].item'),x);assert.equal(r('s.restoration.completed['+id+'].offered'),false);assert.equal(r('valid(s)'),true);
+ yes('moveHome('+uid+',2)');assert.equal(r('valid(s)'),true);
+ r('const bad=JSON.parse(JSON.stringify(s));bad.restoration.completed['+id+'].item=bad.empire.home.collection.find(x=>x.uid==='+uid+')');no('valid(bad)');
+});

@@ -18,18 +18,54 @@ with sync_playwright() as p:
             document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
         }""")
         page.locator('#scene-back').evaluate('im=>im.decode()')
-        page.evaluate("""async()=>Promise.all(['rooms/crown-case.webp','rooms/crown-acquisitions.webp','merchandise.webp'].map(async src=>{const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)throw Error(src)}))""")
+        page.evaluate("""async()=>Promise.all(['rooms/crown-case.webp','rooms/crown-acquisitions.webp','rooms/crown-counter.webp','merchandise.webp'].map(async src=>{const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)throw Error(src)}))""")
         assert page.locator('.crown-case-interior').count()==4
         assert page.locator('.crown-slot.occupied').count()==20
-        assert page.locator('.grand-photo.occupied').count()==4
+        assert page.locator('.grand-photo.occupied').count()==0
+        assert page.locator('#crown-portfolio').is_visible()
         page.locator('#scene').screenshot(path=f'/tmp/crown-{width}.png',animations='disabled')
-        for slot in page.locator('.crown-slot.occupied,.grand-photo.occupied').all():
+        for slot in page.locator('.crown-slot.occupied').all():
             name=slot.get_attribute('aria-label')
             slot.click(timeout=2000)
             assert page.locator('#dialog-title').inner_text()==name
             page.locator('#dialog-close').click()
+        page.locator('#crown-portfolio').click()
+        assert page.locator('#dialog-title').inner_text()=='Grand Acquisition Portfolio'
+        assert page.locator('.book-leaf').count()==2
+        assert page.locator('.grand-photo.occupied').count()==4
+        page.locator('#dialog').screenshot(path=f'/tmp/crown-book-{width}.png',animations='disabled')
+        for i in range(4):
+            photo=page.locator('.grand-photo.occupied').nth(i)
+            name=photo.get_attribute('aria-label')
+            photo.click(timeout=2000)
+            assert page.locator('#dialog-title').inner_text()==name
+            page.get_by_role('button',name='Back to portfolio').click()
+        page.locator('#dialog-close').click()
+        # Empty mounts, customer geometry, counter and book do not interfere with either trade UI.
+        page.evaluate("""()=>{s.stock=s.stock.filter(x=>!isGrand(x));s.served=0;s.minute=480;s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render(true)}""")
+        scene=page.locator('#scene').bounding_box()
+        customer=page.locator('#customer').bounding_box()
+        item=page.locator('#counter-object').bounding_box()
+        book=page.locator('#crown-portfolio').bounding_box()
+        assert abs(customer['width']/customer['height']-2/3)<.02,(scene,customer)
+        assert abs((item['x']+item['width']/2-scene['x'])/scene['width']-.5)<.02
+        assert book['x']>item['x']+item['width'] and book['y']>scene['y']+scene['height']*.65
+        assert page.locator('#crown-counter').is_visible()
+        page.locator('#scene').screenshot(path=f'/tmp/crown-active-{width}.png',animations='disabled')
+        page.locator('#counter-object').click()
+        if width<=800:
+            assert page.locator('#mobile-trade-dialog').is_visible()
+            page.locator('#mobile-trade-close').click()
+        else:
+            assert page.locator('#dialog-title').inner_text()==page.locator('#counter-object').get_attribute('aria-label')
+            page.locator('#dialog-close').click()
+        before=page.evaluate('JSON.stringify(s)')
+        page.locator('#crown-portfolio').click()
+        assert page.locator('.grand-photo.empty').count()==4
+        page.locator('#dialog-close').click()
+        assert page.evaluate('JSON.stringify(s)')==before
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
-        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 3 asset decodes; no horizontal overflow')
+        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 4 asset decodes, natural customer aspect ratio and centered trade item; no horizontal overflow')
         page.close()
     browser.close()

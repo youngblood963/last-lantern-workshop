@@ -97,3 +97,5 @@ body.cogs-landing .cogs-button:focus-visible {outline:2px solid #fff0cb;outline-
 @media(prefers-reduced-motion:reduce){.cogs-button{transition:none}html{scroll-behavior:auto}}
 
 .cogs-actions {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px}
+
+/* Scope benchmark: non-rendering presentation-only comment. */

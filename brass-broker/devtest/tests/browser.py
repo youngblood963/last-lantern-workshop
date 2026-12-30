@@ -59,6 +59,8 @@ with sync_playwright() as p:
     assert page.locator('#opening-screen').is_visible()
     assert page.evaluate('localStorage.getItem(SAVE)') is None
     for label in ('Continue to your apartment','Read the Gazette','Review the opportunity','Accept acquisition'):
+        assert page.locator('#opening-panel button').count()==1
+        assert page.locator('#opening-panel button').inner_text()==label
         page.get_by_role('button',name=label,exact=True).click()
     assert page.evaluate("s.cash===2000&&s.rep===0&&s.day===1&&s.campaign.opening.acquisition===1000")
     assert not page.locator('#opening-screen').is_visible()

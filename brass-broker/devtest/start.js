@@ -27,7 +27,6 @@
     if(step===2)panel.append(openingEdition());
     if(step===3){panel.append(el('h1','The Rusty Cog'),el('p','Acquire the retiring proprietor’s business, leasehold and equipment. The property is rented, not purchased.'),el('p','Personal savings · £3,000'),el('p','Business acquisition · −£1,000'),el('h2','Operating capital · £2,000'),el('p','Daily rent · '+money(shopConfig('rusty-cog').rent)))}
     btn(panel,step===0?'Continue to your apartment':step===1?'Read the Gazette':step===2?'Review the opportunity':'Accept acquisition',()=>{if(step===3){enter(true);return}step++;scene();if(step===2)window.CogsAudio.effect('newspaper')},'primary');
-    btn(panel,'Return to main menu',menu,'secondary');
   }
   function begin(){if(confirmation.open)confirmation.close();if(document.getElementById('dialog').open)document.getElementById('dialog').close();step=0;accepted=false;start.hidden=true;game.hidden=true;opening.hidden=false;scene()}
   window.CogsStart={menu,restart:()=>{menu();confirmation.showModal()}};

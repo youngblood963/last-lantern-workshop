@@ -3,9 +3,9 @@
 const E=root.AdventureEngine;
 const clean=t=>String(t).replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1');
 function createRaw({onEnd=()=>{},onError=()=>{},onStatus=()=>{},persistent=false}={}){
- let audio=null,ctx=null,gain=null,reused=null,utterance=null,token=0,volume=.8,playing=false,paused=false,segments=[],segment=0,tts=false;
+ let audio=null,ctx=null,gain=null,reused=null,utterance=null,token=0,volume=.8,playing=false,paused=false,segments=[],segment=0,tts=false,playAttempt=0,deferredMedia=null;
  const synth=root.speechSynthesis;
- function stop(){token++;playing=false;paused=false;if(audio){const a=audio;audio=null;a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if(ctx&&!persistent){ctx.close().catch(()=>{});ctx=null;gain=null;}if(utterance){synth?.cancel();utterance=null;}segments=[];}
+ function stop(){token++;playAttempt++;deferredMedia=null;playing=false;paused=false;if(audio){const a=audio;audio=null;a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load();}if(ctx&&!persistent){ctx.close().catch(()=>{});ctx=null;gain=null;}if(utterance){synth?.cancel();utterance=null;}segments=[];}
  function unlock(){if(!persistent)return;if(!reused){reused=new Audio();reused.crossOrigin='anonymous';reused.preload='auto';try{const C=root.AudioContext||root.webkitAudioContext;if(C){ctx=new C();const source=ctx.createMediaElementSource(reused);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;}}catch{gain=null;}}ctx?.resume().catch(()=>{});}
  function destroy(){stop();if(ctx){ctx.close().catch(()=>{});ctx=null;gain=null;}reused=null;}
  function end(t){if(t!==token)return;playing=false;paused=false;onEnd();}
@@ -16,10 +16,14 @@ function createRaw({onEnd=()=>{},onError=()=>{},onStatus=()=>{},persistent=false
   utterance.onerror=e=>{if(t===token)fail(t,'Browser narration stopped ('+e.error+'). Press Play to retry.');};
   synth.speak(utterance);
  }catch{fail(t,'Browser narration is unavailable. Assign a recorded narration asset.');}}
+ // A pending play() rejection can arrive after pause or a replacement recording.
+ // Only the current, unpaused attempt may change narration state.
+ function playMedia(a,t,onFailure){const attempt=++playAttempt;a.play().catch(error=>{if(t!==token||audio!==a||attempt!==playAttempt||paused)return;onFailure(error);});}
+ function mediaEvent(a,t,handler){if(t!==token||audio!==a)return;if(paused){deferredMedia=handler;return;}handler();}
  function play(d,p,s,opts={}){stop();playing=true;const t=token,src=d.assets[E.narration(p,s)]?.src;
-  if(src){tts=false;onStatus('Recorded narration');if(persistent)unlock();const a=audio=persistent?reused:new Audio(src);if(persistent)a.src=src;audio.preload='auto';if(!persistent)try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(src.startsWith('data:')||new URL(src,location.href).origin===location.origin)){ctx=new C();const source=ctx.createMediaElementSource(audio);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;ctx.resume().catch(()=>{});}}catch{gain=null;}if(gain)gain.gain.value=volume;else audio.volume=volume;audio.onended=()=>end(t);
+  if(src){tts=false;onStatus('Recorded narration');if(persistent)unlock();const a=audio=persistent?reused:new Audio(src);if(persistent)a.src=src;audio.preload='auto';if(!persistent)try{const C=root.AudioContext||root.webkitAudioContext;if(C&&(src.startsWith('data:')||new URL(src,location.href).origin===location.origin)){ctx=new C();const source=ctx.createMediaElementSource(audio);gain=ctx.createGain();source.connect(gain);gain.connect(ctx.destination);gain.gain.value=volume;ctx.resume().catch(()=>{});}}catch{gain=null;}if(gain)gain.gain.value=volume;else audio.volume=volume;audio.onended=()=>mediaEvent(a,t,()=>end(t));
    const fallback=()=>{if(t!==token||audio!==a)return;if(opts.skipFallback){stop();onError('Announcement unavailable');return;}if(persistent){stop();onError('Recording unavailable. Press Play to retry.');return;}const wasPaused=paused;stop();playing=true;paused=wasPaused;startSpeech(d,p,s,token);};
-   audio.onerror=fallback;audio.play().catch(fallback);return;}
+   audio.onerror=()=>mediaEvent(a,t,fallback);playMedia(a,t,fallback);return;}
   if(opts.skipFallback){stop();onError('Announcement unavailable');return;}if(persistent){stop();onError('Recording unavailable. Press Play to retry.');return;}startSpeech(d,p,s,t);
  }
  function startSpeech(d,p,s,t){
@@ -29,8 +33,8 @@ function createRaw({onEnd=()=>{},onError=()=>{},onStatus=()=>{},persistent=false
   segments=(text.match(/[^.!?\n]+[.!?]*|[.!?]+/g)||[text]).flatMap(x=>x.trim().match(/.{1,180}(?:\s|$)|\S{1,180}/g)||[]).map(x=>x.trim()).filter(Boolean);
   segment=0;synth.cancel();speak(t);
  }
- function pause(){if(!playing||paused)return;paused=true;if(audio)audio.pause();else if(utterance)synth.pause();}
- function resume(){if(!playing||!paused)return false;paused=false;if(audio){ctx?.resume().catch(()=>{});audio.play().catch(()=>fail(token,'Recording could not resume. Press Play to retry.'));}else if(utterance)synth.resume();else speak(token);return true;}
+ function pause(){if(!playing||paused)return;paused=true;playAttempt++;if(audio)audio.pause();else if(utterance)synth.pause();}
+ function resume(){if(!playing||!paused)return false;paused=false;if(deferredMedia){const handler=deferredMedia;deferredMedia=null;handler();return true;}if(audio){ctx?.resume().catch(()=>{});const a=audio,t=token;playMedia(a,t,()=>fail(t,'Recording could not resume. Press Play to retry.'));}else if(utterance)synth.resume();else speak(token);return true;}
  function setVolume(v){volume=Math.max(0,Math.min(1,v));if(gain)gain.gain.value=volume;else if(audio)audio.volume=volume;}
  return {play,stop,pause,resume,setVolume,unlock,destroy,get active(){return playing;},get tts(){return tts;}};
 }

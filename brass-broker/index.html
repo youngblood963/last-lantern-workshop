@@ -24,6 +24,14 @@
 <link rel="stylesheet" href="/workshop-nav.css?v=3">
 <script defer src="/workshop-nav.js?v=1"></script>
 <link rel="stylesheet" href="./landing.css">
+<style>
+.cogs-logo-replay {position:relative;display:block;width:100%;aspect-ratio:1600/480;padding:0;border:0;background:transparent;cursor:pointer}
+.cogs-logo-replay img,.cogs-logo-replay video {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 6px #0b0705) drop-shadow(0 0 22px #0b0705bf)}
+.cogs-logo-replay video {opacity:0}
+.cogs-logo-replay.is-playing video {opacity:1}
+.cogs-logo-replay.is-playing img {opacity:0}
+.cogs-logo-replay:focus-visible {outline:2px solid #fff0cb;outline-offset:4px}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Cogs & Coin","description":"A Victorian steampunk merchant and business-building simulator featuring antiques trading, appraisals, auctions, restorations, rival businesses and personal collections.","url":"https://lastlanternworkshop.com/brass-broker/","image":"https://lastlanternworkshop.com/brass-broker/promo/cityscape.webp","gamePlatform":"Web browser","creativeWorkStatus":"Published","genre":["Simulation","Strategy","Business management"],"publisher":{"@type":"Organization","name":"Last Lantern Workshop™","url":"https://lastlanternworkshop.com/"}}</script>
 </head>
 <body class="midnight-workshop project-landing cogs-landing">
@@ -62,7 +70,10 @@
     <img class="cogs-city" src="./promo/cityscape.webp" width="1672" height="941" alt="" fetchpriority="high" decoding="async">
     <div class="cogs-hero-shade"></div>
     <div class="cogs-hero-content">
-      <h1 id="cogs-title"><img src="./promo/logo.png" alt="Cogs &amp; Coin" width="1600" height="480" fetchpriority="high" decoding="async"></h1>
+      <h1 id="cogs-title"><button class="cogs-logo-replay" type="button" aria-label="Cogs &amp; Coin — replay clockwork animation" title="Replay clockwork animation">
+        <img src="./promo/logo.png" alt="" width="1600" height="480" fetchpriority="high" decoding="async">
+        <video src="./play/branding/cogs-and-coin-transparent.webm" preload="metadata" playsinline webkit-playsinline muted aria-hidden="true"></video>
+      </button></h1>
       <p class="cogs-tagline">From humble merchant to master of the city.</p>
       <p class="cogs-genre">A Victorian steampunk merchant simulator</p>
       <div class="cogs-actions">
@@ -150,5 +161,32 @@
   </section>
 </main>
 <footer>© 2026 Last Lantern Workshop™<br>Official website: LastLanternWorkshop.com | Short address: LLWorkshop.com</footer>
+<script>
+(() => {
+  const button = document.querySelector('.cogs-logo-replay');
+  const video = button.querySelector('video');
+  let attempt = 0;
+  const still = () => button.classList.remove('is-playing');
+  async function replay(userInitiated) {
+    const current = ++attempt;
+    still();
+    video.pause();
+    try { video.currentTime = 0; } catch {}
+    video.muted = !userInitiated;
+    try {
+      await video.play();
+    } catch (error) {
+      if (current !== attempt || error.name !== 'NotAllowedError' || video.muted) return;
+      video.muted = true;
+      try { await video.play(); } catch { return; }
+    }
+    if (current === attempt && !video.paused && !video.ended) button.classList.add('is-playing');
+  }
+  video.addEventListener('ended', still);
+  video.addEventListener('error', still);
+  button.addEventListener('click', () => { void replay(true); });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) void replay(false);
+})();
+</script>
 </body>
 </html>

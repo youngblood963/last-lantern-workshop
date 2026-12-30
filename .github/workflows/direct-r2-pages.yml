@@ -52,6 +52,12 @@ jobs:
           if [[ -n "$base" ]]; then
             git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$base" || base=""
           fi
+          if [[ -n "$base" ]] && ! git diff --quiet "$base" HEAD -- brass-broker docs/audio-archive/cogs-and-coin; then
+            for revision in "$base" HEAD; do
+              pin=$(git show "$revision:brass-broker/public-release.json" | python3 -c 'import json,re,sys; p=json.load(sys.stdin)["revision"]; assert re.fullmatch(r"[a-f0-9]{40}",p); print(p)') || continue
+              git cat-file -e "$pin^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$pin" || true
+            done
+          fi
           args=()
           [[ "$FULL" != true ]] || args+=(--full)
           python3 -B tools/artwork-hosting/deployment_scope.py --base "$base" "${args[@]}" --output "$RUNNER_TEMP/scope.json"
@@ -120,7 +126,7 @@ jobs:
         if: steps.scope.outputs.audiobook == 'true' && steps.reuse.outputs.verified != 'true'
         run: node tools/artwork-hosting/audiobook_logic.cjs
       - name: Brass Broker demo regression tests
-        if: steps.scope.outputs.brass == 'true' && steps.reuse.outputs.verified != 'true'
+        if: steps.scope.outputs.brass_level == '3' && steps.reuse.outputs.verified != 'true'
         run: node brass-broker/devtest/tests/demo.cjs
       - name: Install Chromium for applicable browser checks
         if: steps.scope.outputs.browser == 'true' && steps.reuse.outputs.verified != 'true'
@@ -128,7 +134,7 @@ jobs:
           python3 -m pip install playwright pillow
           python3 -m playwright install --with-deps chromium
       - name: Verify Brass Broker desktop and mobile layout
-        if: steps.scope.outputs.brass == 'true' && steps.reuse.outputs.verified != 'true'
+        if: steps.scope.outputs.brass_level == '3' && steps.reuse.outputs.verified != 'true'
         run: python3 brass-broker/devtest/tests/browser.py
       - name: Verify consolidated playtest on desktop and mobile Chromium
         if: steps.scope.outputs.mbn == 'true' && steps.reuse.outputs.verified != 'true'
@@ -1176,6 +1182,15 @@ jobs:
           python3 -B tools/artwork-hosting/direct_candidate.py "$RUNNER_TEMP/site" --reuse-verified
           python3 -B tools/artwork-hosting/validate_pages.py "$RUNNER_TEMP/site"
           printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/site/release-revision.txt"
+      - name: Cogs & Coin presentation and essential smoke checks
+        if: steps.scope.outputs.brass == 'true' && steps.reuse.outputs.verified != 'true'
+        env:
+          BASE: ${{ steps.scope.outputs.base }}
+          COGS_CHECK_CHANGED_ART: ${{ steps.scope.outputs.brass_level != '3' && '1' || '0' }}
+        run: python3 brass-broker/devtest/tests/presentation_browser.py "$BASE" "$RUNNER_TEMP/site"
+      - name: Cogs & Coin audio subsystem checks
+        if: steps.scope.outputs.brass_level == '2' && steps.reuse.outputs.verified != 'true'
+        run: python3 brass-broker/devtest/tests/audio_browser.py
       - name: Website links, layout and navigation
         if: steps.scope.outputs.website == 'true' && steps.reuse.outputs.verified != 'true'
         run: python3 tools/artwork-hosting/site_browser.py "$RUNNER_TEMP/site"

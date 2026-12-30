@@ -55,3 +55,66 @@
   }
   :root[data-workshop-theme="cogs"] body :is(button.primary,button.secondary):disabled{color:GrayText;opacity:1}
 }
+
+/* Illustrated menu plaques: actual owner-approved, transparent artwork.
+   Explicit scope: marketing calls to action and the initial start menu only.
+   All gameplay, inventory, opening and auction controls retain their current style. */
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button,
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button {
+  display:inline-flex;align-items:center;justify-content:center;
+  aspect-ratio:3/1;min-height:0;height:auto;padding:0 16%;box-sizing:border-box;
+  background: url('./button-art/plaque.webp') center / 100% 100% no-repeat;
+  border:0;border-radius:0;box-shadow:none;
+  color:#f8d78b;text-shadow:0 -1px 0 #ffecb9,0 1px 0 #7d451c,0 3px 3px #160802;
+  font:700 clamp(16px,2vw,23px)/1.1 Georgia,'Times New Roman',serif;
+  text-align:center;text-decoration:none;white-space:normal;text-wrap:balance;
+  filter:drop-shadow(0 3px 4px #0008);transition:filter .15s ease;
+}
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button{
+  width:clamp(220px,24vw,300px);max-width:100%;padding-inline:42px;
+  font-size:clamp(14px,1.5vw,21px);
+}
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button-secondary,
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button.secondary{
+  background-image:url('./button-art/plaque-secondary.webp');color:#f0d5a1;
+  text-shadow:0 1px 2px #100905;
+}
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button[href="/brass-broker/play/"]{
+  background-image:url('./button-art/play-now.webp');color:transparent;text-shadow:none;
+}
+:root[data-workshop-theme="cogs"] #start-screen .start-menu{
+  width:min(300px,100%,36svh);gap:clamp(3px,.8svh,8px);
+}
+:root[data-workshop-theme="cogs"] #start-screen .start-content{
+  gap:clamp(8px,2svh,18px);
+}
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button{
+  width:100%;font-size:clamp(16px,2.5svh,24px);padding-inline:16%;
+}
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button:hover,
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button:hover:not(:disabled){
+  box-shadow:none;filter:brightness(1.15) drop-shadow(0 4px 6px #c88e4e77);
+}
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button:disabled{
+  opacity:.52;filter:saturate(.55) drop-shadow(0 2px 3px #0006);color:#f5d7a0;box-shadow:none;text-shadow:0 1px 2px #130602;
+}
+:root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button:focus-visible,
+:root[data-workshop-theme="cogs"] #start-screen .start-menu button:focus-visible{
+  outline:2px solid #fff0cb;outline-offset:3px;
+}
+@media (prefers-reduced-motion:reduce){
+  :root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button,
+  :root[data-workshop-theme="cogs"] #start-screen .start-menu button{transition:none}
+}
+@media (forced-colors:active){
+  :root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button,
+  :root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button[href="/brass-broker/play/"],
+  :root[data-workshop-theme="cogs"] body.cogs-landing a.cogs-button-secondary,
+  :root[data-workshop-theme="cogs"] #start-screen .start-menu button.secondary,
+  :root[data-workshop-theme="cogs"] #start-screen .start-menu button{
+    background:ButtonFace;color:ButtonText;border:1px solid ButtonText;filter:none;text-shadow:none
+  }
+  :root[data-workshop-theme="cogs"] #start-screen .start-menu button:disabled{
+    color:GrayText;opacity:1;filter:none
+  }
+}

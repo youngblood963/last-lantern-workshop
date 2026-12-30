@@ -1,0 +1,25 @@
+/* Workshop chrome: color the document scrollbar, not the browser's own controls.
+   Theme-color meta tags supply supported mobile browser chrome independently.
+   Native scrollbar width preserves a comfortable drag target. */
+:root[data-workshop-theme="workshop"]{--workshop-scroll-thumb:#a58a60;--workshop-scroll-track:#111316;--workshop-scroll-hover:#c9ab77}
+:root[data-workshop-theme="cogs"]{--workshop-scroll-thumb:#b38b53;--workshop-scroll-track:#20150f;--workshop-scroll-hover:#e0bd7c}
+:root[data-workshop-theme="nightmares"]{--workshop-scroll-thumb:#9877b4;--workshop-scroll-track:#141019;--workshop-scroll-hover:#bc9bd5}
+:root[data-workshop-theme="route"]{--workshop-scroll-thumb:#9b8870;--workshop-scroll-track:#17191b;--workshop-scroll-hover:#c4aa86}
+:root[data-workshop-theme="neon"]{--workshop-scroll-thumb:#9776c9;--workshop-scroll-track:#171324;--workshop-scroll-hover:#bd9be9}
+:root[data-workshop-theme="names"]{--workshop-scroll-thumb:#819d85;--workshop-scroll-track:#151e19;--workshop-scroll-hover:#a6be9f}
+:root[data-workshop-theme="words"]{--workshop-scroll-thumb:#9caa79;--workshop-scroll-track:#171e18;--workshop-scroll-hover:#cada9c}
+:root[data-workshop-theme="metal"]{--workshop-scroll-thumb:#a4aeb7;--workshop-scroll-track:#15191d;--workshop-scroll-hover:#c8d0d7}
+:root[data-workshop-theme="moon"]{--workshop-scroll-thumb:#9582ba;--workshop-scroll-track:#151022;--workshop-scroll-hover:#b9a3e0}
+
+:root[data-workshop-theme]{scrollbar-color:var(--workshop-scroll-thumb) var(--workshop-scroll-track);scrollbar-width:auto}
+@supports not (scrollbar-color: red blue){
+  :root[data-workshop-theme] ::-webkit-scrollbar,
+  :root[data-workshop-theme]::-webkit-scrollbar{width:12px;height:12px}
+  :root[data-workshop-theme] ::-webkit-scrollbar-track,
+  :root[data-workshop-theme]::-webkit-scrollbar-track{background:var(--workshop-scroll-track)}
+  :root[data-workshop-theme] ::-webkit-scrollbar-thumb,
+  :root[data-workshop-theme]::-webkit-scrollbar-thumb{background:var(--workshop-scroll-thumb);border:2px solid var(--workshop-scroll-track);border-radius:7px}
+  :root[data-workshop-theme] ::-webkit-scrollbar-thumb:hover,
+  :root[data-workshop-theme]::-webkit-scrollbar-thumb:hover{background:var(--workshop-scroll-hover)}
+}
+@media (forced-colors:active){:root[data-workshop-theme]{scrollbar-color:auto}}

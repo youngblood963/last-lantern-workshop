@@ -1,8 +1,19 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
+from PIL import Image
 
 file=Path(__file__).resolve().parents[1]/'index.html'
+# Measure the opaque merchandise artwork from the actual atlas, independently of
+# the runtime padding table. This checks the visible bottom, not the tile edge.
+atlases=[(Image.open(file.parent/'merchandise.webp').convert('RGBA'),6,5,0),(Image.open(file.parent/'merchandise-extension.webp').convert('RGBA'),5,4,30),(Image.open(file.parent/'premium-atlas.webp').convert('RGBA'),7,6,50)]
+def bottom_padding(art):
+    im,cols,rows,start=next(a for a in reversed(atlases) if art>=a[3])
+    cell=art-start; w,h=im.width//cols,im.height//rows
+    x,y=cell%cols*w,cell//cols*h
+    box=im.getchannel('A').crop((x,y,x+w,y+h)).point(lambda a:255 if a>=64 else 0).getbbox()
+    return (h-box[3])/h
+
 with sync_playwright() as p:
     opts={'executable_path':os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
     browser=p.chromium.launch(**opts)
@@ -13,7 +24,7 @@ with sync_playwright() as p:
         page.evaluate("""()=>{
             s=fresh();s.shop='shop-3';s.cash=40000;s.xp=270;
             Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();
-            s.stock=Array.from({length:20},(_,i)=>makeInstance(catalog[i])).concat(grandCatalog.slice(0,4).map(makeInstance));
+            s.stock=['spanner','inkwell','spanner','belt','emerald_decanter'].map(id=>makeInstance(lookup(id))).concat(Array.from({length:15},(_,i)=>makeInstance(catalog[i+12])),grandCatalog.slice(0,4).map(makeInstance));
             s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
             document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
         }""")
@@ -21,6 +32,16 @@ with sync_playwright() as p:
         page.evaluate("""async()=>Promise.all(['rooms/crown-case.webp','rooms/crown-acquisitions.webp','rooms/crown-counter.webp','rooms/crown-favorite-case.webp','merchandise.webp'].map(async src=>{const im=new Image();im.src=src;await im.decode();if(!im.naturalWidth)throw Error(src)}))""")
         assert page.locator('.crown-case-interior').count()==4
         assert page.locator('.crown-slot.occupied').count()==20
+        positions=page.locator('.crown-slot.occupied').all()
+        cases=page.locator('.crown-case-interior').all()
+        art_indices=page.evaluate('s.stock.filter(x=>!isGrand(x)).map(x=>lookup(x.id).art)')
+        for i,(slot,art) in enumerate(zip(positions,art_indices)):
+            rect=slot.bounding_box();case=cases[i//5].bounding_box()
+            contact=case['y']+case['height']*[.322,.322,.546,.546,.852][i%5]
+            visible_bottom=rect['y']+rect['height']*(1-bottom_padding(art))
+            assert abs(visible_bottom-contact)<1.5,(width,i,art,visible_bottom,contact)
+            assert abs(rect['width']/rect['height']-1)<.035
+
         assert page.locator('.grand-photo.occupied').count()==0
         assert page.locator('#crown-portfolio').is_visible()
         display=page.get_by_role('button',name='Manage protected collectibles')
@@ -91,6 +112,6 @@ with sync_playwright() as p:
         assert page.evaluate('JSON.stringify(s)')==before
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
-        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 5 asset decodes, protected collectible case, natural customer aspect ratio and centered trade item; no horizontal overflow')
+        print(f'PASS {width}x{height}: 24 merchandise click targets, 4 cases, 5 asset decodes, protected collectible case, all items contact shelves, natural customer aspect ratio and centered trade item; no horizontal overflow')
         page.close()
     browser.close()

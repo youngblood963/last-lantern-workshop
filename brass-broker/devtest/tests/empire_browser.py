@@ -22,6 +22,15 @@ with sync_playwright() as p:
             }""",[shop,store,count])
             page.locator('#scene-back').evaluate('im=>im.decode()')
             assert page.locator('.crown-slot.occupied').count()==count
+            contacts={'iron-exchange':[.488,.844],'brass-emporium':[.472,.472,.766,.766],'imperial-cabinet':[.322,.322,.546,.546,.852]}[store]
+            geometry=page.evaluate("""()=>[...document.querySelectorAll('.crown-slot.occupied')].map((el,i)=>{const r=el.getBoundingClientRect(),x=s.stock.filter(x=>!isGrand(x))[i],g=lookup(x.id);return {top:r.top,height:r.height,width:r.width,pad:premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03}})""")
+            cases=page.locator('.crown-case-interior').all()
+            for i,slot in enumerate(geometry):
+                case=cases[i//len(contacts)].bounding_box()
+                expected=case['y']+case['height']*contacts[i%len(contacts)]
+                assert abs(slot['top']+slot['height']*(1-slot['pad'])-expected)<1.5
+                assert abs(slot['width']/slot['height']-1)<.035
+
             assert page.locator('#crown-portfolio').is_visible()==(count==20)
             for slot in page.locator('.crown-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.locator('#dialog-close').click()

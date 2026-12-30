@@ -464,7 +464,16 @@ with sync_playwright() as p:
         assert not mobile.locator('#trade-panel').is_visible()
         mobile.locator('#mobile-trade-launch').wait_for(state='visible')
         metrics=mobile.evaluate("""()=>{const count=document.querySelector('#count').getBoundingClientRect(),box=document.querySelector('.scene-tools').getBoundingClientRect(),r=[...document.querySelectorAll('.tools-left button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return {above:count.bottom<box.top,inside:r.every(e=>e.left>=box.left&&e.right<=box.right&&e.bottom<=box.bottom&&e.height>=43),columns:new Set(r.map(x=>Math.round(x.left))).size,fit:document.documentElement.scrollWidth<=innerWidth}}""")
-        assert metrics['above'] and metrics['inside'] and metrics['fit'] and metrics['columns']==(2 if width<360 else 3),metrics
+        assert metrics['above'] and metrics['inside'] and metrics['fit'] and metrics['columns']==3,metrics
+        # Active gameplay fits the actual viewport without scrolling or scaling sprites.
+        fixed=mobile.evaluate("""()=>{const shell=document.querySelector('#game-shell').getBoundingClientRect(),header=document.querySelector('#game-shell header').getBoundingClientRect(),scene=document.querySelector('#scene').getBoundingClientRect(),footer=document.querySelector('#saved').getBoundingClientRect();return {fit:shell.top>=-1&&shell.bottom<=innerHeight+1&&header.top>=0&&footer.bottom<=innerHeight+1,ratio:scene.width/scene.height,scroll:document.documentElement.scrollHeight<=innerHeight+1&&window.scrollY===0,height:scene.height}}""")
+        assert fixed['fit'] and fixed['scroll'] and abs(fixed['ratio']-1672/941)<.04 and fixed['height']>90,fixed
+        mobile.evaluate('window.scrollTo(0,1000)')
+        assert mobile.evaluate('window.scrollY===0')
+        layout_before=mobile.locator('#scene').bounding_box()
+        mobile.evaluate("()=>{feedback='The next customer has arrived with an interesting item.';render()}")
+        assert mobile.locator('#scene').bounding_box()==layout_before
+        mobile.evaluate("()=>{feedback='';render()}")
         initial=mobile.evaluate('JSON.stringify(s)')
         mobile.locator('#counter-object').tap()
         assert mobile.locator('#mobile-trade-dialog').is_visible()
@@ -496,6 +505,7 @@ with sync_playwright() as p:
         mobile.get_by_role('button',name='Pay £500',exact=True).tap()
         assert mobile.evaluate('s.cash===9450&&s.served===1&&s.stock[0].appraised')
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
+        assert mobile.evaluate('window.scrollY===0&&document.documentElement.scrollHeight<=innerHeight+1')
         mobile.evaluate("""()=>{s.visit={kind:'market',uid:s.stock[0].uid,opening:450,max:600,attempts:0,counter:null};s.phase='market';s.intents[s.served]='market';render()}""")
         mobile.locator('#counter-object').tap()
         assert mobile.get_by_text('Buyer offers £450',exact=True).is_visible()

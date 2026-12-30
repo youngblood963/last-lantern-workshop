@@ -165,3 +165,48 @@ body:has(#mobile-trade-dialog[open]){overflow:hidden}
  #game-shell #mobile-trade-dialog .trade .button-row button{min-height:44px}
 }
 @media(max-width:359px){#game-shell .scene-tools .tools-left{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Stable portrait shop: fit the live scene, status and every control inside the
+   small viewport (browser chrome visible). The scene always keeps its ratio.
+   Modal details and end-of-day reports retain their own readable scrolling. */
+@media(max-width:800px) and (orientation:portrait) and (min-height:480px){
+ html:has(#game-shell:not([hidden]) #mobile-trade-access:not([hidden])),
+ body:has(#game-shell:not([hidden]) #mobile-trade-access:not([hidden])){height:100svh;min-height:0;overflow:hidden;overscroll-behavior:none}
+ #game-shell:not([hidden]):has(#mobile-trade-access:not([hidden])){
+  height:100svh;max-height:100svh;min-height:0;display:flex;flex-direction:column;padding:5px clamp(5px,1.5vw,10px)!important;overflow:hidden
+ }
+ #game-shell:has(#mobile-trade-access:not([hidden])) header{flex:0 0 auto;grid-template-rows: minmax(30px,auto) auto auto;gap:4px;padding:5px 7px;margin:0 0 5px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .brand-shop{padding:0 4px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .brand-shop h1{font-size:clamp(16px,4.2vw,21px);line-height:1.02}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .topbar{padding-top:3px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .stat{padding:2px 1px;justify-content:flex-start}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .stat strong{display:flex;align-items:center;justify-content:center;min-height:2.2em;font-size:clamp(12px,3.45vw,15px);line-height:1.1}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .stat small{min-height:2.2em;margin-top:1px;font-size:clamp(9px,2.65vw,11px);line-height:1.1}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .time-readout{padding:3px 0 0;gap:6px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #time{font-size:clamp(16px,4.6vw,20px)}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #phase{margin-top:0;font-size:clamp(10px,3vw,13px)}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #game-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;align-items:stretch}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-side{min-height:0;display:flex;flex-direction:column;gap:4px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-frame{flex:0 1 auto;width:100%;aspect-ratio:1672/941;min-height:0;min-width:0;container-type:size;display:grid;place-items:center}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene{width:min(100%,calc(100cqh * 1.77683));height:auto;aspect-ratio:1672/941;max-width:100%}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-side>:not(.scene-frame){flex:0 0 auto}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .timeline{margin:0}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #mobile-trade-access{margin:0}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #mobile-trade-launch{min-height:44px;padding:7px 10px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #mobile-trade-feedback{height:26px;margin:2px 1px 0;font-size:11px;line-height:13px;overflow-y:auto;overscroll-behavior:contain}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #mobile-trade-feedback[hidden]{display:block;visibility:hidden}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-tools{margin-top:20px;padding:5px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-tools #count{top:-19px;line-height:16px;font-size:12px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-tools .tools-left{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;grid-auto-rows:44px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-tools .tools-left .secondary{height:44px;min-height:44px;padding:3px 3px;font-size:clamp(11px,3.2vw,14px);line-height:1.1}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .foot{margin:0;min-height:14px;font-size:10px;line-height:14px}
+ dialog:not(#mobile-trade-dialog){max-height:calc(100dvh - 16px);overscroll-behavior:contain}
+}
+/* In very short supported portrait viewports, keep the count and feedback
+   compact rather than reducing the menu's finger-sized targets. */
+@media(max-width:800px) and (orientation:portrait) and (min-height:480px) and (max-height:620px){
+ #game-shell:has(#mobile-trade-access:not([hidden])) .brand-shop h1{font-size:16px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .stat small{font-size:9px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) #mobile-trade-feedback{height:13px}
+ #game-shell:has(#mobile-trade-access:not([hidden])) .scene-side{gap:2px}
+}

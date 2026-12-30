@@ -26,6 +26,9 @@ with sync_playwright() as p:
             for slot in page.locator('.crown-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.locator('#dialog-close').click()
             if count==20:
+                page.get_by_role('button',name='Manage protected collectibles').click()
+                assert page.locator('#dialog-title').inner_text()=='Personal collection'
+                page.locator('#dialog-close').click()
                 page.locator('#crown-portfolio').click()
                 assert page.locator('.grand-photo.occupied').count()==4
                 for i in range(4):

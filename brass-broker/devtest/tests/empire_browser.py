@@ -111,6 +111,44 @@ with sync_playwright() as p:
         assert page.evaluate('JSON.stringify(s)')==before
         page.locator('#dialog-close').click()
         print(f'PASS {width}x{height}: Gazette masthead, all eleven editorial layouts, dark-ink contrast, mobile fit, market tables and immutable opening archive')
+        # Real final buyout from the Businesses UI; the special edition is immutable and frameable.
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate("""()=>{s=fresh();s.shop='shop-3';s.xp=450;s.cash=150000;hadSavedProgress=true;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();for(const d of businessDefs.filter(d=>!d.primary)){const b=s.empire.businesses[d.id];b.withdrawn=b.openingCapital;b.cash=0}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}acquireBusiness('iron-exchange');acquireBusiness('brass-emporium');s.empire.home.id='mansion';businessesDialog()}""")
+        assert page.evaluate('s.campaign.monopoly===undefined')
+        page.get_by_role('button',name='Acquire establishment',exact=True).click()
+        assert page.locator('#dialog-title').inner_text()=='The Clockwork Monopoly'
+        assert page.get_by_role('heading',name='MONOPOLY!',exact=True).is_visible()
+        assert page.get_by_text('Six establishments · One empire',exact=True).is_visible()
+        assert page.locator('.monopoly-stats > div').count()==8
+        page.locator('.monopoly-front img').evaluate('im=>im.decode()')
+        assert page.evaluate("document.querySelector('.gazette-paper').scrollWidth<=document.querySelector('.gazette-paper').clientWidth+1")
+        assert page.evaluate("document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1")
+        assert page.evaluate('s.rep<100 && s.phase==="closed" && valid(s)')
+        victory=page.evaluate('JSON.stringify(s.empire.gazette[0].monopoly)')
+        page.locator('#dialog').screenshot(path=f'/tmp/monopoly-{width}.png',animations='disabled')
+        if width==1440:
+            page.get_by_role('button',name='Return to Main Menu',exact=True).click()
+            assert page.locator('#start-screen').is_visible()
+            page.get_by_role('button',name='Continue',exact=True).click()
+        else:
+            page.get_by_role('button',name='Continue Your Empire',exact=True).click()
+        assert page.locator('#game-shell').is_visible()
+        assert not page.locator('#dialog').is_visible()
+        assert page.evaluate('s.campaign.monopoly.acknowledged && s.day===1 && s.phase==="closed"')
+        page.reload()
+        page.get_by_role('button',name='Continue',exact=True).click()
+        assert not page.locator('#dialog').is_visible()
+        page.get_by_role('button',name='Businesses',exact=True).click()
+        page.get_by_role('button',name='The Clockwork Monopoly',exact=True).click()
+        assert page.get_by_role('heading',name='MONOPOLY!',exact=True).is_visible()
+        page.get_by_role('button',name='Frame this edition',exact=True).click()
+        assert page.evaluate('s.empire.home.framedEdition===1 && valid(s)')
+        page.get_by_role('button',name='The Clockwork Gazette · Day 1',exact=True).click()
+        assert page.get_by_role('heading',name='MONOPOLY!',exact=True).is_visible()
+        assert page.evaluate('JSON.stringify(s.empire.gazette[0].monopoly)')==victory
+        page.locator('#dialog-close').click()
+        assert page.evaluate('closeDay() && s.day===2 && s.phase!=="end" && valid(s)')
+        print(f'PASS {width}x{height}: sixth buyout, Monopoly front page, acknowledgement, menu/sandbox reload and framed archive')
         assert not errors,errors
         print(f'PASS {width}x{height}: all 42 rival merchandise targets, 24 mansion targets and animation decode')
         page.close()

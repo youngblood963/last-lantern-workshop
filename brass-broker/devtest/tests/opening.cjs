@@ -40,3 +40,18 @@ group('newspaper presentation preserves historical contents and current state',(
  r("showDialog('Inventory',[el('p','Test')])");assert.equal(els.get('dialog').className,'');
 });
 function businessNameFor(id){return r('businessDef('+JSON.stringify(id)+').name')}
+
+group('Clockwork Monopoly triggers only on the sixth exact ownership, earns a real front page and preserves sandbox',()=>{
+ r("s=fresh();s.shop='shop-3';s.xp=450;s.cash=150000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();for(const d of businessDefs.filter(d=>!d.primary)){const b=s.empire.businesses[d.id];b.withdrawn=b.openingCapital;b.cash=0}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");
+ assert.equal(r('s.empire.gazette[0].rows.length'),3);const rows=j('s.empire.gazette[0].rows');
+ yes('acquireBusiness("iron-exchange")');yes('acquireBusiness("brass-emporium")');assert.equal(r('s.campaign.monopoly'),undefined);const before=state();const price=r('acquisitionQuote("imperial-cabinet").total');yes('acquireBusiness("imperial-cabinet")');no('acquireBusiness("imperial-cabinet")');
+ assert.equal(r('s.cash'),before.cash-price);assert.equal(r('s.rep'),before.rep+6);assert.equal(r('s.phase'),'closed');yes('monopolyPending()');assert.equal(r('s.empire.gazette[0].editorial.placement'),10);yes('s.empire.gazette[0].editorial.significant');assert.equal(r('s.campaign.monopoly.shops.length'),6);assert.deepEqual(j('s.empire.gazette[0].rows'),rows);assert.equal(els.get('dialog-title').textContent,'The Clockwork Monopoly');assert.equal(r('valid(s)'),true);
+ const issue=j('s.empire.gazette[0].monopoly');const achieved=state();({context,els}=load());assert.deepEqual(state(),achieved);yes('monopolyPending()');no('checkMonopoly()');
+ yes('acknowledgeMonopoly()');no('acknowledgeMonopoly()');r("s.empire.home.framedEdition=s.day;merit(1,'Later genuine achievement','Another documented event.',5);render()");assert.deepEqual(j('s.empire.gazette[0].monopoly'),issue);assert.equal(r('s.empire.gazette[0].editorial.placement'),10);assert.equal(r('s.empire.history.filter(x=>x.text.startsWith("The Clockwork Monopoly achieved")).length'),1);
+ const acknowledged=state();({context,els}=load());assert.deepEqual(state(),acknowledged);no('monopolyPending()');yes('closeDay()');assert.equal(r('s.day'),2);assert.notEqual(r('s.phase'),'end');setter();yes('offer(25)');assert.equal(r('s.bought'),1);assert.equal(r('valid(s)'),true);no('checkMonopoly()');assert.deepEqual(j('s.empire.gazette.find(g=>g.day===1).monopoly'),issue);assert.equal(r('s.empire.home.framedEdition'),1);assert.equal(r('s.campaign.monopoly.acknowledged'),true);
+});
+group('six-shop legacy save celebrates at next recorded closing without rewriting historical market shares',()=>{
+ r("s=fresh();s.shop='shop-3';s.cash=100000;s.xp=450;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();for(const b of Object.values(s.empire.businesses)){b.owner='player';if(b.id!==s.empire.active)b.status='idle'}render()");
+ assert.equal(r('s.campaign.monopoly'),undefined);const legacy=state();({context,els}=load());assert.deepEqual(state(),legacy);
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('monopolyPending()');assert.equal(r('s.campaign.monopoly.day'),1);assert.equal(r('valid(s)'),true);assert.equal(r('s.empire.gazette.filter(g=>g.monopoly).length'),1);yes('acknowledgeMonopoly()');yes('closeDay()');r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");no('monopolyPending()');assert.equal(r('s.empire.gazette.filter(g=>g.monopoly).length'),1);assert.equal(r('s.empire.gazette[0].monopoly'),undefined);assert.equal(r('valid(s)'),true);
+});

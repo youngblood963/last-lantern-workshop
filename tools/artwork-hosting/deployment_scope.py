@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+from cogs_change_scope import classify_cogs
 from project_audio_scope import PROJECTS, project_for_path, unknown_soundtrack_path, approved_bootstrap
 
 # Stable scope keys keep the existing workflow wiring compatible.
@@ -177,6 +178,16 @@ def main():
     paths = [] if full else subprocess.check_output(
         ['git','diff','--name-only','--no-renames','-z',args.base,'HEAD']).decode().split('\0')[:-1]
     result = classify(paths, full, approved_bootstrap(args.base, paths) if not full else frozenset())
+    # Keep the established project flags intact; only the Cogs pilot opts into
+    # narrower suites. Scope receipts include the level and therefore cannot
+    # reuse an older receipt or lower-level validation for a higher-level change.
+    if result['brass']:
+        relevant = [path for path in paths if not documentation(path)]
+        level, reason = (3, 'full release') if full else classify_cogs(relevant, args.base)
+    else:
+        level, reason = 0, 'Cogs unchanged'
+    result['brass_level'] = level
+    result['brass_reason'] = reason
     result['base'] = args.base
     args.output.write_text(json.dumps(result, indent=2))
     print(json.dumps(result, indent=2))

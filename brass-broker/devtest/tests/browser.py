@@ -28,6 +28,13 @@ def draw(locator,filename):
     assert changed>100,(filename,changed)
     return changed
 
+def dismiss_showroom(page):
+    # An unrelated UI fixture may follow a real random oversized seller.
+    # Resolve that modal through its ordinary close control before the next fixture.
+    if page.locator('#dialog.oversized-inspection').is_visible():
+        page.locator('#dialog-close').click()
+        assert not page.locator('#dialog').is_visible()
+
 with sync_playwright() as p:
     opts={}
     if os.environ.get('CHROMIUM_PATH'):opts['executable_path']=os.environ['CHROMIUM_PATH']
@@ -164,16 +171,30 @@ with sync_playwright() as p:
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
 
-    # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
+    # All original merchandise renders in its correct presentation. Oversized
+    # merchandise automatically opens a real showroom and has a counter link,
+    # never a miniaturized counter sprite. Verify both actual rendered assets.
     for i in range(50):
-        asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
-        if asset is None:
+        info=page.evaluate("""i=>{const g=catalog[i];s.visit={kind:'buy',item:makeInstance(g),ask:500,min:300,attempts:0,counter:null};s.phase='buy';render(true);return {id:g.id,art:g.art,oversized:isOversized(s.visit.item),sprite:!!g.sprite}}""",i)
+        asset=info['art']
+        filename=(info['id']+'.webp' if info['sprite'] or info['id']=='cameo_necklace' else 'premium-atlas.webp' if asset is not None and asset>=50 else 'merchandise-extension.webp' if asset is not None and asset>=30 else 'merchandise.webp')
+        if info['oversized']:
+            assert page.locator('#dialog.oversized-inspection').is_visible(),info
+            draw(page.locator('.oversized-room .oversized-object'),filename)
+            page.locator('#dialog-close').click()
+            assert page.locator('#counter-object.oversized-counter').inner_text()=='View showroom'
+            assert page.locator('#counter-object').evaluate("e=>getComputedStyle(e).backgroundImage")== 'none'
+            page.locator('#counter-object').click()
+            assert page.locator('#dialog.oversized-inspection').is_visible()
+            page.locator('#dialog-close').click()
+            draw(page.locator('.item-photo'),filename)
+        elif asset is None and not info['sprite']:
             assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
             assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
         else:
-            draw(page.locator('.item-photo'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
-            draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
-    print('PASS 50 merchandise counter/panel states')
+            draw(page.locator('.item-photo'),filename)
+            draw(page.locator('#counter-object'),filename)
+    print('PASS 50 merchandise counter, panel and showroom states')
     expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
     assert len(expansion_ids)==126
     for item in expansion_ids:
@@ -368,7 +389,7 @@ with sync_playwright() as p:
         assert page.locator('.journal-card').count()==n
         assert page.locator('.journal-plate .journal-art.silhouette').count()==n
         assert page.locator('.journal-card h3').all_text_contents()==['???']*n
-    for n in [6,4,6,2]:
+    for n in [6,6,3,4,4]:
         page.get_by_role('button',name='Next',exact=True).click()
         assert page.locator('.journal-card').count()==n
         assert page.locator('.expansion-journal-art.silhouette').count()==n
@@ -468,8 +489,13 @@ with sync_playwright() as p:
         assert report['panelScroll']<=report['panelClient']+2,report
         assert abs(report['aspect']-1672/941)<0.025,report
     for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
+        dismiss_showroom(fit)
         fit.set_viewport_size({'width':w,'height':h})
         fit.evaluate("()=>{s=fresh();s.cash=8000;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:1200,min:700,attempts:0,counter:null};s.phase='buy';render(true)}")
+        if not fit.locator('#dialog.oversized-inspection').is_visible():
+            fit.locator('#counter-object').click()
+        assert fit.locator('#dialog.oversized-inspection').is_visible()
+        dismiss_showroom(fit)
         assert_fit()
         if h<=800:
             fit.locator('#trade-panel .price-guide summary').click()
@@ -480,12 +506,13 @@ with sync_playwright() as p:
         fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=700;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:800,max:1000,attempts:0,counter:null};render(true)}")
         assert_fit()
         fit.evaluate("()=>{s.xp=199;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
+        dismiss_showroom(fit)
         assert_fit()
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.
     fit.set_viewport_size({'width':1440,'height':900})
     for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[3.7]*3+[-12.2]*3+[-5.3]*3+[14]*3)]:
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null)[i]));render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null&&merchandiseDisplay(g)==='ordinary')[i]));render(true)}""",shop)
         slots=fit.locator('.shelf-slot.occupied')
         assert slots.count()==len(angles)
         matrices=slots.evaluate_all("""els=>els.map(el=>{const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);return [Math.atan(m.b)*180/Math.PI,m.a,m.c,m.d]})""")
@@ -499,7 +526,7 @@ with sync_playwright() as p:
         fit.get_by_role('button',name='Close',exact=True).click()
         print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
     # Actual shop-two views, with independently populated favorites and runtime hands.
-    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
+    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,48][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
     assert fit.locator('.shelf-slot.occupied').count()==12
     assert fit.locator('#prize-art').is_visible() and fit.locator('#prize-art-2').is_visible()
     for minute,label in [(480,'8:00 AM'),(720,'12:00 PM'),(1020,'5:00 PM')]:
@@ -520,7 +547,7 @@ with sync_playwright() as p:
     import base64
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','chronometer','fan','astrolabe','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','astrolabe'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())
@@ -572,6 +599,7 @@ with sync_playwright() as p:
     setup_audio_routes(mobile);mobile.on('pageerror',lambda e:errors.append(str(e)))
     mobile.goto(file.as_uri());enter_game(mobile)
     for width,height,shop in ((390,700,'rusty-cog'),(360,640,'shop-2'),(412,800,'shop-3'),(320,600,'rusty-cog')):
+        dismiss_showroom(mobile)
         mobile.set_viewport_size({'width':width,'height':height})
         mobile.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=10000;Object.assign(s,newDaySchedule(shop,0));s.intents[0]='buy';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:500,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:2,value:600,base:600});feedback='';render(true)}""",shop)
         assert not mobile.locator('#trade-panel').is_visible()
@@ -621,6 +649,7 @@ with sync_playwright() as p:
         assert mobile.evaluate('s.cash===9450&&s.served===1&&s.stock[0].appraised')
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
         assert mobile.evaluate('window.scrollY===0&&document.documentElement.scrollHeight<=innerHeight+1')
+        dismiss_showroom(mobile)
         mobile.evaluate("""()=>{s.visit={kind:'market',uid:s.stock[0].uid,opening:450,max:600,attempts:0,counter:null};s.phase='market';s.intents[s.served]='market';render()}""")
         mobile.locator('#counter-object').tap()
         assert mobile.get_by_text('Buyer offers £450',exact=True).is_visible()
@@ -631,12 +660,14 @@ with sync_playwright() as p:
         assert mobile.evaluate('s.cash===10050&&s.served===2&&s.stock.length===0')
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
         # Declining a buyer keeps the UID and cash, and dismisses the modal.
+        dismiss_showroom(mobile)
         mobile.evaluate("""()=>{const x=makeInstance(lookup('watch'));s.stock=[x];s.phase='market';s.visit={kind:'market',uid:x.uid,opening:450,max:600,attempts:0,counter:null};render()}""")
         retained=mobile.evaluate('s.stock[0].uid')
         mobile.locator('#counter-object').tap()
         mobile.get_by_role('button',name='Decline / hold item',exact=True).tap()
         assert mobile.evaluate('s.cash===10050&&s.served===3&&s.stock.length===1') and mobile.evaluate('s.stock[0].uid')==retained
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
+        dismiss_showroom(mobile)
         mobile.evaluate("()=>{s.phase='market';s.visit={kind:'market',uid:null,opening:0,max:0,attempts:0,counter:null};render()}")
         mobile.locator('#mobile-trade-launch').tap()
         assert mobile.get_by_role('button',name='Let customer leave',exact=True).is_visible()
@@ -645,6 +676,7 @@ with sync_playwright() as p:
         mobile.locator('#mobile-trade-launch').tap()
         mobile.get_by_role('button',name='Let customer leave',exact=True).tap()
         assert mobile.evaluate('s.served===4')
+        dismiss_showroom(mobile)
         mobile.evaluate("()=>{s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render()}")
         mobile.locator('#counter-object').tap()
         mobile.set_viewport_size({'width':1440,'height':900})

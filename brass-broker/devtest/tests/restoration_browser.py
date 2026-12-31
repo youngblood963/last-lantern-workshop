@@ -18,7 +18,7 @@ with sync_playwright() as p:
         page.evaluate("""async()=>{for(const file of ['premium-atlas.webp','journal-art/premium-pages.webp','rooms/workbench.webp','rooms/rest_orrery.webp','rooms/rest_nightingale.webp','rooms/rest_clock.webp','rooms/clock-floor-patch.webp']){const i=new Image();i.src=file;await i.decode()}}""")
         page.locator('#workbench-button').click()
         assert page.get_by_role('heading',name='Restoration workbench').is_visible()
-        assert page.get_by_role('button',name='Restore',exact=True).count()==3
+        assert page.get_by_role('button',name='Restore',exact=True).count()==4
         assert all(x.is_disabled() for x in page.get_by_role('button',name='Restore',exact=True).all())
         page.screenshot(path=f'/tmp/cogs-workbench-{width}.png')
         page.locator('#dialog-close').click()
@@ -28,7 +28,7 @@ with sync_playwright() as p:
             assert page.locator('.journal-plate .journal-art.silhouette').count()==[4,4,4,5,3,3,3,2,2,3,4,5][i-12]
         page.locator('#dialog-close').click()
         for mask in range(8):
-            page.evaluate("""mask=>{s.restoration={parts:{},completed:{},seen:{}};s.journal={};for(let i=0;i<3;i++)if(mask&(1<<i)){const q=restorationProjects[i];for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);restoreCollectible(q.id)}s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[50+i]));render(true)}""",mask)
+            page.evaluate("""mask=>{s.restoration={parts:{},completed:{},seen:{}};s.journal={};for(let i=0;i<3;i++)if(mask&(1<<i)){const q=restorationProjects[i];for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);restoreCollectible(q.id)}s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog.slice(50).filter(g=>g.art!==null&&merchandiseDisplay(g)==='ordinary')[i]));render(true)}""",mask)
             assert page.locator('.restored-display').count()==mask.bit_count()
             assert page.locator('.shelf-slot.occupied').count()==12
             assert page.locator('#counter-object').is_visible()

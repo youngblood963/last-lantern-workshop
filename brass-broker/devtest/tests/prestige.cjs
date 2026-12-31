@@ -17,7 +17,7 @@ group('12 distinct approved prestige customers, separate from ordinary roster, o
 group('legacy saves without commissions are unchanged; active request and exact terms survive reload',()=>{
  reset();const old=state();({context,els}=load());assert.deepEqual(state(),old);
  r("random=()=>0;s.stock=[];s.backroom=[]");yes('newCommission()');assert.equal(r('person().name'),'Railway Salvager');assert.equal(r('s.visit.uid'),null);const c=j('activeCommission()');r('save()');({context,els}=load());assert.deepEqual(j('activeCommission()'),c);yes('valid(s)');assert.equal(r('s.visit.uid'),null);
- const rep=r('s.rep'),cash=r('s.cash'),slot=r('s.served');yes('skipBuyer()');assert.equal(r('s.rep'),rep);assert.equal(r('s.cash'),cash);assert.equal(r('s.served'),slot+1);assert.deepEqual(j('commissionRecords()[0]'),c);
+ const rep=r('s.rep'),cash=r('s.cash'),slot=r('s.served');yes('acceptCommission()');delete c.accepted;assert.equal(r('s.rep'),rep);assert.equal(r('s.cash'),cash);assert.equal(r('s.served'),slot+1);assert.deepEqual(j('commissionRecords()[0]'),c);
 });
 group('actual genuine pricing, backroom sale, decline, same-day exclusion and accounting',()=>{
  reset(516);r("ensureEmpire();random=()=>0;s.stock=[];s.backroom=[]");yes('newCommission()');
@@ -34,7 +34,7 @@ group('real transaction from backroom at fixed actual-value premium; counterfeit
 });
 group('all outstanding customers return once daily even across tiers; no lost requests or extra slots',()=>{
  reset(13);r("random=()=>0;s.stock=[];s.backroom=[]");
- for(let i=0;i<4;i++){yes('newCommission()');r('s.visit=null')}
+ for(let i=0;i<4;i++){yes('newCommission()');r('delete activeCommission().accepted;s.visit=null')}
  no('newCommission()');const prior=j('commissionRecords()');assert.equal(prior.length,4);
  r("s.shop='shop-2';s.day=2;s.served=0;s.minute=480;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));random=()=>0.999");
  const visits=j("(()=>{const seen=[];for(s.served=0;s.served<s.order.length;s.served++){s.visit=null;openVisit();if(activeCommission())seen.push(activeCommission().customer)}return seen})()");
@@ -45,4 +45,43 @@ group('extended encounter simulation by shop and premium pricing across all cond
  for(const stats of Object.values(report)){assert.ok(stats.rate>.135&&stats.rate<.165);assert.ok(stats.perDay>.65&&stats.perDay<1.5);assert.ok([4,8,12].includes(stats.customers.length))}
  const prices=j(`(()=>{let n=0,minRatio=Infinity,maxRatio=0;for(const p of prestigePeople)for(const g of commissionRequests(p))for(let condition=0;condition<4;condition++)for(let auth=0;auth<3;auth++)for(const premium of [150,175,200]){const x={id:g.id,auth,condition,base:g.lo,value:resaleValue(g.lo,condition,auth)},c={itemId:g.id,premium},price=commissionPrice(c,x);if(auth!==2&&price!==0)throw Error('fake premium');if(auth===2){if(price!==Math.round(x.value*premium/100))throw Error('pricing');minRatio=Math.min(minRatio,price/x.value);maxRatio=Math.max(maxRatio,price/x.value)}n++}return {n,minRatio,maxRatio}})()`);
  assert.ok(prices.minRatio>=1.499&&prices.maxRatio<=2);console.log('PRESTIGE_SIMULATION',JSON.stringify({report,prices}));
+});
+group('explicit offers, cancellation, cooldown, collective assistance and migration',()=>{
+ reset(14);r("s.stock=[];s.backroom=[];random=()=>0");yes('newCommission()');
+ const proposal=j('activeCommission()'),rep=r('s.rep'),cash=r('s.cash');
+ assert.equal(proposal.accepted,false);assert.equal(r('wantedGoods(auctionCatalog()).length'),0);
+ yes('valid(s)');r('save()');({context,els}=load());assert.deepEqual(j('activeCommission()'),proposal);
+ yes('declineCommission()');assert.equal(r('s.rep'),rep);assert.equal(r('s.cash'),cash);assert.equal(r('commissionRecords()[0].cancelledDay'),1);yes('valid(s)');
+ r("s.day=2;s.served=0;s.minute=480;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));s.visit=null;random=()=>0");
+ assert.equal(r('requestOptions(prestigePerson('+JSON.stringify(proposal.customer)+')).some(g=>g.id==='+JSON.stringify(proposal.itemId)+')'),false);
+ yes('newCommission()');const accepted=j('activeCommission()');yes('acceptCommission()');assert.equal(r('s.rep'),rep);
+ assert.equal(r('wantedGoods(auctionCatalog()).length'),1);
+ for(const p of [.15,.2,.3])assert.equal(r('commissionAssistance(auctionCatalog(),'+p+').probability'),p);
+ r('s.day=10');assert.ok(Math.abs(r('commissionAssistance(auctionCatalog(),.15).probability')-.275)<1e-9);
+ r('s.day=2');yes('cancelCommission('+JSON.stringify(accepted.customer)+','+accepted.createdDay+')');
+ assert.equal(r('wantedGoods(auctionCatalog()).length'),0);assert.equal(r('dueCommissions().length'),0);yes('valid(s)');r('save()');({context,els}=load());yes('valid(s)');
+});
+group('collective probabilities and idealized commission acquisition timing',()=>{
+ const report=j(`(()=>{const out={};for(const shop of ['rusty-cog','shop-2','shop-3']){
+  let a=19842;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);
+  s=fresh();s.shop=shop;s.day=1;s.stock=[];s.backroom=[];s.commissions=[];
+  const clients=commissionPool(shop).slice(0,3);
+  for(const p of clients)s.commissions.push({customer:p.id,itemId:commissionRequests(p,shop)[0].id,premium:175,createdDay:1,lastVisitDay:1,completedDay:null,paid:null});
+  const opportunities={};for(const base of [.15,.20,.30]){let n=0;for(let k=0;k<10000;k++)if(targetedGood(auctionCatalog(),base))n++;opportunities[base]=n/10000}
+  const timing=[];let total=0;
+  for(let sim=0;sim<120;sim++){s=fresh();s.shop=shop;s.stock=[];s.backroom=[];s.commissions=[];s.cash=1000000;
+    for(const p of clients){const opts=commissionRequests(p,shop);const g=pick(opts);s.commissions.push({customer:p.id,itemId:g.id,premium:175,createdDay:1,lastVisitDay:1,completedDay:null,paid:null})}
+    total+=s.commissions.length;
+    for(let day=1;day<=20;day++){s.day=day;s.served=0;s.phase='buy';s.auctionInvitation=null;s.auctions=[];s.visit=null;
+      const get=x=>{const c=s.commissions.find(c=>isOpenCommission(c)&&c.itemId===x.id&&x.auth===2);if(c){c.completedDay=day;c.lastVisitDay=day;c.paid=commissionPrice(c,x);timing.push(day)}};
+      for(let i=0;i<5;i++){const sellers=shop==='shop-3'?crownPeople:shop==='shop-2'?gildedPeople:people;get(makeSeller(pick(sellers)).item)}
+      if(auctionScheduled()){const auction=openAuction('timed');for(const lot of auction.lots)for(const x of lot.contents)get(x)}
+      if(day%7===0)for(const row of merchantStock())get(row.item);
+      if(s.commissions.every(c=>!isOpenCommission(c)))break;
+    }
+  }
+  timing.sort((a,b)=>a-b);out[shop]={opportunities,total,completed:timing.length,median:timing[Math.floor(timing.length/2)],byFive:timing.filter(d=>d<=5).length/total,byTen:timing.filter(d=>d<=10).length/total};
+ }return out})()`);
+ for(const result of Object.values(report))for(const [p,actual] of Object.entries(result.opportunities))assert.ok(Math.abs(Number(p)-actual)<.025);
+ console.log('COMMISSION_TIMING',JSON.stringify(report));
 });

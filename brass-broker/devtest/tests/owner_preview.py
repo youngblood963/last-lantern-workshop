@@ -64,7 +64,7 @@ with sync_playwright() as p:
             art=page.locator('.oversized-room .oversized-object')
             assert art.count()==1 and art.is_visible()
             assert page.evaluate(r"""async()=>{const e=document.querySelector('.oversized-room .oversized-object');const url=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth>0}""")
-            if item_id in ['bronze_stallion','marble_urn','jeweled_reliquary','voss_batik_panel']:
+            if item_id in ['clockworkdragon','imperial_elephant','bronze_stallion','marble_urn','jeweled_reliquary','voss_batik_panel']:
                 assert page.locator('img.display-pedestal').is_visible()
                 assert page.locator('img.display-pedestal').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
                 assert 'pedestal-mounted' in art.get_attribute('class')

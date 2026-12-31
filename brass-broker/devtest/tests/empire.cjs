@@ -125,7 +125,7 @@ group('oversized presentation is independent of value, capacity and favorite own
   assert.equal(r('photographedStock({id:'+JSON.stringify(id)+'})'),true);
  }
  assert.equal(r('oversizedMerchandise.size'),32);
- for(const id of ['bronze_stallion','marble_urn','jeweled_reliquary','marble_bust','voss_batik_panel']){
+ for(const id of ['clockworkdragon','imperial_elephant','bronze_stallion','marble_urn','jeweled_reliquary','marble_bust','voss_batik_panel']){
   const scene='oversizedScene(lookup('+JSON.stringify(id)+'))';
   assert.equal(r(scene+'.children[0].className'),'display-pedestal');
   assert.equal(r(scene+'.children[0].src'),'./rooms/display-pedestal.webp');

@@ -130,24 +130,25 @@ with sync_playwright() as p:
         # Regent salon: real artwork and chest hitboxes, distinct from the Sovereign hall.
         page.evaluate("""()=>{s=fresh();s.shop='shop-3';s.day=2;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render(true)}""")
         assert 'Regent' in page.locator('#dialog-title').inner_text()
-        page.get_by_role('button',name='Attend Auction').click()
+        page.get_by_role('button',name='Attend Auction',exact=True).click()
         assert page.locator('#dialog-title').inner_text()=='The Regent Auction Rooms'
         room=page.locator('.regent-room')
         assert room.is_visible() and room.locator('.auction-box').count()==3
         assert page.evaluate("""async()=>{const im=new Image();im.src='rooms/regent-auction.webp';await im.decode();return im.naturalWidth===1672&&im.naturalHeight===941}""")
-        for i in range(1,4):
-            room.locator(f'.box-{i}').click()
-            assert f'Merchandise chest {i}' in page.locator('.lot-card h3').inner_text()
-        room.locator('.box-1').click()
+        assert not room.locator('.auction-box button').count()
+        quantity=page.evaluate('currentLot().quantity')
+        assert 2<=quantity<=4
+        page.evaluate('currentLot().ceiling=currentLot().opening')
         page.locator('input[aria-label="Custom or maximum bid"]').fill('20000')
         page.get_by_role('button',name='Automatic maximum').click()
-        assert page.evaluate('s.backroom.length===2&&s.backroom.every(x=>!isGrand(x))&&valid(s)')
+        page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=8000)
+        assert page.evaluate(f's.backroom.length==={quantity}&&s.backroom.every(x=>!isGrand(x))&&valid(s)')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.locator('#dialog').screenshot(path=f'/tmp/regent-{width}.png',animations='disabled')
-        page.get_by_role('button',name='Skip remaining lots').click()
-        page.get_by_role('button',name='Return to shop').click()
+        page.get_by_role('button',name='Return to Shop',exact=True).click()
+        page.get_by_role('button',name='Return to Shop',exact=True).click()
         page.evaluate("""()=>{s=fresh();s.shop='shop-3';s.day=4;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render(true)}""")
-        page.get_by_role('button',name='Attend Auction').click()
+        page.get_by_role('button',name='Attend Auction',exact=True).click()
         assert page.locator('.sovereign-room').is_visible()
         assert page.evaluate('auctionToday().kind==="grand"&&valid(s)')
         assert not errors,errors

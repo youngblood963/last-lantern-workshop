@@ -5,7 +5,7 @@
   const confirmation=document.getElementById('new-game-confirm');
   let step=0,accepted=false;
   function menu(){
-    resetSceneCues();window.CogsAudio.stopCues();
+    game.hidden=true;resetSceneCues();window.CogsAudio.stopCues();
     if(document.getElementById('dialog').open)document.getElementById('dialog').close();
     document.getElementById('menu-logo').append(logo);
     game.hidden=true;opening.hidden=true;start.hidden=false;homeListening=false;window.CogsAudio.location('menu');
@@ -17,7 +17,7 @@
     if(confirmation.open)confirmation.close();
     document.getElementById('game-brand-slot').append(logo);
     start.hidden=true;opening.hidden=true;game.hidden=false;window.CogsAudio.location(s.shop);
-    render(true);if(newGame){resetSceneCues();window.CogsAudio.stopCues();queueShopDoor()}hadSavedProgress=true;savedPayloadPresent=true;
+    render(true);if(!newGame&&s.evening?.day===s.day)homeDialog();if(!newGame&&auctionToday()&&!auctionToday().departed&&(currentLot()||auctionToday().review))auctionDialog();if(newGame){resetSceneCues();window.CogsAudio.stopCues();queueShopDoor()}hadSavedProgress=true;savedPayloadPresent=true;
   }
   function scene(){
     panel.replaceChildren();

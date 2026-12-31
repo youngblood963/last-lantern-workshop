@@ -2,10 +2,18 @@ from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
-import os
+import os, base64
 from audio_browser import setup_audio_routes, enter_game
 
 file=Path(__file__).resolve().parents[1]/'index.html'
+
+def phase2_preview(page,label):
+    if os.environ.get('GITHUB_EVENT_NAME')!='pull_request':return
+    pic=Image.open(BytesIO(page.screenshot(animations='disabled'))).convert('RGB')
+    pic.thumbnail((1000,700),Image.Resampling.LANCZOS)
+    buf=BytesIO();pic.save(buf,format='JPEG',quality=75)
+    encoded=base64.b64encode(buf.getvalue()).decode()
+    for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {label} {i//4096:03d} {encoded[i:i+4096]}')
 
 def draw(locator,filename):
     assert locator.is_visible(),filename
@@ -177,32 +185,35 @@ with sync_playwright() as p:
     page.evaluate("()=>{s=fresh();s.day=3;s.cash=2000;openVisit();render(true)}")
     assert page.get_by_text('Day 3 — Bank auction invitation').is_visible()
     page.keyboard.press('Escape')
-    assert page.get_by_role('button',name='Attend Auction').is_visible()
+    assert page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.reload()
     enter_game(page)
-    assert page.get_by_role('button',name='Attend Auction').is_visible()
-    page.get_by_role('button',name='Attend Auction').click()
-    assert page.get_by_text('Bank box 1 · 1 sealed object').is_visible()
+    assert page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
+    page.get_by_role('button',name='Attend Auction',exact=True).click()
+    assert page.get_by_text('Bank box 1 ·',exact=False).is_visible()
+    quantity=page.evaluate('currentLot().quantity')
+    assert 1<=quantity<=2
     assert page.locator('.auction-box.open').count()==3
     assert abs(page.locator('.auctioneer').evaluate('e=>e.getBoundingClientRect().width/e.getBoundingClientRect().height')-2/3)<.02
     page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')
-    page.get_by_role('button',name='Bank box 3 · open',exact=True).click()
-    assert page.get_by_text('This lot opens after the current lot is settled.').is_visible()
-    page.get_by_role('button',name='Continue to current lot 1').click()
-    assert page.get_by_role('button',name='Withdraw',exact=True).count()==1
-    for i in range(12):
-        if page.evaluate("auctionToday().lots[0].status==='won'"):break
-        page.get_by_role('button',name='Raise to',exact=False).click()
-    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && s.minute===480")
+    assert page.locator('.auction-box button').count()==0
+    assert page.locator('#auction-countdown').is_visible()
+    phase2_preview(page,'phase2-bank')
+    page.evaluate('currentLot().ceiling=currentLot().opening')
+    page.get_by_role('button',name='Raise to',exact=False).click()
+    assert page.evaluate("currentLot().live.leader==='player'")
+    page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=8000)
+    assert page.evaluate(f"auctionToday().lots[0].status==='won' && s.backroom.length==={quantity} && s.minute===480")
     assert page.get_by_text('Won for',exact=False).is_visible()
-    page.get_by_role('button',name='Return to shop').click()
     page.reload()
     enter_game(page)
-    assert page.evaluate("auctionToday().lots[0].status==='won' && s.backroom.length===1 && valid(s)")
-    page.get_by_role('button',name='Inventory 0/6 · 1/12').click()
-    page.get_by_role('button',name='Move to shelf').click()
-    assert page.evaluate("s.backroom.length===0 && s.stock.length===1 && s.minute===480")
+    assert page.evaluate(f"auctionToday().review===1 && s.backroom.length==={quantity} && valid(s)")
+    page.get_by_role('button',name='Return to Shop',exact=True).click()
+    page.get_by_role('button',name='Return to Shop',exact=True).click()
+    page.get_by_role('button',name=f'Inventory 0/6 · {quantity}/12').click()
+    page.get_by_role('button',name='Move to shelf').first.click()
+    assert page.evaluate(f"s.backroom.length==={quantity-1} && s.stock.length===1 && s.minute===480")
     page.get_by_role('button',name='Close',exact=True).click()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
@@ -213,7 +224,7 @@ with sync_playwright() as p:
     assert page.evaluate("s.auctionInvitation.choice==='skip' && s.auctions.length===0 && s.minute===480 && s.served===0")
     page.reload()
     enter_game(page)
-    assert not page.get_by_role('button',name='Attend Auction').is_visible()
+    assert not page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
     page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:11000,craft:3,value:11000,paid:5000});s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=people.find(q=>q.id!==s.order[0]&&q.id!==s.order[2]&&q.tier!==2).id;const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
     assert page.evaluate("s.visit.opening>6440 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
@@ -319,6 +330,10 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Maybe Later').is_visible()
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
+    page.get_by_role('button',name='Pay Rent & Return Home').click()
+    assert page.evaluate('s.evening.day===4&&s.cash===7850')
+    phase2_preview(page,'phase2-home')
+    page.get_by_role('button',name='Start Next Business Day').click()
     assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
     page.get_by_role('button',name='Upgrades',exact=True).click()
     page.get_by_role('button',name='Review establishment notice',exact=True).click()
@@ -330,32 +345,37 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
     page.get_by_role('button',name='Accept & Relocate').click()
+    page.get_by_role('button',name='Pay Rent & Return Home').click()
+    assert page.evaluate('s.evening.day===5&&s.evening.move')
+    page.get_by_role('button',name='Start Next Business Day').click()
     assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.cash===5200&&s.expenses===2800&&valid(s)")
     assert page.get_by_text('Day 6 — Estate Lockbox Auction invitation').is_visible()
-    page.get_by_role('button',name='Attend Auction').click()
-    assert page.get_by_text('Estate chest 1 · 2 sealed objects').is_visible()
+    page.get_by_role('button',name='Attend Auction',exact=True).click()
+    assert page.get_by_text('Estate chest 1 ·',exact=False).is_visible()
+    quantity=page.evaluate('currentLot().quantity')
+    assert 1<=quantity<=3
     assert page.locator('.estate-room .auction-box.open').count()==3
-    assert page.get_by_role('button',name='Raise to £350').is_visible()
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-mobile.png')
     page.set_viewport_size({'width':1440,'height':900})
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-desktop.png')
-    for i in range(20):
-        if page.evaluate("auctionToday().lots[0].status==='won'"):break
-        page.get_by_role('button',name='Raise to',exact=False).click()
-    assert page.evaluate("auctionToday().lots[0].status==='won'&&s.backroom.length===2&&s.served===0&&valid(s)")
-    page.get_by_role('button',name='Skip remaining lots').click()
-    page.get_by_role('button',name='Return to shop').click()
+    phase2_preview(page,'phase2-estate')
+    page.evaluate('currentLot().ceiling=currentLot().opening')
+    page.get_by_role('button',name='Raise to',exact=False).click()
+    page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=8000)
+    assert page.evaluate(f"auctionToday().lots[0].status==='won'&&s.backroom.length==={quantity}&&s.served===0&&valid(s)")
+    page.get_by_role('button',name='Return to Shop',exact=True).click()
+    page.get_by_role('button',name='Return to Shop',exact=True).click()
     assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
     assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear-display.webp')}")
     assert page.locator('.shelf-slot').count()==12
-    assert page.locator('#backroom-button').inner_text()=='Inventory 0/12 · 2/24'
+    assert page.locator('#backroom-button').inner_text()==f'Inventory 0/12 · {quantity}/24'
     page.screenshot(path='/tmp/gilded-gear-desktop.png')
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
     enter_game(page)
-    assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.backroom.length===2&&valid(s)")
+    assert page.evaluate(f"s.shop==='shop-2'&&s.day===6&&s.backroom.length==={quantity}&&valid(s)")
     assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')

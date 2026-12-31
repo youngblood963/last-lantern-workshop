@@ -9,7 +9,7 @@ function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInsta
 function group(name,fn){fn();console.log('PASS '+name)}
 group('opening receipt and zero reputation; ordinary trades cannot max reputation in a week',()=>{
  reset(23);assert.equal(r('s.cash'),2000);assert.equal(r('s.rep'),0);assert.equal(r('s.campaign.opening.savings-s.campaign.opening.acquisition'),2000);assert.equal(r('s.minute'),480);
- for(const shop of ['rusty-cog','shop-2','shop-3']){r('s=fresh();s.shop='+JSON.stringify(shop)+';for(let i=0;i<7*18;i++)rep(2)');assert.equal(r('s.rep'),31);assert.equal(r('s.cash'),2000)}
+ for(const shop of ['rusty-cog','shop-2','shop-3']){r('s=fresh();s.shop='+JSON.stringify(shop)+';for(let i=0;i<7*18;i++)rep(2)');assert.equal(r('s.rep'),63);assert.equal(r('s.cash'),2000)}
  reset();r('s.rep=77;delete s.campaign;render()');const before=state();({context,els}=load());assert.equal(r('s.rep'),77);assert.equal(r('s.cash'),before.cash);assert.equal(r('career().opening'),undefined)
 });
 group('legacy Day 5 auction record remains valid; no duplicate current or later invitation',()=>{

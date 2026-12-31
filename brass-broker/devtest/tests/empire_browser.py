@@ -60,7 +60,7 @@ with sync_playwright() as p:
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}ensureEmpire().home.id='mansion';homeDialog(2)}""")
         names=page.evaluate('restorationProjects.map(q=>lookup(q.id).name)')
         for name in names:
-            page.get_by_role('button',name='Move collectibles home').click()
+            page.get_by_role('button',name='Personal Collection').click()
             page.locator('.collection-row').filter(has_text=name).get_by_role('button',name='Display at home').click()
             assert 'Private exhibition gallery' in page.locator('#dialog-title').inner_text()
         assert page.locator('.home-slot.occupied').count()==3

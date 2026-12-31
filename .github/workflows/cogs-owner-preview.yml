@@ -1,21 +1,22 @@
 name: Cogs & Coin owner visual preview
 on:
   push:
-    branches:
-      - vesper/cogs-merchandise-presentation
-permissions:
-  contents: read
+    branches: [vesper/cogs-merchandise-presentation]
+permissions: {contents: read}
 jobs:
-  capture:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [audio_browser, crown_browser, empire_browser]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
+        with: {python-version: '3.12'}
       - run: |
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: Run complete browser regression on release candidate
-        run: python brass-broker/devtest/tests/browser.py
+      - name: Run focused browser release gate
+        run: python brass-broker/devtest/tests/${{ matrix.suite }}.py

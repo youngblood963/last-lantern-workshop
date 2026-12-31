@@ -69,6 +69,8 @@ with sync_playwright() as p:
         }""")
         page.wait_for_function("document.getElementById('dialog-title').textContent.includes('Golden Automaton') && document.getElementById('dialog').open",timeout=5000)
         page.evaluate("""async()=>{const im=new Image();im.src='merchandise.webp';await im.decode();await document.fonts.ready}""")
+        assert page.locator('.oversized-room .oversized-object').evaluate("e=>getComputedStyle(e).backgroundImage.includes('merchandise.webp')"), "Original automaton atlas is missing from showroom"
+        assert page.locator('.oversized-room .oversized-object').evaluate("e=>getComputedStyle(e).backgroundSize==='600% 500%'"), "Incorrect base atlas cell sizing"
         page.screenshot(path=str(out/f"emperor-automaton-{width}.png"),animations="disabled")
         assert not errors,errors
         print(f"PASS Emperor's Golden Automaton full-sized showroom preview: {width}x{height}")

@@ -17,8 +17,35 @@ group('paid evening survives save and reload, no duplicate rent or district issu
  reset();r("s.cash=20000;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");const before=state(),rent=r('rent()');yes('settleEvening()');assert.equal(r('s.day'),before.day);assert.equal(r('s.cash'),before.cash-rent);const paid=state();yes('settleEvening()');assert.deepEqual(state(),paid);assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),paid);yes('startNextBusinessDay()');no('startNextBusinessDay()');assert.equal(r('s.day'),before.day+1);assert.equal(r('s.expenses'),paid.expenses);
 });
 group('timed auctions persist quantities and time, buy to cash limit, reset on accepted bids, settle exactly once',()=>{
- reset();r("s.day=3;s.cash=2000;openVisit();openAuction('timed');auctionLive(currentLot());save()");assert.equal(r('valid(s)'),true);assert.ok(r('auctionToday().lots.every((l,i)=>{const b=auctionRanges(AUCTION)[i];return l.quantity>=b[0]&&l.quantity<=b[1]})'));r('tickLive(6000)');assert.equal(r('currentLot().live.remaining'),9000);({context,els}=load());assert.equal(r('currentLot().live.remaining'),9000);r('currentLot().ceiling=currentLot().opening;s.cash=nextBid(currentLot())');const cost=r('s.cash'),q=r('currentLot().quantity');yes('liveBid(currentLot(),currentLot().bid,s.cash)');assert.equal(r('currentLot().live.remaining'),5000);assert.equal(r('s.cash'),cost);r('tickLive(5000)');assert.equal(r('s.cash'),0);assert.equal(r('s.backroom.length'),q);assert.equal(r('s.backroom.reduce((n,x)=>n+x.paid,0)'),cost);assert.equal(r('auctionToday().review'),1);assert.equal(r('valid(s)'),true);const won=state();r('tickLive(15000)');assert.deepEqual(state(),won);yes('continueAuction()');assert.equal(r('currentLot().live.remaining'),15000);yes('departAuction()');assert.equal(r('auctionEligible()'),false);assert.equal(r('s.backroom.length'),q);assert.equal(r('valid(s)'),true);
+ reset();r("s.day=3;s.cash=2000;openVisit();openAuction('timed');auctionLive(currentLot());save()");assert.equal(r('valid(s)'),true);assert.ok(r('auctionToday().lots.every((l,i)=>{const b=auctionRanges(AUCTION)[i];return l.quantity>=b[0]&&l.quantity<=b[1]})'));r('tickLive(6000)');assert.equal(r('currentLot().live.remaining'),14000);({context,els}=load());assert.equal(r('currentLot().live.remaining'),14000);r('currentLot().ceiling=currentLot().opening;s.cash=nextBid(currentLot())');const cost=r('s.cash'),q=r('currentLot().quantity');yes('liveBid(currentLot(),currentLot().bid,s.cash)');assert.equal(r('currentLot().live.remaining'),12000);assert.equal(r('s.cash'),cost);r('tickLive(12000)');assert.equal(r('s.cash'),0);assert.equal(r('s.backroom.length'),q);assert.equal(r('s.backroom.reduce((n,x)=>n+x.paid,0)'),cost);assert.equal(r('auctionToday().review'),1);assert.equal(r('valid(s)'),true);const won=state();r('tickLive(15000)');assert.deepEqual(state(),won);yes('continueAuction()');assert.equal(r('currentLot().live.remaining'),20000);yes('departAuction()');assert.equal(r('auctionEligible()'),false);assert.equal(r('s.backroom.length'),q);assert.equal(r('valid(s)'),true);
 });
 group('late competitor bid resets timer, withdrawal never charges player',()=>{
- reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');auctionLive(currentLot());currentLot().ceiling=10000;random=()=>.99");yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');const cash=r('s.cash');r('tickLive(4990)');assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),5000);yes('resolveLive(currentLot(),true)');assert.equal(r('s.cash'),cash);assert.equal(r('valid(s)'),true);
+ reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');auctionLive(currentLot());currentLot().ceiling=10000;random=()=>.72");yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');const cash=r('s.cash');r('tickLive(currentLot().live.delay)');assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),12000);yes('resolveLive(currentLot(),true)');assert.equal(r('s.cash'),cash);assert.equal(r('valid(s)'),true);
+});
+
+group('rival hesitation and equal deadline resolve player win, reject late and stale bids',()=>{
+ for(const exact of [false,true]){
+  reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');currentLot().ceiling=10000;random=()=>.99");
+  yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');assert.ok(r('currentLot().live.delay>12000'));
+  if(exact)r('currentLot().live.delay=12000');const amount=r('currentLot().bid'),cash=r('s.cash');
+  r('tickLive(11999)');assert.equal(r('currentLot().live.remaining'),1);r('tickLive(1)');assert.equal(r('auctionToday().lots[0].status'),'won');assert.equal(r('s.cash'),cash-amount);
+  const settled=state();no('liveBid(auctionToday().lots[0],auctionToday().lots[0].bid,auctionToday().lots[0].bid+100)');r('tickLive(20000)');assert.deepEqual(state(),settled);yes('valid(s)');
+ }
+});
+group('legacy active auction saves resume with extended countdown, same money, merchandise, ceiling and scheduled rival',()=>{
+ for(const participated of [false,true]){
+  reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');auctionLive(currentLot());currentLot().ceiling=10000");
+  if(participated)yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');
+  r('delete currentLot().live.timingVersion;currentLot().live.remaining=3000;currentLot().live.delay='+ (participated?'2000':'null')+';save()');
+  const old=state();({context,els}=load());assert.deepEqual(state(),old);r('auctionLive(currentLot());save()');
+  const expected=structuredClone(old);const active=expected.auctions.at(-1).lots[0].live;active.timingVersion=2;active.remaining=participated?10000:8000;assert.deepEqual(state(),expected);
+  ({context,els}=load());r('auctionLive(currentLot())');assert.deepEqual(state(),expected);yes('valid(s)');
+ }
+});
+group('automatic maximum follows accepted bid rules, ceiling and elapsed time',()=>{
+ reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');currentLot().ceiling=10000;random=()=>0");
+ const inc=r('auctionConfig(auctionToday()).increment'),first=r('nextBid(currentLot())');yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot())+2*auctionConfig(auctionToday()).increment,true)');
+ r('tickLive(750)');assert.equal(r('currentLot().bid'),first+2*inc);assert.equal(r('currentLot().live.leader'),'player');assert.equal(r('currentLot().live.remaining'),11900);
+ r('tickLive(550)');assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),12000);
+ r('tickLive(12000)');assert.equal(r('auctionToday().lots[0].status'),'lost');assert.equal(r('s.cash'),5000);yes('valid(s)');
 });

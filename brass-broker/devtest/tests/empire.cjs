@@ -106,6 +106,7 @@ group('legacy knowledge and bank migration preserves attained level and partial 
 group('oversized presentation is independent of value, capacity and favorite ownership',()=>{
  reset(944);
  assert.equal(r("merchandiseDisplay(lookup('gilded_harp'))"),'oversized');
+ assert.equal(r("merchandiseDisplay(lookup('automaton'))"),'oversized');
  assert.equal(r("merchandiseDisplay(lookup('part_throne_base'))"),'oversized');
  assert.equal(r("merchandiseDisplay(lookup('locomotive'))"),'ordinary');
  assert.equal(r("merchandiseDisplay(lookup('grand_yacht'))"),'estate');

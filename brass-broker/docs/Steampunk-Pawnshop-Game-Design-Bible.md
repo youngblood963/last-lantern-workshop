@@ -222,3 +222,5 @@ Not final: Phase B sealed-lot auction, journal and expanded stock owner review, 
 
 ### Estate destination and owner preview follow-up (draft)
 The approved garage, railway engine house, harbor and airship hangar backgrounds are now available in mansion estate navigation. One active bay displays one selected owned acquisition; the established contextual acquisition image is retained (not a transparent physical object cutout). The organ belongs in the mansion oversized gallery, not a separate music room. Estate photo assets are still contextual; physical cutout placement is not claimed. Added a branch-scoped owner screenshot capture workflow; no publication or deployment. Crown and empire VM regression suites passed again locally.
+
+- Director approval (2026-12-31): Emperor’s Golden Automaton (`automaton`) is explicitly a human-scale mechanical antique, uses the shared oversized showroom, photo book and residential display presentation, and keeps its existing ordinary inventory capacity, valuation and rarity. Eight definite oversized IDs are now approved. Actual preview capture added for desktop and mobile.

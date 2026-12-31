@@ -58,5 +58,19 @@ with sync_playwright() as p:
         page.screenshot(path=str(out/f"private-study-{width}.png"),animations="disabled")
         assert not errors, errors
         print(f"PASS real oversized inspection, transaction, purchased photo-book entry, and home display: {width}x{height}")
+        page.evaluate("""()=>{
+            document.getElementById('dialog').close();
+            s=fresh();s.shop='shop-3';s.cash=100000;s.xp=300;
+            Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();
+            const e=ensureEmpire();e.active='shop-3';
+            s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('automaton')));
+            document.getElementById('start-screen').hidden=true;
+            document.getElementById('game-shell').hidden=false;render(true)
+        }""")
+        page.wait_for_function("document.getElementById('dialog-title').textContent.includes('Golden Automaton') && document.getElementById('dialog').open",timeout=5000)
+        page.evaluate("""async()=>{const im=new Image();im.src='merchandise.webp';await im.decode();await document.fonts.ready}""")
+        page.screenshot(path=str(out/f"emperor-automaton-{width}.png"),animations="disabled")
+        assert not errors,errors
+        print(f"PASS Emperor's Golden Automaton full-sized showroom preview: {width}x{height}")
         page.close()
     browser.close()

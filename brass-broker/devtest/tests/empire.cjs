@@ -101,3 +101,5 @@ group('staffed shops deposit only positive net surplus without transferring capi
 group('legacy knowledge and bank migration preserves attained level and partial XP exactly once',()=>{
  reset(777);const old=state();old.xp=97;delete old.knowledgeScale;delete old.bank;storage.set('llw.brassbroker.phase1.v2',JSON.stringify(old));({context,els}=load());assert.equal(r('s.xp'),157);assert.equal(r('level()'),4);assert.equal(r('s.bank.balance'),0);assert.equal(r('s.knowledgeScale'),50);assert.equal(r('s.cash'),old.cash);assert.deepEqual(state().visit,old.visit);const prior=state();({context,els}=load());assert.deepEqual(state(),prior);no('valid({...s,bank:{...s.bank,balance:100}})');
 });
+
+require('./empire-management.cjs');

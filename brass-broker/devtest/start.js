@@ -8,7 +8,7 @@
     resetSceneCues();window.CogsAudio.stopCues();
     if(document.getElementById('dialog').open)document.getElementById('dialog').close();
     document.getElementById('menu-logo').append(logo);
-    game.hidden=true;opening.hidden=true;start.hidden=false;
+    game.hidden=true;opening.hidden=true;start.hidden=false;homeListening=false;window.CogsAudio.location('menu');
     cont.disabled=!hadSavedProgress;
     if(hadSavedProgress)document.getElementById('continue-detail').textContent=shopConfig().name+' · Day '+s.day;
   }

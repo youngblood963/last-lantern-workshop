@@ -32,8 +32,9 @@ group('newspaper presentation preserves historical contents and current state',(
  assert.ok(nodes.some(x=>x.textContent==='The Clockwork Gazette'&&x.className==='gazette-masthead'));
  assert.ok(nodes.some(x=>x.textContent==='The Rusty Cog reopens'));
  assert.ok(nodes.some(x=>x.className==='gazette-feedback'));
- assert.equal(nodes.filter(x=>x.className==='gazette-district').length,3);
- for(const district of saved.empire.gazette[0].rows)for(const store of district.stores){assert.ok(nodes.some(x=>x.textContent===businessNameFor(store.id)));assert.ok(nodes.some(x=>x.textContent===store.status))}
+ r('gazetteDialog(0,false,1)');const commerce=walk(els.get('dialog-body').children[0]);assert.equal(commerce.filter(x=>x.className==='gazette-district').length,1);
+ for(const district of saved.empire.gazette[0].rows.filter(x=>x.district===0))for(const store of district.stores){assert.ok(commerce.some(x=>x.textContent===businessNameFor(store.id)));assert.ok(commerce.some(x=>x.textContent===store.status))}
+ assert.ok(!commerce.some(x=>x.textContent==='The Gilded Gear'));
  assert.deepEqual(state(),saved);
  r('gazetteDialog(s.empire.gazette.length)');assert.ok(els.get('dialog-body').children[0].className.includes('opening-edition'));
  assert.deepEqual(state(),saved);

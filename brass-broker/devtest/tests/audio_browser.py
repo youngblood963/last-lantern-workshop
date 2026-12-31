@@ -77,7 +77,7 @@ def test_audio():
                 page.locator(ident).click()
                 assert page.evaluate('CogsAudio.media===window._shopMusic')
                 page.locator('#dialog-close').click()
-            page.locator('#game-shell [data-audio-options]').first.click()
+            page.locator('#options-button').click();page.get_by_role('button',name='Audio settings',exact=True).click()
             page.locator('#music-volume').evaluate("(e)=>{e.value=42;e.dispatchEvent(new Event('input',{bubbles:true}))}")
             page.locator('#effects-volume').evaluate("(e)=>{e.value=23;e.dispatchEvent(new Event('input',{bubbles:true}))}")
             assert page.evaluate("Math.abs(CogsAudio.media.volume-.42)<.01&&Math.abs(document.getElementById('brand-motion').volume-.23)<.01")
@@ -93,10 +93,20 @@ def test_audio():
             page.locator('#sound-master').check()
             audio_wait(page,'Clockwork Alley')
             assert page.evaluate("CogsAudio.preferences.music===42&&CogsAudio.preferences.effects===23")
-            page.locator('#audio-close').click()
+            page.locator('#audio-close').click();page.locator('#dialog-close').click()
             # Seek near the actual MP3 end, confirm same looping instance restarts.
             page.evaluate("()=>{const m=CogsAudio.media;m.currentTime=m.duration-.25}")
             page.wait_for_function("CogsAudio.media.currentTime<3&&CogsAudio.media===window._shopMusic",timeout=10000)
+            # At home after closing, verify exact uploaded song and continuous newspaper reading.
+            page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+            page.locator('#home-button').click()
+            audio_wait(page,'The Clockwork Evening')
+            assert page.evaluate("CogsAudio.media.loop && Math.abs(CogsAudio.media.volume-.42)<.01")
+            page.get_by_role('button',name='Read The Clockwork Gazette').click()
+            assert page.evaluate("CogsAudio.track==='The Clockwork Evening'")
+            page.locator('#dialog-close').click()
+            audio_wait(page,'Clockwork Alley')
+            page.evaluate("closeDay()")
             # Real relocation path, not direct soundtrack selection.
             page.evaluate("""()=>{s.cash=8500;s.xp=250;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()
@@ -105,8 +115,8 @@ def test_audio():
             page.evaluate('window._gearMusic=CogsAudio.media')
             page.locator('#workbench-button').click()
             assert page.evaluate('CogsAudio.media===window._gearMusic')
-            # Options accessible above the existing modal; progress not modified.
-            page.locator('#dialog [data-audio-options]').click()
+            # Options are consolidated under the game toolbar.
+            page.locator('#dialog-close').click();page.locator('#options-button').click();page.get_by_role('button',name='Audio settings',exact=True).click()
             assert page.locator('#audio-dialog').is_visible()
             page.locator('#audio-close').click();assert page.locator('#dialog').is_visible();page.locator('#dialog-close').click()
             page.evaluate("window._gearMusic=CogsAudio.media;s.day=3;s.served=0;s.minute=480;openVisit();render()")

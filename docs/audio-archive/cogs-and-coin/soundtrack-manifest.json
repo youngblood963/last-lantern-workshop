@@ -38,5 +38,15 @@
     "sha256": "1858b8af13a01786c0400d465fd7a739c3cb89f42a1e05fcd38ef22cc1dc9387",
     "duration": 191.256,
     "key": "cogs-and-coin/audio/1858b8af13a01786c0400d465fd7a739c3cb89f42a1e05fcd38ef22cc1dc9387/the-gilded-vault.mp3"
+  },
+  {
+    "location": "home",
+    "title": "The Clockwork Evening",
+    "source_library_id": "libfile_19f16059c2e08191aeebd24bef521f0d",
+    "file": "the-clockwork-evening.mp3",
+    "bytes": 4357890,
+    "sha256": "5626054db495f46c18aa4e7e8db95e8a1b976355ebbbdf4bf637fe7638435e0a",
+    "duration": 182.04,
+    "key": "cogs-and-coin/audio/5626054db495f46c18aa4e7e8db95e8a1b976355ebbbdf4bf637fe7638435e0a/the-clockwork-evening.mp3"
   }
 ]

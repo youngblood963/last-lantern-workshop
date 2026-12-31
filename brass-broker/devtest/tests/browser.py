@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known='/sfx/' in r.url or r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('rooms/wandering-merchant.webp','rooms/opening-city.webp','rooms/rivals/apartment.webp','shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','cogs-and-coin-transparent.png','cogs-and-coin-transparent.webm','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known='/merchandise-new/' in r.url or '/sfx/' in r.url or r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('rooms/wandering-merchant.webp','rooms/opening-city.webp','rooms/rivals/apartment.webp','shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','cogs-and-coin-transparent.png','cogs-and-coin-transparent.webm','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
@@ -147,7 +147,19 @@ with sync_playwright() as p:
     assert page.locator('.merchant-carriage').is_visible()
     assert page.evaluate('merchantSelected()!==null&&valid(s)')
     page.get_by_role('button',name='Return to Shop').click()
-    assert page.evaluate('s.merchant.status==="departed"&&s.served===0')
+    assert page.evaluate('s.merchant.status==="available"&&s.served===0')
+    saved_merchant=page.evaluate('JSON.stringify(s.merchant.stock)')
+    saved_selection=page.evaluate('s.merchant.selected')
+    page.get_by_role('button',name='Visit Elias Voss').click()
+    assert page.evaluate('JSON.stringify(s.merchant.stock)')==saved_merchant
+    assert page.evaluate('s.merchant.selected')==saved_selection
+    assert merchant_offer.input_value()=='1'
+    exclusive=page.evaluate('s.merchant.stock.find(row=>lookup(row.item.id).exclusive).item.id')
+    page.evaluate('()=>merchantSelect(s.merchant.stock.find(row=>lookup(row.item.id).exclusive).item.uid)')
+    draw(page.locator('.merchant-counter-object'),exclusive+'.webp')
+    phase2_preview(page,'expansion-merchant')
+    page.get_by_role('button',name='Return to Shop').click()
+    assert page.evaluate('s.merchant.status==="available"&&s.served===0')
     assert page.locator('#dialog-body .item-photo').count()==0
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
@@ -162,6 +174,20 @@ with sync_playwright() as p:
             draw(page.locator('.item-photo'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
+    expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
+    assert len(expansion_ids)==82
+    for item in expansion_ids:
+        with Image.open(file.parent/'merchandise-new'/(item+'.webp')) as sprite:
+            alpha=sprite.getchannel('A')
+            assert sprite.size==(512,512) and alpha.getextrema()[0]==0 and alpha.getextrema()[1]>=250
+            assert all(alpha.getpixel(pt)==0 for pt in ((0,0),(511,0),(0,511),(511,511)))
+    assert page.evaluate("""async()=>{for(const g of expansionCatalog){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return expansionCatalog.length===82}""")
+    for item in ('copper_lunch_tin','silver_cake_stand','opal_tiara'):
+        page.evaluate('id=>{s.visit.item=makeInstance(lookup(id));render(true)}',item)
+        draw(page.locator('.item-photo'),item+'.webp')
+        draw(page.locator('#counter-object'),item+'.webp')
+    phase2_preview(page,'expansion-counter')
+    print('PASS 82 expansion sprite browser decodes and representative counter placement')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
@@ -321,7 +347,7 @@ with sync_playwright() as p:
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=2000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
-    page.get_by_role('button',name='Journal 0/50').click()
+    page.get_by_role('button',name='Journal 0/68').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
     assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
@@ -330,7 +356,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £50').click()
     page.get_by_role('button',name='Pay £400').click()
-    page.get_by_role('button',name='Journal 1/50').click()
+    page.get_by_role('button',name='Journal 1/68').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
     assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5
@@ -340,6 +366,12 @@ with sync_playwright() as p:
         assert page.locator('.journal-card').count()==n
         assert page.locator('.journal-plate .journal-art.silhouette').count()==n
         assert page.locator('.journal-card h3').all_text_contents()==['???']*n
+    for n in [6,4,6,2]:
+        page.get_by_role('button',name='Next',exact=True).click()
+        assert page.locator('.journal-card').count()==n
+        assert page.locator('.expansion-journal-art.silhouette').count()==n
+        assert page.locator('.journal-card h3').all_text_contents()==['???']*n
+        assert page.locator('.expansion-journal-art').evaluate_all("""async els=>{for(const e of els){const im=new Image();im.src=getComputedStyle(e).backgroundImage.slice(5,-2);await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return true}""")
     assert page.get_by_role('button',name='Next',exact=True).is_disabled()
     page.set_viewport_size({'width':390,'height':844})
     assert page.locator('.journal-paper').evaluate('e=>e.scrollWidth<=e.clientWidth')
@@ -677,10 +709,10 @@ with sync_playwright() as p:
                 assert prestige.locator('#trade-panel').get_by_role('button',name='Accept',exact=False).is_visible()
                 phase2_preview(prestige,'prestige-'+shop)
                 prestige.evaluate("s.backroom=[];render()")
-        assert prestige.evaluate('commissionRecords().length===4')
+        assert prestige.evaluate('commissionRecords().length')==len(chars)=={'rusty-cog':4,'shop-2':8,'shop-3':12}[shop]
         prestige.locator('#journal-button').click()
         prestige.get_by_role('button',name='Private Commissions',exact=False).click()
-        assert prestige.locator('.commission-card').count()==4
+        assert prestige.locator('.commission-card').count()==len(chars)
         assert prestige.locator('.commission-portrait').evaluate_all("async els=>{await Promise.all(els.map(e=>e.decode()));return els.every(e=>e.naturalWidth===540&&e.naturalHeight===540)}")
         if shop=='shop-3':
             phase2_preview(prestige,'prestige-journal')

@@ -42,7 +42,7 @@ with sync_playwright() as p:
         if page.locator('#dialog').is_visible():
             page.locator('#dialog-close').click()
         page.locator('#crown-portfolio').click()
-        assert page.get_by_text('Gilded concert harp',exact=True).is_visible()
+        assert page.locator('#dialog-body .book-card').get_by_text('Gilded concert harp',exact=True).first.is_visible()
         page.screenshot(path=str(out/f"photo-book-{width}.png"),animations="disabled")
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{
@@ -63,7 +63,7 @@ with sync_playwright() as p:
             page.evaluate("id=>oversizedInspection(makeInstance(lookup(id)))",item_id)
             art=page.locator('.oversized-room .oversized-object')
             assert art.count()==1 and art.is_visible()
-            assert page.evaluate("""async()=>{const e=document.querySelector('.oversized-room .oversized-object');const url=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth>0}""")
+            assert page.evaluate(r"""async()=>{const e=document.querySelector('.oversized-room .oversized-object');const url=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth>0}""")
             if item_id in ['bronze_stallion','marble_urn','jeweled_reliquary','voss_batik_panel']:
                 assert page.locator('img.display-pedestal').is_visible()
                 assert page.locator('img.display-pedestal').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")

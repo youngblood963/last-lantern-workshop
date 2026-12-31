@@ -51,7 +51,7 @@ group('custom bid settles with one debit, bounded by player reserve',()=>{
 
 group('residential progression unlocks exact 4/12/24 protected capacity and each room displays its mounts',()=>{
  reset(942);r("s.shop='shop-3';s.cash=150000;s.xp=270;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");
- assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);
+ assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);assert.deepEqual(j('residenceDefs.map(residenceCollectionCapacity)'),[4,14,28]);
  yes('buyResidence("townhouse")');yes('buyResidence("mansion")');no('buyResidence("mansion")');assert.equal(r('s.cash'),60000);r("s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i<20?catalog[i]:grandCatalog[i-20]));homeDialog(2)");assert.equal(r('valid(s)'),true);assert.equal(r('s.empire.home.collection.length'),24);
 });
 group('contextual referral consumes rival daily allowance and preserves save',()=>{
@@ -71,7 +71,7 @@ group('completed restorations transfer to chosen rooms, survive reload, and retu
  r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('buyResidence("mansion")');
  const cash=r('s.cash'),xp=r('s.xp');
  for(const x of items)yes('moveHome('+JSON.stringify(x.uid)+',2)');
- assert.equal(r('homeRooms()[2].length'),6);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
+ assert.equal(r('homeRooms()[2].length'),4);assert.equal(r('s.empire.home.collection.filter(isOversized).length'),2);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
  for(const x of items){const id=JSON.stringify(x.id),uid=JSON.stringify(x.uid);assert.deepEqual(j('s.empire.home.collection.find(x=>x.uid==='+uid+')'),x);assert.equal(r('s.restoration.completed['+id+'].item'),null);no('authorizeRestored('+id+',true)');no('restoreCollectible('+id+')')}
  assert.equal(r('s.cash'),cash);assert.equal(r('s.xp'),xp);assert.equal(r('valid(s)'),true);r('render()');const before=state();({context,els}=load());assert.deepEqual(state(),before);
  const x=items[0],uid=JSON.stringify(x.uid),id=JSON.stringify(x.id);yes('moveHomeToRoom('+uid+',3)');assert.equal(r('homeRoomIndex('+uid+')'),3);
@@ -102,4 +102,22 @@ group('legacy knowledge and bank migration preserves attained level and partial 
  reset(777);const old=state();old.xp=97;delete old.knowledgeScale;delete old.bank;storage.set('llw.brassbroker.phase1.v2',JSON.stringify(old));({context,els}=load());assert.equal(r('s.xp'),157);assert.equal(r('level()'),4);assert.equal(r('s.bank.balance'),0);assert.equal(r('s.knowledgeScale'),50);assert.equal(r('s.cash'),old.cash);assert.deepEqual(state().visit,old.visit);const prior=state();({context,els}=load());assert.deepEqual(state(),prior);no('valid({...s,bank:{...s.bank,balance:100}})');
 });
 
+
+group('oversized presentation is independent of value, capacity and favorite ownership',()=>{
+ reset(944);
+ assert.equal(r("merchandiseDisplay(lookup('gilded_harp'))"),'oversized');
+ assert.equal(r("merchandiseDisplay(lookup('part_throne_base'))"),'oversized');
+ assert.equal(r("merchandiseDisplay(lookup('locomotive'))"),'ordinary');
+ assert.equal(r("merchandiseDisplay(lookup('grand_yacht'))"),'estate');
+ for(const id of ['ring','watch','silver','cameo_necklace'])assert.equal(r('glassCaseEligible(lookup('+JSON.stringify(id)+'))'),true);
+ for(const id of ['cane','umbrella','rest_clock','gilded_harp','grand_yacht','automaton'])assert.equal(r('glassCaseEligible(lookup('+JSON.stringify(id)+'))'),false);
+ assert.ok(r("physicalScale(lookup('ring'))<physicalScale(lookup('cane'))"));
+ r("s.stock=[makeInstance(lookup('cane'))];keep(s.stock[0].uid,0)");const favorite=state().prize;
+ assert.ok(favorite);assert.equal(favorite.id,'cane');assert.equal(els.get('prize-art').className,'prize-art empty');
+ r("inventoryDialog();render()");assert.deepEqual(state().prize,favorite);
+ assert.equal(els.get('crown-portfolio').hidden,false);
+ r("s.stock=[makeInstance(lookup('watch')),makeInstance(lookup('gilded_harp'))];shelves()");
+ assert.equal(els.get('shelf-items').children[1].className,'shelf-slot empty');
+ const snapshot=state();r('portfolioDialog()');assert.deepEqual(state(),snapshot);
+});
 require('./empire-management.cjs');

@@ -49,3 +49,21 @@ group('old automatic maximum is cleared on reload; rival responses never auto-ra
  r('tickLive(750)');assert.equal(r('currentLot().bid'),first+inc);assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),11900);
  r('tickLive(12000)');assert.equal(r('auctionToday().lots[0].status'),'lost');assert.equal(r('s.cash'),5000);yes('valid(s)');
 });
+group('all four auction houses conceal quantity and reserve the public maximum, with randomized fixed-price lots',()=>{
+ const configurations=[['rusty-cog',3,[[1,2],[2,4],[3,5]]],['shop-2',3,[[1,3],[2,5],[3,6]]],['shop-3',2,[[2,4],[3,6],[4,8]]],['shop-3',4,[[1,1],[1,1],[1,1],[2,4]]]];
+ for(const [shop,day,ranges] of configurations){
+  const rolls=ranges.map(()=>new Set());
+  for(let seed=1;seed<=50;seed++){
+   reset(seed);r(`s.shop='${shop}';s.day=${day};s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();openAuction('timed')`);
+   const a=state().auctions[0];assert.deepEqual(j('auctionRanges(auctionConfig(auctionToday()))'),ranges);
+   a.lots.forEach((l,i)=>{const [lo,hi]=ranges[i];rolls[i].add(l.quantity);assert.ok(l.quantity>=lo&&l.quantity<=hi);assert.equal(l.opening,r(`auctionConfig(auctionToday()).openings[${i}]`));if(lo!==hi)assert.equal(r(`lotLabel(auctionToday().lots[${i}],auctionConfig(auctionToday()))`),lo+'–'+hi+' sealed objects')});
+   yes('valid(s)');
+  }
+  rolls.forEach((set,i)=>assert.equal(set.size,ranges[i][1]-ranges[i][0]+1));
+  reset(31);r(`s.shop='${shop}';s.day=${day};s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();openAuction('timed')`);
+  r("while(currentLot().catalogId){resolveLive(currentLot(),true);continueAuction()}");
+  const max=r('lotStorageNeed(currentLot())');r(`s.backroom=Array.from({length:backroomCapacity()-${max}+1},()=>makeInstance(lookup('watch')))`);no('bidAllowed(currentLot())');
+  r('s.backroom.pop();currentLot().ceiling=currentLot().opening');yes('bidAllowed(currentLot())');const actual=r('currentLot().quantity'),before=r('s.backroom.length'),cash=r('s.cash'),bid=r('nextBid(currentLot())');yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');r('tickLive(12000)');assert.equal(r('s.backroom.length'),before+actual);assert.equal(r('s.cash'),cash-bid);assert.equal(r('auctionToday().lots.find(l=>l.id===auctionToday().review).revealed.length'),actual);yes('valid(s)');
+  console.log(shop,day,'unique quantities',rolls.map(x=>[...x].sort()));
+ }
+});

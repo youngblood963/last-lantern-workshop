@@ -79,6 +79,19 @@ with sync_playwright() as p:
                 geom=brass_contact();assert geom['bottom']>=.882 and .94<=geom['caseBottom']<=.96,geom
                 preview(page.locator('#scene'),f'brass-prestige-{width}')
 
+            if store=='imperial-cabinet':
+                page.evaluate("""()=>{s.served=0;s.minute=480;s.order[0]=crownPeople[0].id;s.visit={kind:'buy',item:makeInstance(lookup('ring')),ask:500,min:300,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
+                def imperial_contact():
+                    return page.evaluate("""()=>{const scene=document.querySelector('#scene').getBoundingClientRect(),r=id=>{const e=document.querySelector(id),b=e.getBoundingClientRect();return {left:(b.left-scene.left)/scene.width,top:(b.top-scene.top)/scene.height,bottom:(b.bottom-scene.top)/scene.height,right:(b.right-scene.left)/scene.width,z:+getComputedStyle(e).zIndex}};return {customer:r('#customer'),mask:r('.customer-mask'),counter:r('#crown-counter'),object:r('#counter-object'),case:r('#crown-favorites'),book:r('#crown-portfolio')}}""")
+                geom=imperial_contact()
+                assert geom['customer']['bottom']>.68 and geom['mask']['z']<geom['counter']['z']<geom['case']['z'] and geom['object']['z']>geom['counter']['z'],geom
+                assert .84<geom['object']['bottom']<.90 and .86<geom['case']['bottom']<.92 and .69<geom['book']['top']<.74,geom
+                preview(page.locator('#scene'),f'imperial-regular-{width}')
+                page.evaluate("""()=>{const p=prestigePerson('airship-duchess'),g=commissionRequests(p)[0],c={customer:p.id,itemId:g.id,premium:175,createdDay:s.day,lastVisitDay:s.day,completedDay:null,paid:null,accepted:false};s.commissions=[c];beginCommissionVisit(c,false);render(true)}""")
+                assert page.locator('#customer').get_attribute('aria-label')=='Airship Duchess'
+                assert imperial_contact()['customer']['bottom']>.68
+                preview(page.locator('#scene'),f'imperial-prestige-{width}')
+                page.evaluate("()=>{s.commissions=[];s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render(true)}")
         page.evaluate("""()=>{s.empire.home.id='mansion';s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i===0?lookup('butterfly'):i<20?catalog[i]:grandCatalog[i-20]));s.empire.home.collection[0].condition=2;homeDialog(0)}""")
         for room,count in enumerate([4,4,12,4]):
             page.evaluate('n=>homeDialog(n)',room);assert page.locator('.home-slot.occupied').count()==count
@@ -114,21 +127,24 @@ with sync_playwright() as p:
         page.locator('#bank-button').click()
         page.get_by_role('spinbutton',name='Deposit amount').fill('1000')
         page.get_by_role('button',name='Deposit',exact=True).click()
-        assert page.get_by_text('Savings balance £1000',exact=True).is_visible()
+        assert page.get_by_text('Savings Balance: £1,000',exact=True).is_visible()
         page.get_by_role('spinbutton',name='Withdraw amount').fill('100')
         page.get_by_role('button',name='Withdraw',exact=True).click()
-        assert page.get_by_text('Savings balance £900',exact=True).is_visible()
+        assert page.get_by_text('Savings Balance: £900',exact=True).is_visible()
+        assert page.get_by_text('Personal Till: £1,100',exact=True).is_visible()
+        assert page.get_by_text('3.5% interest each business day, credited when opening the next business day.',exact=True).is_visible()
+        preview(page.locator('#dialog'),f'bank-clean-{width}')
         assert page.evaluate('s.cash===1100 && valid(s)')
         assert page.evaluate('JSON.stringify([s.visit,s.minute,s.served])')==before_visit
         assert page.evaluate("document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1")
         page.locator('#dialog-close').click()
         page.get_by_role('button',name='Businesses',exact=True).click()
         page.get_by_role('button',name='Bank · £900',exact=True).click()
-        assert page.get_by_text('Savings balance £900',exact=True).is_visible()
+        assert page.get_by_text('Savings Balance: £900',exact=True).is_visible()
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}closeDay();bankDialog()}""")
         assert page.evaluate('s.bank.balance===931 && s.bank.remainder===100')
-        assert page.get_by_text('Savings balance £931',exact=True).is_visible()
+        assert page.get_by_text('Savings Balance: £931',exact=True).is_visible()
         print(f'PASS {width}x{height}: bank deposit, withdrawal, interest and 50 XP knowledge display')
         # Gazette's actual ink must remain legible on paper, including archived opening issue.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.rep=100;merit(0,'Verified achievement','Actual event for the reader.',5);gazetteDialog()}""")
@@ -264,7 +280,7 @@ with sync_playwright() as p:
         assert page.evaluate('s.cash')==5000-merchant_counter
         page.get_by_role('button',name='Return to Shop',exact=True).click()
         # All rarity levels are independent of appraisal and common is unbadged.
-        page.evaluate("""()=>{s=fresh();s.stock=[0,1,2,3,4].map(t=>makeInstance(catalog.find(g=>g.tier===t&&!g.minimumShop)));s.stock.forEach(x=>x.appraised=false);render(true);backroomDialog()}""")
+        page.evaluate("""()=>{s=fresh();openVisit();s.stock=[0,1,2,3,4].map(t=>makeInstance(catalog.find(g=>g.tier===t&&!g.minimumShop)));s.stock.forEach(x=>x.appraised=false);render(true);backroomDialog()}""")
         for grade in ['Uncommon','Rare','Epic','Legendary']:
             assert page.locator('.collection-row .rarity').filter(has_text=grade).count()==1
         assert page.locator('.collection-row .rarity').count()==4
@@ -280,6 +296,14 @@ with sync_playwright() as p:
         preview(page.locator('#dialog'),f'acquisition-required-{width}')
         page.locator('#dialog-close').click()
         print(f'PASS {width}x{height}: real counteroffer input/acceptance, merchant, rarity and insufficient-funds acquisition notice')
+        # Public chest ranges and capacity messaging are independent of hidden quantities.
+        for kind,shop,day,lo,hi in [('bank','rusty-cog',3,1,2),('estate','shop-2',3,1,3),('regent','shop-3',2,2,4),('sovereign','shop-3',4,2,4)]:
+            page.evaluate("""([shop,day,hi])=>{document.getElementById('dialog').close();s=fresh();s.shop=shop;s.day=day;s.cash=200000;Object.assign(s,newDaySchedule(shop,s.rep));openVisit();openAuction('timed');while(currentLot().catalogId){resolveLive(currentLot(),true);continueAuction()}s.backroom=Array.from({length:backroomCapacity()-hi+1},()=>makeInstance(lookup('watch')));phaseTwoAuctionDialog()}""",[shop,day,hi])
+            assert page.get_by_role('heading',name=f'{lo}–{hi} sealed objects',exact=False).is_visible()
+            assert page.get_by_text(f'Reserve {hi} backroom spaces for this sealed lot before bidding.',exact=True).is_visible()
+            assert page.locator('#auction-raise').is_disabled()
+            if kind=='sovereign':preview(page.locator('#dialog'),f'sovereign-sealed-{width}')
+            page.evaluate("()=>{stopAuctionClock();document.getElementById('dialog').close()}")
         assert not errors,errors
         print(f'PASS {width}x{height}: all 42 rival merchandise targets, 24 mansion targets and animation decode')
         page.close()

@@ -95,23 +95,24 @@ with sync_playwright() as p:
         assert page.get_by_role('button',name='Private Exhibition Gallery · 4/4').is_visible()
         for destination, num, sprite_num in [('gallery',4,1),('garage',2,2),('railway',1,1),('harbor',1,1),('hangar',1,1)]:
             page.evaluate("key=>homeEstateDialog(0,key)",destination)
-            assert page.locator('.estate-room .estate-sprite,.estate-room .oversized-object').count()==num
-            assert page.locator('.estate-room .estate-sprite img').count()==sprite_num
-            assert page.locator('.estate-room .estate-sprite img').evaluate_all("async imgs=>{await Promise.all(imgs.map(x=>x.decode()));return imgs.every(x=>x.naturalWidth>0)}")
-            assert page.locator('.estate-room .estate-photo').count()==0
-            await_room = page.locator('.estate-room')
-            assert await_room.evaluate(r"""async e=>{const u=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const i=new Image();i.src=u;await i.decode();return i.naturalWidth>0}""")
+            assert page.locator('.mansion-estate-room .estate-sprite,.mansion-estate-room .oversized-object').count()==num
+            assert page.locator('.mansion-estate-room .estate-sprite img').count()==sprite_num
+            assert page.locator('.mansion-estate-room .estate-sprite img').evaluate_all("async imgs=>{await Promise.all(imgs.map(x=>x.decode()));return imgs.every(x=>x.naturalWidth>0)}")
+            assert page.locator('.mansion-estate-room .estate-photo').count()==0
+            await_room = page.locator('.mansion-estate-room')
+            expected_bg={'gallery':'oversized-gallery','garage':'estate-garage','railway':'estate-railway','harbor':'estate-harbor','hangar':'estate-hangar'}[destination]
+            assert await_room.evaluate(r"""async (e,name)=>{const u=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const i=new Image();i.src=u;await i.decode();return i.naturalWidth>0&&u.endsWith('/rooms/'+name+'.webp')}""",expected_bg)
             if width==1440 or destination in ['garage','gallery','hangar']:
                 page.screenshot(path=str(out/f"mansion-{destination}-{width}.png"),animations="disabled")
-        page.locator('.estate-room .estate-sprite').click()
+        page.locator('.mansion-estate-room .estate-sprite').click()
         assert page.get_by_text('Ownership certificate',exact=False).is_visible()
         assert page.locator('img.estate-inspection-art').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
         page.get_by_role('button',name='Back',exact=True).click()
         for item_id, target in [('grand_dirigible',.73),('grand_airship',.94)]:
             page.evaluate("""id=>{const x=makeInstance(lookup(id));s.backroom.push(x);if(moveHome(x.uid))throw Error('second aircraft accepted');const prior=estateItems('hangar')[0];if(!returnHome(prior.uid)||!moveHome(x.uid))throw Error('replace aircraft failed');homeEstateDialog(0,'hangar')}""",item_id)
-            assert page.locator('.estate-room .estate-sprite').count()==1
-            assert page.locator('.estate-room .estate-sprite img').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
-            ratio=page.locator('.estate-room .estate-sprite').evaluate("e=>e.offsetWidth/e.parentElement.clientWidth")
+            assert page.locator('.mansion-estate-room .estate-sprite').count()==1
+            assert page.locator('.mansion-estate-room .estate-sprite img').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+            ratio=page.locator('.mansion-estate-room .estate-sprite').evaluate("e=>e.offsetWidth/e.parentElement.clientWidth")
             assert abs(ratio-target)<.02
             if width==1440 or item_id=='grand_airship':
                 page.screenshot(path=str(out/f"mansion-{item_id}-{width}.png"),animations="disabled")

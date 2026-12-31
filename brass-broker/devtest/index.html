@@ -290,9 +290,9 @@ dialog.oversized-inspection{width:min(920px,94vw);max-width:94vw}
 .oversized-room.residential .display-pedestal{width:33%}.oversized-room.residential.gallery .display-pedestal{width:21%}
 .oversized-room.residential .oversized-object.pedestal-mounted{height:auto;width:34%;bottom:calc(28.4% - var(--pedestal-offset,0%))}
 .oversized-room.residential.gallery .oversized-object.pedestal-mounted{width:20%;bottom:calc(21% - var(--pedestal-offset,0%))}
-.estate-room{isolation:isolate}.estate-sprite{position:absolute;transform:translateX(-50%);background:none!important;border:0!important;padding:0!important;box-shadow:none;z-index:2;max-width:none;min-width:0;line-height:0}
+.mansion-estate-room{isolation:isolate}.estate-sprite{position:absolute;transform:translateX(-50%);background:none!important;border:0!important;padding:0!important;box-shadow:none;z-index:2;max-width:none;min-width:0;line-height:0}
 .estate-sprite img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 3px #0004);pointer-events:none}
-.estate-room.estate-harbor .estate-sprite img{filter:none}
+.mansion-estate-room.estate-harbor .estate-sprite img{filter:none}
 .estate-sprite:focus-visible{outline:2px solid #e1ba78;outline-offset:2px}
 .estate-ground-shadow{position:absolute;bottom:10%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse,#23190866 0%,#23190800 72%);pointer-events:none;z-index:1}
 .estate-inspection-art{display:block;max-height:54vh;width:100%;object-fit:contain;margin:auto}
@@ -1384,7 +1384,7 @@ const estatePlacement={
 function estateInspectionArt(g){const art=el('img','','estate-inspection-art');art.src='./rooms/estate-sprites/'+g.id+'.webp';art.alt=g.name;return art}
 function estateSprite(scene,x,left=null,back){const g=lookup(x.id),loc=estatePlacement[x.id],button=el('button','','estate-sprite '+x.id);button.type='button';button.setAttribute('aria-label',g.name);button.title=g.name;button.onclick=()=>homeSpecialItem(x,back);button.style.left=(left??loc.left)+'%';button.style.width=loc.width+'%';button.style.bottom=loc.bottom+'%';button.append(estateInspectionArt(g));if(['grand_dirigible','grand_airship','grand_flyer'].includes(x.id)){const shadow=el('div','','estate-ground-shadow');shadow.setAttribute('aria-hidden','true');shadow.style.left=(left??loc.left)+'%';shadow.style.width=(loc.width*.72)+'%';scene.append(shadow)}scene.append(button)}
 function homeEstateDialog(index=0,location=null){const e=ensureEmpire();if(s.phase!=='closed'||e.home.id!=='mansion'){homeDialog();return}const room=estateDestinations.find(q=>q.key===location)??estateDestinations[0],items=estateItems(room.key),visible=items.slice(0,room.capacity),back=()=>homeEstateDialog(0,room.key);
- const scene=el('div','','oversized-room estate-room'+(room.key==='gallery'?' residential gallery':'')+' estate-'+room.key);scene.style.backgroundImage='url(./rooms/'+room.art+'.webp)';scene.setAttribute('aria-label',room.name+' · '+visible.length+' of '+room.capacity+' occupied');
+ const scene=el('div','','oversized-room mansion-estate-room'+(room.key==='gallery'?' residential gallery':'')+' estate-'+room.key);scene.style.backgroundImage='url(./rooms/'+room.art+'.webp)';scene.setAttribute('aria-label',room.name+' · '+visible.length+' of '+room.capacity+' occupied');
  visible.forEach((x,i)=>{if(room.key==='gallery'&&!isGrand(x)){const a=crownButton(x,'oversized-object','Empty position',()=>homeSpecialItem(x,back));placeOversized(scene,a,lookup(x.id),(i+.5)*100/4,4)}else estateSprite(scene,x,room.key==='gallery'?(i+.5)*25:room.key==='garage'&&visible.length===2&&visible[0].id===visible[1].id?(i+.5)*50:null,back)});
  const body=[estateNavigation(room.key),scene,el('p',visible.length+'/'+room.capacity+' occupied · '+e.home.collection.length+'/'+residenceCollectionCapacity(residenceDefs[2])+' protected residence collectibles','notice')], controls=el('div','','dialog-actions');
  if(mansionPending().length){body.push(el('p','Some legacy collectibles still require physical placement resolution. They remain protected.','notice'));btn(controls,'Resolve estate placements',mansionResolutionDialog,'primary')}

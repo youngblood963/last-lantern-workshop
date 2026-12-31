@@ -113,6 +113,7 @@ def test_audio():
             # Real relocation path, not direct soundtrack selection.
             page.evaluate("""()=>{s.cash=8500;s.xp=250;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()
+            page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start Next Business Day').click()
             audio_wait(page,'Antique Curiosities')
@@ -135,8 +136,8 @@ def test_audio():
             page.get_by_role('button',name='Continue to Lot 2').click()
             page.get_by_role('button',name='Pass Lot').click()
             assert page.evaluate("_cues.filter(x=>x==='chest').length===1")
-            page.get_by_role('button',name='Leave Auction',exact=True).click()
-            page.get_by_role('button',name='Confirm Leave Auction').click()
+            page.get_by_role('button',name='Return to Shop',exact=True).click()
+            page.get_by_role('button',name='Return to Shop',exact=True).click()
             raw=page.evaluate('localStorage.getItem(SAVE)')
             page.reload();page.locator('#start-screen').wait_for()
             assert page.evaluate('CogsAudio.track')=='The Curious Collector'
@@ -151,6 +152,7 @@ def test_audio():
             # Take the real Tier III relocation path and ensure subsequent renders do not restore Tier II music.
             page.evaluate("""()=>{s.cash=40000;s.xp=500;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()
+            page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start Next Business Day').click()
             audio_wait(page,'The Gilded Vault')

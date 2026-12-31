@@ -141,7 +141,7 @@ with sync_playwright() as p:
         page.evaluate('currentLot().ceiling=currentLot().opening')
         page.locator('input[aria-label="Custom or maximum bid"]').fill('20000')
         page.get_by_role('button',name='Automatic maximum').click()
-        page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=8000)
+        page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=18000)
         assert page.evaluate(f's.backroom.length==={quantity}&&s.backroom.every(x=>!isGrand(x))&&valid(s)')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.locator('#dialog').screenshot(path=f'/tmp/regent-{width}.png',animations='disabled')

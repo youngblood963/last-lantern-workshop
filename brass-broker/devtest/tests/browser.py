@@ -28,6 +28,13 @@ def draw(locator,filename):
     assert changed>100,(filename,changed)
     return changed
 
+def dismiss_showroom(page):
+    # An unrelated UI fixture may follow a real random oversized seller.
+    # Resolve that modal through its ordinary close control before the next fixture.
+    if page.locator('#dialog.oversized-inspection').is_visible():
+        page.locator('#dialog-close').click()
+        assert not page.locator('#dialog').is_visible()
+
 with sync_playwright() as p:
     opts={}
     if os.environ.get('CHROMIUM_PATH'):opts['executable_path']=os.environ['CHROMIUM_PATH']
@@ -482,8 +489,13 @@ with sync_playwright() as p:
         assert report['panelScroll']<=report['panelClient']+2,report
         assert abs(report['aspect']-1672/941)<0.025,report
     for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
+        dismiss_showroom(fit)
         fit.set_viewport_size({'width':w,'height':h})
         fit.evaluate("()=>{s=fresh();s.cash=8000;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:1200,min:700,attempts:0,counter:null};s.phase='buy';render(true)}")
+        if not fit.locator('#dialog.oversized-inspection').is_visible():
+            fit.locator('#counter-object').click()
+        assert fit.locator('#dialog.oversized-inspection').is_visible()
+        dismiss_showroom(fit)
         assert_fit()
         if h<=800:
             fit.locator('#trade-panel .price-guide summary').click()
@@ -494,6 +506,7 @@ with sync_playwright() as p:
         fit.evaluate("()=>{const x=s.visit.item;s.stock=[x];x.paid=700;s.phase='market';s.visit={kind:'market',uid:x.uid,opening:800,max:1000,attempts:0,counter:null};render(true)}")
         assert_fit()
         fit.evaluate("()=>{s.xp=199;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render(true)}")
+        dismiss_showroom(fit)
         assert_fit()
         print(f'PASS one-screen desktop: {w}x{h}, buying, selling, closing and controls')
     # Full stock displays: perspective follows the painted boards, never the counter.
@@ -586,6 +599,7 @@ with sync_playwright() as p:
     setup_audio_routes(mobile);mobile.on('pageerror',lambda e:errors.append(str(e)))
     mobile.goto(file.as_uri());enter_game(mobile)
     for width,height,shop in ((390,700,'rusty-cog'),(360,640,'shop-2'),(412,800,'shop-3'),(320,600,'rusty-cog')):
+        dismiss_showroom(mobile)
         mobile.set_viewport_size({'width':width,'height':height})
         mobile.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=10000;Object.assign(s,newDaySchedule(shop,0));s.intents[0]='buy';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:500,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:2,value:600,base:600});feedback='';render(true)}""",shop)
         assert not mobile.locator('#trade-panel').is_visible()
@@ -635,6 +649,7 @@ with sync_playwright() as p:
         assert mobile.evaluate('s.cash===9450&&s.served===1&&s.stock[0].appraised')
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
         assert mobile.evaluate('window.scrollY===0&&document.documentElement.scrollHeight<=innerHeight+1')
+        dismiss_showroom(mobile)
         mobile.evaluate("""()=>{s.visit={kind:'market',uid:s.stock[0].uid,opening:450,max:600,attempts:0,counter:null};s.phase='market';s.intents[s.served]='market';render()}""")
         mobile.locator('#counter-object').tap()
         assert mobile.get_by_text('Buyer offers £450',exact=True).is_visible()
@@ -645,12 +660,14 @@ with sync_playwright() as p:
         assert mobile.evaluate('s.cash===10050&&s.served===2&&s.stock.length===0')
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
         # Declining a buyer keeps the UID and cash, and dismisses the modal.
+        dismiss_showroom(mobile)
         mobile.evaluate("""()=>{const x=makeInstance(lookup('watch'));s.stock=[x];s.phase='market';s.visit={kind:'market',uid:x.uid,opening:450,max:600,attempts:0,counter:null};render()}""")
         retained=mobile.evaluate('s.stock[0].uid')
         mobile.locator('#counter-object').tap()
         mobile.get_by_role('button',name='Decline / hold item',exact=True).tap()
         assert mobile.evaluate('s.cash===10050&&s.served===3&&s.stock.length===1') and mobile.evaluate('s.stock[0].uid')==retained
         assert not mobile.locator('#mobile-trade-dialog').is_visible()
+        dismiss_showroom(mobile)
         mobile.evaluate("()=>{s.phase='market';s.visit={kind:'market',uid:null,opening:0,max:0,attempts:0,counter:null};render()}")
         mobile.locator('#mobile-trade-launch').tap()
         assert mobile.get_by_role('button',name='Let customer leave',exact=True).is_visible()
@@ -659,6 +676,7 @@ with sync_playwright() as p:
         mobile.locator('#mobile-trade-launch').tap()
         mobile.get_by_role('button',name='Let customer leave',exact=True).tap()
         assert mobile.evaluate('s.served===4')
+        dismiss_showroom(mobile)
         mobile.evaluate("()=>{s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('watch')));render()}")
         mobile.locator('#counter-object').tap()
         mobile.set_viewport_size({'width':1440,'height':900})

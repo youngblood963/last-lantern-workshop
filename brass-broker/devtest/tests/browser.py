@@ -137,12 +137,18 @@ with sync_playwright() as p:
     assert page.locator('.merchant-stock button').count()>=6
     page.locator('.merchant-stock button').first.click()
     assert page.get_by_role('button',name='Return to Shop').is_visible()
+    merchant_offer=page.get_by_role('spinbutton',name='Merchant offer in pounds')
+    merchant_offer.fill('1')
+    page.locator('.merchant-details button').filter(has_text='Appraise').click()
+    assert merchant_offer.input_value()=='1'
+    assert page.locator('.merchant-carriage').evaluate('async img=>{await img.decode();return img.getBoundingClientRect().height>200&&img.naturalWidth>0}')
     phase2_preview(page,'merchant')
     page.reload();enter_game(page)
     assert page.locator('.merchant-carriage').is_visible()
     assert page.evaluate('merchantSelected()!==null&&valid(s)')
     page.get_by_role('button',name='Return to Shop').click()
     assert page.evaluate('s.merchant.status==="departed"&&s.served===0')
+    assert page.locator('#dialog-body .item-photo').count()==0
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
 

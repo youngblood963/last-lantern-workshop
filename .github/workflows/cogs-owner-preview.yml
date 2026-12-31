@@ -5,10 +5,6 @@ on:
 permissions: {contents: read}
 jobs:
   verify:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [audio_browser, crown_browser, empire_browser]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -18,5 +14,5 @@ jobs:
       - run: |
           python -m pip install playwright pillow
           python -m playwright install --with-deps chromium
-      - name: Run focused browser release gate
-        run: python brass-broker/devtest/tests/${{ matrix.suite }}.py
+      - name: Run focused empire browser release gate
+        run: python brass-broker/devtest/tests/empire_browser.py

@@ -39,7 +39,7 @@ with sync_playwright() as p:
     # Chromium can cancel an in-flight load. Only ignore explicit cancellations
     # for the three checked assets, which are independently decoded below.
     def request_failed(r):
-        known='/sfx/' in r.url or r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('rooms/opening-city.webp','rooms/rivals/apartment.webp','shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','cogs-and-coin-transparent.png','cogs-and-coin-transparent.webm','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
+        known='/sfx/' in r.url or r.url.startswith('https://assets.lastlanternworkshop.com/cogs-and-coin/audio/') or any(r.url.endswith('/'+f) for f in ('rooms/wandering-merchant.webp','rooms/opening-city.webp','rooms/rivals/apartment.webp','shop.png','merchandise.webp','customer-roster.webp','gilded-customer-roster.webp','cogs-and-coin-static.png','cogs-and-coin-clockwork.mp4','cogs-and-coin-transparent.png','cogs-and-coin-transparent.webm','gilded-gear.webp','gilded-gear-display.webp','gilded-gear-broad-shelves.webp','wood-materials.webp','estate-auction.webp','auction-room.webp','box-1.webp','box-2.webp','box-3.webp','journal-pages.webp','merchandise-extension.webp','journal-extension.webp'))
         if not (known and r.failure=='net::ERR_ABORTED'):
             errors.append((r.url,r.failure))
     page.on('requestfailed',request_failed)
@@ -118,11 +118,40 @@ with sync_playwright() as p:
     enter_game(page)
     assert page.locator('#offer-input').input_value()=='14'
     assert page.locator('#time').inner_text()=='8:00 AM'
-    page.evaluate("""()=>{s.visit.item.appraised=true;s.visit.item.value=800;s.visit.ask=1000;s.cash=1000;render()}""")
+    page.evaluate("""()=>{s.visit.item.appraised=true;s.visit.item.value=800;s.visit.ask=1000;s.cash=1000;delete s.visit.offerCap;render()}""")
     assert page.locator('#offer-input').input_value()=='544'
     page.evaluate("""()=>{s.cash=0;render()}""")
     assert page.locator('#offer-input').is_disabled() and page.locator('#offer-input').input_value()==''
     print('PASS appraisal-aware live UID purchase suggestions, £409 to £14, £800 to £544 reload and no cash')
+    page.evaluate("""()=>{s=fresh();s.cash=2000;s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:526,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:2,base:1500,value:1500});s.phase='buy';render(true)}""")
+    page.locator('#offer-input').fill('350')
+    page.get_by_role('button',name='Appraise · £50').click()
+    assert page.locator('#offer-input').input_value()=='350'
+    page.evaluate('render()')
+    assert page.locator('#offer-input').input_value()=='350'
+    page.reload();enter_game(page)
+    assert page.locator('#offer-input').input_value()=='350'
+    page.evaluate("""()=>{s=fresh();s.day=7;s.cash=20000;openVisit();render(true)}""")
+    page.get_by_role('button',name='Visit the Wandering Merchant').click()
+    assert page.locator('.merchant-carriage').evaluate('async img=>{await img.decode();return img.naturalWidth>0}')
+    assert page.locator('.merchant-stock button').count()>=6
+    page.locator('.merchant-stock button').first.click()
+    assert page.get_by_role('button',name='Return to Shop').is_visible()
+    merchant_offer=page.get_by_role('spinbutton',name='Merchant offer in pounds')
+    merchant_offer.fill('1')
+    page.locator('.merchant-details button').filter(has_text='Appraise').click()
+    assert merchant_offer.input_value()=='1'
+    assert page.locator('.merchant-carriage').evaluate('async img=>{await img.decode();return img.getBoundingClientRect().height>200&&img.naturalWidth>0}')
+    phase2_preview(page,'merchant')
+    page.reload();enter_game(page)
+    assert page.locator('.merchant-carriage').is_visible()
+    assert page.evaluate('merchantSelected()!==null&&valid(s)')
+    page.get_by_role('button',name='Return to Shop').click()
+    assert page.evaluate('s.merchant.status==="departed"&&s.served===0')
+    assert page.locator('#dialog-body .item-photo').count()==0
+    page.evaluate('s=fresh();openVisit();render(true)')
+    print('PASS manual offer and merchant carriage, stock, selection and departure reload')
+
     # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
     for i in range(50):
         asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)

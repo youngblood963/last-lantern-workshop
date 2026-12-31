@@ -71,7 +71,7 @@ group('completed restorations transfer to chosen rooms, survive reload, and retu
  r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('buyResidence("mansion")');
  const cash=r('s.cash'),xp=r('s.xp');
  for(const x of items)yes('moveHome('+JSON.stringify(x.uid)+',2)');
- assert.equal(r('homeRooms()[2].length'),3);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
+ assert.equal(r('homeRooms()[2].length'),6);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
  for(const x of items){const id=JSON.stringify(x.id),uid=JSON.stringify(x.uid);assert.deepEqual(j('s.empire.home.collection.find(x=>x.uid==='+uid+')'),x);assert.equal(r('s.restoration.completed['+id+'].item'),null);no('authorizeRestored('+id+',true)');no('restoreCollectible('+id+')')}
  assert.equal(r('s.cash'),cash);assert.equal(r('s.xp'),xp);assert.equal(r('valid(s)'),true);r('render()');const before=state();({context,els}=load());assert.deepEqual(state(),before);
  const x=items[0],uid=JSON.stringify(x.uid),id=JSON.stringify(x.id);yes('moveHomeToRoom('+uid+',3)');assert.equal(r('homeRoomIndex('+uid+')'),3);

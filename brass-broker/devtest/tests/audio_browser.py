@@ -103,7 +103,7 @@ def test_audio():
             # At home after closing, verify exact uploaded song and continuous newspaper reading.
             page.evaluate('window._beforeEvening=JSON.parse(JSON.stringify(s))')
             page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-            page.locator('#home-button').click()
+            page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             assert page.evaluate("CogsAudio.media.loop && Math.abs(CogsAudio.media.volume-.42)<.01")
             page.get_by_role('button',name='Read The Clockwork Gazette').click()

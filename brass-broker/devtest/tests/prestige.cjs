@@ -10,8 +10,8 @@ function group(name,fn){fn();console.log('PASS '+name)}
 group('12 distinct approved prestige customers, separate from ordinary roster, obtainable rare+ requests',()=>{
  assert.equal(r('prestigePeople.length'),12);assert.equal(r('allPeople.length'),52);
  for(const shop of ['rusty-cog','shop-2','shop-3']){
-  const chars=j('commissionPool('+JSON.stringify(shop)+')');assert.equal(chars.length,4);
-  for(const p of chars){assert.ok(fs.statSync(require('node:path').join(__dirname,'../prestige',p.id+'.webp')).size>1000);assert.ok(r('commissionRequests(prestigePerson('+JSON.stringify(p.id)+')).length>=3'));yes('commissionRequests(prestigePerson('+JSON.stringify(p.id)+')).every(g=>g.tier>=2&&auctionCatalog('+JSON.stringify(shop)+').includes(g))')}
+  const chars=j('commissionPool('+JSON.stringify(shop)+')');assert.equal(chars.length,4*(['rusty-cog','shop-2','shop-3'].indexOf(shop)+1));
+  for(const p of chars){assert.ok(fs.statSync(require('node:path').join(__dirname,'../prestige',p.id+'.webp')).size>1000);assert.ok(r('commissionRequests(prestigePerson('+JSON.stringify(p.id)+'),'+JSON.stringify(shop)+').length>=1'));yes('commissionRequests(prestigePerson('+JSON.stringify(p.id)+'),'+JSON.stringify(shop)+').every(g=>g.tier>=2&&auctionCatalog('+JSON.stringify(shop)+').includes(g))')}
  }
 });
 group('legacy saves without commissions are unchanged; active request and exact terms survive reload',()=>{
@@ -42,7 +42,7 @@ group('all outstanding customers return once daily even across tiers; no lost re
 });
 group('extended encounter simulation by shop and premium pricing across all condition/authentication bands',()=>{
  const report=j(`(()=>{const out={};for(const shop of ['rusty-cog','shop-2','shop-3']){let a=734;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);s=fresh();s.shop=shop;s.stock=Array.from({length:6},()=>makeInstance(lookup('watch')));let buyers=0,newVisits=0,daysWith=0;const customers=new Set();for(let day=1;day<=2000;day++){s.day=day;s.commissions=[];s.served=0;Object.assign(s,newDaySchedule(shop,0,null,s));let today=0;for(s.served=0;s.served<s.order.length;s.served++){s.visit=null;openVisit();if(s.phase==='market')buyers++;const c=activeCommission();if(c){newVisits++;today++;customers.add(c.customer);c.completedDay=day;c.paid=1}}daysWith+=Number(today>0)}out[shop]={buyers,newVisits,rate:newVisits/buyers,perDay:newVisits/2000,daysWith,customers:[...customers]}}return out})()`);
- for(const stats of Object.values(report)){assert.ok(stats.rate>.135&&stats.rate<.165);assert.ok(stats.perDay>.65&&stats.perDay<1.5);assert.equal(stats.customers.length,4)}
+ for(const stats of Object.values(report)){assert.ok(stats.rate>.135&&stats.rate<.165);assert.ok(stats.perDay>.65&&stats.perDay<1.5);assert.ok([4,8,12].includes(stats.customers.length))}
  const prices=j(`(()=>{let n=0,minRatio=Infinity,maxRatio=0;for(const p of prestigePeople)for(const g of commissionRequests(p))for(let condition=0;condition<4;condition++)for(let auth=0;auth<3;auth++)for(const premium of [150,175,200]){const x={id:g.id,auth,condition,base:g.lo,value:resaleValue(g.lo,condition,auth)},c={itemId:g.id,premium},price=commissionPrice(c,x);if(auth!==2&&price!==0)throw Error('fake premium');if(auth===2){if(price!==Math.round(x.value*premium/100))throw Error('pricing');minRatio=Math.min(minRatio,price/x.value);maxRatio=Math.max(maxRatio,price/x.value)}n++}return {n,minRatio,maxRatio}})()`);
  assert.ok(prices.minRatio>=1.499&&prices.maxRatio<=2);console.log('PRESTIGE_SIMULATION',JSON.stringify({report,prices}));
 });

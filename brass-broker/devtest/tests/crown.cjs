@@ -21,7 +21,7 @@ group('24 distinct occupied targets, independent caps, shared storage and protec
  no('moveToShelf(s.backroom[0].uid)');no('moveToShelf(s.backroom[1].uid)');
  yes('moveToBackroom(s.stock[0].uid)');no('moveToShelf(s.backroom[0].uid)');yes('moveToShelf(s.backroom[1].uid)');
  const uid=r('s.stock.find(isGrand).uid');yes('keep('+JSON.stringify(uid)+',2)');assert.equal(state().prize3.uid,uid);yes('moveToShelf(s.backroom[0].uid)');no('returnPrize(2)');yes('returnPrize(2,"backroom")');
- assert.equal(r('valid(s)'),true);assert.equal(r('s.stock.filter(isGrand).length'),4);assert.equal(r('s.stock.filter(x=>!isGrand(x)).length'),20);assert.equal(r('journalPages().length'),26);r('journalDialog(25)');
+ assert.equal(r('valid(s)'),true);assert.equal(r('s.stock.filter(isGrand).length'),4);assert.equal(r('s.stock.filter(x=>!isGrand(x)).length'),20);assert.equal(r('journalPages().length'),42);r('journalDialog(25)');
 });
 group('Physical Tier III display case opens protected collection without changing saved UIDs',()=>{
  reset(91);r("s.shop='shop-3';s.cash=40000;s.xp=450;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();s.stock=[makeInstance(lookup('watch'))];render()");

@@ -55,7 +55,7 @@ group('Regent alternating schedule, exact shelf-stock purchases and legacy Sover
  assert.equal(r('s.stock.length'),9);assert.equal(r('s.stock.filter(isGrand).length'),0);
  ({context,els}=load());assert.equal(r('s.stock.length'),9);assert.equal(r('valid(s)'),true);
  reset(209);r("s.shop='shop-3';s.day=4;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");
- yes('chooseAuctionInvitation("attend")');r('s.day=3;s.auctions[0].day=3;s.auctionInvitation.day=3;render()');
+ yes('chooseAuctionInvitation("attend")');r('s.day=3;s.auctions[0].day=3;s.auctionInvitation.day=3;delete s.liquidator;render()');
  const legacy=state();assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),legacy);assert.equal(r('auctionConfig(auctionToday()).short'),'Sovereign Auction House');assert.equal(r('auctionEligible()'),true);
  yes('skipAuction()');assert.equal(r('valid(s)'),true);
  reset(210);r("s.shop='shop-3';s.day=6;s.cash=100000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");

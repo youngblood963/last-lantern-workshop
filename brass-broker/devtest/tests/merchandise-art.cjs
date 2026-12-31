@@ -8,8 +8,18 @@ assert.deepEqual(missing,[],'Every new merchandise item needs its individually g
 for(const g of roster){
  const b=fs.readFileSync(path.join(dir,g.id+'.webp'));
  assert.equal(b.toString('ascii',0,4),'RIFF',g.id);assert.equal(b.toString('ascii',8,12),'WEBP',g.id);
- assert.equal(b.toString('ascii',12,16),'VP8X',g.id);assert.ok(b[20]&0x10,g.id+' alpha flag required');
- const w=b.readUIntLE(24,3)+1,h=b.readUIntLE(27,3)+1;
+ const format=b.toString('ascii',12,16);
+ let w,h;
+ if(format==='VP8X'){
+  assert.ok(b[20]&0x10,g.id+' alpha flag required');
+  w=b.readUIntLE(24,3)+1;h=b.readUIntLE(27,3)+1;
+ }else{
+  // WebP lossless bitstream includes dimensions and alpha in its own header.
+  assert.equal(format,'VP8L',g.id);assert.equal(b[20],0x2f,g.id);
+  const bits=b.readUInt32LE(21);
+  assert.ok(bits&0x10000000,g.id+' lossless alpha flag required');
+  w=(bits&0x3fff)+1;h=((bits>>>14)&0x3fff)+1;
+ }
  assert.equal(w,512,g.id);assert.equal(h,512,g.id);
 }
 console.log('PASS all 82 individual transparent sprite files');

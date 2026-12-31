@@ -473,7 +473,7 @@ const residenceDefs=[
  {id:'mansion',name:'Grand Victorian mansion',tier:2,price:denomination(7500),rooms:[{name:'Entrance hall',capacity:4},{name:'Drawing room',capacity:4},{name:'Private exhibition gallery',capacity:12},{name:'Ornate library',capacity:4}]}
 ];
 const businessDef=id=>businessDefs.find(b=>b.id===id);
-const propertyPrice=id=>shopConfig(businessDef(id).tier).rent*40;
+const propertyPrice=id=>shopConfig(businessDef(id).tier).rent*60;
 function businessRent(b){return b?.propertyOwned?0:shopConfig(b?businessDef(b.id).tier:s.shop).rent}
 function dailyBusinessCost(b,employee=b.employee){return businessRent(b)+(employee?staffDefs[employee.kind].wage:0)}
 function purchaseProperty(id){

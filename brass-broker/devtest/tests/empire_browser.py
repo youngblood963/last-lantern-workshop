@@ -201,6 +201,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Remind Me Later').click()
         page.locator('#upgrades-button').click()
         assert page.get_by_role('heading',name='Property Ownership').is_visible()
+        page.get_by_role('heading',name='Property Ownership').scroll_into_view_if_needed()
         preview(page.locator('#dialog'),f'property-{width}')
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{random=()=>0;s.stock=[];s.backroom=[];newCommission();const c=activeCommission(),b=s.empire.businesses['shop-3'];const x=makeInstance(lookup(c.itemId));Object.assign(x,{auth:2,condition:2,value:2000,paid:900});b.backroom=[x];render()}""")

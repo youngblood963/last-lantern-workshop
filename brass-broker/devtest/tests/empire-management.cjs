@@ -48,6 +48,14 @@ group('cross-shop sale from shelf/backroom, full active inventory, exact paid co
  }
 })
 group('all six property purchases, exact single debit, rent zero with wages retained and save persistence',()=>{
+ assert.deepEqual(j('businessDefs.map(d=>propertyPrice(d.id))'),[9000,9000,27000,27000,45000,45000]);
  allOwned();for(const id of ids){const cash=r('s.cash'),expenses=r('s.expenses'),price=r(`propertyPrice('${id}')`);yes(`purchaseProperty('${id}')`);no(`purchaseProperty('${id}')`);assert.equal(r('s.cash'),cash-price);assert.equal(r('s.expenses'),expenses+price);assert.equal(r(`businessRent(s.empire.businesses['${id}'])`),0);assert.equal(r(`dailyBusinessCost(s.empire.businesses['${id}'],{kind:'master'})`),300)}
  assert.equal(r('rent()'),0);yes('valid(s)');({context,els}=load());yes('valid(s)');assert.equal(r('rent()'),0);
 })
+group('owned premises eliminate actual rent settlement and staff payroll still settles once',()=>{
+ allOwned();yes('purchaseProperty("rusty-cog")');yes('purchaseProperty("shop-2")');
+ r("const b=s.empire.businesses['shop-2'];b.employee={kind:'experienced',xp:300};b.workingCapital=b.cash;b.status='operating';b.trafficDay=s.day;b.trafficUsed=0;b.trafficLimit=0")
+ const before=r("s.empire.businesses['shop-2'].cash"),expenses=r("s.empire.businesses['shop-2'].expenses");r("simulateBusinessDay(s.empire.businesses['shop-2'],0)");assert.equal(r("s.empire.businesses['shop-2'].cash"),before-160);assert.equal(r("s.empire.businesses['shop-2'].expenses"),expenses+160);
+ r("simulateBusinessDay(s.empire.businesses['shop-2'],0)");assert.equal(r("s.empire.businesses['shop-2'].cash"),before-160);
+ closeWithoutTrades();const cash=r('s.cash'),expense=r('s.expenses');yes('settleEvening()');assert.equal(r('s.cash'),cash);assert.equal(r('s.expenses'),expense);yes('valid(s)')
+});

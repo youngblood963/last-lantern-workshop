@@ -59,23 +59,24 @@ with sync_playwright() as p:
         # The player selects a room and transfers actual completed workbench items.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}ensureEmpire().home.id='mansion';homeDialog(2)}""")
         names=page.evaluate('restorationProjects.map(q=>lookup(q.id).name)')
+        assert len(names)==6 and len(set(names))==6
         for name in names:
             page.get_by_role('button',name='Personal Collection').click()
             page.locator('.collection-row').filter(has_text=name).get_by_role('button',name='Display at home').click()
             assert 'Private exhibition gallery' in page.locator('#dialog-title').inner_text()
-        assert page.locator('.home-slot.occupied').count()==3
+        assert page.locator('.home-slot.occupied').count()==6
         page.locator('.home-slot.occupied').first.click()
         assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()
         page.get_by_role('button',name='Return to protected workbench').click()
-        assert page.locator('.home-slot.occupied').count()==2
+        assert page.locator('.home-slot.occupied').count()==5
         assert page.evaluate('valid(s)')
         assert page.evaluate('availableRestored().length')==0
-        print(f'PASS {width}x{height}: three completed restorations in gallery, protected workbench return')
-        # Banking is accessed via Businesses on the same compact desktop/mobile layout.
+        print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')
+        # Direct toolbar banking must preserve the active transaction and clock.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();s.xp=45;render(true)}""")
         assert '45/50 XP' in page.locator('#knowledge').inner_text()
-        page.get_by_role('button',name='Businesses',exact=True).click()
-        page.get_by_role('button',name='Bank · £0',exact=True).click()
+        before_visit=page.evaluate('JSON.stringify([s.visit,s.minute,s.served])')
+        page.locator('#bank-button').click()
         page.get_by_role('spinbutton',name='Deposit amount').fill('1000')
         page.get_by_role('button',name='Deposit',exact=True).click()
         assert page.get_by_text('Savings balance £1000',exact=True).is_visible()
@@ -83,7 +84,12 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Withdraw',exact=True).click()
         assert page.get_by_text('Savings balance £900',exact=True).is_visible()
         assert page.evaluate('s.cash===1100 && valid(s)')
+        assert page.evaluate('JSON.stringify([s.visit,s.minute,s.served])')==before_visit
         assert page.evaluate("document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth+1")
+        page.locator('#dialog-close').click()
+        page.get_by_role('button',name='Businesses',exact=True).click()
+        page.get_by_role('button',name='Bank · £900',exact=True).click()
+        assert page.get_by_text('Savings balance £900',exact=True).is_visible()
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}closeDay();bankDialog()}""")
         assert page.evaluate('s.bank.balance===931 && s.bank.remainder===100')

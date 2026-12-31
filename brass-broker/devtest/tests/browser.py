@@ -175,7 +175,7 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
     expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
-    assert len(expansion_ids)==83
+    assert len(expansion_ids)==126
     for item in expansion_ids:
         with Image.open(file.parent/'merchandise-new'/(item+'.webp')) as sprite:
             alpha=sprite.getchannel('A')
@@ -187,7 +187,7 @@ with sync_playwright() as p:
         draw(page.locator('.item-photo'),item+'.webp')
         draw(page.locator('#counter-object'),item+'.webp')
     phase2_preview(page,'expansion-counter')
-    print('PASS 83 expansion sprite browser decodes and representative counter placement')
+    print('PASS 126 expansion sprite browser decodes and representative counter placement')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
@@ -349,7 +349,7 @@ with sync_playwright() as p:
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=2000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
-    page.get_by_role('button',name='Journal 0/68').click()
+    page.get_by_role('button',name='Journal 0/73').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
     assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
@@ -358,7 +358,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £50').click()
     page.get_by_role('button',name='Pay £400').click()
-    page.get_by_role('button',name='Journal 1/68').click()
+    page.get_by_role('button',name='Journal 1/73').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
     assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5

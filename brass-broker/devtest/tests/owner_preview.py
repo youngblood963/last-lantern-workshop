@@ -122,7 +122,7 @@ with sync_playwright() as p:
         # Expansion: every new sprite and matching photographed lot decodes in the actual engine.
         assert page.evaluate("""async()=>{for(const g of [...grandExpansionOrdinary,...grandExpansionRestorations]){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}for(const g of grandExpansionAcquisitions){for(const path of ['estate-sprites','grand-expansion-photos']){const im=new Image();im.src='./rooms/'+path+'/'+g.id+'.webp';await im.decode();if(im.naturalWidth<1)return false}}return true}""")
         for item_id in ['antique_violoncello','concert_double_bass','gilded_grand_piano','historic_inn_sign','imperial_landscape','carousel_horse','rest_cartographer','rest_monarch_chess','rest_atlas_colossus','rest_empress_loom']:
-            page.evaluate("id=>oversizedInspection(makeInstance(lookup(id)))",item_id)
+            page.evaluate("""id=>{const g=lookup(id);if(g.restored){const q=restorationProjects.find(q=>q.id===id);for(const p of q.parts){if(!acquirePart(newPart(lookup(p)),lookup(p).lo))throw Error('component acquisition failed '+p)}if(!restoreCollectible(id))throw Error('restoration failed '+id);oversizedInspection(s.restoration.completed[id].item)}else oversizedInspection(makeInstance(g))}""",item_id)
             assert page.locator('.oversized-room .oversized-object').is_visible()
             if item_id in ['historic_inn_sign','imperial_landscape']:
                 assert page.locator('.oversized-room .wall-mounted').count()==1

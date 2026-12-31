@@ -126,15 +126,19 @@ with sync_playwright() as p:
             assert page.locator('.oversized-room .oversized-object').is_visible()
             if item_id in ['historic_inn_sign','imperial_landscape']:
                 assert page.locator('.oversized-room .wall-mounted').count()==1
+            if item_id=='gilded_grand_piano':
+                assert page.locator('.oversized-room .oversized-object').evaluate("e=>e.style.height==='72%'&&e.style.bottom==='4%'")
             if item_id=='carousel_horse':
                 assert page.locator('.oversized-room .display-pedestal').count()==1
-            if (width==1440 and item_id in ['antique_violoncello','gilded_grand_piano','imperial_landscape','rest_atlas_colossus','rest_empress_loom']) or (width==390 and item_id in ['antique_violoncello','rest_atlas_colossus']):
+            if (width==1440 and item_id in ['antique_violoncello','gilded_grand_piano','imperial_landscape','rest_atlas_colossus','rest_empress_loom']) or (width==390 and item_id in ['antique_violoncello','gilded_grand_piano','rest_atlas_colossus']):
                 page.screenshot(path=str(out/f"expansion-{item_id}-{width}.png"),animations="disabled")
             page.locator('#dialog-close').click()
         for item_id,destination in [('grand_state_coach','garage'),('grand_landaulette','garage'),('grand_electric_carriage','garage'),('grand_steam_railcar','railway'),('grand_express_locomotive','railway'),('grand_steam_launch','harbor'),('grand_paddle_steamer','harbor'),('grand_aetherwing','hangar'),('grand_dragon_airship','hangar'),('grand_orchestrion','gallery')]:
             page.evaluate("""([id,dest])=>{for(const prior of [...estateItems(dest)])if(!returnHome(prior.uid))throw Error('return failed '+prior.id);const x=makeInstance(lookup(id));s.backroom.push(x);if(!moveHome(x.uid))throw Error('move failed '+id);if(!valid(s))throw Error('invalid estate '+id);homeEstateDialog(0,dest)}""",[item_id,destination])
             assert page.locator('.mansion-estate-room .estate-sprite').count()==1
             assert page.locator('.mansion-estate-room .estate-sprite img').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+            if item_id=='grand_express_locomotive':
+                assert page.locator('.mansion-estate-room .estate-sprite').evaluate("e=>{const a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect();return Math.abs(a.width/b.width-.96)<.02&&a.left>=b.left&&a.right<=b.right&&e.style.bottom==='16%'}")
             if width==1440 or item_id in ['grand_express_locomotive','grand_dragon_airship']:
                 page.screenshot(path=str(out/f"expansion-{item_id}-{width}.png"),animations="disabled")
         page.evaluate("""()=>{for(const g of grandCatalog)s.journal[g.id]={best:2};const i=journalPages().findIndex(p=>p.some(g=>g.id==='grand_express_locomotive'));journalDialog(i)}""")

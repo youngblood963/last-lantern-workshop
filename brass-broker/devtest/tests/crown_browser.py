@@ -139,8 +139,9 @@ with sync_playwright() as p:
         quantity=page.evaluate('currentLot().quantity')
         assert 2<=quantity<=4
         page.evaluate('currentLot().ceiling=currentLot().opening')
-        page.locator('input[aria-label="Custom or maximum bid"]').fill('20000')
-        page.get_by_role('button',name='Automatic maximum').click()
+        page.locator('input[aria-label="Custom bid amount"]').fill('20000')
+        assert page.get_by_role('button',name='Automatic maximum').count()==0
+        page.get_by_role('button',name='Custom bid',exact=True).click()
         page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=18000)
         assert page.evaluate(f's.backroom.length==={quantity}&&s.backroom.every(x=>!isGrand(x))&&valid(s)')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

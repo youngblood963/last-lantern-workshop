@@ -49,7 +49,7 @@ group('Regent alternating schedule, exact shelf-stock purchases and legacy Sover
  assert.ok(r('auctionToday().lots.every(l=>l.contents.every(x=>!isGrand(x)&&!lookup(x.id).component))'));
  assert.equal(els.get('dialog-title').textContent,'The Regent Auction Rooms');
  const before=state();assert.equal(r('valid(s)'),true);({context,els}=load());assert.deepEqual(state(),before);
- while(r('!!currentLot()'))yes('bidLot(currentLot().id,currentLot().bid,20000,true)');
+ while(r('!!currentLot()')){r('currentLot().ceiling=currentLot().opening');yes('bidLot(currentLot().id,currentLot().bid,20000)');}
  const won=state();assert.equal(won.backroom.length,9);assert.equal(won.cash,before.cash-won.auctions[0].lots.reduce((n,l)=>n+l.paid,0));assert.equal(r('valid(s)'),true);
  for(const x of won.backroom)yes('moveToShelf('+JSON.stringify(x.uid)+')');
  assert.equal(r('s.stock.length'),9);assert.equal(r('s.stock.filter(isGrand).length'),0);
@@ -66,3 +66,4 @@ group('Regent alternating schedule, exact shelf-stock purchases and legacy Sover
 
 // Dedicated Tier III character identities and independent customer expertise.
 require('./crown-clientele.cjs');
+

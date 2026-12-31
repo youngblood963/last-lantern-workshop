@@ -95,6 +95,7 @@ with sync_playwright() as p:
         assert page.locator('#saved').is_visible()
         assert page.get_by_role('button',name='Cogs & Coin — replay clockwork logo').is_visible()
     page.set_viewport_size({'width':1440,'height':900})
+    dismiss_showroom(page)
     # Ambient room glows must never paint across the foreground customers.
     layers=page.evaluate("""()=>Object.fromEntries(['.lamp-glow','.furnace-glow','.customer-mask','#counter-object'].map(sel=>[sel,Number(getComputedStyle(document.querySelector(sel)).zIndex)]))""")
     assert layers['.lamp-glow'] < layers['.customer-mask'] < layers['#counter-object'],layers
@@ -157,6 +158,7 @@ with sync_playwright() as p:
     assert page.evaluate('s.merchant.status==="available"&&s.served===0')
     saved_merchant=page.evaluate('JSON.stringify(s.merchant.stock)')
     saved_selection=page.evaluate('s.merchant.selected')
+    dismiss_showroom(page)
     page.get_by_role('button',name='Visit Elias Voss').click()
     assert page.evaluate('JSON.stringify(s.merchant.stock)')==saved_merchant
     assert page.evaluate('s.merchant.selected')==saved_selection
@@ -171,6 +173,7 @@ with sync_playwright() as p:
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
 
+    dismiss_showroom(page)
     # All original merchandise renders in its correct presentation. Oversized
     # merchandise automatically opens a real showroom and has a counter link,
     # never a miniaturized counter sprite. Verify both actual rendered assets.
@@ -231,12 +234,14 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Pay £400').click()
     assert page.locator('#time').inner_text()==expected_time
     draw(page.locator('.shelf-slot.occupied'),'merchandise.webp')
+    dismiss_showroom(page)
     page.locator('.shelf-slot.occupied').click()
     page.get_by_role('button',name='Keep in personal case').click()
     draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()==expected_time
     page.reload()
     enter_game(page)
+    dismiss_showroom(page)
     decode_assets()
     draw(page.locator('#prize-art'),'merchandise.webp')
     assert page.locator('#time').inner_text()==expected_time
@@ -248,6 +253,7 @@ with sync_playwright() as p:
     assert not errors,errors
     page.set_viewport_size({'width':1440,'height':900})
     for shop in ['rusty-cog','shop-2']:
+        dismiss_showroom(page)
         page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=5000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:250,min:200,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(250))throw Error('purchase failed')}""",shop)
         draw(page.locator('.shelf-slot.occupied'),'merchandise-extension.webp')
         page.evaluate("""()=>{const uid=s.stock[0].uid;if(!moveToBackroom(uid)||!moveToShelf(uid)||!keep(uid))throw Error('storage failed')}""")
@@ -255,6 +261,7 @@ with sync_playwright() as p:
         page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:400,max:600,attempts:0,counter:null};render(true)}""")
         draw(page.locator('#counter-object'),'merchandise-extension.webp')
         page.evaluate("""()=>{if(!sell(400)||!s.journal.cufflinks)throw Error('New merchandise sale failed')}""")
+    dismiss_showroom(page)
     print('PASS new merchandise purchase, shelf, cabinet, storage and resale in both shops')
     page.set_viewport_size({'width':390,'height':844})
     # Phase B: exercise the actual auction dialog on mobile, with sealed contents and persistent settlement.
@@ -302,6 +309,7 @@ with sync_playwright() as p:
     assert page.evaluate(f"auctionToday().review===1 && s.backroom.length==={quantity} && valid(s)")
     page.get_by_role('button',name='Return to Shop',exact=True).click()
     page.get_by_role('button',name='Return to Shop',exact=True).click()
+    dismiss_showroom(page)
     page.get_by_role('button',name=f'Inventory 0/6 · {quantity}/12').click()
     page.get_by_role('button',name='Move to shelf').first.click()
     assert page.evaluate(f"s.backroom.length==={quantity-1} && s.stock.length===1 && s.minute===480")
@@ -316,6 +324,7 @@ with sync_playwright() as p:
     page.reload()
     enter_game(page)
     assert not page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
+    dismiss_showroom(page)
     page.evaluate("()=>{s=fresh();s.day=1;s.stock=[makeInstance(lookup('automaton'))];Object.assign(s.stock[0],{auth:2,condition:2,base:11000,craft:3,value:11000,paid:5000});s.order[0]=people[0].id;if(s.order[1]===s.order[0])s.order[1]=people.find(q=>q.id!==s.order[0]&&q.id!==s.order[2]&&q.tier!==2).id;const old=random;random=()=>.5;s.visit=makeBuyer(people[0]);random=old;s.phase='market';render(true)}")
     assert page.evaluate("s.visit.opening>6440 && s.visit.max>=s.visit.opening")
     quote=page.evaluate('JSON.stringify(s.visit)')
@@ -379,6 +388,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £50').click()
     page.get_by_role('button',name='Pay £400').click()
+    dismiss_showroom(page)
     page.get_by_role('button',name='Journal 1/73').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
@@ -432,12 +442,14 @@ with sync_playwright() as p:
     phase2_preview(page,'phase2-home')
     page.get_by_role('button',name='Start Next Business Day').click()
     assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
+    dismiss_showroom(page)
     page.get_by_role('button',name='Upgrades',exact=True).click()
     page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
     page.get_by_role('button',name='Close',exact=True).click()
     page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
     assert not page.get_by_text('The Gilded Gear — available under new management',exact=True).is_visible()
+    dismiss_showroom(page)
     page.get_by_role('button',name='Upgrades',exact=True).click()
     page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
@@ -462,6 +474,7 @@ with sync_playwright() as p:
     assert page.evaluate(f"auctionToday().lots[0].status==='won'&&s.backroom.length==={quantity}&&s.served===0&&valid(s)")
     page.get_by_role('button',name='Return to Shop',exact=True).click()
     page.get_by_role('button',name='Return to Shop',exact=True).click()
+    dismiss_showroom(page)
     assert page.locator('#shop-name').inner_text()=='The Gilded Gear'
     assert page.locator('#scene-back').evaluate("async e=>{await e.decode();return e.src.endsWith('/gilded-gear-display.webp')}")
     assert page.locator('.shelf-slot').count()==12

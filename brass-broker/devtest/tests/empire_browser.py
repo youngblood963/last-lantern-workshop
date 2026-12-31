@@ -65,6 +65,20 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('#scene').screenshot(path=f'/tmp/{store}-{width}.png',animations='disabled')
             if width==1440:preview(page.locator('#scene'),store+'-protected')
+            if store=='brass-emporium':
+                # Regular and prestige portraits must reach the painted rear edge of the counter.
+                page.evaluate("""()=>{s.served=0;s.minute=480;s.order[0]=gildedPeople[0].id;s.visit={kind:'buy',item:makeInstance(lookup('ring')),ask:500,min:300,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
+                assert page.locator('#customer').get_attribute('aria-label')
+                def brass_contact():
+                    return page.evaluate("""()=>{const s=document.querySelector('#scene').getBoundingClientRect(),p=document.querySelector('#customer').getBoundingClientRect(),f=document.querySelector('#crown-favorites').getBoundingClientRect(),m=getComputedStyle(document.querySelector('.customer-mask')).clipPath;return {bottom:(p.bottom-s.top)/s.height,caseBottom:(f.bottom-s.top)/s.height,clip:m}}""")
+                geom=brass_contact()
+                assert geom['bottom']>=.882 and .94<=geom['caseBottom']<=.96 and '11.8%' in geom['clip'],geom
+                preview(page.locator('#scene'),f'brass-regular-{width}')
+                page.evaluate("""()=>{const p=prestigePerson('aether-jeweler'),g=commissionRequests(p)[0],c={customer:p.id,itemId:g.id,premium:175,createdDay:s.day,lastVisitDay:s.day,completedDay:null,paid:null,accepted:false};s.commissions=[c];beginCommissionVisit(c,false);render(true)}""")
+                assert page.locator('#customer').get_attribute('aria-label')=='Aether Jeweler'
+                geom=brass_contact();assert geom['bottom']>=.882 and .94<=geom['caseBottom']<=.96,geom
+                preview(page.locator('#scene'),f'brass-prestige-{width}')
+
         page.evaluate("""()=>{s.empire.home.id='mansion';s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i===0?lookup('butterfly'):i<20?catalog[i]:grandCatalog[i-20]));s.empire.home.collection[0].condition=2;homeDialog(0)}""")
         for room,count in enumerate([4,4,12,4]):
             page.evaluate('n=>homeDialog(n)',room);assert page.locator('.home-slot.occupied').count()==count
@@ -185,12 +199,17 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Businesses',exact=True).click()
         card=page.locator('.business-card').filter(has=page.get_by_role('heading',name='The Crown & Cog',exact=True))
         card.get_by_role('button',name='Manage Here').click()
-        assert page.get_by_role('heading',name='Manage Here — The Crown & Cog').is_visible()
-        preview(page.locator('#dialog'),f'manage-here-{width}')
-        page.get_by_role('button',name='Reassign Experienced merchant',exact=False).click()
-        assert page.get_by_text('Management transfer scheduled',exact=True).is_visible()
+        assert card.get_by_text('You’re Working Here Tomorrow',exact=True).is_visible()
+        card.scroll_into_view_if_needed()
+        preview(card,f'transfer-destination-{width}')
+        outgoing=page.locator('.business-card').filter(has=page.get_by_role('heading',name='The Iron Exchange',exact=True))
+        assert outgoing.get_by_text('Experienced merchant Starting Tomorrow',exact=True).is_visible()
+        outgoing.get_by_text('Experienced merchant Starting Tomorrow',exact=True).scroll_into_view_if_needed()
+        preview(outgoing,f'transfer-outgoing-{width}')
+        assert outgoing.get_by_role('button',name='Reassign Experienced merchant',exact=False).is_disabled()
+        assert page.get_by_text('Management transfer scheduled',exact=True).count()==0
         assert page.evaluate("s.empire.managementPlan.mode==='reassign'&&s.empire.businesses['shop-3'].employee.xp===630")
-        page.get_by_role('button',name='Cancel transfer',exact=True).click()
+        page.get_by_role('button',name='Cancel Transfer',exact=True).click()
         assert page.evaluate('s.empire.nextActive===null')
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{const b=s.empire.businesses['shop-2'];b.owner='player';b.employee={kind:'apprentice',xp:150};b.status='suspended';b.cash=b.openingCapital=0;suspensionDialog(true)}""")
@@ -214,6 +233,53 @@ with sync_playwright() as p:
         assert page.evaluate("s.empire.businesses['shop-3'].backroom.length===0&&commissionRecords()[0].paid===3000")
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         print(f'PASS {width}x{height}: management scheduling, suspension funding, property panel and cross-shop commission')
+        # Counteroffer input: both roles, across real desktop and mobile controls.
+        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.cash=5000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('ring')),ask:500,min:300,attempts:0,counter:null};s.visit.item.appraised=true;s.visit.item.value=100;s.phase='buy';render(true)}""")
+        if width<720: page.evaluate('openMobileTrade()')
+        page.locator('#offer-input').fill('100')
+        page.get_by_role('button',name='Make offer',exact=True).click()
+        counter=page.evaluate('s.visit.counter')
+        assert page.locator('#offer-input').input_value()==str(counter)
+        assert page.evaluate('s.cash===5000&&s.served===0')
+        page.locator('#offer-input').fill('299')
+        page.evaluate('render()')
+        assert page.locator('#offer-input').input_value()=='299'
+        page.locator('#offer-input').fill(str(counter))
+        preview(page.locator('#trade-panel'),f'counter-buy-{width}')
+        page.get_by_role('button',name='Make offer',exact=True).click()
+        assert page.evaluate('s.stock[0].paid')==counter
+        page.evaluate("""()=>{s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:350,max:500,attempts:0,counter:null};render()}""")
+        if width<720: page.evaluate('openMobileTrade()')
+        page.locator('#offer-input').fill('600');page.get_by_role('button',name='Make offer',exact=True).click()
+        assert page.locator('#offer-input').input_value()=='500'
+        page.locator('#offer-input').fill('525');page.evaluate('render()');assert page.locator('#offer-input').input_value()=='525'
+        page.locator('#offer-input').fill('500');preview(page.locator('#trade-panel'),f'counter-sell-{width}')
+        page.get_by_role('button',name='Make offer',exact=True).click();assert page.evaluate('s.revenue===500&&s.stock.length===0')
+        # Merchant counteroffer also supersedes appraisal-based default.
+        page.evaluate("""()=>{s=fresh();s.day=7;s.cash=5000;openVisit();chooseMerchant(true);merchantSelect(s.merchant.stock[0].item.uid);Object.assign(merchantSelected(),{ask:500,min:300});merchantSelected().item.appraised=true;merchantSelected().item.value=100;merchantDialog()}""")
+        field=page.get_by_label('Merchant offer in pounds');field.fill('100');page.get_by_role('button',name='Make offer',exact=True).click()
+        merchant_counter=page.evaluate('merchantSelected().counter');assert field.input_value()==str(merchant_counter)
+        field.fill('295');page.evaluate('merchantDialog()');assert field.input_value()=='295'
+        field.fill(str(merchant_counter));preview(page.locator('#dialog'),f'counter-merchant-{width}');page.get_by_role('button',name='Make offer',exact=True).click()
+        assert page.evaluate('s.cash')==5000-merchant_counter
+        page.get_by_role('button',name='Return to Shop',exact=True).click()
+        # All rarity levels are independent of appraisal and common is unbadged.
+        page.evaluate("""()=>{s=fresh();s.stock=[0,1,2,3,4].map(t=>makeInstance(catalog.find(g=>g.tier===t&&!g.minimumShop)));s.stock.forEach(x=>x.appraised=false);render(true);backroomDialog()}""")
+        for grade in ['Uncommon','Rare','Epic','Legendary']:
+            assert page.locator('.collection-row .rarity').filter(has_text=grade).count()==1
+        assert page.locator('.collection-row .rarity').count()==4
+        preview(page.locator('#dialog'),f'rarity-inventory-{width}')
+        page.locator('#dialog-close').click()
+        # Notice remains accessible while unaffordable, and lists the unpaid reserve.
+        page.evaluate("""()=>{s=fresh();s.cash=1;ensureEmpire();s.empire.businesses['iron-exchange'].status='closed';businessesDialog()}""")
+        rival=page.locator('.business-card').filter(has=page.get_by_role('heading',name='The Iron Exchange',exact=True))
+        rival.get_by_role('button',name='Read commercial notice').click()
+        assert page.get_by_text('Required rent reserve: £150',exact=True).is_visible()
+        assert page.get_by_role('button',name='Acquire establishment').is_disabled()
+        assert page.get_by_text('Insufficient funds',exact=False).is_visible()
+        preview(page.locator('#dialog'),f'acquisition-required-{width}')
+        page.locator('#dialog-close').click()
+        print(f'PASS {width}x{height}: real counteroffer input/acceptance, merchant, rarity and insufficient-funds acquisition notice')
         assert not errors,errors
         print(f'PASS {width}x{height}: all 42 rival merchandise targets, 24 mansion targets and animation decode')
         page.close()

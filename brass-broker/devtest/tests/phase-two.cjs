@@ -42,10 +42,10 @@ group('legacy active auction saves resume with extended countdown, same money, m
   ({context,els}=load());r('auctionLive(currentLot())');assert.deepEqual(state(),expected);yes('valid(s)');
  }
 });
-group('automatic maximum follows accepted bid rules, ceiling and elapsed time',()=>{
+group('old automatic maximum is cleared on reload; rival responses never auto-raise a bid',()=>{
  reset();r("s.day=3;s.cash=5000;openVisit();openAuction('timed');currentLot().ceiling=10000;random=()=>0");
- const inc=r('auctionConfig(auctionToday()).increment'),first=r('nextBid(currentLot())');yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot())+2*auctionConfig(auctionToday()).increment,true)');
- r('tickLive(750)');assert.equal(r('currentLot().bid'),first+2*inc);assert.equal(r('currentLot().live.leader'),'player');assert.equal(r('currentLot().live.remaining'),11900);
- r('tickLive(550)');assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),12000);
+ const inc=r('auctionConfig(auctionToday()).increment'),first=r('nextBid(currentLot())');no('liveBid(currentLot(),currentLot().bid,nextBid(currentLot())+2*auctionConfig(auctionToday()).increment,true)');
+ yes('liveBid(currentLot(),currentLot().bid,nextBid(currentLot()))');r('currentLot().live.maximum=currentLot().bid+3*auctionConfig(auctionToday()).increment;save()');const cash=r('s.cash'),bid=r('currentLot().bid');({context,els}=load());assert.equal(r('currentLot().live.maximum'),null);assert.equal(r('currentLot().bid'),bid);assert.equal(r('s.cash'),cash);
+ r('tickLive(750)');assert.equal(r('currentLot().bid'),first+inc);assert.equal(r('currentLot().live.leader'),'rival');assert.equal(r('currentLot().live.remaining'),11900);
  r('tickLive(12000)');assert.equal(r('auctionToday().lots[0].status'),'lost');assert.equal(r('s.cash'),5000);yes('valid(s)');
 });

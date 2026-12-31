@@ -59,3 +59,34 @@ group('owned premises eliminate actual rent settlement and staff payroll still s
  r("simulateBusinessDay(s.empire.businesses['shop-2'],0)");assert.equal(r("s.empire.businesses['shop-2'].cash"),before-160);
  closeWithoutTrades();const cash=r('s.cash'),expense=r('s.expenses');yes('settleEvening()');assert.equal(r('s.cash'),cash);assert.equal(r('s.expenses'),expense);yes('valid(s)')
 });
+
+group('counteroffer suggestions override appraised target without submission; adjusted buy/sell drafts persist on redraw',()=>{
+ reset();setter();r("s.cash=2000;Object.assign(s.visit,{ask:150,min:100});s.visit.item.appraised=true;s.visit.item.value=20;render()");const before=r('s.cash'),uid=r('s.visit.item.uid');yes('offer(95)');assert.equal(r('s.cash'),before);assert.equal(r('s.served'),0);assert.equal(r('suggestedPurchaseOffer()'),r('s.visit.counter'));const counter=r('s.visit.counter');
+ const made=r("(()=>{const p=el('div');form(p,'Your offer',suggestedPurchaseOffer(),s.visit.ask,offer);return p.children[0].children[1]})()");assert.equal(made.value,String(counter));made.value='96';made.oninput();assert.equal(r("(()=>{const p=el('div');form(p,'Your offer',suggestedPurchaseOffer(),s.visit.ask,offer);return p.children[0].children[1].value})()"),'96');
+ yes('offer('+counter+')');assert.equal(r('s.cash'),before-counter);assert.equal(r('s.stock[0].uid'),uid);assert.equal(r('s.served'),1);
+ r("s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:80,max:100,counter:null,attempts:0};render()");yes('askSale(110)');assert.equal(r('s.visit.counter'),100);const sold=r('s.cash');const input=r("(()=>{const p=el('div');form(p,'Your asking price',s.visit.counter,9999,askSale);return p.children[0].children[1]})()");assert.equal(input.value,'100');input.value='105';input.oninput();assert.equal(r("(()=>{const p=el('div');form(p,'Your asking price',s.visit.counter,9999,askSale);return p.children[0].children[1].value})()"),'105');yes('askSale(100)');assert.equal(r('s.cash'),sold+100);assert.equal(r('s.stock.length'),0);yes('valid(s)')
+});
+group('second-attempt compromise boundaries, neutral 40,000 trials and personality modifiers; no third offer or commission premium change',()=>{
+ const rates=j(`(()=>{let seed=183;const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);return [95,90,80,79].map(price=>{const p=compromiseChance(price,100,{firm:.65},'casual',0,50);let count=0;for(let i=0;i<10000;i++)if(rng()<p)count++;return {price,p,rate:count/10000}})})()`);
+ assert.deepEqual(rates.map(x=>x.p),[.7,.45,.15,0]);for(const x of rates)assert.ok(Math.abs(x.rate-x.p)<.02);console.log('COMPROMISE_RATES',JSON.stringify(rates));
+ assert.ok(r("compromiseChance(95,100,{firm:.8},'expert',0,0)<compromiseChance(95,100,{firm:.4},'casual',12,100)"));
+ reset();setter();r("s.visit.min=100;s.visit.ask=150;random=()=>0");yes('offer(95)');assert.equal(r('s.served'),0);yes('offer(95)');assert.equal(r('s.stock[0].paid'),95);assert.equal(r('s.served'),1);assert.ok(r("feedback.includes('Very well')"));
+ r("s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:80,max:100,counter:null,attempts:0};random=()=>0");yes('askSale(105)');assert.equal(r('s.served'),1);yes('askSale(105)');assert.equal(r('s.stock.length'),0);assert.equal(r('s.revenue'),105);
+ reset();setter();r("s.visit.min=100;s.visit.ask=150;random=()=>.999");const penalties=r('career().negative');yes('offer(80)');yes('offer(80)');assert.equal(r('s.stock.length'),0);assert.equal(r('s.served'),1);assert.equal(r('career().negative'),penalties+1);
+ reset();r("s.day=7;s.cash=5000;openVisit();chooseMerchant(true);merchantSelect(s.merchant.stock[0].item.uid);merchantSelected().ask=150;merchantSelected().min=100;merchantSelected().item.appraised=true;merchantSelected().item.value=20;random=()=>0");yes('merchantOffer(95)');assert.equal(r('merchantSelected().counter'),111);const cash=r('s.cash'),merchantUid=r('merchantSelected().item.uid');yes('merchantOffer(95)');assert.equal(r('s.cash'),cash-95);assert.ok(r("s.stock.concat(s.backroom).some(x=>x.uid==="+JSON.stringify(merchantUid)+")"));yes('valid(s)');
+});
+group('acquisition price plus only unpaid rent: all three rival districts, settled rent and property ownership',()=>{
+ for(const id of ['iron-exchange','brass-emporium','imperial-cabinet']){
+  allOwned('shop-3');r("{const b=s.empire.businesses['"+id+"'];b.owner='rival';b.status='closed';b.employee=null;s.served=s.order.length;s.minute=dayClosing(s);s.phase='closed';s.visit=null;delete s.shopInvitation;delete s.evening}");
+  const q=j('acquisitionRequirements('+JSON.stringify(id)+')');assert.equal(q.reserve,750);assert.equal(q.required,q.total+750);r('s.cash='+String(q.required-1));no('acquireBusiness('+JSON.stringify(id)+')');r('s.cash='+String(q.required));yes('acquireBusiness('+JSON.stringify(id)+')');assert.equal(r('s.cash'),750)
+ }
+ for(const paid of [true,false]){
+  allOwned('shop-3');r("{const b=s.empire.businesses['imperial-cabinet'];b.owner='rival';b.status='closed';b.employee=null;s.served=s.order.length;s.minute=dayClosing(s);s.phase='closed';s.visit=null;delete s.shopInvitation}");
+  if(paid)r('s.evening={day:s.day,move:false}');else yes('purchaseProperty("shop-3")');
+  const q=j('acquisitionRequirements("imperial-cabinet")');assert.equal(q.reserve,0);assert.equal(q.required,q.total);r('s.cash='+q.total);yes('acquireBusiness("imperial-cabinet")');assert.equal(r('s.cash'),0)
+ }
+});
+group('rarity independent of appraisal, common unbadged, undiscovered journal and sealed auction remain hidden',()=>{
+ for(let t=0;t<5;t++){const g=j('catalog.find(g=>g.tier==='+t+')');for(const appraised of [true,false]){const badges=r('rarityWhenKnown({id:'+JSON.stringify(g.id)+',appraised:'+appraised+'})');assert.equal(badges.length,t?1:0);if(t)assert.equal(badges[0].textContent,r('tiers['+t+'][0]'))}}
+ const grand=r('rarityWhenKnown({id:grandCatalog[0].id,appraised:false})');assert.equal(grand.length,1);assert.ok(!grand[0].textContent.includes('rarity'));reset();r("s.day=3;openVisit();openAuction('timed')");const contents=j('currentLot().contents.map(x=>x.id)');assert.ok(contents.length);assert.equal(r('currentLot().revealed.length'),0);yes('valid(s)')
+});

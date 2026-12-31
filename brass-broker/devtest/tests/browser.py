@@ -375,7 +375,7 @@ with sync_playwright() as p:
     page.screenshot(path='/tmp/gilded-gear-mobile.png')
     page.reload()
     enter_game(page)
-    assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.backroom.length===2&&valid(s)")
+    assert page.evaluate(f"s.shop==='shop-2'&&s.day===6&&s.backroom.length==={quantity}&&valid(s)")
     assert page.locator('.shelf-slot').count()==12
     assert not errors,errors
     print('PASS Gilded Gear relocation, true second shop, dynamic shelf count, reloaded save and mobile')

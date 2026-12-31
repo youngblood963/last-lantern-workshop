@@ -98,6 +98,7 @@ def test_audio():
             page.evaluate("()=>{const m=CogsAudio.media;m.currentTime=m.duration-.25}")
             page.wait_for_function("CogsAudio.media.currentTime<3&&CogsAudio.media===window._shopMusic",timeout=10000)
             # At home after closing, verify exact uploaded song and continuous newspaper reading.
+            page.evaluate('window._beforeEvening=JSON.parse(JSON.stringify(s))')
             page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
             page.locator('#home-button').click()
             audio_wait(page,'The Clockwork Evening')
@@ -109,6 +110,7 @@ def test_audio():
             page.locator('#home-button').click();audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start next business day',exact=True).click()
             page.locator('#dialog').wait_for(state='hidden');audio_wait(page,'Clockwork Alley')
+            page.evaluate('s=_beforeEvening;render(true)')
             # Real relocation path, not direct soundtrack selection.
             page.evaluate("""()=>{s.cash=8500;s.xp=250;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()

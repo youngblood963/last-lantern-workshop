@@ -65,11 +65,17 @@ with sync_playwright() as p:
             assert art.count()==1 and art.is_visible()
             assert page.evaluate("""async()=>{const e=document.querySelector('.oversized-room .oversized-object');const url=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const im=new Image();im.src=url;await im.decode();return im.naturalWidth>0}""")
             if item_id in ['bronze_stallion','marble_urn','jeweled_reliquary','voss_batik_panel']:
-                assert page.locator('.display-pedestal').is_visible()
+                assert page.locator('img.display-pedestal').is_visible()
+                assert page.locator('img.display-pedestal').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
                 assert 'pedestal-mounted' in art.get_attribute('class')
-            if (width==1440 and item_id in ['clockworkdragon','imperial_elephant','bronze_stallion','voss_batik_panel']) or (width==390 and item_id=='clockworkdragon'):
+            if (width==1440 and item_id in ['clockworkdragon','imperial_elephant','bronze_stallion','voss_batik_panel']) or (width==390 and item_id in ['clockworkdragon','bronze_stallion']):
                 page.screenshot(path=str(out/f"round-three-{item_id}-{width}.png"),animations="disabled")
             page.locator('#dialog-close').click()
+        page.evaluate("""()=>{const horse=makeInstance(lookup('bronze_stallion'));s.stock.push(horse);if(!moveHome(horse.uid))throw Error('pedestal item home transfer failed');homeOversizedDialog()}""")
+        home_pedestal=page.locator('.oversized-room.residential img.display-pedestal')
+        assert home_pedestal.count()==1 and home_pedestal.is_visible()
+        assert home_pedestal.evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+        page.screenshot(path=str(out/f"pedestal-home-{width}.png"),animations="disabled")
         assert not errors, errors
         print(f"PASS round three: all nine displayed with decoded artwork; mounts verified at {width}px")
         page.close()

@@ -138,8 +138,8 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Activate mechanical butterfly').click()
         page.locator('video.collectible-animation').evaluate("""v=>new Promise((resolve,reject)=>{if(v.readyState>=2)resolve(true);else{v.addEventListener('loadeddata',()=>resolve(true),{once:true});v.addEventListener('error',()=>reject(Error('video decode failed')),{once:true})}})""")
         # The player selects a room and transfers actual completed workbench items.
-        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}ensureEmpire().home.id='mansion';homeDialog(2)}""")
-        names=page.evaluate('restorationProjects.map(q=>lookup(q.id).name)')
+        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects.slice(0,6)){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}ensureEmpire().home.id='mansion';homeDialog(2)}""")
+        names=page.evaluate('restorationProjects.slice(0,6).map(q=>lookup(q.id).name)')
         assert len(names)==6 and len(set(names))==6
         for name in names:
             page.evaluate('()=>homeDialog(2)')

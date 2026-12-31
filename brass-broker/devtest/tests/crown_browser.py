@@ -24,7 +24,7 @@ with sync_playwright() as p:
         page.evaluate("""()=>{
             s=fresh();s.shop='shop-3';s.cash=40000;s.xp=450;
             Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();
-            s.stock=['spanner','inkwell','spanner','belt','emerald_decanter'].map(id=>makeInstance(lookup(id))).concat(Array.from({length:15},(_,i)=>makeInstance(catalog[i+12])),grandCatalog.slice(0,4).map(makeInstance));
+            s.stock=['spanner','inkwell','spanner','belt','emerald_decanter'].map(id=>makeInstance(lookup(id))).concat(Array.from({length:15},(_,i)=>makeInstance(catalog.slice(12,50).filter(g=>merchandiseDisplay(g)==='ordinary')[i])),grandCatalog.slice(0,4).map(makeInstance));
             s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
             document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
         }""")

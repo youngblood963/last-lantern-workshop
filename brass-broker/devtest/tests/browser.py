@@ -164,16 +164,30 @@ with sync_playwright() as p:
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
 
-    # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
+    # All original merchandise renders in its correct presentation. Oversized
+    # merchandise automatically opens a real showroom and has a counter link,
+    # never a miniaturized counter sprite. Verify both actual rendered assets.
     for i in range(50):
-        asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
-        if asset is None:
+        info=page.evaluate("""i=>{const g=catalog[i];s.visit={kind:'buy',item:makeInstance(g),ask:500,min:300,attempts:0,counter:null};s.phase='buy';render(true);return {id:g.id,art:g.art,oversized:isOversized(s.visit.item),sprite:!!g.sprite}}""",i)
+        asset=info['art']
+        filename=(info['id']+'.webp' if info['sprite'] or info['id']=='cameo_necklace' else 'premium-atlas.webp' if asset is not None and asset>=50 else 'merchandise-extension.webp' if asset is not None and asset>=30 else 'merchandise.webp')
+        if info['oversized']:
+            assert page.locator('#dialog.oversized-inspection').is_visible(),info
+            draw(page.locator('.oversized-room .oversized-object'),filename)
+            page.locator('#dialog-close').click()
+            assert page.locator('#counter-object.oversized-counter').inner_text()=='View showroom'
+            assert page.locator('#counter-object').evaluate("e=>getComputedStyle(e).backgroundImage")== 'none'
+            page.locator('#counter-object').click()
+            assert page.locator('#dialog.oversized-inspection').is_visible()
+            page.locator('#dialog-close').click()
+            draw(page.locator('.item-photo'),filename)
+        elif asset is None and not info['sprite']:
             assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
             assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
         else:
-            draw(page.locator('.item-photo'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
-            draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
-    print('PASS 50 merchandise counter/panel states')
+            draw(page.locator('.item-photo'),filename)
+            draw(page.locator('#counter-object'),filename)
+    print('PASS 50 merchandise counter, panel and showroom states')
     expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
     assert len(expansion_ids)==126
     for item in expansion_ids:
@@ -368,7 +382,7 @@ with sync_playwright() as p:
         assert page.locator('.journal-card').count()==n
         assert page.locator('.journal-plate .journal-art.silhouette').count()==n
         assert page.locator('.journal-card h3').all_text_contents()==['???']*n
-    for n in [6,4,6,2]:
+    for n in [6,6,3,4,4]:
         page.get_by_role('button',name='Next',exact=True).click()
         assert page.locator('.journal-card').count()==n
         assert page.locator('.expansion-journal-art.silhouette').count()==n
@@ -485,7 +499,7 @@ with sync_playwright() as p:
     # Full stock displays: perspective follows the painted boards, never the counter.
     fit.set_viewport_size({'width':1440,'height':900})
     for shop,angles in [('rusty-cog',[-6.8]*3+[11.3]*3),('shop-2',[3.7]*3+[-12.2]*3+[-5.3]*3+[14]*3)]:
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null)[i]));render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;openVisit();s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';s.stock=Array.from({length:capacity()},(_,i)=>makeInstance(catalog.filter(g=>g.art!==null&&merchandiseDisplay(g)==='ordinary')[i]));render(true)}""",shop)
         slots=fit.locator('.shelf-slot.occupied')
         assert slots.count()==len(angles)
         matrices=slots.evaluate_all("""els=>els.map(el=>{const m=new DOMMatrixReadOnly(getComputedStyle(el).transform);return [Math.atan(m.b)*180/Math.PI,m.a,m.c,m.d]})""")
@@ -499,7 +513,7 @@ with sync_playwright() as p:
         fit.get_by_role('button',name='Close',exact=True).click()
         print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
     # Actual shop-two views, with independently populated favorites and runtime hands.
-    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
+    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,48][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
     assert fit.locator('.shelf-slot.occupied').count()==12
     assert fit.locator('#prize-art').is_visible() and fit.locator('#prize-art-2').is_visible()
     for minute,label in [(480,'8:00 AM'),(720,'12:00 PM'),(1020,'5:00 PM')]:
@@ -520,7 +534,7 @@ with sync_playwright() as p:
     import base64
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','chronometer','fan','astrolabe','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','astrolabe'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())

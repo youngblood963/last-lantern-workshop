@@ -119,5 +119,33 @@ with sync_playwright() as p:
         assert page.evaluate("valid(s)")
         assert not errors, errors
         print(f"PASS mansion dedicated destinations, both road vehicles, filled gallery, three aircraft sizes, sprite inspection, blocked second aircraft and replacement: {width}px")
+        # Expansion: every new sprite and matching photographed lot decodes in the actual engine.
+        assert page.evaluate("""async()=>{for(const g of [...grandExpansionOrdinary,...grandExpansionRestorations]){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}for(const g of grandExpansionAcquisitions){for(const path of ['estate-sprites','grand-expansion-photos']){const im=new Image();im.src='./rooms/'+path+'/'+g.id+'.webp';await im.decode();if(im.naturalWidth<1)return false}}return true}""")
+        for item_id in ['antique_violoncello','concert_double_bass','gilded_grand_piano','historic_inn_sign','imperial_landscape','carousel_horse','rest_cartographer','rest_monarch_chess','rest_atlas_colossus','rest_empress_loom']:
+            page.evaluate("id=>oversizedInspection(makeInstance(lookup(id)))",item_id)
+            assert page.locator('.oversized-room .oversized-object').is_visible()
+            if item_id in ['historic_inn_sign','imperial_landscape']:
+                assert page.locator('.oversized-room .wall-mounted').count()==1
+            if item_id=='carousel_horse':
+                assert page.locator('.oversized-room .display-pedestal').count()==1
+            if (width==1440 and item_id in ['antique_violoncello','gilded_grand_piano','imperial_landscape','rest_atlas_colossus','rest_empress_loom']) or (width==390 and item_id in ['antique_violoncello','rest_atlas_colossus']):
+                page.screenshot(path=str(out/f"expansion-{item_id}-{width}.png"),animations="disabled")
+            page.locator('#dialog-close').click()
+        for item_id,destination in [('grand_state_coach','garage'),('grand_landaulette','garage'),('grand_electric_carriage','garage'),('grand_steam_railcar','railway'),('grand_express_locomotive','railway'),('grand_steam_launch','harbor'),('grand_paddle_steamer','harbor'),('grand_aetherwing','hangar'),('grand_dragon_airship','hangar'),('grand_orchestrion','gallery')]:
+            page.evaluate("""([id,dest])=>{for(const prior of [...estateItems(dest)])if(!returnHome(prior.uid))throw Error('return failed '+prior.id);const x=makeInstance(lookup(id));s.backroom.push(x);if(!moveHome(x.uid))throw Error('move failed '+id);if(!valid(s))throw Error('invalid estate '+id);homeEstateDialog(0,dest)}""",[item_id,destination])
+            assert page.locator('.mansion-estate-room .estate-sprite').count()==1
+            assert page.locator('.mansion-estate-room .estate-sprite img').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+            if width==1440 or item_id in ['grand_express_locomotive','grand_dragon_airship']:
+                page.screenshot(path=str(out/f"expansion-{item_id}-{width}.png"),animations="disabled")
+        page.evaluate("""()=>{for(const g of grandCatalog)s.journal[g.id]={best:2};const i=journalPages().findIndex(p=>p.some(g=>g.id==='grand_express_locomotive'));journalDialog(i)}""")
+        assert page.locator('.grand-journal-photo').count()==6
+        page.screenshot(path=str(out/f"expansion-portfolio-{width}.png"),animations="disabled")
+        page.locator('#dialog-close').click()
+        page.evaluate("""()=>{for(let seed=1;seed<1000;seed++){let a=seed;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);s=fresh();s.shop='shop-3';s.day=4;s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();const auct=openAuction('timed');if(auct?.lots[0].catalogId==='grand_express_locomotive'){render(true);auctionDialog();return}}throw Error('could not seed locomotive lot')}""")
+        assert page.get_by_text('Imperial Express Locomotive',exact=False).first.is_visible()
+        assert page.evaluate("valid(s)")
+        page.screenshot(path=str(out/f"expansion-auction-{width}.png"),animations="disabled")
+        assert not errors, errors
+        print(f"PASS expansion showroom, ten estate sprites, six-entry grand portfolio, auction and all new art at {width}px")
         page.close()
     browser.close()

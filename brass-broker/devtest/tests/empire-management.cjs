@@ -93,6 +93,6 @@ group('rarity independent of appraisal, common unbadged, undiscovered journal an
 
 group('rival protected display geometry, every catalog item in each permitted position',()=>{
  const groups=j(`Object.entries(rivalProtectedFit).map(([r,fit])=>({r,checks:[...catalog,...grandCatalog].flatMap(g=>fit.centers.map((_,i)=>{const style={setProperty(k,v){this[k]=v}},el={style};fitRivalFavorite(el,{id:g.id},i,fit);const left=parseFloat(style.left)-fit.size/2,right=left+fit.size,bottom=100-parseFloat(style.bottom),top=bottom-fit.size*fit.ratio;return {id:g.id,i,left,right,bottom,top}}))}))`);
- assert.deepEqual(groups.map(x=>x.checks.length),[139,278,417]);
+ assert.deepEqual(groups.map(x=>x.checks.length),[174,348,522]);
  for(const c of groups){assert.ok(c.checks.every(x=>x.top>=20&&x.bottom<85&&x.left>=12&&x.right<=88),c.r);const fit=j('rivalProtectedFit.'+c.r);assert.ok(fit.centers.every((x,i)=>!i||x-fit.centers[i-1]>fit.size));}
 });

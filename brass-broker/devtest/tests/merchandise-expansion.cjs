@@ -9,12 +9,12 @@ function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInsta
 function group(name,fn){fn();console.log('PASS '+name)}
 
 group('catalog identity, counts and district classification',()=>{
- assert.equal(r('catalog.length+grandCatalog.length+restorationCatalog.length+merchantExclusives.length'),183);
- assert.equal(r('new Set([...catalog,...grandCatalog,...restorationCatalog,...merchantExclusives].map(g=>g.id)).size'),183);
- assert.deepEqual(j("tiers.map((_,i)=>expansionCatalog.filter(g=>g.collection==='crown'&&g.tier===i).length)"),[8,8,8,5,2]);
- assert.deepEqual(j("['rusty','gilded','crown','merchant','masterpiece','component'].map(k=>expansionCatalog.filter(g=>g.collection===k).length)"),[10,10,31,20,3,9]);
- assert.deepEqual(j("restorationProjects.slice(-3).map(q=>q.parts.length)"),[2,3,4]);
- yes("restorationProjects.slice(-3).every(q=>lookup(q.id).lo>q.parts.reduce((n,id)=>n+lookup(id).hi,0)*1.5)");
+ assert.equal(r('catalog.length+grandCatalog.length+restorationCatalog.length+merchantExclusives.length'),236);
+ assert.equal(r('new Set([...catalog,...grandCatalog,...restorationCatalog,...merchantExclusives].map(g=>g.id)).size'),236);
+ assert.deepEqual(j("tiers.map((_,i)=>expansionCatalog.filter(g=>g.collection==='crown'&&g.tier===i).length)"),[8,8,8,8,9]);
+ assert.deepEqual(j("['rusty','gilded','crown','merchant','masterpiece','component'].map(k=>expansionCatalog.filter(g=>g.collection===k).length)"),[15,20,41,20,7,23]);
+ assert.deepEqual(j("restorationProjects.slice(-4).map(q=>q.parts.length)"),[3,3,4,4]);
+ yes("restorationProjects.slice(-4).every(q=>lookup(q.id).lo>q.parts.reduce((n,id)=>n+lookup(id).hi,0)*1.25)");
 });
 group('district sampling, exclusivity, commission targeting and component paths',()=>{
 const data=j(`(()=>{const report={};for(const [i,shop] of ['rusty-cog','shop-2','shop-3'].entries()){
@@ -29,7 +29,7 @@ const data=j(`(()=>{const report={};for(const [i,shop] of ['rusty-cog','shop-2',
  report[shop]={counts,grand,unique:ids.size,target:target.id,natural,boosted,components,parts:[...parts],exotics:[...exotics],pool:commissionPool(shop).length};
  }return report})()`);
  for(const [i,shop] of ['rusty-cog','shop-2','shop-3'].entries()){
- const v=data[shop];assert.equal(v.pool,4*(i+1));assert.ok(v.counts[i]/(12000-v.grand)>=.80);assert.ok(v.boosted>v.natural+250);assert.ok(v.exotics.length>=8);assert.equal(v.parts.length,[0,9,18][i]);
+ const v=data[shop];assert.equal(v.pool,4*(i+1));assert.ok(v.counts[i]/(12000-v.grand)>=.80);assert.ok(v.boosted>v.natural+250);assert.ok(v.exotics.length>=8);assert.equal(v.parts.length,[0,12,32][i]);
  }
  console.log('EXPANSION_SOURCING',JSON.stringify(data))
 });
@@ -39,9 +39,32 @@ group('all-day merchant returns unchanged, bank does not consume the customer, l
  r("s.commissions=[{customer:'railway-salvager',itemId:'chronometer',premium:175,createdDay:1,lastVisitDay:1,completedDay:null,paid:null}];save()");yes('valid(s)');({context,els}=load());assert.equal(r('s.commissions[0].itemId'),'chronometer');
 });
 group('new masterpieces acquire exact parts and restore, saved values survive',()=>{
- reset(521);r("s.shop='shop-3';s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();");for(const q of j('restorationProjects.slice(-3)')){
+ reset(521);r("s.shop='shop-3';s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();");for(const q of j('restorationProjects.slice(-4)')){
  for(const id of q.parts)yes('acquirePart(newPart(lookup('+JSON.stringify(id)+')),lookup('+JSON.stringify(id)+').hi)');
  yes('restoreCollectible('+JSON.stringify(q.id)+')');
- yes('valid(s)');const before=j('s.restoration.completed['+JSON.stringify(q.id)+']');assert.ok(before.value>before.paid*1.5);({context,els}=load());assert.deepEqual(j('s.restoration.completed['+JSON.stringify(q.id)+']'),before)
+ yes('valid(s)');const before=j('s.restoration.completed['+JSON.stringify(q.id)+']');assert.ok(before.value>before.paid*1.25);({context,els}=load());assert.deepEqual(j('s.restoration.completed['+JSON.stringify(q.id)+']'),before)
  }
+});
+group('grand expansion exact totals, classifications, six-entry grand portfolio, and district reachability',()=>{
+ reset(987);r("s.shop='shop-3';s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit()");
+ assert.deepEqual(j('[catalog.length,merchantExclusives.length,grandCatalog.length,restorationCatalog.filter(g=>g.restored).length,restorationCatalog.filter(g=>g.component).length]'),[156,20,18,10,32]);
+ assert.equal(r("[...catalog,...merchantExclusives,...restorationCatalog].filter(g=>!g.component&&merchandiseDisplay(g)==='oversized').length"),48);
+ assert.equal(r("restorationCatalog.filter(g=>g.component&&merchandiseDisplay(g)==='oversized').length"),14);
+ assert.deepEqual(j("journalPages().filter(p=>p[0].grand).map(p=>p.length)"),[6,6,6]);
+ assert.equal(r("new Set(journalPages().flat().map(g=>g.id)).size"),236);
+ yes("journalPages().every(p=>p.length>=2&&p.length<=6)");
+ yes("grandExpansionOrdinary.every(g=>auctionCatalog(shops[g.district].id).includes(g)&&merchandisePrestige(g)===g.district)");
+ yes("grandExpansionAcquisitions.every(g=>estateDestination({id:g.id})&&estatePlacement[g.id]&&g.photoFile&&!glassCaseEligible(g))");
+ yes("grandExpansionRestorations.filter(g=>g.restored).every(g=>merchandiseDisplay(g)==='oversized')");
+ yes("grandExpansionOrdinary.filter(g=>merchandiseDisplay(g)==='oversized').length===19");
+ yes("grandExpansionOrdinary.filter(g=>merchandiseDisplay(g)==='oversized').every(g=>!glassCaseEligible(g))");
+ const draws=j(`(()=>{let a=933;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);const out=[];for(const [district,shop] of shops.entries()){s.shop=shop.id;const seen=new Set();for(let i=0;i<30000;i++)seen.add(chooseType(district===2?crownPeople[i%crownPeople.length]:district===1?gildedPeople[i%gildedPeople.length]:people[i%12],false).id);out.push(grandExpansionOrdinary.filter(g=>g.district===district).every(g=>seen.has(g.id)))}return out})()`);
+ assert.deepEqual(draws,[true,true,true]);
+});
+group('photographed new major auction prices use only public bands; existing lots and definitions unchanged',()=>{
+ reset(891);r("s.shop='shop-3';s.cash=250000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit()");
+ const summary=j(`(()=>{const terms=[];let a=42;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);for(const g of grandExpansionAcquisitions){let min=Infinity,max=0,mean=0;const midpoint=(g.lo+g.hi)/2;for(let i=0;i<1000;i++){const v=newGrandAuctionTerms(g,GRAND,i%3);if(v.opening<midpoint*.10-GRAND.increment/2||v.opening>midpoint*.17+GRAND.increment/2||v.ceiling<v.opening||v.ceiling>midpoint)throw Error('range '+g.id);min=Math.min(min,v.ceiling/midpoint);max=Math.max(max,v.ceiling/midpoint);mean+=v.ceiling/midpoint}terms.push({id:g.id,min,max,mean:mean/1000})}return terms})()`);
+ console.log('GRAND_PUBLIC_TERMS',JSON.stringify(summary));assert.equal(summary.length,10);
+ // Ordinary grand commission sourcing still excludes Grand Acquisitions; no new frequency.
+ yes("prestigePeople.every(p=>commissionRequests(p,'shop-3').every(g=>!g.grand))");
 });

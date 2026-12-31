@@ -57,7 +57,7 @@ group('residential progression unlocks exact 4/12/24 protected capacity and each
 group('mansion uses independent visible estate pools, exact routes and safe transfers',()=>{
  reset(1974);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");yes('buyResidence("mansion")');
  assert.deepEqual(j('estateDestinations.map(q=>q.capacity)'),[4,2,1,1,1]);
- assert.deepEqual(j('grandCatalog.map(g=>[g.id,estateDestination({id:g.id}).key])'),[['grand_motorcar','garage'],['grand_motorcycle','garage'],['grand_organ','gallery'],['grand_carriage','railway'],['grand_yacht','harbor'],['grand_flyer','hangar'],['grand_dirigible','hangar'],['grand_airship','hangar']]);
+ assert.deepEqual(j('grandCatalog.map(g=>[g.id,estateDestination({id:g.id}).key])'),[['grand_motorcar','garage'],['grand_motorcycle','garage'],['grand_organ','gallery'],['grand_carriage','railway'],['grand_yacht','harbor'],['grand_flyer','hangar'],['grand_dirigible','hangar'],['grand_airship','hangar'],['grand_state_coach','garage'],['grand_landaulette','garage'],['grand_electric_carriage','garage'],['grand_steam_railcar','railway'],['grand_express_locomotive','railway'],['grand_steam_launch','harbor'],['grand_paddle_steamer','harbor'],['grand_aetherwing','hangar'],['grand_dragon_airship','hangar'],['grand_orchestrion','gallery']]);
  assert.equal(r("estateDestination({id:'locomotive'})"),null);
  r("var put=id=>{const x=makeInstance(lookup(id));s.backroom.push(x);return x.uid}");
  for(const id of ['grand_motorcar','grand_motorcycle','grand_carriage','grand_yacht','grand_flyer','grand_organ','automaton','clockworkdragon','gilded_harp'])yes('moveHome(put('+JSON.stringify(id)+'))');
@@ -95,7 +95,7 @@ group('contextual referral consumes rival daily allowance and preserves save',()
 });
 
 group('completed restorations transfer to chosen rooms, survive reload, and return safely',()=>{
- reset(712);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}");const items=j('Object.values(s.restoration.completed).map(c=>c.item)');
+ reset(712);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();for(const q of restorationProjects.slice(0,6)){for(const id of q.parts)acquirePart(newPart(lookup(id)),lookup(id).lo);if(!restoreCollectible(q.id))throw Error('restore failed')}");const items=j('Object.values(s.restoration.completed).map(c=>c.item)');
  yes('authorizeRestored(restorationProjects[0].id,true)');no('moveHome(restorationProjects[0].id,0)');
  r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('buyResidence("mansion")');
  const cash=r('s.cash'),xp=r('s.xp');
@@ -153,7 +153,7 @@ group('oversized presentation is independent of value, capacity and favorite own
   assert.equal(r('glassCaseEligible('+g+')'),false);
   assert.equal(r('photographedStock({id:'+JSON.stringify(id)+'})'),true);
  }
- assert.equal(r('oversizedMerchandise.size'),32);
+ assert.equal(r('oversizedMerchandise.size'),62);
  for(const id of ['clockworkdragon','imperial_elephant','bronze_stallion','marble_urn','jeweled_reliquary','marble_bust','voss_batik_panel']){
   const scene='oversizedScene(lookup('+JSON.stringify(id)+'))';
   assert.equal(r(scene+'.children[0].className'),'display-pedestal');

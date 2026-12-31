@@ -56,7 +56,7 @@ group('all four auction houses conceal quantity and reserve the public maximum, 
   for(let seed=1;seed<=50;seed++){
    reset(seed);r(`s.shop='${shop}';s.day=${day};s.cash=200000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();openAuction('timed')`);
    const a=state().auctions[0];assert.deepEqual(j('auctionRanges(auctionConfig(auctionToday()))'),ranges);
-   a.lots.forEach((l,i)=>{const [lo,hi]=ranges[i];rolls[i].add(l.quantity);assert.ok(l.quantity>=lo&&l.quantity<=hi);assert.equal(l.opening,r(`auctionConfig(auctionToday()).openings[${i}]`));if(lo!==hi)assert.equal(r(`lotLabel(auctionToday().lots[${i}],auctionConfig(auctionToday()))`),lo+'–'+hi+' sealed objects')});
+   a.lots.forEach((l,i)=>{const [lo,hi]=ranges[i];rolls[i].add(l.quantity);assert.ok(l.quantity>=lo&&l.quantity<=hi);if(l.pricingVersion===1){const g=j('lookup('+JSON.stringify(l.catalogId)+')'),inc=r('GRAND.increment');assert.ok(g.photoFile&&l.opening>=Math.round((g.lo+g.hi)*.05/inc)*inc&&l.opening<=Math.round((g.lo+g.hi)*.085/inc)*inc)}else assert.equal(l.opening,r(`auctionConfig(auctionToday()).openings[${i}]`));if(lo!==hi)assert.equal(r(`lotLabel(auctionToday().lots[${i}],auctionConfig(auctionToday()))`),lo+'–'+hi+' sealed objects')});
    yes('valid(s)');
   }
   rolls.forEach((set,i)=>assert.equal(set.size,ranges[i][1]-ranges[i][0]+1));

@@ -8,7 +8,7 @@ function reset(seed=42){r('random=(()=>{let a='+seed+';return()=>((a=Math.imul(1
 function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInstance(lookup("'+type+'")),ask:500,min:250,attempts:0,counter:null};s.phase="buy";Object.assign(s.visit.item,{auth:2,condition:2,base:600,value:600'+overrides+'});render()')}
 function group(name,fn){fn();console.log('PASS '+name)}
 group('catalog, all Rusty district entries reachable, five configured weights and 100,000 seeded samples',()=>{
- assert.equal(r('catalog.length'),131);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
+ assert.equal(r('catalog.length'),156);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
  reset(387);const result=j('(()=>{let count=[0,0,0,0,0],ids=new Set();for(let i=0;i<100000;i++){let g=chooseType(people[i%12]);count[g.tier]++;ids.add(g.id)}return {count,ids:[...ids]}})()');
  assert.equal(result.ids.length,r('districtPool().length'));result.count.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.55,.30,.12,.02,.01][i])<.008));console.log('  rarity counts',result.count);
  assert.equal(r('people.length'),32);assert.equal(r('new Set(people.map(p=>p.sprite)).size'),32);
@@ -59,8 +59,8 @@ group('loyalty milestones, exact deduction and failed requests have no effects',
  reset();r('s.cash=20000');for(let i=0;i<36;i++){setter();const f=Math.max(10,50-5*Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
  setter();r('s.cash=9');const before=state();no('test()');no('assess("item-99999")');assert.deepEqual(state(),before);
 });
-group('all 131 ordinary merchandise reference guides bound every rolled classification and reveal no specific instance',()=>{
- reset();const guides=j('catalog.map(g=>({id:g.id,rows:priceGuide(g)}))');assert.equal(guides.length,131);for(const g of guides){assert.equal(g.rows.length,5);g.rows.forEach(x=>assert.ok(x.range[0]>=1&&x.range[1]>=x.range[0]))}
+group('all 156 ordinary merchandise reference guides bound every rolled classification and reveal no specific instance',()=>{
+ reset();const guides=j('catalog.map(g=>({id:g.id,rows:priceGuide(g)}))');assert.equal(guides.length,156);for(const g of guides){assert.equal(g.rows.length,5);g.rows.forEach(x=>assert.ok(x.range[0]>=1&&x.range[1]>=x.range[0]))}
  const bad=r('(()=>{for(const g of catalog)for(let i=0;i<300;i++){let x=makeInstance(g),row=x.auth===0?0:x.auth===1?1:x.condition===0?2:x.condition===3?4:3;let [lo,hi]=priceGuide(g)[row].range;if(x.value<lo||x.value>hi||x.appraised)return true}return false})()');assert.equal(bad,false);
  for(const {id} of guides){setter(id);let before=j('priceGuide(lookup(s.visit.item.id))');r('s.visit.item.auth=2-s.visit.item.auth;s.visit.item.condition=3-s.visit.item.condition');assert.deepEqual(j('priceGuide(lookup(s.visit.item.id))'),before)}
 });
@@ -114,7 +114,7 @@ group('journal acquisition only, repeated counterfeit, genuine appraisal, condit
  r('s=fresh();openVisit();render()');assert.deepEqual(state().journal,{});
 });
 group('journal stable twelve pages, unknown labels never expose hidden metadata',()=>{
- reset();let pages=j('journalPages().map(p=>p.map(g=>g.id))');assert.deepEqual(pages.slice(0,12).map(p=>p.length),[6,6,6,4,4,4,5,5,3,3,2,2]);assert.equal(new Set(pages.flat()).size,68);assert.deepEqual(pages.slice(0,12).flat().sort(),j('catalog.filter(g=>!g.minimumShop).map(g=>g.id).sort()'));
+ reset();let pages=j('journalPages().map(p=>p.map(g=>g.id))');assert.deepEqual(pages.slice(0,12).map(p=>p.length),[6,6,6,4,4,4,5,5,3,3,2,2]);assert.equal(new Set(pages.flat()).size,73);assert.deepEqual(pages.slice(0,12).flat().sort(),j('catalog.filter(g=>!g.minimumShop).map(g=>g.id).sort()'));
  for(let i=0;i<12;i++){r('journalDialog('+i+')');const paper=els.get('dialog-body').children[0],cards=paper.children[3].children;assert.equal(cards.length,pages[i].length);for(const c of cards){assert.equal(c.children[1].textContent,'???');assert.equal(c.children.length,2);assert.ok(!Object.values(c.children[0].attrs).some(a=>a.includes('price')||a.includes('Genuine')))}}
  setter('watch',',auth:2,condition:3');yes('offer(250)');r('journalDialog(0)');const card=els.get('dialog-body').children[0].children[3].children[0];assert.equal(card.children[1].textContent,r('lookup("watch").name'));assert.equal(card.children.find(x=>x.className==='journal-condition').textContent,'Genuine specimen not yet confirmed');
 });

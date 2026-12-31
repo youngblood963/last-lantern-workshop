@@ -109,6 +109,16 @@ group('oversized presentation is independent of value, capacity and favorite own
  assert.equal(r("merchandiseDisplay(lookup('automaton'))"),'oversized');
  for(const id of ["telescope","aether","rest_rose_window","royal_singing_fountain","gilt_mirror","pneumatic_painting"])assert.equal(r('merchandiseDisplay(lookup('+JSON.stringify(id)+'))'),'oversized');
  assert.equal(r("oversizedWallMount.has('gilt_mirror')&&oversizedWallMount.has('pneumatic_painting')"),true);
+ for(const id of ['ceremonial_shield', 'etched_copper_relief', 'imperial_gem_mosaic', 'marble_bust', 'mechanical_fish_tank', 'rose_medallion', 'part_rose_roundel', 'part_rose_stand', 'part_throne_linkage']){
+  const g='lookup('+JSON.stringify(id)+')';
+  assert.equal(r('merchandiseDisplay('+g+')'),'oversized');
+  assert.equal(r('glassCaseEligible('+g+')'),false);
+  assert.equal(r('photographedStock({id:'+JSON.stringify(id)+'})'),true);
+ }
+ for(const id of ['ceremonial_shield', 'etched_copper_relief', 'imperial_gem_mosaic', 'rose_medallion'])assert.equal(r('oversizedWallMount.has('+JSON.stringify(id)+')'),true);
+ for(const id of ['marble_bust','mechanical_fish_tank','part_rose_roundel','part_rose_stand','part_throne_linkage'])assert.equal(r('oversizedWallMount.has('+JSON.stringify(id)+')'),false);
+ for(const id of ['part_rose_roundel','part_rose_stand','part_throne_linkage'])assert.ok(r('lookup('+JSON.stringify(id)+').component'));
+ assert.equal(r('oversizedMerchandise.size'),23);
  assert.equal(r("merchandiseDisplay(lookup('part_throne_base'))"),'oversized');
  assert.equal(r("merchandiseDisplay(lookup('locomotive'))"),'ordinary');
  assert.equal(r("merchandiseDisplay(lookup('grand_yacht'))"),'estate');

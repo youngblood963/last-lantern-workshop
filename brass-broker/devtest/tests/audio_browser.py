@@ -106,7 +106,9 @@ def test_audio():
             assert page.evaluate("CogsAudio.track==='The Clockwork Evening'")
             page.locator('#dialog-close').click()
             audio_wait(page,'Clockwork Alley')
-            page.evaluate("closeDay()")
+            page.locator('#home-button').click();audio_wait(page,'The Clockwork Evening')
+            page.get_by_role('button',name='Start next business day',exact=True).click()
+            page.locator('#dialog').wait_for(state='hidden');audio_wait(page,'Clockwork Alley')
             # Real relocation path, not direct soundtrack selection.
             page.evaluate("""()=>{s.cash=8500;s.xp=250;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
             page.get_by_role('button',name='Accept & Relocate').click()

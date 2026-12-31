@@ -312,7 +312,7 @@ with sync_playwright() as p:
     assert not errors,errors
     # Automatic relocation, protected decision, permanent deferral, revisit and Day 6 estate invitation.
     page.evaluate("()=>{s=fresh();s.day=4;s.cash=8000;s.xp=200;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-    assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
+    assert page.get_by_text('The Gilded Gear — available under new management',exact=True).is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
     enter_game(page)
@@ -320,12 +320,14 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
     assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
-    page.get_by_role('button',name='Shop Upgrades').click()
+    page.get_by_role('button',name='Upgrades',exact=True).click()
+    page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
     page.get_by_role('button',name='Close',exact=True).click()
     page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-    assert not page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
-    page.get_by_role('button',name='Shop Upgrades').click()
+    assert not page.get_by_text('The Gilded Gear — available under new management',exact=True).is_visible()
+    page.get_by_role('button',name='Upgrades',exact=True).click()
+    page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
     page.get_by_role('button',name='Accept & Relocate').click()
     assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.cash===5200&&s.expenses===2800&&valid(s)")
@@ -479,7 +481,7 @@ with sync_playwright() as p:
         assert not mobile.locator('#trade-panel').is_visible()
         mobile.locator('#mobile-trade-launch').wait_for(state='visible')
         metrics=mobile.evaluate("""()=>{const count=document.querySelector('#time').getBoundingClientRect(),box=document.querySelector('.scene-tools').getBoundingClientRect(),r=[...document.querySelectorAll('.tools-left button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return {above:count.bottom<box.top,inside:r.every(e=>e.left>=box.left&&e.right<=box.right&&e.bottom<=box.bottom&&e.height>=43),columns:new Set(r.map(x=>Math.round(x.left))).size,fit:document.documentElement.scrollWidth<=innerWidth}}""")
-        assert metrics['above'] and metrics['inside'] and metrics['fit'] and metrics['columns']==3,metrics
+        assert metrics['above'] and metrics['inside'] and metrics['fit'] and metrics['columns']==4,metrics
         # Active gameplay fits the actual viewport without scrolling or scaling sprites.
         fixed=mobile.evaluate("""()=>{const shell=document.querySelector('#game-shell').getBoundingClientRect(),header=document.querySelector('#game-shell header').getBoundingClientRect(),scene=document.querySelector('#scene').getBoundingClientRect(),footer=document.querySelector('#saved').getBoundingClientRect();return {fit:shell.top>=-1&&shell.bottom<=innerHeight+1&&header.top>=0&&footer.bottom<=innerHeight+1,ratio:scene.width/scene.height,scroll:document.documentElement.scrollHeight<=innerHeight+1&&window.scrollY===0,height:scene.height}}""")
         assert fixed['fit'] and fixed['scroll'] and abs(fixed['ratio']-1672/941)<.04 and fixed['height']>90,fixed

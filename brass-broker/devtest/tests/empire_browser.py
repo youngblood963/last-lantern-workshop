@@ -25,7 +25,7 @@ with sync_playwright() as p:
             page.evaluate("""([shop,store,count])=>{
               s=fresh();s.shop=shop;s.cash=100000;s.xp=270;Object.assign(s,newDaySchedule(shop,s.rep));openVisit();
               const e=ensureEmpire();e.businesses[e.active].status='idle';e.active=store;e.businesses[store].owner='player';e.businesses[store].status='managed';
-              s.stock=Array.from({length:count},(_,i)=>makeInstance(catalog[i]));s.prize=makeInstance(lookup('watch'));if(shop!=='rusty-cog')s.prize2=makeInstance(lookup('butterfly'));if(shop==='shop-3')s.prize3=makeInstance(lookup('vase'));if(shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));
+              s.stock=Array.from({length:count},(_,i)=>makeInstance(catalog[i]));s.prize=makeInstance(lookup('watch'));if(shop!=='rusty-cog')s.prize2=makeInstance(lookup('compass'));if(shop==='shop-3')s.prize3=makeInstance(lookup('ring'));if(shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));
               s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
               if(nextShop())setShopInvitation('later'); // Fixture has already deferred the next-tier offer.
               document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
@@ -58,7 +58,7 @@ with sync_playwright() as p:
             assert page.evaluate('JSON.stringify(favoriteSlots())')==before
             print(f'PASS {width}x{height}: {store} {cap}/{cap} protected items inside glass, no overlaps, case/room decoded, identities preserved')
             preview(page.locator('#scene'),f'{store}-full-{width}')
-            assert page.locator('#crown-portfolio').is_visible()==(count==20)
+            assert page.locator('#crown-portfolio').is_visible()
             for slot in page.locator('.crown-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.locator('#dialog-close').click()
             if count<20:
@@ -84,6 +84,20 @@ with sync_playwright() as p:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('#scene').screenshot(path=f'/tmp/{store}-{width}.png',animations='disabled')
             if width==1440:preview(page.locator('#scene'),store+'-protected')
+            # Oversized seller popup is distinct from a permanent room; inventory is unchanged by viewing.
+            if shop!='rusty-cog':
+                page.evaluate("""()=>{s.served=0;s.minute=480;s.phase='buy';s.visit=sellerQuote(person(),makeInstance(lookup('gilded_harp')));render(true)}""")
+                assert page.locator('#dialog-title').inner_text().endswith('Showroom')
+                snap=page.evaluate('JSON.stringify([s.cash,s.minute,s.served,s.visit])')
+                page.locator('#dialog').screenshot(path=f'/tmp/{store}-showroom-{width}.png')
+                page.locator('#dialog-close').click()
+                page.evaluate('()=>render()')
+                assert not page.locator('#dialog').is_visible()
+                page.locator('#counter-object').click()
+                assert page.locator('#dialog-title').inner_text().endswith('Showroom')
+                page.locator('#dialog-close').click()
+                assert page.evaluate('JSON.stringify([s.cash,s.minute,s.served,s.visit])')==snap
+                page.evaluate("""()=>{s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render(true)}""")
             if store=='brass-emporium':
                 # Regular and prestige portraits must reach the painted rear edge of the counter.
                 page.evaluate("""()=>{s.served=0;s.minute=480;s.order[0]=gildedPeople[0].id;s.visit={kind:'buy',item:makeInstance(lookup('ring')),ask:500,min:300,attempts:0,counter:null};s.phase='buy';lastCustomer='';render(true)}""")
@@ -112,7 +126,7 @@ with sync_playwright() as p:
                 preview(page.locator('#scene'),f'imperial-prestige-{width}')
                 page.evaluate("()=>{s.commissions=[];s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render(true)}")
         page.evaluate("""()=>{s.empire.home.id='mansion';s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i===0?lookup('butterfly'):i<20?catalog[i]:grandCatalog[i-20]));s.empire.home.collection[0].condition=2;homeDialog(0)}""")
-        for room,count in enumerate([4,4,12,4]):
+        for room,count in enumerate([4,4,12,0]):
             page.evaluate('n=>homeDialog(n)',room);assert page.locator('.home-slot.occupied').count()==count
             assert page.locator('.home-scene').count()==1
             assert page.get_by_role('button',name='Personal Collection',exact=True).is_visible()
@@ -131,11 +145,16 @@ with sync_playwright() as p:
             page.get_by_role('button',name='Personal Collection').click()
             page.locator('.collection-row').filter(has_text=name).get_by_role('button',name='Display at home').click()
             assert 'Private exhibition gallery' in page.locator('#dialog-title').inner_text()
-        assert page.locator('.home-slot.occupied').count()==6
+        assert page.locator('.home-slot.occupied').count()==4
+        page.get_by_role('button',name='Exhibition gallery · oversized').click()
+        assert page.locator('.oversized-room .oversized-object').count()==2
+        page.locator('#dialog').screenshot(path=f'/tmp/mansion-oversized-{width}.png')
+        page.get_by_role('button',name='Return home').click()
+        page.evaluate('()=>homeDialog(2)')
         page.locator('.home-slot.occupied').first.click()
         assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()
         page.get_by_role('button',name='Return to protected workbench').click()
-        assert page.locator('.home-slot.occupied').count()==5
+        assert page.locator('.home-slot.occupied').count()==3
         assert page.evaluate('valid(s)')
         assert page.evaluate('availableRestored().length')==0
         print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')

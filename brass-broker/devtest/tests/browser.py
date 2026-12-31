@@ -499,7 +499,7 @@ with sync_playwright() as p:
         fit.get_by_role('button',name='Close',exact=True).click()
         print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
     # Actual shop-two views, with independently populated favorites and runtime hands.
-    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(catalog[48]);render(true)}""")
+    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
     assert fit.locator('.shelf-slot.occupied').count()==12
     assert fit.locator('#prize-art').is_visible() and fit.locator('#prize-art-2').is_visible()
     for minute,label in [(480,'8:00 AM'),(720,'12:00 PM'),(1020,'5:00 PM')]:

@@ -54,7 +54,7 @@ with sync_playwright() as p:
         page.locator('#dialog-close').click()
         assert page.evaluate('JSON.stringify(s)')==before
         page.evaluate("""()=>{s.prize=makeInstance(lookup('vase'));s.prize2=makeInstance(lookup('ring'));s.prize3=makeInstance(lookup('grand_airship'));render(true)}""")
-        assert display.locator('.crown-favorite.occupied').count()==3
+        assert display.locator('.crown-favorite.occupied').count()==1
         for art in display.locator('.crown-favorite.occupied').all():
             rect=art.bounding_box()
             assert abs(rect['width']/rect['height']-1)<.03
@@ -74,7 +74,7 @@ with sync_playwright() as p:
             assert page.locator('#dialog-title').inner_text()==name
             page.locator('#dialog-close').click()
         page.locator('#crown-portfolio').click()
-        assert page.locator('#dialog-title').inner_text()=='Grand Acquisition Portfolio'
+        assert page.locator('#dialog-title').inner_text()=='Grand Acquisition Portfolio & Photo Book'
         assert page.locator('.book-leaf').count()==2
         assert page.locator('.grand-photo.occupied').count()==4
         page.locator('#dialog').screenshot(path=f'/tmp/crown-book-{width}.png',animations='disabled')
@@ -121,7 +121,7 @@ with sync_playwright() as p:
             page.locator('#dialog-close').click()
         before=page.evaluate('JSON.stringify(s)')
         page.locator('#crown-portfolio').click()
-        assert page.locator('.grand-photo.empty').count()==4
+        assert page.locator('.grand-photo.empty').count()==3 # Protected airship remains available in the book
         page.locator('#dialog-close').click()
         assert page.evaluate('JSON.stringify(s)')==before
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')

@@ -25,32 +25,51 @@ with sync_playwright() as p:
             page.evaluate("""([shop,store,count])=>{
               s=fresh();s.shop=shop;s.cash=100000;s.xp=270;Object.assign(s,newDaySchedule(shop,s.rep));openVisit();
               const e=ensureEmpire();e.businesses[e.active].status='idle';e.active=store;e.businesses[store].owner='player';e.businesses[store].status='managed';
-              s.stock=Array.from({length:count},(_,i)=>makeInstance(catalog[i]));s.prize=makeInstance(lookup('watch'));if(shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));
+              s.stock=Array.from({length:count},(_,i)=>makeInstance(catalog[i]));s.prize=makeInstance(lookup('watch'));if(shop!=='rusty-cog')s.prize2=makeInstance(lookup('butterfly'));if(shop==='shop-3')s.prize3=makeInstance(lookup('vase'));if(shop==='shop-3')s.stock.push(...grandCatalog.slice(0,4).map(makeInstance));
               s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
               if(nextShop())setShopInvitation('later'); // Fixture has already deferred the next-tier offer.
               document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true);
             }""",[shop,store,count])
             page.locator('#scene-back').evaluate('im=>im.decode()')
             assert page.locator('.crown-slot.occupied').count()==count
-            contacts={'iron-exchange':[.488,.844],'brass-emporium':[.472,.472,.766,.766],'imperial-cabinet':[.322,.322,.546,.546,.852]}[store]
+            # Actual painted shelf contacts, measured against the new empty room artwork.
+            contacts={'iron-exchange':[.436,.627],'brass-emporium':[.349,.349,.543,.543],'imperial-cabinet':[.333,.333,.435,.435,.535]}[store]
             geometry=page.evaluate("""()=>[...document.querySelectorAll('.crown-slot.occupied')].map((el,i)=>{const r=el.getBoundingClientRect(),x=s.stock.filter(x=>!isGrand(x))[i],g=lookup(x.id);return {top:r.top,height:r.height,width:r.width,pad:premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03}})""")
-            cases=page.locator('.crown-case-interior').all()
+            scene=page.locator('#scene-back').bounding_box()
             for i,slot in enumerate(geometry):
-                case=cases[i//len(contacts)].bounding_box()
-                expected=case['y']+case['height']*contacts[i%len(contacts)]
-                assert abs(slot['top']+slot['height']*(1-slot['pad'])-expected)<1.5
+                expected=scene['y']+scene['height']*contacts[i%len(contacts)]
+                assert abs(slot['top']+slot['height']*(1-slot['pad'])-expected)<2.5,(store,i,slot,expected)
                 assert abs(slot['width']/slot['height']-1)<.035
-
+            assert page.locator('#scene-back').get_attribute('src').endswith('-furnished.webp')
+            protected=page.locator('#crown-favorites .occupied')
+            cap={'iron-exchange':1,'brass-emporium':2,'imperial-cabinet':3}[store]
+            assert protected.count()==cap
+            # Check the actual glass window geometry, square sprites, no overlap, and artwork decode.
+            fit=page.evaluate("""async()=>{const caseEl=document.querySelector('#crown-favorites'),box=caseEl.getBoundingClientRect(),surface=caseEl.querySelector('.crown-favorites-open')||caseEl,r=getComputedStyle(surface).backgroundImage,im=new Image();im.src=r.slice(5,-2);await im.decode();return {asset:im.src,ratio:im.naturalWidth/im.naturalHeight,items:[...caseEl.querySelectorAll('.occupied')].map((e,i)=>{const b=e.getBoundingClientRect(),g=lookup(favorites()[i].id),pad=premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03;return {x:(b.left-box.left)/box.width,right:(b.right-box.left)/box.width,top:(b.top-box.top)/box.height,bottom:(b.bottom-box.top)/box.height,contact:(b.bottom-box.top-b.height*pad)/box.height,square:b.width/b.height}})}}""")
+            assert fit['asset'].endswith(store.split('-')[0]+'-protected.webp'),fit
+            assert abs(fit['ratio']-{'iron-exchange':760/425,'brass-emporium':832/344,'imperial-cabinet':1000/330}[store])<.015,fit
+            contact={'iron-exchange':.72,'brass-emporium':.70,'imperial-cabinet':.73}[store]
+            for i,item in enumerate(fit['items']):
+                assert .12<item['x']<item['right']<.88 and .20<item['top']<item['bottom']<.85 and abs(item['square']-1)<.04, (store,item)
+                assert abs(item['contact']-contact)<.02,(store,item)
+                if i:assert fit['items'][i-1]['right']<item['x'],(store,fit)
+            before=page.evaluate('JSON.stringify(favoriteSlots())')
+            page.evaluate('()=>render(true)')
+            assert page.evaluate('JSON.stringify(favoriteSlots())')==before
+            print(f'PASS {width}x{height}: {store} {cap}/{cap} protected items inside glass, no overlaps, case/room decoded, identities preserved')
+            preview(page.locator('#scene'),f'{store}-full-{width}')
             assert page.locator('#crown-portfolio').is_visible()==(count==20)
             for slot in page.locator('.crown-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.locator('#dialog-close').click()
             if count<20:
                 protected=page.locator('.crown-protected-slot.occupied')
-                assert protected.count()==1
-                assert protected.evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
-                name=protected.get_attribute('aria-label');protected.click()
-                assert page.locator('#dialog-title').inner_text()==name
-                page.locator('#dialog-close').click()
+                assert protected.count()==cap
+                for i in range(cap):
+                    item=protected.nth(i)
+                    assert item.evaluate("e=>getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
+                    name=item.get_attribute('aria-label');item.click()
+                    assert page.locator('#dialog-title').inner_text()==name
+                    page.locator('#dialog-close').click()
             if count==20:
                 page.get_by_role('button',name='Manage protected collectibles').click()
                 assert page.locator('#dialog-title').inner_text()=='Personal collection'

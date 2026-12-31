@@ -54,11 +54,15 @@ group('residential progression unlocks exact 4/12/24 protected capacity and each
  assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);
  yes('buyResidence("townhouse")');yes('buyResidence("mansion")');no('buyResidence("mansion")');assert.equal(r('s.cash'),60000);r("s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i<20?catalog[i]:grandCatalog[i-20]));homeDialog(2)");assert.equal(r('valid(s)'),true);assert.equal(r('s.empire.home.collection.length'),24);
 });
-group('actual diversion matches competitor finances and happens at most once in a day',()=>{
- reset(941);r("ensureEmpire();s.empire.businesses['iron-exchange'].rep=100;s.rep=0;s.empire.seed=0;s.served=1;s.minute=480+s.visitDurations[0];s.empire.businesses['iron-exchange'].loyalty[person().id]=12;openVisit();render()");
- // Find a deterministic routing seed without changing the player's trading RNG.
- let found=r("!!s.visit.divertedTo");for(let seed=0;!found&&seed<1000;seed++){r('s.empire.seed='+((seed*2654435761)>>>0)+';openVisit();render()');found=r("!!s.visit.divertedTo")}
- assert.ok(found);assert.equal(r('s.empire.diversions.length'),1);assert.equal(r('s.empire.businesses["iron-exchange"].visits'),1);const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('valid(s)'),true);
+group('contextual referral consumes rival daily allowance and preserves save',()=>{
+ reset(941);r("ensureEmpire();s.empire.seed=0;openVisit();render()");
+ assert.equal(r('s.empire.diversions.length'),0);
+ r("s.visit.kind='buy';s.phase='buy';s.visit.item=makeInstance(lookup('watch'));s.visit.ask=500;s.visit.min=250;s.visit.attempts=0;s.visit.counter=null;const oldBR=businessRng;businessRng=()=>0.1");
+ assert.ok(r("!!routeDistrictCustomer(person(),'capacity',{kind:'buy',item:s.visit.item})"));
+ assert.equal(r("s.empire.businesses['iron-exchange'].trafficUsed"),1);
+ assert.equal(r("s.empire.businesses['iron-exchange'].visits"),1);
+ assert.equal(r("routeDistrictCustomer(person(),'capacity',{kind:'buy',item:s.visit.item})"),null);
+ r("businessRng=oldBR;advance();render()");const before=state();({context,els}=load());assert.deepEqual(state(),before);assert.equal(r('valid(s)'),true);
 });
 
 group('completed restorations transfer to chosen rooms, survive reload, and return safely',()=>{

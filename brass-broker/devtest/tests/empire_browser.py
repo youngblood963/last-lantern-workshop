@@ -92,7 +92,10 @@ with sync_playwright() as p:
         # Gazette's actual ink must remain legible on paper, including archived opening issue.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.rep=100;merit(0,'Verified achievement','Actual event for the reader.',5);gazetteDialog()}""")
         paper=page.locator('.gazette-paper')
-        assert paper.locator('table').count()==3
+        assert paper.locator('table').count()==0
+        page.evaluate('gazetteDialog(0,false,1)')
+        assert paper.locator('table').count()==1
+        page.evaluate('gazetteDialog()')
         assert paper.get_by_text('Verified achievement',exact=True).count()==1
         assert paper.locator('.gazette-feedback').count()==1
         before=page.evaluate('JSON.stringify(s)')
@@ -115,6 +118,7 @@ with sync_playwright() as p:
         page.set_viewport_size({'width':width,'height':height})
         page.evaluate("""()=>{s=fresh();s.shop='shop-3';s.xp=450;s.cash=150000;hadSavedProgress=true;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();for(const d of businessDefs.filter(d=>!d.primary)){const b=s.empire.businesses[d.id];b.withdrawn=b.openingCapital;b.cash=0}while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}acquireBusiness('iron-exchange');acquireBusiness('brass-emporium');s.empire.home.id='mansion';businessesDialog()}""")
         assert page.evaluate('s.campaign.monopoly===undefined')
+        page.get_by_role('button',name='Read commercial notice',exact=True).click()
         page.get_by_role('button',name='Acquire establishment',exact=True).click()
         assert page.locator('#dialog-title').inner_text()=='The Clockwork Monopoly'
         assert page.get_by_role('heading',name='MONOPOLY!',exact=True).is_visible()

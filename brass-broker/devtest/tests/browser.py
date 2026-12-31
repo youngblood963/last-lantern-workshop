@@ -64,7 +64,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name=label,exact=True).click()
     assert page.evaluate("s.cash===2000&&s.rep===0&&s.day===1&&s.campaign.opening.acquisition===1000")
     assert not page.locator('#opening-screen').is_visible()
-    assert page.locator('#help').evaluate("el=>getComputedStyle(el).backgroundImage.includes('radial-gradient') && !getComputedStyle(el).backgroundImage.includes('/button-art/')")
+    assert page.locator('#options-button').evaluate("el=>getComputedStyle(el).backgroundImage.includes('radial-gradient') && !getComputedStyle(el).backgroundImage.includes('/button-art/')")
     decode_assets()
     assert page.locator('.back').evaluate('(img)=>img.complete && img.naturalWidth>0')
     assert page.locator('#time').inner_text()=='8:00 AM'
@@ -312,7 +312,7 @@ with sync_playwright() as p:
     assert not errors,errors
     # Automatic relocation, protected decision, permanent deferral, revisit and Day 6 estate invitation.
     page.evaluate("()=>{s=fresh();s.day=4;s.cash=8000;s.xp=200;openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-    assert page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
+    assert page.get_by_text('The Gilded Gear — available under new management',exact=True).is_visible()
     assert page.locator('.upgrade-preview').evaluate("async e=>{await e.decode();return e.naturalWidth>0}")
     page.reload()
     enter_game(page)
@@ -320,12 +320,14 @@ with sync_playwright() as p:
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.get_by_role('button',name='Maybe Later').click()
     assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
-    page.get_by_role('button',name='Shop Upgrades').click()
+    page.get_by_role('button',name='Upgrades',exact=True).click()
+    page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Revisit Shop Upgrades at closing',exact=False).is_visible()
     page.get_by_role('button',name='Close',exact=True).click()
     page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
-    assert not page.get_by_text('New Shop Available! — The Gilded Gear').is_visible()
-    page.get_by_role('button',name='Shop Upgrades').click()
+    assert not page.get_by_text('The Gilded Gear — available under new management',exact=True).is_visible()
+    page.get_by_role('button',name='Upgrades',exact=True).click()
+    page.get_by_role('button',name='Review establishment notice',exact=True).click()
     assert page.get_by_text('Tomorrow’s till £5200',exact=False).is_visible()
     page.get_by_role('button',name='Accept & Relocate').click()
     assert page.evaluate("s.shop==='shop-2'&&s.day===6&&s.cash===5200&&s.expenses===2800&&valid(s)")
@@ -364,7 +366,7 @@ with sync_playwright() as p:
     fit.goto(file.as_uri())
     enter_game(fit)
     def assert_fit():
-        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#auction-button','#backroom-button','#journal-button','#count','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),panelScroll:panel.scrollHeight,panelClient:panel.clientHeight,controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
+        report=fit.evaluate('''()=>{const selectors=['#brand-replay','#cash','#day','#knowledge','#time','#scene','.scene-tools','#options-button','#backroom-button','#journal-button','#saved','#trade-panel'];const nodes=selectors.flatMap(s=>[...document.querySelectorAll(s)]);const panel=document.querySelector('#trade-panel');const p=panel.getBoundingClientRect();const buttons=[...panel.querySelectorAll('button,input')].filter(x=>x.getClientRects().length);return {height:innerHeight,scroll:document.documentElement.scrollHeight,body:document.body.scrollHeight,fit:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1&&r.left>=-1&&r.right<=innerWidth+1}),panelScroll:panel.scrollHeight,panelClient:panel.clientHeight,controls:buttons.every(n=>{const r=n.getBoundingClientRect();return r.top>=p.top-1&&r.bottom<=p.bottom+1&&r.bottom<=innerHeight+1}),aspect:document.querySelector('#scene').getBoundingClientRect().width/document.querySelector('#scene').getBoundingClientRect().height,layout:[...buttons].map(n=>[n.textContent,n.getBoundingClientRect().bottom,p.bottom])}}''')
         assert report['scroll']<=report['height']+1 and report['body']<=report['height']+1,report
         assert report['fit'] and report['controls'],report
         assert report['panelScroll']<=report['panelClient']+2,report
@@ -478,7 +480,7 @@ with sync_playwright() as p:
         mobile.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=10000;Object.assign(s,newDaySchedule(shop,0));s.intents[0]='buy';s.phase='buy';s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:500,min:300,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:2,value:600,base:600});feedback='';render(true)}""",shop)
         assert not mobile.locator('#trade-panel').is_visible()
         mobile.locator('#mobile-trade-launch').wait_for(state='visible')
-        metrics=mobile.evaluate("""()=>{const count=document.querySelector('#count').getBoundingClientRect(),box=document.querySelector('.scene-tools').getBoundingClientRect(),r=[...document.querySelectorAll('.tools-left button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return {above:count.bottom<box.top,inside:r.every(e=>e.left>=box.left&&e.right<=box.right&&e.bottom<=box.bottom&&e.height>=43),columns:new Set(r.map(x=>Math.round(x.left))).size,fit:document.documentElement.scrollWidth<=innerWidth}}""")
+        metrics=mobile.evaluate("""()=>{const count=document.querySelector('#time').getBoundingClientRect(),box=document.querySelector('.scene-tools').getBoundingClientRect(),r=[...document.querySelectorAll('.tools-left button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());return {above:count.bottom<box.top,inside:r.every(e=>e.left>=box.left&&e.right<=box.right&&e.bottom<=box.bottom&&e.height>=43),columns:new Set(r.map(x=>Math.round(x.left))).size,fit:document.documentElement.scrollWidth<=innerWidth}}""")
         assert metrics['above'] and metrics['inside'] and metrics['fit'] and metrics['columns']==3,metrics
         # Active gameplay fits the actual viewport without scrolling or scaling sprites.
         fixed=mobile.evaluate("""()=>{const shell=document.querySelector('#game-shell').getBoundingClientRect(),header=document.querySelector('#game-shell header').getBoundingClientRect(),scene=document.querySelector('#scene').getBoundingClientRect(),footer=document.querySelector('#saved').getBoundingClientRect();return {fit:shell.top>=-1&&shell.bottom<=innerHeight+1&&header.top>=0&&footer.bottom<=innerHeight+1,ratio:scene.width/scene.height,scroll:document.documentElement.scrollHeight<=innerHeight+1&&window.scrollY===0,height:scene.height}}""")

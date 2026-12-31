@@ -6,7 +6,8 @@
     menu: {title:'The Curious Collector', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/470d56783569042bbd46ddae2b3bbe1bef40398ae3b989260cc1aee9599cac28/the-curious-collector.mp3'},
     'rusty-cog': {title:'Clockwork Alley', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/88a4a92225e79be8463b08b3fa7a2187d19eab9ff0d1f7744ae019f487dd0424/clockwork-alley.mp3'},
     'shop-2': {title:'Antique Curiosities', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/e41d99404c18a31182a41c8f205bfc96330c94b01f2542a3c4063f3c2770a389/antique-curiosities.mp3'},
-    'shop-3': {title:'The Gilded Vault', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/1858b8af13a01786c0400d465fd7a739c3cb89f42a1e05fcd38ef22cc1dc9387/the-gilded-vault.mp3'}
+    'shop-3': {title:'The Gilded Vault', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/1858b8af13a01786c0400d465fd7a739c3cb89f42a1e05fcd38ef22cc1dc9387/the-gilded-vault.mp3'},
+    home: {title:'The Clockwork Evening', url:'https://assets.lastlanternworkshop.com/cogs-and-coin/audio/5626054db495f46c18aa4e7e8db95e8a1b976355ebbbdf4bf637fe7638435e0a/the-clockwork-evening.mp3'}
   };
   // Add explicit auction or workbench IDs here when their tracks are approved.
   const defaults={sound:true,music:30,effects:60,effectsEnabled:true};

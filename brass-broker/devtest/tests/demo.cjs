@@ -10,22 +10,22 @@ function group(name,fn){fn();console.log('PASS '+name)}
 group('catalog, all 50 reachable, five configured weights and 100,000 seeded samples',()=>{
  assert.equal(r('catalog.length'),80);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
  reset(387);const result=j('(()=>{let count=[0,0,0,0,0],ids=new Set();for(let i=0;i<100000;i++){let g=chooseType(people[i%12]);count[g.tier]++;ids.add(g.id)}return {count,ids:[...ids]}})()');
- assert.equal(result.ids.length,50);result.count.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.5,.3,.15,.04,.01][i])<.008));console.log('  rarity counts',result.count);
+ assert.equal(result.ids.length,50);result.count.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.55,.30,.12,.02,.01][i])<.008));console.log('  rarity counts',result.count);
  assert.equal(r('people.length'),32);assert.equal(r('new Set(people.map(p=>p.sprite)).size'),32);
  assert.ok(r('Math.round(1300*1.22*auths[0][1])<85'));
 });
 group('traffic schedule: legal visit lengths, repeat customers, no adjacency, exact business hours',()=>{
- reset(9);const d=j(`(()=>{let seen=new Set(),lengths=new Set(),counts=[],repeats=0;for(let i=0;i<5000;i++){const z=newDaySchedule('rusty-cog',50);const o=z.order;z.visitDurations.forEach(n=>lengths.add(n));if(z.visitDurations.reduce((a,b)=>a+b,0)!==540||o.length<12||o.length>18||o.some((id,i)=>i>0&&id===o[i-1]))throw Error('schedule');repeats+=+(new Set(o).size<o.length);o.forEach(x=>seen.add(x));counts.push(o.length)}return {seen:[...seen],lengths:[...lengths],mean:counts.reduce((a,b)=>a+b)/counts.length,repeats}})()`);
- assert.equal(d.seen.length,12);assert.deepEqual(d.lengths.sort(),[30,35,40,45]);assert.ok(d.mean>13&&d.mean<16);assert.ok(d.repeats>4500);assert.equal(state().intents.filter(x=>x!==null).length,1);assert.equal(state().intents[0],'buy');console.log('  schedule sample',d);
+ reset(9);const d=j(`(()=>{let seen=new Set(),lengths=new Set(),counts=[],repeats=0;for(let i=0;i<5000;i++){const z=newDaySchedule('rusty-cog',50);const o=z.order;z.visitDurations.forEach(n=>lengths.add(n));if(z.visitDurations.reduce((a,b)=>a+b,0)!==540||o.length<13||o.length>16||o.some((id,i)=>i>0&&id===o[i-1]))throw Error('schedule');repeats+=+(new Set(o).size<o.length);o.forEach(x=>seen.add(x));counts.push(o.length)}return {seen:[...seen],lengths:[...lengths],mean:counts.reduce((a,b)=>a+b)/counts.length,repeats}})()`);
+ assert.equal(d.seen.length,12);assert.ok(d.lengths.every(n=>n>=20&&n<=65));assert.ok(d.mean>13&&d.mean<16);assert.ok(d.repeats>4500);assert.equal(state().intents.filter(x=>x!==null).length,1);assert.equal(state().intents[0],'buy');console.log('  schedule sample',d);
 });
 group('legacy active day and new schedule survive reload without rerolling quote',()=>{
- reset(109);r('delete s.visitDurations;s.order=people.slice(0,9).map(p=>p.id);s.intents=Array(9).fill(null);s.intents[0]="buy";s.served=0;s.minute=480;openVisit();render()');
+ reset(109);r('delete s.visitDurations;delete s.dayClosing;s.order=people.slice(0,9).map(p=>p.id);s.intents=Array(9).fill(null);s.intents[0]="buy";s.served=0;s.minute=480;openVisit();render()');
  const legacy=state();({context,els}=load());assert.deepEqual(state(),legacy);
  while(state().phase!=='closed'){if(state().phase==='buy')yes('pass()');else yes('skipBuyer()')}
  assert.equal(state().served,9);assert.equal(state().minute,1020);const previous=state().order.at(-1);
- yes('closeDay()');assert.notEqual(state().order[0],previous);assert.ok(state().order.length>=12);assert.equal(state().minute,480);
+ yes('closeDay()');assert.notEqual(state().order[0],previous);assert.ok(state().order.length>=11);assert.equal(state().minute,480);
  setter();yes('offer(10)');const active=state();({context,els}=load());assert.deepEqual(state(),active);assert.ok(r('valid(s)'));
- assert.ok(r('!valid({...s,visitDurations:s.visitDurations.map((n,i)=>i?n:25)})'));assert.ok(r('!valid({...s,order:s.order.map((id,i)=>i===1?s.order[0]:id)})'));
+ assert.ok(r('!valid({...s,visitDurations:s.visitDurations.map((n,i)=>i?n:19)})'));assert.ok(r('!valid({...s,order:s.order.map((id,i)=>i===1?s.order[0]:id)})'));
 });
 group('appraisal fee and loyalty, single charge, no time, knowledge separate',()=>{reset();setter();assert.equal(r('fee()'),50);yes('test()');no('test()');assert.equal(state().cash,1950);assert.equal(state().served,0);assert.equal(state().minute,480);assert.equal(state().appraisals,1);assert.ok(r('clue(s.visit.item).includes("Appraised")'));for(let i=0;i<2;i++){setter();yes('test()')}assert.equal(r('fee()'),45);r('s.xp=250');assert.equal(r('fee()'),45);assert.ok(r('effectiveMin()<s.visit.min'));r('s.appraisals=50');assert.equal(r('fee()'),10);setter();r('s.cash=9');no('test()');assert.equal(state().cash,9)});
 group('negotiation, invalid price, refusal, time exactly once',()=>{reset();setter();no('offer(0)');no('offer(2010)');yes('offer(10)');assert.equal(state().served,0);assert.equal(state().minute,480);yes('offer(10)');assert.equal(state().served,1);assert.equal(state().minute,480+state().visitDurations[0]);setter();yes('offer(250)');assert.equal(state().served,2);assert.equal(state().minute,480+state().visitDurations.slice(0,2).reduce((a,b)=>a+b,0));assert.equal(state().xp,10);assert.equal(state().stock.length,1);assert.equal(state().cash,1750)});
@@ -116,7 +116,7 @@ group('journal acquisition only, repeated counterfeit, genuine appraisal, condit
 group('journal stable twelve pages, unknown labels never expose hidden metadata',()=>{
  reset();let pages=j('journalPages().map(p=>p.map(g=>g.id))');assert.deepEqual(pages.map(p=>p.length),[6,6,6,4,4,4,5,5,3,3,2,2]);assert.equal(new Set(pages.flat()).size,50);assert.deepEqual(pages.flat().sort(),j('catalog.filter(g=>!g.minimumShop).map(g=>g.id).sort()'));
  for(let i=0;i<12;i++){r('journalDialog('+i+')');const paper=els.get('dialog-body').children[0],cards=paper.children[3].children;assert.equal(cards.length,pages[i].length);for(const c of cards){assert.equal(c.children[1].textContent,'???');assert.equal(c.children.length,2);assert.ok(!Object.values(c.children[0].attrs).some(a=>a.includes('price')||a.includes('Genuine')))}}
- setter('watch',',auth:2,condition:3');yes('offer(250)');r('journalDialog(0)');const card=els.get('dialog-body').children[0].children[3].children[0];assert.equal(card.children[1].textContent,r('lookup("watch").name'));assert.equal(card.children[3].textContent,'Genuine specimen not yet confirmed');
+ setter('watch',',auth:2,condition:3');yes('offer(250)');r('journalDialog(0)');const card=els.get('dialog-body').children[0].children[3].children[0];assert.equal(card.children[1].textContent,r('lookup("watch").name'));assert.equal(card.children.find(x=>x.className==='journal-condition').textContent,'Genuine specimen not yet confirmed');
 });
 group('legacy journal migration exact bought history, won lots and owned confirmed genuine only',()=>{
  reset();setter('watch',',auth:2,condition:3');yes('test()');yes('offer(250)');r('s.ledger.unshift("Day 1 · 8:00 AM · Bought Brass field compass for £250.");s.ledger.unshift("Day 1 · 8:00 AM · Passed on Blue-and-white vase.");render()');const old=state();delete old.journal;storage.set('llw.brassbroker.phase1.v2',JSON.stringify(old));({context,els}=load());assert.equal(state().journal.watch.best,3);assert.equal(state().journal.compass.best,null);assert.equal(state().journal.vase,undefined);assert.equal(state().cash,old.cash);assert.equal(r('valid(s)'),true);
@@ -139,7 +139,7 @@ group('relocation eligibility, defer, stale confirmation, exact fee, inventory a
 group('Gilded Gear 12+24 capacity, auction reserve and actual rarity roll',()=>{
  reset(42);r('s.shop="shop-2";s.day=3;s.cash=90000;openVisit();render(true);chooseAuctionInvitation("skip")');for(let i=0;i<36;i++){if(state().phase==='closed')yes('shopInvitationPending()?decideRelocation("later"):closeDay(false)');if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');setter('watch');yes('offer(250)')}assert.equal(state().stock.length,12);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('shopInvitationPending()?decideRelocation("later"):closeDay(false)');setter('watch');no('offer(250)');
  r('s=fresh();s.shop="shop-2";s.day=3;s.cash=790;openVisit();openAuction();render()');assert.equal(r('bidAllowed(currentLot())'),false);r('s.cash=800');assert.equal(r('bidAllowed(currentLot())'),true);r('s.backroom=Array.from({length:24},()=>makeInstance(lookup("watch")))');assert.equal(r('bidAllowed(currentLot())'),false);
- const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(people[i%12]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.35,.33,.22,.08,.02][i])<.008));
+ const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(gildedPeople[i%gildedPeople.length]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.15,.40,.30,.12,.03][i])<.008));
 });
 group('seeded campaign routes including Day 3 sealed auction and real relocation eligibility',()=>{
  for(const seed of [77,42,387,901]){
@@ -364,3 +364,5 @@ group('90,000 three-tier seller quotes, overlapping prices and appraisal leakage
  const report=JSON.parse(out).after;
  for(const [shop,stats] of Object.entries(report))console.log('  '+shop+' genuine low-price count '+stats.overall[2].low+'/'+stats.overall[2].n+'; premium imitation count '+stats.overall[0].premium+'/'+stats.overall[0].n);
 });
+
+require("./expansion.cjs");

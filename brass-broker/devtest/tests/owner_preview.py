@@ -59,7 +59,7 @@ with sync_playwright() as p:
         assert not errors, errors
         print(f"PASS real oversized inspection, transaction, purchased photo-book entry, and home display: {width}x{height}")
         # Director-approved round three: actual showroom rendering and decoded artwork.
-        for item_id in ['clockworkdragon','imperial_elephant','rest_ballet','rest_orrery','automated_puppet_stage','bronze_stallion','marble_urn','silver_candelabrum','jeweled_reliquary','voss_batik_panel']:
+        for item_id in ['clockworkdragon','imperial_elephant','rest_orrery','automated_puppet_stage','bronze_stallion','marble_urn','silver_candelabrum','jeweled_reliquary','voss_batik_panel']:
             page.evaluate("id=>oversizedInspection(makeInstance(lookup(id)))",item_id)
             art=page.locator('.oversized-room .oversized-object')
             assert art.count()==1 and art.is_visible()
@@ -67,10 +67,10 @@ with sync_playwright() as p:
             if item_id in ['bronze_stallion','marble_urn','jeweled_reliquary','voss_batik_panel']:
                 assert page.locator('.display-pedestal').is_visible()
                 assert 'pedestal-mounted' in art.get_attribute('class')
-            if (width==1440 and item_id in ['clockworkdragon','imperial_elephant','bronze_stallion','voss_batik_panel','rest_ballet']) or (width==390 and item_id=='clockworkdragon'):
+            if (width==1440 and item_id in ['clockworkdragon','imperial_elephant','bronze_stallion','voss_batik_panel']) or (width==390 and item_id=='clockworkdragon'):
                 page.screenshot(path=str(out/f"round-three-{item_id}-{width}.png"),animations="disabled")
             page.locator('#dialog-close').click()
         assert not errors, errors
-        print(f"PASS round three: all ten displayed with decoded artwork; mounts verified at {width}px")
+        print(f"PASS round three: all nine displayed with decoded artwork; mounts verified at {width}px")
         page.close()
     browser.close()

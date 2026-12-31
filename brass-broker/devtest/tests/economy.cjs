@@ -14,6 +14,8 @@ const run=vm.runInContext(`(()=>{
  return {description,estimate,suspicious:/Imitation|Unverified replacement parts|Altered \\/ replacement material/.test(description),appraised:!!estimated};};
  // Policies see only displayed money, price guide, clue text, appraisal result and actual negotiation replies.
  function decision(policy,roll){
+   // Prestige customers quote a fixed premium rather than a negotiation. Exercise their actual UI choices.
+   if(s.visit?.commission)return buyerItem()?sell(s.visit.opening):skipBuyer();
    if(s.phase==='buy'){
      const v=s.visit,ask=v.ask,room=capacity()-s.stock.length,held=s.stock.length+s.backroom.length,available=s.cash-(policy==='careless'?0:rent());
      if(room<=0||available<1||inventoryFull())return pass();

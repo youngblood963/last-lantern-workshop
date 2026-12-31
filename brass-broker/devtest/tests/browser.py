@@ -656,6 +656,42 @@ with sync_playwright() as p:
         print(f'PASS Gilded Gear {width}x{height}: all 20 unique transparent customer cells, correct ratio, counter mask, light layering, original visitor and saved roster')
         roster.close()
     # A separate normal-motion navigation proves once-per-load playback and replay.
+    # Isolated prestige customer rendering and Journal audit. Every portrait is decoded and
+    # compared against the scene without its sprite; the actual game saves never enter these test pages.
+    prestige=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='reduce')
+    prestige.on('pageerror',lambda e:errors.append(str(e)))
+    setup_audio_routes(prestige)
+    prestige.goto(file.as_uri());enter_game(prestige)
+    for shop in ('rusty-cog','shop-2','shop-3'):
+        prestige.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=30000;s.day=1;Object.assign(s,newDaySchedule(shop,0));s.visit=null;s.commissions=[];feedback=''}""",shop)
+        chars=prestige.evaluate("shop=>commissionPool(shop).map(p=>p.id)",shop)
+        for i,cid in enumerate(chars):
+            prestige.evaluate("""cid=>{const p=prestigePerson(cid),g=commissionRequests(p)[0],c={customer:cid,itemId:g.id,premium:175,createdDay:s.day,lastVisitDay:s.day,completedDay:null,paid:null};s.commissions.push(c);beginCommissionVisit(c,false);render(true)}""",cid)
+            assert prestige.locator('#customer').get_attribute('aria-label')==prestige.evaluate("person().name")
+            assert draw(prestige.locator('#customer'),cid+'.webp')>100
+            assert prestige.locator('#trade-panel').get_by_text('175% of genuine market value').is_visible()
+            assert prestige.evaluate("valid(s)")
+            if i==0:
+                # A genuine specimen in the backroom enables an immediate fixed-price offer.
+                prestige.evaluate("""()=>{const g=lookup(activeCommission().itemId),x=makeInstance(g);Object.assign(x,{auth:2,condition:2,value:x.base,paid:100});s.backroom.push(x);render()}""")
+                assert prestige.locator('#trade-panel').get_by_role('button',name='Accept',exact=False).is_visible()
+                phase2_preview(prestige,'prestige-'+shop)
+                prestige.evaluate("s.backroom=[];render()")
+        assert prestige.evaluate('commissionRecords().length===4')
+        prestige.locator('#journal-button').click()
+        prestige.get_by_role('button',name='Private Commissions',exact=False).click()
+        assert prestige.locator('.commission-card').count()==4
+        assert prestige.locator('.commission-portrait').evaluate_all("async els=>{await Promise.all(els.map(e=>e.decode()));return els.every(e=>e.naturalWidth===540&&e.naturalHeight===540)}")
+        if shop=='shop-3':
+            phase2_preview(prestige,'prestige-journal')
+            prestige.set_viewport_size({'width':390,'height':844})
+            assert prestige.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert prestige.locator('.commission-card').first.is_visible()
+            phase2_preview(prestige,'prestige-journal-mobile')
+            prestige.set_viewport_size({'width':1440,'height':900})
+        prestige.locator('#dialog-close').click()
+    prestige.close()
+    print('PASS prestige: 12 decoded distinct customer sprites, immediate backroom offers, Journal desktop/mobile and valid save')
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     motion.on('pageerror',lambda e:errors.append(str(e)))
     setup_audio_routes(motion)

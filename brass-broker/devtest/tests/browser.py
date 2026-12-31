@@ -175,19 +175,19 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
     expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
-    assert len(expansion_ids)==83
+    assert len(expansion_ids)==126
     for item in expansion_ids:
         with Image.open(file.parent/'merchandise-new'/(item+'.webp')) as sprite:
             alpha=sprite.getchannel('A')
             assert sprite.size==(512,512) and alpha.getextrema()[0]==0 and alpha.getextrema()[1]>=250
             assert all(alpha.getpixel(pt)==0 for pt in ((0,0),(511,0),(0,511),(511,511)))
-    assert page.evaluate("""async()=>{for(const g of expansionCatalog){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return expansionCatalog.length===83}""")
+    assert page.evaluate("""async()=>{for(const g of expansionCatalog){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return expansionCatalog.length===126}""")
     for item in ('copper_lunch_tin','silver_cake_stand','opal_tiara'):
         page.evaluate('id=>{s.visit.item=makeInstance(lookup(id));render(true)}',item)
         draw(page.locator('.item-photo'),item+'.webp')
         draw(page.locator('#counter-object'),item+'.webp')
     phase2_preview(page,'expansion-counter')
-    print('PASS 83 expansion sprite browser decodes and representative counter placement')
+    print('PASS 126 expansion sprite browser decodes and representative counter placement')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
@@ -349,7 +349,7 @@ with sync_playwright() as p:
     # Journal: real browser reveal, black silhouettes, all pages, mobile width and two-way stock.
     page.set_viewport_size({'width':1440,'height':900})
     page.evaluate("()=>{s=fresh();s.cash=2000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:400,min:200,attempts:0,counter:null};Object.assign(s.visit.item,{auth:2,condition:3});s.phase='buy';render(true)}")
-    page.get_by_role('button',name='Journal 0/68').click()
+    page.get_by_role('button',name='Journal 0/73').click()
     assert page.locator('.journal-card').count()==6
     assert page.locator('.journal-card h3').all_text_contents()==['???']*6
     assert page.locator('.journal-art.silhouette').first.evaluate("e=>getComputedStyle(e).filter")=='brightness(0)'
@@ -358,7 +358,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Close',exact=True).click()
     page.get_by_role('button',name='Appraise · £50').click()
     page.get_by_role('button',name='Pay £400').click()
-    page.get_by_role('button',name='Journal 1/68').click()
+    page.get_by_role('button',name='Journal 1/73').click()
     assert page.locator('.journal-card.discovered h3').inner_text()=='Brass pocket watch'
     assert page.get_by_text('Confirmed genuine · Best: Excellent').is_visible()
     assert page.locator('.journal-card.undiscovered h3').all_text_contents()==['???']*5
@@ -499,7 +499,7 @@ with sync_playwright() as p:
         fit.get_by_role('button',name='Close',exact=True).click()
         print(f'PASS {shop} shelf perspective, all {len(angles)} populated slots, upright counter and stock interaction')
     # Actual shop-two views, with independently populated favorites and runtime hands.
-    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(catalog[48]);render(true)}""")
+    fit.evaluate("""()=>{s=fresh();s.shop='shop-2';openVisit();s.stock=Array.from({length:12},(_,i)=>makeInstance(catalog[[0,5,10,14,22,27,30,34,37,42,45,49][i]]));s.prize=makeInstance(catalog[40]);s.prize2=makeInstance(lookup('ring'));render(true)}""")
     assert fit.locator('.shelf-slot.occupied').count()==12
     assert fit.locator('#prize-art').is_visible() and fit.locator('#prize-art-2').is_visible()
     for minute,label in [(480,'8:00 AM'),(720,'12:00 PM'),(1020,'5:00 PM')]:

@@ -1,8 +1,8 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
-const roster=JSON.parse(html.match(/const expansionCatalog=(\[[^\n]+\]);/)[1]);
+const roster=['expansionCatalog','grandExpansionOrdinary','grandExpansionRestorations'].flatMap(k=>JSON.parse(html.match(new RegExp('const '+k+'=(\\[[^\\n]+\\]);'))[1]));
 const dir=path.join(__dirname,'../merchandise-new');
-assert.equal(roster.length,83);
+assert.equal(roster.length,126);
 const missing=roster.filter(g=>!fs.existsSync(path.join(dir,g.id+'.webp'))).map(g=>g.id);
 assert.deepEqual(missing,[],'Every new merchandise item needs its individually generated transparent sprite');
 for(const g of roster){
@@ -22,4 +22,4 @@ for(const g of roster){
  }
  assert.equal(w,512,g.id);assert.equal(h,512,g.id);
 }
-console.log('PASS all 83 individual transparent sprite files');
+console.log('PASS all 126 individual transparent sprite files');

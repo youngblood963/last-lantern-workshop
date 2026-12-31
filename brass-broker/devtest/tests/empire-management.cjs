@@ -11,7 +11,7 @@ function group(name,fn){fn();console.log('PASS '+name)}
 
 
 function allOwned(from='rusty-cog'){
- reset(92);r(`s.cash=500000;ensureEmpire();for(const d of businessDefs){const b=s.empire.businesses[d.id];b.owner='player';b.status='idle';b.cash=5000;b.openingCapital=5000;b.revenue=b.cost=b.expenses=b.allocated=b.withdrawn=0;b.rep=20+d.district*20;b.employee=null;b.stock=[];b.backroom=[];b.favorites=[]}s.empire.active='${from}';s.empire.businesses['${from}'].status='managed';s.shop=businessDef('${from}').tier;s.rep=45;s.stock=[];s.backroom=[];s.prize=null;delete s.prize2;delete s.prize3;s.day=1;s.served=0;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));openVisit();render()`)
+ reset(92);r(`s.cash=500000;ensureEmpire();for(const d of businessDefs){const b=s.empire.businesses[d.id];b.owner='player';b.status='idle';b.cash=5000;b.openingCapital=5000;b.revenue=b.cost=b.expenses=b.allocated=b.withdrawn=0;b.rep=20+d.district*20;b.employee=null;b.stock=[];b.backroom=[];b.favorites=[]}s.empire.active='${from}';s.empire.businesses['${from}'].status='managed';s.shop=businessDef('${from}').tier;s.rep=45;s.stock=[];s.backroom=[];s.prize=null;delete s.prize2;delete s.prize3;s.day=1;s.liquidator={anchor:1,seed:1,day:1,offers:{}};s.served=0;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));openVisit();render()`)
 }
 function closeWithoutTrades(){r("s.served=s.order.length;s.minute=dayClosing(s);s.phase='closed';s.visit=null;delete s.shopInvitation;s.closingRelocation=false;settleDistrictDay(s.served,null);render()")}
 const ids=['rusty-cog','iron-exchange','shop-2','brass-emporium','shop-3','imperial-cabinet']
@@ -93,6 +93,6 @@ group('rarity independent of appraisal, common unbadged, undiscovered journal an
 
 group('rival protected display geometry, every catalog item in each permitted position',()=>{
  const groups=j(`Object.entries(rivalProtectedFit).map(([r,fit])=>({r,checks:[...catalog,...grandCatalog].flatMap(g=>fit.centers.map((_,i)=>{const style={setProperty(k,v){this[k]=v}},el={style};fitRivalFavorite(el,{id:g.id},i,fit);const left=parseFloat(style.left)-fit.size/2,right=left+fit.size,bottom=100-parseFloat(style.bottom),top=bottom-fit.size*fit.ratio;return {id:g.id,i,left,right,bottom,top}}))}))`);
- assert.deepEqual(groups.map(x=>x.checks.length),[139,278,417]);
+ assert.deepEqual(groups.map(x=>x.checks.length),[174,348,522]);
  for(const c of groups){assert.ok(c.checks.every(x=>x.top>=20&&x.bottom<85&&x.left>=12&&x.right<=88),c.r);const fit=j('rivalProtectedFit.'+c.r);assert.ok(fit.centers.every((x,i)=>!i||x-fit.centers[i-1]>fit.size));}
 });

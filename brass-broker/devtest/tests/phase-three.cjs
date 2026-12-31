@@ -13,7 +13,7 @@ group('manual purchase offer survives appraisal, redraw, save/load; automated of
 });
 group('fixed chest openings, overlapping quantities, public rival estimate, historical quantity version accepted',()=>{
  for(const [shop,day] of [['rusty-cog',3],['shop-2',3],['shop-3',2],['shop-3',4]]){
-  reset();r(`s.shop="${shop}";s.day=${day};s.cash=20000;openVisit();openAuction('timed')`);yes('valid(s)');assert.equal(r('auctionToday().quantityVersion'),2);yes('auctionToday().lots.every((l,i)=>l.opening===auctionConfig(auctionToday()).openings[i])');
+  reset();r(`s.shop="${shop}";s.day=${day};s.cash=20000;openVisit();openAuction('timed')`);yes('valid(s)');assert.equal(r('auctionToday().quantityVersion'),2);yes('auctionToday().lots.every((l,i)=>l.pricingVersion===1?lookup(l.catalogId).photoFile&&l.opening>=Math.round((lookup(l.catalogId).lo+lookup(l.catalogId).hi)*.05/GRAND.increment)*GRAND.increment&&l.opening<=Math.round((lookup(l.catalogId).lo+lookup(l.catalogId).hi)*.085/GRAND.increment)*GRAND.increment:l.opening===auctionConfig(auctionToday()).openings[i])');
   if(shop!=='shop-3'||day===2){r('auctionToday().quantityVersion=1;auctionToday().lots.forEach((l,i)=>{l.opening=l.bid=scaledOpening(auctionConfig(auctionToday()),i,l.quantity)})');yes('valid(s)')}
  }
 });

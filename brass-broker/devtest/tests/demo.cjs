@@ -8,7 +8,7 @@ function reset(seed=42){r('random=(()=>{let a='+seed+';return()=>((a=Math.imul(1
 function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInstance(lookup("'+type+'")),ask:500,min:250,attempts:0,counter:null};s.phase="buy";Object.assign(s.visit.item,{auth:2,condition:2,base:600,value:600'+overrides+'});render()')}
 function group(name,fn){fn();console.log('PASS '+name)}
 group('catalog, all Rusty district entries reachable, five configured weights and 100,000 seeded samples',()=>{
- assert.equal(r('catalog.length'),131);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
+ assert.equal(r('catalog.length'),156);assert.deepEqual(j('tiers.map((_,i)=>catalog.filter(g=>g.tier===i&&!g.minimumShop).length)'),[18,12,10,6,4]);
  reset(387);const result=j('(()=>{let count=[0,0,0,0,0],ids=new Set();for(let i=0;i<100000;i++){let g=chooseType(people[i%12]);count[g.tier]++;ids.add(g.id)}return {count,ids:[...ids]}})()');
  assert.equal(result.ids.length,r('districtPool().length'));result.count.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.55,.30,.12,.02,.01][i])<.008));console.log('  rarity counts',result.count);
  assert.equal(r('people.length'),32);assert.equal(r('new Set(people.map(p=>p.sprite)).size'),32);
@@ -59,8 +59,8 @@ group('loyalty milestones, exact deduction and failed requests have no effects',
  reset();r('s.cash=20000');for(let i=0;i<36;i++){setter();const f=Math.max(10,50-5*Math.floor(i/3));assert.equal(r('fee()'),f);const before=state();yes('test()');assert.equal(state().cash,before.cash-f);assert.equal(state().testFees,before.testFees+f);const after=state();no('test()');assert.deepEqual(state(),after)}
  setter();r('s.cash=9');const before=state();no('test()');no('assess("item-99999")');assert.deepEqual(state(),before);
 });
-group('all 131 ordinary merchandise reference guides bound every rolled classification and reveal no specific instance',()=>{
- reset();const guides=j('catalog.map(g=>({id:g.id,rows:priceGuide(g)}))');assert.equal(guides.length,131);for(const g of guides){assert.equal(g.rows.length,5);g.rows.forEach(x=>assert.ok(x.range[0]>=1&&x.range[1]>=x.range[0]))}
+group('all 156 ordinary merchandise reference guides bound every rolled classification and reveal no specific instance',()=>{
+ reset();const guides=j('catalog.map(g=>({id:g.id,rows:priceGuide(g)}))');assert.equal(guides.length,156);for(const g of guides){assert.equal(g.rows.length,5);g.rows.forEach(x=>assert.ok(x.range[0]>=1&&x.range[1]>=x.range[0]))}
  const bad=r('(()=>{for(const g of catalog)for(let i=0;i<300;i++){let x=makeInstance(g),row=x.auth===0?0:x.auth===1?1:x.condition===0?2:x.condition===3?4:3;let [lo,hi]=priceGuide(g)[row].range;if(x.value<lo||x.value>hi||x.appraised)return true}return false})()');assert.equal(bad,false);
  for(const {id} of guides){setter(id);let before=j('priceGuide(lookup(s.visit.item.id))');r('s.visit.item.auth=2-s.visit.item.auth;s.visit.item.condition=3-s.visit.item.condition');assert.deepEqual(j('priceGuide(lookup(s.visit.item.id))'),before)}
 });
@@ -114,7 +114,7 @@ group('journal acquisition only, repeated counterfeit, genuine appraisal, condit
  r('s=fresh();openVisit();render()');assert.deepEqual(state().journal,{});
 });
 group('journal stable twelve pages, unknown labels never expose hidden metadata',()=>{
- reset();let pages=j('journalPages().map(p=>p.map(g=>g.id))');assert.deepEqual(pages.slice(0,12).map(p=>p.length),[6,6,6,4,4,4,5,5,3,3,2,2]);assert.equal(new Set(pages.flat()).size,68);assert.deepEqual(pages.slice(0,12).flat().sort(),j('catalog.filter(g=>!g.minimumShop).map(g=>g.id).sort()'));
+ reset();let pages=j('journalPages().map(p=>p.map(g=>g.id))');assert.deepEqual(pages.slice(0,12).map(p=>p.length),[6,6,6,4,4,4,5,5,3,3,2,2]);assert.equal(new Set(pages.flat()).size,73);assert.deepEqual(pages.slice(0,12).flat().sort(),j('catalog.filter(g=>!g.minimumShop).map(g=>g.id).sort()'));
  for(let i=0;i<12;i++){r('journalDialog('+i+')');const paper=els.get('dialog-body').children[0],cards=paper.children[3].children;assert.equal(cards.length,pages[i].length);for(const c of cards){assert.equal(c.children[1].textContent,'???');assert.equal(c.children.length,2);assert.ok(!Object.values(c.children[0].attrs).some(a=>a.includes('price')||a.includes('Genuine')))}}
  setter('watch',',auth:2,condition:3');yes('offer(250)');r('journalDialog(0)');const card=els.get('dialog-body').children[0].children[3].children[0];assert.equal(card.children[1].textContent,r('lookup("watch").name'));assert.equal(card.children.find(x=>x.className==='journal-condition').textContent,'Genuine specimen not yet confirmed');
 });
@@ -139,8 +139,8 @@ group('relocation eligibility, defer, stale confirmation, exact fee, inventory a
 group('Gilded Gear 12+24 capacity, auction reserve and actual rarity roll',()=>{
  reset(42);r('s.shop="shop-2";s.day=3;s.cash=90000;openVisit();render(true);chooseAuctionInvitation("skip")');for(let i=0;i<36;i++){if(state().phase==='closed')yes('shopInvitationPending()?decideRelocation("later"):closeDay(false)');if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');setter('watch');yes('offer(250)')}assert.equal(state().stock.length,12);assert.equal(state().backroom.length,24);if(state().phase==='closed')yes('shopInvitationPending()?decideRelocation("later"):closeDay(false)');setter('watch');no('offer(250)');
  r('s=fresh();s.shop="shop-2";s.day=3;s.cash=790;openVisit();openAuction();render()');assert.equal(r('bidAllowed(currentLot())'),false);r('s.cash=800');assert.equal(r('bidAllowed(currentLot())'),true);r('s.backroom=Array.from({length:24},()=>makeInstance(lookup("watch")))');assert.equal(r('bidAllowed(currentLot())'),false);
- const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(gildedPeople[i%gildedPeople.length]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);assert.deepEqual(j('classRarity[1]'),[15,40,30,12,3]);assert.equal(r("districtPool('shop-2').filter(g=>g.tier===4).length"),0); // No Gilded district legendary exists; only the 16% lower-district draw can supply one. Other rolls fall back to eligible local goods.
- counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.154,.410,.307,.124,.005][i])<.008));
+ const counts=j('(()=>{let counts=[0,0,0,0,0];for(let i=0;i<100000;i++)counts[chooseType(gildedPeople[i%gildedPeople.length]).tier]++;return counts})()');console.log('  Shop Two rarity sample',counts);assert.deepEqual(j('classRarity[1]'),[15,40,30,12,3]);assert.equal(r("districtPool('shop-2').filter(g=>g.tier===4).length"),2); // Two new Gilded legendary antiques make every configured rarity directly reachable.
+ counts.forEach((n,i)=>assert.ok(Math.abs(n/100000-[.15,.40,.30,.12,.03][i])<.008));
 });
 group('seeded campaign routes including Day 3 sealed auction and real relocation eligibility',()=>{
  for(const seed of [77,42,387,901]){
@@ -324,8 +324,8 @@ group('estate auction calibration, sealed provenance, reserve, storage, exact on
  r('s.cash=790');assert.equal(r('bidAllowed(currentLot())'),false);r('s.cash=800');assert.equal(r('bidAllowed(currentLot())'),true);r('s.cash=3000;s.backroom=Array.from({length:23},()=>makeInstance(lookup("watch")))');assert.equal(r('bidAllowed(currentLot())'),false);r('s.backroom=[];render()');const before=state();while(r('currentLot()?.id===1'))yes('raiseLot(currentLot().id,currentLot().bid)');const won=state().auctions[0].lots[0];assert.equal(won.status,'won');assert.equal(state().cash,before.cash-won.paid);assert.equal(state().backroom.length,2);assert.equal(state().backroom.reduce((a,b)=>a+b.paid,0)+(won.partReceipts??[]).reduce((a,b)=>a+b.paid,0),won.paid);assert.equal(state().served,0);assert.equal(state().minute,480);no('raiseLot(1,250)');const saved=state();({context,els}=load());assert.deepEqual(state(),saved);yes('skipAuction()');assert.ok(r('valid(s)'));
  reset();r('s.day=3;openAuction();finishAuctionWindow();s.shop="shop-2";render()');const old=state();({context,els}=load());assert.deepEqual(state(),old);assert.equal(r('auctionConfig(auctionToday()).increment'),50);assert.equal(r('auctionConfig(auctionToday()).name'),'Bank deposit-box auction');
  const result=j(`(()=>{const counts=[0,0,0,0,0],samples=[];let fakes=0,items=0,losses=0,totalMargin=0;for(let i=0;i<3000;i++){s=fresh();s.shop='shop-2';s.day=3;s.cash=100000;openVisit();const a=openAuction();for(const l of a.lots){const price=l.opening+100+Math.floor(Math.max(0,l.ceiling-l.opening)/200)*200,value=l.contents.reduce((sum,x)=>sum+x.value,0);losses+=price>value;totalMargin+=value-price;for(const x of l.contents){counts[lookup(x.id).tier]++;items++;fakes+=x.auth===0}}}return {counts,items,fakes,losses,totalMargin}})()`);
- console.log('  Estate risk sample '+JSON.stringify(result));assert.deepEqual(j('ESTATE.weights'),[35,35,20,8,2]); // District filtering redirects the unavailable local Legendary draws.
- result.counts.forEach((n,i)=>assert.ok(Math.abs(n/result.items-[.352,.360,.200,.085,.003][i])<.012));assert.ok(result.fakes/result.items>.16&&result.fakes/result.items<.20);assert.ok(result.losses>1000&&result.losses<8000);
+ console.log('  Estate risk sample '+JSON.stringify(result));assert.deepEqual(j('ESTATE.weights'),[35,35,20,8,2]); // The expanded catalog supplies each configured rarity band.
+ result.counts.forEach((n,i)=>assert.ok(Math.abs(n/result.items-[.35,.35,.20,.08,.02][i])<.012));assert.ok(result.fakes/result.items>.16&&result.fakes/result.items<.20);assert.ok(result.losses>1000&&result.losses<8000);
 });
 
 // Additional scoped Tier II restoration regression (same workflow entry point).

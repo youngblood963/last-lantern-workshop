@@ -21,13 +21,13 @@ group('24 distinct occupied targets, independent caps, shared storage and protec
  no('moveToShelf(s.backroom[0].uid)');no('moveToShelf(s.backroom[1].uid)');
  yes('moveToBackroom(s.stock[0].uid)');no('moveToShelf(s.backroom[0].uid)');yes('moveToShelf(s.backroom[1].uid)');
  const uid=r('s.stock.find(isGrand).uid');yes('keep('+JSON.stringify(uid)+',2)');assert.equal(state().prize3.uid,uid);yes('moveToShelf(s.backroom[0].uid)');no('returnPrize(2)');yes('returnPrize(2,"backroom")');
- assert.equal(r('valid(s)'),true);assert.equal(r('s.stock.filter(isGrand).length'),4);assert.equal(r('s.stock.filter(x=>!isGrand(x)).length'),20);assert.equal(r('journalPages().length'),43);r('journalDialog(25)');
+ assert.equal(r('valid(s)'),true);assert.equal(r('s.stock.filter(isGrand).length'),4);assert.equal(r('s.stock.filter(x=>!isGrand(x)).length'),20);assert.equal(r('journalPages().length'),51);r('journalDialog(25)');
 });
 group('Physical Tier III display case opens protected collection without changing saved UIDs',()=>{
  reset(91);r("s.shop='shop-3';s.cash=40000;s.xp=450;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();s.stock=[makeInstance(lookup('watch'))];render()");
  let display=els.get('crown-favorites').children[0];assert.equal(display.className,'crown-favorites-open');assert.equal(display.children.length,0);let old=state();display.onclick();assert.equal(els.get('dialog-title').textContent,'Personal collection');assert.deepEqual(state(),old);
  r("s.prize=makeInstance(lookup('vase'));s.prize2=makeInstance(lookup('ring'));s.prize3=makeInstance(lookup('grand_airship'));render()");
- display=els.get('crown-favorites').children[0];assert.equal(display.children.length,3);old=state();display.onclick();assert.equal(els.get('dialog-title').textContent,'Personal collection');assert.equal(els.get('dialog-body').children[1].children.length,3);els.get('dialog-body').children[1].children[2].onclick();assert.match(els.get('dialog-body').children[2].textContent,/Currently displaying:/);assert.deepEqual(state(),old);assert.equal(r('valid(s)'),true);
+ display=els.get('crown-favorites').children[0];assert.equal(display.children.length,1);assert.equal(display.children[0].className,'crown-favorite occupied');old=state();display.onclick();assert.equal(els.get('dialog-title').textContent,'Personal collection');assert.equal(els.get('dialog-body').children[1].children.length,3);els.get('dialog-body').children[1].children[2].onclick();assert.match(els.get('dialog-body').children[2].textContent,/Protected:/);assert.deepEqual(state(),old);assert.equal(r('valid(s)'),true);
 });
 group('Tier III auctions persist one sealed acquisition per lot, exact debit, no repeat receipt',()=>{
  reset(201);r("s.shop='shop-3';s.cash=100000;s.xp=450;s.day=4;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render()");

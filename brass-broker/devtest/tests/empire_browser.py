@@ -145,16 +145,16 @@ with sync_playwright() as p:
             page.get_by_role('button',name='Personal Collection').click()
             page.locator('.collection-row').filter(has_text=name).get_by_role('button',name='Display at home').click()
             assert 'Private exhibition gallery' in page.locator('#dialog-title').inner_text()
-        assert page.locator('.home-slot.occupied').count()==4
+        assert page.locator('.home-slot.occupied').count()==3
         page.get_by_role('button',name='Exhibition gallery · oversized').click()
-        assert page.locator('.oversized-room .oversized-object').count()==2
+        assert page.locator('.oversized-room .oversized-object').count()==3
         page.locator('#dialog').screenshot(path=f'/tmp/mansion-oversized-{width}.png')
         page.locator('#dialog').get_by_role('button',name='Return home',exact=True).click()
         page.evaluate('()=>homeDialog(2)')
         page.locator('.home-slot.occupied').first.click()
         assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()
         page.get_by_role('button',name='Return to protected workbench').click()
-        assert page.locator('.home-slot.occupied').count()==3
+        assert page.locator('.home-slot.occupied').count()==2
         assert page.evaluate('valid(s)')
         assert page.evaluate('availableRestored().length')==0
         print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')

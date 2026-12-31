@@ -167,7 +167,11 @@ with sync_playwright() as p:
     # All catalog artwork either decodes or renders explicit placeholder (never a broken URL).
     for i in range(50):
         asset=page.evaluate("""i=>{s.visit.item=makeInstance(catalog[i]);render(true);return catalog[i].art}""",i)
-        if asset is None:
+        if page.evaluate("i=>merchandiseDisplay(catalog[i])==='oversized'",i):
+            assert page.locator('#dialog').is_visible()
+            draw(page.locator('.oversized-room .oversized-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
+            page.locator('#dialog-close').click()
+        elif asset is None:
             assert page.locator('.item-photo.pending-art').inner_text()=='Art pending'
             assert page.locator('#counter-object.pending-art').inner_text()=='Art pending'
         else:
@@ -469,7 +473,7 @@ with sync_playwright() as p:
         assert abs(report['aspect']-1672/941)<0.025,report
     for w,h in [(1440,900),(1366,690),(1280,600),(1024,600)]:
         fit.set_viewport_size({'width':w,'height':h})
-        fit.evaluate("()=>{s=fresh();s.cash=8000;s.visit={kind:'buy',item:makeInstance(lookup('aether')),ask:1200,min:700,attempts:0,counter:null};s.phase='buy';render(true)}")
+        fit.evaluate("()=>{s=fresh();s.cash=8000;s.visit={kind:'buy',item:makeInstance(lookup('cipher')),ask:1200,min:700,attempts:0,counter:null};s.phase='buy';render(true)}")
         assert_fit()
         if h<=800:
             fit.locator('#trade-panel .price-guide summary').click()
@@ -520,7 +524,7 @@ with sync_playwright() as p:
     import base64
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
-        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','telescope','fan','aether','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','aether'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','mantelclock','fan','cipher','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','cipher'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())

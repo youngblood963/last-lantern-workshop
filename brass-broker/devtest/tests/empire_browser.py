@@ -13,6 +13,11 @@ def preview(locator,label):
     encoded=base64.b64encode(buf.getvalue()).decode()
     for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {label} {i//4096:03d} {encoded[i:i+4096]}')
 
+def dismiss_showroom(page):
+    if page.locator('#dialog.oversized-inspection').is_visible():
+        page.locator('#dialog-close').click()
+        page.locator('#dialog').wait_for(state='hidden')
+
 file=Path(__file__).resolve().parents[1]/'index.html'
 with sync_playwright() as p:
     opts={'executable_path':os.environ['CHROMIUM_PATH']} if os.environ.get('CHROMIUM_PATH') else {}
@@ -151,7 +156,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Private Exhibition Gallery · 4/4').click()
         assert page.locator('.oversized-room .oversized-object').count()==4
         page.locator('#dialog').screenshot(path=f'/tmp/mansion-oversized-{width}.png')
-        page.get_by_role('button',name='Return home').click()
+        page.get_by_role('button',name='Return home',exact=True).click()
         page.evaluate('()=>homeDialog(2)')
         page.locator('.home-slot.occupied').first.click()
         assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()
@@ -162,6 +167,7 @@ with sync_playwright() as p:
         print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')
         # Direct toolbar banking must preserve the active transaction and clock.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();s.xp=45;render(true)}""")
+        dismiss_showroom(page)
         assert '45/50 XP' in page.locator('#knowledge').inner_text()
         before_visit=page.evaluate('JSON.stringify([s.visit,s.minute,s.served])')
         page.locator('#bank-button').click()
@@ -252,6 +258,7 @@ with sync_playwright() as p:
         print(f'PASS {width}x{height}: sixth buyout, Monopoly front page, acknowledgement, menu/sandbox reload and framed archive')
         # Actual management and funding surfaces, both desktop and narrow mobile.
         page.evaluate("""()=>{document.getElementById('dialog').close();homeListening=false;s=fresh();s.day=1;s.shop='shop-3';s.cash=180000;s.xp=500;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();const e=ensureEmpire();e.businesses['shop-3'].status='idle';e.active='iron-exchange';s.shop='rusty-cog';const iron=e.businesses[e.active];iron.owner='player';iron.status='managed';iron.cash=iron.openingCapital=5000;iron.stock=[];iron.backroom=[];const crown=e.businesses['shop-3'];crown.owner='player';crown.status='operating';crown.cash=crown.openingCapital=5000;crown.employee={kind:'experienced',xp:630};crown.workingCapital=5000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render(true)}""")
+        dismiss_showroom(page)
         page.get_by_role('button',name='Businesses',exact=True).click()
         card=page.locator('.business-card').filter(has=page.get_by_role('heading',name='The Crown & Cog',exact=True))
         card.get_by_role('button',name='Manage Here').click()
@@ -304,6 +311,7 @@ with sync_playwright() as p:
         preview(page.locator('#trade-panel'),f'counter-buy-{width}')
         page.get_by_role('button',name='Make offer',exact=True).click()
         assert page.evaluate('s.stock[0].paid')==counter
+        dismiss_showroom(page)
         page.evaluate("""()=>{s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:350,max:500,attempts:0,counter:null};render()}""")
         if width<720: page.evaluate('openMobileTrade()')
         page.locator('#offer-input').fill('600');page.get_by_role('button',name='Make offer',exact=True).click()

@@ -29,8 +29,9 @@ group('real transaction from backroom at fixed actual-value premium; counterfeit
  r("(()=>{const c=activeCommission();c.premium=175;const g=lookup(c.itemId),fake=makeInstance(g),genuine=makeInstance(g),protectedItem=makeInstance(g);Object.assign(fake,{auth:0,condition:2,value:25,paid:10});Object.assign(genuine,{auth:2,condition:1,base:1000,value:800,paid:1400});Object.assign(protectedItem,{auth:2,condition:3,base:1000,value:1220,paid:100});s.stock.push(fake);s.backroom.push(genuine);s.prize=protectedItem;refreshCommissionVisit();save()})()");
  assert.equal(r('s.visit.opening'),1400);assert.equal(r('buyerItem().auth'),2);const cash=r('s.cash'),rev=r('s.revenue'),sold=r('s.sold'),xp=r('s.xp'),cid=r('activeCommission().customer'),uid=r('s.visit.uid');
  no('sell(1399)');no('sell(1401)');yes('valid(s)');({context,els}=load());assert.equal(r('s.visit.opening'),1400);
- yes('sell(1400)');assert.equal(r('s.cash'),cash+1400);assert.equal(r('s.revenue'),rev+1400);assert.equal(r('s.sold'),sold+1);assert.equal(r('s.xp'),xp+10);assert.equal(r('s.stock[0].auth'),0);assert.equal(r('s.prize.auth'),2);assert.equal(r('s.backroom.some(x=>x.uid==='+JSON.stringify(uid)+')'),false);assert.equal(r('commissionRecords()[0].completedDay'),1);assert.equal(r('commissionRecords()[0].paid'),1400);yes('valid(s)');
- r('random=()=>0');yes('newCommission()');assert.notEqual(r('activeCommission().customer'),cid);yes('valid(s)');
+ // Keep the synthetic follow-up visitor deterministic after the save/load resets the RNG.
+ r('random=()=>0.999');yes('sell(1400)');assert.equal(r('s.cash'),cash+1400);assert.equal(r('s.revenue'),rev+1400);assert.equal(r('s.sold'),sold+1);assert.equal(r('s.xp'),xp+10);assert.equal(r('s.stock[0].auth'),0);assert.equal(r('s.prize.auth'),2);assert.equal(r('s.backroom.some(x=>x.uid==='+JSON.stringify(uid)+')'),false);assert.equal(r('commissionRecords()[0].completedDay'),1);assert.equal(r('commissionRecords()[0].paid'),1400);yes('valid(s)');
+ assert.equal(r('activeCommission()'),null);r('random=()=>0');yes('newCommission()');assert.notEqual(r('activeCommission().customer'),cid);yes('valid(s)');
 });
 group('all outstanding customers return once daily even across tiers; no lost requests or extra slots',()=>{
  reset(13);r("random=()=>0;s.stock=[];s.backroom=[]");

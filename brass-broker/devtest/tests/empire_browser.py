@@ -149,7 +149,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Exhibition gallery · oversized').click()
         assert page.locator('.oversized-room .oversized-object').count()==2
         page.locator('#dialog').screenshot(path=f'/tmp/mansion-oversized-{width}.png')
-        page.get_by_role('button',name='Return home').click()
+        page.locator('#dialog').get_by_role('button',name='Return home',exact=True).click()
         page.evaluate('()=>homeDialog(2)')
         page.locator('.home-slot.occupied').first.click()
         assert page.get_by_text('Completed restoration · Protected at home',exact=False).is_visible()

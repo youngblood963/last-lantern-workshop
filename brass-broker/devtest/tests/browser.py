@@ -175,19 +175,19 @@ with sync_playwright() as p:
             draw(page.locator('#counter-object'),'merchandise-extension.webp' if i>=30 else 'merchandise.webp')
     print('PASS 50 merchandise counter/panel states')
     expansion_ids=page.evaluate("expansionCatalog.map(g=>g.id)")
-    assert len(expansion_ids)==82
+    assert len(expansion_ids)==83
     for item in expansion_ids:
         with Image.open(file.parent/'merchandise-new'/(item+'.webp')) as sprite:
             alpha=sprite.getchannel('A')
             assert sprite.size==(512,512) and alpha.getextrema()[0]==0 and alpha.getextrema()[1]>=250
             assert all(alpha.getpixel(pt)==0 for pt in ((0,0),(511,0),(0,511),(511,511)))
-    assert page.evaluate("""async()=>{for(const g of expansionCatalog){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return expansionCatalog.length===82}""")
+    assert page.evaluate("""async()=>{for(const g of expansionCatalog){const im=new Image();im.src='./merchandise-new/'+g.id+'.webp';await im.decode();if(im.naturalWidth!==512||im.naturalHeight!==512)return false}return expansionCatalog.length===83}""")
     for item in ('copper_lunch_tin','silver_cake_stand','opal_tiara'):
         page.evaluate('id=>{s.visit.item=makeInstance(lookup(id));render(true)}',item)
         draw(page.locator('.item-photo'),item+'.webp')
         draw(page.locator('#counter-object'),item+'.webp')
     phase2_preview(page,'expansion-counter')
-    print('PASS 82 expansion sprite browser decodes and representative counter placement')
+    print('PASS 83 expansion sprite browser decodes and representative counter placement')
     # Customer perception is independent of the player's appraisal, persists with the live quote.
     page.evaluate("""()=>{s=fresh();const p=people[11];s.order[0]=p.id;if(s.order[1]===p.id)s.order[1]=people.find(q=>q.id!==p.id&&q.id!==s.order[2]&&q.tier!==2).id;s.stock=[makeInstance(lookup('spyglass'))];Object.assign(s.stock[0],{auth:0,condition:2,base:800,craft:2,value:20,paid:360});const old=random;random=()=>.5;s.visit=makeBuyer(p);random=old;s.phase='market';render(true)}""")
     opening=page.locator('.asking').inner_text()
@@ -241,10 +241,12 @@ with sync_playwright() as p:
     assert page.get_by_text('Day 3 — Bank auction invitation').is_visible()
     page.keyboard.press('Escape')
     assert page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
+    assert page.get_by_role('button',name='Attend Auction (Untimed)',exact=True).count()==0
     assert page.get_by_role('button',name='Close',exact=True).is_disabled()
     page.reload()
     enter_game(page)
     assert page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
+    assert page.get_by_role('button',name='Attend Auction (Untimed)',exact=True).count()==0
     page.get_by_role('button',name='Attend Auction',exact=True).click()
     assert page.get_by_text('Bank box 1 ·',exact=False).is_visible()
     quantity=page.evaluate('currentLot().quantity')
@@ -722,6 +724,21 @@ with sync_playwright() as p:
             phase2_preview(prestige,'prestige-journal-mobile')
             prestige.set_viewport_size({'width':1440,'height':900})
         prestige.locator('#dialog-close').click()
+    # New proposal controls and Journal cancellation, with no reputation penalty.
+    prestige.evaluate("()=>{s=fresh();s.day=1;s.stock=[];s.backroom=[];s.commissions=[];newCommission();render(true)}")
+    assert prestige.get_by_role('button',name='Accept Commission',exact=True).is_visible()
+    assert prestige.get_by_role('button',name='Decline Commission',exact=True).is_visible()
+    phase2_preview(prestige,'commission-offer')
+    rep=prestige.evaluate('s.rep')
+    prestige.get_by_role('button',name='Accept Commission',exact=True).click()
+    prestige.locator('#journal-button').click()
+    prestige.get_by_role('button',name='Private Commissions',exact=False).click()
+    assert prestige.get_by_role('button',name='Cancel Commission',exact=True).is_visible()
+    prestige.get_by_role('button',name='Cancel Commission',exact=True).click()
+    assert prestige.evaluate('s.rep')==rep
+    assert prestige.evaluate('commissionRecords()[0].cancelledDay===s.day&&valid(s)')
+    assert prestige.get_by_text('Cancelled / declined',exact=False).is_visible()
+    phase2_preview(prestige,'commission-cancelled')
     prestige.close()
     print('PASS prestige: 12 decoded distinct customer sprites, immediate backroom offers, Journal desktop/mobile and valid save')
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')

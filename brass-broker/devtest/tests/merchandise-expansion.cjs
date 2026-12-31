@@ -9,10 +9,10 @@ function setter(type='watch',overrides=''){r('s.visit={kind:"buy",item:makeInsta
 function group(name,fn){fn();console.log('PASS '+name)}
 
 group('catalog identity, counts and district classification',()=>{
- assert.equal(r('catalog.length+grandCatalog.length+restorationCatalog.length+merchantExclusives.length'),182);
- assert.equal(r('new Set([...catalog,...grandCatalog,...restorationCatalog,...merchantExclusives].map(g=>g.id)).size'),182);
- assert.deepEqual(j("tiers.map((_,i)=>expansionCatalog.filter(g=>g.collection==='crown'&&g.tier===i).length)"),[8,8,7,5,2]);
- assert.deepEqual(j("['rusty','gilded','crown','merchant','masterpiece','component'].map(k=>expansionCatalog.filter(g=>g.collection===k).length)"),[10,10,30,20,3,9]);
+ assert.equal(r('catalog.length+grandCatalog.length+restorationCatalog.length+merchantExclusives.length'),183);
+ assert.equal(r('new Set([...catalog,...grandCatalog,...restorationCatalog,...merchantExclusives].map(g=>g.id)).size'),183);
+ assert.deepEqual(j("tiers.map((_,i)=>expansionCatalog.filter(g=>g.collection==='crown'&&g.tier===i).length)"),[8,8,8,5,2]);
+ assert.deepEqual(j("['rusty','gilded','crown','merchant','masterpiece','component'].map(k=>expansionCatalog.filter(g=>g.collection===k).length)"),[10,10,31,20,3,9]);
  assert.deepEqual(j("restorationProjects.slice(-3).map(q=>q.parts.length)"),[2,3,4]);
  yes("restorationProjects.slice(-3).every(q=>lookup(q.id).lo>q.parts.reduce((n,id)=>n+lookup(id).hi,0)*1.5)");
 });

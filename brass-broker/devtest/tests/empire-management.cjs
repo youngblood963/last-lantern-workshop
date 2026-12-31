@@ -90,3 +90,9 @@ group('rarity independent of appraisal, common unbadged, undiscovered journal an
  for(let t=0;t<5;t++){const g=j('catalog.find(g=>g.tier==='+t+')');for(const appraised of [true,false]){const badges=r('rarityWhenKnown({id:'+JSON.stringify(g.id)+',appraised:'+appraised+'})');assert.equal(badges.length,t?1:0);if(t)assert.equal(badges[0].textContent,r('tiers['+t+'][0]'))}}
  const grand=r('rarityWhenKnown({id:grandCatalog[0].id,appraised:false})');assert.equal(grand.length,1);assert.ok(!grand[0].textContent.includes('rarity'));reset();r("s.day=3;openVisit();openAuction('timed')");const contents=j('currentLot().contents.map(x=>x.id)');assert.ok(contents.length);assert.equal(r('currentLot().revealed.length'),0);yes('valid(s)')
 });
+
+group('rival protected display geometry, every catalog item in each permitted position',()=>{
+ const groups=j(`Object.entries(rivalProtectedFit).map(([r,fit])=>({r,checks:[...catalog,...grandCatalog].flatMap(g=>fit.centers.map((_,i)=>{const style={setProperty(k,v){this[k]=v}},el={style};fitRivalFavorite(el,{id:g.id},i,fit);const left=parseFloat(style.left)-fit.size/2,right=left+fit.size,bottom=100-parseFloat(style.bottom),top=bottom-fit.size*fit.ratio;return {id:g.id,i,left,right,bottom,top}}))}))`);
+ assert.deepEqual(groups.map(x=>x.checks.length),[139,278,417]);
+ for(const c of groups){assert.ok(c.checks.every(x=>x.top>=20&&x.bottom<85&&x.left>=12&&x.right<=88),c.r);const fit=j('rivalProtectedFit.'+c.r);assert.ok(fit.centers.every((x,i)=>!i||x-fit.centers[i-1]>fit.size));}
+});

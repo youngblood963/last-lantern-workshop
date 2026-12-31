@@ -1,7 +1,17 @@
 """Actual desktop/mobile visual/interaction gate. Run after existing scaled fixture suite passes."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import os
+import os, base64
+from io import BytesIO
+from PIL import Image
+
+def preview(locator,label):
+    if os.environ.get('GITHUB_EVENT_NAME')!='pull_request':return
+    pic=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
+    pic.thumbnail((1000,700),Image.Resampling.LANCZOS)
+    buf=BytesIO();pic.save(buf,format='JPEG',quality=75)
+    encoded=base64.b64encode(buf.getvalue()).decode()
+    for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {label} {i//4096:03d} {encoded[i:i+4096]}')
 
 file=Path(__file__).resolve().parents[1]/'index.html'
 with sync_playwright() as p:
@@ -54,11 +64,13 @@ with sync_playwright() as p:
                 page.locator('#dialog-close').click()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('#scene').screenshot(path=f'/tmp/{store}-{width}.png',animations='disabled')
+            if width==1440:preview(page.locator('#scene'),store+'-protected')
         page.evaluate("""()=>{s.empire.home.id='mansion';s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i===0?lookup('butterfly'):i<20?catalog[i]:grandCatalog[i-20]));s.empire.home.collection[0].condition=2;homeDialog(0)}""")
         for room,count in enumerate([4,4,12,4]):
             page.evaluate('n=>homeDialog(n)',room);assert page.locator('.home-slot.occupied').count()==count
             assert page.locator('.home-scene').count()==1
             assert page.get_by_role('button',name='Personal Collection',exact=True).is_visible()
+            if room==2 and width==1440:preview(page.locator('#dialog'),'residence-cleanup')
             for slot in page.locator('.home-slot.occupied').all():
                 name=slot.get_attribute('aria-label');slot.click(timeout=3000);assert page.locator('#dialog-title').inner_text()==name;page.evaluate('n=>homeDialog(n)',room)
         page.evaluate('()=>homeDialog(0)')

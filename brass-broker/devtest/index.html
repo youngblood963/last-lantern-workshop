@@ -938,6 +938,9 @@ function keepCommissionOpen(){const c=activeCommission();if(!c||auctionInvitatio
 function cancelCommission(customer,createdDay,declined=false){const c=commissionRecords().find(r=>r.customer===customer&&r.createdDay===createdDay&&unresolvedCommission(r));if(!c||declined&&c.accepted!==false)return false;const current=activeCommission()===c,name=prestigePerson(c.customer).name;c.cancelledDay=s.day;delete c.accepted;log((declined?'Declined':'Cancelled')+' private commission from '+name+'.');if(current){advance();feedback='Previous visitor — '+name+': '+(declined?'Commission declined.':'Commission cancelled.')+' No reputation penalty.';render()}else{save();feedback='Commission cancelled for '+name+'. No reputation penalty.';render()}return true}
 function declineCommission(){const c=activeCommission();return !!c&&cancelCommission(c.customer,c.createdDay,true)}
 function openVisit(){
+ // A new visit replaces any unaccepted offer left behind by an interrupted transition.
+ // Accepted commissions are never removed. Preserve history and retry cooldown, without penalty.
+ for(const c of commissionRecords())if(c.accepted===false){c.cancelledDay=Math.max(c.lastVisitDay,s.day);delete c.accepted;}
  const p=allPeople.find(p=>p.id===s.order[s.served]);if(!p)return false;
  // Spread return appointments across remaining normal slots, reserving the last slots if necessary.
  const due=dueCommissions(),remaining=dayDurations(s).length-s.served;

@@ -85,3 +85,7 @@ group('collective probabilities and idealized commission acquisition timing',()=
  for(const result of Object.values(report))for(const [p,actual] of Object.entries(result.opportunities))assert.ok(Math.abs(Number(p)-actual)<.025);
  console.log('COMMISSION_TIMING',JSON.stringify(report));
 });
+group('interrupted unaccepted offer is retired safely when a replacement visit starts',()=>{
+ reset(48);r("random=()=>0;s.stock=[];s.backroom=[]");yes('newCommission()');const c=j('activeCommission()'),rep=r('s.rep');
+ r("s.day=3;openVisit();render()");assert.equal(r('commissionRecords()[0].cancelledDay'),3);assert.equal(r('s.rep'),rep);yes('valid(s)');assert.ok(!r('wantedGoods(auctionCatalog()).some(g=>g.id==='+JSON.stringify(c.itemId)+')'));
+});

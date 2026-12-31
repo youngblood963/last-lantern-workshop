@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+      - name: Estate Liquidator transaction and balance simulations
+        run: node brass-broker/devtest/tests/liquidator.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

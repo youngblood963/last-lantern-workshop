@@ -151,5 +151,22 @@ with sync_playwright() as p:
         page.screenshot(path=str(out/f"expansion-auction-{width}.png"),animations="disabled")
         assert not errors, errors
         print(f"PASS expansion showroom, ten estate sprites, six-entry grand portfolio, auction and all new art at {width}px")
+        # The wholesale route is exercised through real management controls, not a mockup.
+        page.locator('#dialog-close').click()
+        page.evaluate("""()=>{s=fresh();s.shop='shop-3';s.cash=25000;s.day=1;ensureEmpire();const e=s.empire;for(const d of businessDefs){const b=e.businesses[d.id];b.owner='player';b.status=d.id==='shop-3'?'managed':'idle';b.cash=b.openingCapital=10000;b.revenue=b.cost=b.expenses=b.allocated=b.withdrawn=0;b.employee=null;b.stock=[];b.backroom=[];b.favorites=[]}const staff=e.businesses['rusty-cog'];staff.status='operating';staff.employee={kind:'experienced',xp:300};staff.workingCapital=10000;ensureLiquidator();s.day=2;liquidatorOpening();Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));openVisit();if(auctionInvitationPending())chooseAuctionInvitation('skip');render(true);businessesDialog()}""")
+        page.get_by_role('button',name='Estate Liquidator · Delivery today').click()
+        assert page.locator('#dialog-title').inner_text()=='Estate Liquidator'
+        assert page.locator('.liquidator-item').count()==6
+        assert page.get_by_text('Purchased by employee',exact=True).is_visible()
+        assert page.evaluate("valid(s)")
+        page.screenshot(path=str(out/f"liquidator-offer-{width}.png"),animations="disabled")
+        page.get_by_role('button',name='Purchase · £2500',exact=True).click()
+        assert page.evaluate("s.cash===22500&&s.stock.length===6&&s.served===0&&s.minute===480&&valid(s)")
+        page.locator('#dialog-close').click()
+        page.locator('#ledger-button').click()
+        assert page.get_by_text('The Rusty Cog · Estate Liquidator:',exact=False).is_visible()
+        page.screenshot(path=str(out/f"liquidator-ledger-{width}.png"),animations="disabled")
+        assert not errors, errors
+        print(f"PASS Estate Liquidator management offer, exact purchase, employee receipt and ledger at {width}px")
         page.close()
     browser.close()

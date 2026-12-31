@@ -22,7 +22,7 @@ jobs:
       - name: Capture actual DEVTEST screenshots
         env:
           COGS_PREVIEW_DIR: ${{ runner.temp }}/cogs-owner-preview
-        run: python brass-broker/devtest/tests/owner_preview.py
+        run: python brass-broker/devtest/tests/liquidator_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

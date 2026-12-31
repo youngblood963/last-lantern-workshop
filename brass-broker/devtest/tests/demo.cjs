@@ -239,7 +239,7 @@ group('holding a premium genuine watch: independent actual visits, worthwhile up
  reset(12);
  const report=j(`(()=>{const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);let poor=0,recovered=0,loss=0,premium=0,quotes=0,fullDay=0;for(let seed=61001;seed<62001;seed++){
  random=rng(seed);s=fresh();const x=makeInstance(lookup('watch'));Object.assign(x,{auth:2,condition:2,base:800,craft:4,value:800,paid:650});s.stock=[x];openVisit();const amounts=[];
- while(s.phase!=='closed'){if(s.phase==='buy'){pass();continue}const q=s.visit;if(q.uid!==x.uid)throw Error('same UID');amounts.push(q.opening);quotes++;if(q.opening<650)loss++;if(q.opening>=800)premium++;if(!askSale(q.max+1)||s.visit.counter!==q.max||!skipBuyer()||s.visit===q||!s.stock.includes(x))throw Error('quote persistence');}
+ while(s.phase!=='closed'){if(s.phase==='buy'){pass();continue}const q=s.visit;if(q.commission){if(q.uid!==null||!skipBuyer()||!s.stock.includes(x))throw Error('unrelated commission');continue}if(q.uid!==x.uid)throw Error('same UID');amounts.push(q.opening);quotes++;if(q.opening<650)loss++;if(q.opening>=800)premium++;if(!askSale(q.max+1)||s.visit.counter!==q.max||!skipBuyer()||s.visit===q||!s.stock.includes(x))throw Error('quote persistence');}
  if(s.served!==s.order.length)throw Error('visit count');fullDay++;if(amounts.length&&amounts[0]<650){poor++;if(amounts.slice(1).some(v=>v>650))recovered++}
  }return{poor,recovered,loss,premium,quotes,fullDay}})()`);
  assert.equal(report.fullDay,1000);assert.ok(report.poor>200&&report.recovered/report.poor>=.60&&report.loss/report.quotes>.20&&report.premium/report.quotes>.18);console.log('  premium holding outcomes '+JSON.stringify(report));
@@ -369,3 +369,5 @@ require("./expansion.cjs");
 
 require("./phase-two.cjs");
 require("./phase-three.cjs");
+
+require("./prestige.cjs");

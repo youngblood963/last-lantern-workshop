@@ -65,6 +65,8 @@ const run=vm.runInContext(`(()=>{
    while(s.day<=days&&s.phase!=='end'){
      if([5,10,15,20,30].includes(s.day))results['day'+s.day]=snapshot();
      const startDay={shop:s.shop,day:s.day,margin:gross.length,profit,fees:s.testFees,rent:rentPaid,sold:s.sold,bought:s.bought};
+     // Hold the legacy calibration to ordinary trade (wholesale has its own seeded suite).
+     if(typeof liquidatorPending==='function'&&liquidatorPending()&&!liquidatorDecline(currentBusinessId()))throw Error('supplier refusal failed');
      // Explicitly decline without generating lots, preserving the original no-auction RNG path.
      if(auctionInvitationPending()){
        if(withAuctions&&policy!=='careless'&&s.cash>=rent()+denom(30)&&s.backroom.length<backroomCapacity()){
@@ -82,6 +84,7 @@ const run=vm.runInContext(`(()=>{
        decision(policy,roll);
        if(s.revenue>prior&&target){const margin=s.revenue-prior-target.paid;profit+=margin;gross.push(margin);if(target.auth===2&&lookup(target.id).tier<=1)genuine.push(margin)}
        if(s.served===before){if(s.phase==='buy')pass();else skipBuyer();}
+       if(s.served===before&&(s.phase==='buy'||s.phase==='market'))throw Error('ordinary visitor did not advance: '+seed+' '+policy+' '+s.day);
        if(withAuctions&&s.served>0&&s.phase!=='market')for(const x of [...s.backroom])if(displayAvailable(x))moveToShelf(x.uid);
      }
      if(s.phase==='closed'){
@@ -133,3 +136,4 @@ if(process.argv.includes('--traffic-verify')){
  assert.ok(casual.earlyBusiness.dailyNetMean>0&&cautious.earlyBusiness.dailyNetMean>0&&careless.earlyBusiness.lossSales>casual.earlyBusiness.lossSales);
  assert.ok(cautious.day5.bid30>careless.day5.bid30);
 }
+

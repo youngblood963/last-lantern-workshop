@@ -87,7 +87,7 @@ group('auction insufficient funds, full backroom, full shelves, skip via normal 
  reset(3);r('s.day=3;s.cash=290;openAuction();render()');const before=state();no('raiseLot(currentLot().id,currentLot().bid)');assert.deepEqual(state(),before);
  r('s.cash=2000;s.backroom=Array.from({length:12},()=>makeInstance(lookup("vase")));render()');const full=state();no('raiseLot(currentLot().id,currentLot().bid)');assert.deepEqual(state(),full);
  r('s.stock=Array.from({length:6},()=>makeInstance(lookup("watch")));render()');no('moveToShelf(s.backroom[0].uid)');assert.equal(state().backroom.length,12);
- r('s.stock.pop();render()');yes('moveToShelf(s.backroom[0].uid)');assert.equal(state().stock.length,6);assert.equal(state().backroom.length,11);assert.equal(r('bidAllowed(currentLot())'),true);
+ r('s.stock.pop();render()');yes('moveToShelf(s.backroom[0].uid)');assert.equal(state().stock.length,6);assert.equal(state().backroom.length,11);assert.equal(r('bidAllowed(currentLot())'),false);r('s.stock.pop();render()');yes('moveToShelf(s.backroom[0].uid)');assert.equal(state().backroom.length,10);assert.equal(r('bidAllowed(currentLot())'),true);
  // Ordinary first visit closes the window; all unbid lots are skipped.
  setter();yes('pass()');assert.equal(r('auctionEligible()'),false);assert.ok(state().auctions[0].lots.every(l=>l.status==='skipped'));assert.equal(r('openAuction()'),null);assert.equal(r('valid(s)'),true);
  r('s.day=6;s.served=0;s.minute=480;openVisit();render()');assert.equal(r('auctionEligible()'),true);r('openAuction()');assert.equal(state().auctions.length,2);assert.equal(r('valid(s)'),true);

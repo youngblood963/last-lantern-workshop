@@ -71,10 +71,10 @@ group('completed restorations transfer to chosen rooms, survive reload, and retu
  r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('buyResidence("mansion")');
  const cash=r('s.cash'),xp=r('s.xp');
  for(const x of items)yes('moveHome('+JSON.stringify(x.uid)+',2)');
- assert.equal(r('homeRooms()[2].length'),3);assert.equal(r('s.empire.home.collection.filter(isOversized).length'),3);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
+ assert.equal(r('homeRooms()[2].length'),1);assert.equal(r('s.empire.home.collection.filter(isOversized).length'),5);assert.equal(r('homeRooms()[0].length'),0);assert.equal(r('availableRestored().length'),0);
  for(const x of items){const id=JSON.stringify(x.id),uid=JSON.stringify(x.uid);assert.deepEqual(j('s.empire.home.collection.find(x=>x.uid==='+uid+')'),x);assert.equal(r('s.restoration.completed['+id+'].item'),null);no('authorizeRestored('+id+',true)');no('restoreCollectible('+id+')')}
  assert.equal(r('s.cash'),cash);assert.equal(r('s.xp'),xp);assert.equal(r('valid(s)'),true);r('render()');const before=state();({context,els}=load());assert.deepEqual(state(),before);
- const x=items[0],uid=JSON.stringify(x.uid),id=JSON.stringify(x.id);yes('moveHomeToRoom('+uid+',3)');assert.equal(r('homeRoomIndex('+uid+')'),3);
+ const x=items.find(x=>x.id==='rest_nightingale'),uid=JSON.stringify(x.uid),id=JSON.stringify(x.id);yes('moveHomeToRoom('+uid+',3)');assert.equal(r('homeRoomIndex('+uid+')'),3);
  r('s.backroom=Array.from({length:backroomCapacity()},()=>makeInstance(catalog[0]))');yes('returnHome('+uid+')');assert.deepEqual(j('s.restoration.completed['+id+'].item'),x);assert.equal(r('s.restoration.completed['+id+'].offered'),false);assert.equal(r('valid(s)'),true);
  yes('moveHome('+uid+',2)');assert.equal(r('valid(s)'),true);
  r('const bad=JSON.parse(JSON.stringify(s));bad.restoration.completed['+id+'].item=bad.empire.home.collection.find(x=>x.uid==='+uid+')');no('valid(bad)');
@@ -118,7 +118,20 @@ group('oversized presentation is independent of value, capacity and favorite own
  for(const id of ['ceremonial_shield', 'etched_copper_relief', 'imperial_gem_mosaic', 'rose_medallion'])assert.equal(r('oversizedWallMount.has('+JSON.stringify(id)+')'),true);
  for(const id of ['marble_bust','mechanical_fish_tank','part_rose_roundel','part_rose_stand','part_throne_linkage'])assert.equal(r('oversizedWallMount.has('+JSON.stringify(id)+')'),false);
  for(const id of ['part_rose_roundel','part_rose_stand','part_throne_linkage'])assert.ok(r('lookup('+JSON.stringify(id)+').component'));
- assert.equal(r('oversizedMerchandise.size'),23);
+ for(const id of ['clockworkdragon', 'imperial_elephant', 'rest_ballet', 'rest_orrery', 'automated_puppet_stage', 'bronze_stallion', 'marble_urn', 'silver_candelabrum', 'jeweled_reliquary', 'voss_batik_panel']){
+  const g='lookup('+JSON.stringify(id)+')';
+  assert.equal(r('merchandiseDisplay('+g+')'),'oversized');
+  assert.equal(r('glassCaseEligible('+g+')'),false);
+  assert.equal(r('photographedStock({id:'+JSON.stringify(id)+'})'),true);
+ }
+ assert.equal(r('oversizedMerchandise.size'),33);
+ assert.equal(r("oversizedScene(lookup('voss_batik_panel')).children[0].className"),'oversized-object wall-mounted');
+ for(const id of ['bronze_stallion','marble_urn','jeweled_reliquary','marble_bust']){
+  const scene='oversizedScene(lookup('+JSON.stringify(id)+'))';
+  assert.equal(r(scene+'.children[0].className'),'display-pedestal');
+  assert.equal(r(scene+'.children[1].className'),'oversized-object pedestal-mounted');
+ }
+ for(const id of ['locomotive','printing_press','steam_fire_pump','ivory_folding_screen','drawbridge_model','part_ballet_stage','part_orrery_base'])assert.equal(r('merchandiseDisplay(lookup('+JSON.stringify(id)+'))'),'ordinary');
  assert.equal(r("merchandiseDisplay(lookup('part_throne_base'))"),'oversized');
  assert.equal(r("merchandiseDisplay(lookup('locomotive'))"),'ordinary');
  assert.equal(r("merchandiseDisplay(lookup('grand_yacht'))"),'estate');

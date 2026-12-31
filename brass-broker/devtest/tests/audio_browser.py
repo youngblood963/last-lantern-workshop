@@ -36,6 +36,33 @@ def enter_game(page):
     page.locator('#game-shell').wait_for(state='visible')
 def audio_wait(page,title):
     page.wait_for_function("""title=>window.CogsAudio.track===title&&CogsAudio.media?.dataset.cogsTrack===title&&!CogsAudio.media.paused&&CogsAudio.media.volume>0""",arg=title,timeout=12000)
+def close_showroom(page):
+    # Opening a full-size antique inspection is a real modal; audio tests
+    # must resolve it before interacting with the underlying trade controls.
+    if page.locator('#dialog.oversized-inspection').is_visible():
+        page.locator('#dialog-close').click()
+        page.locator('#dialog').wait_for(state='hidden')
+
+def resolve_opening(page, skip_auction=True):
+    if page.evaluate('liquidatorPending()'):
+        assert page.evaluate('liquidatorDecline(currentBusinessId())')
+    if skip_auction and page.evaluate('auctionInvitationPending()'):
+        assert page.evaluate("chooseAuctionInvitation('skip')")
+    if page.evaluate('merchantPending()'):
+        assert page.evaluate('chooseMerchant(false)')
+    close_showroom(page)
+
+def finish_business_day(page):
+    resolve_opening(page)
+    # A blocked customer action must fail immediately, not hang the runner.
+    page.evaluate("""()=>{for(let guard=0;s.phase!=='closed';guard++){
+        if(guard>=30)throw Error('Business day failed to advance');
+        const before=s.served;
+        if(s.phase==='buy')pass();else skipBuyer();
+        if(s.phase!=='closed'&&s.served===before)throw Error('Customer visit did not advance');
+    }render()}""")
+    close_showroom(page)
+
 def test_audio():
     with sync_playwright() as p:
         opts={}
@@ -56,11 +83,13 @@ def test_audio():
             page.locator('#audio-close').click()
             page.evaluate("""()=>{window._cues=[];const real=CogsAudio.effect;CogsAudio.effect=(...names)=>{_cues.push(...names);return real(...names)}}""")
             enter_game(page);audio_wait(page,'Clockwork Alley')
-            assert page.evaluate("_cues.filter(x=>x==='door').length===1")
+            resolve_opening(page)
+            page.wait_for_function("_cues.filter(x=>x==='door').length===1", timeout=10000)
             page.wait_for_function("CogsAudio.cueMedia?.dataset.cogsCue==='door'&&CogsAudio.cueMedia.readyState>=2",timeout=10000)
             assert page.evaluate("Math.abs(CogsAudio.cueMedia.volume-.6)<.01")
             # Event tests use a temporary state snapshot, then restore the actual campaign.
             page.evaluate("""()=>{window._beforeSfx=structuredClone(s);CogsAudio.stopCues();_cues.length=0;render();render();pass()}""")
+            close_showroom(page)
             assert page.evaluate("!_cues.includes('door')&&!_cues.includes('register')")
             assert page.evaluate("""()=>{s.cash=50000;s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';return buy(s.visit.ask)}""")
             assert page.evaluate("_cues.filter(x=>x==='register').length===1")
@@ -71,6 +100,7 @@ def test_audio():
             page.evaluate("""()=>{s=_beforeSfx;CogsAudio.stopCues();_cues.length=0;render(true)}""")
             page.evaluate('window._shopMusic=CogsAudio.media')
             page.evaluate('()=>{s.visit=sellerQuote(person(),makeInstance(lookup("watch")));s.phase="buy";render();pass();render()}')
+            close_showroom(page)
             page.wait_for_timeout(250)
             assert page.evaluate('CogsAudio.media===window._shopMusic&&CogsAudio.media.currentTime>0')
             for ident in ('#journal-button','#backroom-button'):
@@ -102,7 +132,7 @@ def test_audio():
             page.wait_for_function("CogsAudio.media.currentTime<3&&CogsAudio.media===window._shopMusic",timeout=10000)
             # At home after closing, verify exact uploaded song and continuous newspaper reading.
             page.evaluate('window._beforeEvening=JSON.parse(JSON.stringify(s))')
-            page.evaluate("()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}")
+            finish_business_day(page)
             page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             assert page.evaluate("CogsAudio.media.loop && Math.abs(CogsAudio.media.volume-.42)<.01")
@@ -111,15 +141,19 @@ def test_audio():
             page.locator('#dialog-close').click()
             audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start Next Business Day',exact=True).click()
+            resolve_opening(page)
             page.locator('#dialog').wait_for(state='hidden');audio_wait(page,'Clockwork Alley')
             page.evaluate('s=_beforeEvening;render(true)')
             # Real relocation path, not direct soundtrack selection.
-            page.evaluate("""()=>{s.cash=8500;s.xp=250;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
+            page.evaluate("s.cash=8500;s.xp=250")
+            finish_business_day(page)
             page.get_by_role('button',name='Accept & Relocate').click()
+            close_showroom(page)
             page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start Next Business Day').click()
             audio_wait(page,'Antique Curiosities')
+            resolve_opening(page)
             assert page.evaluate("s.shop==='shop-2'&&CogsAudio.media!==window._shopMusic")
             page.evaluate('window._gearMusic=CogsAudio.media')
             page.locator('#workbench-button').click()
@@ -129,6 +163,7 @@ def test_audio():
             assert page.locator('#audio-dialog').is_visible()
             page.locator('#audio-close').click();assert page.locator('#dialog').is_visible();page.locator('#dialog-close').click()
             page.evaluate("window._gearMusic=CogsAudio.media;s.day=3;s.served=0;s.minute=480;openVisit();render()")
+            resolve_opening(page, skip_auction=False)
             assert page.get_by_role('button',name='Attend Auction',exact=True).is_visible()
             page.get_by_role('button',name='Attend Auction',exact=True).click()
             assert page.evaluate('CogsAudio.media===window._gearMusic')
@@ -151,18 +186,26 @@ def test_audio():
             page.locator('#new-game-no').click();assert page.evaluate('localStorage.getItem(SAVE)')==raw
             page.screenshot(path=f'/tmp/cogs-menu-{width}.png')
             enter_game(page);audio_wait(page,'Antique Curiosities')
+            resolve_opening(page)
             assert page.evaluate("s.shop==='shop-2'&&CogsAudio.preferences.music===42&&CogsAudio.preferences.effects===23")
             # Take the real Tier III relocation path and ensure subsequent renders do not restore Tier II music.
-            page.evaluate("""()=>{s.cash=40000;s.xp=500;while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}render()}""")
+            page.evaluate("s.cash=40000;s.xp=500")
+            finish_business_day(page)
             page.get_by_role('button',name='Accept & Relocate').click()
+            close_showroom(page)
             page.get_by_role('button',name='Pay Rent & Return Home').click()
             audio_wait(page,'The Clockwork Evening')
             page.get_by_role('button',name='Start Next Business Day').click()
             audio_wait(page,'The Gilded Vault')
             assert page.evaluate("s.shop==='shop-3'&&CogsAudio.media.loop&&Math.abs(CogsAudio.media.volume-.42)<.01")
+            # Resolve a sealed opening visit, if scheduled, then mandatory auction invitation.
+            if page.evaluate('liquidatorPending()'):
+                assert page.evaluate('liquidatorDecline(currentBusinessId())')
+            close_showroom(page)
             # On an auction morning the mandatory invitation must be resolved before opening the shop's portfolio.
             if page.get_by_role('button',name='Skip Auction',exact=True).is_visible():
                 page.get_by_role('button',name='Skip Auction',exact=True).click()
+            close_showroom(page)
             page.locator('#dialog').wait_for(state='hidden')
             page.evaluate("""()=>{window._cues=[];const real=CogsAudio.effect;CogsAudio.effect=(...names)=>{_cues.push(...names);return real(...names)};portfolioDialog();portfolioDialog()}""")
             assert page.evaluate("_cues.filter(x=>x==='book-open').length===1")

@@ -17,7 +17,7 @@
     if(confirmation.open)confirmation.close();
     document.getElementById('game-brand-slot').append(logo);
     start.hidden=true;opening.hidden=true;game.hidden=false;window.CogsAudio.location(s.shop);
-    render(true);if(!newGame&&s.evening?.day===s.day)homeDialog();if(!newGame&&auctionToday()&&!auctionToday().departed&&(currentLot()||auctionToday().review))auctionDialog();if(newGame){game.hidden=true;resetSceneCues();window.CogsAudio.stopCues();queueShopDoor()}hadSavedProgress=true;savedPayloadPresent=true;
+    render(true);if(!newGame&&s.evening?.day===s.day)homeDialog();if(!newGame&&auctionToday()&&!auctionToday().departed&&(currentLot()||auctionToday().review))auctionDialog();if(newGame){resetSceneCues();window.CogsAudio.stopCues();queueShopDoor()}hadSavedProgress=true;savedPayloadPresent=true;
   }
   function scene(){
     panel.replaceChildren();

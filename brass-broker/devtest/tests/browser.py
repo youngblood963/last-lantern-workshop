@@ -2,10 +2,18 @@ from pathlib import Path
 from io import BytesIO
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
-import os
+import os, base64
 from audio_browser import setup_audio_routes, enter_game
 
 file=Path(__file__).resolve().parents[1]/'index.html'
+
+def phase2_preview(page,label):
+    if os.environ.get('GITHUB_EVENT_NAME')!='pull_request':return
+    pic=Image.open(BytesIO(page.screenshot(animations='disabled'))).convert('RGB')
+    pic.thumbnail((1000,700),Image.Resampling.LANCZOS)
+    buf=BytesIO();pic.save(buf,format='JPEG',quality=75)
+    encoded=base64.b64encode(buf.getvalue()).decode()
+    for i in range(0,len(encoded),4096):print(f'COGS_PREVIEW {label} {i//4096:03d} {encoded[i:i+4096]}')
 
 def draw(locator,filename):
     assert locator.is_visible(),filename
@@ -191,6 +199,7 @@ with sync_playwright() as p:
     page.locator('.auction-room').screenshot(path='/tmp/bank-room-mobile.png')
     assert page.locator('.auction-box button').count()==0
     assert page.locator('#auction-countdown').is_visible()
+    phase2_preview(page,'phase2-bank')
     page.evaluate('currentLot().ceiling=currentLot().opening')
     page.get_by_role('button',name='Raise to',exact=False).click()
     assert page.evaluate("currentLot().live.leader==='player'")
@@ -323,6 +332,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Maybe Later').click()
     page.get_by_role('button',name='Pay Rent & Return Home').click()
     assert page.evaluate('s.evening.day===4&&s.cash===7850')
+    phase2_preview(page,'phase2-home')
     page.get_by_role('button',name='Start Next Business Day').click()
     assert page.evaluate("s.day===5&&s.cash===7850&&s.shop==='rusty-cog'&&s.shopInvitation.choice==='later'")
     page.get_by_role('button',name='Upgrades',exact=True).click()
@@ -348,6 +358,7 @@ with sync_playwright() as p:
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-mobile.png')
     page.set_viewport_size({'width':1440,'height':900})
     page.locator('.estate-room').screenshot(path='/tmp/estate-room-desktop.png')
+    phase2_preview(page,'phase2-estate')
     page.evaluate('currentLot().ceiling=currentLot().opening')
     page.get_by_role('button',name='Raise to',exact=False).click()
     page.wait_for_function("auctionToday().lots[0].status==='won'",timeout=8000)

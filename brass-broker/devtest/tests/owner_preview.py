@@ -78,5 +78,45 @@ with sync_playwright() as p:
         page.screenshot(path=str(out/f"pedestal-home-{width}.png"),animations="disabled")
         assert not errors, errors
         print(f"PASS round three: all nine displayed with decoded artwork; mounts verified at {width}px")
+        # Mansion estate: real transfers, full physical destinations and all eight sprites.
+        page.evaluate("""()=>{
+            s=fresh();s.shop='shop-3';s.cash=150000;s.xp=300;
+            Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();
+            s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;
+            if(!buyResidence('mansion'))throw Error('mansion upgrade failed');
+            for(const id of ['grand_organ','automaton','clockworkdragon','gilded_harp','grand_motorcar','grand_motorcycle','grand_carriage','grand_yacht','grand_flyer']){
+                const x=makeInstance(lookup(id));s.backroom.push(x);if(!moveHome(x.uid))throw Error('transfer failed '+id);
+            }
+            if(!valid(s))throw Error('invalid mansion fixture');
+            homeDialog()
+        }""")
+        assert page.get_by_text('Photo album',exact=True).count()==0
+        assert page.get_by_role('button',name='Motor House · 2/2').is_visible()
+        assert page.get_by_role('button',name='Private Exhibition Gallery · 4/4').is_visible()
+        for destination, num, sprite_num in [('gallery',4,1),('garage',2,2),('railway',1,1),('harbor',1,1),('hangar',1,1)]:
+            page.evaluate("key=>homeEstateDialog(0,key)",destination)
+            assert page.locator('.estate-room .estate-sprite,.estate-room .oversized-object').count()==num
+            assert page.locator('.estate-room .estate-sprite img').count()==sprite_num
+            assert page.locator('.estate-room .estate-sprite img').evaluate_all("async imgs=>{await Promise.all(imgs.map(x=>x.decode()));return imgs.every(x=>x.naturalWidth>0)}")
+            assert page.locator('.estate-room .estate-photo').count()==0
+            await_room = page.locator('.estate-room')
+            assert await_room.evaluate(r"""async e=>{const u=getComputedStyle(e).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];const i=new Image();i.src=u;await i.decode();return i.naturalWidth>0}""")
+            if width==1440 or destination in ['garage','gallery','hangar']:
+                page.screenshot(path=str(out/f"mansion-{destination}-{width}.png"),animations="disabled")
+        page.locator('.estate-room .estate-sprite').click()
+        assert page.get_by_text('Ownership certificate',exact=False).is_visible()
+        assert page.locator('img.estate-inspection-art').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+        page.get_by_role('button',name='Back',exact=True).click()
+        for item_id, target in [('grand_dirigible',.73),('grand_airship',.94)]:
+            page.evaluate("""id=>{const x=makeInstance(lookup(id));s.backroom.push(x);if(moveHome(x.uid))throw Error('second aircraft accepted');const prior=estateItems('hangar')[0];if(!returnHome(prior.uid)||!moveHome(x.uid))throw Error('replace aircraft failed');homeEstateDialog(0,'hangar')}""",item_id)
+            assert page.locator('.estate-room .estate-sprite').count()==1
+            assert page.locator('.estate-room .estate-sprite img').evaluate("async img=>{await img.decode();return img.naturalWidth>0}")
+            ratio=page.locator('.estate-room .estate-sprite').evaluate("e=>e.offsetWidth/e.parentElement.clientWidth")
+            assert abs(ratio-target)<.02
+            if width==1440 or item_id=='grand_airship':
+                page.screenshot(path=str(out/f"mansion-{item_id}-{width}.png"),animations="disabled")
+        assert page.evaluate("valid(s)")
+        assert not errors, errors
+        print(f"PASS mansion dedicated destinations, both road vehicles, filled gallery, three aircraft sizes, sprite inspection, blocked second aircraft and replacement: {width}px")
         page.close()
     browser.close()

@@ -51,8 +51,37 @@ group('custom bid settles with one debit, bounded by player reserve',()=>{
 
 group('residential progression unlocks exact 4/12/24 protected capacity and each room displays its mounts',()=>{
  reset(942);r("s.shop='shop-3';s.cash=150000;s.xp=270;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");
- assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);assert.deepEqual(j('residenceDefs.map(residenceCollectionCapacity)'),[4,14,28]);
+ assert.deepEqual(j('residenceDefs.map(residenceCapacity)'),[4,12,24]);assert.deepEqual(j('residenceDefs.map(residenceCollectionCapacity)'),[4,14,33]);
  yes('buyResidence("townhouse")');yes('buyResidence("mansion")');no('buyResidence("mansion")');assert.equal(r('s.cash'),60000);r("s.empire.home.collection=Array.from({length:24},(_,i)=>makeInstance(i<20?catalog[i]:grandCatalog[i-20]));homeDialog(2)");assert.equal(r('valid(s)'),true);assert.equal(r('s.empire.home.collection.length'),24);
+});
+group('mansion uses independent visible estate pools, exact routes and safe transfers',()=>{
+ reset(1974);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");yes('buyResidence("mansion")');
+ assert.deepEqual(j('estateDestinations.map(q=>q.capacity)'),[4,2,1,1,1]);
+ assert.deepEqual(j('grandCatalog.map(g=>[g.id,estateDestination({id:g.id}).key])'),[['grand_motorcar','garage'],['grand_motorcycle','garage'],['grand_organ','gallery'],['grand_carriage','railway'],['grand_yacht','harbor'],['grand_flyer','hangar'],['grand_dirigible','hangar'],['grand_airship','hangar']]);
+ assert.equal(r("estateDestination({id:'locomotive'})"),null);
+ r("var put=id=>{const x=makeInstance(lookup(id));s.backroom.push(x);return x.uid}");
+ for(const id of ['grand_motorcar','grand_motorcycle','grand_carriage','grand_yacht','grand_flyer','grand_organ','automaton','clockworkdragon','gilded_harp'])yes('moveHome(put('+JSON.stringify(id)+'))');
+ assert.equal(r('estateItems("gallery").length'),4);assert.equal(r('estateItems("garage").length'),2);assert.equal(r('mansionPending().length'),0);
+ for(const id of ['grand_motorcar','grand_carriage','grand_yacht','grand_airship','imperial_elephant']){
+  const uid=r('put('+JSON.stringify(id)+')'),before=state();assert.ok(r('homeTransferReason(s.backroom.find(x=>x.uid==='+JSON.stringify(uid)+')).includes("full")'));no('moveHome('+JSON.stringify(uid)+')');assert.deepEqual(state(),before);
+ }
+ r("s.backroom=[];for(let i=0;i<24;i++){const uid=put('watch');if(!moveHome(uid))throw Error('ordinary mount '+i)}");
+ assert.equal(r('s.empire.home.collection.length'),33);assert.equal(r('homeRooms().flat().length'),24);assert.equal(r('valid(s)'),true);r('homeEstateDialog(0,"garage")');assert.equal(els.get('dialog-body').children[1].children.filter(x=>String(x.className).includes('estate-sprite')).length,2);
+ r('homeEstateDialog(0,"gallery")');assert.equal(els.get('dialog-body').children[1].children.filter(x=>String(x.className).includes('oversized-object')||String(x.className).includes('estate-sprite')).length,4);
+ const flyer=r('estateItems("hangar")[0].uid');r('s.backroom=Array.from({length:backroomCapacity()},()=>makeInstance(catalog[0]))');const before=state();no('returnHome('+JSON.stringify(flyer)+')');assert.deepEqual(state(),before);r('s.backroom.pop()');yes('returnHome('+JSON.stringify(flyer)+')');yes('moveHome(put("grand_airship"))');assert.equal(r('estateItems("hangar")[0].id'),'grand_airship');assert.equal(r('valid(s)'),true);
+ r('render()');const save=state();({context,els}=load());assert.deepEqual(state(),save);
+});
+group('legacy mansion conflicts and townhouse upgrade preserve protected items and require explicit resolution',()=>{
+ reset(1975);r("s.shop='shop-3';s.cash=150000;s.xp=300;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();ensureEmpire();s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;render()");
+ yes('buyResidence("townhouse")');r("var put2=id=>{const x=makeInstance(lookup(id));s.backroom.push(x);return x.uid}");
+ for(const id of ['grand_flyer','grand_dirigible','grand_airship','gilded_harp','automaton','clockworkdragon','imperial_elephant','grand_organ','watch'])yes('moveHome(put2('+JSON.stringify(id)+'))');
+ const prior=j('s.empire.home.collection');yes('buyResidence("mansion")');assert.deepEqual(j('s.empire.home.collection'),prior);assert.equal(r('mansionPending().length'),3);assert.equal(r('valid(s)'),true);
+ r('render()');const migrated=state();({context,els}=load());assert.deepEqual(state(),migrated);assert.equal(r('mansionPending().length'),3);
+ r("mansionResolutionDialog()");assert.equal(els.get('dialog-title').textContent,'Resolve estate placements');
+ r("s.backroom.push(makeInstance(lookup('watch')))");const blocked=state();no('moveHome(s.backroom.at(-1).uid)');assert.deepEqual(state(),blocked);
+ const pending=j('mansionPending()');for(const x of pending)yes('returnHome('+JSON.stringify(x.uid)+')');assert.equal(r('mansionPending().length'),0);
+ for(const x of prior){const copy=j('[...s.empire.home.collection,...s.backroom].find(x=>x.uid==='+JSON.stringify(x.uid)+')');assert.deepEqual(copy,x)}
+ assert.equal(r('valid(s)'),true);yes('moveHome(s.backroom.find(x=>x.id==="watch").uid)');no('buyResidence("mansion")');
 });
 group('contextual referral consumes rival daily allowance and preserves save',()=>{
  reset(941);r("ensureEmpire();s.empire.seed=0;openVisit();render()");

@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 from zipfile import ZipFile
 
-from release import asset_url, manifest, stage
+from release import asset_url, manifest, private_route127_path, stage
 
 ROUTE_MAP_SHA = '98389df68fd6c1d3efd6ff714b0fcba9f2fcd1f0254013e09eb9bb5828d3ddf0'
 ROUTE_PREFIXES = ('route127/devtest/', 'route127/playtest/')
@@ -74,9 +74,12 @@ def selected(root):
         raise ValueError('Route 127 verified inventory differs from the exact handoff URLs.')
     legacy = manifest(docs / 'route127-legacy-public-artwork.csv')
     shared = manifest(docs / 'shared-public-artwork.csv')
+    # Keep historical receipts intact, but exclude anything outside the public
+    # Pages boundary. Later additions still undergo strict manifest validation.
     # Veiled Moon's service worker keeps its offline deck on the site origin.
     verified = {row['path']: row for row in runtime + legacy + shared
-                if row['project'] != 'veiled-moon'}
+                if row['project'] != 'veiled-moon'
+                and not private_route127_path(Path(row['path']))}
     extensions = docs / 'direct-artwork-extensions.csv'
     if extensions.exists():
         updates = manifest(extensions)

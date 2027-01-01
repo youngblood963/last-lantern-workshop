@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import direct_candidate
 import release
 import validate_pages
 
@@ -124,6 +125,21 @@ class ReleaseTest(unittest.TestCase):
             self.assertTrue((self.root / directory / 'sample.webp').is_file())
         for directory in public:
             self.assertTrue((output / directory / 'sample.webp').is_file())
+
+    def test_historical_receipts_do_not_reintroduce_private_artwork(self):
+        public_row = {**self.row, 'path': 'route127/playtest/sample.webp', 'project': 'Route 127'}
+        private_rows = [{**self.row, 'path': f'{directory}/sample.webp', 'project': 'Route 127'}
+                        for directory in ('route127/private-playtest', 'route127/backend',
+                                          'route127/online-game', 'Route127/Online-Game')]
+        shared = [self.row, *private_rows]
+        manifests = {'migration-artwork.csv': [public_row],
+                     'route127-legacy-public-artwork.csv': [],
+                     'shared-public-artwork.csv': shared}
+        with patch.object(direct_candidate, 'routes',
+                          return_value={public_row['path']: release.asset_url(public_row)}), \
+                patch.object(direct_candidate, 'manifest', side_effect=lambda path: manifests[path.name]):
+            self.assertEqual(direct_candidate.selected(self.root), [public_row, self.row])
+        self.assertEqual(shared, [self.row, *private_rows])
 
     def test_pages_validator_rejects_each_private_route127_tree(self):
         for directory in ('route127/private-playtest', 'route127/backend', 'route127/online-game'):

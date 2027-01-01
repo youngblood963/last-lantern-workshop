@@ -7,7 +7,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from direct_candidate import LOCAL_STENCIL, selected
-from release import PUBLISHED_BUDGET, asset_url
+from release import PUBLISHED_BUDGET, asset_url, private_route127_path
 
 ENTRIES = ('index.html', 'route127/devtest/index.html', 'route127/playtest/index.html',
            'neon-in-the-snow/devtest/index.html', 'veiled-moon/index.html',
@@ -45,6 +45,9 @@ def require(condition, message):
 
 
 def validate(site, source):
+    files = list(site.rglob('*'))
+    require(not any(private_route127_path(path.relative_to(site)) for path in files),
+            'Private Route 127 files leaked into Pages.')
     require((site / 'CNAME').read_text().strip() == 'lastlanternworkshop.com',
             'The staged custom domain was changed.')
     resolver = (site / 'artwork-hosting.js').read_text()
@@ -104,7 +107,6 @@ def validate(site, source):
     css = (site / 'route127/playtest/traveler_panels.css').read_text()
     require("mask-image:url('assets/ui/stencil-wear.svg')" in css,
             'The location plate and sidebar need the same-origin stencil mask.')
-    files = list(site.rglob('*'))
     require(not any(path.is_symlink() for path in files), 'The Pages tree contains a symlink.')
     size = sum(path.stat().st_size for path in files if path.is_file())
     require(size < PUBLISHED_BUDGET, f'The site exceeds the {PUBLISHED_BUDGET:,}-byte limit.')

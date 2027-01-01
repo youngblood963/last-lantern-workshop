@@ -5,7 +5,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {randomUUID}=require('node:crypto');
 const origin=process.env.R127_ACCEPTANCE_ORIGIN||'https://route127-r14-private-playtest.youngblood963.workers.dev';
-assert(['https://route127-r14-private-playtest.youngblood963.workers.dev','https://localhost:8787'].includes(origin),'Development targets only');
+// Require an exact HTTPS origin. Reject credentials, paths, queries and fragments.
+const target=new URL(origin);
+const allowedOrigins=new Set(['https://route127-r14-private-playtest.youngblood963.workers.dev','https://localhost:8787']);
+assert(allowedOrigins.has(target.origin)&&origin===target.origin,'Development targets only');
 const local=origin==='https://localhost:8787';
 console.log(local?'LOCAL acceptance only; no hosted result implied':'LIVE hosted development acceptance');
 const gate=JSON.parse(fs.readFileSync(process.env.R127_TESTER_CREDENTIAL_FILE,'utf8'));

@@ -1,6 +1,7 @@
+const inlineScript=require('./helpers/inline-script.cjs');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
 const file=process.argv[2]||path.join(__dirname,'../index.html'),count=Number(process.argv[3]||300),startSeed=Number(process.argv[4]||10001),days=Number(process.argv[5]||15);
-const html=fs.readFileSync(file,'utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const html=fs.readFileSync(file,'utf8'),js=inlineScript(html);
 class Element{constructor(){this.style={setProperty(){}};this.attrs={};this.classList={add(){},toggle(){}};this.children=[];this.offsetWidth=100;this.textContent='';this.open=false}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}setAttribute(k,v){this.attrs[k]=v}showModal(){this.open=true}close(){this.open=false}}
 const els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));
 const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:()=>null,setItem(){}}});

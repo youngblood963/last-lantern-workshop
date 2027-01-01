@@ -1,3 +1,4 @@
+const inlineScript=require('./helpers/inline-script.cjs');
 // Run: node brass-broker/devtest/tests/valuation-audit.cjs [baseline.html] [revised.html]
 // Uses the actual embedded engine, not a separate pricing model. No live saves are touched.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
@@ -8,7 +9,7 @@ class Element{constructor(){this.style={setProperty(){}};this.attrs={};this.clas
 function engine(file){
  const html=fs.readFileSync(file,'utf8'),els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()])),storage=new Map();
  const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});
- vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+ vm.runInContext(inlineScript(html),context);
  return t=>vm.runInContext(t,context);
 }
 function sample(run){return JSON.parse(run(`JSON.stringify((()=>{

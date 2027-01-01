@@ -6,8 +6,8 @@ import os
 game = Path(__file__).resolve().parents[1] / "index.html"
 out = Path(os.environ.get("COGS_PREVIEW_DIR", "/tmp/cogs-owner-preview"))
 out.mkdir(parents=True, exist_ok=True)
-shops = [('rusty-cog', 3, 500), ('iron-exchange', 3, 500), ('shop-2',4,1200),
-         ('brass-emporium',4,1200), ('shop-3',6,2500), ('imperial-cabinet',6,2500)]
+shops = [('rusty-cog', 3, 500), ('iron-exchange', 3, 500), ('shop-2',4,1100),
+         ('brass-emporium',4,1100), ('shop-3',6,2500), ('imperial-cabinet',6,2500)]
 fixture = """id=>{s=fresh();s.shop=businessDef(id).tier;s.cash=25000;s.day=1;ensureEmpire();const e=s.empire;e.active=id;for(const d of businessDefs){const b=e.businesses[d.id];b.owner='player';b.status=d.id===id?'managed':'idle';b.cash=b.openingCapital=10000;b.revenue=b.cost=b.expenses=b.allocated=b.withdrawn=0;b.employee=null;b.stock=[];b.backroom=[];b.favorites=[]}const staff=e.businesses[id==='rusty-cog'?'iron-exchange':'rusty-cog'];staff.status='operating';staff.employee={kind:'experienced',xp:300};staff.workingCapital=10000;ensureLiquidator();s.day=2;s.served=0;s.minute=480;s.visit=null;liquidatorOpening();Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));openVisit();document.getElementById('start-screen').hidden=true;document.getElementById('game-shell').hidden=false;render(true)}"""
 with sync_playwright() as p:
     executable = os.environ.get("CHROMIUM_EXECUTABLE")

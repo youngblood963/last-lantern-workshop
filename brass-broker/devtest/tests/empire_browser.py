@@ -165,6 +165,30 @@ with sync_playwright() as p:
         assert page.evaluate('valid(s)')
         assert page.evaluate('availableRestored().length')==0
         print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')
+        # Every estate image is fully framed at both desktop and mobile widths.
+        for item in page.evaluate('grandCatalog.map(g=>[g.id,estateDestination(g).key])'):
+            page.evaluate("""([id,room])=>{s.empire.home.collection=[makeInstance(lookup(id))];homeEstateDialog(0,room)}""",item)
+            scene=page.locator('.mansion-estate-room')
+            sprite=scene.locator('.estate-sprite img')
+            sprite.evaluate('im=>im.decode()')
+            bounds=sprite.evaluate("""im=>{const a=im.getBoundingClientRect(),b=im.closest('.mansion-estate-room').getBoundingClientRect();return {left:a.left-b.left,right:b.right-a.right,top:a.top-b.top,bottom:b.bottom-a.bottom,width:a.width,height:a.height}}""")
+            assert min(bounds['left'],bounds['right'],bounds['top'],bounds['bottom'])>=-1 and bounds['width']>0 and bounds['height']>0,(item,bounds)
+            if item[0]=='grand_yacht':
+                preview(scene,f'waterfront-scale-{width}')
+                scene.locator('.estate-sprite').click()
+                detail=page.locator('.estate-detail-scroll')
+                detail.locator('img').evaluate('im=>im.decode()')
+                assert page.get_by_text('Ownership certificate',exact=False).count()==1
+                if width==390:
+                    assert detail.evaluate('e=>e.scrollWidth>e.clientWidth')
+                    assert detail.evaluate('e=>{e.scrollLeft=e.scrollWidth;return e.scrollLeft>0}')
+                assert page.locator('#dialog').evaluate('e=>e.scrollWidth<=e.clientWidth+2')
+                page.get_by_role('button',name='Back',exact=True).click()
+                assert scene.locator('.estate-sprite.grand_yacht').count()==1
+        # Align the visible (nontransparent) bottom of every floor sprite.
+        floors=page.evaluate("""()=>{const out=[];for(const id of oversizedMerchandise){const g=lookup(id);if(oversizedWallMount.has(id)||oversizedPedestal.has(id))continue;for(const cap of [0,2,4]){const scene=el('div','','oversized-room'+(cap?' residential':'')+(cap===4?' gallery':''));const art=crownButton(makeInstance(g),'oversized-object','',()=>{});placeOversized(scene,art,g,50,cap);showDialog(g.name,[scene]);$('dialog').className='oversized-inspection';const a=art.getBoundingClientRect(),b=scene.getBoundingClientRect();out.push({id,cap,contact:(a.bottom-a.height*showroomBottomPad(g)-b.top)/b.height,shadow:!!scene.querySelector('.showroom-contact-shadow')})}}return out}""")
+        assert all(abs(f['contact']-.92)<.02 and f['shadow'] for f in floors),[f for f in floors if abs(f['contact']-.92)>=.02 or not f['shadow']]
+        print(f'PASS {width}x{height}: all estate sprites framed, yacht inspection scroll and every floor sprite grounded')
         # Direct toolbar banking must preserve the active transaction and clock.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();s.xp=45;render(true)}""")
         dismiss_showroom(page)

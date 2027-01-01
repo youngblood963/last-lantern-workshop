@@ -1,8 +1,9 @@
+const inlineScript=require('./helpers/inline-script.cjs');
 // Run the actual embedded quote engine. Optional baseline is a verified previous index.html.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const file=path.join(__dirname,'../index.html');
 class Element{constructor(){this.style={setProperty(){}};this.attrs={};this.classList={add(){},toggle(){}};this.children=[];this.offsetWidth=100;this.textContent='';this.open=false}append(...els){this.children.push(...els)}replaceChildren(...els){this.children=els}setAttribute(k,v){this.attrs[k]=v}showModal(){this.open=true}close(){this.open=false}}
-function engine(file){const html=fs.readFileSync(file,'utf8'),els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:()=>null,setItem(){}}});vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);return code=>vm.runInContext(code,context)}
+function engine(file){const html=fs.readFileSync(file,'utf8'),els=new Map([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],new Element()]));const context=vm.createContext({document:{getElementById:k=>els.get(k),createElement:()=>new Element()},console,localStorage:{getItem:()=>null,setItem(){}}});vm.runInContext(inlineScript(html),context);return code=>vm.runInContext(code,context)}
 // 600 independently seeded auctions per type; public bid limits, actual generated buyer quotes.
 function sample(run){return JSON.parse(run(`JSON.stringify((()=>{
  const rng=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296),out={};

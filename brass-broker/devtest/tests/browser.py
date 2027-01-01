@@ -145,6 +145,20 @@ with sync_playwright() as p:
     assert page.locator('#offer-input').input_value()=='350'
     page.reload();enter_game(page)
     assert page.locator('#offer-input').input_value()=='350'
+    # An affordable seller counter must remain available after an unaffordable offer.
+    page.evaluate("""()=>{s=fresh();s.cash=899;s.visit={kind:'buy',item:makeInstance(lookup('watch')),ask:1579,min:764,attempts:1,counter:890,presented:true};s.visit.item.appraised=true;s.phase='buy';render(true)}""")
+    assert page.locator('#offer-input').input_value()=='890'
+    assert page.locator('label[for="offer-input"]').inner_text()=='Your offer (£) · Till £899'
+    page.locator('#offer-input').fill('900')
+    before=page.evaluate('JSON.stringify(s)')
+    page.get_by_role('button',name='Make offer',exact=True).click()
+    assert page.locator('#feedback').inner_text()=='Short on Funds'
+    assert page.evaluate('JSON.stringify(s)')==before
+    page.locator('#offer-input').fill('890')
+    page.get_by_role('button',name='Make offer',exact=True).click()
+    assert page.evaluate('s.cash===9&&s.served===1&&s.stock[0].paid===890')
+    dismiss_showroom(page)
+    print('PASS short on funds feedback and affordable seller counter')
     page.evaluate("""()=>{s=fresh();s.day=7;s.cash=20000;openVisit();render(true)}""")
     page.get_by_role('button',name='Visit the Wandering Merchant').click()
     assert page.locator('.merchant-carriage').evaluate('async img=>{await img.decode();return img.naturalWidth>0}')

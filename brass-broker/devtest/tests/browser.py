@@ -255,8 +255,12 @@ with sync_playwright() as p:
     for shop in ['rusty-cog','shop-2']:
         dismiss_showroom(page)
         page.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=5000;openVisit();s.visit={kind:'buy',item:makeInstance(lookup('cufflinks')),ask:250,min:200,counter:null,attempts:0};s.phase='buy';render(true);if(!offer(250))throw Error('purchase failed')}""",shop)
+        # The next random seller can open its showroom over the cabinet.
+        dismiss_showroom(page)
         draw(page.locator('.shelf-slot.occupied'),'merchandise-extension.webp')
         page.evaluate("""()=>{const uid=s.stock[0].uid;if(!moveToBackroom(uid)||!moveToShelf(uid)||!keep(uid))throw Error('storage failed')}""")
+        dismiss_showroom(page)
+        assert not page.locator('#dialog').is_visible(), 'Unexpected modal obscures the cabinet fixture'
         draw(page.locator('#prize-art'),'merchandise-extension.webp')
         page.evaluate("""()=>{if(!returnPrize())throw Error('cabinet return failed');s.phase='market';s.visit={kind:'market',uid:s.stock[0].uid,opening:400,max:600,attempts:0,counter:null};render(true)}""")
         draw(page.locator('#counter-object'),'merchandise-extension.webp')

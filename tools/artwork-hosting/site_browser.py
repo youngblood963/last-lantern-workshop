@@ -145,6 +145,20 @@ try:
                 for target in options:
                     path=site/urlsplit(target).path.lstrip('/')
                     assert path.is_file() or (path/'index.html').is_file(), f'Broken creator destination: {target}'
+                # Inject an unapproved option, including a forced form submission.
+                blocked_target = '/__launcher_regression_target__'
+                select.evaluate('(element, target) => element.add(new Option("Unapproved", target))', blocked_target)
+                select.select_option(blocked_target)
+                assert launch.is_disabled()
+                requests = []
+                def reject_navigation(route):
+                    requests.append(route.request.url)
+                    route.fulfill(status=200, body='Unexpected navigation')
+                page.route('**' + blocked_target, reject_navigation)
+                page.locator('#launcher').dispatch_event('submit')
+                page.wait_for_timeout(100)
+                assert not requests and page.url.endswith('/creator.html')
+                page.unroute('**' + blocked_target)
                 select.select_option('/brass-broker/devtest/')
                 assert launch.is_enabled()
                 # Validate launcher targets and enabled action without entering any game.

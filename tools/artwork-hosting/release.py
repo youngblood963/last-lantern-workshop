@@ -23,6 +23,13 @@ from publish import publish_artwork_references
 ASSET_ORIGIN = 'https://assets.lastlanternworkshop.com'
 PUBLISHED_BUDGET = 900_000_000
 IMMUTABLE_CACHE = 'public, max-age=31536000, immutable'
+PRIVATE_ROUTE127_TREES = frozenset({'private-playtest', 'backend', 'online-game'})
+
+
+def private_route127_path(path):
+    """Do not publish protected Worker code, backend code or its client through Pages/R2 artwork."""
+    parts = tuple(part.casefold() for part in path.parts[:2])
+    return len(parts) == 2 and parts[0] == 'route127' and parts[1] in PRIVATE_ROUTE127_TREES
 
 def manifest(path):
     with path.open(newline='') as handle:
@@ -53,6 +60,7 @@ def checked_artwork(root, rows):
                 or (len(path.parts)>1 and path.parts[0] not in
                     ('route127', 'neon-in-the-snow', 'veiled-moon', 'metalkeep', 'assets')
                     and path.parts[:3] != ('my-beautiful-nightmares', 'devtest', 'art'))
+                or private_route127_path(path)
                 or 'private-playtest' in path.parts
                 or any(part.casefold() in ('docs', 'tests', 'development_archive') for part in path.parts)):
             raise ValueError(f'Path is not eligible for this public artwork manifest: {path}')
@@ -206,6 +214,8 @@ def stage(root, receipt, output, omissions, jobs=1, *, metadata_only=False, remo
     print(f'Staged {size:,} bytes across {len(files):,} files.')
 
 def development_file(path):
+    if private_route127_path(path):
+        return True
     # Keep the completed prototype in Git; the deployed DEVTEST namespace
     # contains only the static redirect. The independent adventure lab is unaffected.
     if path.parts[:2] == ('lunas-game', 'devtest'):

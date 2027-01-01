@@ -52,14 +52,26 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin
 const form = document.getElementById('launcher');
 const project = document.getElementById('project');
 const launch = document.getElementById('launch');
-const refresh = () => { launch.disabled = !project.value; };
+const approvedDestination = () => {
+  const option = project.selectedOptions[0];
+  if (!option || option.disabled || option.closest('optgroup[disabled]')) return null;
+  // Map each approved selection to a fixed navigation target.
+  switch (option.value) {
+    case '/neon-in-the-snow/devtest/': return '/neon-in-the-snow/devtest/';
+    case '/tnwl-review-693afcc6ba.html': return '/tnwl-review-693afcc6ba.html';
+    case '/route127/devtest/?cloud=1': return '/route127/devtest/?cloud=1';
+    case '/lunas-game/adventure-lab/': return '/lunas-game/adventure-lab/';
+    case '/brass-broker/devtest/': return '/brass-broker/devtest/';
+    default: return null;
+  }
+};
+const refresh = () => { launch.disabled = approvedDestination() === null; };
 project.addEventListener('change', refresh);
 window.addEventListener('pageshow', refresh);
 form.addEventListener('submit', event => {
   event.preventDefault();
-  if (project.value && Array.from(project.options).some(option => option.value === project.value && !option.disabled)) {
-    location.assign(project.value);
-  }
+  const destination = approvedDestination();
+  if (destination !== null) location.assign(destination);
 });
 refresh();
 </script>

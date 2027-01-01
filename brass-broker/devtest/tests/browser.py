@@ -17,6 +17,10 @@ def phase2_preview(page,label):
 
 def draw(locator,filename):
     assert locator.is_visible(),filename
+    # Playwright visibility alone does not exclude an opaque top-layer modal.
+    # A covered target cannot prove whether its artwork contributes any pixels.
+    covering=locator.evaluate("""el=>Array.from(document.querySelectorAll('dialog:modal')).filter(d=>!d.contains(el)).map(d=>({id:d.id,title:d.querySelector('h2')?.textContent??''}))""")
+    assert not covering, (filename, 'Artwork target covered by modal', covering)
     info=locator.evaluate("""async el=>{const url=getComputedStyle(el).backgroundImage.match(/^url\\(["']?(.*?)["']?\\)$/)?.[1];if(!url)return null;const im=new Image();im.src=url;await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]}""")
     assert info and info[0].endswith('/'+filename) and info[1]>0 and info[2]>0,info
     # Wait for decoded CSS artwork to reach the compositor before comparing pixels.
@@ -721,10 +725,18 @@ with sync_playwright() as p:
         setup_audio_routes(roster)
         roster.on('pageerror',lambda e:errors.append(str(e)))
         roster.goto(file.as_uri());enter_game(roster)
+        # A random opening seller can have an oversized item and leave a real
+        # showroom dialog over the customer. Close it using the real control,
+        # then create a coherent Tier II fixture instead of mutating Tier I's save.
+        dismiss_showroom(roster)
+        assert not roster.locator('#dialog').is_visible(), 'Unexpected opening modal before Gilded roster'
+        roster.evaluate("""()=>{s=fresh();s.shop='shop-2';s.day=2;ensureEmpire();Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));s.intents[0]='buy';lastCustomer=''}""")
         for i,c in enumerate(manifest['characters']):
             roster.evaluate('''id=>{s.shop='shop-2';s.day=2;s.served=0;s.minute=480;s.order=dailyOrder('shop-2',s.rep,s.order.length,id);s.order[0]=id;if(s.order[1]===id)s.order[1]=people.find(p=>p.id!==id&&p.id!==s.order[2]).id;s.visit=sellerQuote(person(),makeInstance(lookup('watch')));s.phase='buy';render(true)}''',c['id'])
             sprite=roster.locator('#customer')
             assert sprite.get_attribute('aria-label')==c['name']
+            assert roster.evaluate('valid(s)&&currentBusinessId()==="shop-2"')
+            assert not roster.locator('#dialog').is_visible(), (c['id'], 'Unexpected modal in roster fixture')
             metrics=sprite.evaluate('''e=>{let a=e.getBoundingClientRect(),b=document.querySelector('#scene').getBoundingClientRect(),style=getComputedStyle(e);return {ratio:a.width/a.height,position:style.backgroundPosition,size:style.backgroundSize,top:(a.top-b.top)/b.height,inside:a.left>=b.left-1&&a.right<=b.right+1,clip:getComputedStyle(e.parentElement).clipPath,layer:Number(getComputedStyle(e.parentElement).zIndex),glow:Number(getComputedStyle(document.querySelector('.lamp-glow')).zIndex)}}''')
             assert abs(metrics['ratio']-2/3)<.025 and metrics['inside'] and abs(metrics['top']-.13)<.02,metrics
             assert metrics['size']=='400% 500%' and metrics['layer']>metrics['glow'],metrics
@@ -748,6 +760,8 @@ with sync_playwright() as p:
     prestige.on('pageerror',lambda e:errors.append(str(e)))
     setup_audio_routes(prestige)
     prestige.goto(file.as_uri());enter_game(prestige)
+    dismiss_showroom(prestige)
+    assert not prestige.locator('#dialog').is_visible(), 'Unexpected opening modal before prestige roster'
     for shop in ('rusty-cog','shop-2','shop-3'):
         prestige.evaluate("""shop=>{s=fresh();s.shop=shop;s.cash=30000;s.day=1;Object.assign(s,newDaySchedule(shop,0));s.visit=null;s.commissions=[];feedback=''}""",shop)
         chars=prestige.evaluate("shop=>commissionPool(shop).map(p=>p.id)",shop)

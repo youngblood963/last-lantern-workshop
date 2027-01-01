@@ -18,7 +18,7 @@ function check(expected,screen){
  assert(rows.every(row=>row.id.startsWith(screen+':')));
  assert.equal(new Set(rows.map(row=>row.id)).size,expected.length);
  const text=run("screen.children.filter(row=>row.classList.contains('ui-choice-output')).at(-1).textContent").toLowerCase().replace('jen holloway','jen').replace(/small talk /g,'talk ');
- assert.deepEqual(text.split(/ {2,}/).map(label=>label.replace(/^(?:\[\d+\]|\(b\)) /,'').split(' — ')[0].replace(/^talk jen$/,'talk jen')),expected);
+ assert.deepEqual(text.split(/ {2,}/).map(label=>label.replace(/^(?:\[\d+\]|\(b\)) /,'').split(' — ')[0]),expected);
 }
 (async()=>{
  assert(!scripts.includes('playtest/runtime/jen_work_menu.js'));

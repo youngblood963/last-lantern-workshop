@@ -3,7 +3,7 @@ from io import BytesIO
 from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 import os, base64
-from audio_browser import setup_audio_routes, enter_game
+from audio_browser import setup_audio_routes, enter_game, close_showroom
 
 file=Path(__file__).resolve().parents[1]/'index.html'
 
@@ -19,11 +19,15 @@ def draw(locator,filename):
     assert locator.is_visible(),filename
     info=locator.evaluate("""async el=>{const url=getComputedStyle(el).backgroundImage.match(/^url\\(["']?(.*?)["']?\\)$/)?.[1];if(!url)return null;const im=new Image();im.src=url;await im.decode();return [im.src,im.naturalWidth,im.naturalHeight]}""")
     assert info and info[0].endswith('/'+filename) and info[1]>0 and info[2]>0,info
+    # Wait for decoded CSS artwork to reach the compositor before comparing pixels.
+    locator.evaluate("el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
     before=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
-    original=locator.evaluate("el=>el.style.backgroundImage")
-    locator.evaluate("(el)=>el.style.backgroundImage='none'")
-    after=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
-    locator.evaluate("(el,original)=>el.style.backgroundImage=original",original)
+    original=locator.evaluate("el=>[el.style.getPropertyValue('background-image'),el.style.getPropertyPriority('background-image')]")
+    try:
+        assert locator.evaluate("""async el=>{el.style.setProperty('background-image','none','important');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return getComputedStyle(el).backgroundImage==='none'}""")
+        after=Image.open(BytesIO(locator.screenshot(animations='disabled'))).convert('RGB')
+    finally:
+        locator.evaluate("""async(el,original)=>{if(original[0])el.style.setProperty('background-image',original[0],original[1]);else el.style.removeProperty('background-image');await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))}""",original)
     changed=sum(1 for px in ImageChops.difference(before,after).getdata() if max(px)>12)
     assert changed>100,(filename,changed)
     return changed
@@ -31,9 +35,7 @@ def draw(locator,filename):
 def dismiss_showroom(page):
     # An unrelated UI fixture may follow a real random oversized seller.
     # Resolve that modal through its ordinary close control before the next fixture.
-    if page.locator('#dialog.oversized-inspection').is_visible():
-        page.locator('#dialog-close').click()
-        assert not page.locator('#dialog').is_visible()
+    close_showroom(page)
 
 with sync_playwright() as p:
     opts={}
@@ -565,6 +567,7 @@ with sync_playwright() as p:
     fit.set_viewport_size({'width':1440,'height':900})
     for shop in ('rusty-cog','shop-2'):
         fit.evaluate("""shop=>{s=fresh();s.shop=shop;s.rep=82;s.cash=shop==='shop-2'?920:420;s.day=2;s.xp=shop==='shop-2'?252:102;s.order=dailyOrder(shop,s.rep,s.order.length);s.served=0;s.minute=720;s.visit=sellerQuote(person(),makeInstance(lookup(shop==='shop-2'?'chronometer':'watch')));s.phase='buy';const ids=shop==='shop-2'?['watch','vase','locomotive','chronometer','fan','astrolabe','spyglass','musicbox','compass','silver','ring','ruby_atomizer']:['watch','vase','compass','spyglass','musicbox','astrolabe'];s.stock=ids.map(id=>makeInstance(lookup(id)));s.prize=makeInstance(lookup('watch'));if(shop==='shop-2')s.prize2=makeInstance(lookup('ring'));feedback='';render(true)}""",shop)
+        dismiss_showroom(fit)
         fit.evaluate("document.fonts.ready")
         assert_fit()
         assert fit.locator('header .stat').count()==5 and all(x.is_visible() for x in fit.locator('header .stat').all())

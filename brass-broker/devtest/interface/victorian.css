@@ -138,6 +138,17 @@ dialog p{color:#dbc3a3}
 /* Keep the approved central room and counter pixels intact. Only the shelving zones use the edited plate. */
 .scene.gilded::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:url('../rooms/gilded-gear-broad-shelves.webp') center/100% 100% no-repeat;filter:brightness(var(--brightness)) contrast(var(--contrast)) saturate(var(--sat)) sepia(var(--sepia));transition:filter 1.35s ease;clip-path:inset(0 0 22% 0);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%);mask-image:linear-gradient(to right,#000 0%,#000 27.25%,transparent 29%,transparent 81.8%,#000 83.3%,#000 100%)}
 
+/* Reserve a few pixels for long customer dialogue and reference text on full-height desktops.
+   Keep the existing artwork dimensions, type sizes, controls and short/mobile layouts. */
+@media(min-width:801px) and (min-height:801px){
+ #game-shell .trade{padding-block:12px}
+ #trade-panel{gap:5px}
+ #trade-panel .customer-label{padding-bottom:5px}
+ #trade-panel .item-head{margin-block:2px;padding-block:6px}
+ #trade-panel>.offerform{padding-top:7px;gap:6px}
+ #game-shell .feedback{margin-top:7px!important;padding-top:5px}
+}
+
 /* Mobile: keep the shop in view and open the actual live trade panel on demand. */
 #mobile-trade-access[hidden],#mobile-trade-feedback[hidden]{display:none}
 #mobile-trade-dialog{padding:0;margin:auto;position:fixed;inset:0;width:min(560px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);overflow:hidden}

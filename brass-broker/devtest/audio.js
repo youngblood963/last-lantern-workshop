@@ -16,7 +16,7 @@
   try {const a=JSON.parse(localStorage.getItem(KEY));if(a&&typeof a==='object')prefs={sound:typeof a.sound==='boolean'?a.sound:true,music:bounded(a.music,30),effects:bounded(a.effects,60),effectsEnabled:typeof a.effectsEnabled==='boolean'?a.effectsEnabled:true}}catch{}
   let target='menu',active=null,incoming=null,raf=0,serial=0,pending=false,starting=false,ctx=null,lastTick=0;
   const effects=new Set();
-  const cueNames=new Set(['register','door','gavel','restore','appraisal','lock','newspaper','acquisition','journal','chest','book-open','book-close','outbid']);
+  const cueNames=new Set(['register','door','gavel','restore','appraisal','lock','newspaper','acquisition','journal','chest','book-open','book-close','outbid','train','bulk-crate','page-turn','bank-coins','seal','footsteps','envelope','auction-crowd','tool-clink','backroom-door','item-place','signature']);
   const cueQueue=[];let cueMedia=null;
   const effectsOn=()=>prefs.sound&&prefs.effectsEnabled&&prefs.effects>0;
   function stopCues(){cueQueue.length=0;if(cueMedia){const m=cueMedia;cueMedia=null;m.pause();m.removeAttribute('src');m.load()}}

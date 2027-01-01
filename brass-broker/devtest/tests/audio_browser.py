@@ -87,6 +87,19 @@ def test_audio():
             page.wait_for_function("_cues.filter(x=>x==='door').length===1", timeout=10000)
             page.wait_for_function("CogsAudio.cueMedia?.dataset.cogsCue==='door'&&CogsAudio.cueMedia.readyState>=2",timeout=10000)
             assert page.evaluate("Math.abs(CogsAudio.cueMedia.volume-.6)<.01")
+            # Every new recorded cue must decode and use the existing effect controls.
+            for cue in ('train','bulk-crate','page-turn','bank-coins','seal','footsteps','envelope','auction-crowd','tool-clink','backroom-door','item-place','signature'):
+                page.evaluate('CogsAudio.stopCues()')
+                assert page.evaluate("""name=>new Promise(resolve=>{
+                    if(!CogsAudio.effect(name)){resolve(false);return}
+                    const media=CogsAudio.cueMedia;
+                    if(!media||media.dataset.cogsCue!==name){resolve(false);return}
+                    const timer=setTimeout(()=>resolve(false),10000);
+                    const ready=()=>{clearTimeout(timer);resolve(Math.abs(media.volume-.6)<.01&&media.readyState>=2)};
+                    media.addEventListener('error',()=>{clearTimeout(timer);resolve(false)},{once:true});
+                    if(media.readyState>=2)ready();else media.addEventListener('loadeddata',ready,{once:true});
+                })""",cue),cue
+            page.evaluate('CogsAudio.stopCues()')
             # Event tests use a temporary state snapshot, then restore the actual campaign.
             page.evaluate("""()=>{window._beforeSfx=structuredClone(s);CogsAudio.stopCues();_cues.length=0;render();render();pass()}""")
             close_showroom(page)

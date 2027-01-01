@@ -1,7 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import os
-from audio_browser import setup_audio_routes, enter_game
+from audio_browser import setup_audio_routes, enter_game, close_showroom
 file=Path(__file__).resolve().parents[1]/'index.html'
 with sync_playwright() as p:
     opts={}
@@ -13,9 +13,12 @@ with sync_playwright() as p:
         setup_audio_routes(page)
         page.goto(file.as_uri())
         enter_game(page)
+        close_showroom(page)
         assert not page.locator('#workbench-button').is_visible()
         page.evaluate("""()=>{s=fresh();s.shop='shop-2';s.cash=30000;openVisit();s.visit=sellerQuote(person(),makeInstance(lookup('gold_lorgnette')));s.phase='buy';render(true)}""")
         page.evaluate("""async()=>{for(const file of ['premium-atlas.webp','journal-art/premium-pages.webp','rooms/workbench.webp','rooms/rest_orrery.webp','rooms/rest_nightingale.webp','rooms/rest_clock.webp','rooms/clock-floor-patch.webp']){const i=new Image();i.src=file;await i.decode()}}""")
+        close_showroom(page)
+        assert not page.locator('#dialog').is_visible(), 'Unexpected modal before workbench fixture'
         page.locator('#workbench-button').click()
         assert page.get_by_role('heading',name='Restoration workbench').is_visible()
         assert page.get_by_role('button',name='Restore',exact=True).count()==4

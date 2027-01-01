@@ -182,3 +182,12 @@ group('oversized presentation is independent of value, capacity and favorite own
  const snapshot=state();r('portfolioDialog()');assert.deepEqual(state(),snapshot);
 });
 require('./empire-management.cjs');
+
+
+group('short on funds leaves counteroffer and final attempt intact',()=>{
+ reset(42);setter('watch');r("s.cash=899;s.visit.ask=1579;s.visit.min=764;s.visit.attempts=1;s.visit.counter=890;render()");
+ assert.equal(r('purchaseOfferError(900)'), 'Short on Funds');
+ const before=state();no('offer(900)');assert.deepEqual(state(),before);
+ assert.equal(r('purchaseOfferError(890)'),null);
+ yes('offer(890)');assert.equal(r('s.cash'),9);assert.equal(r('s.served'),1);assert.equal(r('s.stock[0].paid'),890);
+});

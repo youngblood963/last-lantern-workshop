@@ -585,7 +585,7 @@ function backgroundVisit(b,p,referral=null){
   businessEvent('Sold '+lookup(x.id).name+' for '+money(price)+' (cost '+money(x.paid)+').',b.id);
  }else{
   const g=referral?.item?lookup(referral.item.id):chooseType(p,false),x=referral?.item?{...referral.item}:makeInstance(g);if(!g||g.component||g.restored||referral?.item&&Math.abs(merchandisePrestige(g)-d.district)>1)return;if(!businessDisplayAvailable(b,x)&&b.backroom.length>=businessStorage(b))return;
-  const v=sellerQuote(p,x,undefined,rollSellerUrgency()),observed=estimateForCustomer(p,x,'buyer',ownProfile);
+  const v=sellerQuote(p,x,undefined,rollSellerUrgency(),b.owner==='player'),observed=estimateForCustomer(p,x,'buyer',ownProfile);
   const aggressive=!staff&&d.id==='iron-exchange',cap=observed.perceived*(staff?(skill>=5?.79:.94):aggressive?1.24:d.id==='imperial-cabinet'?1.08:.98);
   const first=Math.max(1,Math.round(v.ask*(aggressive?.92:staff?.72:.80))),threshold=Math.max(1,Math.round(v.min*(1-Math.min(.22,skill*.025))));
   // The merchant makes an offer using the visible ask, then receives a counter only when refused.
@@ -869,14 +869,14 @@ const urgentSaleReasons=[
  {id:'estate',cue:'I must clear the estate quickly. I can take less for it.'}
 ];
 function rollSellerUrgency(){const r=random();return r<.04?urgentSaleReasons[Math.floor(r/.04*urgentSaleReasons.length)]:null}
-function sellerQuote(p,x,profile=customerProfile(p,lookup(x.id)),urgency=null){
+function sellerQuote(p,x,profile=customerProfile(p,lookup(x.id)),urgency=null,playerPurchase=true){
  const estimate=estimateForCustomer(p,x,'seller',profile),early=s.shop==='rusty-cog';
  // Independent reservation-price circumstances: a seller might need a quick sale,
  // have little attachment to a piece, or insist on an optimistic premium.
  const circumstance=random(), flexible=profile.id==='uninformed'||profile.id==='mistaken'?.24:profile.id==='casual'?.18:profile.id==='knowledgeable'?.13:.09;
  const factor=urgency?.12+random()*.18:circumstance<flexible?.08+random()*.42:circumstance>.94?1.04+random()*.38:early?.50+random()*.30:.55+random()*.38;
  // Whole pounds, with no denomination-scaled artificial minimum or second counterfeit penalty.
- const ask=Math.max(1,Math.round(estimate.perceived*factor));
+ const ask=Math.max(1,Math.round(estimate.perceived*factor*(playerPurchase&&s.shop==='shop-2'?.95:1)));
  // Firmness is relative to asking price; player knowledge still discounts this floor only once.
  const firmness=urgency?Math.max(.25,p.firm-.12):p.firm;
  const min=Math.max(1,Math.min(ask,Math.round(ask*firmness)));
@@ -1087,7 +1087,7 @@ function physicalScale(g){if(!g)return 1;if(['garnet_chatelaine','silver_vinaigr
 function scalePhysical(e,g){e.style.scale=String(physicalScale(g));const pad=g?(premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03):0;const c=String(e.className);e.style.transformOrigin=c.includes('home-slot')?'0% 0%':c.includes('counter-object')||c.includes('crown-favorite')?'0% '+(100-pad*100)+'%':'0% '+(-pad*100)+'%'}
 
 // Estate Liquidator: saved sealed delivery and opening encounter, outside regular customer slots.
-const liquidatorTerms=[{quantity:3,price:500,rareCap:1800},{quantity:4,price:1200,rareCap:2500},{quantity:6,price:2500,rareCap:3000}];
+const liquidatorTerms=[{quantity:3,price:500,rareCap:1800},{quantity:4,price:1100,rareCap:2500},{quantity:6,price:2500,rareCap:3000}];
 function liquidatorPool(d){const t=liquidatorTerms[d];return districtPool(shops[d].id).filter(g=>!g.exclusive&&!g.grand&&!g.restored&&!g.component&&g.tier<=2&&(g.tier!==2||g.hi<=t.rareCap))}
 function liquidatorEligible(b,e=ensureEmpire()){return b?.owner==='player'&&(b.id===e.active?b.status==='managed':b.status==='operating'&&!!b.employee)}
 function ensureLiquidator(opening=false){
@@ -1120,7 +1120,7 @@ function liquidatorPurchase(id,automatic=false){
  const a=liquidatorStock(b),t=liquidatorTerms[businessDef(id).district],share=Math.floor(t.price/t.quantity),extra=t.price%t.quantity;
  for(const [i,x] of o.items.entries()){x.paid=share+(i<extra?1:0);(a.stock.filter(y=>!isGrand(y)).length<a.cap?a.stock:a.backroom).push(x);recordAcquisition(x)}
  if(a.active){s.cash-=t.price;s.cost+=t.price;s.bought+=t.quantity}else{b.cash-=t.price;b.cost+=t.price;b.purchases+=t.quantity}
- o.status='purchased';o.items=[];o.reason=null;o.automatic=automatic;const detail='Estate Liquidator: '+t.quantity+' items for '+money(t.price)+(automatic?' (staff order)':' (manual order)')+'.';
+ o.status='purchased';o.paidPrice=t.price;o.items=[];o.reason=null;o.automatic=automatic;const detail='Estate Liquidator: '+t.quantity+' items for '+money(t.price)+(automatic?' (staff order)':' (manual order)')+'.';
  businessEvent(detail,id);log(businessDef(id).name+' · '+detail);if(!automatic){cue('register');render()}return true
 }
 function liquidatorDecline(id){const o=s.liquidator?.offers[id];if(id!==currentBusinessId()||!liquidatorPending()||!o||o.status!=='offered')return false;o.status='declined';o.items=[];o.reason=null;render();return true}
@@ -1133,10 +1133,10 @@ function liquidatorOpening(){
   const reason=liquidatorReason(b,o);if(reason){o.reason=reason;continue}liquidatorPurchase(b.id,true)
  }
 }
-function liquidatorDailyCost(b){const l=s.liquidator,o=l?.day===s.day?l.offers[b.id]:null;return o?.status==='purchased'?liquidatorTerms[businessDef(b.id).district].price:0}
+function liquidatorDailyCost(b){const l=s.liquidator,o=l?.day===s.day?l.offers[b.id]:null;const d=businessDef(b.id).district;return o?.status==='purchased'?(o.paidPrice??(d===1?1200:liquidatorTerms[d].price)):0}
 function validLiquidator(v){
  const l=v.liquidator;if(l===undefined)return true;if(!l||v.empire?.businesses['shop-3']?.owner!=='player'||!Number.isSafeInteger(l.anchor)||l.anchor<1||l.anchor>v.day+1||!nonnegative(l.seed)||l.seed>4294967295||!Number.isSafeInteger(l.day)||l.day!==0&&(l.day!==v.day||l.day<l.anchor||(l.day-l.anchor)%3!==0)||!l.offers||Array.isArray(l.offers)||l.day===0&&Object.keys(l.offers).length)return false;
- return Object.entries(l.offers).every(([id,o])=>{const d=businessDef(id)?.district,t=liquidatorTerms[d];return t&&['offered','purchased','declined'].includes(o.status)&&typeof o.autoEvaluated==='boolean'&&(o.reason===null||typeof o.reason==='string')&&Array.isArray(o.items)&&o.items.length===(o.status==='offered'?t.quantity:0)&&o.items.every(x=>validItem(x)&&x.day===l.day&&x.paid===0&&!x.appraised&&liquidatorPool(d).some(g=>g.id===x.id))})
+ return Object.entries(l.offers).every(([id,o])=>{const d=businessDef(id)?.district,t=liquidatorTerms[d];return t&&['offered','purchased','declined'].includes(o.status)&&typeof o.autoEvaluated==='boolean'&&(o.paidPrice===undefined||o.status==='purchased'&&(o.paidPrice===t.price||d===1&&o.paidPrice===1200))&&(o.reason===null||typeof o.reason==='string')&&Array.isArray(o.items)&&o.items.length===(o.status==='offered'?t.quantity:0)&&o.items.every(x=>validItem(x)&&x.day===l.day&&x.paid===0&&!x.appraised&&liquidatorPool(d).some(g=>g.id===x.id))})
 }
 function liquidatorView(panel){
  const e=s.empire,b=e.businesses[e.active],o=s.liquidator.offers[b.id],t=liquidatorTerms[businessDef(b.id).district],a=liquidatorStock(b),reason=liquidatorReason(b,o);

@@ -178,7 +178,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Withdraw',exact=True).click()
         assert page.get_by_text('Savings Balance: £900',exact=True).is_visible()
         assert page.get_by_text('Personal Till: £1,100',exact=True).is_visible()
-        assert page.get_by_text('3.5% interest each business day, credited when opening the next business day.',exact=True).is_visible()
+        assert page.get_by_text('3% interest each business day, credited when opening the next business day.',exact=True).is_visible()
         preview(page.locator('#dialog'),f'bank-clean-{width}')
         assert page.evaluate('s.cash===1100 && valid(s)')
         assert page.evaluate('JSON.stringify([s.visit,s.minute,s.served])')==before_visit
@@ -189,8 +189,8 @@ with sync_playwright() as p:
         assert page.get_by_text('Savings Balance: £900',exact=True).is_visible()
         page.locator('#dialog-close').click()
         page.evaluate("""()=>{while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}closeDay();bankDialog()}""")
-        assert page.evaluate('s.bank.balance===931 && s.bank.remainder===100')
-        assert page.get_by_text('Savings Balance: £931',exact=True).is_visible()
+        assert page.evaluate('s.bank.balance===927 && s.bank.remainder===0')
+        assert page.get_by_text('Savings Balance: £927',exact=True).is_visible()
         print(f'PASS {width}x{height}: bank deposit, withdrawal, interest and 50 XP knowledge display')
         # Gazette's actual ink must remain legible on paper, including archived opening issue.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.rep=100;merit(0,'Verified achievement','Actual event for the reader.',5);gazetteDialog()}""")

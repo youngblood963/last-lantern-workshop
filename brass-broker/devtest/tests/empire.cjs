@@ -113,10 +113,16 @@ group('bank transfers reconcile, compound exactly once per business day and cove
  reset(713);assert.equal(r('level()'),1);r('s.xp=49');assert.equal(r('level()'),1);r('s.xp=50');assert.equal(r('level()'),2);
  no('bankDeposit(2001)');no('bankDeposit(0)');no('bankDeposit(1.5)');yes('bankDeposit(1000)');assert.equal(r('s.cash'),1000);assert.equal(r('s.bank.balance'),1000);
  no('bankWithdraw(1001)');yes('bankWithdraw(100)');yes('bankDeposit(100)');assert.equal(r('s.bank.balance'),1000);
- r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1035);assert.equal(r('s.bank.interest'),35);assert.equal(r('s.bank.lastInterestDay'),1);const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1030);assert.equal(r('s.bank.interest'),30);assert.equal(r('s.bank.lastInterestDay'),1);const saved=state();({context,els}=load());assert.deepEqual(state(),saved);
  // Closing another day compounds once; refresh and repeated rendering have no effect.
- r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1071);assert.equal(r('s.bank.remainder'),45);assert.equal(r('s.bank.interest'),71);
+ r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}");yes('closeDay()');assert.equal(r('s.bank.balance'),1060);assert.equal(r('s.bank.remainder'),180);assert.equal(r('s.bank.interest'),60);
  if(r('auctionInvitationPending()'))yes('chooseAuctionInvitation("skip")');r("while(s.phase!=='closed'){if(s.phase==='buy')pass();else skipBuyer()}s.cash=0");yes('closeDay()');assert.notEqual(r('s.phase'),'end');assert.equal(r('s.bank.withdrawals'),250);assert.equal(r('valid(s)'),true);
+});
+group('rate change preserves already credited interest and legacy fractional carry',()=>{
+ reset(714);r("s.day=2;s.bank={...newBank(2),balance:1035,deposits:1000,interest:35,remainder:45,lastInterestDay:1};save()");
+ ({context,els}=load());assert.equal(r('s.bank.balance'),1035);assert.equal(r('s.bank.interest'),35);assert.equal(r('s.bank.remainder'),45);
+ assert.equal(r('creditBankInterest()'),31);assert.equal(r('s.bank.balance'),1066);assert.equal(r('s.bank.interest'),66);assert.equal(r('s.bank.remainder'),55);
+ assert.equal(r('creditBankInterest()'),0);assert.equal(r('validBank(s)'),true);
 });
 group('staffed shops deposit only positive net surplus without transferring capital or rival funds',()=>{
  reset(719);r("ensureEmpire();s.cash=20000;s.served=s.order.length;s.minute=1020;s.phase='closed';s.visit=null;s.empire.businesses['shop-2'].owner='player'");yes('allocateBusiness("shop-2",3000)');yes('hireBusiness("shop-2","apprentice")');

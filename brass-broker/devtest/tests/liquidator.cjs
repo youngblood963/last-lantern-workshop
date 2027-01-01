@@ -52,3 +52,25 @@ group('paired 30-day staffed empire campaigns, low and funded capital, real cust
  const output=j(`(()=>{const all=[];for(const capital of ['low','funded'])for(const enabled of [false,true]){let agg={capital,enabled,shops:0,shopDays:0,staffedDays:0,emptyDays:0,underHalfDays:0,displaySum:0,capacitySum:0,revenue:0,cost:0,expenses:0,cash:0,bankSweeps:0,suspensions:0,reserveFailures:0,deliveries:0,orders:0,orderCost:0,liquidations:0};for(let run=1;run<=12;run++){s=fresh();s.shop='shop-3';s.cash=50000;s.day=1;s.phase='closed';s.visit=null;const e=ensureEmpire();e.active='imperial-cabinet';e.seed=(run*99991)>>>0;for(const d of businessDefs){const b=e.businesses[d.id],t=liquidatorTerms[d.district];b.owner='player';b.status=d.id===e.active?'managed':'operating';b.employee=d.id===e.active?null:{kind:'experienced',xp:0};b.cash=b.openingCapital=capital==='low'?dailyBusinessCost(b)+Math.floor(t.price*.8):t.price*5;b.workingCapital=b.cash;b.rep=35}if(enabled)s.liquidator={anchor:2,seed:e.seed,day:0,offers:{}};const staff=Object.values(e.businesses).filter(b=>b.employee);agg.shops+=staff.length;for(let day=1;day<=30;day++){s.day=day;s.minute=480;resumeFundedBusinesses();if(enabled){liquidatorOpening();for(const b of staff){const o=s.liquidator.offers[b.id];if(o){agg.deliveries++;if(o.status==='purchased'){agg.orders++;agg.orderCost+=liquidatorTerms[businessDef(b.id).district].price}else if(o.reason?.startsWith('Insufficient operating cash'))agg.reserveFailures++}}}for(const b of staff){agg.shopDays++;if(b.status!=='operating')continue;agg.staffedDays++;const cap=shopConfig(businessDef(b.id).tier).ordinary??shopConfig(businessDef(b.id).tier).capacity,n=b.stock.filter(liquidatorOrdinary).length;agg.emptyDays+=n===0;agg.underHalfDays+=n<cap/2;agg.displaySum+=n;agg.capacitySum+=cap;const before=b.status;const count=businessAllowance(b);simulateBusinessDay(b,count);agg.suspensions+=before==='operating'&&b.status==='suspended';if(b.cash<0)throw Error('negative cash');if(b.cash!==b.openingCapital+b.revenue-b.cost-b.expenses+b.allocated-b.withdrawn)throw Error('cash mismatch')}}for(const b of staff){agg.revenue+=b.revenue;agg.cost+=b.cost;agg.expenses+=b.expenses;agg.cash+=b.cash}agg.bankSweeps+=s.bank.shopDeposits;agg.liquidations+=e.history.filter(x=>x.text.includes('at wholesale')).length}all.push({...agg,profit:agg.revenue-agg.cost-agg.expenses,utilization:agg.displaySum/agg.capacitySum,emptyRate:agg.emptyDays/agg.staffedDays})}return all})()`);
  console.log('LIQUIDATOR_CAMPAIGNS '+JSON.stringify(output));for(const a of output){assert.ok(a.cash>=0);assert.equal(a.liquidations,0);if(a.enabled)assert.ok(a.deliveries>0)}const base=output.find(x=>x.capital==='funded'&&!x.enabled),enabled=output.find(x=>x.capital==='funded'&&x.enabled);assert.ok(enabled.emptyRate<base.emptyRate);assert.ok(enabled.orders>0);
 });
+
+group('immersion sounds on manual transactions only, no repeated crate cue on invalid purchase or render',()=>{
+ setup('shop-2',20000);
+ r('globalThis.recordedCues=[];cue=(...names)=>recordedCues.push(...names)');
+ opening(2);
+ assert.equal(r("recordedCues.includes('bulk-crate')"),false);
+ r("const beforeAudioCash=s.cash;s.cash=0");
+ no('liquidatorPurchase("shop-2")');
+ assert.equal(r("recordedCues.includes('bulk-crate')"),false);
+ r('s.cash=beforeAudioCash');
+ yes('liquidatorPurchase("shop-2")');
+ assert.deepEqual(j('recordedCues'),['bulk-crate','register']);
+ no('liquidatorPurchase("shop-2")');
+ r('render();render()');
+ assert.deepEqual(j('recordedCues'),['bulk-crate','register']);
+ r('recordedCues.length=0');
+ yes('bankDeposit(100)');
+ yes('bankWithdraw(50)');
+ no('bankWithdraw(9999999)');
+ yes('bankWithdraw(50,true)');
+ assert.deepEqual(j('recordedCues'),['bank-coins','bank-coins']);
+});

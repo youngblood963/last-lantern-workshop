@@ -296,6 +296,7 @@ dialog.oversized-inspection{width:min(920px,94vw);max-width:94vw}
 .estate-sprite:focus-visible{outline:2px solid #e1ba78;outline-offset:2px}
 .estate-ground-shadow{position:absolute;bottom:10%;height:5%;transform:translateX(-50%);background:radial-gradient(ellipse,#23190866 0%,#23190800 72%);pointer-events:none;z-index:1}
 .estate-inspection-art{display:block;max-height:54vh;width:100%;object-fit:contain;margin:auto}
+.showroom-contact-shadow{position:absolute;bottom:6.5%;height:3%;transform:translateX(-50%);background:radial-gradient(ellipse,#160f0c66 0%,#160f0c00 72%);pointer-events:none}
 .estate-nav{flex-wrap:wrap}
 
 .counter-object.oversized-counter{background-image:none!important;background:#49301dcc;border:1px solid #a5824c;border-radius:5px;color:#ffe3ab;padding:2px;font-size:clamp(9px,1.4vw,16px);height:auto;aspect-ratio:2.2}
@@ -1471,7 +1472,22 @@ function homeTransferDialog(room,destination=null){const e=ensureEmpire(),r=resi
 function residenceDialog(){const e=ensureEmpire(),body=[];for(const r of residenceDefs){const box=el('section','','business-card');box.append(el('h3',r.name),el('p',residenceCapacity(r)+' ordinary positions + '+residenceIndoorCapacity(r)+' oversized positions'+(r.id==='mansion'?' + 5 estate vehicle positions':'')+' · '+(r.price?money(r.price):'Starting residence')));if(r.id===e.home.id)box.append(el('p','Current residence'));else btn(box,'Purchase residence',()=>{if(buyResidence(r.id))homeDialog()},'primary',residenceDefs.findIndex(x=>x.id===e.home.id)>=residenceDefs.indexOf(r)||e.businesses[shops[r.tier].id].owner!=='player'||s.cash-r.price<unpaidRent());body.push(box)}showDialog('Residential properties',body)}
 
 const expansionShowroomScale={antique_violoncello:59,concert_double_bass:82,victorian_upright_piano:78,gilded_grand_piano:72,rosewood_billiard_table:86,rolltop_desk:76,royal_chaise_longue:82,ceremonial_armor:82,stained_glass_screen:80,marble_fireplace_surround:87,fortune_teller_cabinet:82,rest_cartographer:79,rest_empress_loom:82,rest_monarch_chess:82,rest_atlas_colossus:84};
-function placeOversized(scene,art,g,left,cap=0){art.style.left=left+'%';if(!cap&&expansionShowroomScale[g.id])art.style.height=expansionShowroomScale[g.id]+'%';if(!cap&&g.id==='gilded_grand_piano')art.style.bottom='4%';if(oversizedWallMount.has(g.id))art.className+=' wall-mounted';else if(oversizedPedestal.has(g.id)){const pedestal=el('img','','display-pedestal');pedestal.src='./rooms/display-pedestal.webp';pedestal.alt='';pedestal.style.left=left+'%';pedestal.setAttribute('aria-hidden','true');scene.append(pedestal);art.className+=' pedestal-mounted';const pad=premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03;art.style.setProperty('--pedestal-offset',((cap===4?35.5:cap===2?60.4:52)*pad)+'%')}scene.append(art)}
+// Alpha bounds of the 512px expansion sprites; atlas sprites use their original measured padding.
+const showroomBottomPixels={"antique_violoncello":15,"botanical_tapestry":16,"carousel_horse":16,"ceremonial_armor":15,"concert_double_bass":15,"dressmaker_mannequin":15,"fortune_teller_cabinet":15,"gilded_grand_piano":15,"historic_inn_sign":16,"imperial_goddess_statue":15,"imperial_landscape":15,"marble_fireplace_surround":17,"part_atlas_armature":15,"part_atlas_base":15,"part_atlas_figure":17,"part_atlas_globe":15,"part_cartographer_frame":17,"part_chess_chassis":15,"part_loom_chassis":15,"railway_platform_scale":15,"rest_atlas_colossus":15,"rest_cartographer":19,"rest_empress_loom":16,"rest_monarch_chess":16,"rolltop_desk":16,"rosewood_billiard_table":15,"royal_chaise_longue":16,"stained_glass_screen":15,"treadle_sewing_machine":15,"victorian_upright_piano":15};
+function showroomBottomPad(g){return showroomBottomPixels[g.id]!==undefined?showroomBottomPixels[g.id]/512:premiumArt[g.id]?.bottom_padding??bottomPad[g.art]??.03}
+function placeOversized(scene,art,g,left,cap=0){
+ art.style.left=left+'%';const pad=showroomBottomPad(g),ratio=1672/941;
+ if(oversizedWallMount.has(g.id))art.className+=' wall-mounted';
+ else if(oversizedPedestal.has(g.id)){
+  const pedestal=el('img','','display-pedestal');pedestal.src='./rooms/display-pedestal.webp';pedestal.alt='';pedestal.style.left=left+'%';pedestal.setAttribute('aria-hidden','true');scene.append(pedestal);art.className+=' pedestal-mounted';art.style.setProperty('--pedestal-offset',((cap===4?20*ratio:cap===2?34*ratio:52)*pad)+'%')
+ }else{
+  const height=cap===4?23*ratio:cap===2?42*ratio:expansionShowroomScale[g.id]??69;
+  if(!cap)art.style.height=height+'%';
+  art.style.bottom=(8-height*pad)+'%';
+  const shadow=el('div','','showroom-contact-shadow');shadow.setAttribute('aria-hidden','true');shadow.style.left=left+'%';shadow.style.width=(height/ratio*.55)+'%';scene.append(shadow)
+ }
+ scene.append(art)
+}
 function oversizedScene(g,background='oversized-showroom'){const scene=el('div','','oversized-room');scene.style.backgroundImage='url(./rooms/'+background+'.webp)';placeOversized(scene,picture(g,'oversized-object'),g,50);return scene}
 function oversizedInspection(x){if(!x)return;const g=lookup(x.id),body=[oversizedScene(g),el('p',clue(x),x.appraised?'reveal':'reference'),...rarityWhenKnown(x),...(g.component?[]:[guideView(g,false,x)])];showDialog(g.name+' — Showroom',body);$('dialog').className='oversized-inspection'}
 let lastOversizedVisit=null;

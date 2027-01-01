@@ -165,6 +165,10 @@ with sync_playwright() as p:
         assert page.evaluate('valid(s)')
         assert page.evaluate('availableRestored().length')==0
         print(f'PASS {width}x{height}: all six completed restorations in gallery, protected workbench return')
+        # Align the visible (nontransparent) bottom of every floor sprite.
+        floors=page.evaluate("""()=>{const out=[];for(const id of oversizedMerchandise){const g=lookup(id);if(oversizedWallMount.has(id)||oversizedPedestal.has(id))continue;for(const cap of [0,2,4]){const scene=el('div','','oversized-room'+(cap?' residential':'')+(cap===4?' gallery':''));const art=crownButton(makeInstance(g),'oversized-object','',()=>{});placeOversized(scene,art,g,50,cap);showDialog(g.name,[scene]);$('dialog').className='oversized-inspection';const a=art.getBoundingClientRect(),b=scene.getBoundingClientRect();out.push({id,cap,contact:(a.bottom-a.height*showroomBottomPad(g)-b.top)/b.height,shadow:!!scene.querySelector('.showroom-contact-shadow')})}}return out}""")
+        assert all(abs(f['contact']-.92)<.02 and f['shadow'] for f in floors),[f for f in floors if abs(f['contact']-.92)>=.02 or not f['shadow']]
+        print(f'PASS {width}x{height}: all floor-mounted showroom sprites grounded in shop, study and gallery')
         # Direct toolbar banking must preserve the active transaction and clock.
         page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();openVisit();s.xp=45;render(true)}""")
         dismiss_showroom(page)

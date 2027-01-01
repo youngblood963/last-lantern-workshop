@@ -7,7 +7,7 @@ import subprocess
 import sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
-from audio_browser import setup_audio_routes
+from audio_browser import setup_audio_routes, close_showroom
 
 ROOT = Path(__file__).resolve().parents[3]
 FILE = ROOT / 'brass-broker/devtest/index.html'
@@ -70,6 +70,9 @@ def check(page, file):
     assert page.locator('#saved').is_visible()
     assert page.locator('#brand-replay').is_visible()
     assert page.locator('.back').evaluate('(im)=>im.complete&&im.naturalWidth>0')
+    # A randomly selected first seller may legitimately open an oversized showroom.
+    # Dismiss it through normal UI before checking the Journal toolbar.
+    close_showroom(page)
     page.locator('#journal-button').click()
     assert page.get_by_role('dialog').is_visible()
     page.get_by_role('button',name='Close',exact=True).click()

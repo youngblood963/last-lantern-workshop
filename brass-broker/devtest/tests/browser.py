@@ -819,6 +819,27 @@ with sync_playwright() as p:
     assert prestige.evaluate('commissionRecords()[0].cancelledDay===s.day&&valid(s)')
     assert prestige.get_by_text('Cancelled / declined',exact=False).is_visible()
     phase2_preview(prestige,'commission-cancelled')
+    # A returning customer can forfeit directly on desktop or in the mobile trade dialog.
+    # Check both missing and available genuine merchandise; forfeiting is not a sale.
+    for width,height in ((1440,900),(390,844)):
+        prestige.set_viewport_size({'width':width,'height':height})
+        for have_item in (False,True):
+            prestige.evaluate("""have=>{document.getElementById('dialog').close();s=fresh();s.day=2;s.rep=40;Object.assign(s,newDaySchedule(s.shop,s.rep));const p=commissionPool(s.shop)[0],g=commissionRequests(p)[0],c={customer:p.id,itemId:g.id,premium:175,createdDay:1,lastVisitDay:1,completedDay:null,paid:null};s.commissions=[c];if(have){const x=makeInstance(g);Object.assign(x,{auth:2,condition:2,value:x.base,paid:100});s.backroom.push(x)}beginCommissionVisit(c,true);render(true)}""",have_item)
+            if width==390:
+                prestige.locator('#mobile-trade-launch').click()
+                assert prestige.locator('#mobile-trade-dialog').is_visible()
+            button=prestige.get_by_role('button',name='Forfeit Commission',exact=True)
+            assert button.is_visible()
+            assert prestige.get_by_role('button',name='Keep Commission Open',exact=True).is_visible()
+            before=prestige.evaluate('JSON.stringify([s.cash,s.rep,s.xp,s.stock,s.backroom,s.sold])')
+            button.click()
+            assert prestige.evaluate('s.served===1&&commissionRecords()[0].cancelledDay===s.day&&!isOpenCommission(commissionRecords()[0])&&valid(s)')
+            assert prestige.evaluate('JSON.stringify([s.cash,s.rep,s.xp,s.stock,s.backroom,s.sold])')==before
+            assert prestige.evaluate('!dueCommissions({...s,day:s.day+1}).some(c=>c.customer===commissionRecords()[0].customer)')
+            assert prestige.evaluate('JSON.parse(localStorage.getItem(SAVE)).commissions[0].cancelledDay===s.day')
+            if width==390:
+                assert not prestige.locator('#mobile-trade-dialog').is_visible()
+    print('PASS direct commission forfeiture: desktop/mobile, matching stock untouched, no penalty, saved cancellation and no return visit')
     prestige.close()
     print('PASS prestige: 12 decoded distinct customer sprites, immediate backroom offers, Journal desktop/mobile and valid save')
     motion=browser.new_page(viewport={'width':1440,'height':900},reduced_motion='no-preference')

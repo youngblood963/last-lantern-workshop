@@ -192,6 +192,35 @@ with sync_playwright() as p:
     assert page.locator('#dialog-body .item-photo').count()==0
     page.evaluate('s=fresh();openVisit();render(true)')
     print('PASS manual offer and merchant carriage, stock, selection and departure reload')
+    # Visit the existing merchant on two scheduled days; order and collect through real UI.
+    for width,height in ((1440,900),(390,844)):
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate("""()=>{document.getElementById('dialog').close();s=fresh();s.day=7;s.cash=20000;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();const p=commissionPool(s.shop)[0];s.commissions=[{customer:p.id,itemId:commissionRequests(p)[0].id,premium:175,createdDay:5,lastVisitDay:6,completedDay:null,paid:null}];render(true)}""")
+        page.get_by_role('button',name='Visit the Wandering Merchant').click()
+        stock=page.evaluate('JSON.stringify(s.merchant.stock)')
+        page.get_by_role('button',name='Source Commission Item',exact=True).click()
+        page.get_by_role('button',name='Source for £100',exact=True).click()
+        assert page.evaluate('s.cash===19900&&s.expenses===100&&valid(s)')
+        assert page.get_by_text('Elias Voss · Expected Day 14',exact=True).is_visible()
+        assert page.get_by_role('button',name='Collect for',exact=False).count()==0
+        assert page.evaluate('JSON.stringify(s.merchant.stock)')==stock
+        page.reload();enter_game(page)
+        page.get_by_role('button',name='Source Commission Item',exact=True).click()
+        assert page.get_by_text('Elias Voss · Expected Day 14',exact=True).is_visible()
+        page.evaluate("""()=>{s.merchant.status='available';s.day=14;s.served=0;s.minute=start;Object.assign(s,newDaySchedule(s.shop,s.rep));openVisit();render(true)}""")
+        page.get_by_role('button',name='Visit the Wandering Merchant').click()
+        page.get_by_role('button',name='Source Commission Item',exact=True).click()
+        assert page.get_by_text('Elias Voss · Reserved for collection',exact=True).is_visible()
+        price=page.evaluate('commissionSourcePrice(commissionRecords()[0])')
+        page.get_by_role('button',name=f'Collect for £{price}',exact=True).click()
+        assert page.evaluate('valid(s)&&!commissionRecords()[0].sourceOrder&&[...s.stock,...s.backroom].some(x=>x.id===commissionRecords()[0].itemId&&x.auth===2&&x.appraised&&x.value===x.paid)')
+        assert page.evaluate('s.cash')==19900-price
+        page.get_by_role('button',name='Return to Shop',exact=True).click()
+        dismiss_showroom(page)
+    page.set_viewport_size({'width':1440,'height':900})
+    page.evaluate('s=fresh();openVisit();render(true)')
+    print('PASS £100 special order through merchant desktop/mobile, next visit reservation, save reload and exact purchase')
+
 
     dismiss_showroom(page)
     # All original merchandise renders in its correct presentation. Oversized

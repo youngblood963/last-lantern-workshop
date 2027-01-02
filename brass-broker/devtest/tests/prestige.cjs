@@ -33,13 +33,15 @@ group('real transaction from backroom at fixed actual-value premium; counterfeit
  r('random=()=>0.999');yes('sell(1400)');assert.equal(r('s.cash'),cash+1400);assert.equal(r('s.revenue'),rev+1400);assert.equal(r('s.sold'),sold+1);assert.equal(r('s.xp'),xp+10);assert.equal(r('s.stock[0].auth'),0);assert.equal(r('s.prize.auth'),2);assert.equal(r('s.backroom.some(x=>x.uid==='+JSON.stringify(uid)+')'),false);assert.equal(r('commissionRecords()[0].completedDay'),1);assert.equal(r('commissionRecords()[0].paid'),1400);yes('valid(s)');
  assert.equal(r('activeCommission()'),null);r('random=()=>0');yes('newCommission()');assert.notEqual(r('activeCommission().customer'),cid);yes('valid(s)');
 });
-group('all outstanding customers return once daily even across tiers; no lost requests or extra slots',()=>{
+group('one outstanding customer returns daily across tiers; no lost requests or extra slots',()=>{
  reset(13);r("random=()=>0;s.stock=[];s.backroom=[]");
  for(let i=0;i<4;i++){yes('newCommission()');r('delete activeCommission().accepted;s.visit=null')}
  no('newCommission()');const prior=j('commissionRecords()');assert.equal(prior.length,4);
- r("s.shop='shop-2';s.day=2;s.served=0;s.minute=480;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));random=()=>0.999");
- const visits=j("(()=>{const seen=[];for(s.served=0;s.served<s.order.length;s.served++){s.visit=null;openVisit();if(activeCommission())seen.push(activeCommission().customer)}return seen})()");
- assert.equal(visits.length,4);assert.equal(new Set(visits).size,4);assert.deepEqual(j('commissionRecords().map(c=>[c.customer,c.itemId,c.premium,c.lastVisitDay])'),prior.map(c=>[c.customer,c.itemId,c.premium,2]));
+ r("s.shop='shop-2';random=()=>0.999");
+ const daily=j("(()=>{const days=[];for(let day=2;day<=5;day++){s.day=day;s.served=0;s.minute=480;Object.assign(s,newDaySchedule(s.shop,s.rep,null,s));const seen=[];for(s.served=0;s.served<s.order.length;s.served++){s.visit=null;openVisit();if(activeCommission())seen.push(activeCommission().customer)}days.push(seen)}return days})()");
+ assert.ok(daily.every(visits=>visits.length===1));assert.equal(new Set(daily.flat()).size,4);
+ assert.deepEqual(j('commissionRecords().map(c=>[c.customer,c.itemId,c.premium])'),prior.map(c=>[c.customer,c.itemId,c.premium]));
+ assert.deepEqual(j('commissionRecords().map(c=>c.lastVisitDay).sort((a,b)=>a-b)'),[2,3,4,5]);
 });
 group('extended encounter simulation by shop and premium pricing across all condition/authentication bands',()=>{
  const report=j(`(()=>{const out={};for(const shop of ['rusty-cog','shop-2','shop-3']){let a=734;random=()=>((a=Math.imul(1664525,a)+1013904223>>>0)/4294967296);s=fresh();s.shop=shop;s.stock=Array.from({length:6},()=>makeInstance(lookup('watch')));let buyers=0,newVisits=0,daysWith=0;const customers=new Set();for(let day=1;day<=2000;day++){s.day=day;s.commissions=[];s.served=0;Object.assign(s,newDaySchedule(shop,0,null,s));let today=0;for(s.served=0;s.served<s.order.length;s.served++){s.visit=null;openVisit();if(s.phase==='market')buyers++;const c=activeCommission();if(c){newVisits++;today++;customers.add(c.customer);c.completedDay=day;c.paid=1}}daysWith+=Number(today>0)}out[shop]={buyers,newVisits,rate:newVisits/buyers,perDay:newVisits/2000,daysWith,customers:[...customers]}}return out})()`);

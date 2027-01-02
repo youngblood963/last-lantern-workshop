@@ -191,3 +191,34 @@ group('short on funds leaves counteroffer and final attempt intact',()=>{
  assert.equal(r('purchaseOfferError(890)'),null);
  yes('offer(890)');assert.equal(r('s.cash'),9);assert.equal(r('s.served'),1);assert.equal(r('s.stock[0].paid'),890);
 });
+
+group('commission returns limited to one per business day; ready stock then oldest reminder',()=>{
+ reset(42);r("s.day=4;Object.assign(s,newDaySchedule(s.shop,s.rep));s.served=0;s.minute=start;s.stock=[];s.backroom=[];var used=new Set();s.commissions=commissionPool(s.shop).slice(0,4).map((p,i)=>{const g=commissionRequests(p).find(x=>!used.has(x.id));used.add(g.id);return {customer:p.id,itemId:g.id,premium:175,createdDay:1,lastVisitDay:i===1?2:1,completedDay:null,paid:null}});openVisit()");
+ // Reset the test appointment clock if opening happened to choose a returning customer.
+ r("for(const [i,c] of s.commissions.entries())c.lastVisitDay=i===1?2:1;s.visit=makeSeller(allPeople.find(p=>p.id===s.order[0]));s.phase='buy';s.intents[0]='buy'");
+ assert.equal(r('dueCommissions().length'),1);assert.equal(r('dueCommissions()[0].customer'),r('s.commissions[0].customer'));
+ r("var ready=s.commissions[1];var piece=makeInstance(lookup(ready.itemId));piece.auth=2;piece.value=resaleValue(piece.base,piece.condition,2);s.backroom=[piece]");
+ assert.equal(r('dueCommissions()[0].customer'),r('ready.customer'));
+ r('beginCommissionVisit(dueCommissions()[0],true);render()');assert.equal(r('dueCommissions().length'),0);
+ yes('keepCommissionOpen()');assert.equal(r('dueCommissions().length'),0);
+ assert.equal(r('dueCommissions({...s,day:s.day+1})[0].customer'),r('ready.customer'));
+ r('s.backroom=[]');assert.equal(r('dueCommissions({...s,day:s.day+1})[0].customer'),r('s.commissions[0].customer'));
+ // A completed/cancelled return still consumes today's allowance.
+ r('ready.cancelledDay=s.day');assert.equal(r('dueCommissions().length'),0);
+ assert.equal(r('valid(s)'),true);
+});
+group('Elias £100 sourcing: next weekly visit, guaranteed genuine market price, persistence and cancellations',()=>{
+ reset(42);r("s.day=7;s.cash=10000;Object.assign(s,newDaySchedule(s.shop,s.rep));s.served=0;s.minute=start;s.stock=[];s.backroom=[];s.commissions=commissionPool(s.shop).slice(0,3).map(p=>({customer:p.id,itemId:commissionRequests(p)[0].id,premium:175,createdDay:5,lastVisitDay:6,completedDay:null,paid:null}));openVisit();s.merchant={day:7,status:'visiting',stock:[],selected:null};save()");
+ const first='s.commissions[0]',second='s.commissions[1]',third='s.commissions[2]';const cash=r('s.cash'),expense=r('s.expenses');
+ yes('requestCommissionSource('+first+')');assert.equal(r('s.cash'),cash-100);assert.equal(r('s.expenses'),expense+100);no('requestCommissionSource('+first+')');
+ no('collectCommissionSource('+first+')');assert.equal(r('valid(s)'),true);
+ const order=j(first+'.sourceOrder');r('save()');({context,els}=load());assert.deepEqual(j(first+'.sourceOrder'),order);
+ r('s.cash=99');const poor=state();no('requestCommissionSource('+second+')');assert.deepEqual(state(),poor);r('s.cash=10000');
+ yes('requestCommissionSource('+second+')');const afterFee=r('s.cash');yes('cancelCommissionSource('+second+')');assert.equal(r('s.cash'),afterFee);assert.equal(r(second+'.sourceOrder'),undefined);
+ yes('requestCommissionSource('+third+')');yes('cancelCommission('+third+'.customer,'+third+'.createdDay)');assert.equal(r(third+'.sourceOrder'),undefined);
+ r("s.day=14;s.merchant={day:14,status:'visiting',stock:[],selected:null};Object.assign(s,newDaySchedule(s.shop,s.rep));s.served=0;s.minute=start;openVisit();refreshCommissionVisit();save()");
+ const price=r('commissionSourcePrice('+first+')');assert.ok(price>0);r('s.cash='+(price-1));const short=state();no('collectCommissionSource('+first+')');assert.deepEqual(state(),short);r('s.cash='+(price+1000));
+ r("s.stock=Array.from({length:shopConfig().capacity},()=>makeInstance(lookup('watch')));s.backroom=Array.from({length:backroomCapacity()},()=>makeInstance(lookup('watch')))");const full=state();no('collectCommissionSource('+first+')');assert.deepEqual(state(),full);r('s.stock=[];s.backroom=[];refreshCommissionVisit()');
+ const before=r('s.cash'),cost=r('s.cost'),uid=r('s.nextId');yes('collectCommissionSource('+first+')');assert.equal(r('s.cash'),before-price);assert.equal(r('s.cost'),cost+price);assert.equal(r(first+'.sourceOrder'),undefined);no('collectCommissionSource('+first+')');
+ assert.equal(r('[...s.stock,...s.backroom].find(x=>x.uid==="item-"+'+uid+').auth'),2);assert.equal(r('[...s.stock,...s.backroom].find(x=>x.uid==="item-"+'+uid+').paid'),price);assert.equal(r('valid(s)'),true);
+});
